@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -44,6 +44,11 @@ app_license = "mit"
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+	# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
+	# hộp thoại nộp chứng từ) — trước đây nằm trong erpnext/stock/doctype/item/item.js.
+	"Item": "public/js/tbyt/item.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -154,6 +159,16 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
+doc_events = {
+	"Item": {
+		# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
+		"validate": [
+			"miyano_erp.tbyt.item_hooks.require_authorization_for_medical_item",
+			"miyano_erp.tbyt.item_hooks.warn_about_missing_documents",
+		],
+	},
+}
+
 # doc_events = {
 # 	"*": {
 # 		"on_update": "method",
@@ -164,6 +179,13 @@ app_license = "mit"
 
 # Scheduled Tasks
 # ---------------
+
+scheduler_events = {
+	"daily": [
+		# TBYT: đồng bộ hiệu lực chứng từ hồ sơ pháp lý theo ngày hết hạn.
+		"miyano_erp.tbyt.expiry.update_document_status",
+	],
+}
 
 # scheduler_events = {
 # 	"all": [
@@ -263,4 +285,3 @@ app_license = "mit"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
