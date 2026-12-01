@@ -1,22 +1,7 @@
-*.pyc
-*.py~
 .DS_Store
-conf.py
-locale
-latest_updates.json
-.wnf-lang-status
+*.pyc
 *.egg-info
-dist/
-erpnext/public/dist
-erpnext/docs/current
 *.swp
-*.swo
+tags
+node_modules
 __pycache__
-*~
-.idea/
-.vscode/
-node_modules/
-.backportrc.json
-# Vùng làm việc tạm của subagent-driven-development (ledger, brief, review package).
-# Git history mới là bản ghi; thư mục này xoá được bất cứ lúc nào.
-.superpowers/
