@@ -39,7 +39,7 @@ def before_tests():
 				"company_tagline": "Testing",
 				"email": "test@miyano.com.vn",
 				"password": "test",
-				"chart_of_accounts": VN_CHART,
+				"chart_of_accounts": _chart_of_accounts(),
 			}
 		)
 
@@ -57,6 +57,15 @@ def before_tests():
 	_enable_all_roles_for_admin()
 	set_defaults_for_tests()
 	frappe.db.commit()
+
+
+def _chart_of_accounts():
+	"""Hệ tài khoản TT99 nếu erpnext có (fork mvl26), không thì hệ "Standard" của erpnext gốc."""
+	from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import (
+		get_charts_for_country,
+	)
+
+	return VN_CHART if VN_CHART in get_charts_for_country("Vietnam") else "Standard"
 
 
 # Tài khoản mặc định của công ty theo số TT99 — cùng bộ số mà kiểm tra go-live của
