@@ -17,11 +17,18 @@
 //
 // Bọc IIFE và KHÔNG dùng `frappe.confirm` — xem `hoi()` ở cuối file.
 (function () {
-	const O_QUET = ["/assets/miyano_erp/js/warehouse_operations/o_quet.js", "/assets/miyano_erp/js/warehouse_operations/o_quet.css"];
+	const O_QUET = [
+		"/assets/miyano_erp/js/warehouse_operations/o_quet.js",
+		"/assets/miyano_erp/js/warehouse_operations/o_quet.css",
+	];
 	const LUONG_LAY_HANG = "/assets/miyano_erp/js/warehouse_operations/luong/lay_hang.js";
 
 	frappe.pages["lay-hang-pda"].on_page_load = function (wrapper) {
-		const page = frappe.ui.make_app_page({ parent: wrapper, title: __("Lấy hàng"), single_column: true });
+		const page = frappe.ui.make_app_page({
+			parent: wrapper,
+			title: __("Lấy hàng"),
+			single_column: true,
+		});
 		// Nạp lớp LUỒNG trước — constructor bên dưới gọi
 		// `miyano_erp.warehouse_operations.luong.lay_hang.tao(...)` ngay lập tức, đúng
 		// tinh thần `xep_hang_pda.js` (Task 3, Bước 6).
@@ -111,17 +118,31 @@
 				khi_quet: (ma) => this.quet(ma),
 			});
 
-			this.$goc.on("click", ".lh-chon-kho", (ev) => this.chon_kho($(ev.currentTarget).attr("data-kho")));
-			this.$goc.on("click", ".lh-mo-phieu", (ev) => this.mo_phieu($(ev.currentTarget).attr("data-phieu")));
+			this.$goc.on("click", ".lh-chon-kho", (ev) =>
+				this.chon_kho($(ev.currentTarget).attr("data-kho"))
+			);
+			this.$goc.on("click", ".lh-mo-phieu", (ev) =>
+				this.mo_phieu($(ev.currentTarget).attr("data-phieu"))
+			);
 			this.$goc.on("click", ".lh-ve-danh-sach", () => this.ve_danh_sach());
-			this.$goc.on("click", ".lh-bo-luot", (ev) => this.bo_luot($(ev.currentTarget).attr("data-luot")));
-			this.$goc.on("click", ".lh-chot-thieu", (ev) => this.chot_thieu($(ev.currentTarget).attr("data-dong")));
-			this.$goc.on("click", ".lh-bo-chot-thieu", (ev) => this.bo_chot_thieu($(ev.currentTarget).attr("data-dong")));
+			this.$goc.on("click", ".lh-bo-luot", (ev) =>
+				this.bo_luot($(ev.currentTarget).attr("data-luot"))
+			);
+			this.$goc.on("click", ".lh-chot-thieu", (ev) =>
+				this.chot_thieu($(ev.currentTarget).attr("data-dong"))
+			);
+			this.$goc.on("click", ".lh-bo-chot-thieu", (ev) =>
+				this.bo_chot_thieu($(ev.currentTarget).attr("data-dong"))
+			);
 			this.$goc.on("click", ".lh-hoan-tat", () => this.hoan_tat());
 			this.$goc.on("click", ".lh-xac-nhan-lo-khac", () => this.xac_nhan_lo_khac());
 			this.$goc.on("click", ".lh-bo-lo", () => this.bo_lo());
-			this.$goc.on("click", ".lh-cong-tru", (ev) => this.cong_tru(Number($(ev.currentTarget).attr("data-buoc"))));
-			this.$goc.on("click", ".lh-chon-don-vi", (ev) => this.chon_don_vi($(ev.currentTarget).attr("data-uom")));
+			this.$goc.on("click", ".lh-cong-tru", (ev) =>
+				this.cong_tru(Number($(ev.currentTarget).attr("data-buoc")))
+			);
+			this.$goc.on("click", ".lh-chon-don-vi", (ev) =>
+				this.chon_don_vi($(ev.currentTarget).attr("data-uom"))
+			);
 			this.$goc.on("click", ".lh-kien-cong-tru", (ev) =>
 				this.kien_cong_tru(Number($(ev.currentTarget).attr("data-buoc")))
 			);
@@ -401,7 +422,11 @@
 		// này dựng (không lấy nguyên văn từ `kq.bao`), vẫn escape phòng hờ.
 		bao_voi_lien_ket(chu, muc, href, nhan) {
 			const $tb = this.$goc.find(".lh-thong-bao");
-			$tb.html(`<div class="lh-bao muc-${muc || "xam"}">${_dam(chu)} <a href="${e(href)}">${e(nhan)}</a></div>`);
+			$tb.html(
+				`<div class="lh-bao muc-${muc || "xam"}">${_dam(chu)} <a href="${e(href)}">${e(
+					nhan
+				)}</a></div>`
+			);
 		}
 
 		ve() {
@@ -415,7 +440,9 @@
 		ve_dau_trang() {
 			const $d = this.$goc.find(".lh-dau-trang");
 			if (this.st.khong_co_kho) {
-				$d.html(`<div class="lh-bao muc-cam">${__("Chưa kho nào bật quản lý vị trí.")}</div>`);
+				$d.html(
+					`<div class="lh-bao muc-cam">${__("Chưa kho nào bật quản lý vị trí.")}</div>`
+				);
 				return;
 			}
 			if (this.st.hien_chon_kho) {
@@ -423,16 +450,25 @@
 					<div class="lh-tieu-de-muc">${__("Chọn kho")}</div>
 					<div class="lh-chon-kho-ds">
 						${this.st.kho_ds
-							.map((k) => `<button type="button" class="lh-chon-kho" data-kho="${e(k)}">${e(k)}</button>`)
+							.map(
+								(k) =>
+									`<button type="button" class="lh-chon-kho" data-kho="${e(
+										k
+									)}">${e(k)}</button>`
+							)
 							.join("")}
 					</div>`);
 				return;
 			}
 			const doi_kho = this.st.hien_doi_kho
-				? `<button type="button" class="lh-lien-ket-nho lh-chon-kho" data-kho="">${__("Đổi")}</button>`
+				? `<button type="button" class="lh-lien-ket-nho lh-chon-kho" data-kho="">${__(
+						"Đổi"
+				  )}</button>`
 				: "";
 			const ve_ds = this.st.phieu
-				? `<button type="button" class="lh-lien-ket-nho lh-ve-danh-sach">${__("← Danh sách")}</button>`
+				? `<button type="button" class="lh-lien-ket-nho lh-ve-danh-sach">${__(
+						"← Danh sách"
+				  )}</button>`
 				: "";
 			const phieu = this.st.phieu
 				? `<span class="lh-cham">·</span>
@@ -459,7 +495,11 @@
 		ve_danh_sach_phieu($t) {
 			const ds = this.st.ds_phieu || [];
 			if (!ds.length) {
-				$t.html(`<div class="lh-bao muc-xam">${__("Không có phiếu giao nào đang chờ lấy ở kho này.")}</div>`);
+				$t.html(
+					`<div class="lh-bao muc-xam">${__(
+						"Không có phiếu giao nào đang chờ lấy ở kho này."
+					)}</div>`
+				);
 				return;
 			}
 			$t.html(`
@@ -476,7 +516,9 @@
 							<div class="lh-mo">${e(p.khach_hang || "")} · ${so(p.so_dong)} ${__("dòng")}</div>
 							${
 								(p.nguoi_dang_lay || []).length
-									? `<div class="lh-mp-dang-lay">${__("{0} đang lấy", [e(p.nguoi_dang_lay.join(", "))])}</div>`
+									? `<div class="lh-mp-dang-lay">${__("{0} đang lấy", [
+											e(p.nguoi_dang_lay.join(", ")),
+									  ])}</div>`
 									: ""
 							}
 						</button>`
@@ -547,9 +589,13 @@
 					<div class="lh-chon-don-vi-ds">
 						${c.don_vi_chon
 							.map(
-								(x) => `<button type="button" class="lh-chon-don-vi ${x.uom === c.don_vi ? "dang-chon" : ""}"
+								(x) => `<button type="button" class="lh-chon-don-vi ${
+									x.uom === c.don_vi ? "dang-chon" : ""
+								}"
 									data-uom="${e(x.uom)}">${e(x.uom)}${
-									flt(x.he_so) !== 1 ? `<small> = ${so(x.he_so)} ${e(c.don_vi_ton)}</small>` : ""
+									flt(x.he_so) !== 1
+										? `<small> = ${so(x.he_so)} ${e(c.don_vi_ton)}</small>`
+										: ""
 								}</button>`
 							)
 							.join("")}
@@ -586,7 +632,9 @@
 			const chot = d.banner_chot_thieu
 				? `<div class="lh-chot-banner">
 						<div>${_dam(d.banner_chot_thieu)}</div>
-						<button type="button" class="lh-bo-chot-thieu" data-dong="${e(d.dong_hang)}">${__("Bỏ chốt thiếu")}</button>
+						<button type="button" class="lh-bo-chot-thieu" data-dong="${e(d.dong_hang)}">${__(
+						"Bỏ chốt thiếu"
+				  )}</button>
 					</div>`
 				: "";
 
@@ -596,15 +644,17 @@
 						${d.o_nen_lay
 							.map(
 								(g) =>
-									`<span class="lh-goi-y-o"><span class="lh-ma">${e(g.ma_in_nhan || g.o)}</span> <b>${so(
-										g.so_luong
-									)}</b> ${e(d.don_vi_ton)}</span>`
+									`<span class="lh-goi-y-o"><span class="lh-ma">${e(
+										g.ma_in_nhan || g.o
+									)}</span> <b>${so(g.so_luong)}</b> ${e(d.don_vi_ton)}</span>`
 							)
 							.join("")}
 					</div>`
 				: "";
 
-			const thieu_lo = d.cau_thieu_trong_lo ? `<div class="lh-thieu-lo">${e(d.cau_thieu_trong_lo)}</div>` : "";
+			const thieu_lo = d.cau_thieu_trong_lo
+				? `<div class="lh-thieu-lo">${e(d.cau_thieu_trong_lo)}</div>`
+				: "";
 
 			const da_lay_o = d.da_lay_o.length
 				? `<div class="lh-da-lay-ds">
@@ -616,7 +666,9 @@
 								<span class="lh-da-lay-sl">${so(p.so_luong_lay)} ${e(p.don_vi_lay)} · ${__("{0} kiện", [
 									p.so_kien,
 								])}${p.so_kien_da_in >= p.so_kien ? " ✓" : ""}</span>
-								<button type="button" class="lh-bo-luot" data-luot="${e(p.name)}" title="${__("Bỏ lượt")}">×</button>
+								<button type="button" class="lh-bo-luot" data-luot="${e(p.name)}" title="${__(
+									"Bỏ lượt"
+								)}">×</button>
 							</div>`
 							)
 							.join("")}
@@ -625,17 +677,23 @@
 
 			const lo_nen = d.cau_lo_nen_lay
 				? `<div class="lh-mo">${e(d.cau_lo_nen_lay)}</div>${
-						d.canh_bao_han ? `<div class="lh-canh-bao-han">${e(d.canh_bao_han)}</div>` : ""
+						d.canh_bao_han
+							? `<div class="lh-canh-bao-han">${e(d.canh_bao_han)}</div>`
+							: ""
 				  }`
 				: "";
 
 			// HSD khách yêu cầu (19/10/2026) — chỉ có khi đơn có yêu cầu.
 			const han_khach =
 				(d.cau_han_khach ? `<div class="lh-mo">${e(d.cau_han_khach)}</div>` : "") +
-				(d.canh_bao_han_khach ? `<div class="lh-canh-bao-han">${e(d.canh_bao_han_khach)}</div>` : "");
+				(d.canh_bao_han_khach
+					? `<div class="lh-canh-bao-han">${e(d.canh_bao_han_khach)}</div>`
+					: "");
 
 			const nut_chot_thieu = d.hien_nut_chot_thieu
-				? `<button type="button" class="lh-chot-thieu" data-dong="${e(d.dong_hang)}">${__("Chốt thiếu")}</button>`
+				? `<button type="button" class="lh-chot-thieu" data-dong="${e(d.dong_hang)}">${__(
+						"Chốt thiếu"
+				  )}</button>`
 				: "";
 
 			return `
@@ -644,7 +702,9 @@
 						<div class="lh-dong-ten">${e(d.ten_hang)}</div>
 						<div class="lh-dong-sl">${so(d.da_lay)}/${so(d.can_lay)}<small>${e(d.don_vi || "")}</small>${
 				d.khac_don_vi
-					? `<div class="lh-mo">${so(d.da_lay_ton)}/${so(d.can_lay_ton)} ${e(d.don_vi_ton)}</div>`
+					? `<div class="lh-mo">${so(d.da_lay_ton)}/${so(d.can_lay_ton)} ${e(
+							d.don_vi_ton
+					  )}</div>`
 					: ""
 			}</div>
 					</div>
@@ -667,8 +727,14 @@
 			// Máy in tem nối với máy tính — PDA chỉ báo trạng thái; thiếu tem thì
 			// `hoan_tat` bị chặn (`lay_hang.chan_duyet_chua_lay`) với câu nói rõ.
 			const t = this.st.trang_thai_tem;
-			const tem = t ? `<div class="lh-trang-thai-tem ${t.thieu ? "thieu" : ""}">${e(t.chu)}</div>` : "";
-			$c.html(`${tem}<button type="button" class="btn btn-primary lh-hoan-tat">${__("Hoàn tất phiếu")}</button>`);
+			const tem = t
+				? `<div class="lh-trang-thai-tem ${t.thieu ? "thieu" : ""}">${e(t.chu)}</div>`
+				: "";
+			$c.html(
+				`${tem}<button type="button" class="btn btn-primary lh-hoan-tat">${__(
+					"Hoàn tất phiếu"
+				)}</button>`
+			);
 		}
 	}
 

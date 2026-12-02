@@ -135,7 +135,8 @@ const CAU_LO_DUOI_HAN_KHACH =
 const CAU_HAN_KHACH = "Khách yêu cầu HSD đến {0}";
 const CAU_KHONG_CON_LO_DAT_HAN =
 	"Không còn lô đạt HSD khách yêu cầu (đến {0}) — báo kinh doanh ghi ngoại lệ hoặc chờ hàng.";
-const CAU_LO_DANG_CHOT_DUOI_HAN = "Lô {0} trên phiếu thấp hơn HSD khách yêu cầu (đến {1}) — đổi lô khác.";
+const CAU_LO_DANG_CHOT_DUOI_HAN =
+	"Lô {0} trên phiếu thấp hơn HSD khách yêu cầu (đến {1}) — đổi lô khác.";
 const CAU_PHIEU_VUA_DOI = "Phiếu vừa thay đổi — đang nạp lại.";
 const CAU_DA_LAY_DU = "Dòng này đã lấy đủ.";
 const CAU_CAN_QUET_LO = "{0} có quản lý lô — quét tem LÔ trên thùng, không quét mã hàng.";
@@ -164,7 +165,8 @@ const NHAN_NUT_DOI_LO = "Đổi sang lô {0}";
 // dùng — chữ nói đúng việc SẼ xảy ra, không chỉ đúng cảm giác chung chung.
 const NHAN_NUT_TACH_DONG = "Tách sang lô {0}";
 const CAU_LY_DO_KHONG_QUET_MAC_DINH = "Kho không quản lý vị trí — lấy tay, không cần quét.";
-const CAU_THIEU_TRONG_LO = "Lô {0} chỉ còn {1} — lấy hết rồi quét tem lô khác cho phần còn lại {2}.";
+const CAU_THIEU_TRONG_LO =
+	"Lô {0} chỉ còn {1} — lấy hết rồi quét tem lô khác cho phần còn lại {2}.";
 const CAU_THIEU_TRONG_KHO = "Kho chỉ còn {0} — lấy hết rồi báo thủ kho phần còn thiếu {1}.";
 const CAU_LO_NEN_LAY = "Nên lấy lô {0}";
 const CAU_LO_TREN_PHIEU_MUON_HON = "Lô trên phiếu hết hạn muộn hơn lô {0}";
@@ -248,7 +250,8 @@ function tao({ goi, ngay }) {
 		const con_ton = _con_ton(d);
 		cho.don_vi = dv.uom;
 		cho.he_so = _flt(dv.he_so) || 1;
-		cho.so_luong = cho.he_so === 1 ? _lam_tron(con_ton) : Math.floor(con_ton / cho.he_so + _SAI_SO);
+		cho.so_luong =
+			cho.he_so === 1 ? _lam_tron(con_ton) : Math.floor(con_ton / cho.he_so + _SAI_SO);
 		// Số lượng vừa tính lại là số MẶC ĐỊNH — `ghi()` được phép để máy chủ cắt nó
 		// theo tồn thật của ô (`lay_toi_da_theo_o`). Và số kiện cũng phải tính lại từ
 		// đầu: giữ số kiện của đơn vị CŨ (vd 5 kiện cho 5 Hộp) khi vừa đổi sang Cái là
@@ -371,7 +374,9 @@ function tao({ goi, ngay }) {
 	async function danh_sach(kho_muon) {
 		phieu = null;
 		cho = null;
-		const r = await goi(API_DANH_SACH_PHIEU_GIAO, { kho: kho_muon === undefined ? kho : kho_muon });
+		const r = await goi(API_DANH_SACH_PHIEU_GIAO, {
+			kho: kho_muon === undefined ? kho : kho_muon,
+		});
 		kho_ds = r.kho_ds || [];
 		kho = r.kho;
 		ds_phieu = r.phieu || [];
@@ -391,7 +396,10 @@ function tao({ goi, ngay }) {
 			phieu = null;
 			return {
 				...trang_thai(),
-				bao: _dich(CAU_PHIEU_DA_XONG, [ten_phieu, p.docstatus === 1 ? _dich("duyệt") : _dich("huỷ")]),
+				bao: _dich(CAU_PHIEU_DA_XONG, [
+					ten_phieu,
+					p.docstatus === 1 ? _dich("duyệt") : _dich("huỷ"),
+				]),
 				muc: "cam",
 			};
 		}
@@ -433,7 +441,9 @@ function tao({ goi, ngay }) {
 		if (!ma_sach) return { buoc: _buoc(), bao: "", muc: "xam" };
 		if (!phieu) return { buoc: "cho_lo", bao: _dich(CAU_CHUA_CHON_PHIEU), muc: "cam" };
 
-		const d = (await goi(API_QUET_DE_LAY, { phieu: phieu.name, ma: ma_sach })) || { loai: null };
+		const d = (await goi(API_QUET_DE_LAY, { phieu: phieu.name, ma: ma_sach })) || {
+			loai: null,
+		};
 
 		// LUẬT 1 — lô HẾT HẠN: CHẶN HẲN. Kiểm TRƯỚC mọi thứ khác (kể cả trước khi tra
 		// dòng hàng): `quet_de_lay` đã so hạn với HÔM NAY THẬT, và một lô hết hạn
@@ -451,7 +461,11 @@ function tao({ goi, ngay }) {
 		if ((d.loai === "lo" || d.loai === "lo_khac") && d.duoi_han_khach) {
 			return {
 				buoc: _buoc(),
-				bao: _dich(CAU_LO_DUOI_HAN_KHACH, [_lo_ht(d), _ngay(d.hsd) || "—", _ngay(d.han_khach) || "—"]),
+				bao: _dich(CAU_LO_DUOI_HAN_KHACH, [
+					_lo_ht(d),
+					_ngay(d.hsd) || "—",
+					_ngay(d.han_khach) || "—",
+				]),
 				muc: "do",
 			};
 		}
@@ -461,7 +475,11 @@ function tao({ goi, ngay }) {
 		if (d.loai === "can_quet_lo") {
 			// Chỉ hiện câu nhắc — KHÔNG đổi `cho`: giữ nguyên trạng thái đang chờ (nếu
 			// có) của lượt trước, cùng khuôn `xep_hang.js`.
-			return { buoc: _buoc(), bao: _dich(CAU_CAN_QUET_LO, [d.ten_hang || d.vat_tu]), muc: "cam" };
+			return {
+				buoc: _buoc(),
+				bao: _dich(CAU_CAN_QUET_LO, [d.ten_hang || d.vat_tu]),
+				muc: "cam",
+			};
 		}
 		return { buoc: _buoc(), bao: _dich(CAU_KHONG_NHAN_RA, [ma_sach]), muc: "xam" };
 	}
@@ -577,7 +595,9 @@ function tao({ goi, ngay }) {
 				don_vi: c.don_vi,
 				he_so: c.he_so,
 				so_luong:
-					_flt(c.he_so) === 1 ? _lam_tron(con_lai_dong) : Math.floor(con_lai_dong + _SAI_SO),
+					_flt(c.he_so) === 1
+						? _lam_tron(con_lai_dong)
+						: Math.floor(con_lai_dong + _SAI_SO),
 				da_sua_so_luong: false,
 				so_kien: null,
 				lo_khac: null,
@@ -676,7 +696,10 @@ function tao({ goi, ngay }) {
 	}
 
 	async function bo_luot(ten_luot) {
-		const p = await goi(API_BO_DONG_DA_LAY, { phieu: _doi_phieu_dang_mo(), ten_dong: ten_luot });
+		const p = await goi(API_BO_DONG_DA_LAY, {
+			phieu: _doi_phieu_dang_mo(),
+			ten_dong: ten_luot,
+		});
 		phieu = p;
 		return { ...trang_thai(), bao: _dich(CAU_DA_BO_LUOT), muc: "xam" };
 	}
@@ -797,7 +820,9 @@ function tao({ goi, ngay }) {
 			]),
 			canh_bao: lk.han_xa_hon ? _dich(CAU_HAN_XA_HON) : null,
 			nhac: _dich(CAU_QUET_LAI_DE_DOI_LO, [_lo_ht(lk)]),
-			nhan_nut: _dich(viec === "tach_dong" ? NHAN_NUT_TACH_DONG : NHAN_NUT_DOI_LO, [_lo_ht(lk)]),
+			nhan_nut: _dich(viec === "tach_dong" ? NHAN_NUT_TACH_DONG : NHAN_NUT_DOI_LO, [
+				_lo_ht(lk),
+			]),
 			viec,
 		};
 	}
@@ -861,30 +886,37 @@ function tao({ goi, ngay }) {
 			du: da_lay_ton >= can_lay_ton - _SAI_SO,
 			// Câu "vì sao dòng này không quét được" LUÔN có, kể cả khi máy chủ (bản cũ)
 			// không trả khoá đó — lớp vẽ không còn phải tự nghĩ một câu dự phòng.
-			ly_do_khong_quet: d.can_quet ? null : d.ly_do_khong_quet || _dich(CAU_LY_DO_KHONG_QUET_MAC_DINH),
+			ly_do_khong_quet: d.can_quet
+				? null
+				: d.ly_do_khong_quet || _dich(CAU_LY_DO_KHONG_QUET_MAC_DINH),
 			// Chỉ chốt thiếu được khi ĐÃ lấy được một phần và CHƯA đủ (chốt thiếu một
 			// dòng chưa lấy gì là nói dối rằng đã đi tìm).
-			hien_nut_chot_thieu: !d.da_chot_thieu && da_lay_ton > 0 && da_lay_ton < can_lay_ton - _SAI_SO,
+			hien_nut_chot_thieu:
+				!d.da_chot_thieu && da_lay_ton > 0 && da_lay_ton < can_lay_ton - _SAI_SO,
 			banner_chot_thieu: d.da_chot_thieu
-				? _dich(CAU_BANNER_CHOT_THIEU, [d.chot_thieu_boi || "—", _ngay(d.chot_thieu_luc) || "—"])
+				? _dich(CAU_BANNER_CHOT_THIEU, [
+						d.chot_thieu_boi || "—",
+						_ngay(d.chot_thieu_luc) || "—",
+				  ])
 				: null,
 			cau_thieu_trong_lo: cau_thieu,
 			cau_lo_nen_lay: lo_nen
 				? _dich(CAU_LO_NEN_LAY, [_lo_ht(d, "lo_nen_lay")]) +
 				  (d.lo_nen_lay_hsd ? " · HSD " + _ngay(d.lo_nen_lay_hsd) : "")
 				: null,
-			canh_bao_han: lo_nen && d.lo_tren_phieu_muon_hon
-				? _dich(CAU_LO_TREN_PHIEU_MUON_HON, [_lo_ht(d, "lo_nen_lay")])
-				: null,
+			canh_bao_han:
+				lo_nen && d.lo_tren_phieu_muon_hon
+					? _dich(CAU_LO_TREN_PHIEU_MUON_HON, [_lo_ht(d, "lo_nen_lay")])
+					: null,
 			hsd_chu: _ngay(d.hsd),
 			cau_han_khach: d.han_khach ? _dich(CAU_HAN_KHACH, [_ngay(d.han_khach)]) : null,
 			canh_bao_han_khach: !d.han_khach
 				? null
 				: d.khong_con_lo_dat_han
-					? _dich(CAU_KHONG_CON_LO_DAT_HAN, [_ngay(d.han_khach)])
-					: d.lo_dang_chot_duoi_han
-						? _dich(CAU_LO_DANG_CHOT_DUOI_HAN, [_lo_ht(d) || "—", _ngay(d.han_khach)])
-						: null,
+				? _dich(CAU_KHONG_CON_LO_DAT_HAN, [_ngay(d.han_khach)])
+				: d.lo_dang_chot_duoi_han
+				? _dich(CAU_LO_DANG_CHOT_DUOI_HAN, [_lo_ht(d) || "—", _ngay(d.han_khach)])
+				: null,
 			// Dòng bán theo đơn vị KHÁC đơn vị tồn: hiện thêm dòng phụ theo đơn vị tồn.
 			khac_don_vi: !!(d.don_vi_dong && d.don_vi_ton && d.don_vi_dong !== d.don_vi_ton),
 		};
@@ -900,7 +932,9 @@ function tao({ goi, ngay }) {
 		const thieu = da_in < tong;
 		return {
 			thieu,
-			chu: _dich(CAU_TEM_KIEN, [da_in, tong]) + (thieu ? " — " + _dich(CAU_TEM_KIEN_THIEU) : ""),
+			chu:
+				_dich(CAU_TEM_KIEN, [da_in, tong]) +
+				(thieu ? " — " + _dich(CAU_TEM_KIEN_THIEU) : ""),
 		};
 	}
 

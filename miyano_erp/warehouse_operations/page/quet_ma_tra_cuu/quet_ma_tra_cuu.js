@@ -51,7 +51,10 @@
 
 	frappe.provide("miyano_erp.warehouse_operations");
 
-	const O_QUET = ["/assets/miyano_erp/js/warehouse_operations/o_quet.js", "/assets/miyano_erp/js/warehouse_operations/o_quet.css"];
+	const O_QUET = [
+		"/assets/miyano_erp/js/warehouse_operations/o_quet.js",
+		"/assets/miyano_erp/js/warehouse_operations/o_quet.css",
+	];
 	const LUONG_TRA_CUU = "/assets/miyano_erp/js/warehouse_operations/luong/tra_cuu.js";
 	// THỂ HIỆN luồng của trang đang mở. Cần ở cấp module vì các hàm dựng HTML bên
 	// dưới (`the_lo`, `dong_hang`, `ve_lich_su`...) là hàm cấp module, không có
@@ -196,9 +199,13 @@
 		// nhưng phán quyết đó KHÔNG ĐƯỢC im lặng biến mất nếu một ngày lớp luồng
 		// bắt đầu gắn thêm cảnh báo cho dữ liệu đã biết, ví dụ "lô sắp hết hạn").
 		ve_ket_qua(ma, kq) {
-			const ve = { lo: the_lo, vat_tu: the_vat_tu, o: the_o, kho: the_kho, chon_lo: the_chon_lo }[
-				kq.loai
-			];
+			const ve = {
+				lo: the_lo,
+				vat_tu: the_vat_tu,
+				o: the_o,
+				kho: the_kho,
+				chon_lo: the_chon_lo,
+			}[kq.loai];
 			if (ve) {
 				const canh_bao = kq.bao ? `<div class="qmtc-canh-bao">${e(kq.bao)}</div>` : "";
 				this.$ket_qua.html(canh_bao + ve(kq.du_lieu));
@@ -217,7 +224,9 @@
 						const khong_thay = x.loai === "khong_ro";
 						const ten = x.du_lieu ? tieu_de_ngan(x.du_lieu) : "";
 						return `
-					<div class="qmtc-dong-lich-su ${khong_thay ? "khong-thay" : ""}" data-ma="${e(x.ma)}" role="button">
+					<div class="qmtc-dong-lich-su ${khong_thay ? "khong-thay" : ""}" data-ma="${e(
+							x.ma
+						)}" role="button">
 						<span class="qmtc-nhan-loai loai-${khong_thay ? "khong" : x.loai}">${nhan_loai(x.loai)}</span>
 						<span class="qmtc-lich-su-chu">
 							<span class="qmtc-lich-su-ma">${e(x.ma)}</span>
@@ -265,7 +274,9 @@
 					${o_luoi(
 						__("Phiếu nhập"),
 						d.so_phieu_nhap &&
-							`<a href="${lien_ket("purchase-receipt", d.so_phieu_nhap)}">${e(d.so_phieu_nhap)}</a>`,
+							`<a href="${lien_ket("purchase-receipt", d.so_phieu_nhap)}">${e(
+								d.so_phieu_nhap
+							)}</a>`,
 						true
 					)}
 					${o_luoi(__("Nhà cung cấp"), d.nha_cung_cap, false, true)}
@@ -284,9 +295,7 @@
 									.map(
 										(x) => `
 									<div class="qmtc-dong">
-										<a class="qmtc-dong-chinh qmtc-ma-o" href="${lien_ket("storage-location", x.o)}">${e(
-											x.o
-										)}</a>
+										<a class="qmtc-dong-chinh qmtc-ma-o" href="${lien_ket("storage-location", x.o)}">${e(x.o)}</a>
 										<span class="qmtc-so">${so(x.so_luong)}${don_vi(d.don_vi)}</span>
 									</div>`
 									)
@@ -295,7 +304,9 @@
 									ton.length > 1
 										? `<div class="qmtc-dong qmtc-tong"><span class="qmtc-dong-chinh">${__(
 												"Tổng"
-										  )}</span><span class="qmtc-so">${so(tong)}${don_vi(d.don_vi)}</span></div>`
+										  )}</span><span class="qmtc-so">${so(tong)}${don_vi(
+												d.don_vi
+										  )}</span></div>`
 										: ""
 								}
 							</div>`
@@ -330,7 +341,9 @@
 					${
 						lo.length
 							? `<div class="qmtc-bang">${lo
-									.map((x) => dong_hang({ ...x, don_vi: d.don_vi }, { hien_lo: d.co_lo }))
+									.map((x) =>
+										dong_hang({ ...x, don_vi: d.don_vi }, { hien_lo: d.co_lo })
+									)
 									.join("")}</div>`
 							: `<div class="qmtc-trong">${__("Không còn tồn ở ô nào")}</div>`
 					}
@@ -350,7 +363,9 @@
 			<div class="qmtc-the qmtc-the-o">
 				<div class="qmtc-dau">
 					<span class="qmtc-nhan-loai loai-o">${nhan_loai("o")}</span>
-					<a class="qmtc-ma-to" href="${lien_ket("storage-location", d.ma_o)}">${e(d.ma_in_nhan || d.ma_o)}</a>
+					<a class="qmtc-ma-to" href="${lien_ket("storage-location", d.ma_o)}">${e(
+			d.ma_in_nhan || d.ma_o
+		)}</a>
 					<div class="qmtc-mo">${e(d.kho)}${d.ten_o ? " · " + e(d.ten_o) : ""}</div>
 					${nhan ? `<div class="qmtc-co-hang">${nhan}</div>` : ""}
 				</div>
@@ -362,7 +377,9 @@
 								<span class="qmtc-ten-hang">${e(mh.ten_hang || mh.vat_tu)}</span>
 								<span class="qmtc-mo">${e(mh.vat_tu)} · ${__("gán ở {0}", [e(mh.vi_tri)])}</span>
 							</a>`
-							: `<div class="qmtc-trong">${__("Chưa mặt hàng nào giữ vị trí này")}</div>`
+							: `<div class="qmtc-trong">${__(
+									"Chưa mặt hàng nào giữ vị trí này"
+							  )}</div>`
 					}
 				</div>
 				<div class="qmtc-muc">
@@ -370,13 +387,20 @@
 					${
 						hang.length
 							? `<div class="qmtc-bang">${hang
-									.map((x) => dong_hang(x, { hien_ten: true, hien_lo: !!x.so_lo, hien_o: d.la_nhom }))
+									.map((x) =>
+										dong_hang(x, {
+											hien_ten: true,
+											hien_lo: !!x.so_lo,
+											hien_o: d.la_nhom,
+										})
+									)
 									.join("")}</div>
 							${
 								d.so_dong_hang > hang.length
-									? `<div class="qmtc-trong">${__("… và {0} dòng nữa — xem báo cáo Tồn kho theo vị trí", [
-											d.so_dong_hang - hang.length,
-									  ])}</div>`
+									? `<div class="qmtc-trong">${__(
+											"… và {0} dòng nữa — xem báo cáo Tồn kho theo vị trí",
+											[d.so_dong_hang - hang.length]
+									  )}</div>`
 									: ""
 							}`
 							: `<div class="qmtc-trong">${__("Ô trống")}</div>`
@@ -390,12 +414,16 @@
 			<div class="qmtc-the qmtc-the-kho">
 				<div class="qmtc-dau">
 					<span class="qmtc-nhan-loai loai-kho">${nhan_loai("kho")}</span>
-					<a class="qmtc-ten-hang qmtc-ten-to" href="${lien_ket("warehouse", d.kho)}">${e(d.ten_kho || d.kho)}</a>
+					<a class="qmtc-ten-hang qmtc-ten-to" href="${lien_ket("warehouse", d.kho)}">${e(
+			d.ten_kho || d.kho
+		)}</a>
 					${d.ten_kho && d.ten_kho !== d.kho ? `<div class="qmtc-mo">${e(d.kho)}</div>` : ""}
 					<div class="qmtc-co-hang">
 						${
 							d.quan_ly_vi_tri
-								? `<span class="qmtc-co co-xanh">${__("Đang quản lý vị trí")}</span>`
+								? `<span class="qmtc-co co-xanh">${__(
+										"Đang quản lý vị trí"
+								  )}</span>`
 								: `<span class="qmtc-co">${__("Chưa bật quản lý vị trí")}</span>`
 						}
 					</div>
@@ -403,7 +431,9 @@
 				${
 					d.quan_ly_vi_tri
 						? `<div class="qmtc-thong-ke">
-							<div><div class="qmtc-so-to">${so(d.so_o)}</div><div class="qmtc-nhan">${__("ô đang dùng")}</div></div>
+							<div><div class="qmtc-so-to">${so(d.so_o)}</div><div class="qmtc-nhan">${__(
+								"ô đang dùng"
+						  )}</div></div>
 							<div><div class="qmtc-so-to">${so(d.so_o_co_hang)}</div><div class="qmtc-nhan">${__(
 								"ô có hàng"
 						  )}</div></div>
@@ -505,7 +535,9 @@
 		const than = gia_tri
 			? `<a href="${lien_ket(duong, gia_tri)}" class="qmtc-chip-gia-tri">${e(gia_tri)}</a>`
 			: `<span class="qmtc-chip-gia-tri trong">${e(khi_trong)}</span>`;
-		return `<div class="qmtc-chip"><span class="qmtc-chip-nhan">${e(nhan)}</span>${than}</div>`;
+		return `<div class="qmtc-chip"><span class="qmtc-chip-nhan">${e(
+			nhan
+		)}</span>${than}</div>`;
 	}
 
 	// `trang_thai_han`/`nhan_loai` UỶ QUYỀN thẳng cho lớp luồng (vòng sửa 1, mục 2

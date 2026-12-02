@@ -30,7 +30,9 @@ frappe.ui.form.on("Item Location Preference", {
 					d.hide();
 					frappe.require(DUONG_CAY, () => {
 						const tru_ten = frm.is_new() ? null : frm.doc.name;
-						const dang_co = (frm.doc.vi_tri_gan || []).map((r) => r.vi_tri).filter(Boolean);
+						const dang_co = (frm.doc.vi_tri_gan || [])
+							.map((r) => r.vi_tri)
+							.filter(Boolean);
 						miyano_erp.warehouse_operations.chon_vi_tri(
 							v.kho,
 							(o) => {

@@ -136,7 +136,8 @@ function tao({ goi }) {
 	function _chuan_hoa_dong(ds) {
 		return (ds || []).map((d) => ({
 			...d,
-			o_goi_y: d.o_goi_y !== undefined && d.o_goi_y !== null ? d.o_goi_y : d.o_de_xuat || null,
+			o_goi_y:
+				d.o_goi_y !== undefined && d.o_goi_y !== null ? d.o_goi_y : d.o_de_xuat || null,
 			ma_in_nhan_goi_y:
 				d.ma_in_nhan_goi_y !== undefined && d.ma_in_nhan_goi_y !== null
 					? d.ma_in_nhan_goi_y
@@ -402,7 +403,9 @@ function tao({ goi }) {
 			loi,
 			bao,
 			muc: loi.length ? "cam" : "xanh",
-			tieu_de_thanh_cong: da_dat.length ? _dich(CAU_TIEU_DE_THANH_CONG, [String(da_dat.length)]) : null,
+			tieu_de_thanh_cong: da_dat.length
+				? _dich(CAU_TIEU_DE_THANH_CONG, [String(da_dat.length)])
+				: null,
 			tieu_de_loi: loi.length ? _dich(CAU_TIEU_DE_LOI, [String(loi.length)]) : null,
 		};
 	}

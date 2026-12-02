@@ -174,7 +174,9 @@ function tao({ goi, gio, ngay }) {
 		// quét, không có gì để "vừa bắn trượt" mà nhớ lại.
 		if (!ma_sach) return { loai: "khong_ro", du_lieu: null, bao: "" };
 
-		const d = (await goi("miyano_erp.warehouse_operations.vitri.quet.tra_cuu", { ma: ma_sach })) || {};
+		const d =
+			(await goi("miyano_erp.warehouse_operations.vitri.quet.tra_cuu", { ma: ma_sach })) ||
+			{};
 		const loai = d.loai || "khong_ro";
 		const du_lieu = loai === "khong_ro" ? null : d;
 		const bao = loai === "khong_ro" ? _dich(CAU_KHONG_RO) : "";

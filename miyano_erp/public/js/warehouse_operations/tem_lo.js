@@ -340,7 +340,13 @@ miyano_erp.warehouse_operations.tem_lo = (function () {
 					"Số lô {0} dài {1} module ({2}mm), nên hai bên mã vạch chỉ còn {3}mm " +
 						"trắng thay vì {4}mm mà Code 128 cần. Vạch vẫn đúng 2 dot, nhưng máy " +
 						"quét có thể không bắt được mã ở góc nghiêng. Quét thử trước khi dán.",
-					[esc(ma), m, rong.toFixed(2), ((KHO.rong - rong) / 2).toFixed(2), YEN_TINH_MM.toFixed(2)]
+					[
+						esc(ma),
+						m,
+						rong.toFixed(2),
+						((KHO.rong - rong) / 2).toFixed(2),
+						YEN_TINH_MM.toFixed(2),
+					]
 				),
 			});
 		}
@@ -447,7 +453,9 @@ miyano_erp.warehouse_operations.tem_lo = (function () {
 			? ` style="font-size:${f6.co}pt"`
 			: "";
 		return `<div class="tem">
-	<div class="hang h1"><span class="f1"${kieu_f1}>${esc(o.F1)}</span><span class="f3">${esc(o.F3)}</span></div>
+	<div class="hang h1"><span class="f1"${kieu_f1}>${esc(o.F1)}</span><span class="f3">${esc(
+			o.F3
+		)}</span></div>
 	<div class="hang h2"><span class="f2">${esc(o.F2)}</span></div>
 	<div class="hang h3"><span class="f4">${esc(o.F4)}</span></div>
 	<div class="giua">
@@ -459,7 +467,11 @@ miyano_erp.warehouse_operations.tem_lo = (function () {
 	</div>
 	<div class="hang h6"><span class="f8">${esc(o.F8)}</span><span class="f7">${esc(o.F7)}</span></div>
 	<div class="hang h7 o-vach">
-		${hinh_vach ? `<div class="vach">${hinh_vach}</div>` : `<div class="khong-vach">${esc(__("KHÔNG CÓ MÃ VẠCH — GÕ TAY MÃ LÔ"))}</div>`}
+		${
+			hinh_vach
+				? `<div class="vach">${hinh_vach}</div>`
+				: `<div class="khong-vach">${esc(__("KHÔNG CÓ MÃ VẠCH — GÕ TAY MÃ LÔ"))}</div>`
+		}
 		<div class="f11">${esc(o.F11)}</div>
 	</div>
 </div>`;
@@ -716,7 +728,10 @@ ${co_chu}
 	 * đây phụ thuộc vào đúng `width: 2` / `margin: 0` của bộ kia.
 	 */
 	function may_vach() {
-		if (!miyano_erp.warehouse_operations.tem || !miyano_erp.warehouse_operations.tem.may_ve_ma_vach) {
+		if (
+			!miyano_erp.warehouse_operations.tem ||
+			!miyano_erp.warehouse_operations.tem.may_ve_ma_vach
+		) {
 			frappe.throw(
 				__(
 					"Chưa nạp tem_vi_tri.js — gọi frappe.require('/assets/miyano_erp/js/warehouse_operations/tem_vi_tri.js') trước tem_lo.js."

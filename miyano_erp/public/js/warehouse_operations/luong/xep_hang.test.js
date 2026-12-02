@@ -37,7 +37,12 @@ function _lo_co_tem(so_lo, o_tem) {
 		nguon: [{ o: o_tem, ma_in_nhan: o_tem, la_o_chua_xep: false, con_xep_duoc: 10 }],
 		tu_o_mac_dinh: o_tem,
 		o_tem: { o: o_tem, ma_in_nhan: o_tem, loi: null, kiem: true, chua_co_o: false },
-		goi_y: { den_o: o_tem, ma_in_nhan: o_tem, ly_do: "theo ô in trên tem lô " + so_lo, tem_hong: false },
+		goi_y: {
+			den_o: o_tem,
+			ma_in_nhan: o_tem,
+			ly_do: "theo ô in trên tem lô " + so_lo,
+			tem_hong: false,
+		},
 	};
 }
 
@@ -114,9 +119,17 @@ test("lô chưa có ô trên tem thì đòi đặt ô, không cho xếp", async 
 				don_vi: "Cái",
 				so_lo: "LO-2",
 				hsd: null,
-				nguon: [{ o: "ZZZ-CHUA-XEP", ma_in_nhan: null, la_o_chua_xep: true, con_xep_duoc: 5 }],
+				nguon: [
+					{ o: "ZZZ-CHUA-XEP", ma_in_nhan: null, la_o_chua_xep: true, con_xep_duoc: 5 },
+				],
 				tu_o_mac_dinh: "ZZZ-CHUA-XEP",
-				o_tem: { o: null, ma_in_nhan: null, kiem: true, chua_co_o: true, loi: "Lô LO-2 chưa có ô trên tem." },
+				o_tem: {
+					o: null,
+					ma_in_nhan: null,
+					kiem: true,
+					chua_co_o: true,
+					loi: "Lô LO-2 chưa có ô trên tem.",
+				},
 				goi_y: { den_o: null, ma_in_nhan: null, ly_do: "chưa gán", tem_hong: false },
 			}),
 		}),
@@ -259,9 +272,22 @@ test("đặt ô trên tem: quét ô rồi lô tự chuyển sang chờ xếp và
 						loai: "lo",
 						vat_tu: "VT",
 						so_lo: "LO-2",
-						nguon: [{ o: "CHUA-XEP", ma_in_nhan: null, la_o_chua_xep: true, con_xep_duoc: 5 }],
+						nguon: [
+							{
+								o: "CHUA-XEP",
+								ma_in_nhan: null,
+								la_o_chua_xep: true,
+								con_xep_duoc: 5,
+							},
+						],
 						tu_o_mac_dinh: "CHUA-XEP",
-						o_tem: { o: null, ma_in_nhan: null, kiem: true, chua_co_o: true, loi: "chưa có ô trên tem" },
+						o_tem: {
+							o: null,
+							ma_in_nhan: null,
+							kiem: true,
+							chua_co_o: true,
+							loi: "chưa có ô trên tem",
+						},
 						goi_y: {},
 					};
 				}

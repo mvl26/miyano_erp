@@ -39,8 +39,8 @@ frappe.ui.form.on("Item", {
 				// là bắt người dùng đi hết một hộp thoại cho một việc không làm được.
 				// Máy chủ vẫn tự kiểm quyền; đây chỉ là không mời người ta vào.
 				const duoc_gan =
-					frappe.model.can_create("Item Location Preference")
-					|| frappe.model.can_write("Item Location Preference");
+					frappe.model.can_create("Item Location Preference") ||
+					frappe.model.can_write("Item Location Preference");
 				if (!duoc_gan) return;
 
 				frm.add_custom_button(__("Gán vị trí"), () => hop_gan(frm, gan), __("Vị trí kho"));
@@ -61,9 +61,9 @@ function hien_vi_tri(frm, gan) {
 	const ds = gan.dong
 		.map(
 			(d) =>
-				`${esc(d.ma_in_nhan || d.vi_tri)} <span class="text-muted">(${esc(d.cap_do || "")}, ${esc(
-					d.kho || ""
-				)})</span>`
+				`${esc(d.ma_in_nhan || d.vi_tri)} <span class="text-muted">(${esc(
+					d.cap_do || ""
+				)}, ${esc(d.kho || "")})</span>`
 		)
 		.join(" · ");
 	const lien_ket = `<a href="/app/item-location-preference/${encodeURIComponent(gan.name)}">${__(
@@ -114,7 +114,10 @@ function hop_gan(frm, gan) {
 				})
 				.then(() => {
 					d.hide();
-					frappe.show_alert({ message: __("Đã lưu {0} vị trí.", [ds.length]), indicator: "green" });
+					frappe.show_alert({
+						message: __("Đã lưu {0} vị trí.", [ds.length]),
+						indicator: "green",
+					});
 					frm.reload_doc();
 				});
 			// Lỗi do `validate()` của bản gán ném ra và `frappe.call` tự hiện — không
@@ -140,7 +143,9 @@ function hop_gan(frm, gan) {
 					<td>${esc(x.cap_do || "")}</td>
 					<td>${esc(x.kho || "")}</td>
 					<td class="text-right">
-						<button class="btn btn-xs btn-default gvt-len" data-i="${i}" ${i === 0 ? "disabled" : ""}>↑</button>
+						<button class="btn btn-xs btn-default gvt-len" data-i="${i}" ${
+					i === 0 ? "disabled" : ""
+				}>↑</button>
 						<button class="btn btn-xs btn-default gvt-xuong" data-i="${i}" ${
 					i === ds.length - 1 ? "disabled" : ""
 				}>↓</button>
@@ -164,7 +169,8 @@ function hop_gan(frm, gan) {
 		const i = Number($n.attr("data-i"));
 		if ($n.hasClass("gvt-bo")) ds.splice(i, 1);
 		else if ($n.hasClass("gvt-len") && i > 0) [ds[i - 1], ds[i]] = [ds[i], ds[i - 1]];
-		else if ($n.hasClass("gvt-xuong") && i < ds.length - 1) [ds[i + 1], ds[i]] = [ds[i], ds[i + 1]];
+		else if ($n.hasClass("gvt-xuong") && i < ds.length - 1)
+			[ds[i + 1], ds[i]] = [ds[i], ds[i + 1]];
 		ve();
 	});
 
@@ -195,11 +201,18 @@ function hop_gan(frm, gan) {
 					miyano_erp.warehouse_operations.chon_vi_tri(
 						v.kho,
 						(o) => {
-							frappe.db.get_value("Storage Location", o, ["ma_in_nhan", "kho"]).then((r) => {
-								const sl = r.message || {};
-								ds.push({ vi_tri: o, ma_in_nhan: sl.ma_in_nhan || o, kho: sl.kho || v.kho, cap_do: ten_cap(o) });
-								ve();
-							});
+							frappe.db
+								.get_value("Storage Location", o, ["ma_in_nhan", "kho"])
+								.then((r) => {
+									const sl = r.message || {};
+									ds.push({
+										vi_tri: o,
+										ma_in_nhan: sl.ma_in_nhan || o,
+										kho: sl.kho || v.kho,
+										cap_do: ten_cap(o),
+									});
+									ve();
+								});
 						},
 						gan ? gan.name : null,
 						ds.map((x) => x.vi_tri)

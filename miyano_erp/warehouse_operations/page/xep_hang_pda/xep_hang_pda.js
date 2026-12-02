@@ -21,7 +21,10 @@
 //
 // Bọc IIFE: script trang Frappe chạy ở phạm vi toàn cục — xem `quet_ma_tra_cuu.js`.
 (function () {
-	const O_QUET = ["/assets/miyano_erp/js/warehouse_operations/o_quet.js", "/assets/miyano_erp/js/warehouse_operations/o_quet.css"];
+	const O_QUET = [
+		"/assets/miyano_erp/js/warehouse_operations/o_quet.js",
+		"/assets/miyano_erp/js/warehouse_operations/o_quet.css",
+	];
 	const LUONG_XEP_HANG = "/assets/miyano_erp/js/warehouse_operations/luong/xep_hang.js";
 
 	frappe.pages["xep-hang-pda"].on_page_load = function (wrapper) {
@@ -57,7 +60,9 @@
 			// từ chối, nên trang này không cần tự đọc `.message` của lỗi bị từ chối,
 			// chỉ cần biết là ĐÃ hỏng để dừng đúng chỗ (giống hệt cách trang GỐC dùng
 			// `frappe.xcall` trước khi tách lớp).
-			this._luong = miyano_erp.warehouse_operations.luong.xep_hang.tao({ goi: frappe.xcall });
+			this._luong = miyano_erp.warehouse_operations.luong.xep_hang.tao({
+				goi: frappe.xcall,
+			});
 			// Bản sao ĐỌC của trạng thái luồng — làm mới bằng `_dong_bo()` ngay sau
 			// MỌI lời gọi luồng, trước khi `ve()` đọc nó. Không đọc thẳng
 			// `this._luong.trang_thai()` rải rác trong từng hàm vẽ vì `ve()` được gọi
@@ -93,14 +98,22 @@
 				khi_quet: (ma) => this.quet(ma),
 			});
 
-			this.$goc.on("click", ".xh-chon-kho", (ev) => this.chon_kho($(ev.currentTarget).attr("data-kho")));
-			this.$goc.on("click", ".xh-nguon", (ev) => this.chon_nguon($(ev.currentTarget).attr("data-o")));
+			this.$goc.on("click", ".xh-chon-kho", (ev) =>
+				this.chon_kho($(ev.currentTarget).attr("data-kho"))
+			);
+			this.$goc.on("click", ".xh-nguon", (ev) =>
+				this.chon_nguon($(ev.currentTarget).attr("data-o"))
+			);
 			this.$goc.on("click", ".xh-bo-lo", () => this.bo_lo());
 			this.$goc.on("click", ".xh-dat-o-tem", () => this.bat_dau_dat_o());
 			this.$goc.on("click", ".xh-huy-dat-o", () => this.huy_dat_o());
-			this.$goc.on("click", ".xh-xoa-dong", (ev) => this.xoa_dong($(ev.currentTarget).attr("data-dong")));
+			this.$goc.on("click", ".xh-xoa-dong", (ev) =>
+				this.xoa_dong($(ev.currentTarget).attr("data-dong"))
+			);
 			this.$goc.on("click", ".xh-hoan-tat", () => this.hoan_tat());
-			this.$goc.on("click", ".xh-cong-tru", (ev) => this.cong_tru(Number($(ev.currentTarget).attr("data-buoc"))));
+			this.$goc.on("click", ".xh-cong-tru", (ev) =>
+				this.cong_tru(Number($(ev.currentTarget).attr("data-buoc")))
+			);
 			this.$goc.on("input", ".xh-so-luong", (ev) => {
 				// KHÔNG vẽ lại khi đang gõ (mất vị trí con trỏ) — chỉ cập nhật trạng
 				// thái; `change` bên dưới vẽ lại lúc gõ xong để hiện giá trị đã kẹp.
@@ -158,7 +171,13 @@
 				.quet(ma)
 				.then((kq) => {
 					this._dong_bo();
-					rung(kq.buoc === "da_ghi" ? [40, 40, 40] : kq.muc === "do" ? [80, 60, 80, 60, 80] : [80, 60, 80]);
+					rung(
+						kq.buoc === "da_ghi"
+							? [40, 40, 40]
+							: kq.muc === "do"
+							? [80, 60, 80, 60, 80]
+							: [80, 60, 80]
+					);
 					if (kq.bao) this.bao(kq.bao, kq.muc);
 					else this.bao();
 					this.ve();
@@ -244,10 +263,10 @@
 			const ten = this.st.phieu.name;
 			const so_dong = this.st.phieu.dong.length;
 			hoi({
-				noi_dung: __("Ghi phiếu <b>{0}</b> ({1} dòng) vào sổ vị trí? Sau khi ghi, tồn theo ô đổi ngay.", [
-					e(ten),
-					so_dong,
-				]),
+				noi_dung: __(
+					"Ghi phiếu <b>{0}</b> ({1} dòng) vào sổ vị trí? Sau khi ghi, tồn theo ô đổi ngay.",
+					[e(ten), so_dong]
+				),
 				nhan: __("Ghi phiếu"),
 				khi_dong_y: () => {
 					this.dang_gui = true;
@@ -313,7 +332,9 @@
 		_bao_voi_lien_ket(chu, muc, href, nhan) {
 			const $tb = this.$goc.find(".xh-thong-bao");
 			$tb.html(
-				`<div class="xh-bao muc-${muc || "xam"}">${_dam(chu)} <a href="${e(href)}">${e(nhan)}</a></div>`
+				`<div class="xh-bao muc-${muc || "xam"}">${_dam(chu)} <a href="${e(href)}">${e(
+					nhan
+				)}</a></div>`
 			);
 		}
 
@@ -330,7 +351,9 @@
 		ve_dau_trang() {
 			const $d = this.$goc.find(".xh-dau-trang");
 			if (!this.st.kho_ds.length) {
-				$d.html(`<div class="xh-bao muc-cam">${__("Chưa kho nào bật quản lý vị trí.")}</div>`);
+				$d.html(
+					`<div class="xh-bao muc-cam">${__("Chưa kho nào bật quản lý vị trí.")}</div>`
+				);
 				return;
 			}
 			if (!this.st.kho) {
@@ -338,14 +361,21 @@
 					<div class="xh-tieu-de-muc">${__("Chọn kho")}</div>
 					<div class="xh-chon-kho-ds">
 						${this.st.kho_ds
-							.map((k) => `<button type="button" class="xh-chon-kho" data-kho="${e(k)}">${e(k)}</button>`)
+							.map(
+								(k) =>
+									`<button type="button" class="xh-chon-kho" data-kho="${e(
+										k
+									)}">${e(k)}</button>`
+							)
 							.join("")}
 					</div>`);
 				return;
 			}
 			const doi_kho =
 				this.st.kho_ds.length > 1 && !this.st.cho
-					? `<button type="button" class="xh-lien-ket-nho xh-chon-kho" data-kho="">${__("Đổi")}</button>`
+					? `<button type="button" class="xh-lien-ket-nho xh-chon-kho" data-kho="">${__(
+							"Đổi"
+					  )}</button>`
 					: "";
 			const phieu = this.st.phieu
 				? `<a class="xh-ma-phieu" href="/app/location-transfer/${encodeURIComponent(
@@ -395,7 +425,11 @@
 				.map(
 					(n) => `
 					<button type="button" class="xh-nguon ${n.o === c.tu_o ? "dang-chon" : ""}" data-o="${e(n.o)}">
-						${n.la_o_chua_xep ? `<span>${__("Chưa xếp")}</span>` : `<span class="xh-ma">${e(n.ma_in_nhan || n.o)}</span>`}
+						${
+							n.la_o_chua_xep
+								? `<span>${__("Chưa xếp")}</span>`
+								: `<span class="xh-ma">${e(n.ma_in_nhan || n.o)}</span>`
+						}
 						<span class="xh-nguon-sl">${so(n.con_xep_duoc)}</span>
 					</button>`
 				)
@@ -422,7 +456,9 @@
 						</div>
 						${c.so_lo ? `<div class="xh-ma-to">${e(c.so_lo_hien_thi || c.so_lo)}</div>` : ""}
 						<div class="xh-ten-hang">${e(c.ten_hang)}</div>
-						<div class="xh-mo">${e(c.vat_tu)}${c.hsd ? " · HSD " + e(frappe.datetime.str_to_user(c.hsd)) : ""}</div>
+						<div class="xh-mo">${e(c.vat_tu)}${
+				c.hsd ? " · HSD " + e(frappe.datetime.str_to_user(c.hsd)) : ""
+			}</div>
 					</div>
 
 					<div class="xh-muc">
@@ -471,7 +507,9 @@
 							</div>
 						</div>
 						<div class="xh-dong-sl">${so(d.so_luong)}<small>${e(d.don_vi || "")}</small></div>
-						<button type="button" class="xh-xoa-dong" data-dong="${e(d.name)}" title="${__("Bỏ dòng")}">×</button>
+						<button type="button" class="xh-xoa-dong" data-dong="${e(d.name)}" title="${__(
+							"Bỏ dòng"
+						)}">×</button>
 					</div>`
 					)
 					.join("")}`);

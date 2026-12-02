@@ -39,10 +39,13 @@ frappe.ui.form.on("Batch", {
 			nut_phieu_nhap_lo(frm);
 			frappe.xcall(O_TEM_API + "thong_tin_o_tem", { so_lo: frm.doc.name }).then((t) => {
 				if (!t) return;
-				if (t.loi) frm.dashboard.set_headline_alert(frappe.utils.escape_html(t.loi), "red");
+				if (t.loi)
+					frm.dashboard.set_headline_alert(frappe.utils.escape_html(t.loi), "red");
 				else if (!t.o)
 					frm.dashboard.set_headline_alert(
-						__("Lô chưa có ô trên tem — chưa xếp vào ô nào được. Bấm \"Đặt ô trên tem\"."),
+						__(
+							'Lô chưa có ô trên tem — chưa xếp vào ô nào được. Bấm "Đặt ô trên tem".'
+						),
 						"orange"
 					);
 				if (!t.duoc_doi) return;
@@ -62,15 +65,17 @@ frappe.ui.form.on("Batch", {
 // Từ lô đi ngược về phiếu khai ra nó là đường thật: tem rách hay sai hạn dùng thì
 // người ta cầm số lô trong tay, không nhớ phiếu nào.
 function nut_phieu_nhap_lo(frm) {
-	frappe.xcall("miyano_erp.warehouse_operations.vitri.luong_nhap.phieu_nhap_lo_cua_lo", {
-		so_lo: frm.doc.name,
-	}).then((ds) => {
-		if (!ds || !ds.length) return;
-		frm.add_custom_button(__("Xem phiếu nhập lô"), () => {
-			if (ds.length === 1) frappe.set_route("Form", "Batch Entry", ds[0]);
-			else frappe.set_route("List", "Batch Entry", { name: ["in", ds] });
+	frappe
+		.xcall("miyano_erp.warehouse_operations.vitri.luong_nhap.phieu_nhap_lo_cua_lo", {
+			so_lo: frm.doc.name,
+		})
+		.then((ds) => {
+			if (!ds || !ds.length) return;
+			frm.add_custom_button(__("Xem phiếu nhập lô"), () => {
+				if (ds.length === 1) frappe.set_route("Form", "Batch Entry", ds[0]);
+				else frappe.set_route("List", "Batch Entry", { name: ["in", ds] });
+			});
 		});
-	});
 }
 
 function in_nhan(frm) {
@@ -84,15 +89,21 @@ function in_nhan(frm) {
 
 function doi_o_tem(frm, t) {
 	const d = new frappe.ui.Dialog({
-		title: t.o ? __("Đổi ô trên tem lô {0}", [frm.doc.name]) : __("Đặt ô trên tem lô {0}", [frm.doc.name]),
+		title: t.o
+			? __("Đổi ô trên tem lô {0}", [frm.doc.name])
+			: __("Đặt ô trên tem lô {0}", [frm.doc.name]),
 		fields: [
 			{
 				fieldtype: "HTML",
 				options: t.o
-					? `<p>${__("Ô hiện in trên tem")}: <b>${frappe.utils.escape_html(t.o)}</b>. ${__(
+					? `<p>${__("Ô hiện in trên tem")}: <b>${frappe.utils.escape_html(
+							t.o
+					  )}</b>. ${__(
 							"Sau khi đổi, lô chỉ xếp được vào ô mới — in lại tem và dán đè tem cũ."
 					  )}</p>`
-					: `<p>${__("Lô chỉ xếp được vào ô chọn ở đây. Lưu xong in tem và dán lên thùng.")}</p>`,
+					: `<p>${__(
+							"Lô chỉ xếp được vào ô chọn ở đây. Lưu xong in tem và dán lên thùng."
+					  )}</p>`,
 			},
 			{
 				fieldname: "o_moi",
@@ -113,11 +124,17 @@ function doi_o_tem(frm, t) {
 		primary_action_label: __("Lưu và in tem"),
 		primary_action(v) {
 			frappe
-				.xcall(O_TEM_API + "doi_o_tren_tem", { so_lo: frm.doc.name, o_moi: v.o_moi, ly_do: v.ly_do })
+				.xcall(O_TEM_API + "doi_o_tren_tem", {
+					so_lo: frm.doc.name,
+					o_moi: v.o_moi,
+					ly_do: v.ly_do,
+				})
 				.then((kq) => {
 					d.hide();
 					frappe.show_alert({
-						message: __("Ô trên tem: {0}. Đang in tem mới.", [frappe.utils.escape_html(kq.ma_in_nhan)]),
+						message: __("Ô trên tem: {0}. Đang in tem mới.", [
+							frappe.utils.escape_html(kq.ma_in_nhan),
+						]),
 						indicator: "green",
 					});
 					frm.reload_doc();

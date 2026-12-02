@@ -13,7 +13,8 @@ const DS = [
 	{ so_lo: "LO-1", vat_tu: "VT1", ton: 10, o_goi_y: "1A01", ly_do: "" },
 	{ so_lo: "LO-2", vat_tu: "VT2", ton: 5, o_goi_y: null, ly_do: "mặt hàng chưa gán vị trí" },
 ];
-const gia_lap = (bang) => (duong_dan, doi_so) => Promise.resolve(bang[duong_dan.split(".").pop()](doi_so));
+const gia_lap = (bang) => (duong_dan, doi_so) =>
+	Promise.resolve(bang[duong_dan.split(".").pop()](doi_so));
 
 test("nạp xong thì chỉ dòng CÓ ô gợi ý được chọn sẵn", async () => {
 	const l = tao({ goi: gia_lap({ lo_chua_co_o: () => DS }) });
@@ -31,10 +32,15 @@ test("dòng đã chọn mà chưa có ô thì KHÔNG cho đặt", async () => {
 });
 
 test("đặt xong trả về số dòng đã đặt và danh sách lỗi riêng", async () => {
-	const l = tao({ goi: gia_lap({
-		lo_chua_co_o: () => DS,
-		dat_o_hang_loat: () => ({ da_dat: ["LO-1"], loi: [{ so_lo: "LO-2", ly_do: "ô vừa bị mặt hàng khác chiếm" }] }),
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			lo_chua_co_o: () => DS,
+			dat_o_hang_loat: () => ({
+				da_dat: ["LO-1"],
+				loi: [{ so_lo: "LO-2", ly_do: "ô vừa bị mặt hàng khác chiếm" }],
+			}),
+		}),
+	});
 	await l.nap("K");
 	l.chon_tat_ca(true);
 	l.dat_o_cho_dong("LO-2", "1A02");
@@ -64,12 +70,26 @@ test("nap(kho) không gọi gì ngoài lo_chua_co_o", async () => {
 test("lo_chua_co_o dạng THẬT (o_de_xuat) cũng tự tick đúng dòng có gợi ý", async () => {
 	const THAT = [
 		{
-			so_lo: "LO-3", vat_tu: "VT3", ten_hang: "Ống nghe", ton: 7, dang_o: null,
-			o_de_xuat: "1A03", ma_in_nhan_de_xuat: "1A03-N", ly_do: null, hsd: "2027-01-01",
+			so_lo: "LO-3",
+			vat_tu: "VT3",
+			ten_hang: "Ống nghe",
+			ton: 7,
+			dang_o: null,
+			o_de_xuat: "1A03",
+			ma_in_nhan_de_xuat: "1A03-N",
+			ly_do: null,
+			hsd: "2027-01-01",
 		},
 		{
-			so_lo: "LO-4", vat_tu: "VT4", ten_hang: "Bơm tiêm", ton: 2, dang_o: null,
-			o_de_xuat: null, ma_in_nhan_de_xuat: null, ly_do: "không gợi ý được — xem Error Log", hsd: null,
+			so_lo: "LO-4",
+			vat_tu: "VT4",
+			ten_hang: "Bơm tiêm",
+			ton: 2,
+			dang_o: null,
+			o_de_xuat: null,
+			ma_in_nhan_de_xuat: null,
+			ly_do: "không gợi ý được — xem Error Log",
+			hsd: null,
 		},
 	];
 	const l = tao({ goi: gia_lap({ lo_chua_co_o: () => THAT }) });
@@ -90,13 +110,20 @@ test("lo_chua_co_o dạng THẬT (o_de_xuat) cũng tự tick đúng dòng có g�
 // `o`/`ma_in_nhan` của các lô đã đặt xong — màn cần chúng để mời in tem (đúng lỗi
 // Task 3 từng đánh rơi "Xem phiếu" khi gộp lớp, rule 7).
 test("dat_o_hang_loat dạng THẬT (xong/loi.loi) giữ nguyên o/ma_in_nhan của lô đã đặt", async () => {
-	const l = tao({ goi: gia_lap({
-		lo_chua_co_o: () => DS,
-		dat_o_hang_loat: () => ({
-			xong: [{ so_lo: "LO-1", o: "1A01", ma_in_nhan: "1A01-N" }],
-			loi: [{ so_lo: "LO-2", loi: "lô đã có ô trên tem (người khác vừa đặt) — nạp lại danh sách" }],
+	const l = tao({
+		goi: gia_lap({
+			lo_chua_co_o: () => DS,
+			dat_o_hang_loat: () => ({
+				xong: [{ so_lo: "LO-1", o: "1A01", ma_in_nhan: "1A01-N" }],
+				loi: [
+					{
+						so_lo: "LO-2",
+						loi: "lô đã có ô trên tem (người khác vừa đặt) — nạp lại danh sách",
+					},
+				],
+			}),
 		}),
-	}) });
+	});
 	await l.nap("K");
 	l.chon_tat_ca(true);
 	l.dat_o_cho_dong("LO-2", "1A02");
@@ -116,10 +143,12 @@ test("dat_o_hang_loat dạng THẬT (xong/loi.loi) giữ nguyên o/ma_in_nhan c�
 // phép thử bọc `tao()` không chạm tới (soát xét sau Playwright, xem báo cáo
 // Task 5 mục "phép thử người soát").
 test("dat() tự trả câu kết quả cho CẢ app (bao/muc) lẫn Desk (hai tiêu đề)", async () => {
-	const l = tao({ goi: gia_lap({
-		lo_chua_co_o: () => DS,
-		dat_o_hang_loat: () => ({ da_dat: ["LO-1"], loi: [{ so_lo: "LO-2", ly_do: "hỏng" }] }),
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			lo_chua_co_o: () => DS,
+			dat_o_hang_loat: () => ({ da_dat: ["LO-1"], loi: [{ so_lo: "LO-2", ly_do: "hỏng" }] }),
+		}),
+	});
 	await l.nap("K");
 	l.chon_tat_ca(true);
 	l.dat_o_cho_dong("LO-2", "1A02");
@@ -131,10 +160,12 @@ test("dat() tự trả câu kết quả cho CẢ app (bao/muc) lẫn Desk (hai t
 });
 
 test("dat() đặt trọn vẹn (không lỗi) thì mức xanh, không có tiêu đề lỗi", async () => {
-	const l = tao({ goi: gia_lap({
-		lo_chua_co_o: () => DS,
-		dat_o_hang_loat: () => ({ xong: [{ so_lo: "LO-1", o: "1A01" }], loi: [] }),
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			lo_chua_co_o: () => DS,
+			dat_o_hang_loat: () => ({ xong: [{ so_lo: "LO-1", o: "1A01" }], loi: [] }),
+		}),
+	});
 	await l.nap("K");
 	const kq = await l.dat();
 	assert.equal(kq.muc, "xanh");
@@ -146,9 +177,14 @@ test("dat() đặt trọn vẹn (không lỗi) thì mức xanh, không có tiêu
 // dùng, không dùng số liệu cũ để dựng câu hỏi xác nhận.
 test("hoi_dat() nạp lại từ máy chủ trước khi dựng câu hỏi, và không xoá lựa chọn", async () => {
 	let so_lan_nap = 0;
-	const l = tao({ goi: gia_lap({
-		lo_chua_co_o: () => { so_lan_nap += 1; return DS; },
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			lo_chua_co_o: () => {
+				so_lan_nap += 1;
+				return DS;
+			},
+		}),
+	});
 	await l.nap("K");
 	assert.equal(so_lan_nap, 1);
 	l.dat_o_cho_dong("LO-2", "1A02");
@@ -179,7 +215,11 @@ test("chon_tat_ca(true) chỉ chọn dòng đang có ô", async () => {
 	l.chon_tat_ca(true);
 	const st = l.trang_thai();
 	assert.equal(st.dong.find((d) => d.so_lo === "LO-1").chon, true);
-	assert.equal(st.dong.find((d) => d.so_lo === "LO-2").chon, false, "LO-2 chưa có ô — không tự chọn");
+	assert.equal(
+		st.dong.find((d) => d.so_lo === "LO-2").chon,
+		false,
+		"LO-2 chưa có ô — không tự chọn"
+	);
 });
 
 test("chon_tat_ca(false) bỏ chọn hết, kể cả dòng có ô", async () => {
@@ -196,7 +236,11 @@ test("chon_tat_ca(false) bỏ chọn hết, kể cả dòng có ô", async () =>
 test("chon_tat_ca(true) KHÔNG ghi đè dòng người dùng đã tự bỏ chọn tay", async () => {
 	const l = tao({ goi: gia_lap({ lo_chua_co_o: () => DS }) });
 	await l.nap("K");
-	assert.equal(l.trang_thai().dong.find((d) => d.so_lo === "LO-1").chon, true, "LO-1 tự chọn sẵn (có gợi ý)");
+	assert.equal(
+		l.trang_thai().dong.find((d) => d.so_lo === "LO-1").chon,
+		true,
+		"LO-1 tự chọn sẵn (có gợi ý)"
+	);
 	l.chon("LO-1", false); // người dùng TỰ tay bỏ chọn LO-1
 	l.chon_tat_ca(true);
 	assert.equal(
@@ -211,10 +255,16 @@ test("chon_tat_ca(true) KHÔNG ghi đè dòng người dùng đã tự bỏ ch�
 // định và lý do đầy đủ ở đầu `dat_o.js` và trong báo cáo Task 5.
 test("mo() với đúng một kho quản lý vị trí thì tự chọn và nạp luôn", async () => {
 	let goi_lo_chua_co_o = 0;
-	const l = tao({ goi: gia_lap({
-		phieu_xep_dang_lam: () => ({ kho_ds: ["K1"], kho: "K1", phieu: null }),
-		lo_chua_co_o: (d) => { goi_lo_chua_co_o += 1; assert.equal(d.kho, "K1"); return DS; },
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			phieu_xep_dang_lam: () => ({ kho_ds: ["K1"], kho: "K1", phieu: null }),
+			lo_chua_co_o: (d) => {
+				goi_lo_chua_co_o += 1;
+				assert.equal(d.kho, "K1");
+				return DS;
+			},
+		}),
+	});
 	const st = await l.mo();
 	assert.equal(st.kho, "K1");
 	assert.equal(goi_lo_chua_co_o, 1, "một kho duy nhất thì tự nạp luôn, không bắt chọn tay");
@@ -222,9 +272,11 @@ test("mo() với đúng một kho quản lý vị trí thì tự chọn và nạ
 });
 
 test("mo() với nhiều kho thì để trống, KHÔNG tự nạp lô của kho nào", async () => {
-	const l = tao({ goi: gia_lap({
-		phieu_xep_dang_lam: () => ({ kho_ds: ["K1", "K2"], kho: null, phieu: null }),
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			phieu_xep_dang_lam: () => ({ kho_ds: ["K1", "K2"], kho: null, phieu: null }),
+		}),
+	});
 	const st = await l.mo();
 	assert.equal(st.kho, null);
 	assert.deepEqual(st.kho_ds, ["K1", "K2"]);
@@ -243,12 +295,14 @@ test("N1 — `nap()` sang kho KHÁC phải dọn ô/tick gõ dở của kho cũ"
 	const KHO_A = [{ so_lo: "LO-9", vat_tu: "VT9", ton: 3, o_goi_y: null, ly_do: "" }];
 	const KHO_B = [{ so_lo: "LO-9", vat_tu: "VT9", ton: 7, o_goi_y: null, ly_do: "" }];
 	let kho_dang_hoi = null;
-	const l = tao({ goi: gia_lap({
-		lo_chua_co_o: ({ kho }) => {
-			kho_dang_hoi = kho;
-			return kho === "KHO-A" ? KHO_A : KHO_B;
-		},
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			lo_chua_co_o: ({ kho }) => {
+				kho_dang_hoi = kho;
+				return kho === "KHO-A" ? KHO_A : KHO_B;
+			},
+		}),
+	});
 	await l.nap("KHO-A");
 	l.dat_o_cho_dong("LO-9", "A-01-01"); // gõ dở một ô CỦA KHO A
 	assert.equal(l.trang_thai().dat_duoc, true, "ở kho A thì đúng là đặt được");
@@ -278,10 +332,16 @@ test("N1 — `nap()` CÙNG một kho thì giữ nguyên ô/tick đang làm dở"
 
 // `mo()` đi qua CÙNG một luật (không còn bản kiểm riêng của nó).
 test("N1 — `mo()` sang kho khác cũng dọn, `mo()` về đúng kho cũ thì không", async () => {
-	const l = tao({ goi: gia_lap({
-		phieu_xep_dang_lam: ({ kho }) => ({ kho_ds: ["K1", "K2"], kho: kho || "K1", phieu: null }),
-		lo_chua_co_o: () => DS,
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			phieu_xep_dang_lam: ({ kho }) => ({
+				kho_ds: ["K1", "K2"],
+				kho: kho || "K1",
+				phieu: null,
+			}),
+			lo_chua_co_o: () => DS,
+		}),
+	});
 	await l.mo("K1");
 	l.dat_o_cho_dong("LO-2", "1A02");
 	await l.mo("K1");
@@ -316,8 +376,16 @@ test("M5 — `chon_tat_ca(true)` chỉ chạm tập ĐANG LỌC", async () => {
 	// chạm vào dòng nào.
 	["LO-1", "LO-2", "LO-3"].forEach((x) => l.dat_o_cho_dong(x, ""));
 	const st = l.trang_thai();
-	assert.equal(st.dong.find((d) => d.so_lo === "LO-2").chon, true, "thẻ đang nhìn thấy: nút có ghim");
-	assert.equal(st.dong.find((d) => d.so_lo === "LO-1").chon, false, "lô KHÔNG nhìn thấy: nút không chạm tới");
+	assert.equal(
+		st.dong.find((d) => d.so_lo === "LO-2").chon,
+		true,
+		"thẻ đang nhìn thấy: nút có ghim"
+	);
+	assert.equal(
+		st.dong.find((d) => d.so_lo === "LO-1").chon,
+		false,
+		"lô KHÔNG nhìn thấy: nút không chạm tới"
+	);
 	assert.equal(st.dong.find((d) => d.so_lo === "LO-3").chon, false);
 	assert.equal(st.so_dong_chon, 1);
 });
@@ -331,7 +399,11 @@ test("M5 — `chon_tat_ca(false)` cũng chỉ chạm tập đang lọc (đối x
 	l.chon_tat_ca(false);
 	const st = l.trang_thai();
 	assert.equal(st.dong.find((d) => d.so_lo === "LO-1").chon, false, "đang hiện: bỏ chọn");
-	assert.equal(st.dong.find((d) => d.so_lo === "LO-2").chon, true, "bị lọc che: giữ nguyên quyết định cũ");
+	assert.equal(
+		st.dong.find((d) => d.so_lo === "LO-2").chon,
+		true,
+		"bị lọc che: giữ nguyên quyết định cũ"
+	);
 });
 
 test("M5 — đổi kho thì ô lọc reset; ô lọc không khớp gì thì luồng tự trả câu báo", async () => {
@@ -340,7 +412,11 @@ test("M5 — đổi kho thì ô lọc reset; ô lọc không khớp gì thì lu�
 	l.dat_bo_loc("khong-co-gi-khop");
 	const st = l.trang_thai();
 	assert.equal(st.dong_hien.length, 0);
-	assert.equal(st.cau_loc_trong, "Không có dòng nào khớp bộ lọc.", "câu này là của LUỒNG, không của lớp vẽ");
+	assert.equal(
+		st.cau_loc_trong,
+		"Không có dòng nào khớp bộ lọc.",
+		"câu này là của LUỒNG, không của lớp vẽ"
+	);
 	await l.nap("K2");
 	assert.equal(l.trang_thai().bo_loc, "", "kho mới thì ô lọc của kho cũ hết nghĩa");
 	assert.equal(l.trang_thai().cau_loc_trong, null);
@@ -351,14 +427,16 @@ test("M5 — đổi kho thì ô lọc reset; ô lọc không khớp gì thì lu�
 // đúng cái ô vừa bị từ chối.
 test("T1 — dòng bị máy chủ TỪ CHỐI không được tự tick lại sau `dat()`", async () => {
 	let lan = 0;
-	const l = tao({ goi: gia_lap({
-		// LO-1 đặt xong thì máy chủ không trả nó ở lần nạp sau nữa (nó đã có ô).
-		lo_chua_co_o: () => (++lan === 1 ? DS : DS.filter((d) => d.so_lo !== "LO-1")),
-		dat_o_hang_loat: () => ({
-			xong: [{ so_lo: "LO-1", o: "1A01" }],
-			loi: [{ so_lo: "LO-2", loi: "ô vừa bị mặt hàng khác chiếm" }],
+	const l = tao({
+		goi: gia_lap({
+			// LO-1 đặt xong thì máy chủ không trả nó ở lần nạp sau nữa (nó đã có ô).
+			lo_chua_co_o: () => (++lan === 1 ? DS : DS.filter((d) => d.so_lo !== "LO-1")),
+			dat_o_hang_loat: () => ({
+				xong: [{ so_lo: "LO-1", o: "1A01" }],
+				loi: [{ so_lo: "LO-2", loi: "ô vừa bị mặt hàng khác chiếm" }],
+			}),
 		}),
-	}) });
+	});
 	await l.nap("K");
 	l.dat_o_cho_dong("LO-2", "1A02");
 	assert.equal(l.so_dong_chon(), 2);
@@ -374,10 +452,15 @@ test("T1 — dòng bị máy chủ TỪ CHỐI không được tự tick lại s
 // Mặt còn lại của T1: người dùng SỬA ô của dòng lỗi là đang chữa nó — tick trở về
 // mặc định ("có ô thì tick"), không bắt bấm thêm một cú vào hộp kiểm.
 test("T1 — sửa ô của dòng vừa bị từ chối thì tick trở lại theo mặc định", async () => {
-	const l = tao({ goi: gia_lap({
-		lo_chua_co_o: () => DS,
-		dat_o_hang_loat: () => ({ xong: [], loi: [{ so_lo: "LO-1", loi: "ô đang có hàng khác" }] }),
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			lo_chua_co_o: () => DS,
+			dat_o_hang_loat: () => ({
+				xong: [],
+				loi: [{ so_lo: "LO-1", loi: "ô đang có hàng khác" }],
+			}),
+		}),
+	});
 	await l.nap("K");
 	await l.dat();
 	assert.equal(l.trang_thai().dong.find((d) => d.so_lo === "LO-1").chon, false);
@@ -389,11 +472,13 @@ test("T1 — sửa ô của dòng vừa bị từ chối thì tick trở lại t
 
 test("T1 — dòng ĐẶT XONG thì xoá hẳn tick/ô (nó biến khỏi danh sách lần nạp sau)", async () => {
 	let lan = 0;
-	const l = tao({ goi: gia_lap({
-		// Lần nạp sau khi đặt xong: LO-1 đã có ô nên máy chủ không trả nó nữa.
-		lo_chua_co_o: () => (++lan === 1 ? DS : DS.filter((d) => d.so_lo !== "LO-1")),
-		dat_o_hang_loat: () => ({ xong: [{ so_lo: "LO-1", o: "1A01" }], loi: [] }),
-	}) });
+	const l = tao({
+		goi: gia_lap({
+			// Lần nạp sau khi đặt xong: LO-1 đã có ô nên máy chủ không trả nó nữa.
+			lo_chua_co_o: () => (++lan === 1 ? DS : DS.filter((d) => d.so_lo !== "LO-1")),
+			dat_o_hang_loat: () => ({ xong: [{ so_lo: "LO-1", o: "1A01" }], loi: [] }),
+		}),
+	});
 	await l.nap("K");
 	await l.dat();
 	const st = l.trang_thai();

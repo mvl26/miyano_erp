@@ -45,7 +45,10 @@ function ve_xem_tem(frm) {
 	// một ô chứa hàng nào. `danh_sach_tem()` phía máy chủ cũng loại chúng ra —
 	// nếu ở đây vẫn vẽ một con tem thì form và lệnh in nói khác nhau.
 	if (frm.doc.is_group) {
-		nhan_nho(truong, __("Nút nhóm — không có kệ thật để dán tem. Tem chỉ in cho ô chứa hàng."));
+		nhan_nho(
+			truong,
+			__("Nút nhóm — không có kệ thật để dán tem. Tem chỉ in cho ô chứa hàng.")
+		);
 		return;
 	}
 

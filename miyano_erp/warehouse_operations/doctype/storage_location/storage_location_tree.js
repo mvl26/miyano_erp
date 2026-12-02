@@ -80,7 +80,10 @@ function hop_thoai(goc, danh_sach) {
 				fieldname: "kho_giay",
 				fieldtype: "Select",
 				label: __("Khổ tem"),
-				options: Object.keys(tem.KHO_GIAY).map((ma) => ({ value: ma, label: tem.KHO_GIAY[ma].ten })),
+				options: Object.keys(tem.KHO_GIAY).map((ma) => ({
+					value: ma,
+					label: tem.KHO_GIAY[ma].ten,
+				})),
 				default: tem.KHO_MAC_DINH,
 				reqd: 1,
 				onchange: () => ve_xem_truoc(),
@@ -119,7 +122,9 @@ function hop_thoai(goc, danh_sach) {
 					if (!tem.in_xap(r.message, so_ban, ma_kho)) {
 						frappe.msgprint({
 							title: __("Trình duyệt chặn cửa sổ in"),
-							message: __("Cho phép cửa sổ bật lên (pop-up) cho trang này rồi bấm In lại."),
+							message: __(
+								"Cho phép cửa sổ bật lên (pop-up) cho trang này rồi bấm In lại."
+							),
 							indicator: "red",
 						});
 					}

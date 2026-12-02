@@ -71,7 +71,8 @@ const CAU_KHONG_NHAN_RA = "Không nhận ra mã **{0}**.";
 const CAU_CAN_QUET_LO = "{0} có quản lý lô — quét tem LÔ trên thùng, không quét mã hàng.";
 const CAU_CHUA_CHON_KHO = "Chọn kho trước khi quét.";
 const CAU_LO_HET_HANG = "Lô **{0}** không còn hàng nào để xếp ở kho này (hoặc đã lên hết phiếu).";
-const CAU_TEM_VI_TRI_MA_CHUA_QUET_LO = "Đây là tem vị trí **{0}**. Quét tem LÔ trước, rồi mới quét tem ô.";
+const CAU_TEM_VI_TRI_MA_CHUA_QUET_LO =
+	"Đây là tem vị trí **{0}**. Quét tem LÔ trước, rồi mới quét tem ô.";
 const CAU_LO_O_NHIEU_O = "Lô này đang nằm ở nhiều ô — chạm chọn ô LẤY hàng ra trước.";
 const CAU_SO_LUONG_PHAI_DUONG = "Số lượng phải lớn hơn 0.";
 const CAU_SAI_O = "SAI Ô. Ô {0} không phải ô in trên tem lô {1} — tem ghi ô **{2}**.";
@@ -80,8 +81,7 @@ const CAU_QUET_O_DE_DAT_TEM = "Quét tem Ô muốn đặt làm ô trên tem củ
 const CAU_DA_DAT_O_TEM =
 	"Ô trên tem lô **{0}** giờ là **{1}**. NHỚ IN LẠI TEM trên máy tính và dán lên thùng. " +
 	"Quét tem ô đó lần nữa để xếp hàng vào.";
-const CAU_DA_DUYET =
-	"Đã ghi phiếu {0} — {1} dòng. Quét tem lô để bắt đầu phiếu mới.";
+const CAU_DA_DUYET = "Đã ghi phiếu {0} — {1} dòng. Quét tem lô để bắt đầu phiếu mới.";
 const CAU_DA_BO_DONG = "Đã bỏ một dòng.";
 
 function tao({ goi }) {
@@ -114,14 +114,22 @@ function tao({ goi }) {
 	function _goi_y_o_quet() {
 		if (!kho) return { chu: _dich("Chọn kho để bắt đầu"), nhan_manh: false };
 		if (cho_quet_dat_o && dat_o) {
-			return { chu: _dich("Quét tem Ô để đặt lên tem lô {0}", [_lo_ht(dat_o)]), nhan_manh: true };
+			return {
+				chu: _dich("Quét tem Ô để đặt lên tem lô {0}", [_lo_ht(dat_o)]),
+				nhan_manh: true,
+			};
 		}
 		if (cho) {
 			const g = cho.goi_y || {};
 			return g.theo_tem
-				? { chu: _dich("② Quét tem ô {0} (ô trên tem lô)", [g.ma_in_nhan || g.den_o]), nhan_manh: true }
+				? {
+						chu: _dich("② Quét tem ô {0} (ô trên tem lô)", [g.ma_in_nhan || g.den_o]),
+						nhan_manh: true,
+				  }
 				: {
-						chu: _dich("② Quét tem Ô trên kệ để xếp {0}", [_lo_ht(cho) || cho.ten_hang]),
+						chu: _dich("② Quét tem Ô trên kệ để xếp {0}", [
+							_lo_ht(cho) || cho.ten_hang,
+						]),
 						nhan_manh: true,
 				  };
 		}
@@ -144,7 +152,11 @@ function tao({ goi }) {
 		cho_quet_dat_o = false;
 		if (!d.nguon || !d.nguon.length) {
 			cho = null;
-			return { buoc: "cho_lo", bao: _dich(CAU_LO_HET_HANG, [_lo_ht(d) || d.vat_tu]), muc: "cam" };
+			return {
+				buoc: "cho_lo",
+				bao: _dich(CAU_LO_HET_HANG, [_lo_ht(d) || d.vat_tu]),
+				muc: "cam",
+			};
 		}
 		const t = d.o_tem || {};
 		if (t.kiem && t.loi) {
@@ -153,7 +165,14 @@ function tao({ goi }) {
 			// 20/09/2026) — `can_xac_nhan` báo cho lớp vẽ biết hiện nút "Đặt ô trên
 			// tem". Ô trên tem HỎNG là ca khác: đổi ô đã có là quyền trưởng kho, làm
 			// trên máy tính — không có nút, không có `can_xac_nhan`.
-			dat_o = t.chua_co_o ? { vat_tu: d.vat_tu, so_lo: d.so_lo, so_lo_hien_thi: d.so_lo_hien_thi, ten_hang: d.ten_hang } : null;
+			dat_o = t.chua_co_o
+				? {
+						vat_tu: d.vat_tu,
+						so_lo: d.so_lo,
+						so_lo_hien_thi: d.so_lo_hien_thi,
+						ten_hang: d.ten_hang,
+				  }
+				: null;
 			return {
 				buoc: "cho_lo",
 				bao: t.loi,
@@ -215,7 +234,11 @@ function tao({ goi }) {
 		if (g.theo_tem && o.ma_o !== g.den_o) {
 			return {
 				buoc: "cho_o",
-				bao: _dich(CAU_SAI_O, [o.ma_in_nhan || o.ma_o, _lo_ht(cho), g.ma_in_nhan || g.den_o]),
+				bao: _dich(CAU_SAI_O, [
+					o.ma_in_nhan || o.ma_o,
+					_lo_ht(cho),
+					g.ma_in_nhan || g.den_o,
+				]),
 				muc: "do",
 			};
 		}
@@ -307,7 +330,11 @@ function tao({ goi }) {
 
 		const d = await goi(API_QUET_DE_XEP, { kho, ma: ma_sach });
 		if (!d || !d.loai) {
-			return { buoc: cho ? "cho_o" : "cho_lo", bao: _dich(CAU_KHONG_NHAN_RA, [ma_sach]), muc: "xam" };
+			return {
+				buoc: cho ? "cho_o" : "cho_lo",
+				bao: _dich(CAU_KHONG_NHAN_RA, [ma_sach]),
+				muc: "xam",
+			};
 		}
 		if (d.loai === "can_quet_lo") {
 			return {
@@ -318,7 +345,11 @@ function tao({ goi }) {
 		}
 		if (d.loai === "lo") return _nhan_lo(d);
 		if (d.loai === "o") return _nhan_o(d);
-		return { buoc: cho ? "cho_o" : "cho_lo", bao: _dich(CAU_KHONG_NHAN_RA, [ma_sach]), muc: "xam" };
+		return {
+			buoc: cho ? "cho_o" : "cho_lo",
+			bao: _dich(CAU_KHONG_NHAN_RA, [ma_sach]),
+			muc: "xam",
+		};
 	}
 
 	function dat_so_luong(so) {

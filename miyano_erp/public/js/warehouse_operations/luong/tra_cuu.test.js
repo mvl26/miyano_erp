@@ -189,7 +189,9 @@ test("Task 5: `ngay` được TIÊM mà trả `null` (chưa đồng bộ máy ch
 	// cách tình cờ đọc đồng hồ máy mà không ai để ý.
 	const d = new Date();
 	const hai_so = (n) => String(n).padStart(2, "0");
-	const hom_nay_may_tram = `${d.getFullYear()}-${hai_so(d.getMonth() + 1)}-${hai_so(d.getDate())}`;
+	const hom_nay_may_tram = `${d.getFullYear()}-${hai_so(d.getMonth() + 1)}-${hai_so(
+		d.getDate()
+	)}`;
 	const kq = l.trang_thai_han(hom_nay_may_tram);
 	assert.deepEqual(
 		kq,
@@ -201,7 +203,11 @@ test("Task 5: `ngay` được TIÊM mà trả `null` (chưa đồng bộ máy ch
 test("Task 5: `gio` được TIÊM mà trả `null` → lịch sử vẫn ghi được, không ném lỗi", () => {
 	const l = tao({ goi: () => Promise.resolve({ loai: "lo", so_lo: "LO-1" }), gio: () => null });
 	return l.quet("LO-1").then(() => {
-		assert.equal(l.lich_su()[0].luc, null, "gio() trả null thì lịch sử cất nguyên null, không tự bịa giờ");
+		assert.equal(
+			l.lich_su()[0].luc,
+			null,
+			"gio() trả null thì lịch sử cất nguyên null, không tự bịa giờ"
+		);
 	});
 });
 
@@ -235,5 +241,9 @@ test("Task 5: `ngay`/`gio` được GỌI LẠI mỗi lần `trang_thai_han()`/`
 		"cùng một luồng phải thấy giá trị MỚI ngay lập tức, không cần dựng lại tao()"
 	);
 	await l.quet("LO-1");
-	assert.equal(l.lich_su()[0].luc, "08:00:00", "lượt quét SAU khi đồng bộ phải ghi đúng giờ mới");
+	assert.equal(
+		l.lich_su()[0].luc,
+		"08:00:00",
+		"lượt quét SAU khi đồng bộ phải ghi đúng giờ mới"
+	);
 });

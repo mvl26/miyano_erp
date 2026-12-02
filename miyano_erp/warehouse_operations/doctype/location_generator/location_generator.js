@@ -46,10 +46,13 @@ function xem_truoc(frm) {
 						callback: (r2) => {
 							frm.set_value("so_o_da_tao", r2.message.so_o_da_tao);
 							frm.save();
-							frappe.show_alert({ message: `Đã tạo ${r2.message.so_o_da_tao} ô.`, indicator: "green" });
+							frappe.show_alert({
+								message: `Đã tạo ${r2.message.so_o_da_tao} ô.`,
+								indicator: "green",
+							});
 						},
 					});
-				},
+				}
 			);
 		},
 	});

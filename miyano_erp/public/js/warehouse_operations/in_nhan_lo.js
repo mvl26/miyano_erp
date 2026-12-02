@@ -127,9 +127,9 @@ miyano_erp.warehouse_operations.in_nhan = (function () {
 					frappe.msgprint({
 						title: __("Trình duyệt chặn cửa sổ in"),
 						message: __(
-							"Nhãn đã dựng xong nhưng trình duyệt không cho mở cửa sổ mới. Cho phép "
-							+ "pop-up cho trang này rồi bấm lại — ô in trên tem đã được chốt nên "
-							+ "lần in sau ra đúng tờ tem này."
+							"Nhãn đã dựng xong nhưng trình duyệt không cho mở cửa sổ mới. Cho phép " +
+								"pop-up cho trang này rồi bấm lại — ô in trên tem đã được chốt nên " +
+								"lần in sau ra đúng tờ tem này."
 						),
 						indicator: "red",
 					});

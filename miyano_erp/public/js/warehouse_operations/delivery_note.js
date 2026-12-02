@@ -41,10 +41,12 @@
 
 	function in_tem_kien(frm, chi_chua_in) {
 		const chay = () =>
-			miyano_erp.warehouse_operations.tem_kien.in_tem(frm.doc.name, chi_chua_in).then((kq) => {
-				// `danh_dau_da_in` không đổi `modified` — tải lại chỉ để lấy số kiện đã in mới.
-				if (kq) frm.reload_doc();
-			});
+			miyano_erp.warehouse_operations.tem_kien
+				.in_tem(frm.doc.name, chi_chua_in)
+				.then((kq) => {
+					// `danh_dau_da_in` không đổi `modified` — tải lại chỉ để lấy số kiện đã in mới.
+					if (kq) frm.reload_doc();
+				});
 		frappe.require("/assets/miyano_erp/js/warehouse_operations/tem_kien.js", chay);
 	}
 
@@ -54,7 +56,9 @@
 	function mo_hop_lay_hang(frm) {
 		const mo = () =>
 			frappe.require("/assets/miyano_erp/js/warehouse_operations/lay_hang_dialog.js", () =>
-				miyano_erp.warehouse_operations.lay_hang_dialog.mo(frm.doc.name, () => frm.reload_doc())
+				miyano_erp.warehouse_operations.lay_hang_dialog.mo(frm.doc.name, () =>
+					frm.reload_doc()
+				)
 			);
 		if (frm.is_dirty()) frm.save().then(mo);
 		else mo();
@@ -102,9 +106,11 @@
 		const xong = t.so_dong_du + t.so_dong_chot_thieu;
 		const phu = [];
 		if (t.so_dong_chot_thieu) phu.push(__("{0} dòng chốt thiếu", [t.so_dong_chot_thieu]));
-		if (t.so_dong_khong_quet) phu.push(__("{0} dòng lấy tay (không quét)", [t.so_dong_khong_quet]));
+		if (t.so_dong_khong_quet)
+			phu.push(__("{0} dòng lấy tay (không quét)", [t.so_dong_khong_quet]));
 		if (t.tong_kien) phu.push(__("{0}/{1} kiện đã in tem", [t.so_kien_da_in, t.tong_kien]));
-		if (t.nguoi_lay && t.nguoi_lay.length) phu.push(__("người lấy: {0}", [t.nguoi_lay.map(e).join(", ")]));
+		if (t.nguoi_lay && t.nguoi_lay.length)
+			phu.push(__("người lấy: {0}", [t.nguoi_lay.map(e).join(", ")]));
 		const them = phu.length ? " · " + phu.join(" · ") : "";
 
 		let chu = null;
@@ -117,8 +123,9 @@
 		switch (t.trang_thai) {
 			case "chua_lay":
 				chu =
-					__("Chưa lấy dòng nào — có thể duyệt thẳng, hệ thống tự trừ vị trí theo hạn dùng (kể cả hàng chưa xếp lên kệ). Đã bắt đầu Lấy hàng trên PDA thì phải lấy đủ và in tem kiện mới duyệt được.") +
-					them;
+					__(
+						"Chưa lấy dòng nào — có thể duyệt thẳng, hệ thống tự trừ vị trí theo hạn dùng (kể cả hàng chưa xếp lên kệ). Đã bắt đầu Lấy hàng trên PDA thì phải lấy đủ và in tem kiện mới duyệt được."
+					) + them;
 				break;
 			case "dang_lay":
 				chu =
@@ -133,16 +140,17 @@
 			case "du":
 				if (t.so_kien_da_in < t.tong_kien) {
 					chu =
-						__("Đã lấy xong {0}/{1} dòng — còn {2} kiện chưa in tem, bấm In tem kiện.", [
-							xong,
-							t.so_dong_quet,
-							t.tong_kien - t.so_kien_da_in,
-						]) + them;
+						__(
+							"Đã lấy xong {0}/{1} dòng — còn {2} kiện chưa in tem, bấm In tem kiện.",
+							[xong, t.so_dong_quet, t.tong_kien - t.so_kien_da_in]
+						) + them;
 					mau = "orange";
 				} else {
 					chu =
-						__("Đã lấy xong {0}/{1} dòng, đủ tem kiện — sẵn sàng duyệt.", [xong, t.so_dong_quet]) +
-						them;
+						__("Đã lấy xong {0}/{1} dòng, đủ tem kiện — sẵn sàng duyệt.", [
+							xong,
+							t.so_dong_quet,
+						]) + them;
 					mau = "green";
 				}
 				break;

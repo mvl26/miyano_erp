@@ -17,7 +17,8 @@
 
 const NHAN_NUT_NHAP_LO = "Nhập lô & in nhãn";
 const NHAN_NUT_XEP = "Xếp hàng lên kệ";
-const PHUONG_THUC_CHAN_DOAN = "miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_doan_phieu_nhap";
+const PHUONG_THUC_CHAN_DOAN =
+	"miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_doan_phieu_nhap";
 const PHUONG_THUC_TIEN_DO = "miyano_erp.warehouse_operations.vitri.luong_nhap.tien_do_nhap_kho";
 
 frappe.ui.form.on("Purchase Receipt", {
@@ -47,18 +48,20 @@ frappe.ui.form.on("Purchase Receipt", {
 		if (frm.doc.docstatus === 1) {
 			// Phiếu đã duyệt không khai lô được nữa — chỉ còn đường XEM phiếu nhập
 			// lô đã làm cho nó (để in lại tem).
-			frappe.call({ method: PHUONG_THUC_CHAN_DOAN, args: { phieu_nhap: frm.doc.name } }).then((r) => {
-				const cd = r.message || {};
-				const phieu = cd.phieu_nhap_lo || [];
-				if (!phieu.length) return;
-				frm.add_custom_button(__("Xem phiếu nhập lô"), () => {
-					if (phieu.length === 1) {
-						frappe.set_route("Form", "Batch Entry", phieu[0]);
-					} else {
-						frappe.set_route("List", "Batch Entry", { phieu_nhap: frm.doc.name });
-					}
+			frappe
+				.call({ method: PHUONG_THUC_CHAN_DOAN, args: { phieu_nhap: frm.doc.name } })
+				.then((r) => {
+					const cd = r.message || {};
+					const phieu = cd.phieu_nhap_lo || [];
+					if (!phieu.length) return;
+					frm.add_custom_button(__("Xem phiếu nhập lô"), () => {
+						if (phieu.length === 1) {
+							frappe.set_route("Form", "Batch Entry", phieu[0]);
+						} else {
+							frappe.set_route("List", "Batch Entry", { phieu_nhap: frm.doc.name });
+						}
+					});
 				});
-			});
 		}
 	},
 });
@@ -100,10 +103,10 @@ function hien_tien_do(frm, t) {
 	let mau = "blue";
 	switch (t.trang_thai) {
 		case "can_khai_lo":
-			chu = __("Còn {0} dòng chưa khai lô — bấm <b>{1}</b> để gõ số lô nhà cung cấp và in tem.", [
-				t.dong_can_khai,
-				e(NHAN_NUT_NHAP_LO),
-			]);
+			chu = __(
+				"Còn {0} dòng chưa khai lô — bấm <b>{1}</b> để gõ số lô nhà cung cấp và in tem.",
+				[t.dong_can_khai, e(NHAN_NUT_NHAP_LO)]
+			);
 			mau = "orange";
 			break;
 		case "khai_du_cho_duyet":
@@ -114,10 +117,10 @@ function hien_tien_do(frm, t) {
 			// đúng các (kho, mặt hàng, lô) trên phiếu này, nên nếu lô đó còn hàng
 			// của phiếu nhập khác thì nó tính chung. Câu chữ vì thế không hứa
 			// "đúng bằng số của phiếu này".
-			chu = __("Hàng đã vào kho nhưng còn <b>{0}</b> đang ở ô <b>Chưa xếp vị trí</b> — bấm <b>{1}</b>.", [
-				so(t.tong_chua_xep),
-				e(NHAN_NUT_XEP),
-			]);
+			chu = __(
+				"Hàng đã vào kho nhưng còn <b>{0}</b> đang ở ô <b>Chưa xếp vị trí</b> — bấm <b>{1}</b>.",
+				[so(t.tong_chua_xep), e(NHAN_NUT_XEP)]
+			);
 			mau = "orange";
 			break;
 		case "da_xep":
@@ -186,30 +189,32 @@ function so(x) {
 
 function nhap_lo(frm) {
 	const tiep = () =>
-		frappe.call({ method: PHUONG_THUC_CHAN_DOAN, args: { phieu_nhap: frm.doc.name } }).then((r) => {
-			const cd = r.message || {};
+		frappe
+			.call({ method: PHUONG_THUC_CHAN_DOAN, args: { phieu_nhap: frm.doc.name } })
+			.then((r) => {
+				const cd = r.message || {};
 
-			// Đã có phiếu nhập lô NHÁP cho phiếu này → mở lại nó, không tạo phiếu
-			// thứ hai. Hai phiếu nháp cùng trỏ một phiếu nhập là hai chỗ gõ số lô
-			// cho cùng một dòng hàng.
-			if (cd.phieu_nhap_lo_nhap) {
-				frappe.set_route("Form", "Batch Entry", cd.phieu_nhap_lo_nhap);
-				return;
-			}
+				// Đã có phiếu nhập lô NHÁP cho phiếu này → mở lại nó, không tạo phiếu
+				// thứ hai. Hai phiếu nháp cùng trỏ một phiếu nhập là hai chỗ gõ số lô
+				// cho cùng một dòng hàng.
+				if (cd.phieu_nhap_lo_nhap) {
+					frappe.set_route("Form", "Batch Entry", cd.phieu_nhap_lo_nhap);
+					return;
+				}
 
-			if (!cd.dong_can_khai) {
-				frappe.msgprint({
-					title: __("Không có dòng nào cần khai lô"),
-					message: cd.cau_bao,
-					indicator: (cd.dong_go_tay || []).length ? "orange" : "blue",
-				});
-				return;
-			}
+				if (!cd.dong_can_khai) {
+					frappe.msgprint({
+						title: __("Không có dòng nào cần khai lô"),
+						message: cd.cau_bao,
+						indicator: (cd.dong_go_tay || []).length ? "orange" : "blue",
+					});
+					return;
+				}
 
-			// `batch_entry.js` tự nạp dòng hàng khi thấy một phiếu mới đã mang
-			// sẵn `phieu_nhap` mà bảng con còn trống.
-			frappe.new_doc("Batch Entry", { phieu_nhap: frm.doc.name });
-		});
+				// `batch_entry.js` tự nạp dòng hàng khi thấy một phiếu mới đã mang
+				// sẵn `phieu_nhap` mà bảng con còn trống.
+				frappe.new_doc("Batch Entry", { phieu_nhap: frm.doc.name });
+			});
 
 	// Phiếu chưa lưu hoặc đang sửa dở: lưu trước. Phiếu nhập lô trỏ tới phiếu
 	// nhập bằng TÊN và nạp dòng theo TÊN DÒNG — cả hai chỉ có sau khi lưu; và

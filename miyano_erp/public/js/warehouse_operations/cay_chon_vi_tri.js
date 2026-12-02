@@ -202,7 +202,9 @@ miyano_erp.warehouse_operations.chon_vi_tri = function (kho, khi_chon, tru_ten, 
 			// gõ tay — không cần escape.
 			const trong = n.so_o_trong ? ` · ${n.so_o_trong} ${__("ô trống")}` : "";
 			const khac = n.so_mat_hang_dang_co
-				? ` · <span class="text-warning">${n.so_mat_hang_dang_co} ${__("mặt hàng đang nằm")}</span>`
+				? ` · <span class="text-warning">${n.so_mat_hang_dang_co} ${__(
+						"mặt hàng đang nằm"
+				  )}</span>`
 				: "";
 			return `${nhan}<span class="small">${trong}${khac}</span>`;
 		},

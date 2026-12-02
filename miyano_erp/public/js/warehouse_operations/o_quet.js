@@ -51,8 +51,12 @@ frappe.provide("miyano_erp.warehouse_operations");
 						<input type="text" class="oq-nhap" inputmode="none"
 							autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
 							enterkeyhint="search" placeholder="${frappe.utils.escape_html(placeholder || "")}" />
-						<button type="button" class="oq-nut oq-nut-ban-phim" title="${__("Gõ tay")}">${HINH_BAN_PHIM}</button>
-						<button type="button" class="oq-nut oq-nut-camera" title="${__("Quét bằng camera")}">${HINH_MAY_ANH}</button>
+						<button type="button" class="oq-nut oq-nut-ban-phim" title="${__(
+							"Gõ tay"
+						)}">${HINH_BAN_PHIM}</button>
+						<button type="button" class="oq-nut oq-nut-camera" title="${__(
+							"Quét bằng camera"
+						)}">${HINH_MAY_ANH}</button>
 					</div>
 					<div class="oq-goi-y"></div>
 				</div>
@@ -84,7 +88,12 @@ frappe.provide("miyano_erp.warehouse_operations");
 			// Chạm vào chỗ trống thì trả focus cho ô quét. KHÔNG cướp focus khỏi
 			// liên kết, nút, ô nhập khác (số lượng), hay chữ đang bôi đen để chép.
 			$($vung).on("click", (ev) => {
-				if ($(ev.target).closest("a, button, input, select, textarea, label, [role=button]").length) return;
+				if (
+					$(ev.target).closest(
+						"a, button, input, select, textarea, label, [role=button]"
+					).length
+				)
+					return;
 				if (window.getSelection && String(window.getSelection())) return;
 				this.giu_focus();
 			});

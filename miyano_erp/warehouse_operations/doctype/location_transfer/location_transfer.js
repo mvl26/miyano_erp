@@ -32,7 +32,9 @@ frappe.ui.form.on("Location Transfer", {
 			frappe.show_alert({ message: __("Chọn kho trước khi quét."), indicator: "orange" });
 			return;
 		}
-		frappe.xcall(XEP_API + "quet_de_xep", { kho: frm.doc.kho, ma }).then((kq) => nhan_ma(frm, kq, ma));
+		frappe
+			.xcall(XEP_API + "quet_de_xep", { kho: frm.doc.kho, ma })
+			.then((kq) => nhan_ma(frm, kq, ma));
 	},
 
 	kho(frm) {
@@ -86,7 +88,9 @@ function lay_hang_chua_xep(frm, tuy_chon) {
 			if (!dong.length) {
 				frappe.msgprint({
 					title: __("Không có hàng chưa xếp"),
-					message: __("Kho {0} không còn hàng nào ở ô 'Chưa xếp vị trí'.", [frm.doc.kho]),
+					message: __("Kho {0} không còn hàng nào ở ô 'Chưa xếp vị trí'.", [
+						frm.doc.kho,
+					]),
 					indicator: "green",
 				});
 				return;
@@ -103,7 +107,9 @@ function lay_hang_chua_xep(frm, tuy_chon) {
 						bi_chan
 							.map(
 								(d) =>
-									`<li><b>${frappe.utils.escape_html(d.so_lo)}</b> (${frappe.utils.escape_html(
+									`<li><b>${frappe.utils.escape_html(
+										d.so_lo
+									)}</b> (${frappe.utils.escape_html(
 										d.vat_tu
 									)}): ${frappe.utils.escape_html(d.ly_do_goi_y || "")}</li>`
 							)
@@ -122,9 +128,9 @@ function lay_hang_chua_xep(frm, tuy_chon) {
 						title: __("Chưa xếp tự động được dòng nào"),
 						indicator: "orange",
 						message: __(
-							"Kho {0} còn {1} dòng chờ xếp, nhưng chưa dòng nào có ô đến (mặt hàng chưa "
-								+ "gán vị trí, hoặc lô chưa có ô trên tem). Gán vị trí cho mặt hàng, hoặc "
-								+ "bấm 'Lấy hàng chưa xếp' rồi điền ô bằng tay.",
+							"Kho {0} còn {1} dòng chờ xếp, nhưng chưa dòng nào có ô đến (mặt hàng chưa " +
+								"gán vị trí, hoặc lô chưa có ô trên tem). Gán vị trí cho mặt hàng, hoặc " +
+								"bấm 'Lấy hàng chưa xếp' rồi điền ô bằng tay.",
 							[frm.doc.kho, bo_qua.length]
 						),
 					});
@@ -204,15 +210,19 @@ function nhan_lo(frm, kq) {
 	const e = frappe.utils.escape_html;
 	const t = kq.o_tem || {};
 	if (t.kiem && t.loi) {
-		frappe.msgprint({ title: __("Không xếp được lô {0}", [e(kq.so_lo)]), indicator: "red", message: e(t.loi) });
+		frappe.msgprint({
+			title: __("Không xếp được lô {0}", [e(kq.so_lo)]),
+			indicator: "red",
+			message: e(t.loi),
+		});
 		return;
 	}
 	if (!(kq.nguon || []).length) {
 		frappe.show_alert({
-			message: __("{0}{1}: không còn hàng nào để xếp ở kho này (hoặc đã lên hết phiếu xếp PDA của bạn).", [
-				e(kq.vat_tu),
-				kq.so_lo ? " · " + e(kq.so_lo) : "",
-			]),
+			message: __(
+				"{0}{1}: không còn hàng nào để xếp ở kho này (hoặc đã lên hết phiếu xếp PDA của bạn).",
+				[e(kq.vat_tu), kq.so_lo ? " · " + e(kq.so_lo) : ""]
+			),
 			indicator: "orange",
 		});
 		return;
@@ -222,7 +232,12 @@ function nhan_lo(frm, kq) {
 	// `con_xep_duoc` của máy chủ chỉ trừ phiếu PDA nháp của người dùng, không
 	// biết các dòng CHƯA LƯU trên form này — tự trừ tiếp ở đây.
 	const da_len = (frm.doc.items || [])
-		.filter((r) => r.vat_tu === kq.vat_tu && (r.so_lo || null) === (kq.so_lo || null) && r.tu_o === tu_o)
+		.filter(
+			(r) =>
+				r.vat_tu === kq.vat_tu &&
+				(r.so_lo || null) === (kq.so_lo || null) &&
+				r.tu_o === tu_o
+		)
 		.reduce((a, r) => a + flt(r.so_luong), 0);
 	const con = nguon ? flt(nguon.con_xep_duoc) - da_len : 0;
 	if (tu_o && con <= 0) {
@@ -254,7 +269,9 @@ function nhan_lo(frm, kq) {
 						e(t.ma_in_nhan || t.o),
 				  ])
 				: __("Đã thêm {0}. Quét tem ô đến.", [e(kq.ten_hang)])
-			: __("Đã thêm {0} — lô đang ở nhiều ô, chọn 'Từ ô' và số lượng trên dòng.", [e(kq.ten_hang)]),
+			: __("Đã thêm {0} — lô đang ở nhiều ô, chọn 'Từ ô' và số lượng trên dòng.", [
+					e(kq.ten_hang),
+			  ]),
 		indicator: "blue",
 	});
 }
@@ -264,7 +281,10 @@ function nhan_o(frm, kq) {
 	const cho = frm.__cho_o;
 	const r = cho && (frm.doc.items || []).find((x) => x.name === cho.dong);
 	if (!r) {
-		frappe.show_alert({ message: __("Quét tem LÔ trước, rồi mới quét tem ô."), indicator: "orange" });
+		frappe.show_alert({
+			message: __("Quét tem LÔ trước, rồi mới quét tem ô."),
+			indicator: "orange",
+		});
 		return;
 	}
 	if (cho.kiem) {
@@ -272,18 +292,23 @@ function nhan_o(frm, kq) {
 			frappe.msgprint({
 				title: __("Sai ô"),
 				indicator: "red",
-				message: __("Ô {0} không phải ô in trên tem lô {1}. Tem ghi ô <b>{2}</b> — xếp đúng ô đó.", [
-					e(kq.ma_in_nhan || kq.ma_o),
-					e(r.so_lo),
-					e(cho.ma_in_nhan || cho.den_o),
-				]),
+				message: __(
+					"Ô {0} không phải ô in trên tem lô {1}. Tem ghi ô <b>{2}</b> — xếp đúng ô đó.",
+					[e(kq.ma_in_nhan || kq.ma_o), e(r.so_lo), e(cho.ma_in_nhan || cho.den_o)]
+				),
 			});
 			return;
 		}
-		frappe.show_alert({ message: __("Đúng ô {0}.", [e(kq.ma_in_nhan || kq.ma_o)]), indicator: "green" });
+		frappe.show_alert({
+			message: __("Đúng ô {0}.", [e(kq.ma_in_nhan || kq.ma_o)]),
+			indicator: "green",
+		});
 	} else {
 		frappe.model.set_value(r.doctype, r.name, "den_o", kq.ma_o);
-		frappe.show_alert({ message: __("Đến ô {0}.", [e(kq.ma_in_nhan || kq.ma_o)]), indicator: "green" });
+		frappe.show_alert({
+			message: __("Đến ô {0}.", [e(kq.ma_in_nhan || kq.ma_o)]),
+			indicator: "green",
+		});
 	}
 	frm.__cho_o = null;
 }

@@ -33,16 +33,19 @@ miyano_erp.warehouse_operations.tem_kien = (function () {
 					.xcall(M_DU_LIEU, { phieu, chi_chua_in })
 					.then((tem) => {
 						if (!tem || !tem.length) {
-							frappe.show_alert({ message: __("Không còn kiện nào chưa in tem."), indicator: "blue" });
+							frappe.show_alert({
+								message: __("Không còn kiện nào chưa in tem."),
+								indicator: "blue",
+							});
 							return xong(null);
 						}
 						if (!miyano_erp.warehouse_operations.tem_lo.in_xap(tem)) {
 							frappe.msgprint({
 								title: __("Trình duyệt chặn cửa sổ in"),
 								message: __(
-									"Chưa in được tem kiện: trình duyệt không cho mở cửa sổ mới. "
-										+ "Cho phép pop-up cho trang này rồi bấm lại. Chưa kiện nào được "
-										+ "đánh dấu đã in."
+									"Chưa in được tem kiện: trình duyệt không cho mở cửa sổ mới. " +
+										"Cho phép pop-up cho trang này rồi bấm lại. Chưa kiện nào được " +
+										"đánh dấu đã in."
 								),
 								indicator: "red",
 							});

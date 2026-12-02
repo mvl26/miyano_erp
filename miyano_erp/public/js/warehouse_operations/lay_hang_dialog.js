@@ -89,12 +89,26 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 				this.ve();
 			});
 			$g.on("click", ".lhd-doi-lo", () => this.nhan_lo_khac());
-			$g.on("click", ".lhd-bo-luot", (ev) => this.goi("bo_dong_da_lay", { ten_dong: $(ev.currentTarget).attr("data-luot") }, __("Đã bỏ một lượt lấy.")));
-			$g.on("click", ".lhd-chot-thieu", (ev) => this.chot_thieu($(ev.currentTarget).attr("data-dong")));
-			$g.on("click", ".lhd-bo-chot-thieu", (ev) =>
-				this.goi("bo_chot_thieu", { dong_hang: $(ev.currentTarget).attr("data-dong") }, __("Đã gỡ cờ chốt thiếu."))
+			$g.on("click", ".lhd-bo-luot", (ev) =>
+				this.goi(
+					"bo_dong_da_lay",
+					{ ten_dong: $(ev.currentTarget).attr("data-luot") },
+					__("Đã bỏ một lượt lấy.")
+				)
 			);
-			$g.on("click", ".lhd-in-tem", (ev) => this.in_tem(Number($(ev.currentTarget).attr("data-chua-in"))));
+			$g.on("click", ".lhd-chot-thieu", (ev) =>
+				this.chot_thieu($(ev.currentTarget).attr("data-dong"))
+			);
+			$g.on("click", ".lhd-bo-chot-thieu", (ev) =>
+				this.goi(
+					"bo_chot_thieu",
+					{ dong_hang: $(ev.currentTarget).attr("data-dong") },
+					__("Đã gỡ cờ chốt thiếu.")
+				)
+			);
+			$g.on("click", ".lhd-in-tem", (ev) =>
+				this.in_tem(Number($(ev.currentTarget).attr("data-chua-in")))
+			);
 			$g.on("click", ".lhd-hoan-tat", () => this.hoan_tat());
 			$g.on("change", ".lhd-don-vi", (ev) => this.doi_don_vi(ev.currentTarget.value));
 			$g.on("input change", ".lhd-so-luong", (ev) => {
@@ -142,17 +156,19 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 				d = d || { loai: null };
 				if ((d.loai === "lo" || d.loai === "lo_khac") && d.het_han) {
 					const hsd = d.hsd ? frappe.datetime.str_to_user(d.hsd) : "—";
-					return this.bao(__("CHẶN: lô <b>{0}</b> đã hết hạn ngày {1}.", [e(lo_ht(d)), e(hsd)]), "do");
+					return this.bao(
+						__("CHẶN: lô <b>{0}</b> đã hết hạn ngày {1}.", [e(lo_ht(d)), e(hsd)]),
+						"do"
+					);
 				}
 				// HSD khách yêu cầu (19/10/2026): máy chủ cũng chặn khi ghi/đổi/tách lô.
 				if ((d.loai === "lo" || d.loai === "lo_khac") && d.duoi_han_khach) {
 					const ngay = (x) => (x ? frappe.datetime.str_to_user(x) : "—");
 					return this.bao(
-						__("CHẶN: lô <b>{0}</b> HSD {1} thấp hơn HSD khách yêu cầu (đến {2}) — lấy lô khác, hoặc nhờ kinh doanh ghi ngoại lệ trên đơn.", [
-							e(d.so_lo),
-							e(ngay(d.hsd)),
-							e(ngay(d.han_khach)),
-						]),
+						__(
+							"CHẶN: lô <b>{0}</b> HSD {1} thấp hơn HSD khách yêu cầu (đến {2}) — lấy lô khác, hoặc nhờ kinh doanh ghi ngoại lệ trên đơn.",
+							[e(d.so_lo), e(ngay(d.hsd)), e(ngay(d.han_khach))]
+						),
 						"do"
 					);
 				}
@@ -160,16 +176,25 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 				if (d.loai === "lo_khac") return this.hoi_doi_lo(d);
 				if (d.loai === "o") return this.nhan_o(d);
 				if (d.loai === "can_quet_lo") {
-					return this.bao(__("{0} có quản lý lô — quét tem LÔ, không quét mã hàng.", [e(d.ten_hang || d.vat_tu)]), "cam");
+					return this.bao(
+						__("{0} có quản lý lô — quét tem LÔ, không quét mã hàng.", [
+							e(d.ten_hang || d.vat_tu),
+						]),
+						"cam"
+					);
 				}
-				this.bao(__("Không nhận ra mã <b>{0}</b>, hoặc lô này không nằm trong phiếu.", [e(ma)]), "xam");
+				this.bao(
+					__("Không nhận ra mã <b>{0}</b>, hoặc lô này không nằm trong phiếu.", [e(ma)]),
+					"xam"
+				);
 			});
 		}
 
 		nhan_lo(d) {
 			const dong = this.dong(d.dong_hang);
 			if (!dong) return this.nap_lai();
-			if (flt(dong.da_lay_ton) >= flt(dong.can_lay_ton) - 1e-9) return this.bao(__("Dòng này đã lấy đủ."), "xam");
+			if (flt(dong.da_lay_ton) >= flt(dong.can_lay_ton) - 1e-9)
+				return this.bao(__("Dòng này đã lấy đủ."), "xam");
 			this.cho = {
 				dong_hang: d.dong_hang,
 				so_lo: d.so_lo,
@@ -193,7 +218,10 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 			const c = this.cho;
 			const dong = c && this.dong(c.dong_hang);
 			if (!dong) return;
-			const dv = (dong.don_vi_chon || []).find((x) => x.uom === don_vi) || { uom: dong.don_vi_ton, he_so: 1 };
+			const dv = (dong.don_vi_chon || []).find((x) => x.uom === don_vi) || {
+				uom: dong.don_vi_ton,
+				he_so: 1,
+			};
 			const con_ton = Math.max(0, flt(dong.can_lay_ton) - flt(dong.da_lay_ton));
 			c.don_vi = dv.uom;
 			c.he_so = flt(dv.he_so) || 1;
@@ -207,7 +235,8 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 
 		hoi_doi_lo(d) {
 			// Quét LẠI đúng tem đó = xác nhận (không hộp thoại — Enter của súng quét).
-			if (this.cho && this.cho.lo_khac && this.cho.lo_khac.so_lo === d.so_lo) return this.nhan_lo_khac();
+			if (this.cho && this.cho.lo_khac && this.cho.lo_khac.so_lo === d.so_lo)
+				return this.nhan_lo_khac();
 			this.cho = { dong_hang: d.dong_hang, lo_khac: d };
 			this.bao();
 			this.ve();
@@ -220,7 +249,10 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 			const ham = flt(dong.da_lay_ton) > 0 ? "tach_dong_theo_lo" : "doi_lo";
 			this.cho = null;
 			this.goi(ham, { dong_hang: lk.dong_hang, so_lo_moi: lk.so_lo }).then(() =>
-				this.bao(__("Đã chuyển sang lô <b>{0}</b>. Quét lại tem lô để lấy.", [e(lk.so_lo)]), "xanh")
+				this.bao(
+					__("Đã chuyển sang lô <b>{0}</b>. Quét lại tem lô để lấy.", [e(lk.so_lo)]),
+					"xanh"
+				)
 			);
 		}
 
@@ -273,12 +305,10 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 		chot_thieu(dong_hang) {
 			const d = this.dong(dong_hang);
 			hoi(
-				__("Chốt <b>{0}</b> chỉ lấy được <b>{1}</b>/{2} {3}? Phiếu giao sẽ hạ số lượng xuống khi Hoàn tất.", [
-					e(d.ten_hang),
-					so(d.da_lay),
-					so(d.can_lay),
-					e(d.don_vi_dong),
-				]),
+				__(
+					"Chốt <b>{0}</b> chỉ lấy được <b>{1}</b>/{2} {3}? Phiếu giao sẽ hạ số lượng xuống khi Hoàn tất.",
+					[e(d.ten_hang), so(d.da_lay), so(d.can_lay), e(d.don_vi_dong)]
+				),
 				__("Chốt thiếu"),
 				() => this.goi("chot_thieu", { dong_hang }),
 				() => this.o_quet.giu_focus()
@@ -300,7 +330,10 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 					frappe
 						.xcall(API + "hoan_tat", { phieu: this.ten })
 						.then(() => {
-							frappe.show_alert({ message: __("Đã duyệt {0}", [this.ten]), indicator: "green" });
+							frappe.show_alert({
+								message: __("Đã duyệt {0}", [this.ten]),
+								indicator: "green",
+							});
 							this.d.hide();
 						})
 						.catch(() => this.nap_lai()),
@@ -322,9 +355,21 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 			this.$goc.find(".lhd-chan").html(this.html_chan());
 			const c = this.cho;
 			if (!c) this.o_quet.dat_goi_y(__("① Quét tem LÔ trên hàng"));
-			else if (c.lo_khac) this.o_quet.dat_goi_y(__("Quét LẠI tem {0} để đổi lô", [lo_ht(c.lo_khac)]), "nhan-manh");
-			else if (!c.o) this.o_quet.dat_goi_y(__("② Quét tem Ô nơi lấy lô {0}", [lo_ht(c) || c.vat_tu]), "nhan-manh");
-			else this.o_quet.dat_goi_y(__("③ Chọn đơn vị, số lượng, số kiện rồi bấm Ghi (hoặc Enter)"), "nhan-manh");
+			else if (c.lo_khac)
+				this.o_quet.dat_goi_y(
+					__("Quét LẠI tem {0} để đổi lô", [lo_ht(c.lo_khac)]),
+					"nhan-manh"
+				);
+			else if (!c.o)
+				this.o_quet.dat_goi_y(
+					__("② Quét tem Ô nơi lấy lô {0}", [lo_ht(c) || c.vat_tu]),
+					"nhan-manh"
+				);
+			else
+				this.o_quet.dat_goi_y(
+					__("③ Chọn đơn vị, số lượng, số kiện rồi bấm Ghi (hoặc Enter)"),
+					"nhan-manh"
+				);
 		}
 
 		html_cho() {
@@ -339,9 +384,17 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 							lk.hsd ? e(frappe.datetime.str_to_user(lk.hsd)) : "—",
 							e(lo_ht(lk, "so_lo_dang_chot") || "—"),
 						])}</div>
-						${lk.han_xa_hon ? `<div class="lhd-canh-bao">${__("Lô mới có hạn XA HƠN lô đang chốt — kiểm tra kỹ trước khi đổi.")}</div>` : ""}
+						${
+							lk.han_xa_hon
+								? `<div class="lhd-canh-bao">${__(
+										"Lô mới có hạn XA HƠN lô đang chốt — kiểm tra kỹ trước khi đổi."
+								  )}</div>`
+								: ""
+						}
 						<div class="lhd-chan" style="justify-content:flex-start">
-							<button type="button" class="btn btn-sm btn-primary lhd-doi-lo">${__("Đổi sang lô {0}", [e(lo_ht(lk))])}</button>
+							<button type="button" class="btn btn-sm btn-primary lhd-doi-lo">${__("Đổi sang lô {0}", [
+								e(lo_ht(lk)),
+							])}</button>
 							<button type="button" class="btn btn-sm btn-default lhd-huy-cho">${__("Thôi")}</button>
 						</div>
 					</div>`;
@@ -350,26 +403,46 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 			const lua_chon = (dong.don_vi_chon || [])
 				.map(
 					(x) =>
-						`<option value="${e(x.uom)}" ${x.uom === c.don_vi ? "selected" : ""}>${e(x.uom)}${
+						`<option value="${e(x.uom)}" ${x.uom === c.don_vi ? "selected" : ""}>${e(
+							x.uom
+						)}${
 							flt(x.he_so) !== 1 ? ` (= ${so(x.he_so)} ${e(dong.don_vi_ton)})` : ""
 						}</option>`
 				)
 				.join("");
 			const quy_doi =
-				flt(c.he_so) !== 1 ? `= ${so(flt(c.so_luong) * flt(c.he_so))} ${e(dong.don_vi_ton)}` : "";
+				flt(c.he_so) !== 1
+					? `= ${so(flt(c.so_luong) * flt(c.he_so))} ${e(dong.don_vi_ton)}`
+					: "";
 			return `
 				<div class="lhd-cho">
 					<div style="margin-bottom:8px">
 						${__("Đang lấy")} <span class="lhd-ma">${e(lo_ht(c))}</span> · ${e(c.ten_hang || c.vat_tu)}
-						· ${__("Ô")}: ${c.o ? `<span class="lhd-ma">${e(c.ma_in_nhan)}</span>` : `<i class="text-muted">${__("chưa quét")}</i>`}
+						· ${__("Ô")}: ${
+				c.o
+					? `<span class="lhd-ma">${e(c.ma_in_nhan)}</span>`
+					: `<i class="text-muted">${__("chưa quét")}</i>`
+			}
 					</div>
 					<div class="lhd-cho-hang">
-						<div><label>${__("Đơn vị")}</label><select class="form-control input-sm lhd-don-vi">${lua_chon}</select></div>
-						<div><label>${__("Số lượng")}</label><input type="number" min="0" step="any" class="form-control input-sm lhd-so-luong" value="${flt(c.so_luong)}"></div>
-						<div><label>${__("Số kiện (số tem)")}</label><input type="number" min="1" step="1" class="form-control input-sm lhd-so-kien" value="${cint(c.so_kien)}"></div>
+						<div><label>${__(
+							"Đơn vị"
+						)}</label><select class="form-control input-sm lhd-don-vi">${lua_chon}</select></div>
+						<div><label>${__(
+							"Số lượng"
+						)}</label><input type="number" min="0" step="any" class="form-control input-sm lhd-so-luong" value="${flt(
+				c.so_luong
+			)}"></div>
+						<div><label>${__(
+							"Số kiện (số tem)"
+						)}</label><input type="number" min="1" step="1" class="form-control input-sm lhd-so-kien" value="${cint(
+				c.so_kien
+			)}"></div>
 						<div class="text-muted small" style="padding-bottom:6px">${quy_doi}</div>
 						<div>
-							<button type="button" class="btn btn-sm btn-primary lhd-ghi" ${c.o ? "" : "disabled"}>${__("Ghi")}</button>
+							<button type="button" class="btn btn-sm btn-primary lhd-ghi" ${c.o ? "" : "disabled"}>${__(
+				"Ghi"
+			)}</button>
 							<button type="button" class="btn btn-sm btn-default lhd-huy-cho">${__("Thôi")}</button>
 						</div>
 					</div>
@@ -394,9 +467,15 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 			const han = e(frappe.datetime.str_to_user(d.han_khach));
 			let canh_bao = "";
 			if (d.khong_con_lo_dat_han) {
-				canh_bao = __("Không còn lô đạt HSD khách yêu cầu (đến {0}) — báo kinh doanh ghi ngoại lệ hoặc chờ hàng.", [han]);
+				canh_bao = __(
+					"Không còn lô đạt HSD khách yêu cầu (đến {0}) — báo kinh doanh ghi ngoại lệ hoặc chờ hàng.",
+					[han]
+				);
 			} else if (d.lo_dang_chot_duoi_han) {
-				canh_bao = __("Lô {0} trên phiếu thấp hơn HSD khách yêu cầu (đến {1}) — đổi lô khác.", [e(d.so_lo || "—"), han]);
+				canh_bao = __(
+					"Lô {0} trên phiếu thấp hơn HSD khách yêu cầu (đến {1}) — đổi lô khác.",
+					[e(d.so_lo || "—"), han]
+				);
 			}
 			return `<div class="small">${__("Khách yêu cầu HSD đến {0}", [han])}</div>${
 				canh_bao ? `<div class="lhd-canh-bao">${canh_bao}</div>` : ""
@@ -404,9 +483,13 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 		}
 
 		html_dong(d) {
-			const ten = `<div>${e(d.ten_hang)}</div><div class="text-muted small">${e(d.vat_tu)}</div>`;
+			const ten = `<div>${e(d.ten_hang)}</div><div class="text-muted small">${e(
+				d.vat_tu
+			)}</div>`;
 			if (!d.can_quet) {
-				return `<tr><td>${ten}</td><td colspan="5" class="text-muted small">${e(d.ly_do_khong_quet || "")}</td></tr>`;
+				return `<tr><td>${ten}</td><td colspan="5" class="text-muted small">${e(
+					d.ly_do_khong_quet || ""
+				)}</td></tr>`;
 			}
 			const du = flt(d.da_lay_ton) >= flt(d.can_lay_ton) - 1e-9;
 			const lo = `
@@ -414,24 +497,42 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 				${d.hsd ? `<div class="text-muted small">HSD ${e(frappe.datetime.str_to_user(d.hsd))}</div>` : ""}
 				${
 					d.lo_nen_lay && d.lo_nen_lay !== d.so_lo
-						? `<div class="small">${__("Nên lấy lô")} <span class="lhd-ma">${e(lo_ht(d, "lo_nen_lay"))}</span>${
-								d.lo_nen_lay_hsd ? ` (HSD ${e(frappe.datetime.str_to_user(d.lo_nen_lay_hsd))})` : ""
+						? `<div class="small">${__("Nên lấy lô")} <span class="lhd-ma">${e(
+								lo_ht(d, "lo_nen_lay")
+						  )}</span>${
+								d.lo_nen_lay_hsd
+									? ` (HSD ${e(frappe.datetime.str_to_user(d.lo_nen_lay_hsd))})`
+									: ""
 						  }</div>`
 						: ""
 				}
 				${
 					d.lo_tren_phieu_muon_hon
-						? `<div class="lhd-canh-bao">${__("Lô trên phiếu hết hạn muộn hơn lô {0}", [e(lo_ht(d, "lo_nen_lay"))])}</div>`
+						? `<div class="lhd-canh-bao">${__(
+								"Lô trên phiếu hết hạn muộn hơn lô {0}",
+								[e(lo_ht(d, "lo_nen_lay"))]
+						  )}</div>`
 						: ""
 				}
 				${this.html_han_khach(d)}`;
 			const khac_dv = d.don_vi_dong !== d.don_vi_ton;
 			const sl = `
 				<b>${so(d.da_lay)}/${so(d.can_lay)}</b> ${e(d.don_vi_dong)}
-				${khac_dv ? `<div class="text-muted small">${so(d.da_lay_ton)}/${so(d.can_lay_ton)} ${e(d.don_vi_ton)}</div>` : ""}
+				${
+					khac_dv
+						? `<div class="text-muted small">${so(d.da_lay_ton)}/${so(
+								d.can_lay_ton
+						  )} ${e(d.don_vi_ton)}</div>`
+						: ""
+				}
 				${d.da_chot_thieu ? `<div class="lhd-canh-bao">${__("Đã chốt thiếu")}</div>` : ""}`;
 			const goi_y = (d.o_nen_lay || [])
-				.map((g) => `<div><span class="lhd-ma">${e(g.ma_in_nhan || g.o)}</span> ${so(g.so_luong)} ${e(d.don_vi_ton)}</div>`)
+				.map(
+					(g) =>
+						`<div><span class="lhd-ma">${e(g.ma_in_nhan || g.o)}</span> ${so(
+							g.so_luong
+						)} ${e(d.don_vi_ton)}</div>`
+				)
 				.join("");
 			const luot = (d.da_lay_o || [])
 				.map(
@@ -439,17 +540,25 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 					<div class="lhd-luot">
 						<span class="lhd-ma">${e(p.ma_in_nhan || p.o)}</span> · ${so(p.so_luong_lay)} ${e(p.don_vi_lay)}
 						· ${__("{0} kiện", [p.so_kien])}${p.so_kien_da_in >= p.so_kien ? " ✓" : ""}
-						<button type="button" class="btn btn-xs btn-default lhd-bo-luot" data-luot="${e(p.name)}" title="${__("Bỏ lượt")}">×</button>
+						<button type="button" class="btn btn-xs btn-default lhd-bo-luot" data-luot="${e(
+							p.name
+						)}" title="${__("Bỏ lượt")}">×</button>
 					</div>`
 				)
 				.join("");
 			let nut = "";
 			if (d.da_chot_thieu) {
-				nut = `<button type="button" class="btn btn-xs btn-default lhd-bo-chot-thieu" data-dong="${e(d.dong_hang)}">${__("Bỏ chốt thiếu")}</button>`;
+				nut = `<button type="button" class="btn btn-xs btn-default lhd-bo-chot-thieu" data-dong="${e(
+					d.dong_hang
+				)}">${__("Bỏ chốt thiếu")}</button>`;
 			} else if (flt(d.da_lay_ton) > 0 && !du) {
-				nut = `<button type="button" class="btn btn-xs btn-default lhd-chot-thieu" data-dong="${e(d.dong_hang)}">${__("Chốt thiếu")}</button>`;
+				nut = `<button type="button" class="btn btn-xs btn-default lhd-chot-thieu" data-dong="${e(
+					d.dong_hang
+				)}">${__("Chốt thiếu")}</button>`;
 			}
-			return `<tr class="${du ? "lhd-dong-du" : ""}"><td>${ten}</td><td>${lo}</td><td>${sl}</td><td>${goi_y}</td><td>${luot}</td><td>${nut}</td></tr>`;
+			return `<tr class="${
+				du ? "lhd-dong-du" : ""
+			}"><td>${ten}</td><td>${lo}</td><td>${sl}</td><td>${goi_y}</td><td>${luot}</td><td>${nut}</td></tr>`;
 		}
 
 		html_chan() {
@@ -458,11 +567,17 @@ miyano_erp.warehouse_operations.lay_hang_dialog = (function () {
 			const tong = cint(p.tong_kien);
 			const da_in = cint(p.so_kien_da_in);
 			const nut_tem = tong
-				? `<button type="button" class="btn btn-default lhd-in-tem" data-chua-in="${da_in < tong ? 1 : 0}">${
-						da_in < tong ? __("In tem kiện ({0}/{1} đã in)", [da_in, tong]) : __("In lại tem kiện ({0})", [tong])
+				? `<button type="button" class="btn btn-default lhd-in-tem" data-chua-in="${
+						da_in < tong ? 1 : 0
+				  }">${
+						da_in < tong
+							? __("In tem kiện ({0}/{1} đã in)", [da_in, tong])
+							: __("In lại tem kiện ({0})", [tong])
 				  }</button>`
 				: "";
-			return `${nut_tem}<button type="button" class="btn btn-primary lhd-hoan-tat">${__("Hoàn tất (duyệt)")}</button>`;
+			return `${nut_tem}<button type="button" class="btn btn-primary lhd-hoan-tat">${__(
+				"Hoàn tất (duyệt)"
+			)}</button>`;
 		}
 	}
 

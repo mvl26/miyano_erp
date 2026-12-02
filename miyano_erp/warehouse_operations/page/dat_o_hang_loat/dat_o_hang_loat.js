@@ -72,7 +72,9 @@
 				label: __("Kho"),
 				fieldtype: "Link",
 				options: "Warehouse",
-				get_query: () => ({ filters: { custom_quan_ly_vi_tri: 1, is_group: 0, disabled: 0 } }),
+				get_query: () => ({
+					filters: { custom_quan_ly_vi_tri: 1, is_group: 0, disabled: 0 },
+				}),
 				change: () => {
 					const kho = this.chon_kho.get_value();
 					// Bỏ qua nếu ĐÃ ĐÚNG kho đang xem — `khoi_dong()` có thể vừa tự đặt
@@ -223,9 +225,13 @@
 			this.st.dong.forEach((d, i) => {
 				const $tr = $(`
 					<tr data-lo="${e(d.so_lo)}">
-						<td><input type="checkbox" class="dohl-chon" data-lo="${e(d.so_lo)}" ${d.chon ? "checked" : ""}></td>
+						<td><input type="checkbox" class="dohl-chon" data-lo="${e(d.so_lo)}" ${
+					d.chon ? "checked" : ""
+				}></td>
 						<td><b>${e(d.so_lo_hien_thi || d.so_lo)}</b>${
-					d.hsd ? `<div class="dohl-mo">HSD ${e(frappe.datetime.str_to_user(d.hsd))}</div>` : ""
+					d.hsd
+						? `<div class="dohl-mo">HSD ${e(frappe.datetime.str_to_user(d.hsd))}</div>`
+						: ""
 				}</td>
 						<td>${e(d.ten_hang || "")}<div class="dohl-mo">${e(d.vat_tu)}</div></td>
 						<td class="text-right">${format_number(d.ton, null, 3)}</td>
@@ -233,7 +239,9 @@
 						<td class="dohl-o"></td>
 					</tr>`).appendTo($tb);
 				if (d.loi_dat) {
-					$(`<div class="dohl-mo text-danger">${e(d.loi_dat)}</div>`).appendTo($tr.find("td").eq(1));
+					$(`<div class="dohl-mo text-danger">${e(d.loi_dat)}</div>`).appendTo(
+						$tr.find("td").eq(1)
+					);
 				}
 				// Một Link control THẬT cho mỗi dòng: gõ mã ô là có gợi ý, và mã sai
 				// bị chặn ngay trên màn hình thay vì đợi máy chủ trả lỗi cả loạt.
@@ -244,7 +252,12 @@
 						fieldname: `o_${i}`,
 						placeholder: d.ly_do || __("Chọn ô"),
 						get_query: () => ({
-							filters: { kho: this.st.kho, is_group: 0, la_o_chua_xep: 0, disabled: 0 },
+							filters: {
+								kho: this.st.kho,
+								is_group: 0,
+								la_o_chua_xep: 0,
+								disabled: 0,
+							},
 						}),
 						change: () => {
 							this._luong.dat_o_cho_dong(d.so_lo, control.get_value() || "");
@@ -277,9 +290,11 @@
 			this.page.btn_primary.prop("disabled", !this.st.dat_duoc);
 			this.$goc.find(".dohl-thieu-o").remove();
 			if (this.st.canh_bao_thieu_o) {
-				$(`<div class="dohl-thieu-o text-danger">${frappe.utils.escape_html(this.st.canh_bao_thieu_o)}</div>`).appendTo(
-					this.$goc.find(".dohl-mo-dau")
-				);
+				$(
+					`<div class="dohl-thieu-o text-danger">${frappe.utils.escape_html(
+						this.st.canh_bao_thieu_o
+					)}</div>`
+				).appendTo(this.$goc.find(".dohl-mo-dau"));
 			}
 		}
 
@@ -351,9 +366,9 @@
 								kq.loi
 									.map(
 										(x) =>
-											`<li><b>${frappe.utils.escape_html(x.so_lo_hien_thi || x.so_lo)}</b>: ${frappe.utils.escape_html(
-												x.ly_do
-											)}</li>`
+											`<li><b>${frappe.utils.escape_html(
+												x.so_lo_hien_thi || x.so_lo
+											)}</b>: ${frappe.utils.escape_html(x.ly_do)}</li>`
 									)
 									.join("") +
 								"</ul>",
@@ -375,7 +390,9 @@
 						)}</p><ul>${xong
 							.map(
 								(x) =>
-									`<li>${frappe.utils.escape_html(x.so_lo_hien_thi || x.so_lo)} → <b>${frappe.utils.escape_html(
+									`<li>${frappe.utils.escape_html(
+										x.so_lo_hien_thi || x.so_lo
+									)} → <b>${frappe.utils.escape_html(
 										x.ma_in_nhan || x.o
 									)}</b></li>`
 							)
@@ -386,7 +403,9 @@
 				primary_action: () => {
 					d.hide();
 					frappe.require(DUONG_IN_NHAN, () => {
-						miyano_erp.warehouse_operations.in_nhan.in_cho_cac_lo(xong.map((x) => x.so_lo));
+						miyano_erp.warehouse_operations.in_nhan.in_cho_cac_lo(
+							xong.map((x) => x.so_lo)
+						);
 					});
 				},
 				secondary_action_label: __("Để sau"),

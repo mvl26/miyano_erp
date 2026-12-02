@@ -52,7 +52,9 @@ frappe.ui.form.on("Batch Entry", {
 
 		if (frm.doc.docstatus === 1) {
 			frm.add_custom_button(__("In nhãn cả phiếu"), () => in_nhan_ca_phieu(frm));
-			frm.add_custom_button(__("Quét mã tra cứu"), () => frappe.set_route("quet-ma-tra-cuu"));
+			frm.add_custom_button(__("Quét mã tra cứu"), () =>
+				frappe.set_route("quet-ma-tra-cuu")
+			);
 			nut_ve_phieu_nhap(frm);
 		}
 	},
@@ -79,10 +81,9 @@ frappe.ui.form.on("Batch Entry", {
 		}
 
 		frappe.confirm(
-			__(
-				"Đổi phiếu nhập sẽ xoá {0} dòng đang có (kèm số lô và hạn dùng đã gõ). Tiếp tục?",
-				[dong_that(frm).length]
-			),
+			__("Đổi phiếu nhập sẽ xoá {0} dòng đang có (kèm số lô và hạn dùng đã gõ). Tiếp tục?", [
+				dong_that(frm).length,
+			]),
 			() => {
 				frm.clear_table("items");
 				frm.refresh_field("items");
@@ -154,7 +155,9 @@ function canh_bao_tran_so_lo(s) {
 	frappe.show_alert(
 		{
 			message: toan_so
-				? __("Số lô tối đa {0} chữ số — gõ thêm tem sẽ không in được mã vạch.", [TOI_DA_CHU_SO])
+				? __("Số lô tối đa {0} chữ số — gõ thêm tem sẽ không in được mã vạch.", [
+						TOI_DA_CHU_SO,
+				  ])
 				: __("Số lô tối đa {0} ký tự nếu có chữ — gõ thêm tem sẽ không in được mã vạch.", [
 						TOI_DA_CO_CHU,
 				  ]),
@@ -175,7 +178,8 @@ function chan_go_qua_tran_so_lo(frm) {
 		const e = ev.originalEvent;
 		const el = ev.currentTarget;
 		if (!e || !/^insert/.test(e.inputType || "")) return;
-		const them = e.data != null ? e.data : (e.dataTransfer && e.dataTransfer.getData("text")) || "";
+		const them =
+			e.data != null ? e.data : (e.dataTransfer && e.dataTransfer.getData("text")) || "";
 		const moi = el.value.slice(0, el.selectionStart) + them + el.value.slice(el.selectionEnd);
 		if (vuot_tran_so_lo(moi)) {
 			ev.preventDefault();
@@ -281,7 +285,8 @@ function lay_dong(frm) {
 							message: cd.cau_bao,
 							// Cam khi có việc phải sửa (đã duyệt, hay lô gõ tay);
 							// xanh dương khi chỉ là thông tin.
-							indicator: cd.docstatus || (cd.dong_go_tay || []).length ? "orange" : "blue",
+							indicator:
+								cd.docstatus || (cd.dong_go_tay || []).length ? "orange" : "blue",
 						});
 					});
 				return;
@@ -304,9 +309,7 @@ function lay_dong(frm) {
 			});
 			frm.refresh_field("items");
 			frappe.show_alert({
-				message: __("Đã lấy {0} dòng. Gõ số lô và hạn dùng cho từng dòng.", [
-					dong.length,
-				]),
+				message: __("Đã lấy {0} dòng. Gõ số lô và hạn dùng cho từng dòng.", [dong.length]),
 				indicator: "blue",
 			});
 
@@ -342,10 +345,7 @@ function lay_dong(frm) {
 
 			frappe.show_alert(
 				{
-					message: __("{0} dòng chưa có ô gợi ý: {1}.", [
-						chua_co_goi_y.length,
-						tom_tat,
-					]),
+					message: __("{0} dòng chưa có ô gợi ý: {1}.", [chua_co_goi_y.length, tom_tat]),
 					indicator: "orange",
 				},
 				10

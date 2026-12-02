@@ -21,18 +21,26 @@ frappe.ui.form.on("Warehouse", {
 			return;
 		}
 
-		frm.add_custom_button(__("Ô kệ của kho"), () => {
-			frappe.set_route("List", "Storage Location", { kho: frm.doc.name });
-		}, nhom);
+		frm.add_custom_button(
+			__("Ô kệ của kho"),
+			() => {
+				frappe.set_route("List", "Storage Location", { kho: frm.doc.name });
+			},
+			nhom
+		);
 
 		[
 			[__("Tồn kho theo vị trí"), "Ton Kho Theo Vi Tri"],
 			[__("Hàng chưa xếp vị trí"), "Hang Chua Xep Vi Tri"],
 			[__("Đối soát tồn vị trí"), "Doi Soat Ton Vi Tri"],
 		].forEach(([nhan, bao_cao]) => {
-			frm.add_custom_button(nhan, () => {
-				frappe.set_route("query-report", bao_cao, { kho: frm.doc.name });
-			}, nhom);
+			frm.add_custom_button(
+				nhan,
+				() => {
+					frappe.set_route("query-report", bao_cao, { kho: frm.doc.name });
+				},
+				nhom
+			);
 		});
 
 		frm.add_custom_button(__("Thiết lập vị trí"), () => mo_thiet_lap(frm), nhom);
