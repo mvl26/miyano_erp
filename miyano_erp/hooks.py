@@ -44,10 +44,20 @@ required_apps = ["erpnext"]
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
+# Mỗi DocType chỉ được có MỘT khoá; nhiều module cùng gắn JS vào một DocType thì
+# dùng list (frappe nạp lần lượt từng file).
 doctype_js = {
+	# Hóa đơn điện tử (đặc tả Fast bản 3.0): nút tạo nằm trên hóa đơn bán — chứng
+	# từ nguồn duy nhất. Phiếu giao chỉ còn phần xem, không có nút tạo.
+	"Sales Invoice": "public/js/einvoice/sales_invoice.js",
+	"Delivery Note": [
+		# Warehouse Operations: nút và hộp thoại quản lý vị trí.
+		"public/js/warehouse_operations/delivery_note.js",
+		# Hóa đơn điện tử: phần xem HĐĐT trên phiếu giao.
+		"public/js/einvoice/delivery_note.js",
+	],
 	# Warehouse Operations: nút và hộp thoại quản lý vị trí trên form của ERPNext —
 	# trước đây khai trong erpnext/hooks.py của bản erpnext đã sửa.
-	"Delivery Note": "public/js/warehouse_operations/delivery_note.js",
 	"Warehouse": "public/js/warehouse_operations/warehouse.js",
 	"Batch": "public/js/warehouse_operations/batch.js",
 	"Purchase Receipt": "public/js/warehouse_operations/purchase_receipt.js",
@@ -103,14 +113,20 @@ after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
 	# (install-app không chạy patch và không gọi after_migrate).
 	"miyano_erp.warehouse_operations.setup.after_install",
+	# HĐĐT: dựng đủ một lần lúc cài (custom field, vai trò, hai mẫu email). Gọi lại
+	# không nhân đôi; mẫu email đã có thì giữ nguyên.
+	"miyano_erp.miyano_einvoice.setup.setup_einvoice",
 ]
 
-# after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu.
+# after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
+# và KHÔNG tạo bù dữ liệu nghiệp vụ như mẫu email HĐĐT (quyết định 10/11/2026).
 after_migrate = [
 	# Warehouse Operations: custom field và unique index của module (chỉ tạo cái
 	# còn thiếu), rồi dựng lại lft/rgt của Storage Location nếu còn thiếu toạ độ.
 	"miyano_erp.warehouse_operations.setup.after_migrate",
 	"miyano_erp.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
+	# HĐĐT: custom field và vai trò.
+	"miyano_erp.miyano_einvoice.setup.after_migrate",
 ]
 
 # Uninstallation
@@ -217,38 +233,48 @@ doc_events = {
 		# `PurchaseReceipt.on_cancel` của bản erpnext đã sửa.
 		"on_cancel": "miyano_erp.warehouse_operations.overrides.purchase_receipt.bo_qua_batch_entry_khi_huy",
 	},
+	# Hóa đơn điện tử (mục E1.1): chặn hủy hóa đơn bán khi hóa đơn đã (hoặc có
+	# thể đã) tiêu số thật; bản nháp chưa phát hành thì không được khóa việc hủy.
+	"Sales Invoice": {
+		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
+		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_sales_invoice_cancel",
+	},
 	"Delivery Note": {
+		# Warehouse Operations: lấy hàng theo vị trí.
 		"validate": "miyano_erp.warehouse_operations.vitri.lay_hang.kiem_phan_bo_khi_luu",
 		"before_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.chan_duyet_chua_lay",
 		"on_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.ghi_cot_vi_tri_khi_duyet",
+		# Hóa đơn điện tử: 3.0 chỉ còn bảo vệ phiếu giao của các hóa đơn lập theo bản 2.0.
+		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_delivery_note_cancel",
+		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_delivery_note_cancel",
 	},
 }
 
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"miyano_erp.tasks.all"
-# 	],
-# 	"daily": [
-# 		"miyano_erp.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"miyano_erp.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"miyano_erp.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"miyano_erp.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"cron": {
+		# HĐĐT: tự tải PDF chính thức khi Fast ký số xong (~1 phút sau phát hành, mục E5
+		# nhánh 7a), rồi tự gửi hóa đơn cho khách nếu Cài đặt bật.
+		"* * * * *": [
+			"miyano_erp.miyano_einvoice.actions.download_pending_official_pdfs",
+		],
+		# HĐĐT: quét các hóa đơn còn chờ Cơ quan Thuế (mục E8).
+		"0/20 * * * *": [
+			"miyano_erp.miyano_einvoice.tax_status.poll_pending_tax_status",
+		],
+	},
+	"daily": [
+		"miyano_erp.miyano_einvoice.doctype.fast_einvoice_log.fast_einvoice_log.delete_old_logs",
+	],
+}
 
 # Testing
 # -------
 
-# before_tests = "miyano_erp.install.before_tests"
+# Site trống: dựng công ty Miyano (VN, TT99) như site `miyano` mà test HĐĐT giả định.
+before_tests = "miyano_erp.testing.before_tests"
 
 # Overriding Methods
 # ------------------------------
@@ -282,7 +308,9 @@ auto_cancel_exempted_doctypes = ["Batch Entry"]
 # Ignore links to specified DocTypes when deleting documents
 # -----------------------------------------------------------
 
-# ignore_links_on_delete = ["Communication", "ToDo"]
+# Nhật ký HĐĐT là vết kiểm toán, không phải quan hệ nghiệp vụ: nó không được
+# khóa việc xóa chính chứng từ mà nó ghi lại.
+ignore_links_on_delete = ["Fast EInvoice Log"]
 
 # Request Events
 # ----------------
