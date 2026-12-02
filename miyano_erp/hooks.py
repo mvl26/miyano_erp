@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -43,7 +43,12 @@ app_license = "mit"
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# doctype_js = {"doctype" : "public/js/doctype.js"}
+# Hóa đơn điện tử (đặc tả Fast bản 3.0): nút tạo nằm trên hóa đơn bán — chứng
+# từ nguồn duy nhất. Phiếu giao chỉ còn phần xem, không có nút tạo.
+doctype_js = {
+	"Sales Invoice": "public/js/einvoice/sales_invoice.js",
+	"Delivery Note": "public/js/einvoice/delivery_note.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -83,7 +88,16 @@ app_license = "mit"
 # ------------
 
 # before_install = "miyano_erp.install.before_install"
-# after_install = "miyano_erp.install.after_install"
+
+# HĐĐT: dựng đủ một lần lúc cài (custom field, vai trò, hai mẫu email). Gọi lại
+# không nhân đôi; mẫu email đã có thì giữ nguyên.
+after_install = "miyano_erp.miyano_einvoice.setup.setup_einvoice"
+
+# after_migrate chỉ giữ CẤU TRÚC mà code cần (custom field, vai trò), KHÔNG tạo bù
+# dữ liệu nghiệp vụ như mẫu email (quyết định 10/11/2026).
+after_migrate = [
+	"miyano_erp.miyano_einvoice.setup.after_migrate",
+]
 
 # Uninstallation
 # ------------
@@ -154,39 +168,45 @@ app_license = "mit"
 # ---------------
 # Hook on document methods and events
 
-# doc_events = {
-# 	"*": {
-# 		"on_update": "method",
-# 		"on_cancel": "method",
-# 		"on_trash": "method"
-# 	}
-# }
+doc_events = {
+	# Hóa đơn điện tử (mục E1.1): chặn hủy hóa đơn bán khi hóa đơn đã (hoặc có
+	# thể đã) tiêu số thật; bản nháp chưa phát hành thì không được khóa việc hủy.
+	"Sales Invoice": {
+		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
+		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_sales_invoice_cancel",
+	},
+	# 3.0 chỉ còn bảo vệ phiếu giao của các hóa đơn lập theo bản 2.0.
+	"Delivery Note": {
+		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_delivery_note_cancel",
+		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_delivery_note_cancel",
+	},
+}
 
 # Scheduled Tasks
 # ---------------
 
-# scheduler_events = {
-# 	"all": [
-# 		"miyano_erp.tasks.all"
-# 	],
-# 	"daily": [
-# 		"miyano_erp.tasks.daily"
-# 	],
-# 	"hourly": [
-# 		"miyano_erp.tasks.hourly"
-# 	],
-# 	"weekly": [
-# 		"miyano_erp.tasks.weekly"
-# 	],
-# 	"monthly": [
-# 		"miyano_erp.tasks.monthly"
-# 	],
-# }
+scheduler_events = {
+	"cron": {
+		# HĐĐT: tự tải PDF chính thức khi Fast ký số xong (~1 phút sau phát hành, mục E5
+		# nhánh 7a), rồi tự gửi hóa đơn cho khách nếu Cài đặt bật.
+		"* * * * *": [
+			"miyano_erp.miyano_einvoice.actions.download_pending_official_pdfs",
+		],
+		# HĐĐT: quét các hóa đơn còn chờ Cơ quan Thuế (mục E8).
+		"0/20 * * * *": [
+			"miyano_erp.miyano_einvoice.tax_status.poll_pending_tax_status",
+		],
+	},
+	"daily": [
+		"miyano_erp.miyano_einvoice.doctype.fast_einvoice_log.fast_einvoice_log.delete_old_logs",
+	],
+}
 
 # Testing
 # -------
 
-# before_tests = "miyano_erp.install.before_tests"
+# Site trống: dựng công ty Miyano (VN, TT99) như site `miyano` mà test HĐĐT giả định.
+before_tests = "miyano_erp.testing.before_tests"
 
 # Overriding Methods
 # ------------------------------
@@ -209,7 +229,9 @@ app_license = "mit"
 # Ignore links to specified DocTypes when deleting documents
 # -----------------------------------------------------------
 
-# ignore_links_on_delete = ["Communication", "ToDo"]
+# Nhật ký HĐĐT là vết kiểm toán, không phải quan hệ nghiệp vụ: nó không được
+# khóa việc xóa chính chứng từ mà nó ghi lại.
+ignore_links_on_delete = ["Fast EInvoice Log"]
 
 # Request Events
 # ----------------
@@ -263,4 +285,3 @@ app_license = "mit"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
