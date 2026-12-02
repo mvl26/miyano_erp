@@ -1,0 +1,23 @@
+{
+ "custom_fields": [
+  {
+   "default": "0",
+   "description": "Mặt hàng thuộc nhóm này mặc định là thiết bị / vật tư y tế và cần hồ sơ pháp lý TBYT.",
+   "doctype": "Custom Field",
+   "dt": "Item Group",
+   "fieldname": "la_tbyt",
+   "fieldtype": "Check",
+   "insert_after": "rgt",
+   "is_system_generated": 1,
+   "label": "Là nhóm thiết bị y tế",
+   "modified": "2026-12-02 09:00:00.000000",
+   "module": "TBYT",
+   "name": "Item Group-la_tbyt"
+  }
+ ],
+ "custom_perms": [],
+ "doctype": "Item Group",
+ "links": [],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

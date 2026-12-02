@@ -61,7 +61,13 @@ doctype_js = {
 	"Warehouse": "public/js/warehouse_operations/warehouse.js",
 	"Batch": "public/js/warehouse_operations/batch.js",
 	"Purchase Receipt": "public/js/warehouse_operations/purchase_receipt.js",
-	"Item": "public/js/warehouse_operations/item.js",
+	"Item": [
+		# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
+		# hộp thoại nộp chứng từ) — trước đây nằm trong erpnext/stock/doctype/item/item.js.
+		"public/js/tbyt/item.js",
+		# Warehouse Operations: gán vị trí cố định cho mặt hàng.
+		"public/js/warehouse_operations/item.js",
+	],
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -209,9 +215,14 @@ doc_events = {
 	# Mỗi DocType chỉ được có MỘT khoá trong dict này: khoá sau nuốt khoá trước
 	# trong im lặng. Khi gộp nhánh module khác, gộp các sự kiện vào cùng một khoá.
 	#
-	# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
-	# trí (autoname field:vat_tu).
 	"Item": {
+		# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
+		"validate": [
+			"miyano_erp.tbyt.item_hooks.require_authorization_for_medical_item",
+			"miyano_erp.tbyt.item_hooks.warn_about_missing_documents",
+		],
+		# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
+		# trí (autoname field:vat_tu).
 		"after_rename": "miyano_erp.warehouse_operations.vitri.gan.doi_ten_theo_mat_hang",
 	},
 	# MỘT móc duy nhất cho cả tầng vị trí: mọi Stock Ledger Entry (kể cả dòng đảo
@@ -266,9 +277,30 @@ scheduler_events = {
 		],
 	},
 	"daily": [
+		# TBYT: đồng bộ hiệu lực chứng từ hồ sơ pháp lý theo ngày hết hạn.
+		"miyano_erp.tbyt.expiry.update_document_status",
+		# HĐĐT: xoá nhật ký cũ.
 		"miyano_erp.miyano_einvoice.doctype.fast_einvoice_log.fast_einvoice_log.delete_old_logs",
 	],
 }
+
+# scheduler_events = {
+# 	"all": [
+# 		"miyano_erp.tasks.all"
+# 	],
+# 	"daily": [
+# 		"miyano_erp.tasks.daily"
+# 	],
+# 	"hourly": [
+# 		"miyano_erp.tasks.hourly"
+# 	],
+# 	"weekly": [
+# 		"miyano_erp.tasks.weekly"
+# 	],
+# 	"monthly": [
+# 		"miyano_erp.tasks.monthly"
+# 	],
+# }
 
 # Testing
 # -------
