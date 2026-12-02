@@ -8,8 +8,6 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# Module HĐĐT (`miyano_einvoice`) còn dùng hai hàm của bản fork mvl26/erpnext:
-# `erpnext.access.permissions.sync.is_enabled` và `erpnext.regional.vietnam.utils.so_thanh_chu`.
 required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page

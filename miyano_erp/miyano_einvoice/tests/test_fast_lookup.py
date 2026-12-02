@@ -6,6 +6,9 @@ Hóa đơn điện tử lập từ chính hóa đơn bán, nên số nối thẳ
 Đường vòng qua phiếu giao chỉ còn cho bản ghi bản 2.0 chưa gắn hóa đơn bán.
 """
 
+import importlib.util
+import unittest
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
@@ -145,6 +148,11 @@ class TestVersionTwoRecords(FrappeTestCase):
 		self.assertEqual(invoice_numbers_for([self.si.name])[self.si.name]["number"], "2")
 
 
+# Báo cáo này nằm trong fork mvl26/erpnext, erpnext gốc không có.
+_BANG_KE = "erpnext.regional.report.to_khai_thue_gtgt_01.to_khai_thue_gtgt_01"
+
+
+@unittest.skipUnless(importlib.util.find_spec(_BANG_KE), "erpnext không có báo cáo tờ khai GTGT 01")
 class TestBangKeBanRaUsesTheFastNumber(FrappeTestCase):
 	"""Nghiệm thu T23: bảng kê bán ra phải hiện số hóa đơn Fast, không phải tên SI."""
 

@@ -14,10 +14,18 @@ kể cả mẫu email) được gọi từ patch và từ VN company setup (cho 
 import hashlib
 
 import frappe
-from erpnext.access.permissions.sync import is_enabled
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
 from miyano_erp.miyano_einvoice.constants import STATUSES
+
+
+def is_enabled() -> bool:
+	"""RBAC của fork mvl26 đã bật trên site chưa (giống `erpnext.access.permissions.sync.is_enabled`).
+
+	Đọc thẳng cờ cấu hình site để miyano_erp không phải import code của fork.
+	"""
+	return bool(frappe.conf.get("mvl_rbac_enabled"))
+
 
 # Kế toán làm nháp, gửi khách, xem PDF. Kế toán trưởng thêm quyền phát hành,
 # điều chỉnh, thay thế, hủy — tức là mọi hành động tiêu số hóa đơn thật.

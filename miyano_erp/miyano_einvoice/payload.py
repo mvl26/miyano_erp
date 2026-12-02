@@ -14,9 +14,9 @@ Hai luật của Phần I quyết định toàn bộ module này:
 import re
 
 import frappe
-from erpnext.regional.vietnam.utils import so_thanh_chu
 from frappe.utils import flt, getdate
 
+from miyano_erp.miyano_einvoice.amount_words import so_thanh_chu
 from miyano_erp.miyano_einvoice.constants import (
 	ADJUSTMENT_TYPE_REPLACEMENT,
 	BILLABLE_PROCESS_TYPES,
