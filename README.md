@@ -25,7 +25,22 @@ Tài liệu nghiệp vụ, spec và plan: `docs/warehouse_operations/`.
 - Bản sửa quyền đọc Address trong `erpnext/accounts/party.py` và `erpnext/controllers/selling_controller.py` vẫn nằm ở bản erpnext đã sửa, chưa có trong miyano_erp. Khi erpnext về core, thủ kho sẽ không lưu được phiếu giao trên trang Lấy hàng PDA.
 - Phần phân quyền RBAC thêm vào module ngày 26/10/2026 (commit `1986cf5`) đã được gỡ để module không phụ thuộc `erpnext.access`. Bản lưu nằm ở `docs/warehouse_operations/rbac-patches/`.
 
-**Triển khai:** phải đi cùng bản erpnext đã gỡ module kho, **trong cùng một lần `bench migrate`**. Nếu chỉ một bên lên, hai app sẽ cùng khai module "Warehouse Operations" hoặc module biến mất. App miyano_erp phải đã được cài trên site từ trước, để patch chuyển Module Def chạy được.
+**Triển khai:** erpnext trên bench phải là bản **đã gỡ module kho** trước khi cài hoặc migrate miyano_erp. Nếu erpnext còn khai module "Warehouse Operations", miyano_erp sẽ dừng lại và báo lỗi, vì hai app cùng khai thì mọi hook chạy hai lần và sổ vị trí bị ghi đôi.
+
+Thứ tự trên site đang chạy:
+
+```bash
+bench --site <site> backup --with-files
+# 1. cập nhật apps/erpnext lên bản đã gỡ module kho (git pull, KHÔNG bench update)
+# 2a. miyano_erp CHƯA cài trên site:
+bench --site <site> install-app miyano_erp
+# 2b. miyano_erp ĐÃ cài trên site: cập nhật code app (git pull)
+# 3.
+bench --site <site> migrate
+bench build --app miyano_erp && bench --site <site> clear-cache
+```
+
+Cả hai đường đều được: `install-app` tự nhường Module Def cho miyano_erp và dựng custom field (hook `before_install`, `after_install`); `migrate` làm việc đó qua patch `tach_app` và hook `after_migrate`. Không chạy `migrate` khi erpnext đã gỡ module mà miyano_erp chưa có code module: Frappe sẽ xoá bản ghi DocType của 14 DocType kho (bảng dữ liệu vẫn còn).
 
 ### Installation
 

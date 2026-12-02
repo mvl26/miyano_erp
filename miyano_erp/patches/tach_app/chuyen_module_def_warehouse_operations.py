@@ -14,11 +14,16 @@ module mới thêm vào `modules.txt`, và DocType trỏ tới Module Def qua tr
 
 import frappe
 
+from miyano_erp.warehouse_operations.setup import kiem_erpnext_da_go_module
+
 MODULE = "Warehouse Operations"
 APP = "miyano_erp"
 
 
 def execute():
+	# Dừng migrate TRƯỚC khi sync nếu erpnext trên bench còn khai module này.
+	kiem_erpnext_da_go_module()
+
 	if frappe.db.exists("Module Def", MODULE):
 		if frappe.db.get_value("Module Def", MODULE, "app_name") != APP:
 			frappe.db.set_value("Module Def", MODULE, "app_name", APP, update_modified=False)

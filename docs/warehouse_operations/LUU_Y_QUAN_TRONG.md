@@ -137,3 +137,10 @@ Bài test `tests/test_app_khoi_dong.py` và `tests/test_giao_dien.py` bắt đư
 ## E. Patch cũ của module
 
 13 patch trong `warehouse_operations/patches/v1_0/` **không khai trong `patches.txt`**. Site đang chạy đã chạy chúng dưới tên cũ (`erpnext.warehouse_operations...`); khai lại dưới tên mới là chạy lại cả các patch chuyển dữ liệu. Phần cấu trúc (custom field, unique index) do `warehouse_operations/setup.py` giữ qua `after_migrate`, chỉ tạo cái còn thiếu. Các file patch được giữ lại vì `setup.py` và bộ test gọi tới chúng.
+
+## F. Cài đặt và điều kiện phía erpnext
+
+- **erpnext trên bench phải đã gỡ module kho.** `before_install`, patch `tach_app` và `after_migrate` đều kiểm `erpnext/modules.txt`; nếu còn dòng "Warehouse Operations" thì dừng và báo lỗi. Lý do: hai app cùng khai module thì hook `Stock Ledger Entry.on_submit` chạy hai lần, sổ vị trí bị ghi đôi.
+- **`bench install-app miyano_erp` chạy được trên cả site mới và site đã có module.** Site đã có module: `before_install` xoá đúng dòng Module Def cũ (thuộc erpnext) để Frappe tạo lại cho miyano_erp; DocType và dữ liệu giữ nguyên. Site mới: `after_install` dựng custom field và unique index ngay.
+- **Site đã cài miyano_erp từ trước** thì chỉ cần cập nhật code rồi `bench migrate`.
+- Bản gỡ module kho khỏi erpnext hiện mới có ở dạng file patch (`erpnext-go-module-kho.patch`, áp vào `mvl26/erpnext` develop tại `95890ea`), chưa có nhánh trên `mvl26/erpnext`.

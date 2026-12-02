@@ -93,6 +93,17 @@ doctype_js = {
 
 # before_install = "miyano_erp.install.before_install"
 # after_install = "miyano_erp.install.after_install"
+# Dùng list: nhánh module khác cũng khai hook cài đặt, khi gộp chỉ việc thêm phần tử.
+before_install = [
+	# Warehouse Operations: site đã có module trong erpnext thì nhường Module Def
+	# cho miyano_erp; dừng nếu erpnext trên bench chưa gỡ module.
+	"miyano_erp.warehouse_operations.setup.before_install",
+]
+after_install = [
+	# Warehouse Operations: dựng custom field và unique index ngay khi cài
+	# (install-app không chạy patch và không gọi after_migrate).
+	"miyano_erp.warehouse_operations.setup.after_install",
+]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu.
 after_migrate = [
