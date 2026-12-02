@@ -64,12 +64,14 @@ function erpnext_tbyt_dossier_html(data) {
 			// Ba trạng thái "chưa có" khác nhau: TH chưa phát sinh không phải thiếu,
 			// nên nhãn và màu của nó không được trộn với BB/BB*/NC thật sự thiếu.
 			const state = row.document
-				? `<span class="indicator-pill ${row.trang_thai === "Còn hiệu lực" ? "green" : "red"}">${
-						row.trang_thai
-				  }</span>`
+				? `<span class="indicator-pill ${
+						row.trang_thai === "Còn hiệu lực" ? "green" : "red"
+				  }">${row.trang_thai}</span>`
 				: row.is_supplementary
 				? `<span class="indicator-pill gray">${__("Bổ sung khi cần")}</span>`
-				: `<span class="indicator-pill ${row.is_required ? "red" : "gray"}">${__("Chưa có")}</span>`;
+				: `<span class="indicator-pill ${row.is_required ? "red" : "gray"}">${__(
+						"Chưa có"
+				  )}</span>`;
 			const link = row.document
 				? `<a href="/app/tbyt-regulatory-document/${encodeURIComponent(
 						row.document
@@ -113,9 +115,11 @@ function erpnext_tbyt_dossier_html(data) {
 function erpnext_bind_tbyt_dossier_actions(frm, wrapper) {
 	// `.off` trước `.on` mỗi lần vẽ lại để không chồng handler qua các lần refresh —
 	// bản thân `wrapper.$wrapper` không bị thay, chỉ nội dung bên trong bị thay.
-	wrapper.$wrapper.off("click.tbyt-intake").on("click.tbyt-intake", "[data-tbyt-intake]", function () {
-		erpnext_open_tbyt_intake_dialog(frm, $(this).attr("data-document-key"));
-	});
+	wrapper.$wrapper
+		.off("click.tbyt-intake")
+		.on("click.tbyt-intake", "[data-tbyt-intake]", function () {
+			erpnext_open_tbyt_intake_dialog(frm, $(this).attr("data-document-key"));
+		});
 }
 
 // Sau khi tạo mới hoặc gắn thành công một chứng từ, TUYỆT ĐỐI không gọi
@@ -166,7 +170,11 @@ function erpnext_show_tbyt_intake_dialog(frm, document_key, ctx) {
 	const dialog = new frappe.ui.Dialog({
 		title: __("Nộp chứng từ") + ": " + (ctx.document_name || document_key),
 		fields: [
-			{ fieldname: "explain_html", fieldtype: "HTML", options: erpnext_tbyt_intake_explain_html(ctx) },
+			{
+				fieldname: "explain_html",
+				fieldtype: "HTML",
+				options: erpnext_tbyt_intake_explain_html(ctx),
+			},
 			{ fieldname: "so_hieu", fieldtype: "Data", label: __("Số hiệu") },
 			{ fieldname: "lookup_html", fieldtype: "HTML" },
 			{
@@ -305,20 +313,25 @@ function erpnext_bind_tbyt_so_hieu_lookup(dialog, frm, document_key) {
 
 	dialog.get_field("so_hieu").$input.on("input", run_lookup);
 
-	$lookup_wrapper.off("click.tbyt-attach").on("click.tbyt-attach", "[data-tbyt-attach]", function () {
-		const document_name = $(this).attr("data-document-name");
-		frappe.call({
-			method: "miyano_erp.tbyt.intake.attach_existing_to_item",
-			args: { item_code: frm.doc.name, document_name: document_name },
-			freeze: true,
-			callback(r) {
-				if (!r.message) return;
-				erpnext_apply_tbyt_intake_result(frm, r.message);
-				dialog.hide();
-				frappe.show_alert({ message: __("Đã gắn chứng từ cho mặt hàng."), indicator: "green" });
-			},
+	$lookup_wrapper
+		.off("click.tbyt-attach")
+		.on("click.tbyt-attach", "[data-tbyt-attach]", function () {
+			const document_name = $(this).attr("data-document-name");
+			frappe.call({
+				method: "miyano_erp.tbyt.intake.attach_existing_to_item",
+				args: { item_code: frm.doc.name, document_name: document_name },
+				freeze: true,
+				callback(r) {
+					if (!r.message) return;
+					erpnext_apply_tbyt_intake_result(frm, r.message);
+					dialog.hide();
+					frappe.show_alert({
+						message: __("Đã gắn chứng từ cho mặt hàng."),
+						indicator: "green",
+					});
+				},
+			});
 		});
-	});
 }
 
 function erpnext_tbyt_lookup_html(results) {
@@ -330,7 +343,9 @@ function erpnext_tbyt_lookup_html(results) {
 	const rows = results
 		.map((row) => {
 			const name = frappe.utils.escape_html(row.name);
-			const document_name = frappe.utils.escape_html(row.document_name || row.document_type || "");
+			const document_name = frappe.utils.escape_html(
+				row.document_name || row.document_type || ""
+			);
 			const scope_summary = frappe.utils.escape_html(row.scope_summary || "");
 			const trang_thai = frappe.utils.escape_html(row.trang_thai || "");
 

@@ -66,7 +66,9 @@ frappe.ui.form.on("TBYT Marketing Authorization", {
 
 				if (!rows.length) {
 					$(wrapper).html(
-						`<div class="text-muted">${__("Chưa có chứng từ nào gắn vào số lưu hành này.")}</div>`
+						`<div class="text-muted">${__(
+							"Chưa có chứng từ nào gắn vào số lưu hành này."
+						)}</div>`
 					);
 					return;
 				}
@@ -77,7 +79,9 @@ frappe.ui.form.on("TBYT Marketing Authorization", {
 						const soHieu = frappe.utils.escape_html(row.so_hieu || "");
 						const hetHan = row.khong_thoi_han
 							? __("Vô thời hạn")
-							: frappe.utils.escape_html(frappe.datetime.str_to_user(row.ngay_het_han) || "");
+							: frappe.utils.escape_html(
+									frappe.datetime.str_to_user(row.ngay_het_han) || ""
+							  );
 						const trangThai = frappe.utils.escape_html(row.trang_thai || "");
 						const route = frappe.utils.escape_html(
 							frappe.utils.get_form_link("TBYT Regulatory Document", row.name)
