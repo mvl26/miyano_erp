@@ -78,7 +78,9 @@ const LINE_INPUTS = [
 
 frappe.ui.form.on(
 	"Fast EInvoice Line",
-	Object.fromEntries(LINE_INPUTS.map((fieldname) => [fieldname, (frm) => recalculate_totals(frm)]))
+	Object.fromEntries(
+		LINE_INPUTS.map((fieldname) => [fieldname, (frm) => recalculate_totals(frm)])
+	)
 );
 
 // --- Chọn hàng thì tự điền dòng ---------------------------------------------
@@ -205,9 +207,9 @@ function render_validation(frm, state) {
 			return `
 				<tr>
 					<td style="white-space:nowrap;color:${colour}"><b>${tag}</b></td>
-					<td><a href="#" data-fei-field="${frappe.utils.escape_html(issue.field || "")}">${frappe.utils.escape_html(
-				issue.field || "—"
-			)}</a></td>
+					<td><a href="#" data-fei-field="${frappe.utils.escape_html(
+						issue.field || ""
+					)}">${frappe.utils.escape_html(issue.field || "—")}</a></td>
 					<td>${frappe.utils.escape_html(issue.message)}</td>
 				</tr>`;
 		})
@@ -229,7 +231,8 @@ function render_validation(frm, state) {
 	frm.dashboard.wrapper.find("[data-fei-field]").on("click", function (event) {
 		event.preventDefault();
 		const field = $(this).data("fei-field");
-		if (field && frm.fields_dict[field]) frappe.utils.scroll_to(frm.fields_dict[field].$wrapper);
+		if (field && frm.fields_dict[field])
+			frappe.utils.scroll_to(frm.fields_dict[field].$wrapper);
 	});
 }
 
@@ -270,7 +273,9 @@ function run_button(frm, button) {
 
 // Cấp 1 — hộp thoại Có/Không.
 function confirm_level_one(frm, button) {
-	frappe.confirm(__("Thực hiện: <b>{0}</b>?", [button.label]), () => call_action(frm, button, {}));
+	frappe.confirm(__("Thực hiện: <b>{0}</b>?", [button.label]), () =>
+		call_action(frm, button, {})
+	);
 }
 
 // Cấp 2 — nhập/sửa thông tin rồi mới chạy.
@@ -278,7 +283,12 @@ function prompt_level_two(frm, button) {
 	const fields = level_two_fields(frm, button);
 	if (!fields.length) return call_action(frm, button, {});
 
-	frappe.prompt(fields, (values) => call_action(frm, button, values), button.label, __("Thực hiện"));
+	frappe.prompt(
+		fields,
+		(values) => call_action(frm, button, values),
+		button.label,
+		__("Thực hiện")
+	);
 }
 
 function level_two_fields(frm, button) {
@@ -308,7 +318,9 @@ function level_two_fields(frm, button) {
 					label: __("Khách yêu cầu sửa gì"),
 					fieldtype: "Small Text",
 					reqd: 1,
-					description: __("Tối thiểu 10 ký tự. Nội dung được ghi nối vào lịch sử, không ghi đè."),
+					description: __(
+						"Tối thiểu 10 ký tự. Nội dung được ghi nối vào lịch sử, không ghi đè."
+					),
 				},
 			];
 		case "override_totals":
@@ -318,7 +330,9 @@ function level_two_fields(frm, button) {
 					label: __("Vì sao phải ghi đè"),
 					fieldtype: "Small Text",
 					reqd: 1,
-					description: __("Tối thiểu 10 ký tự. Ghi lại trên chứng từ để về sau giải thích được."),
+					description: __(
+						"Tối thiểu 10 ký tự. Ghi lại trên chứng từ để về sau giải thích được."
+					),
 				},
 				{
 					fieldname: "hint",
@@ -369,7 +383,9 @@ function level_two_fields(frm, button) {
 					fieldname: "cc",
 					label: __("CC"),
 					fieldtype: "Data",
-					description: __("Hệ thống tự CC thêm hộp thư kế toán trong Fast EInvoice Settings."),
+					description: __(
+						"Hệ thống tự CC thêm hộp thư kế toán trong Fast EInvoice Settings."
+					),
 				},
 				...already_sent_note(frm),
 				{
@@ -389,9 +405,11 @@ function level_two_fields(frm, button) {
 					fieldname: "adjustment_type",
 					label: __("Loại điều chỉnh"),
 					fieldtype: "Select",
-					options: ["1 - Điều chỉnh giảm", "2 - Điều chỉnh tăng", "3 - Điều chỉnh thông tin"].join(
-						"\n"
-					),
+					options: [
+						"1 - Điều chỉnh giảm",
+						"2 - Điều chỉnh tăng",
+						"3 - Điều chỉnh thông tin",
+					].join("\n"),
 					reqd: 1,
 				},
 				{ fieldname: "reason", label: __("Lý do"), fieldtype: "Small Text", reqd: 1 },
@@ -407,7 +425,12 @@ function level_two_fields(frm, button) {
 			];
 		case "create_replacement":
 			return [
-				{ fieldname: "reason", label: __("Lý do thay thế"), fieldtype: "Small Text", reqd: 1 },
+				{
+					fieldname: "reason",
+					label: __("Lý do thay thế"),
+					fieldtype: "Small Text",
+					reqd: 1,
+				},
 				{ fieldname: "minute_no", label: __("Số biên bản"), fieldtype: "Data" },
 				{ fieldname: "minute_date", label: __("Ngày biên bản"), fieldtype: "Date" },
 				{
