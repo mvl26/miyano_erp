@@ -8,7 +8,7 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+required_apps = ["erpnext"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [
@@ -44,6 +44,15 @@ app_license = "mit"
 
 # include js in doctype views
 # doctype_js = {"doctype" : "public/js/doctype.js"}
+doctype_js = {
+	# Warehouse Operations: nút và hộp thoại quản lý vị trí trên form của ERPNext —
+	# trước đây khai trong erpnext/hooks.py của bản erpnext đã sửa.
+	"Delivery Note": "public/js/warehouse_operations/delivery_note.js",
+	"Warehouse": "public/js/warehouse_operations/warehouse.js",
+	"Batch": "public/js/warehouse_operations/batch.js",
+	"Purchase Receipt": "public/js/warehouse_operations/purchase_receipt.js",
+	"Item": "public/js/warehouse_operations/item.js",
+}
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
@@ -84,6 +93,14 @@ app_license = "mit"
 
 # before_install = "miyano_erp.install.before_install"
 # after_install = "miyano_erp.install.after_install"
+
+# after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu.
+after_migrate = [
+	# Warehouse Operations: custom field và unique index của module (chỉ tạo cái
+	# còn thiếu), rồi dựng lại lft/rgt của Storage Location nếu còn thiếu toạ độ.
+	"miyano_erp.warehouse_operations.setup.after_migrate",
+	"miyano_erp.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
+]
 
 # Uninstallation
 # ------------
@@ -161,6 +178,40 @@ app_license = "mit"
 # 		"on_trash": "method"
 # 	}
 # }
+doc_events = {
+	# Mỗi DocType chỉ được có MỘT khoá trong dict này: khoá sau nuốt khoá trước
+	# trong im lặng. Khi gộp nhánh module khác, gộp các sự kiện vào cùng một khoá.
+	#
+	# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
+	# trí (autoname field:vat_tu).
+	"Item": {
+		"after_rename": "miyano_erp.warehouse_operations.vitri.gan.doi_ten_theo_mat_hang",
+	},
+	# MỘT móc duy nhất cho cả tầng vị trí: mọi Stock Ledger Entry (kể cả dòng đảo
+	# dấu khi huỷ) đi qua `sle.submit()`. Mất dòng này thì chứng từ vẫn duyệt được
+	# nhưng không ô nào được ghi sổ — hỏng trong im lặng.
+	"Stock Ledger Entry": {
+		"on_submit": "miyano_erp.warehouse_operations.vitri.hook_sle.ghi_so_vi_tri",
+	},
+	"Batch": {
+		"before_insert": "miyano_erp.warehouse_operations.vitri.lo_ncc.dien_ncc_tu_chung_tu",
+		"validate": [
+			"miyano_erp.warehouse_operations.vitri.ma_vach.kiem_ky_tu_lo",
+			"miyano_erp.warehouse_operations.vitri.lo_ncc.dien_so_lo_neu_trong",
+		],
+	},
+	"Purchase Receipt": {
+		"before_submit": "miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_lo_go_tay_khi_duyet",
+		# Thay cho dòng "Batch Entry" từng chèn vào `ignore_linked_doctypes` trong
+		# `PurchaseReceipt.on_cancel` của bản erpnext đã sửa.
+		"on_cancel": "miyano_erp.warehouse_operations.overrides.purchase_receipt.bo_qua_batch_entry_khi_huy",
+	},
+	"Delivery Note": {
+		"validate": "miyano_erp.warehouse_operations.vitri.lay_hang.kiem_phan_bo_khi_luu",
+		"before_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.chan_duyet_chua_lay",
+		"on_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.ghi_cot_vi_tri_khi_duyet",
+	},
+}
 
 # Scheduled Tasks
 # ---------------
@@ -201,10 +252,21 @@ app_license = "mit"
 # override_doctype_dashboards = {
 # 	"Task": "miyano_erp.task.get_dashboard_data"
 # }
+override_doctype_dashboards = {
+	# Warehouse Operations: nhóm "Vị trí kho" trên Connections — trước đây sửa thẳng
+	# `*_dashboard.py` của erpnext.
+	"Batch": "miyano_erp.warehouse_operations.dashboards.batch",
+	"Purchase Receipt": "miyano_erp.warehouse_operations.dashboards.purchase_receipt",
+	"Delivery Note": "miyano_erp.warehouse_operations.dashboards.delivery_note",
+}
 
 # exempt linked doctypes from being automatically cancelled
 #
 # auto_cancel_exempted_doctypes = ["Auto Repeat"]
+# Warehouse Operations: `Batch Entry` chỉ huỷ được SAU khi phiếu nhập đã huỷ. "Cancel
+# All" trên phiếu nhập huỷ chứng từ liên kết TRƯỚC phiếu gốc, nên để nó huỷ Batch
+# Entry là khoá chết cả hai (PNL-2026-00006, 19/10/2026).
+auto_cancel_exempted_doctypes = ["Batch Entry"]
 
 # Ignore links to specified DocTypes when deleting documents
 # -----------------------------------------------------------
@@ -263,4 +325,3 @@ app_license = "mit"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-
