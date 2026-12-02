@@ -83,6 +83,13 @@ doctype_js = {
 # 	"methods": "miyano_erp.utils.jinja_methods",
 # 	"filters": "miyano_erp.utils.jinja_filters"
 # }
+jinja = {
+	"methods": [
+		# Kế toán VN: số tiền bằng chữ trên phiếu thu/chi, phiếu nhập/xuất kho và các mẫu in
+		# khác gọi `so_thanh_chu(...)` — trước đây khai trong hooks.py của bản erpnext đã sửa.
+		"miyano_erp.vietnam_accounting.utils.so_thanh_chu",
+	],
+}
 
 # Installation
 # ------------
@@ -163,6 +170,11 @@ after_migrate = [
 # override_doctype_class = {
 # 	"ToDo": "custom_app.overrides.CustomToDo"
 # }
+override_doctype_class = {
+	# Kế toán VN (TT99): tiền tệ theo nước, TK mặc định 413/141/334, chọn TK theo số hiệu,
+	# dọn Asset Category Account khi xoá công ty — trước đây sửa thẳng company.py.
+	"Company": "miyano_erp.vietnam_accounting.overrides.company.MiyanoCompany",
+}
 
 # Document Events
 # ---------------
@@ -214,6 +226,12 @@ before_tests = "miyano_erp.testing.before_tests"
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "miyano_erp.event.get_events"
 # }
+override_whitelisted_methods = {
+	# Kế toán VN: setup wizard và form Company liệt kê thêm hệ thống tài khoản TT99 của app.
+	"erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country": (
+		"miyano_erp.vietnam_accounting.chart.get_charts_for_country"
+	),
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,

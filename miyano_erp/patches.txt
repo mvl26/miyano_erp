@@ -2,5 +2,8 @@
 # Patches added in this section will be executed before doctypes are migrated
 # Read docs to understand patches: https://frappeframework.com/docs/v14/user/en/database-migrations
 
+# Tách app: kế toán VN (TT99) chuyển từ module Regional của erpnext sang Vietnam Accounting.
+miyano_erp.vietnam_accounting.patches.chuyen_module_ke_toan_vn
+
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
