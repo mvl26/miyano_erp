@@ -1,0 +1,442 @@
+--- a/miyano_erp/warehouse_operations/page/lay_hang_pda/lay_hang_pda.json
++++ b/miyano_erp/warehouse_operations/page/lay_hang_pda/lay_hang_pda.json
+@@ -5,7 +5,7 @@
+  "doctype": "Page",
+  "icon": "assets",
+  "idx": 0,
+- "modified": "2026-09-21 14:30:00.000000",
++ "modified": "2026-10-23 10:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Warehouse Operations",
+  "name": "lay-hang-pda",
+@@ -14,7 +14,8 @@
+  "roles": [
+   {"role": "System Manager"},
+   {"role": "Stock Manager"},
+-  {"role": "Stock User"}
++  {"role": "Stock User"},
++  {"role": "MVL Kho PDA"}
+  ],
+  "script": null,
+  "standard": "Yes",
+--- a/miyano_erp/warehouse_operations/page/quet_ma_tra_cuu/quet_ma_tra_cuu.json
++++ b/miyano_erp/warehouse_operations/page/quet_ma_tra_cuu/quet_ma_tra_cuu.json
+@@ -5,7 +5,7 @@
+  "doctype": "Page",
+  "icon": "scan",
+  "idx": 0,
+- "modified": "2026-09-21 14:30:00.000000",
++ "modified": "2026-10-23 10:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Warehouse Operations",
+  "name": "quet-ma-tra-cuu",
+@@ -20,6 +20,9 @@
+   },
+   {
+    "role": "Stock User"
++  },
++  {
++   "role": "MVL Kho PDA"
+   }
+  ],
+  "script": null,
+--- a/miyano_erp/warehouse_operations/page/xep_hang_pda/xep_hang_pda.json
++++ b/miyano_erp/warehouse_operations/page/xep_hang_pda/xep_hang_pda.json
+@@ -5,7 +5,7 @@
+  "doctype": "Page",
+  "icon": "move",
+  "idx": 0,
+- "modified": "2026-09-21 14:30:00.000000",
++ "modified": "2026-10-23 10:00:00.000000",
+  "modified_by": "Administrator",
+  "module": "Warehouse Operations",
+  "name": "xep-hang-pda",
+@@ -20,6 +20,9 @@
+   },
+   {
+    "role": "Stock User"
++  },
++  {
++   "role": "MVL Kho PDA"
+   }
+  ],
+  "script": null,
+--- a/miyano_erp/warehouse_operations/tests/test_giao_dien.py
++++ b/miyano_erp/warehouse_operations/tests/test_giao_dien.py
+@@ -396,7 +396,8 @@
+ 		"""Khớp `quet.VAI_TRO_DUOC_TRA_CUU` — trang mở được mà máy chủ chặn thì
+ 		thủ kho thấy một trang quét cứ báo lỗi quyền mỗi lần bóp cò."""
+ 		vai_tro = set(frappe.get_all("Has Role", {"parent": self.TRANG, "parenttype": "Page"}, pluck="role"))
+-		self.assertEqual(vai_tro, self._vai_tro_may_chu())
++		# Trang còn `System Manager` đến bước cutover go-live (runbook); máy chủ thì bộ sau go-live.
++		self.assertEqual(vai_tro, self._vai_tro_may_chu() | {"System Manager"})
+ 
+ 	def test_co_loi_tat_ve_ra_va_nam_trong_the_hang_ngay(self):
+ 		ws = frappe.get_doc("Workspace", TEN_WORKSPACE)
+--- a/miyano_erp/warehouse_operations/tests/test_vai_tro_pda.py
++++ b/miyano_erp/warehouse_operations/tests/test_vai_tro_pda.py
+@@ -0,0 +1,84 @@
++# Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
++
++"""T46 — vai trò `MVL Kho PDA` đi qua các hàm của ba trang PDA; `System Manager` không vận hành kho.
++
++Cờ `mvl_rbac_enabled` bật: bộ vai trò là bộ sau go-live. Cờ tắt: `System Manager` vẫn qua
++(hành vi hiện tại) để production không đổi trước go-live.
++"""
++
++from unittest.mock import MagicMock, patch
++
++import frappe
++from frappe.tests.utils import FrappeTestCase
++
++from miyano_erp.warehouse_operations.vitri import lay_hang, o_tem, quet, xep
++
++PDA = "MVL Kho PDA"
++SYS = "System Manager"
++CO = "miyano_erp.warehouse_operations.vitri.vai_tro.is_enabled"
++
++# Mỗi hàm kiểm quyền mà ba trang lay-hang-pda, xep-hang-pda, quet-ma-tra-cuu gọi tới.
++GUARDS = {
++	"quet": quet._kiem_tra_quyen,
++	"xep": xep._kiem_tra_quyen,
++	"lay_hang": lay_hang._kiem_tra_quyen,
++	"o_tem.dat_o": o_tem._kiem_quyen_dat_o,
++}
++
++
++def _qua_duoc(guard, roles, bat):
++	with patch(CO, return_value=bat), patch.object(frappe, "get_roles", return_value=list(roles)):
++		try:
++			guard()
++		except frappe.PermissionError:
++			return False
++	return True
++
++
++class TestVaiTroPda(FrappeTestCase):
++	SHOW_TRANSACTION_COMMIT_WARNINGS = True
++
++	def test_pda_only_passes_when_enabled(self):
++		for ten, guard in GUARDS.items():
++			self.assertTrue(_qua_duoc(guard, ["Guest", PDA], True), ten)
++
++	def test_system_manager_only_is_blocked_when_enabled(self):
++		for ten, guard in GUARDS.items():
++			self.assertFalse(_qua_duoc(guard, ["Guest", SYS], True), ten)
++
++	def test_system_manager_still_passes_while_flag_is_off(self):
++		for ten, guard in GUARDS.items():
++			self.assertTrue(_qua_duoc(guard, ["Guest", SYS], False), ten)
++
++	def test_constants_are_the_post_go_live_sets(self):
++		for const in (
++			quet.VAI_TRO_DUOC_TRA_CUU,
++			xep.VAI_TRO_DUOC_XEP,
++			lay_hang.VAI_TRO_DUOC_LAY,
++			o_tem.VAI_TRO_DAT_O,
++		):
++			self.assertIn(PDA, const)
++			self.assertNotIn(SYS, const)
++		self.assertNotIn(PDA, o_tem.VAI_TRO_DOI_O)
++
++	def _doi_o_qua_duoc(self, roles, bat):
++		"""Chạy `doi_o_tren_tem` tới kiểm vai trò nội tuyến (lô chưa có ô); phần sau chạy trên đối tượng giả."""
++		lo = MagicMock()
++		lo.get.return_value = None
++		with (
++			patch(CO, return_value=bat),
++			patch.object(frappe, "get_roles", return_value=list(roles)),
++			patch.object(frappe, "get_doc", return_value=lo),
++		):
++			try:
++				o_tem.doi_o_tren_tem("LO-X", "O-X")
++			except frappe.PermissionError:
++				return False
++			except Exception:
++				return True  # qua kiểm vai trò, hỏng ở phần sau (dữ liệu giả)
++		return True
++
++	def test_doi_o_tren_tem_inline_check(self):
++		self.assertTrue(self._doi_o_qua_duoc(["Guest", PDA], True))
++		self.assertFalse(self._doi_o_qua_duoc(["Guest", SYS], True))
++		self.assertTrue(self._doi_o_qua_duoc(["Guest", SYS], False))
+--- a/miyano_erp/warehouse_operations/vitri/bat_kho.py
++++ b/miyano_erp/warehouse_operations/vitri/bat_kho.py
+@@ -38,6 +38,7 @@
+ from frappe import _
+ from frappe.utils import flt, now_datetime, nowdate
+ 
++from miyano_erp.warehouse_operations.vitri import vai_tro as vt
+ from miyano_erp.warehouse_operations.vitri.doi_soat import NGUONG_SAI_SO, doi_soat_kho, ton_kho_theo_lo
+ from miyano_erp.warehouse_operations.vitri.kho import (
+ 	kho_co_quan_ly_vi_tri,
+@@ -60,7 +61,7 @@
+ # Cùng vai trò với DocPerm của doctype `Warehouse Location Setup` — một
+ # nguồn duy nhất giữa "ai được sửa doctype điều phối" và "ai được gọi RPC
+ # vận hành nó" (xem `_kiem_tra_quyen`).
+-VAI_TRO_DUOC_XU_LY_VI_TRI = {"System Manager", "Stock Manager"}
++VAI_TRO_DUOC_XU_LY_VI_TRI = {"Stock Manager"}
+ 
+ 
+ def _kiem_tra_quyen(thao_tac: str = "xem", doi_tuong: str = "thông tin chuyển đổi vị trí kho"):
+@@ -88,7 +89,7 @@
+ 	`sinh_ma.py` truyền `doi_tuong="mã ô"` để có câu đúng: "Bạn không có
+ 	quyền sinh mã ô."
+ 	"""
+-	if not VAI_TRO_DUOC_XU_LY_VI_TRI & set(frappe.get_roles()):
++	if not vt.co_quyen(VAI_TRO_DUOC_XU_LY_VI_TRI):
+ 		frappe.throw(
+ 			_("Bạn không có quyền {0} {1}.").format(thao_tac, doi_tuong),
+ 			frappe.PermissionError,
+--- a/miyano_erp/warehouse_operations/vitri/gan.py
++++ b/miyano_erp/warehouse_operations/vitri/gan.py
+@@ -11,6 +11,7 @@
+ from frappe import _
+ from frappe.utils import sbool
+ 
++from miyano_erp.warehouse_operations.vitri import vai_tro as vt
+ from miyano_erp.warehouse_operations.vitri.fefo import to_tien_tat
+ 
+ 
+@@ -184,7 +185,7 @@
+ # Cùng bộ vai trò với `tem.py::VAI_TRO_DUOC_IN_TEM` và `xep.py::VAI_TRO_DUOC_XEP`: thủ kho
+ # (`Stock User`) phải tự xem được cây để chọn vị trí — đây là việc hằng ngày, không phải thao
+ # tác thiết lập chỉ dành cho quản lý.
+-VAI_TRO_DUOC_XEM_CAY = {"System Manager", "Stock Manager", "Stock User"}
++VAI_TRO_DUOC_XEM_CAY = {"Stock Manager", "Stock User"}
+ 
+ 
+ @frappe.whitelist()
+@@ -303,7 +304,7 @@
+ 	với `is_root=True`/`None`, `sbool()` bắt `AttributeError` của `.lower()` trên bool/None và trả
+ 	nguyên giá trị đó) rồi mới ép `bool()`.
+ 	"""
+-	if not VAI_TRO_DUOC_XEM_CAY & set(frappe.get_roles()):
++	if not vt.co_quyen(VAI_TRO_DUOC_XEM_CAY):
+ 		frappe.throw(_("Bạn không có quyền xem cây vị trí."), frappe.PermissionError)
+ 
+ 	# NHIỀU VỊ TRÍ (22/09/2026): `dang_co` là danh sách nút ĐANG nằm trong hộp thoại
+--- a/miyano_erp/warehouse_operations/vitri/lay_hang.py
++++ b/miyano_erp/warehouse_operations/vitri/lay_hang.py
+@@ -14,6 +14,7 @@
+ from frappe import _
+ from frappe.utils import cint, flt, formatdate, getdate, now, now_datetime, nowdate, time_diff_in_seconds
+ 
++from miyano_erp.warehouse_operations.vitri import vai_tro as vt
+ from miyano_erp.warehouse_operations.vitri.fefo import chon_o_xuat
+ from miyano_erp.warehouse_operations.vitri.kho import kho_co_quan_ly_vi_tri
+ from miyano_erp.warehouse_operations.vitri.nhat_ky_loi import cat_tieu_de
+@@ -37,7 +38,7 @@
+ 
+ # Cùng bộ vai trò với `xep.py`/`quet.py` — thủ kho phải tự làm được, đây là việc
+ # hằng ngày.
+-VAI_TRO_DUOC_LAY = {"System Manager", "Stock Manager", "Stock User"}
++VAI_TRO_DUOC_LAY = {"Stock Manager", "Stock User", "MVL Kho PDA"}
+ 
+ # VÒNG SỬA 1/5 (Critical, review điều phối model mạnh): TTL cờ "chốt thiếu"
+ # hạ từ 24h xuống MỘT CA LÀM VIỆC (8 giờ). Cờ là Ý ĐỊNH của một lượt làm việc
+@@ -550,7 +551,7 @@
+ 
+ def _kiem_tra_quyen():
+ 	"""`@frappe.whitelist()` một mình chỉ chặn khách vãng lai — xem `xep.py`."""
+-	if not VAI_TRO_DUOC_LAY & set(frappe.get_roles()):
++	if not vt.co_quyen(VAI_TRO_DUOC_LAY):
+ 		frappe.throw(_("Bạn không có quyền lấy hàng theo vị trí."), frappe.PermissionError)
+ 
+ 
+@@ -2134,5 +2135,5 @@
+ 		# Tem kiện (`tem_kien.py`): chưa in đủ thì không duyệt được phiếu.
+ 		"so_kien_da_in": kien_da_in,
+ 		"tong_kien": tong_kien,
+-		"lay_duoc": bool(doc.docstatus == 0 and dong_quet and VAI_TRO_DUOC_LAY & set(frappe.get_roles())),
++		"lay_duoc": bool(doc.docstatus == 0 and dong_quet and vt.co_quyen(VAI_TRO_DUOC_LAY)),
+ 	}
+--- a/miyano_erp/warehouse_operations/vitri/nhap_lo.py
++++ b/miyano_erp/warehouse_operations/vitri/nhap_lo.py
+@@ -30,6 +30,7 @@
+ from frappe import _
+ from frappe.utils import getdate
+ 
++from miyano_erp.warehouse_operations.vitri import vai_tro as vt
+ from miyano_erp.warehouse_operations.vitri.goi_y import goi_y_o
+ from miyano_erp.warehouse_operations.vitri.ma_vi_tri import dinh_dang_nhan
+ from miyano_erp.warehouse_operations.vitri.nhat_ky_loi import cat_tieu_de
+@@ -37,7 +38,7 @@
+ # Cùng bộ vai trò với `xep.VAI_TRO_DUOC_XEP` / `tem.VAI_TRO_DUOC_IN_TEM`: nạp
+ # dòng hàng và in nhãn đều là việc HẰNG NGÀY của thủ kho, không phải thao tác
+ # thiết lập chỉ dành cho quản lý (khác `bat_kho.py`).
+-VAI_TRO_DUOC_DUNG = {"System Manager", "Stock Manager", "Stock User"}
++VAI_TRO_DUOC_DUNG = {"Stock Manager", "Stock User"}
+ 
+ # F8 khi CHƯA có ô nào để in — không đoán (mặt hàng chưa gán, hoặc không suy
+ # được kho), và KHÔNG chặn in: một nhãn thiếu ô vẫn dán lên hàng được, còn
+@@ -53,7 +54,7 @@
+ 	lệ không phải điều kiện đủ cho cả ba. `Website User` (khách hàng cổng
+ 	`miyano_portal`) không có vai trò nào trong tập này nên bị chặn.
+ 	"""
+-	if not VAI_TRO_DUOC_DUNG & set(frappe.get_roles()):
++	if not vt.co_quyen(VAI_TRO_DUOC_DUNG):
+ 		frappe.throw(_("Bạn không có quyền dùng chức năng nhập lô / in nhãn."), frappe.PermissionError)
+ 
+ 
+--- a/miyano_erp/warehouse_operations/vitri/o_tem.py
++++ b/miyano_erp/warehouse_operations/vitri/o_tem.py
+@@ -24,15 +24,16 @@
+ import frappe
+ from frappe import _
+ 
++from miyano_erp.warehouse_operations.vitri import vai_tro as vt
+ from miyano_erp.warehouse_operations.vitri.cay import nhanh_bi_tat
+ from miyano_erp.warehouse_operations.vitri.kho import kho_co_quan_ly_vi_tri
+ from miyano_erp.warehouse_operations.vitri.nhat_ky_loi import cat_tieu_de
+ from miyano_erp.warehouse_operations.vitri.so_lo import kem_so_lo_hien_thi
+ 
+ # Đặt ô cho lô CHƯA có ô: việc hằng ngày của thủ kho (cùng bộ `nhap_lo`).
+-VAI_TRO_DAT_O = {"System Manager", "Stock Manager", "Stock User"}
++VAI_TRO_DAT_O = {"Stock Manager", "Stock User", "MVL Kho PDA"}
+ # Đổi ô của lô ĐÃ có ô: chỉ trưởng kho.
+-VAI_TRO_DOI_O = {"System Manager", "Stock Manager"}
++VAI_TRO_DOI_O = {"Stock Manager"}
+ 
+ # Cờ TRONG TIẾN TRÌNH (không đặt được qua HTTP), chỉ bộ test dùng để dựng tồn
+ # ở nhiều ô cho các bài không nói về luật này (FEFO, lấy hàng...). Không đoạn
+@@ -148,7 +149,7 @@
+ 	kho/trưởng kho, những người luật này nhắm tới, bị khoá ngoài (đo 19/09/2026).
+ 	"""
+ 	vai_tro = set(frappe.get_roles())
+-	if not vai_tro & (VAI_TRO_DAT_O | {"Item Manager"}):
++	if not vt.co_quyen(VAI_TRO_DAT_O | {"Item Manager"}, vai_tro):
+ 		frappe.throw(_("Bạn không có quyền xem ô trên tem lô."), frappe.PermissionError)
+ 	lo = frappe.get_doc("Batch", so_lo)
+ 	o_hien = lo.get("custom_o_in_tem")
+@@ -165,7 +166,7 @@
+ 		"o": o_hien,
+ 		"kho": kho,
+ 		"goi_y": goi_y,
+-		"duoc_doi": bool(vai_tro & (VAI_TRO_DOI_O if o_hien else VAI_TRO_DAT_O)),
++		"duoc_doi": vt.co_quyen(VAI_TRO_DOI_O if o_hien else VAI_TRO_DAT_O, vai_tro),
+ 		"loi": kiem_o_tem(lo.item, lo.name, kho)["loi"] if o_hien else None,
+ 	}
+ 
+@@ -199,7 +200,7 @@
+ 	lo = frappe.get_doc("Batch", so_lo)
+ 	o_cu = lo.get("custom_o_in_tem")
+ 	vai_tro = set(frappe.get_roles())
+-	if not vai_tro & (VAI_TRO_DOI_O if o_cu else VAI_TRO_DAT_O):
++	if not vt.co_quyen(VAI_TRO_DOI_O if o_cu else VAI_TRO_DAT_O, vai_tro):
+ 		frappe.throw(
+ 			_("Chỉ trưởng kho (Stock Manager) được đổi ô đã in trên tem lô.")
+ 			if o_cu
+@@ -332,5 +333,5 @@
+ 
+ 
+ def _kiem_quyen_dat_o():
+-	if not set(frappe.get_roles()) & VAI_TRO_DAT_O:
++	if not vt.co_quyen(VAI_TRO_DAT_O):
+ 		frappe.throw(_("Bạn không có quyền đặt ô trên tem lô."), frappe.PermissionError)
+--- a/miyano_erp/warehouse_operations/vitri/quet.py
++++ b/miyano_erp/warehouse_operations/vitri/quet.py
+@@ -34,6 +34,7 @@
+ from erpnext.stock.utils import scan_barcode
+ from frappe import _
+ 
++from miyano_erp.warehouse_operations.vitri import vai_tro as vt
+ from miyano_erp.warehouse_operations.vitri.nhat_ky_loi import cat_tieu_de
+ from miyano_erp.warehouse_operations.vitri.so_lo import tim_lo
+ 
+@@ -42,7 +43,7 @@
+ # đó, để không cột chặt các module vốn độc lập vào nhau vì một hằng số ba phần
+ # tử). `tra_cuu` lộ tồn kho theo Ô của BẤT KỲ lô nào quét trúng, không phải
+ # thao tác thiết lập chỉ dành cho quản lý (khác `bat_kho.py`).
+-VAI_TRO_DUOC_TRA_CUU = {"System Manager", "Stock Manager", "Stock User"}
++VAI_TRO_DUOC_TRA_CUU = {"Stock Manager", "Stock User", "MVL Kho PDA"}
+ 
+ 
+ def _kiem_tra_quyen():
+@@ -52,7 +53,7 @@
+ 	hợp lệ không phải điều kiện đủ. `Website User` (khách hàng cổng
+ 	`miyano_portal`) không có vai trò nào ở đây nên bị chặn.
+ 	"""
+-	if not VAI_TRO_DUOC_TRA_CUU & set(frappe.get_roles()):
++	if not vt.co_quyen(VAI_TRO_DUOC_TRA_CUU):
+ 		frappe.throw(_("Bạn không có quyền tra cứu theo mã vạch."), frappe.PermissionError)
+ 
+ 
+--- a/miyano_erp/warehouse_operations/vitri/tem.py
++++ b/miyano_erp/warehouse_operations/vitri/tem.py
+@@ -12,11 +12,13 @@
+ import frappe
+ from frappe import _
+ 
++from miyano_erp.warehouse_operations.vitri import vai_tro as vt
++
+ # Cùng nguồn với DocPerm đọc của `Storage Location`: thủ kho (`Stock User`)
+ # PHẢI in lại được tem khi tem rách, bẩn, bong — đó là việc hằng ngày, không
+ # phải thiết lập. Khác với `bat_kho.py` (sinh ô, bật kho) cố ý chỉ mở cho
+ # quản lý, vì những thao tác đó GHI dữ liệu; in tem không ghi gì.
+-VAI_TRO_DUOC_IN_TEM = {"System Manager", "Stock Manager", "Stock User"}
++VAI_TRO_DUOC_IN_TEM = {"Stock Manager", "Stock User"}
+ 
+ # Trần số tem một lần in. Bấm nhầm vào nốt gốc mà không có trần thì cả cuộn
+ # tem chạy ra máy in trước khi kịp dừng.
+@@ -30,7 +32,7 @@
+ 	toàn bộ cách bố trí kho, nên đăng nhập hợp lệ không phải điều kiện đủ —
+ 	`Website User` (khách hàng cổng) không có vai trò nào ở đây nên bị chặn.
+ 	"""
+-	if not VAI_TRO_DUOC_IN_TEM & set(frappe.get_roles()):
++	if not vt.co_quyen(VAI_TRO_DUOC_IN_TEM):
+ 		frappe.throw(_("Bạn không có quyền in tem vị trí."), frappe.PermissionError)
+ 
+ 
+--- a/miyano_erp/warehouse_operations/vitri/vai_tro.py
++++ b/miyano_erp/warehouse_operations/vitri/vai_tro.py
+@@ -0,0 +1,21 @@
++# Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
++
++"""Kiểm vai trò kho — một cửa cho mọi hằng `VAI_TRO_*` của `vitri/`.
++
++Mỗi hằng là bộ vai trò SAU go-live (không có `System Manager`: quản trị hệ thống không vận
++hành kho). Trước go-live (cờ `mvl_rbac_enabled` tắt) người dùng còn giữ vai trò cũ nên
++`System Manager` vẫn được thêm vào, để production không đổi hành vi khi code được nạp.
++"""
++
++import frappe
++from erpnext.access.permissions.sync import is_enabled
++
++
++def cho_phep(vai_tro: set[str]) -> set[str]:
++	"""Bộ vai trò hiệu lực: `vai_tro` sau go-live, thêm `System Manager` khi cờ RBAC còn tắt."""
++	return set(vai_tro) if is_enabled() else set(vai_tro) | {"System Manager"}
++
++
++def co_quyen(vai_tro: set[str], roles: set[str] | None = None) -> bool:
++	"""`True` nếu người dùng hiện tại (hoặc `roles`) có ít nhất một vai trò trong `vai_tro`."""
++	return bool(cho_phep(vai_tro) & (set(frappe.get_roles()) if roles is None else roles))
+--- a/miyano_erp/warehouse_operations/vitri/xep.py
++++ b/miyano_erp/warehouse_operations/vitri/xep.py
+@@ -10,6 +10,7 @@
+ from frappe import _
+ from frappe.utils import flt, nowdate
+ 
++from miyano_erp.warehouse_operations.vitri import vai_tro as vt
+ from miyano_erp.warehouse_operations.vitri.goi_y import goi_y_o
+ from miyano_erp.warehouse_operations.vitri.nhat_ky_loi import cat_tieu_de
+ from miyano_erp.warehouse_operations.vitri.o_tem import kiem_o_tem
+@@ -19,7 +20,7 @@
+ # Giống `tem.py`: thủ kho phải tự làm được, đây là việc hằng ngày chứ không
+ # phải thao tác thiết lập. Khác `bat_kho.py` (sinh ô, bật kho) vốn chỉ mở
+ # cho quản lý.
+-VAI_TRO_DUOC_XEP = {"System Manager", "Stock Manager", "Stock User"}
++VAI_TRO_DUOC_XEP = {"Stock Manager", "Stock User", "MVL Kho PDA"}
+ 
+ 
+ def _kiem_tra_quyen():
+@@ -29,7 +30,7 @@
+ 	hợp lệ không phải điều kiện đủ. `Website User` (khách hàng cổng) không có
+ 	vai trò nào ở đây nên bị chặn.
+ 	"""
+-	if not VAI_TRO_DUOC_XEP & set(frappe.get_roles()):
++	if not vt.co_quyen(VAI_TRO_DUOC_XEP):
+ 		frappe.throw(_("Bạn không có quyền xem hàng chưa xếp vị trí."), frappe.PermissionError)
+ 
+ 

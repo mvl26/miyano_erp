@@ -54,6 +54,13 @@ ignore = [
 ]
 typing-modules = ["frappe.types.DF"]
 
+[tool.ruff.lint.per-file-ignores]
+# Chuỗi, docstring và chú thích tiếng Việt của module kho dùng "×" và "–" có chủ ý
+# (vd "mã ô × số lượng" in trên tem); đổi ký tự là đổi chữ người dùng nhìn thấy.
+"miyano_erp/warehouse_operations/**" = ["RUF001", "RUF002", "RUF003"]
+# Mẫu email HĐĐT dùng dấu gạch "–" có chủ ý; đổi ký tự là lệch dấu vân tay mẫu cũ.
+"miyano_erp/miyano_einvoice/setup.py" = ["RUF001"]
+
 [tool.ruff.format]
 quote-style = "double"
 indent-style = "tab"
