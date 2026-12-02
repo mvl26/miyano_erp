@@ -207,7 +207,8 @@ scheduler_events = {
 # Testing
 # -------
 
-# before_tests = "miyano_erp.install.before_tests"
+# Site trống: dựng công ty Miyano (VN, TT99) như site `miyano` mà test HĐĐT giả định.
+before_tests = "miyano_erp.testing.before_tests"
 
 # Overriding Methods
 # ------------------------------

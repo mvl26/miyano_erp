@@ -70,8 +70,13 @@ def move_invoice_files(fei_name):
 		_remove_if_empty(folder)
 
 
-def place_attached_file(doc, file_url):
-	"""Xếp một file người dùng tự đính vào chứng từ (XML hóa đơn) về thư mục hóa đơn."""
+def place_attached_file(doc, file_url, fieldname="official_xml"):
+	"""Xếp một file người dùng tự đính vào chứng từ (XML hóa đơn) về thư mục hóa đơn.
+
+	Bản ghi File được gắn luôn vào ô `fieldname` của chứng từ. Nếu không, hook
+	`attach_files_to_document` của Frappe (chạy sau `on_update` này) không thấy File nào
+	gắn với ô đó và tạo thêm một bản sao trong `Home/Attachments`.
+	"""
 	name = frappe.db.get_value(
 		"File",
 		{"file_url": file_url, "attached_to_doctype": FEI, "attached_to_name": doc.name, "is_folder": 0},
@@ -82,9 +87,17 @@ def place_attached_file(doc, file_url):
 	if not name:
 		return
 
-	target = invoice_folder(doc)
-	if frappe.db.get_value("File", name, "folder") != target:
-		frappe.db.set_value("File", name, "folder", target, update_modified=False)
+	frappe.db.set_value(
+		"File",
+		name,
+		{
+			"folder": invoice_folder(doc),
+			"attached_to_doctype": FEI,
+			"attached_to_name": doc.name,
+			"attached_to_field": fieldname,
+		},
+		update_modified=False,
+	)
 
 
 def _ensure_folder(parent, name):
