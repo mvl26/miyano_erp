@@ -79,10 +79,10 @@ doctype_js = {
 # ----------
 
 # add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "miyano_erp.utils.jinja_methods",
-# 	"filters": "miyano_erp.utils.jinja_filters"
-# }
+# Mẫu in Biên bản đối chiếu công nợ gọi `so_thanh_chu` để đọc số dư bằng chữ.
+jinja = {
+	"methods": ["miyano_erp.miyano_einvoice.amount_words.so_thanh_chu"],
+}
 
 # Installation
 # ------------
@@ -91,7 +91,11 @@ doctype_js = {
 
 # HĐĐT: dựng đủ một lần lúc cài (custom field, vai trò, hai mẫu email). Gọi lại
 # không nhân đôi; mẫu email đã có thì giữ nguyên.
-after_install = "miyano_erp.miyano_einvoice.setup.setup_einvoice"
+# Đối chiếu công nợ: custom field trên Khách hàng / NCC, mẫu email, cài đặt mặc định.
+after_install = [
+	"miyano_erp.miyano_einvoice.setup.setup_einvoice",
+	"miyano_erp.miyano_debt_reconciliation.setup.run",
+]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần (custom field, vai trò), KHÔNG tạo bù
 # dữ liệu nghiệp vụ như mẫu email (quyết định 10/11/2026).
@@ -196,7 +200,15 @@ scheduler_events = {
 		"0/20 * * * *": [
 			"miyano_erp.miyano_einvoice.tax_status.poll_pending_tax_status",
 		],
+		# Đối chiếu công nợ: nhắc hạn phản hồi lúc 08:00.
+		"0 8 * * *": [
+			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",
+		],
 	},
+	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
+	"hourly": [
+		"miyano_erp.miyano_debt_reconciliation.tasks.hourly",
+	],
 	"daily": [
 		"miyano_erp.miyano_einvoice.doctype.fast_einvoice_log.fast_einvoice_log.delete_old_logs",
 	],
