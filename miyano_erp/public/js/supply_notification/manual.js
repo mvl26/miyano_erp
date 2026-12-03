@@ -17,7 +17,9 @@ const GROUP_LABEL = "Gửi thông báo";
 
 miyano_erp.supply_notification.manual_doctypes = function () {
 	return (
-		(frappe.boot && frappe.boot.supply_notification && frappe.boot.supply_notification.manual_doctypes) ||
+		(frappe.boot &&
+			frappe.boot.supply_notification &&
+			frappe.boot.supply_notification.manual_doctypes) ||
 		[]
 	);
 };

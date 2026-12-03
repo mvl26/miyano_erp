@@ -11,7 +11,9 @@ frappe.pages["thong_bao_cua_toi"].on_page_load = function (wrapper) {
 		single_column: true,
 	});
 
-	page.main.html(`<div class="my-notifications"><p class="text-muted">${__("Đang tải...")}</p></div>`);
+	page.main.html(
+		`<div class="my-notifications"><p class="text-muted">${__("Đang tải...")}</p></div>`
+	);
 	page.set_primary_action(__("Tải lại"), () => load(page));
 
 	load(page);
@@ -27,7 +29,9 @@ function render(page, rows) {
 	const container = page.main.find(".my-notifications");
 
 	if (!rows.length) {
-		container.html(`<p>${__("Bạn chưa nằm trong danh sách nhận của điểm thông báo nào.")}</p>`);
+		container.html(
+			`<p>${__("Bạn chưa nằm trong danh sách nhận của điểm thông báo nào.")}</p>`
+		);
 		return;
 	}
 

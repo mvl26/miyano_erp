@@ -70,26 +70,39 @@ function load_field_options(frm) {
 	if (!doctype) return;
 
 	Object.entries(FIELD_PICKERS).forEach(([fieldname, args]) => {
-		frappe.call("miyano_erp.supply_notification.preview.field_options", { doctype, ...args }).then((r) => {
-			const options = (r.message || []).map((row) => ({
-				value: row.value,
-				label: row.label,
-				description: row.description,
-			}));
-			frm.set_df_property(fieldname, "options", options);
-		});
+		frappe
+			.call("miyano_erp.supply_notification.preview.field_options", { doctype, ...args })
+			.then((r) => {
+				const options = (r.message || []).map((row) => ({
+					value: row.value,
+					label: row.label,
+					description: row.description,
+				}));
+				frm.set_df_property(fieldname, "options", options);
+			});
 	});
 
-	frappe.call("miyano_erp.supply_notification.preview.workflow_states", { doctype }).then((r) => {
-		frm.set_df_property("workflow_state", "options", r.message || []);
-	});
+	frappe
+		.call("miyano_erp.supply_notification.preview.workflow_states", { doctype })
+		.then((r) => {
+			frm.set_df_property("workflow_state", "options", r.message || []);
+		});
 
 	// Bảng "Email ghi trong trường của chứng từ": chỉ liệt kê trường chứa email,
 	// để người cấu hình không phải tự nhớ tên kỹ thuật.
-	frappe.call("miyano_erp.supply_notification.preview.field_options", { doctype, only_email: 1 }).then((r) => {
-		const options = (r.message || []).map((row) => ({ value: row.value, label: row.label }));
-		frm.fields_dict.external_email_fields.grid.update_docfield_property("fieldname", "options", options);
-	});
+	frappe
+		.call("miyano_erp.supply_notification.preview.field_options", { doctype, only_email: 1 })
+		.then((r) => {
+			const options = (r.message || []).map((row) => ({
+				value: row.value,
+				label: row.label,
+			}));
+			frm.fields_dict.external_email_fields.grid.update_docfield_property(
+				"fieldname",
+				"options",
+				options
+			);
+		});
 
 	frm.fields_dict.conditions.grid.update_docfield_property("fieldname", "options", []);
 	frappe.call("miyano_erp.supply_notification.preview.field_options", { doctype }).then((r) => {
@@ -125,10 +138,18 @@ function insert_table(frm, scope) {
 function add_toolbar(frm) {
 	if (frm.is_new()) return;
 
-	frm.add_custom_button(__("Xem trước người nhận"), () => preview_recipients(frm), __("Kiểm tra"));
+	frm.add_custom_button(
+		__("Xem trước người nhận"),
+		() => preview_recipients(frm),
+		__("Kiểm tra")
+	);
 	frm.add_custom_button(__("Xem trước email"), () => preview_email(frm), __("Kiểm tra"));
 	frm.add_custom_button(__("Gửi thử cho tôi"), () => send_test(frm), __("Kiểm tra"));
-	frm.add_custom_button(__("Chèn trường"), () => insert_dialog(frm, "field"), __("Soạn nội dung"));
+	frm.add_custom_button(
+		__("Chèn trường"),
+		() => insert_dialog(frm, "field"),
+		__("Soạn nội dung")
+	);
 	frm.add_custom_button(__("Chèn khối"), () => insert_dialog(frm, "block"), __("Soạn nội dung"));
 	frm.add_custom_button(
 		__("Chèn mẫu dùng chung"),
@@ -216,15 +237,16 @@ function preview_email(frm) {
 			}
 
 			let html = warnings_html(data.warnings);
-			html += `<p class="text-muted">${__("Xem trước với chứng từ")} <b>${frappe.utils.escape_html(
-				data.reference
-			)}</b></p>`;
+			html += `<p class="text-muted">${__(
+				"Xem trước với chứng từ"
+			)} <b>${frappe.utils.escape_html(data.reference)}</b></p>`;
 			html += list_html(__("Người nhận nội bộ"), data.recipients);
 			html += list_html(__("Người nhận ngoài"), data.external);
 			html += list_html(__("Tệp đính kèm"), data.attachments);
 
 			if (data.internal) html += mail_html(__("Email nội bộ"), data.internal);
-			if (data.external_mail) html += mail_html(__("Email gửi ra ngoài"), data.external_mail);
+			if (data.external_mail)
+				html += mail_html(__("Email gửi ra ngoài"), data.external_mail);
 
 			frappe.msgprint({ title: __("Xem trước email"), message: html, wide: true });
 		},
@@ -258,19 +280,23 @@ function send_test(frm) {
 function load_stats(frm) {
 	if (frm.is_new()) return;
 
-	frappe.call("miyano_erp.supply_notification.preview.point_stats", { name: frm.doc.name }).then((r) => {
-		const s = r.message;
-		if (!s) return;
-		frm.get_field("stats_html").$wrapper.html(`
+	frappe
+		.call("miyano_erp.supply_notification.preview.point_stats", { name: frm.doc.name })
+		.then((r) => {
+			const s = r.message;
+			if (!s) return;
+			frm.get_field("stats_html").$wrapper.html(`
 			<div class="row">
 				<div class="col-sm-3"><b>${s.total}</b><div class="text-muted">${__("lần gửi {0} ngày qua", [
-			s.days,
-		])}</div></div>
+				s.days,
+			])}</div></div>
 				<div class="col-sm-3"><b>${s.sent}</b><div class="text-muted">${__("thành công")}</div></div>
 				<div class="col-sm-3"><b>${s.skipped}</b><div class="text-muted">${__("bỏ qua")}</div></div>
-				<div class="col-sm-3"><b>${s.failed}</b><div class="text-muted">${__("lỗi")} (${s.failure_rate}%)</div></div>
+				<div class="col-sm-3"><b>${s.failed}</b><div class="text-muted">${__("lỗi")} (${
+				s.failure_rate
+			}%)</div></div>
 			</div>`);
-	});
+		});
 }
 
 // --- Chèn vào nội dung ---------------------------------------------------
@@ -285,9 +311,11 @@ const TARGETS = [
 function insert_dialog(frm, kind) {
 	source_options(frm, kind).then((options) => {
 		const dialog = new frappe.ui.Dialog({
-			title: { field: __("Chèn trường"), block: __("Chèn khối"), snippet: __("Chèn mẫu dùng chung") }[
-				kind
-			],
+			title: {
+				field: __("Chèn trường"),
+				block: __("Chèn khối"),
+				snippet: __("Chèn mẫu dùng chung"),
+			}[kind],
 			fields: [
 				{
 					fieldname: "target",
@@ -335,7 +363,9 @@ function source_options(frm, kind) {
 	}
 
 	return frappe
-		.call("miyano_erp.supply_notification.preview.field_options", { doctype: frm.doc.reference_doctype })
+		.call("miyano_erp.supply_notification.preview.field_options", {
+			doctype: frm.doc.reference_doctype,
+		})
 		.then((r) => (r.message || []).map((row) => ({ value: row.value, label: row.label })));
 }
 

@@ -33,7 +33,10 @@ miyano_erp.supply_notification.play_sound = function () {
 	const settings = miyano_erp.supply_notification.settings();
 	const now = new Date().getTime();
 
-	if (now - miyano_erp.supply_notification.last_sound_at < settings.sound_debounce_seconds * 1000) {
+	if (
+		now - miyano_erp.supply_notification.last_sound_at <
+		settings.sound_debounce_seconds * 1000
+	) {
 		return;
 	}
 
