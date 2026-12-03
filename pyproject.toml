@@ -60,6 +60,8 @@ typing-modules = ["frappe.types.DF"]
 "miyano_erp/warehouse_operations/**" = ["RUF001", "RUF002", "RUF003"]
 # Mẫu email HĐĐT dùng dấu gạch "–" có chủ ý; đổi ký tự là lệch dấu vân tay mẫu cũ.
 "miyano_erp/miyano_einvoice/setup.py" = ["RUF001"]
+# Tiêu đề và nội dung email thông báo dùng dấu gạch "–" có chủ ý: đó là chữ người nhận đọc.
+"miyano_erp/supply_notification/**" = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.format]
 quote-style = "double"
