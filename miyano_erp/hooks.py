@@ -105,10 +105,10 @@ doctype_js = {
 # ----------
 
 # add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "miyano_erp.utils.jinja_methods",
-# 	"filters": "miyano_erp.utils.jinja_filters"
-# }
+# Mẫu in Biên bản đối chiếu công nợ gọi `so_thanh_chu` để đọc số dư bằng chữ.
+jinja = {
+	"methods": ["miyano_erp.miyano_einvoice.amount_words.so_thanh_chu"],
+}
 
 # Installation
 # ------------
@@ -130,6 +130,8 @@ after_install = [
 	# HĐĐT: dựng đủ một lần lúc cài (custom field, vai trò, hai mẫu email). Gọi lại
 	# không nhân đôi; mẫu email đã có thì giữ nguyên.
 	"miyano_erp.miyano_einvoice.setup.setup_einvoice",
+	# Đối chiếu công nợ: custom field trên Khách hàng / NCC, mẫu email, cài đặt mặc định.
+	"miyano_erp.miyano_debt_reconciliation.setup.run",
 	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
 	# chưa từng có module. Site đã có module thì không gieo lại.
 	"miyano_erp.supply_notification.setup.after_install",
@@ -304,6 +306,10 @@ scheduler_events = {
 		"0/20 * * * *": [
 			"miyano_erp.miyano_einvoice.tax_status.poll_pending_tax_status",
 		],
+		# Đối chiếu công nợ: nhắc hạn phản hồi lúc 08:00.
+		"0 8 * * *": [
+			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",
+		],
 		# Thông báo chuỗi cung ứng: nhắc theo ngày. Cron chạy MỖI GIỜ, hàm tự so với "Giờ
 		# chạy hằng ngày" trong Cài đặt thông báo — đổi giờ nhắc là việc của nghiệp vụ trên
 		# giao diện, không phải sửa file này rồi deploy.
@@ -311,6 +317,10 @@ scheduler_events = {
 			"miyano_erp.supply_notification.reminders.run_hourly",
 		],
 	},
+	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
+	"hourly": [
+		"miyano_erp.miyano_debt_reconciliation.tasks.hourly",
+	],
 	"daily": [
 		# TBYT: đồng bộ hiệu lực chứng từ hồ sơ pháp lý theo ngày hết hạn.
 		"miyano_erp.tbyt.expiry.update_document_status",
