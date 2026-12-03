@@ -62,7 +62,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-09-23 09:00:00.000000",
+ "modified": "2026-12-03 17:56:50.000000",
  "modified_by": "Administrator",
  "module": "Supply Notification",
  "name": "Supply Notification Snippet",
@@ -97,7 +97,7 @@
    "print": 1,
    "read": 1,
    "report": 1,
-   "role": "All"
+   "role": "Desk User"
   }
  ],
  "sort_field": "snippet_name",
