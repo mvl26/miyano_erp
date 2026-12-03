@@ -203,7 +203,7 @@ def _preview_milestone(point) -> str | None:
 	return milestone_for(offsets[0])
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def send_test_to_me(
 	point_json: str | None = None, name: str | None = None, reference: str | None = None
 ) -> dict:
