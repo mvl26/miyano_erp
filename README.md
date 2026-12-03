@@ -66,6 +66,21 @@ bench build --app miyano_erp && bench --site <site> clear-cache
 
 Cả hai đường đều được: `install-app` tự nhường Module Def cho miyano_erp và dựng custom field (hook `before_install`, `after_install`); `migrate` làm việc đó qua patch `tach_app` và hook `after_migrate`. Không chạy `migrate` khi erpnext đã gỡ module mà miyano_erp chưa có code module: Frappe sẽ xoá bản ghi DocType của 14 DocType kho (bảng dữ liệu vẫn còn).
 
+#### Supply Notification (thông báo chuỗi cung ứng)
+
+Chuyển từ mvl26/erpnext (`develop`, lấy tại `95890eac`). Giữ nguyên tên module "Supply Notification", nên DocType và dữ liệu trên site không đổi.
+
+| Trước (trong erpnext) | Nay (trong miyano_erp) |
+|---|---|
+| `erpnext/supply_notification/` (12 DocType, 2 trang, 2 báo cáo, workspace "Thông báo", test) | `miyano_erp/supply_notification/` |
+| `erpnext/setup/department_catalog.py` | `miyano_erp/supply_notification/department_catalog.py` |
+| `erpnext/public/js/utils/supply_notification_{toast,manual}.js` (nhập trong `erpnext.bundle.js`) | `miyano_erp/public/js/supply_notification/` (`app_include_js`) |
+| `hooks.py`: `doc_events["*"]`, 2 job định kỳ, `after_migrate`, `extend_bootinfo` | `miyano_erp/hooks.py` |
+| Đoạn gieo điểm chèn trong `Company.on_update` | `doc_events["Company"]` → `supply_notification/setup.py` |
+| Patch tạo Module Def và gieo điểm | patch `tach_app.chuyen_module_def_supply_notification`, `supply_notification.patches.v1_0.gieo_lan_dau` |
+
+**Đọc `docs/supply_notification/LUU_Y_QUAN_TRONG.md` trước khi triển khai.** erpnext trên bench phải là bản đã gỡ module thông báo; nếu còn khai module thì miyano_erp dừng lại và báo lỗi. Gửi thông báo chạy ở hàng đợi nền, nên bench phải có worker.
+
 ### Installation
 
 You can install this app using the [bench](https://github.com/frappe/bench) CLI:

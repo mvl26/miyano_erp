@@ -5,7 +5,9 @@
 # Tách app: TBYT chuyển từ erpnext sang miyano_erp (Module Def đổi app_name).
 miyano_erp.patches.tach_app.chuyen_module_def_tbyt
 miyano_erp.patches.tach_app.chuyen_module_def_warehouse_operations
+miyano_erp.patches.tach_app.chuyen_module_def_supply_notification
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 miyano_erp.patches.v1_0.setup_debt_reconciliation
+miyano_erp.supply_notification.patches.v1_0.gieo_lan_dau

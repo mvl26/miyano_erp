@@ -27,6 +27,12 @@ required_apps = ["erpnext"]
 # include js, css files in header of desk.html
 # app_include_css = "/assets/miyano_erp/css/miyano_erp.css"
 # app_include_js = "/assets/miyano_erp/js/miyano_erp.js"
+app_include_js = [
+	# Thông báo chuỗi cung ứng: toast realtime và nút gửi thủ công trên mọi form —
+	# trước đây nhập trong `erpnext.bundle.js` của bản erpnext đã sửa.
+	"/assets/miyano_erp/js/supply_notification/toast.js",
+	"/assets/miyano_erp/js/supply_notification/manual.js",
+]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/miyano_erp/css/miyano_erp.css"
@@ -114,6 +120,8 @@ before_install = [
 	# Warehouse Operations: site đã có module trong erpnext thì nhường Module Def
 	# cho miyano_erp; dừng nếu erpnext trên bench chưa gỡ module.
 	"miyano_erp.warehouse_operations.setup.before_install",
+	# Thông báo chuỗi cung ứng: như trên, và ghi nhớ module có mới với site hay không.
+	"miyano_erp.supply_notification.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -124,6 +132,9 @@ after_install = [
 	"miyano_erp.miyano_einvoice.setup.setup_einvoice",
 	# Đối chiếu công nợ: custom field trên Khách hàng / NCC, mẫu email, cài đặt mặc định.
 	"miyano_erp.miyano_debt_reconciliation.setup.run",
+	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
+	# chưa từng có module. Site đã có module thì không gieo lại.
+	"miyano_erp.supply_notification.setup.after_install",
 ]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
@@ -135,6 +146,8 @@ after_migrate = [
 	"miyano_erp.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
 	# HĐĐT: custom field và vai trò.
 	"miyano_erp.miyano_einvoice.setup.after_migrate",
+	# Thông báo chuỗi cung ứng: chỉ vai trò mà code cần và xoá cache, không gieo dữ liệu.
+	"miyano_erp.supply_notification.setup.after_migrate",
 ]
 
 # Uninstallation
@@ -217,6 +230,22 @@ doc_events = {
 	# Mỗi DocType chỉ được có MỘT khoá trong dict này: khoá sau nuốt khoá trước
 	# trong im lặng. Khi gộp nhánh module khác, gộp các sự kiện vào cùng một khoá.
 	#
+	# Thông báo chuỗi cung ứng: BỐN móc duy nhất cho mọi chứng từ. Điểm thông báo là dữ
+	# liệu cấu hình nên danh sách DocType không nằm trong code — `registry.has_points`
+	# (một lần đọc cache) cho bộ máy thoát ngay với DocType không có điểm. `on_change` chứ
+	# không phải `on_update`: ERPNext ghi các trường trạng thái bằng `db_set`, mà `db_set`
+	# chỉ chạy `on_change`.
+	"*": {
+		"after_insert": "miyano_erp.supply_notification.events.after_insert",
+		"on_submit": "miyano_erp.supply_notification.events.on_submit",
+		"on_cancel": "miyano_erp.supply_notification.events.on_cancel",
+		"on_change": "miyano_erp.supply_notification.events.on_change",
+	},
+	# Thông báo chuỗi cung ứng: gieo điểm mặc định đúng một lần, lúc tạo công ty đầu tiên
+	# của site — thay cho đoạn chèn thẳng vào `Company.on_update` của bản erpnext đã sửa.
+	"Company": {
+		"on_update": "miyano_erp.supply_notification.setup.gieo_khi_tao_cong_ty_dau_tien",
+	},
 	"Item": {
 		# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
 		"validate": [
@@ -281,6 +310,12 @@ scheduler_events = {
 		"0 8 * * *": [
 			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",
 		],
+		# Thông báo chuỗi cung ứng: nhắc theo ngày. Cron chạy MỖI GIỜ, hàm tự so với "Giờ
+		# chạy hằng ngày" trong Cài đặt thông báo — đổi giờ nhắc là việc của nghiệp vụ trên
+		# giao diện, không phải sửa file này rồi deploy.
+		"0 * * * *": [
+			"miyano_erp.supply_notification.reminders.run_hourly",
+		],
 	},
 	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
 	"hourly": [
@@ -291,8 +326,16 @@ scheduler_events = {
 		"miyano_erp.tbyt.expiry.update_document_status",
 		# HĐĐT: xoá nhật ký cũ.
 		"miyano_erp.miyano_einvoice.doctype.fast_einvoice_log.fast_einvoice_log.delete_old_logs",
+		# Thông báo chuỗi cung ứng: xoá nhật ký gửi quá hạn lưu.
+		"miyano_erp.supply_notification.reminders.clear_old_dispatch_logs",
 	],
 }
+
+# Thông báo chuỗi cung ứng: âm báo, thời gian toast và danh sách chứng từ có nút gửi thủ
+# công, bơm vào `frappe.boot` lúc nạp Desk.
+extend_bootinfo = [
+	"miyano_erp.supply_notification.boot.bootinfo",
+]
 
 # scheduler_events = {
 # 	"all": [
