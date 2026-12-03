@@ -80,8 +80,8 @@ class TestStatusColours(FrappeTestCase):
 	"""
 
 	LIST_JS = (
-		Path(frappe.get_app_path("erpnext"))
-		/ "einvoice"
+		Path(frappe.get_app_path("miyano_erp"))
+		/ "miyano_einvoice"
 		/ "doctype"
 		/ "fast_einvoice_document"
 		/ "fast_einvoice_document_list.js"
