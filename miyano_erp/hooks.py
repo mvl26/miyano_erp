@@ -77,6 +77,9 @@ doctype_js = {
 	# trước đây khai trong erpnext/hooks.py của bản erpnext đã sửa.
 	"Warehouse": "public/js/warehouse_operations/warehouse.js",
 	"Batch": "public/js/warehouse_operations/batch.js",
+	# Jira: nút tạo issue / làm mới trạng thái / mở issue trên Task — trước đây nằm
+	# trong erpnext/projects/doctype/task/task.js của bản erpnext đã sửa.
+	"Task": "public/js/jira/task.js",
 	"Purchase Receipt": [
 		"public/js/warehouse_operations/purchase_receipt.js",
 		"public/js/contract_management/purchase_receipt.js",
@@ -87,10 +90,20 @@ doctype_js = {
 		"public/js/tbyt/item.js",
 		# Warehouse Operations: gán vị trí cố định cho mặt hàng.
 		"public/js/warehouse_operations/item.js",
+		# Sinh mã vật tư: mã dự kiến, phần còn thiếu, vật tư cùng mã hàng NCC; NCC mặc định
+		# ở bảng Supplier Items — trước đây nằm trong erpnext/stock/doctype/item/item.js.
+		"public/js/material_code/item.js",
 	],
+	# Sinh mã vật tư: khóa Mã thương hiệu / Mã nhóm đã lưu.
+	"Brand": "public/js/material_code/brand.js",
+	"Item Group": "public/js/material_code/item_group.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
+doctype_tree_js = {
+	# Sinh mã vật tư: ô Mã nhóm trong hộp thoại "Add Child" của cây Nhóm hàng.
+	"Item Group": "public/js/material_code/item_group_tree.js",
+}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
 # Svg Icons
@@ -119,9 +132,15 @@ doctype_js = {
 # ----------
 
 # add methods and filters to jinja environment
-# Mẫu in Biên bản đối chiếu công nợ gọi `so_thanh_chu` để đọc số dư bằng chữ.
 jinja = {
-	"methods": ["miyano_erp.miyano_einvoice.amount_words.so_thanh_chu"],
+	"methods": [
+		# `so_thanh_chu(...)`: số tiền bằng chữ. Dùng trong mẫu in Biên bản đối chiếu công nợ
+		# và mẫu in kế toán VN (phiếu thu/chi, phiếu nhập/xuất kho).
+		# Chỉ khai MỘT hàm tên này: Frappe đăng ký jinja method theo tên hàm, hàm khai sau
+		# đè hàm khai trước trong im lặng. `vietnam_accounting.utils.so_thanh_chu` là bản
+		# giống hệt (cùng chữ ký, cùng kết quả), nên không khai thêm.
+		"miyano_erp.miyano_einvoice.amount_words.so_thanh_chu",
+	],
 }
 
 # Installation
@@ -138,6 +157,9 @@ before_install = [
 	"miyano_erp.supply_notification.setup.before_install",
 	# Hợp đồng: ghi nhớ site đã có nghiệp vụ hợp đồng hay chưa (để gieo dữ liệu một lần).
 	"miyano_erp.contract_management.setup.before_install",
+	# Jira: vai trò Jira Manager / Jira User phải có trước khi đồng bộ DocType và
+	# Workspace của module (các dòng quyền trỏ tới hai vai trò này).
+	"miyano_erp.miyano_jira.setup.ensure_roles",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -148,12 +170,22 @@ after_install = [
 	"miyano_erp.miyano_einvoice.setup.setup_einvoice",
 	# Đối chiếu công nợ: custom field trên Khách hàng / NCC, mẫu email, cài đặt mặc định.
 	"miyano_erp.miyano_debt_reconciliation.setup.run",
+	# Sinh mã vật tư: custom field trên Item Group, Brand, Item, Item Supplier, Stock Settings.
+	"miyano_erp.miyano_material_code.setup.after_migrate",
 	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
 	# chưa từng có module. Site đã có module thì không gieo lại.
 	"miyano_erp.supply_notification.setup.after_install",
 	# Hợp đồng: trường tuỳ biến, vai trò; site chưa có nghiệp vụ thì gieo Loại hợp đồng,
 	# phân quyền và khối HTML của workspace MỘT lần.
 	"miyano_erp.contract_management.setup.after_install",
+	# Jira: field Jira trên Task (và HD Ticket nếu site có helpdesk).
+	"miyano_erp.miyano_jira.setup.after_migrate",
+]
+
+# Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
+# Jira Settings / Jira Issue / Workspace Jira.
+before_migrate = [
+	"miyano_erp.miyano_jira.setup.ensure_roles",
 ]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
@@ -165,10 +197,15 @@ after_migrate = [
 	"miyano_erp.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
 	# HĐĐT: custom field và vai trò.
 	"miyano_erp.miyano_einvoice.setup.after_migrate",
+	# Sinh mã vật tư: custom field và property setter (bỏ qua nếu erpnext của fork đã có).
+	"miyano_erp.miyano_material_code.setup.after_migrate",
 	# Thông báo chuỗi cung ứng: chỉ vai trò mà code cần và xoá cache, không gieo dữ liệu.
 	"miyano_erp.supply_notification.setup.after_migrate",
 	# Hợp đồng: chỉ tạo trường tuỳ biến / Property Setter / vai trò còn thiếu.
 	"miyano_erp.contract_management.setup.after_migrate",
+	# Jira: vai trò, field Jira trên Task; field + HD Form Script trên HD Ticket nếu
+	# site có helpdesk.
+	"miyano_erp.miyano_jira.setup.after_migrate",
 ]
 
 # Uninstallation
@@ -239,6 +276,11 @@ permission_query_conditions = {
 # override_doctype_class = {
 # 	"ToDo": "custom_app.overrides.CustomToDo"
 # }
+override_doctype_class = {
+	# Kế toán VN (TT99): tiền tệ theo nước, TK mặc định 413/141/334, chọn TK theo số hiệu,
+	# dọn Asset Category Account khi xoá công ty — trước đây sửa thẳng company.py.
+	"Company": "miyano_erp.vietnam_accounting.overrides.company.MiyanoCompany",
+}
 
 # Document Events
 # ---------------
@@ -272,14 +314,48 @@ doc_events = {
 		"on_update": "miyano_erp.supply_notification.setup.gieo_khi_tao_cong_ty_dau_tien",
 	},
 	"Item": {
-		# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
+		# Sinh mã vật tư: điền `item_code` theo quy tắc ngay trước `Item.autoname`.
+		"before_naming": "miyano_erp.miyano_material_code.events.item_before_naming",
 		"validate": [
+			# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
 			"miyano_erp.tbyt.item_hooks.require_authorization_for_medical_item",
 			"miyano_erp.tbyt.item_hooks.warn_about_missing_documents",
+			# Sinh mã vật tư: NCC mặc định, khóa so khớp mã hàng NCC, tính mã mới.
+			"miyano_erp.miyano_material_code.events.item_validate",
 		],
-		# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
-		# trí (autoname field:vat_tu).
-		"after_rename": "miyano_erp.warehouse_operations.vitri.gan.doi_ten_theo_mat_hang",
+		# Sinh mã vật tư: đổi mã theo thông tin mới — để sau cùng, từ đây bản ghi mang mã mới.
+		"on_update": "miyano_erp.miyano_material_code.events.item_on_update",
+		# Sinh mã vật tư: chặn đổi tên / gộp mã thuộc quy tắc với người không có quyền.
+		"before_rename": "miyano_erp.miyano_material_code.events.item_before_rename",
+		"after_rename": [
+			# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
+			# trí (autoname field:vat_tu).
+			"miyano_erp.warehouse_operations.vitri.gan.doi_ten_theo_mat_hang",
+			# Sinh mã vật tư: mã đổi tay thì thôi không chạy theo thông tin nữa.
+			"miyano_erp.miyano_material_code.events.item_after_rename",
+		],
+	},
+	# Sinh mã vật tư: Mã nhóm / Mã thương hiệu — kiểm, khóa, và đổi mã vật tư theo khi sửa
+	# hoặc gộp danh mục.
+	"Item Group": {
+		"validate": "miyano_erp.miyano_material_code.events.item_group_validate",
+		"on_update": "miyano_erp.miyano_material_code.events.master_on_update",
+		"before_rename": "miyano_erp.miyano_material_code.events.item_group_before_rename",
+		"after_rename": "miyano_erp.miyano_material_code.events.master_after_rename",
+	},
+	"Brand": {
+		"validate": "miyano_erp.miyano_material_code.events.brand_validate",
+		"on_update": "miyano_erp.miyano_material_code.events.master_on_update",
+		"before_rename": "miyano_erp.miyano_material_code.events.brand_before_rename",
+		"after_rename": "miyano_erp.miyano_material_code.events.master_after_rename",
+	},
+	# Sinh mã vật tư: cảnh báo trùng mã hàng của nhà sản xuất.
+	"Item Manufacturer": {
+		"validate": "miyano_erp.miyano_material_code.events.item_manufacturer_validate",
+	},
+	# Sinh mã vật tư: ở chế độ quy tắc, `Item.item_code` không bắt nhập.
+	"Stock Settings": {
+		"validate": "miyano_erp.miyano_material_code.events.stock_settings_validate",
 	},
 	# MỘT móc duy nhất cho cả tầng vị trí: mọi Stock Ledger Entry (kể cả dòng đảo
 	# dấu khi huỷ) đi qua `sle.submit()`. Mất dòng này thì chứng từ vẫn duyệt được
@@ -380,6 +456,12 @@ scheduler_events = {
 		"* * * * *": [
 			"miyano_erp.miyano_einvoice.actions.download_pending_official_pdfs",
 		],
+		"0/15 * * * *": [
+			# Jira: kéo trạng thái issue về các chứng từ đã tạo issue.
+			"miyano_erp.miyano_jira.jira_issue.sync_jira_statuses",
+			# Jira: kéo issue (tạo/sửa trên Jira) về mục Jira Issue.
+			"miyano_erp.miyano_jira.jira_sync.sync_jira_issues",
+		],
 		# HĐĐT: quét các hóa đơn còn chờ Cơ quan Thuế (mục E8).
 		"0/20 * * * *": [
 			"miyano_erp.miyano_einvoice.tax_status.poll_pending_tax_status",
@@ -418,6 +500,8 @@ scheduler_events = {
 # công, bơm vào `frappe.boot` lúc nạp Desk.
 extend_bootinfo = [
 	"miyano_erp.supply_notification.boot.bootinfo",
+	# Sinh mã vật tư: bật JS của module khi chính miyano_erp chạy quy tắc.
+	"miyano_erp.miyano_material_code.events.bootinfo",
 ]
 
 # scheduler_events = {
@@ -450,6 +534,12 @@ before_tests = "miyano_erp.testing.before_tests"
 # override_whitelisted_methods = {
 # 	"frappe.desk.doctype.event.event.get_events": "miyano_erp.event.get_events"
 # }
+override_whitelisted_methods = {
+	# Kế toán VN: setup wizard và form Company liệt kê thêm hệ thống tài khoản TT99 của app.
+	"erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country": (
+		"miyano_erp.vietnam_accounting.chart.get_charts_for_country"
+	),
+}
 #
 # each overriding function accepts a `data` argument;
 # generated from the base implementation of the doctype dashboard,
