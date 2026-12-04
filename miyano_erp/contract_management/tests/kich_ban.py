@@ -132,6 +132,8 @@ class KichBan:
 
 	def _ghi_thu(self, **kw):
 		"""Thay cho `frappe.sendmail`: ghi lại thư thay vì xếp hàng gửi."""
+		if kw.get("reference_doctype") != "Contract":
+			return  # thư của module khác (vd hóa đơn mua đến hạn) không thuộc kịch bản này
 		self.thu.append(
 			{
 				"nguoi_nhan": sorted(r for r in (kw.get("recipients") or []) if r.startswith("_hd_")),
