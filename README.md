@@ -81,6 +81,22 @@ Chuyển từ mvl26/erpnext (`develop`, lấy tại `95890eac`). Giữ nguyên t
 
 **Đọc `docs/supply_notification/LUU_Y_QUAN_TRONG.md` trước khi triển khai.** erpnext trên bench phải là bản đã gỡ module thông báo; nếu còn khai module thì miyano_erp dừng lại và báo lỗi. Gửi thông báo chạy ở hàng đợi nền, nên bench phải có worker.
 
+#### Contract Management (nghiệp vụ hợp đồng)
+
+Khác các module trên: nghiệp vụ này trên site gốc không nằm trong code của erpnext mà nằm trong database (Server Script, Client Script, Script Report, DocType tạo tay, trường tuỳ biến). Module chuyển nguyên văn về code.
+
+| Trước (trên site gốc) | Nay (trong miyano_erp) |
+|---|---|
+| 31 Server Script "Hợp đồng - …", "Thỏa thuận khung - …", "Hợp đồng khung - …" | `contract_management/{hop_dong,thoa_thuan_khung,chung_tu,tai_chinh,nhac_viec}.py`, khai trong `hooks.py` |
+| 9 Client Script trên Contract và 6 chứng từ mua/bán | `public/js/contract_management/` (`doctype_js`) |
+| 2 Script Report, 2 báo cáo Report Builder | `contract_management/report/` |
+| DocType tạo tay `Contract Category`, `Contract Reminder Log` | `contract_management/doctype/` |
+| Trường thêm vào `Contract` / `Blanket Order` trong bản erpnext đã sửa, trường tuỳ biến, Property Setter | `contract_management/tuy_bien.json`, dựng bởi `setup.py` |
+| Hàm `Contract.autoname` bị bỏ trong bản erpnext đã sửa | hook `autoname` → `hop_dong.dat_ten` |
+| Workspace "Hợp đồng", 10 Loại hợp đồng, vai trò "Duyệt hợp đồng khung" | `workspace/`, `du_lieu/`, `setup.py` |
+
+Bộ test chạy 155 bước nghiệp vụ và so từng bước với kết quả của chính các script gốc. **Đọc `docs/contract_management/LUU_Y_QUAN_TRONG.md` trước khi triển khai.**
+
 #### Miyano Buying Selling (chỉnh sửa trên chứng từ mua/bán)
 
 Làm tròn thành tiền về đồng nguyên (530 trường), tên hàng 500 ký tự (58 DocType), đơn giá 4 số lẻ, chỉnh form và danh sách, 12 mẫu in, email hóa đơn mua đến hạn, và các script form mua hàng (Kho Himedic, đồ dùng văn phòng). Nguồn là DocType JSON của bản erpnext đã sửa cùng Property Setter, Print Format, Server/Client Script trong database của site gốc. **Đọc `docs/miyano_buying_selling/LUU_Y_QUAN_TRONG.md` trước khi triển khai.**

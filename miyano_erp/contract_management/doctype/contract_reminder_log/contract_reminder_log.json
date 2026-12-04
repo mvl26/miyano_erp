@@ -1,0 +1,77 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-10-25 09:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "key",
+  "contract",
+  "reminder_type",
+  "recipient_user",
+  "end_date",
+  "sent_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "key",
+   "label": "Key",
+   "fieldtype": "Data",
+   "unique": 1
+  },
+  {
+   "fieldname": "contract",
+   "label": "Contract",
+   "fieldtype": "Link",
+   "options": "Contract",
+   "search_index": 1
+  },
+  {
+   "fieldname": "reminder_type",
+   "label": "Reminder Type",
+   "fieldtype": "Select",
+   "options": "10D\nREMIND\n7D\nDUE\nBO80\nBO100\nPAY"
+  },
+  {
+   "fieldname": "recipient_user",
+   "label": "Recipient User",
+   "fieldtype": "Link",
+   "options": "User"
+  },
+  {
+   "fieldname": "end_date",
+   "label": "End Date",
+   "fieldtype": "Date"
+  },
+  {
+   "fieldname": "sent_on",
+   "label": "Sent On",
+   "fieldtype": "Datetime"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Management",
+ "name": "Contract Reminder Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
