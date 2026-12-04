@@ -73,10 +73,20 @@ doctype_js = {
 		"public/js/tbyt/item.js",
 		# Warehouse Operations: gán vị trí cố định cho mặt hàng.
 		"public/js/warehouse_operations/item.js",
+		# Sinh mã vật tư: mã dự kiến, phần còn thiếu, vật tư cùng mã hàng NCC; NCC mặc định
+		# ở bảng Supplier Items — trước đây nằm trong erpnext/stock/doctype/item/item.js.
+		"public/js/material_code/item.js",
 	],
+	# Sinh mã vật tư: khóa Mã thương hiệu / Mã nhóm đã lưu.
+	"Brand": "public/js/material_code/brand.js",
+	"Item Group": "public/js/material_code/item_group.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
+doctype_tree_js = {
+	# Sinh mã vật tư: ô Mã nhóm trong hộp thoại "Add Child" của cây Nhóm hàng.
+	"Item Group": "public/js/material_code/item_group_tree.js",
+}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
 # Svg Icons
@@ -132,6 +142,8 @@ after_install = [
 	"miyano_erp.miyano_einvoice.setup.setup_einvoice",
 	# Đối chiếu công nợ: custom field trên Khách hàng / NCC, mẫu email, cài đặt mặc định.
 	"miyano_erp.miyano_debt_reconciliation.setup.run",
+	# Sinh mã vật tư: custom field trên Item Group, Brand, Item, Item Supplier, Stock Settings.
+	"miyano_erp.miyano_material_code.setup.after_migrate",
 	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
 	# chưa từng có module. Site đã có module thì không gieo lại.
 	"miyano_erp.supply_notification.setup.after_install",
@@ -146,6 +158,8 @@ after_migrate = [
 	"miyano_erp.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
 	# HĐĐT: custom field và vai trò.
 	"miyano_erp.miyano_einvoice.setup.after_migrate",
+	# Sinh mã vật tư: custom field và property setter (bỏ qua nếu erpnext của fork đã có).
+	"miyano_erp.miyano_material_code.setup.after_migrate",
 	# Thông báo chuỗi cung ứng: chỉ vai trò mà code cần và xoá cache, không gieo dữ liệu.
 	"miyano_erp.supply_notification.setup.after_migrate",
 ]
@@ -247,14 +261,48 @@ doc_events = {
 		"on_update": "miyano_erp.supply_notification.setup.gieo_khi_tao_cong_ty_dau_tien",
 	},
 	"Item": {
-		# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
+		# Sinh mã vật tư: điền `item_code` theo quy tắc ngay trước `Item.autoname`.
+		"before_naming": "miyano_erp.miyano_material_code.events.item_before_naming",
 		"validate": [
+			# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
 			"miyano_erp.tbyt.item_hooks.require_authorization_for_medical_item",
 			"miyano_erp.tbyt.item_hooks.warn_about_missing_documents",
+			# Sinh mã vật tư: NCC mặc định, khóa so khớp mã hàng NCC, tính mã mới.
+			"miyano_erp.miyano_material_code.events.item_validate",
 		],
-		# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
-		# trí (autoname field:vat_tu).
-		"after_rename": "miyano_erp.warehouse_operations.vitri.gan.doi_ten_theo_mat_hang",
+		# Sinh mã vật tư: đổi mã theo thông tin mới — để sau cùng, từ đây bản ghi mang mã mới.
+		"on_update": "miyano_erp.miyano_material_code.events.item_on_update",
+		# Sinh mã vật tư: chặn đổi tên / gộp mã thuộc quy tắc với người không có quyền.
+		"before_rename": "miyano_erp.miyano_material_code.events.item_before_rename",
+		"after_rename": [
+			# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
+			# trí (autoname field:vat_tu).
+			"miyano_erp.warehouse_operations.vitri.gan.doi_ten_theo_mat_hang",
+			# Sinh mã vật tư: mã đổi tay thì thôi không chạy theo thông tin nữa.
+			"miyano_erp.miyano_material_code.events.item_after_rename",
+		],
+	},
+	# Sinh mã vật tư: Mã nhóm / Mã thương hiệu — kiểm, khóa, và đổi mã vật tư theo khi sửa
+	# hoặc gộp danh mục.
+	"Item Group": {
+		"validate": "miyano_erp.miyano_material_code.events.item_group_validate",
+		"on_update": "miyano_erp.miyano_material_code.events.master_on_update",
+		"before_rename": "miyano_erp.miyano_material_code.events.item_group_before_rename",
+		"after_rename": "miyano_erp.miyano_material_code.events.master_after_rename",
+	},
+	"Brand": {
+		"validate": "miyano_erp.miyano_material_code.events.brand_validate",
+		"on_update": "miyano_erp.miyano_material_code.events.master_on_update",
+		"before_rename": "miyano_erp.miyano_material_code.events.brand_before_rename",
+		"after_rename": "miyano_erp.miyano_material_code.events.master_after_rename",
+	},
+	# Sinh mã vật tư: cảnh báo trùng mã hàng của nhà sản xuất.
+	"Item Manufacturer": {
+		"validate": "miyano_erp.miyano_material_code.events.item_manufacturer_validate",
+	},
+	# Sinh mã vật tư: ở chế độ quy tắc, `Item.item_code` không bắt nhập.
+	"Stock Settings": {
+		"validate": "miyano_erp.miyano_material_code.events.stock_settings_validate",
 	},
 	# MỘT móc duy nhất cho cả tầng vị trí: mọi Stock Ledger Entry (kể cả dòng đảo
 	# dấu khi huỷ) đi qua `sle.submit()`. Mất dòng này thì chứng từ vẫn duyệt được
@@ -335,6 +383,8 @@ scheduler_events = {
 # công, bơm vào `frappe.boot` lúc nạp Desk.
 extend_bootinfo = [
 	"miyano_erp.supply_notification.boot.bootinfo",
+	# Sinh mã vật tư: bật JS của module khi chính miyano_erp chạy quy tắc.
+	"miyano_erp.miyano_material_code.events.bootinfo",
 ]
 
 # scheduler_events = {
