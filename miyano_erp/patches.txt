@@ -12,6 +12,9 @@ miyano_erp.contract_management.patches.v1_0.chuyen_doctype_tuy_bien
 # Tách app: kế toán VN (TT99) chuyển từ module Regional của erpnext sang Vietnam Accounting.
 miyano_erp.vietnam_accounting.patches.chuyen_module_ke_toan_vn
 
+# RBAC (module Access): Single "MVL Approval Limits" từ module Setup của erpnext sang Access.
+miyano_erp.access.patches.chuyen_module_access
+
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 miyano_erp.patches.v1_0.setup_debt_reconciliation

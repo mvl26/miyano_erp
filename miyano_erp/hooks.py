@@ -228,6 +228,11 @@ after_migrate = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: chỉ tạo Property Setter / trường tuỳ biến còn thiếu.
 	"miyano_erp.miyano_buying_selling.setup.after_migrate",
+	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (module Access; cờ `mvl_rbac_enabled`, tắt thì
+	# không làm gì). Ma trận là nguồn quyền duy nhất, nên sync chạy sau mọi hook tự cấp vai
+	# trò / quyền ở trên (R-19). Trên bản erpnext đã sửa, sync đứng cuối after_migrate của
+	# erpnext, tức TRƯỚC hrms; nay đứng sau hrms — xem docs/access/README.md.
+	"miyano_erp.access.permissions.sync.after_migrate",
 ]
 
 # Uninstallation
@@ -282,14 +287,99 @@ after_migrate = [
 # permission_query_conditions = {
 # 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
 # }
-# Hợp đồng: danh sách hợp đồng lọc theo nhóm hợp đồng và vai trò (mục 3.10 đặc tả).
-permission_query_conditions = {
-	"Contract": "miyano_erp.contract_management.hop_dong.loc_theo_nhom_va_vai_tro",
-}
 #
 # has_permission = {
 # 	"Event": "frappe.desk.doctype.event.event.has_permission",
 # }
+# Phạm vi hồ sơ nhân sự [e]/[d] của RBAC (H8 — `miyano_erp/access/scope.py`; cờ `mvl_rbac_enabled`,
+# tắt thì không làm gì). Ghi cứng từng DocType có ô [e]/[d] trong ma trận vì hooks.py không được
+# import `miyano_erp.access`; `miyano_erp.access.tests.test_matrix_data.test_every_scoped_doctype_is_hooked`
+# giữ hai danh sách khớp nhau. Hook `has_permission` chỉ trả False hoặc None, không bao giờ True (R-2)
+# để không che hook của app khác.
+permission_query_conditions = {
+	"Appraisal": "miyano_erp.access.scope.query_conditions",
+	"Attendance": "miyano_erp.access.scope.query_conditions",
+	"Attendance Request": "miyano_erp.access.scope.query_conditions",
+	"Business Trip": "miyano_erp.access.scope.query_conditions",
+	"Compensatory Leave Request": "miyano_erp.access.scope.query_conditions",
+	"Employee": "miyano_erp.access.scope.query_conditions",
+	"Employee Advance": "miyano_erp.access.scope.query_conditions",
+	"Employee Benefit Application": "miyano_erp.access.scope.query_conditions",
+	"Employee Benefit Claim": "miyano_erp.access.scope.query_conditions",
+	"Employee Checkin": "miyano_erp.access.scope.query_conditions",
+	"Employee Onboarding": "miyano_erp.access.scope.query_conditions",
+	"Employee Other Income": "miyano_erp.access.scope.query_conditions",
+	"Employee Performance Feedback": "miyano_erp.access.scope.query_conditions",
+	"Employee Promotion": "miyano_erp.access.scope.query_conditions",
+	"Employee Separation": "miyano_erp.access.scope.query_conditions",
+	"Employee Skill Map": "miyano_erp.access.scope.query_conditions",
+	"Employee Tax Exemption Declaration": "miyano_erp.access.scope.query_conditions",
+	"Employee Tax Exemption Proof Submission": "miyano_erp.access.scope.query_conditions",
+	"Employee Transfer": "miyano_erp.access.scope.query_conditions",
+	"Exit Interview": "miyano_erp.access.scope.query_conditions",
+	"Expense Claim": "miyano_erp.access.scope.query_conditions",
+	"Goal": "miyano_erp.access.scope.query_conditions",
+	"Job Requisition": "miyano_erp.access.scope.query_conditions",
+	"Leave Allocation": "miyano_erp.access.scope.query_conditions",
+	"Leave Application": "miyano_erp.access.scope.query_conditions",
+	"Leave Encashment": "miyano_erp.access.scope.query_conditions",
+	"Leave Ledger Entry": "miyano_erp.access.scope.query_conditions",
+	"Leave Policy Assignment": "miyano_erp.access.scope.query_conditions",
+	"Monthly Attendance Sheet": "miyano_erp.access.scope.query_conditions",
+	"Salary Slip": "miyano_erp.access.scope.query_conditions",
+	"Shift Assignment": "miyano_erp.access.scope.query_conditions",
+	"Shift Request": "miyano_erp.access.scope.query_conditions",
+	"Shift Schedule Assignment": "miyano_erp.access.scope.query_conditions",
+	"Staffing Plan": "miyano_erp.access.scope.query_conditions",
+	"Timesheet": "miyano_erp.access.scope.query_conditions",
+	# Contract có hai bộ lọc, Frappe nối bằng AND (trên site gốc cũng vậy: hook RBAC của erpnext
+	# AND Server Script "Permission Query"):
+	"Contract": [
+		# H1 — Contract theo `party_type` (`miyano_erp/access/contract_scope.py`), không phải [e]/[d]
+		"miyano_erp.access.contract_scope.query_conditions",
+		# Hợp đồng: lọc theo nhóm hợp đồng và vai trò (mục 3.10 đặc tả).
+		"miyano_erp.contract_management.hop_dong.loc_theo_nhom_va_vai_tro",
+	],
+}
+
+has_permission = {
+	"Appraisal": "miyano_erp.access.scope.has_permission",
+	"Attendance": "miyano_erp.access.scope.has_permission",
+	"Attendance Request": "miyano_erp.access.scope.has_permission",
+	"Business Trip": "miyano_erp.access.scope.has_permission",
+	"Compensatory Leave Request": "miyano_erp.access.scope.has_permission",
+	"Employee": "miyano_erp.access.scope.has_permission",
+	"Employee Advance": "miyano_erp.access.scope.has_permission",
+	"Employee Benefit Application": "miyano_erp.access.scope.has_permission",
+	"Employee Benefit Claim": "miyano_erp.access.scope.has_permission",
+	"Employee Checkin": "miyano_erp.access.scope.has_permission",
+	"Employee Onboarding": "miyano_erp.access.scope.has_permission",
+	"Employee Other Income": "miyano_erp.access.scope.has_permission",
+	"Employee Performance Feedback": "miyano_erp.access.scope.has_permission",
+	"Employee Promotion": "miyano_erp.access.scope.has_permission",
+	"Employee Separation": "miyano_erp.access.scope.has_permission",
+	"Employee Skill Map": "miyano_erp.access.scope.has_permission",
+	"Employee Tax Exemption Declaration": "miyano_erp.access.scope.has_permission",
+	"Employee Tax Exemption Proof Submission": "miyano_erp.access.scope.has_permission",
+	"Employee Transfer": "miyano_erp.access.scope.has_permission",
+	"Exit Interview": "miyano_erp.access.scope.has_permission",
+	"Expense Claim": "miyano_erp.access.scope.has_permission",
+	"Goal": "miyano_erp.access.scope.has_permission",
+	"Job Requisition": "miyano_erp.access.scope.has_permission",
+	"Leave Allocation": "miyano_erp.access.scope.has_permission",
+	"Leave Application": "miyano_erp.access.scope.has_permission",
+	"Leave Encashment": "miyano_erp.access.scope.has_permission",
+	"Leave Ledger Entry": "miyano_erp.access.scope.has_permission",
+	"Leave Policy Assignment": "miyano_erp.access.scope.has_permission",
+	"Monthly Attendance Sheet": "miyano_erp.access.scope.has_permission",
+	"Salary Slip": "miyano_erp.access.scope.has_permission",
+	"Shift Assignment": "miyano_erp.access.scope.has_permission",
+	"Shift Request": "miyano_erp.access.scope.has_permission",
+	"Shift Schedule Assignment": "miyano_erp.access.scope.has_permission",
+	"Staffing Plan": "miyano_erp.access.scope.has_permission",
+	"Timesheet": "miyano_erp.access.scope.has_permission",
+	"Contract": "miyano_erp.access.contract_scope.has_permission",
+}
 
 # DocType Class
 # ---------------
@@ -324,11 +414,63 @@ doc_events = {
 	# (một lần đọc cache) cho bộ máy thoát ngay với DocType không có điểm. `on_change` chứ
 	# không phải `on_update`: ERPNext ghi các trường trạng thái bằng `db_set`, mà `db_set`
 	# chỉ chạy `on_change`.
+	#
+	# Chốt chặn workflow RBAC (H5, H10, H11 — `miyano_erp/access/workflow_guard.py`; cờ
+	# `mvl_rbac_enabled`, tắt thì không làm gì): `before_validate` chạy TRƯỚC controller (R-15),
+	# `validate` phải ở CUỐI list để thấy tổng tiền đã tính lại (R-16; miyano_erp cài sau erpnext
+	# và hrms nên hook này đứng sau mọi hook validate "*" của hai app đó), `on_change` ghi dấu
+	# duyệt cho H10 (R-18), `before_cancel` đặt state Đã hủy (frappe bỏ qua bước này khi hủy).
 	"*": {
+		"before_validate": ["miyano_erp.access.workflow_guard.before_validate"],
+		"validate": ["miyano_erp.access.workflow_guard.validate"],
+		"before_submit": ["miyano_erp.access.workflow_guard.before_submit"],
+		"before_cancel": ["miyano_erp.access.workflow_guard.before_cancel"],
 		"after_insert": "miyano_erp.supply_notification.events.after_insert",
 		"on_submit": "miyano_erp.supply_notification.events.on_submit",
 		"on_cancel": "miyano_erp.supply_notification.events.on_cancel",
-		"on_change": "miyano_erp.supply_notification.events.on_change",
+		"on_change": [
+			"miyano_erp.supply_notification.events.on_change",
+			"miyano_erp.access.workflow_guard.on_change",
+		],
+	},
+	# H9 — share Task / Job Applicant / Interview / Training Program / Training Event cho người được
+	# giao (`miyano_erp/access/assign_share.py`; Assign To huỷ là ToDo sang Cancelled nên cần cả
+	# `on_update`).
+	"ToDo": {
+		"after_insert": ["miyano_erp.access.assign_share.on_todo_change"],
+		"on_update": ["miyano_erp.access.assign_share.on_todo_change"],
+		"on_trash": ["miyano_erp.access.assign_share.on_todo_change"],
+	},
+	# H4 — mail kiểm toán khi đổi phân quyền (`miyano_erp/access/audit_mail.py`; cờ `mvl_rbac_enabled`,
+	# tắt thì không làm gì; im lặng khi đang sync). Has Role là bảng con nên móc này chỉ bắt lần chèn
+	# trực tiếp; đổi vai trò của User được phát hiện ở móc `on_update` của User.
+	"User": {
+		"on_update": "miyano_erp.access.audit_mail.on_change",
+	},
+	**{
+		doctype: {
+			"on_update": "miyano_erp.access.audit_mail.on_change",
+			"on_trash": "miyano_erp.access.audit_mail.on_change",
+		}
+		for doctype in (
+			"Has Role",
+			"Role Profile",
+			"Custom DocPerm",
+			"Custom Role",
+			"User Permission",
+			"Workflow",
+			"MVL Approval Limits",
+		)
+	},
+	# H2 — giá dòng phải khớp giá chuẩn (dòng nguồn → Blanket Order → Item Price), trừ SM (bán) / PM
+	# (mua); trên Sales Order còn tính cờ `mvl_dung_gia_hd` cho WF-SO (`miyano_erp/access/pricing_guard.py`;
+	# cờ `mvl_rbac_enabled`, tắt thì không làm gì). "Update Items" trên SO/PO đã duyệt không chạy
+	# `validate`: H2 được gọi thẳng trong `update_child_qty_rate` của ERPNext qua bản vá lõi
+	# `miyano_erp/access/core_patches.py` (`pricing_guard.check_update_item`).
+	# H2 còn nằm ở `validate` của Sales Order, Purchase Order, Sales Invoice, Purchase Invoice
+	# (các khối bên dưới, chung với hook hợp đồng: mỗi DocType chỉ một khoá trong dict này).
+	"Quotation": {
+		"validate": ["miyano_erp.access.pricing_guard.validate"],
 	},
 	# Thông báo chuỗi cung ứng: gieo điểm mặc định đúng một lần, lúc tạo công ty đầu tiên
 	# của site — thay cho đoạn chèn thẳng vào `Company.on_update` của bản erpnext đã sửa.
@@ -405,7 +547,11 @@ doc_events = {
 	"Sales Invoice": {
 		# Hợp đồng: kế thừa hợp đồng từ đơn bán, kiểm tra, cập nhật số liệu tài chính.
 		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
-		"validate": "miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
+		"validate": [
+			# RBAC H2 (xem khối "Quotation" ở trên).
+			"miyano_erp.access.pricing_guard.validate",
+			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
+		],
 		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
 		"on_cancel": [
@@ -415,7 +561,11 @@ doc_events = {
 	},
 	"Purchase Invoice": {
 		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
-		"validate": "miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
+		"validate": [
+			# RBAC H2 (xem khối "Quotation" ở trên).
+			"miyano_erp.access.pricing_guard.validate",
+			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
+		],
 		"on_submit": [
 			"miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 			# Mua bán: hóa đơn mua đến hạn ngay khi duyệt thì gửi email cho kế toán.
@@ -424,6 +574,9 @@ doc_events = {
 		"on_cancel": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 	},
 	"Payment Entry": {
+		# RBAC H3 — chỉ dùng Bank Account đã duyệt (`miyano_erp/access/bank_account_guard.py`;
+		# cờ `mvl_rbac_enabled`).
+		"validate": ["miyano_erp.access.bank_account_guard.validate"],
 		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_thanh_toan",
 		"on_cancel": "miyano_erp.contract_management.tai_chinh.tu_thanh_toan",
 	},
@@ -448,6 +601,8 @@ doc_events = {
 	"Purchase Order": {
 		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
 		"validate": [
+			# RBAC H2 (xem khối "Quotation" ở trên).
+			"miyano_erp.access.pricing_guard.validate",
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
 		],
@@ -455,6 +610,8 @@ doc_events = {
 	"Sales Order": {
 		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
 		"validate": [
+			# RBAC H2 (xem khối "Quotation" ở trên).
+			"miyano_erp.access.pricing_guard.validate",
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
 		],
@@ -521,6 +678,8 @@ scheduler_events = {
 		"miyano_erp.miyano_einvoice.doctype.fast_einvoice_log.fast_einvoice_log.delete_old_logs",
 		# Thông báo chuỗi cung ứng: xoá nhật ký gửi quá hạn lưu.
 		"miyano_erp.supply_notification.reminders.clear_old_dispatch_logs",
+		# RBAC H7: trả user từ Role Profile tạm hết hạn về profile gốc.
+		"miyano_erp.access.temp_profiles.expire",
 	],
 }
 
@@ -553,8 +712,12 @@ extend_bootinfo = [
 # Testing
 # -------
 
-# Site trống: dựng công ty Miyano (VN, TT99) như site `miyano` mà test HĐĐT giả định.
-before_tests = "miyano_erp.testing.before_tests"
+before_tests = [
+	# Site trống: dựng công ty Miyano (VN, TT99) như site `miyano` mà test HĐĐT giả định.
+	"miyano_erp.testing.before_tests",
+	# RBAC: áp bản vá lõi trước khi nạp module test (test import thẳng tên hàm đã vá).
+	"miyano_erp.access.core_patches.apply",
+]
 
 # Overriding Methods
 # ------------------------------
@@ -602,11 +765,15 @@ ignore_links_on_delete = ["Fast EInvoice Log"]
 # ----------------
 # before_request = ["miyano_erp.utils.before_request"]
 # after_request = ["miyano_erp.utils.after_request"]
+# RBAC: áp các bản vá lõi (`miyano_erp/access/core_patches.py`) trước khi request / job chạy code
+# ERPNext — cờ bút toán hệ thống và kiểm giá H2 trong "Update Items". Chạy lại không sao.
+before_request = ["miyano_erp.access.core_patches.apply"]
 
 # Job Events
 # ----------
 # before_job = ["miyano_erp.utils.before_job"]
 # after_job = ["miyano_erp.utils.after_job"]
+before_job = ["miyano_erp.access.core_patches.apply"]
 
 # User Data Protection
 # --------------------
