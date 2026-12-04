@@ -66,6 +66,9 @@ doctype_js = {
 	# trước đây khai trong erpnext/hooks.py của bản erpnext đã sửa.
 	"Warehouse": "public/js/warehouse_operations/warehouse.js",
 	"Batch": "public/js/warehouse_operations/batch.js",
+	# Jira: nút tạo issue / làm mới trạng thái / mở issue trên Task — trước đây nằm
+	# trong erpnext/projects/doctype/task/task.js của bản erpnext đã sửa.
+	"Task": "public/js/jira/task.js",
 	"Purchase Receipt": "public/js/warehouse_operations/purchase_receipt.js",
 	"Item": [
 		# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
@@ -122,6 +125,9 @@ before_install = [
 	"miyano_erp.warehouse_operations.setup.before_install",
 	# Thông báo chuỗi cung ứng: như trên, và ghi nhớ module có mới với site hay không.
 	"miyano_erp.supply_notification.setup.before_install",
+	# Jira: vai trò Jira Manager / Jira User phải có trước khi đồng bộ DocType và
+	# Workspace của module (các dòng quyền trỏ tới hai vai trò này).
+	"miyano_erp.miyano_jira.setup.ensure_roles",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -135,6 +141,14 @@ after_install = [
 	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
 	# chưa từng có module. Site đã có module thì không gieo lại.
 	"miyano_erp.supply_notification.setup.after_install",
+	# Jira: field Jira trên Task (và HD Ticket nếu site có helpdesk).
+	"miyano_erp.miyano_jira.setup.after_migrate",
+]
+
+# Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
+# Jira Settings / Jira Issue / Workspace Jira.
+before_migrate = [
+	"miyano_erp.miyano_jira.setup.ensure_roles",
 ]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
@@ -148,6 +162,9 @@ after_migrate = [
 	"miyano_erp.miyano_einvoice.setup.after_migrate",
 	# Thông báo chuỗi cung ứng: chỉ vai trò mà code cần và xoá cache, không gieo dữ liệu.
 	"miyano_erp.supply_notification.setup.after_migrate",
+	# Jira: vai trò, field Jira trên Task; field + HD Form Script trên HD Ticket nếu
+	# site có helpdesk.
+	"miyano_erp.miyano_jira.setup.after_migrate",
 ]
 
 # Uninstallation
@@ -303,6 +320,12 @@ scheduler_events = {
 			"miyano_erp.miyano_einvoice.actions.download_pending_official_pdfs",
 		],
 		# HĐĐT: quét các hóa đơn còn chờ Cơ quan Thuế (mục E8).
+		"0/15 * * * *": [
+			# Jira: kéo trạng thái issue về các chứng từ đã tạo issue.
+			"miyano_erp.miyano_jira.jira_issue.sync_jira_statuses",
+			# Jira: kéo issue (tạo/sửa trên Jira) về mục Jira Issue.
+			"miyano_erp.miyano_jira.jira_sync.sync_jira_issues",
+		],
 		"0/20 * * * *": [
 			"miyano_erp.miyano_einvoice.tax_status.poll_pending_tax_status",
 		],
