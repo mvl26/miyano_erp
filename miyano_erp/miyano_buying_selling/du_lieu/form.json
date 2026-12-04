@@ -1,0 +1,769 @@
+{
+	"custom_fields": {
+		"Delivery Note": [
+			{
+				"fieldname": "custom_actual_delivery_date",
+				"label": "Actual Delivery Date",
+				"fieldtype": "Date",
+				"insert_after": "posting_date",
+				"allow_on_submit": 1
+			}
+		],
+		"Purchase Receipt": [
+			{
+				"fieldname": "custom_loại_phiếu",
+				"label": "Loại phiếu",
+				"fieldtype": "Select",
+				"options": "\nVTTH\nKhác",
+				"insert_after": "company",
+				"in_list_view": 1,
+				"allow_on_submit": 1,
+				"in_standard_filter": 1
+			}
+		],
+		"Quotation": [
+			{
+				"fieldname": "custom_phulucthongso",
+				"label": "phulucthongso",
+				"fieldtype": "Attach",
+				"insert_after": "items"
+			},
+			{
+				"fieldname": "custom_phụ_lục_thông_số_kĩ_thuật",
+				"label": "Phụ lục thông số kĩ thuật",
+				"fieldtype": "Text Editor",
+				"insert_after": "update_auto_repeat_reference"
+			}
+		]
+	},
+	"property_setters": [
+		{
+			"doc_type": "Quotation",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "transaction_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Quotation",
+			"field_name": null,
+			"property": "default_print_format",
+			"value": "Mẫu báo giá Miyano",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Sales Order",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "transaction_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "item_name",
+			"property": "in_list_view",
+			"value": "1",
+			"property_type": "Check"
+		},
+		{
+			"doc_type": "Delivery Note",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "posting_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Delivery Note",
+			"field_name": null,
+			"property": "default_print_format",
+			"value": "Miyano - Phiếu xuất kho kiêm BBBG (V4)",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Sales Invoice",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "posting_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Sales Invoice",
+			"field_name": null,
+			"property": "default_print_format",
+			"value": "Miyano - Hoá đơn",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Material Request",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "transaction_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Request for Quotation",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "transaction_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Supplier Quotation",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "transaction_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Purchase Order",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "transaction_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Purchase Receipt",
+			"field_name": "title",
+			"property": "in_list_view",
+			"value": "1",
+			"property_type": "Check"
+		},
+		{
+			"doc_type": "Purchase Receipt",
+			"field_name": "status",
+			"property": "in_list_view",
+			"value": "1",
+			"property_type": "Check"
+		},
+		{
+			"doc_type": "Purchase Receipt",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "posting_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Purchase Invoice",
+			"field_name": null,
+			"property": "sort_field",
+			"value": "posting_date",
+			"property_type": "Data"
+		},
+		{
+			"doc_type": "Item Price",
+			"field_name": "uom",
+			"property": "in_list_view",
+			"value": "1",
+			"property_type": "Check"
+		},
+		{
+			"doc_type": "Item Price",
+			"field_name": "reference",
+			"property": "in_list_view",
+			"value": "0",
+			"property_type": "Check"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "base_price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "discount_amount",
+			"property": "precision",
+			"value": "0",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "base_rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "base_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "base_net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "stock_uom_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Quotation Item",
+			"field_name": "blanket_order_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "base_price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "discount_amount",
+			"property": "precision",
+			"value": "0",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "base_rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "base_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "stock_uom_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "base_net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Order Item",
+			"field_name": "blanket_order_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "base_price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "discount_amount",
+			"property": "precision",
+			"value": "0",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "base_rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "base_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "stock_uom_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Delivery Note Item",
+			"field_name": "base_net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "base_price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "discount_amount",
+			"property": "precision",
+			"value": "0",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "base_rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "base_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "stock_uom_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Sales Invoice Item",
+			"field_name": "base_net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Material Request Item",
+			"field_name": "rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Material Request Item",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Supplier Quotation Item",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Supplier Quotation Item",
+			"field_name": "discount_amount",
+			"property": "precision",
+			"value": "0",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Supplier Quotation Item",
+			"field_name": "base_price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Supplier Quotation Item",
+			"field_name": "rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Supplier Quotation Item",
+			"field_name": "base_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Supplier Quotation Item",
+			"field_name": "net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Supplier Quotation Item",
+			"field_name": "base_net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "last_purchase_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "base_price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "discount_amount",
+			"property": "precision",
+			"value": "0",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "base_rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "base_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "stock_uom_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "base_net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Order Item",
+			"field_name": "blanket_order_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "base_price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "discount_amount",
+			"property": "precision",
+			"value": "0",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "base_rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "base_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "stock_uom_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "base_net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Receipt Item",
+			"field_name": "sales_incoming_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "base_price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "discount_amount",
+			"property": "precision",
+			"value": "0",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "base_rate_with_margin",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "base_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "stock_uom_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "base_net_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Purchase Invoice Item",
+			"field_name": "sales_incoming_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		},
+		{
+			"doc_type": "Item Price",
+			"field_name": "price_list_rate",
+			"property": "precision",
+			"value": "4",
+			"property_type": "Select"
+		}
+	]
+}

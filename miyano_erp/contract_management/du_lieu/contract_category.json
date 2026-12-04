@@ -1,0 +1,122 @@
+[
+ {
+  "category_name": "Hợp đồng khung mua hàng",
+  "prefix": "HDK-M",
+  "contract_group": "Thương mại",
+  "default_party_type": "Supplier",
+  "is_framework": 1,
+  "requires_items": 1,
+  "is_recurring": 0,
+  "disabled": 0,
+  "reminder_days": 60,
+  "description": "Hợp đồng khung / hợp đồng nguyên tắc với nhà cung cấp. Danh mục hàng, số lượng, đơn giá nằm ở Thỏa thuận khung (Blanket Order) loại Purchasing."
+ },
+ {
+  "category_name": "Hợp đồng mua bán (mua vào)",
+  "prefix": "HDMB-M",
+  "contract_group": "Thương mại",
+  "default_party_type": "Supplier",
+  "is_framework": 1,
+  "requires_items": 1,
+  "is_recurring": 0,
+  "disabled": 0,
+  "reminder_days": 30,
+  "description": "Hợp đồng mua hàng theo từng lần. Nếu thuộc hợp đồng khung thì chọn hợp đồng khung ở ô Hợp đồng cha."
+ },
+ {
+  "category_name": "Hợp đồng khung bán hàng",
+  "prefix": "HDK-B",
+  "contract_group": "Thương mại",
+  "default_party_type": "Customer",
+  "is_framework": 1,
+  "requires_items": 1,
+  "is_recurring": 0,
+  "disabled": 0,
+  "reminder_days": 60,
+  "description": "Hợp đồng khung / thỏa thuận khung trúng thầu với bệnh viện, khách hàng. Danh mục hàng nằm ở Thỏa thuận khung loại Selling."
+ },
+ {
+  "category_name": "Hợp đồng mua bán (bán ra)",
+  "prefix": "HDMB-B",
+  "contract_group": "Thương mại",
+  "default_party_type": "Customer",
+  "is_framework": 1,
+  "requires_items": 1,
+  "is_recurring": 0,
+  "disabled": 0,
+  "reminder_days": 30,
+  "description": "Hợp đồng bán hàng theo từng lần."
+ },
+ {
+  "category_name": "Hợp đồng dịch vụ mua vào",
+  "prefix": "HDDV-M",
+  "contract_group": "Thương mại",
+  "default_party_type": "Supplier",
+  "is_framework": 0,
+  "requires_items": 0,
+  "is_recurring": 0,
+  "disabled": 0,
+  "reminder_days": 30,
+  "description": "Dịch vụ thuê ngoài: vận chuyển, kiểm định, tư vấn, bảo trì..."
+ },
+ {
+  "category_name": "Hợp đồng dịch vụ bán ra",
+  "prefix": "HDDV-B",
+  "contract_group": "Thương mại",
+  "default_party_type": "Customer",
+  "is_framework": 0,
+  "requires_items": 0,
+  "is_recurring": 0,
+  "disabled": 0,
+  "reminder_days": 30,
+  "description": "Dịch vụ công ty cung cấp: phần mềm SupplyCore/AssetCore, tư vấn, triển khai."
+ },
+ {
+  "category_name": "Hợp đồng khoán việc / cộng tác viên",
+  "prefix": "HDKV",
+  "contract_group": "Nhân sự",
+  "default_party_type": "Supplier",
+  "is_framework": 0,
+  "requires_items": 0,
+  "is_recurring": 0,
+  "disabled": 0,
+  "reminder_days": 10,
+  "description": "Khoán việc, cộng tác viên bên ngoài (không phải HĐLĐ). HĐLĐ và HĐ thử việc quản lý ở mục Hợp đồng lao động."
+ },
+ {
+  "category_name": "Hợp đồng thuê nhà / văn phòng",
+  "prefix": "HDTN",
+  "contract_group": "Vận hành văn phòng",
+  "default_party_type": "Supplier",
+  "is_framework": 0,
+  "requires_items": 0,
+  "is_recurring": 1,
+  "disabled": 0,
+  "reminder_days": 60,
+  "description": "Thuê trụ sở, văn phòng giao dịch, kho. Thanh toán định kỳ số tiền cố định."
+ },
+ {
+  "category_name": "Hợp đồng điện / nước / internet",
+  "prefix": "HDTI",
+  "contract_group": "Vận hành văn phòng",
+  "default_party_type": "Supplier",
+  "is_framework": 0,
+  "requires_items": 0,
+  "is_recurring": 1,
+  "disabled": 0,
+  "reminder_days": 30,
+  "description": "Điện, nước, internet, viễn thông, dịch vụ tòa nhà. Thanh toán định kỳ."
+ },
+ {
+  "category_name": "Hợp đồng khác",
+  "prefix": "HDK",
+  "contract_group": "Thương mại",
+  "default_party_type": "",
+  "is_framework": 0,
+  "requires_items": 0,
+  "is_recurring": 0,
+  "disabled": 0,
+  "reminder_days": 30,
+  "description": "Các hợp đồng không thuộc loại nào ở trên."
+ }
+]
