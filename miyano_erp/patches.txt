@@ -6,6 +6,8 @@
 miyano_erp.patches.tach_app.chuyen_module_def_tbyt
 miyano_erp.patches.tach_app.chuyen_module_def_warehouse_operations
 miyano_erp.patches.tach_app.chuyen_module_def_supply_notification
+# RBAC (module Access): Single "MVL Approval Limits" từ module Setup của erpnext sang Access.
+miyano_erp.access.patches.chuyen_module_access
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
