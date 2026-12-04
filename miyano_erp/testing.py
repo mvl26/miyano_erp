@@ -52,11 +52,39 @@ def before_tests():
 	frappe.db.set_single_value("Accounts Settings", "round_row_wise_tax", 1)
 	frappe.clear_cache()
 
+	_ensure_outgoing_email_account()
+
 	from erpnext.setup.utils import _enable_all_roles_for_admin, set_defaults_for_tests
 
 	_enable_all_roles_for_admin()
 	set_defaults_for_tests()
 	frappe.db.commit()
+
+
+def _ensure_outgoing_email_account():
+	"""Tài khoản email gửi đi mặc định cho site trống.
+
+	Thông báo chuỗi cung ứng xếp thư vào Email Queue; không có tài khoản gửi đi mặc định
+	thì `frappe.sendmail` ném `OutgoingEmailError` và mọi bài test gửi thư đều đỏ. Trong
+	test không có thư nào ra khỏi máy. Site đã có tài khoản gửi đi mặc định thì để nguyên.
+	"""
+	if frappe.db.exists("Email Account", {"default_outgoing": 1, "enable_outgoing": 1}):
+		return
+	account = frappe.get_doc(
+		{
+			"doctype": "Email Account",
+			"email_account_name": "_Test Miyano ERP",
+			"email_id": "test-outgoing@example.com",
+			"enable_outgoing": 1,
+			"default_outgoing": 1,
+			"enable_incoming": 0,
+			"smtp_server": "localhost",
+			"smtp_port": 2525,
+			"awaiting_password": 1,
+		}
+	)
+	account.flags.ignore_validate = True
+	account.insert(ignore_permissions=True, ignore_mandatory=True)
 
 
 def _chart_of_accounts():

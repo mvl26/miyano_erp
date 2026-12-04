@@ -27,6 +27,12 @@ required_apps = ["erpnext"]
 # include js, css files in header of desk.html
 # app_include_css = "/assets/miyano_erp/css/miyano_erp.css"
 # app_include_js = "/assets/miyano_erp/js/miyano_erp.js"
+app_include_js = [
+	# Thông báo chuỗi cung ứng: toast realtime và nút gửi thủ công trên mọi form —
+	# trước đây nhập trong `erpnext.bundle.js` của bản erpnext đã sửa.
+	"/assets/miyano_erp/js/supply_notification/toast.js",
+	"/assets/miyano_erp/js/supply_notification/manual.js",
+]
 
 # include js, css files in header of web template
 # web_include_css = "/assets/miyano_erp/css/miyano_erp.css"
@@ -43,11 +49,31 @@ required_apps = ["erpnext"]
 # page_js = {"page" : "public/js/file.js"}
 
 # include js in doctype views
-# Hóa đơn điện tử (đặc tả Fast bản 3.0): nút tạo nằm trên hóa đơn bán — chứng
-# từ nguồn duy nhất. Phiếu giao chỉ còn phần xem, không có nút tạo.
+# doctype_js = {"doctype" : "public/js/doctype.js"}
+# Mỗi DocType chỉ được có MỘT khoá; nhiều module cùng gắn JS vào một DocType thì
+# dùng list (frappe nạp lần lượt từng file).
 doctype_js = {
+	# Hóa đơn điện tử (đặc tả Fast bản 3.0): nút tạo nằm trên hóa đơn bán — chứng
+	# từ nguồn duy nhất. Phiếu giao chỉ còn phần xem, không có nút tạo.
 	"Sales Invoice": "public/js/einvoice/sales_invoice.js",
-	"Delivery Note": "public/js/einvoice/delivery_note.js",
+	"Delivery Note": [
+		# Warehouse Operations: nút và hộp thoại quản lý vị trí.
+		"public/js/warehouse_operations/delivery_note.js",
+		# Hóa đơn điện tử: phần xem HĐĐT trên phiếu giao.
+		"public/js/einvoice/delivery_note.js",
+	],
+	# Warehouse Operations: nút và hộp thoại quản lý vị trí trên form của ERPNext —
+	# trước đây khai trong erpnext/hooks.py của bản erpnext đã sửa.
+	"Warehouse": "public/js/warehouse_operations/warehouse.js",
+	"Batch": "public/js/warehouse_operations/batch.js",
+	"Purchase Receipt": "public/js/warehouse_operations/purchase_receipt.js",
+	"Item": [
+		# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
+		# hộp thoại nộp chứng từ) — trước đây nằm trong erpnext/stock/doctype/item/item.js.
+		"public/js/tbyt/item.js",
+		# Warehouse Operations: gán vị trí cố định cho mặt hàng.
+		"public/js/warehouse_operations/item.js",
+	],
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
@@ -79,15 +105,14 @@ doctype_js = {
 # ----------
 
 # add methods and filters to jinja environment
-# jinja = {
-# 	"methods": "miyano_erp.utils.jinja_methods",
-# 	"filters": "miyano_erp.utils.jinja_filters"
-# }
 jinja = {
 	"methods": [
-		# Kế toán VN: số tiền bằng chữ trên phiếu thu/chi, phiếu nhập/xuất kho và các mẫu in
-		# khác gọi `so_thanh_chu(...)` — trước đây khai trong hooks.py của bản erpnext đã sửa.
-		"miyano_erp.vietnam_accounting.utils.so_thanh_chu",
+		# `so_thanh_chu(...)`: số tiền bằng chữ. Dùng trong mẫu in Biên bản đối chiếu công nợ
+		# và mẫu in kế toán VN (phiếu thu/chi, phiếu nhập/xuất kho).
+		# Chỉ khai MỘT hàm tên này: Frappe đăng ký jinja method theo tên hàm, hàm khai sau
+		# đè hàm khai trước trong im lặng. `vietnam_accounting.utils.so_thanh_chu` là bản
+		# giống hệt (cùng chữ ký, cùng kết quả), nên không khai thêm.
+		"miyano_erp.miyano_einvoice.amount_words.so_thanh_chu",
 	],
 }
 
@@ -95,15 +120,40 @@ jinja = {
 # ------------
 
 # before_install = "miyano_erp.install.before_install"
+# after_install = "miyano_erp.install.after_install"
+# Dùng list: nhánh module khác cũng khai hook cài đặt, khi gộp chỉ việc thêm phần tử.
+before_install = [
+	# Warehouse Operations: site đã có module trong erpnext thì nhường Module Def
+	# cho miyano_erp; dừng nếu erpnext trên bench chưa gỡ module.
+	"miyano_erp.warehouse_operations.setup.before_install",
+	# Thông báo chuỗi cung ứng: như trên, và ghi nhớ module có mới với site hay không.
+	"miyano_erp.supply_notification.setup.before_install",
+]
+after_install = [
+	# Warehouse Operations: dựng custom field và unique index ngay khi cài
+	# (install-app không chạy patch và không gọi after_migrate).
+	"miyano_erp.warehouse_operations.setup.after_install",
+	# HĐĐT: dựng đủ một lần lúc cài (custom field, vai trò, hai mẫu email). Gọi lại
+	# không nhân đôi; mẫu email đã có thì giữ nguyên.
+	"miyano_erp.miyano_einvoice.setup.setup_einvoice",
+	# Đối chiếu công nợ: custom field trên Khách hàng / NCC, mẫu email, cài đặt mặc định.
+	"miyano_erp.miyano_debt_reconciliation.setup.run",
+	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
+	# chưa từng có module. Site đã có module thì không gieo lại.
+	"miyano_erp.supply_notification.setup.after_install",
+]
 
-# HĐĐT: dựng đủ một lần lúc cài (custom field, vai trò, hai mẫu email). Gọi lại
-# không nhân đôi; mẫu email đã có thì giữ nguyên.
-after_install = "miyano_erp.miyano_einvoice.setup.setup_einvoice"
-
-# after_migrate chỉ giữ CẤU TRÚC mà code cần (custom field, vai trò), KHÔNG tạo bù
-# dữ liệu nghiệp vụ như mẫu email (quyết định 10/11/2026).
+# after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
+# và KHÔNG tạo bù dữ liệu nghiệp vụ như mẫu email HĐĐT (quyết định 10/11/2026).
 after_migrate = [
+	# Warehouse Operations: custom field và unique index của module (chỉ tạo cái
+	# còn thiếu), rồi dựng lại lft/rgt của Storage Location nếu còn thiếu toạ độ.
+	"miyano_erp.warehouse_operations.setup.after_migrate",
+	"miyano_erp.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
+	# HĐĐT: custom field và vai trò.
 	"miyano_erp.miyano_einvoice.setup.after_migrate",
+	# Thông báo chuỗi cung ứng: chỉ vai trò mà code cần và xoá cache, không gieo dữ liệu.
+	"miyano_erp.supply_notification.setup.after_migrate",
 ]
 
 # Uninstallation
@@ -180,15 +230,74 @@ override_doctype_class = {
 # ---------------
 # Hook on document methods and events
 
+# doc_events = {
+# 	"*": {
+# 		"on_update": "method",
+# 		"on_cancel": "method",
+# 		"on_trash": "method"
+# 	}
+# }
 doc_events = {
+	# Mỗi DocType chỉ được có MỘT khoá trong dict này: khoá sau nuốt khoá trước
+	# trong im lặng. Khi gộp nhánh module khác, gộp các sự kiện vào cùng một khoá.
+	#
+	# Thông báo chuỗi cung ứng: BỐN móc duy nhất cho mọi chứng từ. Điểm thông báo là dữ
+	# liệu cấu hình nên danh sách DocType không nằm trong code — `registry.has_points`
+	# (một lần đọc cache) cho bộ máy thoát ngay với DocType không có điểm. `on_change` chứ
+	# không phải `on_update`: ERPNext ghi các trường trạng thái bằng `db_set`, mà `db_set`
+	# chỉ chạy `on_change`.
+	"*": {
+		"after_insert": "miyano_erp.supply_notification.events.after_insert",
+		"on_submit": "miyano_erp.supply_notification.events.on_submit",
+		"on_cancel": "miyano_erp.supply_notification.events.on_cancel",
+		"on_change": "miyano_erp.supply_notification.events.on_change",
+	},
+	# Thông báo chuỗi cung ứng: gieo điểm mặc định đúng một lần, lúc tạo công ty đầu tiên
+	# của site — thay cho đoạn chèn thẳng vào `Company.on_update` của bản erpnext đã sửa.
+	"Company": {
+		"on_update": "miyano_erp.supply_notification.setup.gieo_khi_tao_cong_ty_dau_tien",
+	},
+	"Item": {
+		# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
+		"validate": [
+			"miyano_erp.tbyt.item_hooks.require_authorization_for_medical_item",
+			"miyano_erp.tbyt.item_hooks.warn_about_missing_documents",
+		],
+		# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
+		# trí (autoname field:vat_tu).
+		"after_rename": "miyano_erp.warehouse_operations.vitri.gan.doi_ten_theo_mat_hang",
+	},
+	# MỘT móc duy nhất cho cả tầng vị trí: mọi Stock Ledger Entry (kể cả dòng đảo
+	# dấu khi huỷ) đi qua `sle.submit()`. Mất dòng này thì chứng từ vẫn duyệt được
+	# nhưng không ô nào được ghi sổ — hỏng trong im lặng.
+	"Stock Ledger Entry": {
+		"on_submit": "miyano_erp.warehouse_operations.vitri.hook_sle.ghi_so_vi_tri",
+	},
+	"Batch": {
+		"before_insert": "miyano_erp.warehouse_operations.vitri.lo_ncc.dien_ncc_tu_chung_tu",
+		"validate": [
+			"miyano_erp.warehouse_operations.vitri.ma_vach.kiem_ky_tu_lo",
+			"miyano_erp.warehouse_operations.vitri.lo_ncc.dien_so_lo_neu_trong",
+		],
+	},
+	"Purchase Receipt": {
+		"before_submit": "miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_lo_go_tay_khi_duyet",
+		# Thay cho dòng "Batch Entry" từng chèn vào `ignore_linked_doctypes` trong
+		# `PurchaseReceipt.on_cancel` của bản erpnext đã sửa.
+		"on_cancel": "miyano_erp.warehouse_operations.overrides.purchase_receipt.bo_qua_batch_entry_khi_huy",
+	},
 	# Hóa đơn điện tử (mục E1.1): chặn hủy hóa đơn bán khi hóa đơn đã (hoặc có
 	# thể đã) tiêu số thật; bản nháp chưa phát hành thì không được khóa việc hủy.
 	"Sales Invoice": {
 		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
 		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_sales_invoice_cancel",
 	},
-	# 3.0 chỉ còn bảo vệ phiếu giao của các hóa đơn lập theo bản 2.0.
 	"Delivery Note": {
+		# Warehouse Operations: lấy hàng theo vị trí.
+		"validate": "miyano_erp.warehouse_operations.vitri.lay_hang.kiem_phan_bo_khi_luu",
+		"before_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.chan_duyet_chua_lay",
+		"on_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.ghi_cot_vi_tri_khi_duyet",
+		# Hóa đơn điện tử: 3.0 chỉ còn bảo vệ phiếu giao của các hóa đơn lập theo bản 2.0.
 		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_delivery_note_cancel",
 		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_delivery_note_cancel",
 	},
@@ -208,11 +317,54 @@ scheduler_events = {
 		"0/20 * * * *": [
 			"miyano_erp.miyano_einvoice.tax_status.poll_pending_tax_status",
 		],
+		# Đối chiếu công nợ: nhắc hạn phản hồi lúc 08:00.
+		"0 8 * * *": [
+			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",
+		],
+		# Thông báo chuỗi cung ứng: nhắc theo ngày. Cron chạy MỖI GIỜ, hàm tự so với "Giờ
+		# chạy hằng ngày" trong Cài đặt thông báo — đổi giờ nhắc là việc của nghiệp vụ trên
+		# giao diện, không phải sửa file này rồi deploy.
+		"0 * * * *": [
+			"miyano_erp.supply_notification.reminders.run_hourly",
+		],
 	},
+	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
+	"hourly": [
+		"miyano_erp.miyano_debt_reconciliation.tasks.hourly",
+	],
 	"daily": [
+		# TBYT: đồng bộ hiệu lực chứng từ hồ sơ pháp lý theo ngày hết hạn.
+		"miyano_erp.tbyt.expiry.update_document_status",
+		# HĐĐT: xoá nhật ký cũ.
 		"miyano_erp.miyano_einvoice.doctype.fast_einvoice_log.fast_einvoice_log.delete_old_logs",
+		# Thông báo chuỗi cung ứng: xoá nhật ký gửi quá hạn lưu.
+		"miyano_erp.supply_notification.reminders.clear_old_dispatch_logs",
 	],
 }
+
+# Thông báo chuỗi cung ứng: âm báo, thời gian toast và danh sách chứng từ có nút gửi thủ
+# công, bơm vào `frappe.boot` lúc nạp Desk.
+extend_bootinfo = [
+	"miyano_erp.supply_notification.boot.bootinfo",
+]
+
+# scheduler_events = {
+# 	"all": [
+# 		"miyano_erp.tasks.all"
+# 	],
+# 	"daily": [
+# 		"miyano_erp.tasks.daily"
+# 	],
+# 	"hourly": [
+# 		"miyano_erp.tasks.hourly"
+# 	],
+# 	"weekly": [
+# 		"miyano_erp.tasks.weekly"
+# 	],
+# 	"monthly": [
+# 		"miyano_erp.tasks.monthly"
+# 	],
+# }
 
 # Testing
 # -------
@@ -239,10 +391,21 @@ override_whitelisted_methods = {
 # override_doctype_dashboards = {
 # 	"Task": "miyano_erp.task.get_dashboard_data"
 # }
+override_doctype_dashboards = {
+	# Warehouse Operations: nhóm "Vị trí kho" trên Connections — trước đây sửa thẳng
+	# `*_dashboard.py` của erpnext.
+	"Batch": "miyano_erp.warehouse_operations.dashboards.batch",
+	"Purchase Receipt": "miyano_erp.warehouse_operations.dashboards.purchase_receipt",
+	"Delivery Note": "miyano_erp.warehouse_operations.dashboards.delivery_note",
+}
 
 # exempt linked doctypes from being automatically cancelled
 #
 # auto_cancel_exempted_doctypes = ["Auto Repeat"]
+# Warehouse Operations: `Batch Entry` chỉ huỷ được SAU khi phiếu nhập đã huỷ. "Cancel
+# All" trên phiếu nhập huỷ chứng từ liên kết TRƯỚC phiếu gốc, nên để nó huỷ Batch
+# Entry là khoá chết cả hai (PNL-2026-00006, 19/10/2026).
+auto_cancel_exempted_doctypes = ["Batch Entry"]
 
 # Ignore links to specified DocTypes when deleting documents
 # -----------------------------------------------------------

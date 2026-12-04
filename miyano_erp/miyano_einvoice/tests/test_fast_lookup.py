@@ -152,7 +152,15 @@ class TestVersionTwoRecords(FrappeTestCase):
 _BANG_KE = "erpnext.regional.report.to_khai_thue_gtgt_01.to_khai_thue_gtgt_01"
 
 
-@unittest.skipUnless(importlib.util.find_spec(_BANG_KE), "erpnext không có báo cáo tờ khai GTGT 01")
+def _has_module(name):
+	"""``find_spec`` nạp gói cha trước, gói cha không có thì ném lỗi chứ không trả None."""
+	try:
+		return importlib.util.find_spec(name) is not None
+	except ModuleNotFoundError:
+		return False
+
+
+@unittest.skipUnless(_has_module(_BANG_KE), "erpnext không có báo cáo tờ khai GTGT 01")
 class TestBangKeBanRaUsesTheFastNumber(FrappeTestCase):
 	"""Nghiệm thu T23: bảng kê bán ra phải hiện số hóa đơn Fast, không phải tên SI."""
 
