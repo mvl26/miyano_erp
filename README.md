@@ -97,6 +97,10 @@ Khác các module trên: nghiệp vụ này trên site gốc không nằm trong 
 
 Bộ test chạy 155 bước nghiệp vụ và so từng bước với kết quả của chính các script gốc. **Đọc `docs/contract_management/LUU_Y_QUAN_TRONG.md` trước khi triển khai.**
 
+#### Miyano Buying Selling (chỉnh sửa trên chứng từ mua/bán)
+
+Làm tròn thành tiền về đồng nguyên (530 trường), tên hàng 500 ký tự (58 DocType), đơn giá 4 số lẻ, chỉnh form và danh sách, 12 mẫu in, email hóa đơn mua đến hạn, và các script form mua hàng (Kho Himedic, đồ dùng văn phòng). Nguồn là DocType JSON của bản erpnext đã sửa cùng Property Setter, Print Format, Server/Client Script trong database của site gốc. **Đọc `docs/miyano_buying_selling/LUU_Y_QUAN_TRONG.md` trước khi triển khai.**
+
 ### Installation
 
 You can install this app using the [bench](https://github.com/frappe/bench) CLI:

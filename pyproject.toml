@@ -64,6 +64,8 @@ typing-modules = ["frappe.types.DF"]
 "miyano_erp/supply_notification/**" = ["RUF001", "RUF002", "RUF003"]
 # Thông báo lỗi và email của nghiệp vụ hợp đồng giữ đúng từng ký tự của Server Script gốc.
 "miyano_erp/contract_management/**" = ["RUF001", "RUF002", "RUF003"]
+# Email và mẫu in của module mua bán giữ đúng từng ký tự của site gốc.
+"miyano_erp/miyano_buying_selling/**" = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.format]
 quote-style = "double"

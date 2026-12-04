@@ -63,9 +63,18 @@ doctype_js = {
 	# Hợp đồng: form Hợp đồng (MST, thời hạn, nút tạo nhanh, gia hạn, tiến độ khung, liên hệ
 	# đối tác) và ô Hợp đồng trên chứng từ mua/bán — trước đây là Client Script trong database.
 	"Contract": "public/js/contract_management/contract.js",
-	"Purchase Order": "public/js/contract_management/purchase_order.js",
+	"Purchase Order": [
+		"public/js/contract_management/purchase_order.js",
+		# Mua bán: địa chỉ giao hàng Kho Himedic; đồ dùng văn phòng nhập giá theo hóa đơn.
+		"public/js/miyano_buying_selling/purchase_order.js",
+	],
 	"Sales Order": "public/js/contract_management/sales_order.js",
-	"Purchase Invoice": "public/js/contract_management/purchase_invoice.js",
+	"Purchase Invoice": [
+		"public/js/contract_management/purchase_invoice.js",
+		"public/js/miyano_buying_selling/purchase_invoice.js",
+	],
+	# Mua bán: chế độ đồ dùng văn phòng trên yêu cầu mua.
+	"Material Request": "public/js/miyano_buying_selling/material_request.js",
 	"Delivery Note": [
 		# Warehouse Operations: nút và hộp thoại quản lý vị trí.
 		"public/js/warehouse_operations/delivery_note.js",
@@ -83,6 +92,7 @@ doctype_js = {
 	"Purchase Receipt": [
 		"public/js/warehouse_operations/purchase_receipt.js",
 		"public/js/contract_management/purchase_receipt.js",
+		"public/js/miyano_buying_selling/purchase_receipt.js",
 	],
 	"Item": [
 		# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
@@ -99,6 +109,12 @@ doctype_js = {
 	"Item Group": "public/js/material_code/item_group.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+# Mua bán: dải tổng giá trị và bố cục cột trên danh sách — trước đây là Client Script (List).
+doctype_list_js = {
+	"Purchase Order": "public/js/miyano_buying_selling/purchase_order_list.js",
+	"Purchase Receipt": "public/js/miyano_buying_selling/purchase_receipt_list.js",
+	"Sales Order": "public/js/miyano_buying_selling/sales_order_list.js",
+}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 doctype_tree_js = {
 	# Sinh mã vật tư: ô Mã nhóm trong hộp thoại "Add Child" của cây Nhóm hàng.
@@ -160,6 +176,8 @@ before_install = [
 	# Jira: vai trò Jira Manager / Jira User phải có trước khi đồng bộ DocType và
 	# Workspace của module (các dòng quyền trỏ tới hai vai trò này).
 	"miyano_erp.miyano_jira.setup.ensure_roles",
+	# Mua bán: ghi nhớ site đã mang các tuỳ biến mua/bán hay chưa.
+	"miyano_erp.miyano_buying_selling.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -180,6 +198,8 @@ after_install = [
 	"miyano_erp.contract_management.setup.after_install",
 	# Jira: field Jira trên Task (và HD Ticket nếu site có helpdesk).
 	"miyano_erp.miyano_jira.setup.after_migrate",
+	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
+	"miyano_erp.miyano_buying_selling.setup.after_install",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
@@ -206,6 +226,8 @@ after_migrate = [
 	# Jira: vai trò, field Jira trên Task; field + HD Form Script trên HD Ticket nếu
 	# site có helpdesk.
 	"miyano_erp.miyano_jira.setup.after_migrate",
+	# Mua bán: chỉ tạo Property Setter / trường tuỳ biến còn thiếu.
+	"miyano_erp.miyano_buying_selling.setup.after_migrate",
 ]
 
 # Uninstallation
@@ -394,7 +416,11 @@ doc_events = {
 	"Purchase Invoice": {
 		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
 		"validate": "miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
-		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
+		"on_submit": [
+			"miyano_erp.contract_management.tai_chinh.tu_hoa_don",
+			# Mua bán: hóa đơn mua đến hạn ngay khi duyệt thì gửi email cho kế toán.
+			"miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.gui_ngay_khi_duyet",
+		],
 		"on_cancel": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 	},
 	"Payment Entry": {
@@ -481,6 +507,8 @@ scheduler_events = {
 		"0 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_het_han"],
 		"10 7 * * *": ["miyano_erp.contract_management.nhac_viec.canh_bao_khung"],
 		"15 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_ky_thanh_toan"],
+		# Mua bán: báo cáo đầu ngày các hóa đơn mua đến hạn, từ thứ Hai đến thứ Bảy.
+		"0 7 * * 1-6": ["miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.bao_cao_dau_ngay"],
 	},
 	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
 	"hourly": [
