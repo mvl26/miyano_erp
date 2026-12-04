@@ -7,6 +7,9 @@ miyano_erp.patches.tach_app.chuyen_module_def_tbyt
 miyano_erp.patches.tach_app.chuyen_module_def_warehouse_operations
 miyano_erp.patches.tach_app.chuyen_module_def_supply_notification
 
+# Tách app: kế toán VN (TT99) chuyển từ module Regional của erpnext sang Vietnam Accounting.
+miyano_erp.vietnam_accounting.patches.chuyen_module_ke_toan_vn
+
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 miyano_erp.patches.v1_0.setup_debt_reconciliation

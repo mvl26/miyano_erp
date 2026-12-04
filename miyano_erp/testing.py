@@ -88,10 +88,13 @@ def _ensure_outgoing_email_account():
 
 
 def _chart_of_accounts():
-	"""Hệ tài khoản TT99 nếu erpnext có (fork mvl26), không thì hệ "Standard" của erpnext gốc."""
-	from erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts import (
-		get_charts_for_country,
-	)
+	"""Hệ tài khoản TT99 nếu có, không thì hệ "Standard" của erpnext gốc.
+
+	TT99 nay nằm trong miyano_erp (`vietnam_accounting`), không còn trong erpnext. Hàm
+	của app trả danh sách của lõi cộng TT99 của app, nên đúng cả khi erpnext trên bench
+	còn hay đã gỡ hệ TT99.
+	"""
+	from miyano_erp.vietnam_accounting.chart import get_charts_for_country
 
 	return VN_CHART if VN_CHART in get_charts_for_country("Vietnam") else "Standard"
 
