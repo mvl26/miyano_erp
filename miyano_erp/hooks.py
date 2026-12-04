@@ -55,12 +55,23 @@ app_include_js = [
 doctype_js = {
 	# Hóa đơn điện tử (đặc tả Fast bản 3.0): nút tạo nằm trên hóa đơn bán — chứng
 	# từ nguồn duy nhất. Phiếu giao chỉ còn phần xem, không có nút tạo.
-	"Sales Invoice": "public/js/einvoice/sales_invoice.js",
+	"Sales Invoice": [
+		"public/js/einvoice/sales_invoice.js",
+		# Hợp đồng: lọc ô Hợp đồng theo đối tác.
+		"public/js/contract_management/sales_invoice.js",
+	],
+	# Hợp đồng: form Hợp đồng (MST, thời hạn, nút tạo nhanh, gia hạn, tiến độ khung, liên hệ
+	# đối tác) và ô Hợp đồng trên chứng từ mua/bán — trước đây là Client Script trong database.
+	"Contract": "public/js/contract_management/contract.js",
+	"Purchase Order": "public/js/contract_management/purchase_order.js",
+	"Sales Order": "public/js/contract_management/sales_order.js",
+	"Purchase Invoice": "public/js/contract_management/purchase_invoice.js",
 	"Delivery Note": [
 		# Warehouse Operations: nút và hộp thoại quản lý vị trí.
 		"public/js/warehouse_operations/delivery_note.js",
 		# Hóa đơn điện tử: phần xem HĐĐT trên phiếu giao.
 		"public/js/einvoice/delivery_note.js",
+		"public/js/contract_management/delivery_note.js",
 	],
 	# Warehouse Operations: nút và hộp thoại quản lý vị trí trên form của ERPNext —
 	# trước đây khai trong erpnext/hooks.py của bản erpnext đã sửa.
@@ -69,7 +80,10 @@ doctype_js = {
 	# Jira: nút tạo issue / làm mới trạng thái / mở issue trên Task — trước đây nằm
 	# trong erpnext/projects/doctype/task/task.js của bản erpnext đã sửa.
 	"Task": "public/js/jira/task.js",
-	"Purchase Receipt": "public/js/warehouse_operations/purchase_receipt.js",
+	"Purchase Receipt": [
+		"public/js/warehouse_operations/purchase_receipt.js",
+		"public/js/contract_management/purchase_receipt.js",
+	],
 	"Item": [
 		# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
 		# hộp thoại nộp chứng từ) — trước đây nằm trong erpnext/stock/doctype/item/item.js.
@@ -141,6 +155,8 @@ before_install = [
 	"miyano_erp.warehouse_operations.setup.before_install",
 	# Thông báo chuỗi cung ứng: như trên, và ghi nhớ module có mới với site hay không.
 	"miyano_erp.supply_notification.setup.before_install",
+	# Hợp đồng: ghi nhớ site đã có nghiệp vụ hợp đồng hay chưa (để gieo dữ liệu một lần).
+	"miyano_erp.contract_management.setup.before_install",
 	# Jira: vai trò Jira Manager / Jira User phải có trước khi đồng bộ DocType và
 	# Workspace của module (các dòng quyền trỏ tới hai vai trò này).
 	"miyano_erp.miyano_jira.setup.ensure_roles",
@@ -159,6 +175,9 @@ after_install = [
 	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
 	# chưa từng có module. Site đã có module thì không gieo lại.
 	"miyano_erp.supply_notification.setup.after_install",
+	# Hợp đồng: trường tuỳ biến, vai trò; site chưa có nghiệp vụ thì gieo Loại hợp đồng,
+	# phân quyền và khối HTML của workspace MỘT lần.
+	"miyano_erp.contract_management.setup.after_install",
 	# Jira: field Jira trên Task (và HD Ticket nếu site có helpdesk).
 	"miyano_erp.miyano_jira.setup.after_migrate",
 ]
@@ -182,6 +201,8 @@ after_migrate = [
 	"miyano_erp.miyano_material_code.setup.after_migrate",
 	# Thông báo chuỗi cung ứng: chỉ vai trò mà code cần và xoá cache, không gieo dữ liệu.
 	"miyano_erp.supply_notification.setup.after_migrate",
+	# Hợp đồng: chỉ tạo trường tuỳ biến / Property Setter / vai trò còn thiếu.
+	"miyano_erp.contract_management.setup.after_migrate",
 	# Jira: vai trò, field Jira trên Task; field + HD Form Script trên HD Ticket nếu
 	# site có helpdesk.
 	"miyano_erp.miyano_jira.setup.after_migrate",
@@ -239,6 +260,10 @@ after_migrate = [
 # permission_query_conditions = {
 # 	"Event": "frappe.desk.doctype.event.event.get_permission_query_conditions",
 # }
+# Hợp đồng: danh sách hợp đồng lọc theo nhóm hợp đồng và vai trò (mục 3.10 đặc tả).
+permission_query_conditions = {
+	"Contract": "miyano_erp.contract_management.hop_dong.loc_theo_nhom_va_vai_tro",
+}
 #
 # has_permission = {
 # 	"Event": "frappe.desk.doctype.event.event.has_permission",
@@ -346,6 +371,8 @@ doc_events = {
 		],
 	},
 	"Purchase Receipt": {
+		# Hợp đồng: phiếu nhập lấy hợp đồng của đơn mua; nhập trực tiếp thì bắt buộc chọn.
+		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
 		"before_submit": "miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_lo_go_tay_khi_duyet",
 		# Thay cho dòng "Batch Entry" từng chèn vào `ignore_linked_doctypes` trong
 		# `PurchaseReceipt.on_cancel` của bản erpnext đã sửa.
@@ -354,10 +381,61 @@ doc_events = {
 	# Hóa đơn điện tử (mục E1.1): chặn hủy hóa đơn bán khi hóa đơn đã (hoặc có
 	# thể đã) tiêu số thật; bản nháp chưa phát hành thì không được khóa việc hủy.
 	"Sales Invoice": {
+		# Hợp đồng: kế thừa hợp đồng từ đơn bán, kiểm tra, cập nhật số liệu tài chính.
+		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+		"validate": "miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
+		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
-		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_sales_invoice_cancel",
+		"on_cancel": [
+			"miyano_erp.miyano_einvoice.builder.on_sales_invoice_cancel",
+			"miyano_erp.contract_management.tai_chinh.tu_hoa_don",
+		],
+	},
+	"Purchase Invoice": {
+		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+		"validate": "miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
+		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
+		"on_cancel": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
+	},
+	"Payment Entry": {
+		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_thanh_toan",
+		"on_cancel": "miyano_erp.contract_management.tai_chinh.tu_thanh_toan",
+	},
+	# Hợp đồng — trước đây là Server Script trong database của site gốc. Thứ tự các hàm
+	# `validate` là thứ tự Frappe chạy các script gốc; đổi thứ tự là đổi thông báo lỗi người
+	# dùng thấy đầu tiên. `miyano_erp/contract_management/tests` khoá việc này.
+	"Contract": {
+		"autoname": "miyano_erp.contract_management.hop_dong.dat_ten",
+		"before_insert": "miyano_erp.contract_management.hop_dong.truoc_khi_tao",
+		"validate": [
+			"miyano_erp.contract_management.hop_dong.gan_thoa_thuan_khung",
+			"miyano_erp.contract_management.hop_dong.kiem_tra_khi_luu",
+			"miyano_erp.contract_management.hop_dong.quyen_sua_theo_nhom",
+		],
+	},
+	"Blanket Order": {
+		"validate": "miyano_erp.contract_management.thoa_thuan_khung.kiem_tra_hop_dong",
+		"on_submit": "miyano_erp.contract_management.thoa_thuan_khung.duyet_gan_vao_hop_dong",
+		"on_cancel": "miyano_erp.contract_management.thoa_thuan_khung.huy_go_khoi_hop_dong",
+		"before_update_after_submit": "miyano_erp.contract_management.thoa_thuan_khung.kiem_soat_dieu_chinh_sau_duyet",
+	},
+	"Purchase Order": {
+		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
+		"validate": [
+			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
+			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
+		],
+	},
+	"Sales Order": {
+		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
+		"validate": [
+			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
+			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
+		],
 	},
 	"Delivery Note": {
+		# Hợp đồng: phiếu xuất lấy hợp đồng của đơn bán; xuất trực tiếp thì bắt buộc chọn.
+		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
 		# Warehouse Operations: lấy hàng theo vị trí.
 		"validate": "miyano_erp.warehouse_operations.vitri.lay_hang.kiem_phan_bo_khi_luu",
 		"before_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.chan_duyet_chua_lay",
@@ -398,6 +476,11 @@ scheduler_events = {
 		"0 * * * *": [
 			"miyano_erp.supply_notification.reminders.run_hourly",
 		],
+		# Hợp đồng: đúng lịch của các Server Script gốc (giờ máy chủ).
+		"30 1 * * *": ["miyano_erp.contract_management.tai_chinh.tinh_lai_hang_dem"],
+		"0 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_het_han"],
+		"10 7 * * *": ["miyano_erp.contract_management.nhac_viec.canh_bao_khung"],
+		"15 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_ky_thanh_toan"],
 	},
 	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
 	"hourly": [

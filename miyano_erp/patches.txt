@@ -6,6 +6,8 @@
 miyano_erp.patches.tach_app.chuyen_module_def_tbyt
 miyano_erp.patches.tach_app.chuyen_module_def_warehouse_operations
 miyano_erp.patches.tach_app.chuyen_module_def_supply_notification
+# Hợp đồng: hai DocType tạo tay trên site gốc trở thành DocType của app.
+miyano_erp.contract_management.patches.v1_0.chuyen_doctype_tuy_bien
 
 # Tách app: kế toán VN (TT99) chuyển từ module Regional của erpnext sang Vietnam Accounting.
 miyano_erp.vietnam_accounting.patches.chuyen_module_ke_toan_vn
@@ -15,3 +17,6 @@ miyano_erp.vietnam_accounting.patches.chuyen_module_ke_toan_vn
 miyano_erp.patches.v1_0.setup_debt_reconciliation
 miyano_erp.patches.v1_0.mark_default_item_supplier
 miyano_erp.supply_notification.patches.v1_0.gieo_lan_dau
+# Hợp đồng: tắt Server Script / Client Script cũ (logic đã vào code), gieo dữ liệu lần đầu.
+miyano_erp.contract_management.patches.v1_0.tat_script_cu
+miyano_erp.contract_management.patches.v1_0.gieo_lan_dau

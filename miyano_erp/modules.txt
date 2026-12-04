@@ -7,3 +7,4 @@ Supply Notification
 Vietnam Accounting
 Miyano Material Code
 Miyano Jira
+Contract Management
