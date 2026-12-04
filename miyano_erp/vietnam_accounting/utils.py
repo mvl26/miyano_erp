@@ -58,7 +58,7 @@ def _unit_for(group_index):
 
 def so_thanh_chu(amount, currency_label="đồng"):
 	"""Return a Vietnamese amount-in-words, e.g. 1_000_000 -> 'Một triệu đồng'."""
-	amount = int(round(flt(amount)))  # noqa: RUF046
+	amount = round(flt(amount))
 
 	if amount == 0:
 		text = "không"

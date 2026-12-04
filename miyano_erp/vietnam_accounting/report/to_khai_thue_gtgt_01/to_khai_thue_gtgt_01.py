@@ -224,7 +224,7 @@ def export_to_khai_xml(company, from_date, to_date, kieu_ky="Q", ky_khai=None, s
 
 	ctieu = ET.SubElement(hs_khai_thue, "CTieuTKhaiChinh")
 	for code in ("24", "25", "33", "40", "41"):
-		ET.SubElement(ctieu, f"ct{code}").text = str(int(round(flt(values.get(code)))))  # noqa: RUF046
+		ET.SubElement(ctieu, f"ct{code}").text = str(round(flt(values.get(code))))
 
 	return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode")
 
