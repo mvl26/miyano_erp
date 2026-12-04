@@ -628,6 +628,12 @@
 				"HM": "CRW"
 			}
 		},
+		"Contract Category": {
+			"state": "keep_standard"
+		},
+		"Contract Reminder Log": {
+			"state": "keep_standard"
+		},
 		"CRM Settings": {
 			"state": "matrix",
 			"perms": {
