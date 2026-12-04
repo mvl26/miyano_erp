@@ -4,4 +4,5 @@ Warehouse Operations
 Miyano Einvoice
 Miyano Debt Reconciliation
 Supply Notification
+Vietnam Accounting
 Miyano Material Code
