@@ -4,8 +4,8 @@
 
 C3 (RBAC): ``ensure_vn_role_profiles()`` is gone. The Role Profiles a deployment assigns
 to real users are now the matrix's ``RP-*`` profiles, created by
-``erpnext.access.permissions.sync`` (``bench --site miyano execute
-erpnext.access.permissions.sync.run``). ``VN_ROLE_PROFILES`` stays only as the list of
+``miyano_erp.access.permissions.sync`` (``bench --site miyano execute
+miyano_erp.access.permissions.sync.run``). ``VN_ROLE_PROFILES`` stays only as the list of
 OLD profile names so the cutover can drop them from users and from the site.
 """
 

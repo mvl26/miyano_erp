@@ -2,23 +2,12 @@
 
 """Tests for Vietnam go-live: configuration, opening-balance validation, readiness."""
 
-import unittest
-
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.vietnam_accounting.constants import VN_NAMING_SERIES
 from miyano_erp.vietnam_accounting.go_live import configure_go_live
 from miyano_erp.vietnam_accounting.tests.test_setup import make_vn_company
-
-try:
-	import erpnext.access.permissions.matrix
-
-	HAS_RBAC = True
-except ImportError:
-	# Ma trận phân quyền RBAC chỉ có ở bản erpnext đã sửa của Miyano.
-	HAS_RBAC = False
-NO_RBAC = "site không có bộ phân quyền RBAC (erpnext.access)"
 
 # Far-future so the fiscal year never collides with real or seed fiscal years.
 GO_LIVE_YEAR = 2099
@@ -79,17 +68,14 @@ class TestVietnamRoleProfiles(FrappeTestCase):
 
 		self.assertFalse(hasattr(role_profiles, "ensure_vn_role_profiles"))
 
-	@unittest.skipUnless(HAS_RBAC, NO_RBAC)
 	def test_check_is_green_when_all_matrix_profiles_exist(self):
-		from erpnext.access.permissions.matrix import load_matrix
-
+		from miyano_erp.access.permissions.matrix import load_matrix
 		from miyano_erp.vietnam_accounting.go_live import _check_role_profiles
 
 		if not all(frappe.db.exists("Role Profile", p) for p in load_matrix().role_profiles):
-			self.skipTest("site chưa sync RP-* (chạy erpnext.access.permissions.sync.run)")
+			self.skipTest("site chưa sync RP-* (chạy miyano_erp.access.permissions.sync.run)")
 		self.assertTrue(_check_role_profiles("any")["ok"])
 
-	@unittest.skipUnless(HAS_RBAC, NO_RBAC)
 	def test_check_names_the_missing_profiles(self):
 		from types import SimpleNamespace
 		from unittest.mock import patch
@@ -98,7 +84,7 @@ class TestVietnamRoleProfiles(FrappeTestCase):
 
 		ghost = "RP-ZZ-" + frappe.generate_hash(length=6)
 		fake = SimpleNamespace(role_profiles={ghost: []})
-		with patch("erpnext.access.permissions.matrix.load_matrix", return_value=fake):
+		with patch("miyano_erp.access.permissions.matrix.load_matrix", return_value=fake):
 			r = _check_role_profiles("any")
 		self.assertFalse(r["ok"])
 		self.assertIn(ghost, r["detail"])
@@ -305,10 +291,8 @@ def _check_named(result, name):
 
 
 class TestVietnamGoLiveReadiness(FrappeTestCase):
-	@unittest.skipUnless(HAS_RBAC, NO_RBAC)
 	def test_fully_configured_is_all_green(self):
-		from erpnext.access.permissions.matrix import load_matrix
-
+		from miyano_erp.access.permissions.matrix import load_matrix
 		from miyano_erp.vietnam_accounting.go_live import (
 			configure_go_live,
 			go_live_readiness,
@@ -316,7 +300,7 @@ class TestVietnamGoLiveReadiness(FrappeTestCase):
 		)
 
 		if not all(frappe.db.exists("Role Profile", p) for p in load_matrix().role_profiles):
-			self.skipTest("site chưa sync RP-* (chạy erpnext.access.permissions.sync.run)")
+			self.skipTest("site chưa sync RP-* (chạy miyano_erp.access.permissions.sync.run)")
 		company = make_vn_company("_Test VN Ready", "TVRD")
 		configure_go_live(company, fiscal_year=GO_LIVE_YEAR)
 		mark_backup_verified(company)
