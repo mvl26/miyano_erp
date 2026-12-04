@@ -81,6 +81,10 @@ Chuyển từ mvl26/erpnext (`develop`, lấy tại `95890eac`). Giữ nguyên t
 
 **Đọc `docs/supply_notification/LUU_Y_QUAN_TRONG.md` trước khi triển khai.** erpnext trên bench phải là bản đã gỡ module thông báo; nếu còn khai module thì miyano_erp dừng lại và báo lỗi. Gửi thông báo chạy ở hàng đợi nền, nên bench phải có worker.
 
+#### Miyano Buying Selling (chỉnh sửa trên chứng từ mua/bán)
+
+Làm tròn thành tiền về đồng nguyên (530 trường), tên hàng 500 ký tự (58 DocType), đơn giá 4 số lẻ, chỉnh form và danh sách, 12 mẫu in, email hóa đơn mua đến hạn, và các script form mua hàng (Kho Himedic, đồ dùng văn phòng). Nguồn là DocType JSON của bản erpnext đã sửa cùng Property Setter, Print Format, Server/Client Script trong database của site gốc. **Đọc `docs/miyano_buying_selling/LUU_Y_QUAN_TRONG.md` trước khi triển khai.**
+
 ### Installation
 
 You can install this app using the [bench](https://github.com/frappe/bench) CLI:

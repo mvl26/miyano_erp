@@ -11,3 +11,6 @@ miyano_erp.patches.tach_app.chuyen_module_def_supply_notification
 # Patches added in this section will be executed after doctypes are migrated
 miyano_erp.patches.v1_0.setup_debt_reconciliation
 miyano_erp.supply_notification.patches.v1_0.gieo_lan_dau
+# Mua bán: tắt script cũ, gieo mẫu in và cấu hình làm tròn lần đầu.
+miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu
+miyano_erp.miyano_buying_selling.patches.v1_0.gieo_lan_dau

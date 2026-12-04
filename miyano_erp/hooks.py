@@ -66,7 +66,15 @@ doctype_js = {
 	# trước đây khai trong erpnext/hooks.py của bản erpnext đã sửa.
 	"Warehouse": "public/js/warehouse_operations/warehouse.js",
 	"Batch": "public/js/warehouse_operations/batch.js",
-	"Purchase Receipt": "public/js/warehouse_operations/purchase_receipt.js",
+	"Purchase Receipt": [
+		"public/js/warehouse_operations/purchase_receipt.js",
+		"public/js/miyano_buying_selling/purchase_receipt.js",
+	],
+	# Mua bán: địa chỉ giao hàng Kho Himedic; đồ dùng văn phòng nhập giá theo hóa đơn — trước
+	# đây là Client Script trong database của site gốc.
+	"Purchase Order": "public/js/miyano_buying_selling/purchase_order.js",
+	"Purchase Invoice": "public/js/miyano_buying_selling/purchase_invoice.js",
+	"Material Request": "public/js/miyano_buying_selling/material_request.js",
 	"Item": [
 		# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
 		# hộp thoại nộp chứng từ) — trước đây nằm trong erpnext/stock/doctype/item/item.js.
@@ -76,6 +84,12 @@ doctype_js = {
 	],
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
+# Mua bán: dải tổng giá trị và bố cục cột trên danh sách — trước đây là Client Script (List).
+doctype_list_js = {
+	"Purchase Order": "public/js/miyano_buying_selling/purchase_order_list.js",
+	"Purchase Receipt": "public/js/miyano_buying_selling/purchase_receipt_list.js",
+	"Sales Order": "public/js/miyano_buying_selling/sales_order_list.js",
+}
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 # doctype_calendar_js = {"doctype" : "public/js/doctype_calendar.js"}
 
@@ -122,6 +136,8 @@ before_install = [
 	"miyano_erp.warehouse_operations.setup.before_install",
 	# Thông báo chuỗi cung ứng: như trên, và ghi nhớ module có mới với site hay không.
 	"miyano_erp.supply_notification.setup.before_install",
+	# Mua bán: ghi nhớ site đã mang các tuỳ biến mua/bán hay chưa.
+	"miyano_erp.miyano_buying_selling.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -135,6 +151,8 @@ after_install = [
 	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
 	# chưa từng có module. Site đã có module thì không gieo lại.
 	"miyano_erp.supply_notification.setup.after_install",
+	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
+	"miyano_erp.miyano_buying_selling.setup.after_install",
 ]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
@@ -148,6 +166,8 @@ after_migrate = [
 	"miyano_erp.miyano_einvoice.setup.after_migrate",
 	# Thông báo chuỗi cung ứng: chỉ vai trò mà code cần và xoá cache, không gieo dữ liệu.
 	"miyano_erp.supply_notification.setup.after_migrate",
+	# Mua bán: chỉ tạo Property Setter / trường tuỳ biến còn thiếu.
+	"miyano_erp.miyano_buying_selling.setup.after_migrate",
 ]
 
 # Uninstallation
@@ -281,6 +301,11 @@ doc_events = {
 		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
 		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_sales_invoice_cancel",
 	},
+	"Purchase Invoice": {
+		# Mua bán: hóa đơn mua đến hạn ngay khi duyệt thì gửi email cho kế toán — trước đây
+		# là Server Script trong database của site gốc.
+		"on_submit": "miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.gui_ngay_khi_duyet",
+	},
 	"Delivery Note": {
 		# Warehouse Operations: lấy hàng theo vị trí.
 		"validate": "miyano_erp.warehouse_operations.vitri.lay_hang.kiem_phan_bo_khi_luu",
@@ -316,6 +341,8 @@ scheduler_events = {
 		"0 * * * *": [
 			"miyano_erp.supply_notification.reminders.run_hourly",
 		],
+		# Mua bán: báo cáo đầu ngày các hóa đơn mua đến hạn, từ thứ Hai đến thứ Bảy.
+		"0 7 * * 1-6": ["miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.bao_cao_dau_ngay"],
 	},
 	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
 	"hourly": [
