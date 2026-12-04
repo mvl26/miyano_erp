@@ -43,7 +43,7 @@ def sync_jira_issues():
 		frappe.log_error(title="Jira issue sync failed")
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def sync_now():
 	frappe.only_for("Jira Manager")
 	return pull_issues()

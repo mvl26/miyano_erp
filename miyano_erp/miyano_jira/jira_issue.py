@@ -77,7 +77,7 @@ def can_use_jira(user: str | None = None) -> bool:
 	return bool(set(frappe.get_roles(user)) & set(JIRA_USER_ROLES))
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def create_jira_issue(doctype: str, name: str, project_key: str | None = None):
 	frappe.only_for(JIRA_USER_ROLES)
 	_check_source(doctype)
@@ -110,7 +110,7 @@ def create_jira_issue(doctype: str, name: str, project_key: str | None = None):
 	return {"key": issue["key"], "url": issue_url(settings, issue["key"]), "reused": False}
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def refresh_jira_status(doctype: str, name: str):
 	frappe.only_for(JIRA_USER_ROLES)
 	_check_source(doctype)

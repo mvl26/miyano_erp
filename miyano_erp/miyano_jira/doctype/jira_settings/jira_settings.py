@@ -106,7 +106,7 @@ def _fail(message: str, status_code: int | None = None, quiet: bool = False):
 	raise exc
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def test_connection():
 	"""Gọi /myself để xác nhận URL + email + token hợp lệ; ghi kết quả vào Jira Settings."""
 	frappe.has_permission(DOCTYPE, "write", throw=True)
