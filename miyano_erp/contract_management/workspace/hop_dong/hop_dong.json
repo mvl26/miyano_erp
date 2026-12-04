@@ -1,0 +1,39 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"hdhdr01\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quản lý hợp đồng</b></span>\",\"col\":12}},{\"id\":\"hddash01\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Dashboard quản trị hợp đồng\",\"col\":12}},{\"id\":\"hdblk01\",\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"Block list contract\",\"col\":12}}]",
+ "creation": "2026-10-25 09:00:00.000000",
+ "custom_blocks": [
+  {
+   "custom_block_name": "Block list contract",
+   "label": "Block list contract"
+  },
+  {
+   "custom_block_name": "Dashboard quản trị hợp đồng",
+   "label": "Dashboard quản trị hợp đồng"
+  }
+ ],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": null,
+ "hide_custom": 0,
+ "icon": "file",
+ "idx": 0,
+ "indicator_color": "",
+ "is_hidden": 0,
+ "label": "Hợp đồng",
+ "links": [],
+ "modified": "2026-12-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Management",
+ "name": "Hợp đồng",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "restrict_to_domain": null,
+ "roles": [],
+ "sequence_id": 16.0,
+ "shortcuts": [],
+ "title": "Hợp đồng"
+}
