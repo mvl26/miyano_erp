@@ -1,0 +1,112 @@
+{
+ "allow_comments": 0,
+ "allow_delete": 1,
+ "allow_edit": 1,
+ "allow_incomplete": 0,
+ "allow_multiple": 1,
+ "allow_print": 0,
+ "anonymous": 0,
+ "apply_document_permissions": 0,
+ "button_label": "G\u1eedi",
+ "client_script": "frappe.web_form.after_load = () => {\n  if (!frappe.web_form.doc.date) {\n    frappe.web_form.set_value('date', frappe.datetime.get_today());\n  }\n};",
+ "creation": "2026-10-26 14:58:04.946639",
+ "doc_type": "Lunch Adjustment",
+ "docstatus": 0,
+ "doctype": "Web Form",
+ "idx": 0,
+ "introduction_text": "<p>B\u00e1o tr\u01b0\u1edbc <b>9:30</b> n\u1ebfu h\u00f4m nay <b>kh\u00f4ng \u0103n tr\u01b0a</b> t\u1ea1i v\u0103n ph\u00f2ng, ho\u1eb7c <b>\u0103n th\u00eam</b> d\u00f9 ch\u01b0a check-in (\u0111i c\u00f4ng t\u00e1c bu\u1ed5i s\u00e1ng, \u0111\u1ebfn mu\u1ed9n), ho\u1eb7c c\u00f3 <b>kh\u00e1ch</b> \u0103n c\u00f9ng.</p>",
+ "is_standard": 1,
+ "key_required": 0,
+ "list_columns": [
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Ng\u00e0y"
+  },
+  {
+   "fieldname": "adjustment_type",
+   "fieldtype": "Select",
+   "label": "Lo\u1ea1i"
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "label": "SL kh\u00e1ch"
+  }
+ ],
+ "login_required": 1,
+ "max_attachment_size": 0,
+ "modified": "2026-10-26 15:00:08.367773",
+ "modified_by": "Administrator",
+ "module": "Bep An",
+ "name": "b\u00e1o-\u0103n-tr\u01b0a",
+ "owner": "Administrator",
+ "published": 1,
+ "route": "bao-an-trua",
+ "show_attachments": 0,
+ "show_list": 1,
+ "show_sidebar": 0,
+ "success_message": "C\u1ea3m \u01a1n b\u1ea1n! S\u1ed1 su\u1ea5t \u0103n s\u1ebd \u0111\u01b0\u1ee3c c\u1eadp nh\u1eadt trong l\u1ea7n ch\u1ed1t 9:30.",
+ "success_title": "\u0110\u00e3 ghi nh\u1eadn",
+ "success_url": "/bao-an-trua/list",
+ "title": "B\u00e1o \u0103n tr\u01b0a",
+ "web_form_fields": [
+  {
+   "allow_read_on_all_link_options": 0,
+   "default": "",
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "hidden": 0,
+   "label": "Ng\u00e0y",
+   "max_length": 0,
+   "max_value": 0,
+   "precision": "",
+   "read_only": 0,
+   "reqd": 1,
+   "show_in_filter": 0
+  },
+  {
+   "allow_read_on_all_link_options": 0,
+   "default": "Kh\u00f4ng \u0103n",
+   "fieldname": "adjustment_type",
+   "fieldtype": "Select",
+   "hidden": 0,
+   "label": "Lo\u1ea1i",
+   "max_length": 0,
+   "max_value": 0,
+   "options": "Kh\u00f4ng \u0103n\n\u0102n th\u00eam (nh\u00e2n vi\u00ean)\nKh\u00e1ch",
+   "precision": "",
+   "read_only": 0,
+   "reqd": 1,
+   "show_in_filter": 0
+  },
+  {
+   "allow_read_on_all_link_options": 0,
+   "default": "1",
+   "depends_on": "eval:doc.adjustment_type==\"Kh\u00e1ch\"",
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "hidden": 0,
+   "label": "S\u1ed1 su\u1ea5t kh\u00e1ch",
+   "max_length": 0,
+   "max_value": 0,
+   "precision": "",
+   "read_only": 0,
+   "reqd": 0,
+   "show_in_filter": 0
+  },
+  {
+   "allow_read_on_all_link_options": 0,
+   "fieldname": "reason",
+   "fieldtype": "Small Text",
+   "hidden": 0,
+   "label": "L\u00fd do / ghi ch\u00fa",
+   "max_length": 0,
+   "max_value": 0,
+   "precision": "",
+   "read_only": 0,
+   "reqd": 0,
+   "show_in_filter": 0
+  }
+ ]
+}

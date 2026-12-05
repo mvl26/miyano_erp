@@ -1,0 +1,21 @@
+{
+ "apps": {
+  "chat": "0.0.1",
+  "education": "15.5.3",
+  "erp_ai": "0.0.1",
+  "erpnext": "15.83.0",
+  "frappe": "15.120.1",
+  "helpdesk": "1.30.1",
+  "hrms": "15.51.0",
+  "miyano_kho_tep": "0.1.0",
+  "miyano_pda": "0.0.1",
+  "miyano_portal": "0.0.1",
+  "payments": "0.0.1",
+  "raven": "3.2.0",
+  "telephony": "0.0.1"
+ },
+ "ghi_chu": "Chụp bằng KIT_04 (chỉ đọc) trên production 05/12/2026. Chỉ định nghĩa; không có dữ liệu nghiệp vụ, không có giá trị Lunch Settings.",
+ "ngay_xuat": "2026-12-05",
+ "script": "KIT_04 V1.0",
+ "site": "miyano"
+}

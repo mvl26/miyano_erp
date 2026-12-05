@@ -1,0 +1,275 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-10-26 14:46:10.619197",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "sec_rule",
+  "enabled",
+  "cutoff_time",
+  "skip_holidays",
+  "col_rule",
+  "office_device_ids",
+  "sec_norm",
+  "food_cost_per_meal",
+  "fruit_cost_per_meal",
+  "col_norm",
+  "fruit_grams_per_meal",
+  "norm_reference",
+  "sec_notify",
+  "chef_user",
+  "notify_emails",
+  "raven_channel",
+  "col_notify",
+  "zalo_enabled",
+  "zalo_bot_token",
+  "zalo_chat_ids",
+  "sec_fund",
+  "fund_manager",
+  "col_fund",
+  "fund_excluded_employees",
+  "sec_contrib",
+  "reminder_enabled",
+  "fund_receiver",
+  "col_contrib",
+  "reminder_excluded_employees",
+  "fund_account_holder",
+  "include_vietqr",
+  "fund_bank_name",
+  "vietqr_bank_code",
+  "fund_account_no"
+ ],
+ "fields": [
+  {
+   "fieldname": "sec_rule",
+   "fieldtype": "Section Break",
+   "label": "Quy t\u1eafc ch\u1ed1t su\u1ea5t \u0103n"
+  },
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "B\u1eadt t\u1ef1 \u0111\u1ed9ng ch\u1ed1t & g\u1eedi l\u00fac gi\u1edd ch\u1ed1t"
+  },
+  {
+   "default": "09:30:00",
+   "description": "L\u1ecbch t\u1ef1 \u0111\u1ed9ng ch\u1ea1y c\u1ed1 \u0111\u1ecbnh 09:30 (Server Script). \u0110\u1ed5i gi\u1edd \u1edf \u0111\u00e2y ch\u1ec9 \u0111\u1ed5i m\u1ed1c \u0111\u1ebfm check-in; \u0111\u1ed5i l\u1ecbch g\u1eedi ph\u1ea3i s\u1eeda cron.",
+   "fieldname": "cutoff_time",
+   "fieldtype": "Time",
+   "label": "Gi\u1edd ch\u1ed1t su\u1ea5t \u0103n"
+  },
+  {
+   "default": "1",
+   "fieldname": "skip_holidays",
+   "fieldtype": "Check",
+   "label": "B\u1ecf qua ng\u00e0y ngh\u1ec9 theo Holiday List c\u1ee7a c\u00f4ng ty"
+  },
+  {
+   "fieldname": "col_rule",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "M\u1ed7i d\u00f2ng 1 Device ID. \u0110\u1ec3 tr\u1ed1ng = t\u00ednh m\u1ecdi check-in.",
+   "fieldname": "office_device_ids",
+   "fieldtype": "Small Text",
+   "label": "M\u00e3 m\u00e1y ch\u1ea5m c\u00f4ng t\u1ea1i v\u0103n ph\u00f2ng"
+  },
+  {
+   "fieldname": "sec_norm",
+   "fieldtype": "Section Break",
+   "label": "\u0110\u1ecbnh m\u1ee9c chi ph\u00ed (VN\u0110/su\u1ea5t)"
+  },
+  {
+   "fieldname": "food_cost_per_meal",
+   "fieldtype": "Currency",
+   "label": "\u0110\u1ecbnh m\u1ee9c th\u1ef1c ph\u1ea9m / su\u1ea5t",
+   "options": "VND"
+  },
+  {
+   "fieldname": "fruit_cost_per_meal",
+   "fieldtype": "Currency",
+   "label": "\u0110\u1ecbnh m\u1ee9c hoa qu\u1ea3 tr\u00e1ng mi\u1ec7ng / su\u1ea5t",
+   "options": "VND"
+  },
+  {
+   "fieldname": "col_norm",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fruit_grams_per_meal",
+   "fieldtype": "Float",
+   "label": "\u0110\u1ecbnh l\u01b0\u1ee3ng hoa qu\u1ea3 (gram / su\u1ea5t)"
+  },
+  {
+   "fieldname": "norm_reference",
+   "fieldtype": "Small Text",
+   "label": "C\u0103n c\u1ee9 \u0111\u1ecbnh m\u1ee9c (s\u1ed1 Q\u0110, ng\u00e0y hi\u1ec7u l\u1ef1c)"
+  },
+  {
+   "fieldname": "sec_notify",
+   "fieldtype": "Section Break",
+   "label": "Th\u00f4ng b\u00e1o cho b\u1ebfp"
+  },
+  {
+   "description": "Nh\u1eadn th\u00f4ng b\u00e1o chu\u00f4ng tr\u00ean ERP",
+   "fieldname": "chef_user",
+   "fieldtype": "Link",
+   "label": "T\u00e0i kho\u1ea3n ERP c\u1ee7a \u0111\u1ea7u b\u1ebfp",
+   "options": "User"
+  },
+  {
+   "description": "M\u1ed7i d\u00f2ng 1 email (\u0111\u1ea7u b\u1ebfp, HCNS...)",
+   "fieldname": "notify_emails",
+   "fieldtype": "Small Text",
+   "label": "Email nh\u1eadn th\u00f4ng b\u00e1o"
+  },
+  {
+   "description": "T\u1ef1 k\u00edch ho\u1ea1t khi Raven \u0111\u01b0\u1ee3c c\u00e0i tr\u00ean ERP",
+   "fieldname": "raven_channel",
+   "fieldtype": "Data",
+   "label": "K\u00eanh Raven (Channel ID)"
+  },
+  {
+   "fieldname": "col_notify",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "zalo_enabled",
+   "fieldtype": "Check",
+   "label": "G\u1eedi qua Zalo Bot"
+  },
+  {
+   "depends_on": "zalo_enabled",
+   "fieldname": "zalo_bot_token",
+   "fieldtype": "Password",
+   "label": "Zalo Bot Token"
+  },
+  {
+   "depends_on": "zalo_enabled",
+   "description": "M\u1ed7i d\u00f2ng 1 chat_id (l\u1ea5y sau khi \u0111\u1ea7u b\u1ebfp nh\u1eafn tin cho Bot)",
+   "fieldname": "zalo_chat_ids",
+   "fieldtype": "Small Text",
+   "label": "Zalo chat_id ng\u01b0\u1eddi nh\u1eadn"
+  },
+  {
+   "description": "H\u1eb1ng th\u00e1ng b\u1ed5 sung qu\u1ef9 = s\u1ed1 NV \u00e1p d\u1ee5ng \u00d7 s\u1ed1 ng\u00e0y l\u00e0m vi\u1ec7c trong th\u00e1ng \u00d7 (\u0111\u1ecbnh m\u1ee9c th\u1ef1c ph\u1ea9m + hoa qu\u1ea3). B\u1ebfp xu\u1ea5t ti\u1ec1n m\u1eb7t t\u1eeb qu\u1ef9 \u0111\u1ec3 \u0111i ch\u1ee3, mua hoa qu\u1ea3, \u0111\u1ed3 l\u1eb7t v\u1eb7t (kh\u00f4ng c\u1ea7n ho\u00e1 \u0111\u01a1n).",
+   "fieldname": "sec_fund",
+   "fieldtype": "Section Break",
+   "label": "Qu\u1ef9 ti\u1ec1n m\u1eb7t b\u1ebfp \u0103n"
+  },
+  {
+   "description": "Nh\u1eadn th\u00f4ng b\u00e1o phi\u1ebfu thu b\u1ed5 sung \u0111\u1ea7u th\u00e1ng",
+   "fieldname": "fund_manager",
+   "fieldtype": "Link",
+   "label": "Th\u1ee7 qu\u1ef9 / ng\u01b0\u1eddi duy\u1ec7t thu qu\u1ef9",
+   "options": "User"
+  },
+  {
+   "fieldname": "col_fund",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "fund_excluded_employees",
+   "fieldtype": "Table MultiSelect",
+   "label": "Nh\u00e2n vi\u00ean kh\u00f4ng \u00e1p d\u1ee5ng qu\u1ef9 v\u00e0 kh\u00f4ng t\u00ednh su\u1ea5t \u0103n",
+   "options": "Lunch Fund Excluded Employee"
+  },
+  {
+   "description": "8:00 ng\u00e0y 6 h\u1eb1ng th\u00e1ng: m\u1ed7i nh\u00e2n vi\u00ean \u00e1p d\u1ee5ng nh\u1eadn email s\u1ed1 ti\u1ec1n = s\u1ed1 ng\u00e0y c\u00f4ng th\u00e1ng tr\u01b0\u1edbc (c\u1ed9t C\u00f4ng tr\u00ean ch\u1ea5m c\u00f4ng) \u00d7 (\u0111\u1ecbnh m\u1ee9c th\u1ef1c ph\u1ea9m + hoa qu\u1ea3). H\u1ec7 th\u1ed1ng l\u1eadp phi\u1ebfu \"Nh\u00e2n vi\u00ean n\u1ed9p qu\u1ef9\" \u1edf tr\u1ea1ng th\u00e1i nh\u00e1p; th\u1ee7 qu\u1ef9 b\u1ea5m G\u1eedi khi \u0111\u00e3 nh\u1eadn ti\u1ec1n.",
+   "fieldname": "sec_contrib",
+   "fieldtype": "Section Break",
+   "label": "Nh\u1eafc nh\u00e2n vi\u00ean chuy\u1ec3n kho\u1ea3n n\u1ed9p qu\u1ef9"
+  },
+  {
+   "default": "1",
+   "fieldname": "reminder_enabled",
+   "fieldtype": "Check",
+   "label": "B\u1eadt email nh\u1eafc ng\u00e0y 6"
+  },
+  {
+   "fieldname": "fund_receiver",
+   "fieldtype": "Link",
+   "label": "Th\u1ee7 qu\u1ef9 nh\u1eadn ti\u1ec1n (nh\u00e2n vi\u00ean)",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "col_contrib",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "reminder_excluded_employees",
+   "fieldtype": "Table MultiSelect",
+   "label": "Kh\u00f4ng g\u1eedi email nh\u1eafc / kh\u00f4ng l\u1eadp phi\u1ebfu n\u1ed9p qu\u1ef9",
+   "options": "Lunch Fund Excluded Employee"
+  },
+  {
+   "fieldname": "fund_account_holder",
+   "fieldtype": "Data",
+   "label": "Ch\u1ee7 t\u00e0i kho\u1ea3n qu\u1ef9"
+  },
+  {
+   "default": "1",
+   "fieldname": "include_vietqr",
+   "fieldtype": "Check",
+   "label": "K\u00e8m m\u00e3 QR chuy\u1ec3n kho\u1ea3n (VietQR) trong email"
+  },
+  {
+   "fieldname": "fund_bank_name",
+   "fieldtype": "Data",
+   "label": "Ng\u00e2n h\u00e0ng"
+  },
+  {
+   "default": "TPB",
+   "description": "VD: TPB = TPBank, VCB = Vietcombank",
+   "fieldname": "vietqr_bank_code",
+   "fieldtype": "Data",
+   "label": "M\u00e3 ng\u00e2n h\u00e0ng VietQR"
+  },
+  {
+   "description": "S\u1ed1 t\u00e0i kho\u1ea3n nh\u1eadn ti\u1ec1n n\u1ed9p qu\u1ef9, in trong email nh\u1eafc v\u00e0 m\u00e3 QR",
+   "fieldname": "fund_account_no",
+   "fieldtype": "Data",
+   "label": "S\u1ed1 t\u00e0i kho\u1ea3n qu\u1ef9"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "issingle": 1,
+ "links": [],
+ "modified": "2026-10-26 15:32:56.180180",
+ "modified_by": "Administrator",
+ "module": "Bep An",
+ "name": "Lunch Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "print": 1,
+   "read": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

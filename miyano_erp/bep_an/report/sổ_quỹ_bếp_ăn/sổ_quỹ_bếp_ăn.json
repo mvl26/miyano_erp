@@ -1,0 +1,41 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-10-26 15:12:57.833309",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-10-26 15:12:57.833309",
+ "modified_by": "Administrator",
+ "module": "Bep An",
+ "name": "S\u1ed5 qu\u1ef9 b\u1ebfp \u0103n",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "SELECT e.posting_date AS `Ng\u00e0y:Date:95`, e.name AS `S\u1ed1 phi\u1ebfu:Link/Lunch Fund Entry:130`, e.entry_type AS `Lo\u1ea1i:Data:130`, IFNULL(e.category,'') AS `H\u1ea1ng m\u1ee5c:Data:150`, e.description AS `Di\u1ec5n gi\u1ea3i:Data:260`, IFNULL(e.person_name,'') AS `Ng\u01b0\u1eddi chi/n\u1ed9p:Data:140`, CASE WHEN e.signed_amount > 0 THEN e.amount ELSE NULL END AS `Thu:Currency:120`, CASE WHEN e.signed_amount < 0 THEN e.amount ELSE NULL END AS `Chi:Currency:120`, SUM(e.signed_amount) OVER (ORDER BY e.posting_date, e.creation) AS `T\u1ed3n qu\u1ef9:Currency:130` FROM `tabLunch Fund Entry` e WHERE e.docstatus = 1 ORDER BY e.posting_date, e.creation",
+ "ref_doctype": "Lunch Fund Entry",
+ "report_name": "S\u1ed5 qu\u1ef9 b\u1ebfp \u0103n",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "System Manager"
+  },
+  {
+   "role": "B\u1ebfp \u0103n"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

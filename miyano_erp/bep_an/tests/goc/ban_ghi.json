@@ -1,0 +1,534 @@
+{
+ "Dashboard Chart": {
+  "Suất ăn theo ngày": {
+   "based_on": "date",
+   "chart_name": "Suất ăn theo ngày",
+   "chart_type": "Sum",
+   "color": "#2490EF",
+   "creation": "2026-10-26 14:58:39.570529",
+   "currency": "VND",
+   "docstatus": 0,
+   "doctype": "Dashboard Chart",
+   "document_type": "Daily Lunch Count",
+   "filters_json": "[]",
+   "group_by_type": "Count",
+   "idx": 0,
+   "is_public": 1,
+   "is_standard": 0,
+   "last_synced_on": "2026-12-04 10:36:28.285144",
+   "modified": "2026-10-26 14:58:39.570529",
+   "module": "HR",
+   "name": "Suất ăn theo ngày",
+   "number_of_groups": 0,
+   "roles": [],
+   "show_values_over_chart": 0,
+   "time_interval": "Daily",
+   "timeseries": 1,
+   "timespan": "Last Month",
+   "type": "Bar",
+   "use_report_chart": 0,
+   "value_based_on": "total_meals",
+   "y_axis": []
+  }
+ },
+ "Number Card": {
+  "Chi quỹ tháng này": {
+   "aggregate_function_based_on": "amount",
+   "color": "#CB2929",
+   "creation": "2026-10-26 15:12:58.117770",
+   "currency": "VND",
+   "docstatus": 0,
+   "doctype": "Number Card",
+   "document_type": "Lunch Fund Entry",
+   "filters_json": "[[\"Lunch Fund Entry\",\"docstatus\",\"=\",\"1\",false],[\"Lunch Fund Entry\",\"entry_type\",\"=\",\"Chi\",false],[\"Lunch Fund Entry\",\"posting_date\",\"Timespan\",\"this month\",false]]",
+   "function": "Sum",
+   "idx": 0,
+   "is_public": 1,
+   "is_standard": 0,
+   "label": "Chi quỹ tháng này",
+   "modified": "2026-10-26 15:12:58.117770",
+   "module": "HR",
+   "name": "Chi quỹ tháng này",
+   "report_function": "Sum",
+   "show_full_number": 1,
+   "show_percentage_stats": 0,
+   "stats_time_interval": "Daily",
+   "type": "Document Type"
+  },
+  "Chi thực tế tháng này": {
+   "aggregate_function_based_on": "actual_cost",
+   "color": "#CB2929",
+   "creation": "2026-10-26 14:58:39.400634",
+   "currency": "VND",
+   "docstatus": 0,
+   "doctype": "Number Card",
+   "document_type": "Daily Lunch Count",
+   "filters_json": "[[\"Daily Lunch Count\",\"date\",\"Timespan\",\"this month\",false]]",
+   "function": "Sum",
+   "idx": 1,
+   "is_public": 1,
+   "is_standard": 0,
+   "label": "Chi thực tế tháng này",
+   "modified": "2026-10-26 15:00:59.155757",
+   "module": "HR",
+   "name": "Chi thực tế tháng này",
+   "report_function": "Sum",
+   "show_full_number": 1,
+   "show_percentage_stats": 0,
+   "stats_time_interval": "Daily",
+   "type": "Document Type"
+  },
+  "Suất ăn hôm nay": {
+   "aggregate_function_based_on": "",
+   "color": "#2490EF",
+   "creation": "2026-10-26 14:58:38.999601",
+   "currency": "",
+   "docstatus": 0,
+   "doctype": "Number Card",
+   "document_type": "",
+   "filters_json": "{}",
+   "function": "Sum",
+   "idx": 0,
+   "is_public": 1,
+   "is_standard": 0,
+   "label": "Suất ăn hôm nay",
+   "modified": "2026-10-26 15:00:58.770567",
+   "module": "HR",
+   "name": "Suất ăn hôm nay",
+   "report_field": "suat",
+   "report_function": "Sum",
+   "report_name": "Suất ăn hôm nay",
+   "show_full_number": 0,
+   "show_percentage_stats": 0,
+   "stats_time_interval": "Daily",
+   "type": "Report"
+  },
+  "Tồn quỹ bếp ăn": {
+   "aggregate_function_based_on": "signed_amount",
+   "color": "#29CD42",
+   "creation": "2026-10-26 15:12:58.010799",
+   "currency": "VND",
+   "docstatus": 0,
+   "doctype": "Number Card",
+   "document_type": "Lunch Fund Entry",
+   "filters_json": "[[\"Lunch Fund Entry\",\"docstatus\",\"=\",\"1\",false]]",
+   "function": "Sum",
+   "idx": 0,
+   "is_public": 1,
+   "is_standard": 0,
+   "label": "Tồn quỹ bếp ăn",
+   "modified": "2026-10-26 15:12:58.010799",
+   "module": "HR",
+   "name": "Tồn quỹ bếp ăn",
+   "report_function": "Sum",
+   "show_full_number": 1,
+   "show_percentage_stats": 0,
+   "stats_time_interval": "Daily",
+   "type": "Document Type"
+  },
+  "Điều chỉnh báo hôm nay": {
+   "color": "#ECAD4B",
+   "creation": "2026-10-26 14:58:39.161031",
+   "currency": "",
+   "docstatus": 0,
+   "doctype": "Number Card",
+   "document_type": "Lunch Adjustment",
+   "filters_json": "[[\"Lunch Adjustment\",\"date\",\"Timespan\",\"today\",false]]",
+   "function": "Count",
+   "idx": 0,
+   "is_public": 1,
+   "is_standard": 0,
+   "label": "Điều chỉnh báo hôm nay",
+   "modified": "2026-10-26 15:00:58.936000",
+   "module": "HR",
+   "name": "Điều chỉnh báo hôm nay",
+   "report_function": "Sum",
+   "show_full_number": 0,
+   "show_percentage_stats": 0,
+   "stats_time_interval": "Daily",
+   "type": "Document Type"
+  },
+  "Định mức chi tháng này": {
+   "aggregate_function_based_on": "budget_total",
+   "color": "#29CD42",
+   "creation": "2026-10-26 14:58:39.260481",
+   "currency": "VND",
+   "docstatus": 0,
+   "doctype": "Number Card",
+   "document_type": "Daily Lunch Count",
+   "filters_json": "[[\"Daily Lunch Count\",\"date\",\"Timespan\",\"this month\",false]]",
+   "function": "Sum",
+   "idx": 1,
+   "is_public": 1,
+   "is_standard": 0,
+   "label": "Định mức chi tháng này",
+   "modified": "2026-10-26 15:00:59.034866",
+   "module": "HR",
+   "name": "Định mức chi tháng này",
+   "report_function": "Sum",
+   "show_full_number": 1,
+   "show_percentage_stats": 0,
+   "stats_time_interval": "Daily",
+   "type": "Document Type"
+  }
+ },
+ "Report": {
+  "Suất ăn hôm nay": {
+   "add_total_row": 0,
+   "add_translate_data": 0,
+   "columns": [],
+   "creation": "2026-10-26 14:59:26.899522",
+   "disable_prepared_report_automation": 0,
+   "disabled": 0,
+   "docstatus": 0,
+   "doctype": "Report",
+   "doctype_to_sync": [],
+   "filters": [],
+   "idx": 1,
+   "is_standard": "No",
+   "modified": "2026-10-26 14:59:26.899522",
+   "module": "HR",
+   "name": "Suất ăn hôm nay",
+   "prepared_report": 0,
+   "query": "SELECT IFNULL(SUM(total_meals), 0) AS `Suat:Int:100` FROM `tabDaily Lunch Count` WHERE `date` = CURDATE()",
+   "ref_doctype": "Daily Lunch Count",
+   "report_name": "Suất ăn hôm nay",
+   "report_type": "Query Report",
+   "roles": [
+    {
+     "role": "Employee"
+    },
+    {
+     "role": "HR Manager"
+    },
+    {
+     "role": "System Manager"
+    }
+   ],
+   "snapshot_report": 0,
+   "timeout": 0
+  },
+  "Sổ quỹ bếp ăn": {
+   "add_total_row": 0,
+   "add_translate_data": 0,
+   "columns": [],
+   "creation": "2026-10-26 15:12:57.833309",
+   "disable_prepared_report_automation": 0,
+   "disabled": 0,
+   "docstatus": 0,
+   "doctype": "Report",
+   "doctype_to_sync": [],
+   "filters": [],
+   "idx": 0,
+   "is_standard": "No",
+   "modified": "2026-10-26 15:12:57.833309",
+   "module": "HR",
+   "name": "Sổ quỹ bếp ăn",
+   "prepared_report": 0,
+   "query": "SELECT e.posting_date AS `Ngày:Date:95`, e.name AS `Số phiếu:Link/Lunch Fund Entry:130`, e.entry_type AS `Loại:Data:130`, IFNULL(e.category,'') AS `Hạng mục:Data:150`, e.description AS `Diễn giải:Data:260`, IFNULL(e.person_name,'') AS `Người chi/nộp:Data:140`, CASE WHEN e.signed_amount > 0 THEN e.amount ELSE NULL END AS `Thu:Currency:120`, CASE WHEN e.signed_amount < 0 THEN e.amount ELSE NULL END AS `Chi:Currency:120`, SUM(e.signed_amount) OVER (ORDER BY e.posting_date, e.creation) AS `Tồn quỹ:Currency:130` FROM `tabLunch Fund Entry` e WHERE e.docstatus = 1 ORDER BY e.posting_date, e.creation",
+   "ref_doctype": "Lunch Fund Entry",
+   "report_name": "Sổ quỹ bếp ăn",
+   "report_type": "Query Report",
+   "roles": [
+    {
+     "role": "HR Manager"
+    },
+    {
+     "role": "Accounts Manager"
+    },
+    {
+     "role": "System Manager"
+    },
+    {
+     "role": "Bếp ăn"
+    }
+   ],
+   "snapshot_report": 0,
+   "timeout": 0
+  },
+  "Thống kê suất ăn trưa theo tháng": {
+   "add_total_row": 0,
+   "add_translate_data": 0,
+   "columns": [],
+   "creation": "2026-10-26 14:51:57.196172",
+   "disable_prepared_report_automation": 0,
+   "disabled": 0,
+   "docstatus": 0,
+   "doctype": "Report",
+   "doctype_to_sync": [],
+   "filters": [],
+   "idx": 0,
+   "is_standard": "No",
+   "modified": "2026-10-26 14:51:57.196172",
+   "module": "HR",
+   "name": "Thống kê suất ăn trưa theo tháng",
+   "prepared_report": 0,
+   "query": "SELECT LEFT(`date`, 7) AS `Tháng:Data:90`, COUNT(*) AS `Số ngày:Int:80`, SUM(total_meals) AS `Tổng suất:Int:90`, SUM(guest_count) AS `Suất khách:Int:90`, ROUND(SUM(total_meals)/COUNT(*),1) AS `TB suất/ngày:Float:100`, SUM(food_cost_total) AS `Thực phẩm (định mức):Currency:150`, SUM(fruit_cost_total) AS `Hoa quả (định mức):Currency:150`, SUM(budget_total) AS `Tổng định mức:Currency:150`, SUM(actual_cost) AS `Chi thực tế:Currency:150`, SUM(variance) AS `Chênh lệch:Currency:130` FROM `tabDaily Lunch Count` GROUP BY LEFT(`date`, 7) ORDER BY 1 DESC",
+   "ref_doctype": "Daily Lunch Count",
+   "report_name": "Thống kê suất ăn trưa theo tháng",
+   "report_type": "Query Report",
+   "roles": [
+    {
+     "role": "HR Manager"
+    },
+    {
+     "role": "System Manager"
+    }
+   ],
+   "snapshot_report": 0,
+   "timeout": 0
+  }
+ },
+ "Web Form": {
+  "báo-ăn-trưa": {
+   "accept_payment": 0,
+   "allow_comments": 0,
+   "allow_delete": 1,
+   "allow_edit": 1,
+   "allow_incomplete": 0,
+   "allow_multiple": 1,
+   "allow_print": 0,
+   "amount": 0.0,
+   "amount_based_on_field": 0,
+   "anonymous": 0,
+   "apply_document_permissions": 0,
+   "button_label": "Gửi",
+   "client_script": "frappe.web_form.after_load = () => {\n  if (!frappe.web_form.doc.date) {\n    frappe.web_form.set_value('date', frappe.datetime.get_today());\n  }\n};",
+   "creation": "2026-10-26 14:58:04.946639",
+   "currency": "VND",
+   "doc_type": "Lunch Adjustment",
+   "docstatus": 0,
+   "doctype": "Web Form",
+   "idx": 0,
+   "introduction_text": "<p>Báo trước <b>9:30</b> nếu hôm nay <b>không ăn trưa</b> tại văn phòng, hoặc <b>ăn thêm</b> dù chưa check-in (đi công tác buổi sáng, đến muộn), hoặc có <b>khách</b> ăn cùng.</p>",
+   "is_standard": 0,
+   "key_required": 0,
+   "list_columns": [
+    {
+     "fieldname": "date",
+     "fieldtype": "Date",
+     "label": "Ngày"
+    },
+    {
+     "fieldname": "adjustment_type",
+     "fieldtype": "Select",
+     "label": "Loại"
+    },
+    {
+     "fieldname": "qty",
+     "fieldtype": "Int",
+     "label": "SL khách"
+    }
+   ],
+   "login_required": 1,
+   "max_attachment_size": 0,
+   "modified": "2026-10-26 15:00:08.367773",
+   "module": "HR",
+   "name": "báo-ăn-trưa",
+   "payment_button_label": "Buy Now",
+   "published": 1,
+   "route": "bao-an-trua",
+   "show_attachments": 0,
+   "show_list": 1,
+   "show_sidebar": 0,
+   "success_message": "Cảm ơn bạn! Số suất ăn sẽ được cập nhật trong lần chốt 9:30.",
+   "success_title": "Đã ghi nhận",
+   "success_url": "/bao-an-trua/list",
+   "title": "Báo ăn trưa",
+   "web_form_fields": [
+    {
+     "allow_read_on_all_link_options": 0,
+     "default": "",
+     "fieldname": "date",
+     "fieldtype": "Date",
+     "hidden": 0,
+     "label": "Ngày",
+     "max_length": 0,
+     "max_value": 0,
+     "precision": "",
+     "read_only": 0,
+     "reqd": 1,
+     "show_in_filter": 0
+    },
+    {
+     "allow_read_on_all_link_options": 0,
+     "default": "Không ăn",
+     "fieldname": "adjustment_type",
+     "fieldtype": "Select",
+     "hidden": 0,
+     "label": "Loại",
+     "max_length": 0,
+     "max_value": 0,
+     "options": "Không ăn\nĂn thêm (nhân viên)\nKhách",
+     "precision": "",
+     "read_only": 0,
+     "reqd": 1,
+     "show_in_filter": 0
+    },
+    {
+     "allow_read_on_all_link_options": 0,
+     "default": "1",
+     "depends_on": "eval:doc.adjustment_type==\"Khách\"",
+     "fieldname": "qty",
+     "fieldtype": "Int",
+     "hidden": 0,
+     "label": "Số suất khách",
+     "max_length": 0,
+     "max_value": 0,
+     "precision": "",
+     "read_only": 0,
+     "reqd": 0,
+     "show_in_filter": 0
+    },
+    {
+     "allow_read_on_all_link_options": 0,
+     "fieldname": "reason",
+     "fieldtype": "Small Text",
+     "hidden": 0,
+     "label": "Lý do / ghi chú",
+     "max_length": 0,
+     "max_value": 0,
+     "precision": "",
+     "read_only": 0,
+     "reqd": 0,
+     "show_in_filter": 0
+    }
+   ]
+  }
+ },
+ "Web Page": {
+  "bếp-ăn": {
+   "content_type": "HTML",
+   "creation": "2026-10-26 15:53:02.143419",
+   "css": ".ba{--bg:#f3f4f8;--panel:#fff;--text:#0f172a;--muted:#64748b;--line:#e5e7ef;--brand:#0b5cad;--brand2:#e8f1fb;--green:#16a34a;--green2:#e9f8ef;--red:#dc2626;--red2:#fdecec;--orange:#ea7a14;--orange2:#fff3e6;--blue:#2563eb;--blue2:#eaf0fe;--shadow:0 6px 18px rgba(15,23,42,.07);--r:14px;\n  font-family:system-ui,-apple-system,\"Segoe UI\",Roboto,Arial,sans-serif;color:var(--text);background:var(--bg);min-height:100vh;max-width:1080px;margin:0 auto;padding:16px 16px 96px;box-sizing:border-box}\n.ba *{box-sizing:border-box}\n.ba h3{font-size:15px;font-weight:650;margin:0 0 10px}\n.ba .ba-h{font-size:18px;margin:0}\n.ba [hidden]{display:none!important}\n.ba-top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:linear-gradient(120deg,#0b5cad,#1f7ae0);color:#fff;border-radius:18px;padding:16px 18px;box-shadow:var(--shadow)}\n.ba-brand{display:flex;gap:12px;align-items:center}\n.ba-logo{width:44px;height:44px;border-radius:12px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:24px}\n.ba-title{font-weight:700;font-size:18px}\n.ba-sub{opacity:.85;font-size:13px}\n.ba-clock{text-align:right}\n.ba-clock-time{font-size:24px;font-weight:700;font-variant-numeric:tabular-nums}\n.ba-clock-note{font-size:12px;opacity:.9}\n.ba-tabs{display:flex;gap:6px;margin:14px 0;background:var(--panel);padding:6px;border-radius:14px;box-shadow:var(--shadow)}\n.ba-tabs button{flex:1;border:0;background:transparent;padding:10px 8px;border-radius:10px;font-size:14px;font-weight:600;color:var(--muted);cursor:pointer;display:flex;gap:6px;align-items:center;justify-content:center}\n.ba-tabs button.active{background:var(--brand2);color:var(--brand)}\n.ba-pane{display:none}.ba-pane.active{display:block}\n.ba-card{background:var(--panel);border-radius:var(--r);padding:16px;box-shadow:var(--shadow);margin-bottom:14px}\n.ba-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}\n.ba-between{justify-content:space-between}.ba-end{justify-content:flex-end;margin-top:6px}\n.ba-input{width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:15px;background:#fff;color:var(--text);font-family:inherit}\n.ba-input:focus{outline:2px solid #bcd6f5;border-color:var(--brand)}\n.ba-input-sm{width:auto;padding:7px 10px;font-size:14px}\n.ba-money{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}\n.ba-field{margin-bottom:12px}\n.ba-field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px;font-weight:550}\n.ba-grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}\n.ba-chips{display:flex;gap:6px;margin-top:10px;overflow-x:auto}\n.ba-chips.wrap{flex-wrap:wrap;margin-top:0}\n.ba-chips button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;white-space:nowrap;color:var(--text)}\n.ba-chips button.active{background:var(--brand);border-color:var(--brand);color:#fff}\n.ba-chips.small button{padding:4px 10px;font-size:13px}\n.ba-seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;margin-bottom:12px}\n.ba-seg button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;font-weight:600;cursor:pointer;color:var(--muted)}\n.ba-seg button.active{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.08)}\n.ba-btn{border:0;border-radius:10px;padding:10px 18px;font-weight:650;font-size:14px;cursor:pointer}\n.ba-btn.primary{background:var(--brand);color:#fff}\n.ba-btn.ghost{background:var(--bg);color:var(--text)}\n.ba-btn.sm{padding:5px 10px;font-size:12px}\n.ba-btn.danger{background:var(--red2);color:var(--red)}\n.ba-btn:disabled{opacity:.55;cursor:wait}\n.ba-status{margin-top:12px;border-radius:12px;padding:14px;display:flex;gap:12px;align-items:center;font-size:15px}\n.ba-status b{font-size:26px}\n.ba-status.ok{background:var(--green2);color:#14532d}\n.ba-status.no{background:var(--red2);color:#7f1d1d}\n.ba-status.wait{background:var(--orange2);color:#7c2d12}\n.ba-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}\n.ba-act{border:0;border-radius:var(--r);padding:16px 10px;background:var(--panel);box-shadow:var(--shadow);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;border-top:4px solid}\n.ba-act b{font-size:26px}.ba-act span{font-weight:700;font-size:15px}.ba-act small{color:var(--muted);font-size:12px}\n.ba-act.red{border-color:var(--red)}.ba-act.green{border-color:var(--green)}.ba-act.blue{border-color:var(--blue)}\n.ba-act.sel{outline:2px solid var(--brand)}\n.ba-stepper{display:flex;align-items:center;gap:6px;max-width:180px}\n.ba-stepper button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}\n.ba-stepper input{text-align:center;font-size:18px;font-weight:700;width:70px;border:1px solid var(--line);border-radius:10px;height:40px}\n.ba-list .ba-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}\n.ba-list .ba-item:last-child{border-bottom:0}\n.ba-item .l{min-width:0}.ba-item .t{font-weight:600}.ba-item .m{font-size:12.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis}\n.ba-item .r{text-align:right;white-space:nowrap}\n.ba-tag{display:inline-block;font-size:11.5px;font-weight:650;border-radius:999px;padding:2px 8px;margin-right:4px}\n.ba-tag.red{background:var(--red2);color:var(--red)}.ba-tag.green{background:var(--green2);color:var(--green)}.ba-tag.blue{background:var(--blue2);color:var(--blue)}.ba-tag.orange{background:var(--orange2);color:var(--orange)}.ba-tag.gray{background:var(--bg);color:var(--muted)}\n.ba-amt{font-weight:700;font-variant-numeric:tabular-nums}.ba-amt.in{color:var(--green)}.ba-amt.out{color:var(--red)}\n.ba-empty{color:var(--muted);font-size:14px;padding:12px 0;text-align:center}\n.ba-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}\n.ba-kpi{background:var(--panel);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}\n.ba-kpi .k{font-size:12.5px;color:var(--muted);font-weight:550}\n.ba-kpi .v{font-size:22px;font-weight:750;margin-top:4px;font-variant-numeric:tabular-nums}\n.ba-kpi .s{font-size:12px;color:var(--muted);margin-top:2px}\n.ba-kpi.hero{background:linear-gradient(135deg,#0b5cad,#1f7ae0);color:#fff}.ba-kpi.hero .k,.ba-kpi.hero .s{color:rgba(255,255,255,.85)}\n.ba-big{font-size:64px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}\n.ba-bep-hero{display:flex;gap:18px;align-items:center;flex-wrap:wrap}\n.ba-break{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}\n.ba-break div{background:var(--bg);border-radius:10px;padding:8px 12px;font-size:13px}.ba-break b{font-size:16px;display:block}\n.ba-budget{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}\n.ba-budget>div{border:1px solid var(--line);border-radius:12px;padding:12px}\n.ba-budget .k{font-size:12.5px;color:var(--muted)}.ba-budget .v{font-size:19px;font-weight:750;margin-top:2px}\n.ba-names{columns:3 200px;column-gap:16px;font-size:14px}\n.ba-names div{break-inside:avoid;padding:4px 0;border-bottom:1px dashed var(--line)}\n.ba-dept{font-size:12px;font-weight:700;color:var(--brand);text-transform:uppercase;margin:10px 0 4px;break-after:avoid}\n.ba-photo{display:flex;align-items:center;justify-content:center;border:1.5px dashed #b9c3d6;border-radius:10px;padding:10px;cursor:pointer;color:var(--muted);font-size:14px;min-height:44px;background:#fafbfd}\n.ba-photo.has{border-color:var(--green);color:var(--green);background:var(--green2)}\n.ba-warn{background:var(--orange2);color:#7c2d12;border-radius:10px;padding:10px 12px;font-size:13.5px;margin-bottom:8px}\n.ba-chart{overflow-x:auto}.ba-chart svg{display:block}\n.ba-bar-row{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;font-size:13.5px;margin:6px 0}\n.ba-bar{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}.ba-bar i{display:block;height:100%;background:var(--brand);border-radius:6px}\n.ba-tablewrap{overflow-x:auto}\n.ba-table{width:100%;border-collapse:collapse;font-size:13.5px;font-variant-numeric:tabular-nums}\n.ba-table th{text-align:right;color:var(--muted);font-weight:600;font-size:12px;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}\n.ba-table td{text-align:right;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}\n.ba-table th:first-child,.ba-table td:first-child{text-align:left}\n.ba-table tfoot td{font-weight:700;border-top:2px solid var(--line)}\n.ba-neg{color:var(--red)}.ba-pos{color:var(--green)}\n.ba-foot{text-align:center;margin-top:10px;font-size:13px}.ba-foot a{color:var(--brand)}\n.ba-toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:11px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:92vw;z-index:9999;box-shadow:0 10px 30px rgba(0,0,0,.25)}\n.ba-toast.show{opacity:1;transform:translateX(-50%) translateY(0)}\n.ba-toast.err{background:#b91c1c}.ba-toast.warn{background:#c2410c}\n.ba-skel{height:80px;border-radius:12px;background:linear-gradient(90deg,#eef0f5,#f7f8fb,#eef0f5);background-size:200% 100%;animation:baSk 1.2s infinite}\n@keyframes baSk{to{background-position:-200% 0}}\n@media (max-width:720px){\n  .ba{padding:12px 12px 96px}\n  .ba-tabs{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:16px 16px 0 0;z-index:100;padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(15,23,42,.10)}\n  .ba-tabs button{flex-direction:column;gap:2px;font-size:11.5px;padding:6px 2px}\n  .ba-tabs button span{font-size:20px}\n  .ba-kpis{grid-template-columns:1fr 1fr}\n  .ba-actions{grid-template-columns:1fr}\n  .ba-act{flex-direction:row;justify-content:flex-start;text-align:left;border-top:0;border-left:4px solid;padding:14px}\n  .ba-act small{margin-left:auto;max-width:45%;text-align:right}\n  .ba-grid2,.ba-budget{grid-template-columns:1fr}\n  .ba-bar-row{grid-template-columns:100px 1fr 90px;font-size:12.5px}\n  .ba-big{font-size:52px}\n  .ba-clock-time{font-size:20px}\n}\n@media print{\n  .ba-top,.ba-tabs,.ba-noprint,.ba-foot,.ba-toast{display:none!important}\n  .ba{background:#fff;padding:0}.ba-card{box-shadow:none;border:1px solid #ddd}\n  .navbar,footer,.web-footer{display:none!important}\n}",
+   "docstatus": 0,
+   "doctype": "Web Page",
+   "dynamic_route": 0,
+   "dynamic_template": 0,
+   "enable_comments": 0,
+   "full_width": 1,
+   "idx": 0,
+   "insert_style": 0,
+   "javascript": "(function () {\n  \"use strict\";\n  const $ = (s, el) => (el || document).querySelector(s);\n  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));\n  const esc = (s) => String(s == null ? \"\" : s).replace(/[&<>\"']/g, (c) => ({ \"&\": \"&amp;\", \"<\": \"&lt;\", \">\": \"&gt;\", '\"': \"&quot;\", \"'\": \"&#39;\" }[c]));\n  const fmtVND = (n) => new Intl.NumberFormat(\"vi-VN\").format(Math.round(Number(n) || 0)) + \"đ\";\n  const fmtNum = (n, d) => new Intl.NumberFormat(\"vi-VN\", { maximumFractionDigits: d || 0 }).format(Number(n) || 0);\n  const pad = (n) => String(n).padStart(2, \"0\");\n  const ymd = (d) => d.getFullYear() + \"-\" + pad(d.getMonth() + 1) + \"-\" + pad(d.getDate());\n  const addDays = (s, k) => { const d = new Date(s + \"T00:00:00\"); d.setDate(d.getDate() + k); return ymd(d); };\n  const today = () => ymd(new Date());\n  const thisMonth = () => today().slice(0, 7);\n  const WD = [\"CN\", \"T2\", \"T3\", \"T4\", \"T5\", \"T6\", \"T7\"];\n  const dmy = (s) => { if (!s) return \"\"; const p = String(s).slice(0, 10).split(\"-\"); return p[2] + \"/\" + p[1] + \"/\" + p[0]; };\n  const dLabel = (s) => { const d = new Date(s + \"T00:00:00\"); return WD[d.getDay()] + \", \" + dmy(s); };\n  const monthEnd = (m) => { const [y, mo] = m.split(\"-\").map(Number); return ymd(new Date(y, mo, 0)); };\n\n  function csrf() { return (window.frappe && frappe.csrf_token) || \"\"; }\n  function parseErr(j, status) {\n    let msg = \"\";\n    try {\n      if (j._server_messages) {\n        msg = JSON.parse(j._server_messages).map((m) => { try { return JSON.parse(m).message; } catch (e) { return m; } }).join(\"\\n\");\n      }\n    } catch (e) {}\n    if (!msg && j.exception) msg = String(j.exception).split(\":\").slice(1).join(\":\").trim() || j.exception;\n    if (!msg) msg = status === 403 ? \"Bạn không có quyền thực hiện thao tác này.\" : \"Có lỗi xảy ra (\" + status + \")\";\n    return msg.replace(/<[^>]+>/g, \"\");\n  }\n  async function call(method, args) {\n    const res = await fetch(\"/api/method/\" + method, {\n      method: \"POST\", credentials: \"same-origin\",\n      headers: { \"Content-Type\": \"application/json\", Accept: \"application/json\", \"X-Frappe-CSRF-Token\": csrf() },\n      body: JSON.stringify(args || {}),\n    });\n    const j = await res.json().catch(() => ({}));\n    if (!res.ok) { const e = new Error(parseErr(j, res.status)); e.status = res.status; throw e; }\n    if (j._server_messages) { const m = parseErr(j, 200); if (m) toast(m, \"warn\", 6000); }\n    return j.message;\n  }\n  const getList = (doctype, o) => call(\"frappe.client.get_list\", Object.assign({ doctype, limit_page_length: 0 }, o));\n  const getDoc = (doctype, name) => call(\"frappe.client.get\", { doctype, name });\n\n  async function uploadFile(file, doctype, docname, fieldname) {\n    const fd = new FormData();\n    fd.append(\"file\", file, file.name || \"chung-tu.jpg\");\n    fd.append(\"is_private\", \"1\");\n    fd.append(\"doctype\", doctype); fd.append(\"docname\", docname); fd.append(\"fieldname\", fieldname);\n    const res = await fetch(\"/api/method/upload_file\", { method: \"POST\", credentials: \"same-origin\", headers: { \"X-Frappe-CSRF-Token\": csrf(), Accept: \"application/json\" }, body: fd });\n    const j = await res.json().catch(() => ({}));\n    if (!res.ok) throw new Error(parseErr(j, res.status));\n    return j.message.file_url;\n  }\n  function shrinkImage(file, max) {\n    return new Promise((resolve) => {\n      if (!file || !/^image\\//.test(file.type)) return resolve(file);\n      const img = new Image(); const url = URL.createObjectURL(file);\n      img.onload = () => {\n        const k = Math.min(1, (max || 1600) / Math.max(img.width, img.height));\n        const c = document.createElement(\"canvas\"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);\n        c.getContext(\"2d\").drawImage(img, 0, 0, c.width, c.height);\n        c.toBlob((b) => { URL.revokeObjectURL(url); resolve(b ? new File([b], (file.name || \"anh\").replace(/\\.\\w+$/, \"\") + \".jpg\", { type: \"image/jpeg\" }) : file); }, \"image/jpeg\", 0.82);\n      };\n      img.onerror = () => resolve(file); img.src = url;\n    });\n  }\n\n  let toastT;\n  function toast(msg, kind, ms) {\n    const t = $(\"#ba-toast\"); t.textContent = msg; t.className = \"ba-toast show \" + (kind || \"\");\n    clearTimeout(toastT); toastT = setTimeout(() => (t.className = \"ba-toast\"), ms || 3200);\n  }\n  async function busy(btn, fn) {\n    const old = btn.textContent; btn.disabled = true; btn.textContent = \"Đang xử lý…\";\n    try { return await fn(); } catch (e) { toast(e.message, \"err\", 6000); } finally { btn.disabled = false; btn.textContent = old; }\n  }\n  const skel = (n) => Array.from({ length: n || 1 }, () => '<div class=\"ba-skel\" style=\"margin-bottom:10px\"></div>').join(\"\");\n  const kpi = (k, v, s, cls) => `<div class=\"ba-kpi ${cls || \"\"}\"><div class=\"k\">${k}</div><div class=\"v\">${v}</div>${s ? `<div class=\"s\">${s}</div>` : \"\"}</div>`;\n  const TYPE_TAG = { \"Không ăn\": \"red\", \"Ăn thêm (nhân viên)\": \"green\", \"Khách\": \"blue\" };\n\n  const S = { user: null, emp: null, cutoff: \"09:30\", canFund: false, employees: [], baoDate: today(), baoType: null, quyType: \"Chi\", quyCat: \"Đi chợ thực phẩm\", photo: null, balance: 0 };\n\n  function cutoffPassed(dateStr) {\n    if (dateStr > today()) return false;\n    if (dateStr < today()) return true;\n    const n = new Date(); return pad(n.getHours()) + \":\" + pad(n.getMinutes()) >= S.cutoff;\n  }\n  function tickClock() {\n    const n = new Date(); $(\"#ba-clock\").textContent = pad(n.getHours()) + \":\" + pad(n.getMinutes());\n    const [h, m] = S.cutoff.split(\":\").map(Number); const c = new Date(); c.setHours(h, m, 0, 0);\n    const diff = Math.round((c - n) / 60000);\n    $(\"#ba-cutoff\").textContent = diff > 0 ? `Còn ${diff >= 60 ? Math.floor(diff / 60) + \" giờ \" : \"\"}${diff % 60} phút đến giờ chốt ${S.cutoff}` : `Đã chốt suất hôm nay lúc ${S.cutoff}`;\n  }\n\n  const loaded = {};\n  function showTab(tab) {\n    $$(\"#ba-tabs button\").forEach((b) => b.classList.toggle(\"active\", b.dataset.tab === tab));\n    $$(\".ba-pane\").forEach((p) => p.classList.toggle(\"active\", p.dataset.pane === tab));\n    try { localStorage.setItem(\"ba-tab\", tab); } catch (e) {}\n    if (!loaded[tab]) { loaded[tab] = true; ({ bao: loadBao, bep: loadBep, quy: loadQuy, tk: loadTk })[tab](); }\n  }\n\n  async function loadBao() {\n    $(\"#bao-date\").value = S.baoDate;\n    $$(\"#bao-quick button\").forEach((b) => b.classList.toggle(\"active\", addDays(today(), +b.dataset.d) === S.baoDate));\n    $(\"#bao-status\").className = \"ba-status\"; $(\"#bao-status\").innerHTML = skel(1);\n    $(\"#bao-mine\").innerHTML = skel(2);\n    try {\n      const fields = [\"name\", \"date\", \"adjustment_type\", \"qty\", \"reason\", \"owner\", \"employee\"];\n      const filters = [[\"date\", \">=\", today()]];\n      if (S.emp) filters.push([\"employee\", \"=\", S.emp.name]); else filters.push([\"owner\", \"=\", S.user]);\n      let mine = await getList(\"Lunch Adjustment\", { fields, filters, order_by: \"date asc\" });\n      if (S.emp) {\n        const g = await getList(\"Lunch Adjustment\", { fields, filters: [[\"date\", \">=\", today()], [\"adjustment_type\", \"=\", \"Khách\"], [\"owner\", \"=\", S.user]], order_by: \"date asc\" });\n        mine = mine.concat(g).sort((a, b) => (a.date > b.date ? 1 : -1));\n      }\n      renderBaoStatus(mine.filter((x) => x.date === S.baoDate));\n      $(\"#bao-mine\").innerHTML = mine.length ? mine.map((a) => `\n        <div class=\"ba-item\"><div class=\"l\"><div class=\"t\"><span class=\"ba-tag ${TYPE_TAG[a.adjustment_type]}\">${esc(a.adjustment_type === \"Khách\" ? \"Khách × \" + a.qty : a.adjustment_type)}</span>${dLabel(a.date)}</div>\n        <div class=\"m\">${esc(a.reason || \"\")}</div></div>\n        <div class=\"r\">${cutoffPassed(a.date) ? '<span class=\"ba-tag gray\">Đã chốt</span>' : `<button class=\"ba-btn sm danger\" data-del=\"${esc(a.name)}\">Huỷ báo</button>`}</div></div>`).join(\"\")\n        : '<div class=\"ba-empty\">Chưa có báo ăn nào. Mặc định: có chấm công tại văn phòng trước giờ chốt là có suất.</div>';\n    } catch (e) { $(\"#bao-mine\").innerHTML = `<div class=\"ba-empty\">${esc(e.message)}</div>`; $(\"#bao-status\").innerHTML = \"\"; }\n  }\n  function renderBaoStatus(list) {\n    const st = $(\"#bao-status\"); const off = list.find((x) => x.adjustment_type === \"Không ăn\");\n    const extra = list.find((x) => x.adjustment_type === \"Ăn thêm (nhân viên)\");\n    const guests = list.filter((x) => x.adjustment_type === \"Khách\").reduce((s, x) => s + (+x.qty || 0), 0);\n    const g = guests ? ` · Khách: <b style=\"font-size:inherit\">${guests}</b> suất` : \"\";\n    const when = S.baoDate === today() ? \"hôm nay\" : dLabel(S.baoDate);\n    if (off) { st.className = \"ba-status no\"; st.innerHTML = `<b>🚫</b><div>Bạn đã báo <strong>không ăn</strong> ${when}.${g}</div>`; }\n    else if (extra) { st.className = \"ba-status ok\"; st.innerHTML = `<b>✅</b><div>Bạn đã <strong>đăng ký ăn</strong> ${when}.${g}</div>`; }\n    else { st.className = \"ba-status wait\"; st.innerHTML = `<b>⏱</b><div>Chưa báo gì cho ${when}. Nếu chấm công tại văn phòng trước ${S.cutoff} bạn sẽ <strong>có suất</strong>.${g}</div>`; }\n    if (cutoffPassed(S.baoDate)) st.innerHTML += `<div style=\"margin-left:auto;font-size:12.5px\">Đã qua giờ chốt — báo thêm vẫn ghi nhận nhưng hãy nhắn trực tiếp cho bếp.</div>`;\n  }\n  function openBaoForm(type) {\n    S.baoType = type;\n    $$(\".ba-act\").forEach((b) => b.classList.toggle(\"sel\", b.dataset.type === type));\n    $(\"#bao-form\").hidden = false;\n    $(\"#bao-form-title\").textContent = ({ \"Không ăn\": \"Báo không ăn\", \"Ăn thêm (nhân viên)\": \"Đăng ký ăn (không chấm công tại VP)\", \"Khách\": \"Báo suất cho khách\" })[type] + \" — \" + dLabel(S.baoDate);\n    $(\"#bao-qty-wrap\").hidden = type !== \"Khách\";\n    $(\"#bao-reason\").placeholder = type === \"Khách\" ? \"VD: Đoàn khách BV Bắc Ninh\" : type === \"Không ăn\" ? \"VD: Đi công tác / nghỉ phép\" : \"VD: Làm việc ngoài, về VP ăn trưa\";\n    $(\"#bao-reason\").focus();\n  }\n  async function submitBao() {\n    if (!S.baoType) return;\n    const doc = { doctype: \"Lunch Adjustment\", date: S.baoDate, adjustment_type: S.baoType, reason: $(\"#bao-reason\").value.trim() };\n    if (S.baoType === \"Khách\") { doc.qty = Math.max(1, parseInt($(\"#bao-qty\").value) || 1); if (!doc.reason) return toast(\"Vui lòng ghi tên khách / lý do\", \"warn\"); }\n    else if (S.emp) { doc.employee = S.emp.name; doc.employee_name = S.emp.employee_name; }\n    await call(\"frappe.client.insert\", { doc });\n    toast(\"Đã ghi nhận: \" + S.baoType + \" — \" + dmy(S.baoDate));\n    $(\"#bao-form\").hidden = true; $(\"#bao-reason\").value = \"\"; $(\"#bao-qty\").value = 1; S.baoType = null;\n    $$(\".ba-act\").forEach((b) => b.classList.remove(\"sel\"));\n    loaded.bep = false; loadBao();\n  }\n\n  async function loadBep() {\n    const date = $(\"#bep-date\").value || today(); $(\"#bep-date\").value = date;\n    const body = $(\"#bep-body\"); body.innerHTML = skel(3);\n    try {\n      const r = await call(\"bep_an_ngay\", { date });\n      const adjs = r.adjs || [];\n      const dlc = r.dlc ? Object.assign(r.dlc, { items: r.items || [] }) : null;\n      let html = \"\";\n      if (dlc) {\n        const eat = (dlc.items || []).filter((i) => i.eats);\n        const variance = (dlc.budget_total || 0) - (dlc.actual_cost || 0);\n        html += `<div class=\"ba-card\"><div class=\"ba-bep-hero\">\n          <div><div class=\"ba-sub\" style=\"color:var(--muted)\">Tổng suất ăn ${dLabel(date)}</div><div class=\"ba-big\">${dlc.total_meals || 0}</div></div>\n          <div class=\"ba-break\">\n            <div>Chấm công<b>${dlc.checkin_count || 0}</b></div><div>Báo không ăn<b class=\"ba-neg\">−${dlc.opt_out_count || 0}</b></div>\n            <div>Đăng ký thêm<b class=\"ba-pos\">+${dlc.extra_count || 0}</b></div><div>Khách<b class=\"ba-pos\">+${dlc.guest_count || 0}</b></div>\n          </div></div>\n          <div style=\"font-size:12.5px;color:var(--muted);margin-top:10px\">${dlc.notified_at ? \"Đã gửi thông báo bếp lúc \" + esc(String(dlc.notified_at).slice(11, 16) + \" \" + dmy(dlc.notified_at)) : \"Chưa gửi thông báo bếp\"} · Phiếu <a href=\"/app/daily-lunch-count/${encodeURIComponent(dlc.name)}\">${esc(dlc.name)}</a></div></div>\n        <div class=\"ba-card\"><h3>Ngân sách đi chợ theo định mức</h3><div class=\"ba-budget\">\n          <div><div class=\"k\">🥬 Thực phẩm (${fmtVND(dlc.food_cost_per_meal)}/suất)</div><div class=\"v\">${fmtVND(dlc.food_cost_total)}</div></div>\n          <div><div class=\"k\">🍊 Hoa quả (${fmtVND(dlc.fruit_cost_per_meal)}/suất)</div><div class=\"v\">${fmtVND(dlc.fruit_cost_total)}</div><div class=\"k\">≈ ${fmtNum(dlc.fruit_qty_kg, 1)} kg</div></div>\n          <div><div class=\"k\">Tổng ngân sách / đã chi</div><div class=\"v\">${fmtVND(dlc.budget_total)}</div><div class=\"k\">Đã chi ${fmtVND(dlc.actual_cost)} · <span class=\"${variance < 0 ? \"ba-neg\" : \"ba-pos\"}\">${variance < 0 ? \"Vượt \" : \"Còn \"}${fmtVND(Math.abs(variance))}</span></div></div>\n        </div></div>`;\n        const byDept = {};\n        eat.forEach((i) => { const k = i.department || \"Khác\"; (byDept[k] = byDept[k] || []).push(i); });\n        html += `<div class=\"ba-card\"><h3>Danh sách người ăn (${eat.length} nhân viên${dlc.guest_count ? \" + \" + dlc.guest_count + \" khách\" : \"\"})</h3><div class=\"ba-names\">` +\n          (Object.keys(byDept).sort().map((d) => `<div class=\"ba-dept\">${esc(d)}</div>` + byDept[d].map((i) => `<div>${esc(i.employee_name)}${i.source === \"Đăng ký thêm\" ? ' <span class=\"ba-tag green\">ĐK</span>' : \"\"}</div>`).join(\"\")).join(\"\") || '<div class=\"ba-empty\">Không có</div>') + \"</div></div>\";\n      } else {\n        const off = adjs.filter((a) => a.adjustment_type === \"Không ăn\").length;\n        const ex = adjs.filter((a) => a.adjustment_type === \"Ăn thêm (nhân viên)\").length;\n        const gu = adjs.filter((a) => a.adjustment_type === \"Khách\").reduce((s, a) => s + (+a.qty || 0), 0);\n        html += `<div class=\"ba-card\"><div class=\"ba-status wait\"><b>⏳</b><div>${date >= today() ? `Chưa chốt suất. Hệ thống tự chốt lúc <strong>${S.cutoff}</strong> từ dữ liệu chấm công và gửi thông báo cho bếp.` : \"Ngày này không có phiếu suất ăn (ngày nghỉ hoặc chưa chốt).\"}</div></div>\n          <div class=\"ba-break\" style=\"margin-top:12px\"><div>Báo không ăn<b class=\"ba-neg\">−${off}</b></div><div>Đăng ký thêm<b class=\"ba-pos\">+${ex}</b></div><div>Khách<b class=\"ba-pos\">+${gu}</b></div></div></div>`;\n      }\n      html += `<div class=\"ba-card\"><h3>Điều chỉnh đã báo (${adjs.length})</h3><div class=\"ba-list\">` + (adjs.length ? adjs.map((a) => `\n        <div class=\"ba-item\"><div class=\"l\"><div class=\"t\"><span class=\"ba-tag ${TYPE_TAG[a.adjustment_type]}\">${esc(a.adjustment_type)}</span>${esc(a.adjustment_type === \"Khách\" ? a.qty + \" suất\" : a.employee_name || \"\")}</div><div class=\"m\">${esc(a.reason || \"\")}</div></div></div>`).join(\"\") : '<div class=\"ba-empty\">Không có điều chỉnh</div>') + \"</div></div>\";\n      body.innerHTML = html;\n    } catch (e) { body.innerHTML = `<div class=\"ba-card ba-empty\">${esc(e.message)}</div>`; }\n  }\n\n  async function loadQuy() {\n    $(\"#quy-date\").value = $(\"#quy-date\").value || today();\n    $(\"#quy-month\").value = $(\"#quy-month\").value || thisMonth();\n    const m = $(\"#quy-month\").value;\n    $(\"#quy-kpis\").innerHTML = skel(1); $(\"#quy-list\").innerHTML = skel(3);\n    try {\n      const all = await getList(\"Lunch Fund Entry\", { fields: [\"name\", \"posting_date\", \"entry_type\", \"category\", \"amount\", \"signed_amount\", \"description\", \"person_name\", \"photo\", \"docstatus\"], filters: [[\"docstatus\", \"<\", 2]], order_by: \"posting_date desc, creation desc\" });\n      const sub = all.filter((x) => x.docstatus === 1);\n      S.balance = sub.reduce((s, x) => s + (+x.signed_amount || 0), 0);\n      const inM = sub.filter((x) => String(x.posting_date).slice(0, 7) === m);\n      const thu = inM.filter((x) => x.signed_amount > 0 && x.entry_type !== \"Số dư đầu kỳ\").reduce((s, x) => s + +x.signed_amount, 0);\n      const chi = inM.filter((x) => x.signed_amount < 0).reduce((s, x) => s - +x.signed_amount, 0);\n      const drafts = all.filter((x) => x.docstatus === 0);\n      $(\"#quy-kpis\").innerHTML = kpi(\"Tồn quỹ hiện tại\", fmtVND(S.balance), \"Đã ghi sổ\", \"hero\") + kpi(\"Thu tháng \" + m.slice(5) + \"/\" + m.slice(0, 4), fmtVND(thu)) + kpi(\"Chi tháng \" + m.slice(5) + \"/\" + m.slice(0, 4), fmtVND(chi), inM.filter((x) => x.signed_amount < 0).length + \" phiếu\") + kpi(\"Phiếu nháp\", drafts.length, drafts.length ? \"Chưa ghi sổ\" : \"—\");\n      const rows = drafts.concat(inM.sort((a, b) => (a.posting_date < b.posting_date ? 1 : -1)));\n      $(\"#quy-list\").innerHTML = rows.length ? rows.map((x) => {\n        const out = x.entry_type === \"Chi\";\n        return `<div class=\"ba-item\"><div class=\"l\"><div class=\"t\">${x.docstatus === 0 ? '<span class=\"ba-tag orange\">Nháp</span>' : \"\"}<span class=\"ba-tag ${out ? \"red\" : \"green\"}\">${esc(x.category || x.entry_type)}</span>${dmy(x.posting_date)}</div>\n          <div class=\"m\">${esc(x.description || \"\")}${x.person_name ? \" · \" + esc(x.person_name) : \"\"} · <a href=\"/app/lunch-fund-entry/${encodeURIComponent(x.name)}\">${esc(x.name)}</a>${x.photo ? ` · <a href=\"${esc(x.photo)}\" target=\"_blank\">📎 ảnh</a>` : \"\"}</div></div>\n          <div class=\"r\"><div class=\"ba-amt ${out ? \"out\" : \"in\"}\">${out ? \"−\" : \"+\"}${fmtVND(x.amount)}</div>${x.docstatus === 0 ? `<button class=\"ba-btn sm primary\" data-submit=\"${esc(x.name)}\" style=\"margin-top:4px\">Ghi sổ</button>` : \"\"}</div></div>`;\n      }).join(\"\") : '<div class=\"ba-empty\">Chưa có phiếu trong tháng này</div>';\n      checkQuyWarn();\n    } catch (e) { $(\"#quy-kpis\").innerHTML = \"\"; $(\"#quy-list\").innerHTML = `<div class=\"ba-empty\">${esc(e.message)}</div>`; }\n  }\n  const amountVal = () => parseInt(($(\"#quy-amount\").value || \"\").replace(/\\D/g, \"\")) || 0;\n  function checkQuyWarn() {\n    const a = amountVal(); const w = $(\"#quy-warn\");\n    if (S.quyType === \"Chi\" && a > S.balance) { w.hidden = false; w.textContent = `Số chi ${fmtVND(a)} vượt tồn quỹ ${fmtVND(S.balance)} — phiếu sẽ không ghi sổ được.`; }\n    else w.hidden = true;\n  }\n  async function saveQuy(submit) {\n    const amount = amountVal(); const desc = $(\"#quy-desc\").value.trim();\n    if (!amount) return toast(\"Nhập số tiền\", \"warn\");\n    if (!desc) return toast(\"Nhập diễn giải\", \"warn\");\n    const doc = { doctype: \"Lunch Fund Entry\", posting_date: $(\"#quy-date\").value || today(), entry_type: S.quyType, amount, description: desc };\n    if (S.quyType === \"Chi\") doc.category = S.quyCat;\n    const pn = $(\"#quy-person\").value.trim();\n    if (pn) { const e = S.employees.find((x) => x.employee_name === pn || x.name === pn); if (e) { doc.person = e.name; doc.person_name = e.employee_name; } else doc.person_name = pn; }\n    const saved = await call(\"frappe.client.insert\", { doc });\n    if (S.photo) {\n      try { const url = await uploadFile(await shrinkImage(S.photo, 1600), \"Lunch Fund Entry\", saved.name, \"photo\"); await call(\"frappe.client.set_value\", { doctype: \"Lunch Fund Entry\", name: saved.name, fieldname: \"photo\", value: url }); }\n      catch (e) { toast(\"Đã lưu phiếu nhưng tải ảnh lỗi: \" + e.message, \"warn\", 6000); }\n    }\n    if (submit) {\n      try { const d = await getDoc(\"Lunch Fund Entry\", saved.name); await call(\"frappe.client.submit\", { doc: d }); toast(\"Đã ghi sổ \" + saved.name + \" — \" + fmtVND(amount)); }\n      catch (e) { toast(\"Đã lưu nháp \" + saved.name + \" nhưng chưa ghi sổ được: \" + e.message, \"err\", 7000); }\n    } else toast(\"Đã lưu nháp \" + saved.name);\n    $(\"#quy-amount\").value = \"\"; $(\"#quy-desc\").value = \"\"; S.photo = null; $(\"#quy-photo\").value = \"\";\n    $(\"#quy-photo-lbl\").classList.remove(\"has\"); $(\"#quy-photo-txt\").textContent = \"📷 Chụp / chọn ảnh\";\n    loaded.tk = false; loaded.bep = false; loadQuy();\n  }\n  async function submitDraft(name) {\n    const d = await getDoc(\"Lunch Fund Entry\", name);\n    await call(\"frappe.client.submit\", { doc: d }); toast(\"Đã ghi sổ \" + name); loadQuy();\n  }\n\n  async function loadTk() {\n    const m = $(\"#tk-month\").value || thisMonth(); $(\"#tk-month\").value = m;\n    $(\"#tk-kpis\").innerHTML = skel(1); $(\"#tk-chart\").innerHTML = skel(1); $(\"#tk-table\").innerHTML = \"\";\n    try {\n      const rows = await getList(\"Daily Lunch Count\", { fields: [\"name\", \"date\", \"total_meals\", \"checkin_count\", \"opt_out_count\", \"extra_count\", \"guest_count\", \"budget_total\", \"actual_cost\", \"variance\"], filters: [[\"date\", \">=\", m + \"-01\"], [\"date\", \"<=\", monthEnd(m)]], order_by: \"date asc\" });\n      const sum = (f) => rows.reduce((s, r) => s + (+r[f] || 0), 0);\n      const meals = sum(\"total_meals\"), bud = sum(\"budget_total\"), act = sum(\"actual_cost\");\n      $(\"#tk-kpis\").innerHTML = kpi(\"Tổng suất ăn\", fmtNum(meals), rows.length + \" ngày có phiếu\", \"hero\") + kpi(\"TB suất / ngày\", rows.length ? fmtNum(meals / rows.length, 1) : \"—\", \"Khách: \" + sum(\"guest_count\")) +\n        kpi(\"Ngân sách định mức\", fmtVND(bud)) + kpi(\"Thực chi (theo phiếu)\", fmtVND(act), `<span class=\"${bud - act < 0 ? \"ba-neg\" : \"ba-pos\"}\">${bud - act < 0 ? \"Vượt \" : \"Tiết kiệm \"}${fmtVND(Math.abs(bud - act))}</span>`);\n      $(\"#tk-chart\").innerHTML = rows.length ? barChart(rows) : '<div class=\"ba-empty\">Chưa có dữ liệu tháng này</div>';\n      $(\"#tk-table\").innerHTML = rows.length ? `<thead><tr><th>Ngày</th><th>Chấm công</th><th>Không ăn</th><th>ĐK thêm</th><th>Khách</th><th>Tổng suất</th><th>Ngân sách</th><th>Thực chi</th><th>Chênh lệch</th></tr></thead><tbody>` +\n        rows.map((r) => { const v = (r.budget_total || 0) - (r.actual_cost || 0); return `<tr><td><a href=\"/app/daily-lunch-count/${encodeURIComponent(r.name)}\">${dLabel(String(r.date))}</a></td><td>${r.checkin_count || 0}</td><td>${r.opt_out_count || 0}</td><td>${r.extra_count || 0}</td><td>${r.guest_count || 0}</td><td><b>${r.total_meals || 0}</b></td><td>${fmtVND(r.budget_total)}</td><td>${fmtVND(r.actual_cost)}</td><td class=\"${v < 0 ? \"ba-neg\" : \"\"}\">${fmtVND(v)}</td></tr>`; }).join(\"\") +\n        `</tbody><tfoot><tr><td>Cộng</td><td>${sum(\"checkin_count\")}</td><td>${sum(\"opt_out_count\")}</td><td>${sum(\"extra_count\")}</td><td>${sum(\"guest_count\")}</td><td>${meals}</td><td>${fmtVND(bud)}</td><td>${fmtVND(act)}</td><td class=\"${bud - act < 0 ? \"ba-neg\" : \"\"}\">${fmtVND(bud - act)}</td></tr></tfoot>` : \"\";\n      if (S.canFund) {\n        const f = await getList(\"Lunch Fund Entry\", { fields: [\"category\", \"amount\"], filters: [[\"docstatus\", \"=\", 1], [\"entry_type\", \"=\", \"Chi\"], [\"posting_date\", \">=\", m + \"-01\"], [\"posting_date\", \"<=\", monthEnd(m)]] });\n        const by = {}; f.forEach((x) => (by[x.category || \"Khác\"] = (by[x.category || \"Khác\"] || 0) + +x.amount));\n        const tot = Object.values(by).reduce((a, b) => a + b, 0); const mx = Math.max(1, ...Object.values(by));\n        $(\"#tk-cat-card\").hidden = false;\n        $(\"#tk-cat\").innerHTML = tot ? Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class=\"ba-bar-row\"><div>${esc(k)}</div><div class=\"ba-bar\"><i style=\"width:${(v / mx) * 100}%\"></i></div><div style=\"text-align:right\"><b>${fmtVND(v)}</b> <span style=\"color:var(--muted)\">${Math.round((v / tot) * 100)}%</span></div></div>`).join(\"\") + `<div class=\"ba-bar-row\" style=\"border-top:1px solid var(--line);padding-top:6px\"><div><b>Tổng chi</b></div><div></div><div style=\"text-align:right\"><b>${fmtVND(tot)}</b></div></div>` : '<div class=\"ba-empty\">Chưa có phiếu chi</div>';\n      }\n    } catch (e) { $(\"#tk-kpis\").innerHTML = \"\"; $(\"#tk-chart\").innerHTML = `<div class=\"ba-empty\">${esc(e.message)}</div>`; }\n  }\n  function barChart(rows) {\n    const W = Math.max(560, rows.length * 34), H = 220, pl = 30, pb = 34, pt = 18;\n    const mx = Math.max(5, ...rows.map((r) => r.total_meals || 0)); const bw = (W - pl) / Math.max(rows.length, 14);\n    const y = (v) => pt + (H - pt - pb) * (1 - v / mx);\n    let g = \"\";\n    [0, 0.5, 1].forEach((k) => { const v = Math.round(mx * k); g += `<line x1=\"${pl}\" x2=\"${W}\" y1=\"${y(v)}\" y2=\"${y(v)}\" stroke=\"#e5e7ef\"/><text x=\"${pl - 6}\" y=\"${y(v) + 4}\" font-size=\"11\" text-anchor=\"end\" fill=\"#64748b\">${v}</text>`; });\n    rows.forEach((r, i) => {\n      const v = r.total_meals || 0, x = pl + i * bw + bw * 0.18, w = bw * 0.64, d = String(r.date);\n      g += `<rect x=\"${x}\" y=\"${y(v)}\" width=\"${w}\" height=\"${Math.max(0, H - pb - y(v))}\" rx=\"4\" fill=\"#1f7ae0\"><title>${dLabel(d)}: ${v} suất</title></rect>`;\n      g += `<text x=\"${x + w / 2}\" y=\"${y(v) - 5}\" font-size=\"11\" text-anchor=\"middle\" fill=\"#0f172a\" font-weight=\"600\">${v}</text>`;\n      g += `<text x=\"${x + w / 2}\" y=\"${H - pb + 14}\" font-size=\"11\" text-anchor=\"middle\" fill=\"#64748b\">${d.slice(8)}</text><text x=\"${x + w / 2}\" y=\"${H - pb + 27}\" font-size=\"10\" text-anchor=\"middle\" fill=\"#94a3b8\">${WD[new Date(d + \"T00:00:00\").getDay()]}</text>`;\n    });\n    return `<svg width=\"${W}\" height=\"${H}\" viewBox=\"0 0 ${W} ${H}\" role=\"img\" aria-label=\"Suất ăn theo ngày\">${g}</svg>`;\n  }\n\n  function bind() {\n    $(\"#ba-tabs\").addEventListener(\"click\", (e) => { const b = e.target.closest(\"button\"); if (b) showTab(b.dataset.tab); });\n    $(\"#bao-quick\").addEventListener(\"click\", (e) => { const b = e.target.closest(\"button\"); if (!b) return; S.baoDate = addDays(today(), +b.dataset.d); loadBao(); if (S.baoType) openBaoForm(S.baoType); });\n    $(\"#bao-date\").addEventListener(\"change\", (e) => { if (!e.target.value) return; S.baoDate = e.target.value; loadBao(); if (S.baoType) openBaoForm(S.baoType); });\n    $$(\".ba-act\").forEach((b) => b.addEventListener(\"click\", () => openBaoForm(b.dataset.type)));\n    $(\"#bao-cancel\").addEventListener(\"click\", () => { $(\"#bao-form\").hidden = true; S.baoType = null; $$(\".ba-act\").forEach((b) => b.classList.remove(\"sel\")); });\n    $(\"#bao-submit\").addEventListener(\"click\", (e) => busy(e.currentTarget, submitBao));\n    $$(\"#bao-qty-wrap [data-step]\").forEach((b) => b.addEventListener(\"click\", () => { const i = $(\"#bao-qty\"); i.value = Math.max(1, (parseInt(i.value) || 1) + +b.dataset.step); }));\n    $(\"#bao-mine\").addEventListener(\"click\", (e) => {\n      const b = e.target.closest(\"[data-del]\"); if (!b) return;\n      if (!confirm(\"Huỷ báo ăn này?\")) return;\n      busy(b, async () => { await call(\"frappe.client.delete\", { doctype: \"Lunch Adjustment\", name: b.dataset.del }); toast(\"Đã huỷ báo\"); loaded.bep = false; loadBao(); });\n    });\n    $(\"#bep-date\").addEventListener(\"change\", loadBep);\n    $(\"#bep-refresh\").addEventListener(\"click\", loadBep);\n    $(\"#bep-print\").addEventListener(\"click\", () => window.print());\n    $(\"#quy-type\").addEventListener(\"click\", (e) => {\n      const b = e.target.closest(\"button\"); if (!b) return; S.quyType = b.dataset.v;\n      $$(\"#quy-type button\").forEach((x) => x.classList.toggle(\"active\", x === b));\n      $(\"#quy-cat-wrap\").hidden = S.quyType !== \"Chi\"; checkQuyWarn();\n    });\n    $(\"#quy-cat\").addEventListener(\"click\", (e) => { const b = e.target.closest(\"button\"); if (!b) return; S.quyCat = b.dataset.v; $$(\"#quy-cat button\").forEach((x) => x.classList.toggle(\"active\", x === b)); });\n    $(\"#quy-amount\").addEventListener(\"input\", (e) => { const n = amountVal(); e.target.value = n ? new Intl.NumberFormat(\"vi-VN\").format(n) : \"\"; checkQuyWarn(); });\n    $(\"#quy-quick\").addEventListener(\"click\", (e) => { const b = e.target.closest(\"button\"); if (!b) return; $(\"#quy-amount\").value = new Intl.NumberFormat(\"vi-VN\").format(amountVal() + +b.dataset.a); checkQuyWarn(); });\n    $(\"#quy-photo\").addEventListener(\"change\", (e) => { S.photo = e.target.files[0] || null; $(\"#quy-photo-lbl\").classList.toggle(\"has\", !!S.photo); $(\"#quy-photo-txt\").textContent = S.photo ? \"✅ \" + S.photo.name : \"📷 Chụp / chọn ảnh\"; });\n    $(\"#quy-draft\").addEventListener(\"click\", (e) => busy(e.currentTarget, () => saveQuy(false)));\n    $(\"#quy-submit\").addEventListener(\"click\", (e) => busy(e.currentTarget, () => saveQuy(true)));\n    $(\"#quy-month\").addEventListener(\"change\", loadQuy);\n    $(\"#quy-list\").addEventListener(\"click\", (e) => { const b = e.target.closest(\"[data-submit]\"); if (b) busy(b, () => submitDraft(b.dataset.submit)); });\n    $(\"#tk-month\").addEventListener(\"change\", loadTk);\n  }\n\n  async function init() {\n    if (!document.getElementById(\"ba-app\")) return;\n    bind();\n    try { S.user = await call(\"frappe.auth.get_logged_user\"); } catch (e) { S.user = \"Guest\"; }\n    if (!S.user || S.user === \"Guest\") { location.href = \"/login?redirect-to=\" + encodeURIComponent(location.pathname); return; }\n    await Promise.all([\n      call(\"frappe.client.get_value\", { doctype: \"Employee\", filters: { user_id: S.user, status: \"Active\" }, fieldname: [\"name\", \"employee_name\", \"department\"] }).then((r) => (S.emp = r && r.name ? r : null)).catch(() => {}),\n      call(\"frappe.client.get_value\", { doctype: \"Lunch Settings\", fieldname: \"cutoff_time\" }).then((r) => { if (r && r.cutoff_time) S.cutoff = String(r.cutoff_time).padStart(8, \"0\").slice(0, 5); }).catch(() => {}),\n      getList(\"Lunch Fund Entry\", { fields: [\"name\"], limit_page_length: 1 }).then(() => (S.canFund = true)).catch(() => (S.canFund = false)),\n    ]);\n    $(\"#ba-hello\").textContent = \"Xin chào, \" + (S.emp ? S.emp.employee_name : S.user);\n    $(\"#ba-tab-quy\").hidden = !S.canFund;\n    if (S.canFund) getList(\"Employee\", { fields: [\"name\", \"employee_name\"], filters: [[\"status\", \"=\", \"Active\"]], order_by: \"employee_name asc\" })\n      .then((l) => { S.employees = l; $(\"#quy-emps\").innerHTML = l.map((e) => `<option value=\"${esc(e.employee_name)}\">`).join(\"\"); }).catch(() => {});\n    $(\"#bep-date\").value = today();\n    tickClock(); setInterval(tickClock, 30000);\n    let tab = \"bao\"; try { tab = localStorage.getItem(\"ba-tab\") || \"bao\"; } catch (e) {}\n    if (location.hash) tab = location.hash.slice(1);\n    if (tab === \"quy\" && !S.canFund) tab = \"bao\";\n    if (![\"bao\", \"bep\", \"quy\", \"tk\"].includes(tab)) tab = \"bao\";\n    showTab(tab);\n  }\n  if (document.readyState === \"loading\") document.addEventListener(\"DOMContentLoaded\", init); else init();\n})();",
+   "main_section_html": "<div class=\"ba\" id=\"ba-app\">\n  <header class=\"ba-top\">\n    <div class=\"ba-brand\">\n      <div class=\"ba-logo\">🍱</div>\n      <div>\n        <div class=\"ba-title\">Bếp ăn Miyano</div>\n        <div class=\"ba-sub\" id=\"ba-hello\">Đang tải…</div>\n      </div>\n    </div>\n    <div class=\"ba-clock\">\n      <div class=\"ba-clock-time\" id=\"ba-clock\">--:--</div>\n      <div class=\"ba-clock-note\" id=\"ba-cutoff\">Chốt suất lúc 09:30</div>\n    </div>\n  </header>\n\n  <nav class=\"ba-tabs\" id=\"ba-tabs\">\n    <button data-tab=\"bao\" class=\"active\"><span>✋</span>Báo ăn</button>\n    <button data-tab=\"bep\"><span>👩‍🍳</span>Bếp hôm nay</button>\n    <button data-tab=\"quy\" id=\"ba-tab-quy\" hidden><span>💰</span>Quỹ</button>\n    <button data-tab=\"tk\"><span>📊</span>Thống kê</button>\n  </nav>\n\n  <main class=\"ba-main\">\n    <section class=\"ba-pane active\" data-pane=\"bao\">\n      <div class=\"ba-card\">\n        <div class=\"ba-row ba-between\">\n          <h3>Ngày báo</h3>\n          <input type=\"date\" id=\"bao-date\" class=\"ba-input ba-input-sm\">\n        </div>\n        <div class=\"ba-chips\" id=\"bao-quick\">\n          <button data-d=\"0\" class=\"active\">Hôm nay</button>\n          <button data-d=\"1\">Ngày mai</button>\n          <button data-d=\"2\">Ngày kia</button>\n        </div>\n        <div class=\"ba-status\" id=\"bao-status\"></div>\n      </div>\n\n      <div class=\"ba-actions\">\n        <button class=\"ba-act red\" data-type=\"Không ăn\">\n          <b>🚫</b><span>Báo không ăn</span><small>Nghỉ, đi công tác, ăn ngoài</small>\n        </button>\n        <button class=\"ba-act green\" data-type=\"Ăn thêm (nhân viên)\">\n          <b>➕</b><span>Đăng ký ăn</span><small>Có ăn nhưng không chấm công tại VP</small>\n        </button>\n        <button class=\"ba-act blue\" data-type=\"Khách\">\n          <b>👥</b><span>Báo khách</span><small>Khách / đối tác ăn cùng</small>\n        </button>\n      </div>\n\n      <div class=\"ba-card\" id=\"bao-form\" hidden>\n        <h3 id=\"bao-form-title\">Báo không ăn</h3>\n        <div class=\"ba-field\" id=\"bao-qty-wrap\" hidden>\n          <label>Số suất khách</label>\n          <div class=\"ba-stepper\">\n            <button type=\"button\" data-step=\"-1\">−</button>\n            <input type=\"number\" id=\"bao-qty\" value=\"1\" min=\"1\">\n            <button type=\"button\" data-step=\"1\">+</button>\n          </div>\n        </div>\n        <div class=\"ba-field\">\n          <label>Lý do / ghi chú</label>\n          <textarea id=\"bao-reason\" class=\"ba-input\" rows=\"2\" placeholder=\"VD: Đi công tác Bắc Ninh\"></textarea>\n        </div>\n        <div class=\"ba-row ba-end\">\n          <button class=\"ba-btn ghost\" id=\"bao-cancel\">Huỷ</button>\n          <button class=\"ba-btn primary\" id=\"bao-submit\">Gửi báo</button>\n        </div>\n      </div>\n\n      <div class=\"ba-card\">\n        <h3>Báo ăn của tôi (từ hôm nay)</h3>\n        <div id=\"bao-mine\" class=\"ba-list\"></div>\n      </div>\n    </section>\n\n    <section class=\"ba-pane\" data-pane=\"bep\">\n      <div class=\"ba-row ba-between ba-noprint\">\n        <input type=\"date\" id=\"bep-date\" class=\"ba-input ba-input-sm\">\n        <div class=\"ba-row\">\n          <button class=\"ba-btn ghost\" id=\"bep-refresh\">↻ Làm mới</button>\n          <button class=\"ba-btn ghost\" id=\"bep-print\">🖨 In</button>\n        </div>\n      </div>\n      <div id=\"bep-body\"></div>\n    </section>\n\n    <section class=\"ba-pane\" data-pane=\"quy\">\n      <div class=\"ba-kpis\" id=\"quy-kpis\"></div>\n\n      <div class=\"ba-card\">\n        <h3>Lập phiếu quỹ</h3>\n        <div class=\"ba-seg\" id=\"quy-type\">\n          <button data-v=\"Chi\" class=\"active\">Chi</button>\n          <button data-v=\"Nhân viên nộp quỹ\">Nhân viên nộp</button>\n          <button data-v=\"Thu khác\">Thu khác</button>\n        </div>\n        <div class=\"ba-field\" id=\"quy-cat-wrap\">\n          <label>Hạng mục</label>\n          <div class=\"ba-chips wrap\" id=\"quy-cat\">\n            <button data-v=\"Đi chợ thực phẩm\" class=\"active\">🥬 Đi chợ</button>\n            <button data-v=\"Hoa quả tráng miệng\">🍊 Hoa quả</button>\n            <button data-v=\"Hoa quả thắp hương\">🪔 Thắp hương</button>\n            <button data-v=\"Liên hoan - đồ ăn vặt\">🎉 Liên hoan</button>\n            <button data-v=\"Đồ dùng lặt vặt\">🧽 Lặt vặt</button>\n            <button data-v=\"Hoàn trả quỹ TM công ty\">🏦 Hoàn quỹ TM</button>\n            <button data-v=\"Khác\">Khác</button>\n          </div>\n        </div>\n        <div class=\"ba-grid2\">\n          <div class=\"ba-field\">\n            <label>Số tiền (đ)</label>\n            <input type=\"text\" inputmode=\"numeric\" id=\"quy-amount\" class=\"ba-input ba-money\" placeholder=\"0\">\n            <div class=\"ba-chips small\" id=\"quy-quick\">\n              <button data-a=\"50000\">50k</button><button data-a=\"100000\">100k</button>\n              <button data-a=\"200000\">200k</button><button data-a=\"500000\">500k</button>\n              <button data-a=\"1000000\">1tr</button>\n            </div>\n          </div>\n          <div class=\"ba-field\">\n            <label>Ngày</label>\n            <input type=\"date\" id=\"quy-date\" class=\"ba-input\">\n          </div>\n        </div>\n        <div class=\"ba-field\">\n          <label>Diễn giải</label>\n          <textarea id=\"quy-desc\" class=\"ba-input\" rows=\"2\" placeholder=\"VD: Đi chợ thịt, rau cho 22 suất\"></textarea>\n        </div>\n        <div class=\"ba-grid2\">\n          <div class=\"ba-field\">\n            <label>Người chi / nộp</label>\n            <input list=\"quy-emps\" id=\"quy-person\" class=\"ba-input\" placeholder=\"Gõ tên nhân viên\">\n            <datalist id=\"quy-emps\"></datalist>\n          </div>\n          <div class=\"ba-field\">\n            <label>Ảnh chứng từ</label>\n            <label class=\"ba-photo\" id=\"quy-photo-lbl\">\n              <input type=\"file\" id=\"quy-photo\" accept=\"image/*\" capture=\"environment\" hidden>\n              <span id=\"quy-photo-txt\">📷 Chụp / chọn ảnh</span>\n            </label>\n          </div>\n        </div>\n        <div class=\"ba-warn\" id=\"quy-warn\" hidden></div>\n        <div class=\"ba-row ba-end\">\n          <button class=\"ba-btn ghost\" id=\"quy-draft\">Lưu nháp</button>\n          <button class=\"ba-btn primary\" id=\"quy-submit\">Lưu &amp; ghi sổ</button>\n        </div>\n      </div>\n\n      <div class=\"ba-card\">\n        <div class=\"ba-row ba-between\">\n          <h3>Sổ quỹ</h3>\n          <input type=\"month\" id=\"quy-month\" class=\"ba-input ba-input-sm\">\n        </div>\n        <div id=\"quy-list\" class=\"ba-list\"></div>\n      </div>\n    </section>\n\n    <section class=\"ba-pane\" data-pane=\"tk\">\n      <div class=\"ba-row ba-between\">\n        <h3 class=\"ba-h\">Thống kê tháng</h3>\n        <input type=\"month\" id=\"tk-month\" class=\"ba-input ba-input-sm\">\n      </div>\n      <div class=\"ba-kpis\" id=\"tk-kpis\"></div>\n      <div class=\"ba-card\">\n        <h3>Suất ăn theo ngày</h3>\n        <div id=\"tk-chart\" class=\"ba-chart\"></div>\n      </div>\n      <div class=\"ba-card\" id=\"tk-cat-card\" hidden>\n        <h3>Chi quỹ theo hạng mục</h3>\n        <div id=\"tk-cat\"></div>\n      </div>\n      <div class=\"ba-card\">\n        <h3>Chi tiết theo ngày</h3>\n        <div class=\"ba-tablewrap\"><table class=\"ba-table\" id=\"tk-table\"></table></div>\n      </div>\n    </section>\n  </main>\n\n  <footer class=\"ba-foot ba-noprint\">\n    <a href=\"/app/b%E1%BA%BFp-%C4%83n\">Mở trang quản trị Bếp ăn trên ERP →</a>\n  </footer>\n  <div class=\"ba-toast\" id=\"ba-toast\"></div>\n</div>",
+   "meta_title": "Bếp ăn Miyano",
+   "modified": "2026-10-26 15:55:31.541867",
+   "name": "bếp-ăn",
+   "page_blocks": [],
+   "published": 1,
+   "route": "bep-an",
+   "show_sidebar": 0,
+   "show_title": 0,
+   "text_align": "Left",
+   "title": "Bếp ăn"
+  }
+ },
+ "Workspace": {
+  "Bếp ăn": {
+   "charts": [
+    {
+     "chart_name": "Suất ăn theo ngày",
+     "label": "Suất ăn theo ngày"
+    }
+   ],
+   "content": "[{\"id\":\"blk0\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Hôm nay</b></span>\",\"col\":12}},{\"id\":\"blk1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Suất ăn hôm nay\",\"col\":3}},{\"id\":\"blk2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Điều chỉnh báo hôm nay\",\"col\":3}},{\"id\":\"blk3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Tồn quỹ bếp ăn\",\"col\":3}},{\"id\":\"blk4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Chi quỹ tháng này\",\"col\":3}},{\"id\":\"blk5\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Suất ăn theo ngày\",\"col\":12}},{\"id\":\"blk6\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Quỹ tiền mặt bếp ăn</b></span>\",\"col\":12}},{\"id\":\"blk7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Lập phiếu chi quỹ\",\"col\":4}},{\"id\":\"blk8\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Sổ quỹ bếp ăn\",\"col\":4}},{\"id\":\"blk9\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Danh sách phiếu thu/chi quỹ\",\"col\":4}},{\"id\":\"blk10\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Suất ăn</b></span>\",\"col\":12}},{\"id\":\"blk11\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Báo ăn trên điện thoại\",\"col\":3}},{\"id\":\"blk12\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Danh sách báo ăn\",\"col\":3}},{\"id\":\"blk13\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Phiếu suất ăn hằng ngày\",\"col\":3}},{\"id\":\"blk14\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Báo cáo theo tháng\",\"col\":3}},{\"id\":\"blk15\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Cài đặt định mức & người nhận\",\"col\":3}},{\"id\":\"blk16\",\"type\":\"paragraph\",\"data\":{\"text\":\"Số suất tự chốt lúc <b>9:30</b>. Quỹ bổ sung đầu tháng = số NV áp dụng × ngày làm việc × 50.000đ (35.000đ thực phẩm + 15.000đ hoa quả). Bếp lập <b>phiếu chi</b> khi xuất tiền mặt; không cần hoá đơn.\",\"col\":12}}]",
+   "creation": "2026-10-26 14:58:49.936005",
+   "custom_blocks": [],
+   "docstatus": 0,
+   "doctype": "Workspace",
+   "hide_custom": 0,
+   "icon": "es-line-food",
+   "idx": 0,
+   "indicator_color": "green",
+   "is_hidden": 0,
+   "label": "Bếp ăn",
+   "links": [],
+   "modified": "2026-10-26 15:12:58.311842",
+   "module": "HR",
+   "name": "Bếp ăn",
+   "number_cards": [
+    {
+     "label": "Suất ăn hôm nay",
+     "number_card_name": "Suất ăn hôm nay"
+    },
+    {
+     "label": "Điều chỉnh báo hôm nay",
+     "number_card_name": "Điều chỉnh báo hôm nay"
+    },
+    {
+     "label": "Tồn quỹ bếp ăn",
+     "number_card_name": "Tồn quỹ bếp ăn"
+    },
+    {
+     "label": "Chi quỹ tháng này",
+     "number_card_name": "Chi quỹ tháng này"
+    }
+   ],
+   "public": 1,
+   "quick_lists": [],
+   "roles": [],
+   "sequence_id": 50.0,
+   "shortcuts": [
+    {
+     "color": "Blue",
+     "doc_view": "",
+     "label": "Báo ăn trên điện thoại",
+     "type": "URL",
+     "url": "/bao-an-trua/new"
+    },
+    {
+     "color": "Orange",
+     "doc_view": "List",
+     "label": "Danh sách báo ăn",
+     "link_to": "Lunch Adjustment",
+     "type": "DocType"
+    },
+    {
+     "color": "Green",
+     "doc_view": "List",
+     "label": "Phiếu suất ăn hằng ngày",
+     "link_to": "Daily Lunch Count",
+     "type": "DocType"
+    },
+    {
+     "color": "Purple",
+     "doc_view": "",
+     "label": "Báo cáo theo tháng",
+     "link_to": "Thống kê suất ăn trưa theo tháng",
+     "report_ref_doctype": "Daily Lunch Count",
+     "type": "Report"
+    },
+    {
+     "color": "Grey",
+     "doc_view": "",
+     "label": "Cài đặt định mức & người nhận",
+     "link_to": "Lunch Settings",
+     "type": "DocType"
+    },
+    {
+     "color": "Red",
+     "doc_view": "",
+     "label": "Lập phiếu chi quỹ",
+     "type": "URL",
+     "url": "/app/lunch-fund-entry/new"
+    },
+    {
+     "color": "Green",
+     "doc_view": "",
+     "label": "Sổ quỹ bếp ăn",
+     "link_to": "Sổ quỹ bếp ăn",
+     "report_ref_doctype": "Lunch Fund Entry",
+     "type": "Report"
+    },
+    {
+     "color": "Cyan",
+     "doc_view": "List",
+     "label": "Danh sách phiếu thu/chi quỹ",
+     "link_to": "Lunch Fund Entry",
+     "type": "DocType"
+    }
+   ],
+   "title": "Bếp ăn"
+  }
+ }
+}

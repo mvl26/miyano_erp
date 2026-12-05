@@ -1,0 +1,263 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "QBA-.YY.MM.-.####",
+ "creation": "2026-10-26 15:10:20.247389",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "posting_date",
+  "entry_type",
+  "category",
+  "amount",
+  "description",
+  "col1",
+  "person",
+  "person_name",
+  "photo",
+  "signed_amount",
+  "sec_month",
+  "month",
+  "auto_calculate",
+  "col2",
+  "employee_count",
+  "working_days",
+  "rate_per_day",
+  "reminder_sent_at",
+  "sec_emp",
+  "reminder_email",
+  "employees_detail",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "default": "Today",
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ng\u00e0y",
+   "reqd": 1
+  },
+  {
+   "default": "Chi",
+   "fieldname": "entry_type",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Lo\u1ea1i phi\u1ebfu",
+   "options": "Chi\nNh\u00e2n vi\u00ean n\u1ed9p qu\u1ef9\nThu b\u1ed5 sung th\u00e1ng\nS\u1ed1 d\u01b0 \u0111\u1ea7u k\u1ef3\nThu kh\u00e1c",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.entry_type==\"Chi\"",
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "H\u1ea1ng m\u1ee5c chi",
+   "mandatory_depends_on": "eval:doc.entry_type==\"Chi\"",
+   "options": "\n\u0110i ch\u1ee3 th\u1ef1c ph\u1ea9m\nHoa qu\u1ea3 tr\u00e1ng mi\u1ec7ng\nHoa qu\u1ea3 th\u1eafp h\u01b0\u01a1ng\nLi\u00ean hoan - \u0111\u1ed3 \u0103n v\u1eb7t\n\u0110\u1ed3 d\u00f9ng l\u1eb7t v\u1eb7t\nKh\u00e1c\nHo\u00e0n tr\u1ea3 qu\u1ef9 TM c\u00f4ng ty"
+  },
+  {
+   "bold": 1,
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "S\u1ed1 ti\u1ec1n",
+   "options": "VND",
+   "reqd": 1
+  },
+  {
+   "fieldname": "description",
+   "fieldtype": "Small Text",
+   "label": "Di\u1ec5n gi\u1ea3i",
+   "reqd": 1
+  },
+  {
+   "fieldname": "col1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "person",
+   "fieldtype": "Link",
+   "label": "Ng\u01b0\u1eddi chi / n\u1ed9p ti\u1ec1n",
+   "options": "Employee"
+  },
+  {
+   "fetch_from": "person.employee_name",
+   "fieldname": "person_name",
+   "fieldtype": "Data",
+   "label": "H\u1ecd t\u00ean",
+   "read_only": 1
+  },
+  {
+   "fieldname": "photo",
+   "fieldtype": "Attach Image",
+   "label": "\u1ea2nh h\u00e0ng ho\u00e1 / gi\u1ea5y vi\u1ebft tay (kh\u00f4ng b\u1eaft bu\u1ed9c)"
+  },
+  {
+   "fieldname": "signed_amount",
+   "fieldtype": "Currency",
+   "hidden": 1,
+   "label": "S\u1ed1 ti\u1ec1n \u1ea3nh h\u01b0\u1edfng t\u1ed3n qu\u1ef9",
+   "options": "VND",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:[\"Thu b\u1ed5 sung th\u00e1ng\",\"Nh\u00e2n vi\u00ean n\u1ed9p qu\u1ef9\"].includes(doc.entry_type)",
+   "fieldname": "sec_month",
+   "fieldtype": "Section Break",
+   "label": "T\u00ednh s\u1ed1 ti\u1ec1n theo \u0111\u1ecbnh m\u1ee9c"
+  },
+  {
+   "description": "\u0110\u1ec3 tr\u1ed1ng = th\u00e1ng c\u1ee7a ng\u00e0y phi\u1ebfu",
+   "fieldname": "month",
+   "fieldtype": "Data",
+   "label": "Th\u00e1ng (YYYY-MM)"
+  },
+  {
+   "default": "1",
+   "fieldname": "auto_calculate",
+   "fieldtype": "Check",
+   "label": "T\u1ef1 t\u00ednh s\u1ed1 ti\u1ec1n theo \u0111\u1ecbnh m\u1ee9c"
+  },
+  {
+   "fieldname": "col2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "eval:doc.entry_type==\"Thu b\u1ed5 sung th\u00e1ng\"",
+   "fieldname": "employee_count",
+   "fieldtype": "Int",
+   "label": "S\u1ed1 NV \u00e1p d\u1ee5ng",
+   "read_only": 1
+  },
+  {
+   "fieldname": "working_days",
+   "fieldtype": "Int",
+   "label": "S\u1ed1 ng\u00e0y c\u00f4ng / ng\u00e0y l\u00e0m vi\u1ec7c",
+   "read_only": 1
+  },
+  {
+   "fieldname": "rate_per_day",
+   "fieldtype": "Currency",
+   "label": "\u0110\u1ecbnh m\u1ee9c / ng\u01b0\u1eddi / ng\u00e0y",
+   "options": "VND",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.entry_type==\"Nh\u00e2n vi\u00ean n\u1ed9p qu\u1ef9\"",
+   "fieldname": "reminder_sent_at",
+   "fieldtype": "Datetime",
+   "label": "\u0110\u00e3 g\u1eedi email nh\u1eafc l\u00fac",
+   "read_only": 1
+  },
+  {
+   "depends_on": "eval:doc.entry_type==\"Thu b\u1ed5 sung th\u00e1ng\"",
+   "fieldname": "sec_emp",
+   "fieldtype": "Section Break"
+  },
+  {
+   "depends_on": "eval:doc.entry_type==\"Nh\u00e2n vi\u00ean n\u1ed9p qu\u1ef9\"",
+   "fieldname": "reminder_email",
+   "fieldtype": "Data",
+   "label": "Email nh\u1eadn nh\u1eafc",
+   "read_only": 1
+  },
+  {
+   "fieldname": "employees_detail",
+   "fieldtype": "Small Text",
+   "label": "Danh s\u00e1ch NV \u0111\u01b0\u1ee3c t\u00ednh",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Lunch Fund Entry",
+   "print_hide": 1,
+   "read_only": 1,
+   "search_index": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-10-26 15:32:56.989977",
+ "modified_by": "Administrator",
+ "module": "Bep An",
+ "name": "Lunch Fund Entry",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "B\u1ebfp \u0103n",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "posting_date",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "description",
+ "track_changes": 1
+}

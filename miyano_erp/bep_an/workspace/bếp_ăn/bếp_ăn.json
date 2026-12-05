@@ -1,0 +1,108 @@
+{
+ "charts": [
+  {
+   "chart_name": "Su\u1ea5t \u0103n theo ng\u00e0y",
+   "label": "Su\u1ea5t \u0103n theo ng\u00e0y"
+  }
+ ],
+ "content": "[{\"id\":\"blk0\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>H\u00f4m nay</b></span>\",\"col\":12}},{\"id\":\"blk1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Su\u1ea5t \u0103n h\u00f4m nay\",\"col\":3}},{\"id\":\"blk2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"\u0110i\u1ec1u ch\u1ec9nh b\u00e1o h\u00f4m nay\",\"col\":3}},{\"id\":\"blk3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"T\u1ed3n qu\u1ef9 b\u1ebfp \u0103n\",\"col\":3}},{\"id\":\"blk4\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Chi qu\u1ef9 th\u00e1ng n\u00e0y\",\"col\":3}},{\"id\":\"blk5\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Su\u1ea5t \u0103n theo ng\u00e0y\",\"col\":12}},{\"id\":\"blk6\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Qu\u1ef9 ti\u1ec1n m\u1eb7t b\u1ebfp \u0103n</b></span>\",\"col\":12}},{\"id\":\"blk7\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"L\u1eadp phi\u1ebfu chi qu\u1ef9\",\"col\":4}},{\"id\":\"blk8\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"S\u1ed5 qu\u1ef9 b\u1ebfp \u0103n\",\"col\":4}},{\"id\":\"blk9\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Danh s\u00e1ch phi\u1ebfu thu/chi qu\u1ef9\",\"col\":4}},{\"id\":\"blk10\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Su\u1ea5t \u0103n</b></span>\",\"col\":12}},{\"id\":\"blk11\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"B\u00e1o \u0103n tr\u00ean \u0111i\u1ec7n tho\u1ea1i\",\"col\":3}},{\"id\":\"blk12\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Danh s\u00e1ch b\u00e1o \u0103n\",\"col\":3}},{\"id\":\"blk13\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Phi\u1ebfu su\u1ea5t \u0103n h\u1eb1ng ng\u00e0y\",\"col\":3}},{\"id\":\"blk14\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"B\u00e1o c\u00e1o theo th\u00e1ng\",\"col\":3}},{\"id\":\"blk15\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"C\u00e0i \u0111\u1eb7t \u0111\u1ecbnh m\u1ee9c & ng\u01b0\u1eddi nh\u1eadn\",\"col\":3}},{\"id\":\"blk16\",\"type\":\"paragraph\",\"data\":{\"text\":\"S\u1ed1 su\u1ea5t t\u1ef1 ch\u1ed1t l\u00fac <b>9:30</b>. Qu\u1ef9 b\u1ed5 sung \u0111\u1ea7u th\u00e1ng = s\u1ed1 NV \u00e1p d\u1ee5ng \u00d7 ng\u00e0y l\u00e0m vi\u1ec7c \u00d7 50.000\u0111 (35.000\u0111 th\u1ef1c ph\u1ea9m + 15.000\u0111 hoa qu\u1ea3). B\u1ebfp l\u1eadp <b>phi\u1ebfu chi</b> khi xu\u1ea5t ti\u1ec1n m\u1eb7t; kh\u00f4ng c\u1ea7n ho\u00e1 \u0111\u01a1n.\",\"col\":12}}]",
+ "creation": "2026-10-26 14:58:49.936005",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "es-line-food",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "B\u1ebfp \u0103n",
+ "links": [],
+ "modified": "2026-10-26 15:12:58.311842",
+ "modified_by": "Administrator",
+ "module": "Bep An",
+ "name": "B\u1ebfp \u0103n",
+ "number_cards": [
+  {
+   "label": "Su\u1ea5t \u0103n h\u00f4m nay",
+   "number_card_name": "Su\u1ea5t \u0103n h\u00f4m nay"
+  },
+  {
+   "label": "\u0110i\u1ec1u ch\u1ec9nh b\u00e1o h\u00f4m nay",
+   "number_card_name": "\u0110i\u1ec1u ch\u1ec9nh b\u00e1o h\u00f4m nay"
+  },
+  {
+   "label": "T\u1ed3n qu\u1ef9 b\u1ebfp \u0103n",
+   "number_card_name": "T\u1ed3n qu\u1ef9 b\u1ebfp \u0103n"
+  },
+  {
+   "label": "Chi qu\u1ef9 th\u00e1ng n\u00e0y",
+   "number_card_name": "Chi qu\u1ef9 th\u00e1ng n\u00e0y"
+  }
+ ],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 50.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "B\u00e1o \u0103n tr\u00ean \u0111i\u1ec7n tho\u1ea1i",
+   "type": "URL",
+   "url": "/bao-an-trua/new"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "List",
+   "label": "Danh s\u00e1ch b\u00e1o \u0103n",
+   "link_to": "Lunch Adjustment",
+   "type": "DocType"
+  },
+  {
+   "color": "Green",
+   "doc_view": "List",
+   "label": "Phi\u1ebfu su\u1ea5t \u0103n h\u1eb1ng ng\u00e0y",
+   "link_to": "Daily Lunch Count",
+   "type": "DocType"
+  },
+  {
+   "color": "Purple",
+   "doc_view": "",
+   "label": "B\u00e1o c\u00e1o theo th\u00e1ng",
+   "link_to": "Th\u1ed1ng k\u00ea su\u1ea5t \u0103n tr\u01b0a theo th\u00e1ng",
+   "report_ref_doctype": "Daily Lunch Count",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "C\u00e0i \u0111\u1eb7t \u0111\u1ecbnh m\u1ee9c & ng\u01b0\u1eddi nh\u1eadn",
+   "link_to": "Lunch Settings",
+   "type": "DocType"
+  },
+  {
+   "color": "Red",
+   "doc_view": "",
+   "label": "L\u1eadp phi\u1ebfu chi qu\u1ef9",
+   "type": "URL",
+   "url": "/app/lunch-fund-entry/new"
+  },
+  {
+   "color": "Green",
+   "doc_view": "",
+   "label": "S\u1ed5 qu\u1ef9 b\u1ebfp \u0103n",
+   "link_to": "S\u1ed5 qu\u1ef9 b\u1ebfp \u0103n",
+   "report_ref_doctype": "Lunch Fund Entry",
+   "type": "Report"
+  },
+  {
+   "color": "Cyan",
+   "doc_view": "List",
+   "label": "Danh s\u00e1ch phi\u1ebfu thu/chi qu\u1ef9",
+   "link_to": "Lunch Fund Entry",
+   "type": "DocType"
+  }
+ ],
+ "title": "B\u1ebfp \u0103n"
+}

@@ -178,6 +178,9 @@ before_install = [
 	"miyano_erp.miyano_jira.setup.ensure_roles",
 	# Mua bán: ghi nhớ site đã mang các tuỳ biến mua/bán hay chưa.
 	"miyano_erp.miyano_buying_selling.setup.before_install",
+	# Bếp ăn: site gốc có sẵn 6 DocType tạo tay — bỏ cờ `custom`, chuyển module, để bước đồng bộ
+	# nhận JSON của app (install-app không chạy patch).
+	"miyano_erp.bep_an.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -200,6 +203,8 @@ after_install = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
 	"miyano_erp.miyano_buying_selling.setup.after_install",
+	# Bếp ăn: tắt (không xoá) 10 Server Script cũ của site gốc, logic đã vào code.
+	"miyano_erp.bep_an.setup.after_install",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
@@ -666,6 +671,8 @@ scheduler_events = {
 		"15 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_ky_thanh_toan"],
 		# Mua bán: báo cáo đầu ngày các hóa đơn mua đến hạn, từ thứ Hai đến thứ Bảy.
 		"0 7 * * 1-6": ["miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.bao_cao_dau_ngay"],
+		# Bếp ăn: chốt suất ăn trưa 9:30 hằng ngày (đúng lịch Server Script gốc, giờ máy chủ).
+		"30 9 * * *": ["miyano_erp.bep_an.suat_an.chot_suat_an_hang_ngay"],
 	},
 	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
 	"hourly": [
@@ -730,6 +737,8 @@ override_whitelisted_methods = {
 	"erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country": (
 		"miyano_erp.vietnam_accounting.chart.get_charts_for_country"
 	),
+	# Bếp ăn: trang /bep-an gọi `/api/method/bep_an_ngay` (tên của Server Script API gốc).
+	"bep_an_ngay": "miyano_erp.bep_an.api.bep_an_ngay",
 }
 #
 # each overriding function accepts a `data` argument;

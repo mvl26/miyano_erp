@@ -15,6 +15,9 @@ miyano_erp.vietnam_accounting.patches.chuyen_module_ke_toan_vn
 # RBAC (module Access): Single "MVL Approval Limits" từ module Setup của erpnext sang Access.
 miyano_erp.access.patches.chuyen_module_access
 
+# Bếp ăn: 6 DocType, báo cáo, thẻ số, web form/page, workspace tạo tay trên site gốc thành của app.
+miyano_erp.bep_an.patches.v1_0.chuyen_sang_app
+
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 miyano_erp.patches.v1_0.setup_debt_reconciliation
@@ -26,3 +29,5 @@ miyano_erp.contract_management.patches.v1_0.gieo_lan_dau
 # Mua bán: tắt script cũ, gieo mẫu in và cấu hình làm tròn lần đầu.
 miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu
 miyano_erp.miyano_buying_selling.patches.v1_0.gieo_lan_dau
+# Bếp ăn: tắt (không xoá) 10 Server Script cũ, logic đã vào code.
+miyano_erp.bep_an.patches.v1_0.tat_script_cu

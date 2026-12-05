@@ -1,0 +1,38 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-10-26 14:59:26.899522",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [],
+ "idx": 1,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-10-26 14:59:26.899522",
+ "modified_by": "Administrator",
+ "module": "Bep An",
+ "name": "Su\u1ea5t \u0103n h\u00f4m nay",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "SELECT IFNULL(SUM(total_meals), 0) AS `Suat:Int:100` FROM `tabDaily Lunch Count` WHERE `date` = CURDATE()",
+ "ref_doctype": "Daily Lunch Count",
+ "report_name": "Su\u1ea5t \u0103n h\u00f4m nay",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "Employee"
+  },
+  {
+   "role": "HR Manager"
+  },
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

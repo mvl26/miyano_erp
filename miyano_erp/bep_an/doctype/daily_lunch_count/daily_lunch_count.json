@@ -1,0 +1,287 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:SA-{date}",
+ "creation": "2026-10-26 14:48:00.342486",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "date",
+  "cutoff_time",
+  "auto_calculate",
+  "col1",
+  "total_meals",
+  "checkin_count",
+  "opt_out_count",
+  "col2",
+  "extra_count",
+  "guest_count",
+  "sec_cost",
+  "food_cost_per_meal",
+  "fruit_cost_per_meal",
+  "fruit_grams_per_meal",
+  "col3",
+  "food_cost_total",
+  "fruit_cost_total",
+  "fruit_qty_kg",
+  "budget_total",
+  "col4",
+  "actual_cost",
+  "variance",
+  "sec_items",
+  "items",
+  "sec_notify",
+  "send_notification",
+  "notified_at",
+  "col5",
+  "notify_log"
+ ],
+ "fields": [
+  {
+   "default": "Today",
+   "description": "M\u1ed7i ng\u00e0y ch\u1ec9 1 phi\u1ebfu (m\u00e3 SA-yyyy-mm-dd)",
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ng\u00e0y",
+   "reqd": 1
+  },
+  {
+   "fieldname": "cutoff_time",
+   "fieldtype": "Time",
+   "label": "Gi\u1edd ch\u1ed1t",
+   "read_only": 1
+  },
+  {
+   "default": "1",
+   "description": "B\u1ecf t\u00edch n\u1ebfu mu\u1ed1n s\u1eeda tay danh s\u00e1ch b\u00ean d\u01b0\u1edbi",
+   "fieldname": "auto_calculate",
+   "fieldtype": "Check",
+   "label": "T\u1ef1 t\u00ednh l\u1ea1i t\u1eeb check-in khi l\u01b0u"
+  },
+  {
+   "fieldname": "col1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "bold": 1,
+   "fieldname": "total_meals",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "T\u1ed4NG SU\u1ea4T \u0102N",
+   "read_only": 1
+  },
+  {
+   "fieldname": "checkin_count",
+   "fieldtype": "Int",
+   "label": "Nh\u00e2n vi\u00ean check-in tr\u01b0\u1edbc gi\u1edd ch\u1ed1t",
+   "read_only": 1
+  },
+  {
+   "fieldname": "opt_out_count",
+   "fieldtype": "Int",
+   "label": "B\u00e1o kh\u00f4ng \u0103n",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "extra_count",
+   "fieldtype": "Int",
+   "label": "\u0110\u0103ng k\u00fd \u0103n th\u00eam (NV)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "guest_count",
+   "fieldtype": "Int",
+   "label": "Kh\u00e1ch",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_cost",
+   "fieldtype": "Section Break",
+   "label": "Chi ph\u00ed theo \u0111\u1ecbnh m\u1ee9c"
+  },
+  {
+   "fieldname": "food_cost_per_meal",
+   "fieldtype": "Currency",
+   "label": "\u0110\u1ecbnh m\u1ee9c th\u1ef1c ph\u1ea9m / su\u1ea5t",
+   "options": "VND",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fruit_cost_per_meal",
+   "fieldtype": "Currency",
+   "label": "\u0110\u1ecbnh m\u1ee9c hoa qu\u1ea3 / su\u1ea5t",
+   "options": "VND",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fruit_grams_per_meal",
+   "fieldtype": "Float",
+   "label": "\u0110\u1ecbnh l\u01b0\u1ee3ng hoa qu\u1ea3 (g/su\u1ea5t)",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "food_cost_total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Ti\u1ec1n th\u1ef1c ph\u1ea9m",
+   "options": "VND",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fruit_cost_total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Ti\u1ec1n hoa qu\u1ea3",
+   "options": "VND",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fruit_qty_kg",
+   "fieldtype": "Float",
+   "label": "L\u01b0\u1ee3ng hoa qu\u1ea3 c\u1ea7n mua (kg)",
+   "precision": "2",
+   "read_only": 1
+  },
+  {
+   "bold": 1,
+   "fieldname": "budget_total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "T\u1ed4NG NG\u00c2N S\u00c1CH \u0110I CH\u1ee2",
+   "options": "VND",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "actual_cost",
+   "fieldtype": "Currency",
+   "label": "Chi ph\u00ed th\u1ef1c t\u1ebf (b\u1ebfp nh\u1eadp)",
+   "options": "VND"
+  },
+  {
+   "fieldname": "variance",
+   "fieldtype": "Currency",
+   "label": "Ch\u00eanh l\u1ec7ch (th\u1ef1c t\u1ebf - \u0111\u1ecbnh m\u1ee9c)",
+   "options": "VND",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_items",
+   "fieldtype": "Section Break",
+   "label": "Danh s\u00e1ch \u0103n tr\u01b0a"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Chi ti\u1ebft",
+   "options": "Daily Lunch Count Item"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sec_notify",
+   "fieldtype": "Section Break",
+   "label": "Th\u00f4ng b\u00e1o"
+  },
+  {
+   "default": "0",
+   "fieldname": "send_notification",
+   "fieldtype": "Check",
+   "label": "G\u1eedi th\u00f4ng b\u00e1o cho b\u1ebfp khi l\u01b0u"
+  },
+  {
+   "fieldname": "notified_at",
+   "fieldtype": "Datetime",
+   "label": "\u0110\u00e3 g\u1eedi l\u00fac",
+   "read_only": 1
+  },
+  {
+   "fieldname": "col5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "notify_log",
+   "fieldtype": "Small Text",
+   "label": "Nh\u1eadt k\u00fd g\u1eedi",
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-10-26 15:01:28.381876",
+ "modified_by": "Administrator",
+ "module": "Bep An",
+ "name": "Daily Lunch Count",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "B\u1ebfp \u0103n",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "date",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

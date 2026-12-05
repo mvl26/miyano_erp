@@ -1,0 +1,169 @@
+# Bếp ăn (suất ăn trưa, quỹ bếp ăn) — lưu ý khi triển khai
+
+## Module này khác các module đã tách ở chỗ nào
+
+Bếp ăn trên site gốc **không nằm trong git**, kể cả bản erpnext đã sửa. Nó được dựng tay ngày
+26/10/2026 và chỉ sống trong database:
+
+- 6 DocType tạo tay (module HR, cờ `custom`): `Daily Lunch Count`, `Daily Lunch Count Item`,
+  `Lunch Adjustment`, `Lunch Fund Entry`, `Lunch Fund Excluded Employee`, `Lunch Settings`;
+- 10 Server Script, 3 Query Report, 6 Number Card, 1 Dashboard Chart;
+- Web Form `/bao-an-trua`, Web Page `/bep-an` (ứng dụng một trang cho bếp), workspace "Bếp ăn".
+
+Vì vậy module không có nhánh tương ứng bên erpnext. Định nghĩa được lấy bằng KIT_04
+(`KIT_04_XuatModule_BepAn_DoDungVanPhong_20261205_V1.1.py`, chạy chỉ-đọc trên site gốc 05/12/2026).
+
+Logic được chuyển **nguyên văn**, không cải tiến, không sửa lỗi: cài app xong thì chạy như site gốc.
+Hàm nào thay script nào: bảng ở đầu `bep_an/suat_an.py`, `bep_an/quy.py`, `bep_an/api.py`.
+
+## Triển khai trên site gốc
+
+Site gốc (05/12/2026) **chưa cài** miyano_erp, nên đường lên là:
+
+```bash
+# cập nhật code app (git pull, KHÔNG bench update), rồi:
+bench --site <site> install-app miyano_erp
+```
+
+Nếu miyano_erp đã được cài từ trước (do module khác lên trước), đường lên là `bench --site <site> migrate`:
+hai patch `bep_an.patches.v1_0.chuyen_sang_app` (pre_model_sync) và `tat_script_cu` (post_model_sync)
+làm đúng những việc mà `setup.before_install` / `setup.after_install` làm khi install-app
+(install-app không chạy patch).
+
+Cả hai đường đều làm:
+
+1. 6 DocType thành DocType của app (bỏ cờ `custom`, module "Bep An"). **Bảng dữ liệu không đổi.**
+2. Báo cáo, thẻ số, biểu đồ, web form thành bản ghi chuẩn (`is_standard`) của module; web page và
+   workspace đổi module. Đường dẫn `/bep-an`, `/bao-an-trua` giữ nguyên.
+3. **Tắt** (không xoá) 10 Server Script cũ và dừng việc chạy nền 9:30 của script. Việc 9:30 của app
+   (`suat_an.chot_suat_an_hang_ngay`, cron `30 9 * * *`) thay chỗ.
+4. `/api/method/bep_an_ngay` mà trang `/bep-an` gọi vẫn chạy: `override_whitelisted_methods` trỏ
+   tên cũ sang `bep_an.api.bep_an_ngay`.
+
+Đã thử cả hai đường trên site đối chứng có dữ liệu mẫu (phiếu suất ăn có dòng con, báo ăn, phiếu
+quỹ đã gửi / nháp, Lunch Settings có bảng con):
+
+- install-app lên site chưa có miyano_erp;
+- cài miyano_erp bản develop trước, gieo dữ liệu, rồi chuyển sang nhánh này và `migrate`.
+
+Cả hai lần, ảnh chụp mọi dòng của 5 bảng dữ liệu và Lunch Settings trước và sau **giống từng
+byte**, kể cả cột `modified`; ba file test đạt. Site cài mới hoàn toàn (ERPNext + hrms + miyano_erp)
+cũng đạt bài đối chiếu.
+
+Sau khi lên: Bếp ăn **không còn cần** `server_script_enabled`. Nếu ai đó bật lại một script cũ, nó
+chạy song song với code (thông báo gửi hai lần, phiếu 9:30 lưu hai lần). Sửa nghiệp vụ thì sửa trong module.
+
+### Kiểm trước khi chạy install-app (không thuộc Bếp ăn)
+
+Trên site thử ERPNext 15.83 (gốc, và bản erpnext đã sửa cũng vậy), `install-app miyano_erp` bản
+develop dừng giữa chừng ở `miyano_material_code.setup.after_migrate`:
+`UniqueFieldnameError: Stock Settings: Fieldname quality_inspection_settings_section appears
+multiple times`. Nguyên nhân: `field_order` của Stock Settings trong ERPNext 15.83 khai trùng 11
+tên trường, `DocType.prepare_for_import` của Frappe tạo dòng DocField trùng theo, rồi mọi lần lưu
+Custom Field trên Stock Settings đều bị kiểm trùng tên chặn lại. Kiểm trên site gốc (chỉ đọc):
+
+```bash
+bench --site <site> mariadb -e "select fieldname, count(*) from tabDocField where parent='Stock Settings' group by fieldname having count(*) > 1"
+```
+
+Có dòng nào thì phải xử lý trước khi cài. Trên site thử, các dòng trùng đã được xoá (giữ dòng
+`idx` nhỏ nhất) trước khi cài — đó là bước chuẩn bị site thử, không phải bước của module này.
+
+### Xuất lại trước ngày lên
+
+File JSON của DocType trong module chép từ site gốc ngày 05/12/2026. Khi cài, Frappe **ghi đè**
+định nghĩa DocType trong database bằng file của module (DocType tạo tay không có mã băm đồng bộ).
+Nếu sau 05/12 có ai sửa form trên site gốc (thêm trường, đổi nhãn...), phần sửa đó sẽ mất khỏi
+form (dữ liệu trong cột vẫn còn). Trước ngày lên: chạy lại KIT_04, so `modified` của 6 DocType, 10
+script, báo cáo... với `tests/goc/`; có khác thì chép lại và sinh lại file của module.
+
+Báo cáo, thẻ số, biểu đồ, web form, web page, workspace thì ngược lại: Frappe giữ bản trong
+database nếu nó mới hơn hoặc bằng file.
+
+## Hai script đang TẮT trên site gốc
+
+Cài app không được làm thay đổi cách site gốc đang chạy, nên hai script này vẫn "tắt" sau khi lên:
+code giữ lại, không nối vào đâu.
+
+| Script gốc | Tắt từ | Hàm trong module | Bật lại thì |
+|---|---|---|---|
+| Suất ăn trưa - Tính suất & chi phí (Before Save) | 10/11/2026 17:24 | `suat_an.tinh_suat_va_chi_phi` | thêm `def validate(self): suat_an.tinh_suat_va_chi_phi(self)` vào `DailyLunchCount` |
+| Quỹ bếp ăn - Lập phiếu thu đầu tháng (cron `5 8 1 * *`) | 26/10/2026 15:27 (lần sửa cuối) | `quy.lap_phieu_thu_dau_thang` | thêm vào `scheduler_events["cron"]["5 8 1 * *"]` trong hooks.py |
+
+Hệ quả của script tính suất đang tắt (đúng như site gốc hôm nay): phiếu suất ăn không tự tính
+số suất, định mức chi; `budget_total` = 0 nên thẻ "Định mức chi tháng này" = 0 và chênh lệch =
+chi thực tế. **[Chưa kiểm]** việc tắt ngày 10/11 là cố ý hay không — hỏi người dùng trước khi bật.
+
+## Phiên bản Python của máy ERP
+
+Script "Quỹ bếp ăn - Kiểm tra & tính thu tháng (Before Save)" có list comprehension dùng biến
+đặt ở đầu script (`managers`, `excluded`). Server Script chạy bằng `exec` với globals / locals
+tách nhau, nên:
+
+- Python 3.10 / 3.11: `NameError: name 'managers' is not defined` mỗi khi người lưu phiếu quỹ
+  không phải Administrator;
+- Python 3.12 trở lên (PEP 709): chạy bình thường.
+
+Máy ERP chạy Ubuntu 24.04 (Python hệ thống 3.12), nên kết quả chuẩn `tests/goc/ket_qua_goc.json`
+được ghi bằng Python 3.12. **[Chưa kiểm]** Python của env bench trên máy ERP:
+`~/frappe-bench/env/bin/python --version`. Nếu là 3.10 / 3.11 thì trên site gốc hôm nay HCNS, kế
+toán, bếp đều không lưu được phiếu quỹ, còn sau khi lên app thì lưu được — một thay đổi hành vi
+cần báo trước. Script "Tính suất & chi phí" có cùng dạng (`excl_emps`, `first`).
+
+Code của module là hàm Python thường nên chạy như nhau trên 3.10 – 3.12 (bài đối chiếu đạt trên cả hai).
+
+## Vai trò "Bếp ăn"
+
+Site gốc có sẵn vai trò "Bếp ăn" (có quyền trên Daily Lunch Count, Lunch Adjustment, Lunch Fund Entry). Module không tạo vai trò. Trên
+site mới, Frappe tự tạo vai trò còn thiếu khi đồng bộ DocType (`make_module_and_roles`).
+
+## Site mới: đặt Lunch Settings trước khi dùng
+
+Trên site chưa từng có Bếp ăn, Lunch Settings được tạo với giá trị mặc định, trừ "Giờ chốt": Frappe
+gán **giờ hiện tại** cho mọi trường Time của bản ghi mới (`create_new.set_dynamic_default_values`),
+bỏ qua mặc định `09:30:00` khai trong DocType. Đơn giá thực phẩm / hoa quả bằng 0. Vào Lunch
+Settings đặt giờ chốt, đơn giá, người nhận thông báo trước khi bật việc 9:30. Site gốc đã có
+Lunch Settings nên không bị ảnh hưởng.
+
+## Phụ thuộc ngoài module
+
+- **hrms**: Employee, Employee Checkin (script tính suất — đang tắt), ngày nghỉ lấy theo
+  `default_holiday_list` của công ty mặc định.
+- **Email**: `notify_emails` trong Lunch Settings; email nhắc 9:30 cần scheduler và worker.
+- **Zalo**: gọi `https://bot-api.zaloplatforms.com/bot<token>/sendMessage`, token trong Lunch
+  Settings (trường Password). Lỗi mạng chỉ ghi vào `notify_log`, không chặn lưu phiếu.
+- **Raven**: gửi vào kênh `raven_channel` nếu có app Raven; không có thì ghi "chưa cài app Raven".
+- Trường `reminder_*`, `fund_receiver`, VietQR của Lunch Settings / Lunch Fund Entry: không script
+  nào trong 10 script dùng. **[Chưa kiểm]** app khác trên site gốc (erp_ai, miyano_portal,
+  miyano_pda...) có dùng không: `grep -rln "Lunch Fund Entry\|Lunch Settings\|reminder_sent_at" ~/frappe-bench/apps/*/`.
+  Tên DocType không đổi nên code như thế vẫn chạy.
+- Trường `custom_lunch*` trên Attendance, Shift Type, Salary Slip, Salary Structure Assignment,
+  Employee (tạo 29/07 và 03/12/2026) thuộc chấm công / tính lương, **không** thuộc module này.
+
+## Khác biệt đã biết, không ảnh hưởng nghiệp vụ
+
+- Khách (chưa đăng nhập) gọi `/api/method/bep_an_ngay`: cả hai đều trả `PermissionError` (HTTP 403),
+  nhưng thông điệp khác (script API của Frappe không có thông điệp). Bài đối chiếu chỉ so loại lỗi.
+- Báo cáo "Sổ quỹ bếp ăn" hiện cùng một "Tồn quỹ" cho mọi dòng trong một ngày — đúng như site gốc,
+  giữ nguyên.
+
+## Kiểm chứng tương đương với site gốc
+
+`bep_an/tests/`:
+
+- `goc/`: **nguyên bản** của site gốc (KIT_04, 05/12/2026, đã bỏ dữ liệu cá nhân): `doctypes.json`,
+  `server_scripts.json`, `ban_ghi.json` (báo cáo, thẻ số, biểu đồ, web form, web page, workspace).
+- `site_doi_chung.py`: dựng site đối chứng = ERPNext + hrms + nguyên bản đó (không cài miyano_erp).
+- `kich_ban.py`: 58 bước đi qua đường người dùng đi, dưới tài khoản có vai trò thật (nhân viên,
+  bếp, HCNS, kế toán): báo ăn qua form, việc 9:30, phiếu quỹ (lưu / gửi / hủy), thông báo cho bếp
+  (email, chuông, Zalo), API của `/bep-an`, 3 báo cáo, thẻ số, biểu đồ, ma trận quyền, trang web.
+  Đồng hồ bị "đóng băng", mọi thay đổi bị rollback.
+- `goc/ket_qua_goc.json`: kết quả của bộ kịch bản trên site đối chứng (Python 3.12).
+- `test_doi_chieu_site_goc.py`: chạy bộ kịch bản trên site cài app, so từng bước với kết quả gốc.
+- `test_cau_truc.py`: file JSON của module và bản có hiệu lực trên site (trường, thứ tự, thuộc
+  tính, quyền; nội dung báo cáo, thẻ số, biểu đồ, web form, web page, workspace) so với `goc/`.
+- `test_noi_day.py`: bảng "script gốc -> chỗ thay thế", controller gọi đúng hàm, lịch chạy, API,
+  patch, script cũ đã tắt.
+
+Ghi lại kết quả chuẩn khi nghiệp vụ trên site gốc đổi trước ngày lên: chép lại vào `goc/`, chạy hai
+lệnh ở đầu `site_doi_chung.py` bằng Python 3.12, rồi sửa code cho test xanh trở lại.

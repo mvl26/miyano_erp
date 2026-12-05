@@ -1,0 +1,1658 @@
+{
+ "AP01 khách (chưa đăng nhập) bị chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "PermissionError",
+  "msgprint": [],
+  "ok": false,
+  "zalo": []
+ },
+ "AP02 nhân viên xem ngày có phiếu": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjs": [
+    {
+     "adjustment_type": "Ăn thêm (nhân viên)",
+     "employee_name": "BEPAN Mot",
+     "qty": 1,
+     "reason": "Họp chiều"
+    },
+    {
+     "adjustment_type": "Ăn thêm (nhân viên)",
+     "employee_name": "BEPAN Ba",
+     "qty": 1,
+     "reason": null
+    },
+    {
+     "adjustment_type": "Khách",
+     "employee_name": null,
+     "qty": 3,
+     "reason": "Đối tác"
+    },
+    {
+     "adjustment_type": "Không ăn",
+     "employee_name": "BEPAN Mot",
+     "qty": 1,
+     "reason": "Đi công tác"
+    },
+    {
+     "adjustment_type": "Không ăn",
+     "employee_name": "BEPAN Hai",
+     "qty": 1,
+     "reason": null
+    }
+   ],
+   "dlc": {
+    "actual_cost": 123000.0,
+    "budget_total": 0.0,
+    "checkin_count": 0,
+    "date": "2026-11-18",
+    "extra_count": 0,
+    "food_cost_per_meal": 0.0,
+    "food_cost_total": 0.0,
+    "fruit_cost_per_meal": 0.0,
+    "fruit_cost_total": 0.0,
+    "fruit_qty_kg": 0.0,
+    "guest_count": 0,
+    "name": "SA-2026-11-18",
+    "notified_at": "2026-11-18 13:00:00.123456",
+    "opt_out_count": 0,
+    "total_meals": 0,
+    "variance": 100000.0
+   },
+   "items": []
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "AP03 không gửi ngày: lấy hôm nay": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjs": [
+    {
+     "adjustment_type": "Ăn thêm (nhân viên)",
+     "employee_name": "BEPAN Mot",
+     "qty": 1,
+     "reason": "Họp chiều"
+    },
+    {
+     "adjustment_type": "Ăn thêm (nhân viên)",
+     "employee_name": "BEPAN Ba",
+     "qty": 1,
+     "reason": null
+    },
+    {
+     "adjustment_type": "Khách",
+     "employee_name": null,
+     "qty": 3,
+     "reason": "Đối tác"
+    },
+    {
+     "adjustment_type": "Không ăn",
+     "employee_name": "BEPAN Mot",
+     "qty": 1,
+     "reason": "Đi công tác"
+    },
+    {
+     "adjustment_type": "Không ăn",
+     "employee_name": "BEPAN Hai",
+     "qty": 1,
+     "reason": null
+    }
+   ],
+   "dlc": {
+    "actual_cost": 123000.0,
+    "budget_total": 0.0,
+    "checkin_count": 0,
+    "date": "2026-11-18",
+    "extra_count": 0,
+    "food_cost_per_meal": 0.0,
+    "food_cost_total": 0.0,
+    "fruit_cost_per_meal": 0.0,
+    "fruit_cost_total": 0.0,
+    "fruit_qty_kg": 0.0,
+    "guest_count": 0,
+    "name": "SA-2026-11-18",
+    "notified_at": "2026-11-18 13:00:00.123456",
+    "opt_out_count": 0,
+    "total_meals": 0,
+    "variance": 100000.0
+   },
+   "items": []
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "AP04 ngày chưa có phiếu: chỉ có báo ăn": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjs": [
+    {
+     "adjustment_type": "Ăn thêm (nhân viên)",
+     "employee_name": "BEPAN Bon",
+     "qty": 1,
+     "reason": null
+    },
+    {
+     "adjustment_type": "Không ăn",
+     "employee_name": "BEPAN Hai",
+     "qty": 1,
+     "reason": null
+    }
+   ],
+   "dlc": null,
+   "items": []
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "CH Suất ăn theo ngày": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "datasets": [
+    {
+     "name": "Suất ăn theo ngày",
+     "values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "labels": [
+    "18-10-2026",
+    "19-10-2026",
+    "20-10-2026",
+    "21-10-2026",
+    "22-10-2026",
+    "23-10-2026",
+    "24-10-2026",
+    "25-10-2026",
+    "26-10-2026",
+    "27-10-2026",
+    "28-10-2026",
+    "29-10-2026",
+    "30-10-2026",
+    "31-10-2026",
+    "01-11-2026",
+    "02-11-2026",
+    "03-11-2026",
+    "04-11-2026",
+    "05-11-2026",
+    "06-11-2026",
+    "07-11-2026",
+    "08-11-2026",
+    "09-11-2026",
+    "10-11-2026",
+    "11-11-2026",
+    "12-11-2026",
+    "13-11-2026",
+    "14-11-2026",
+    "15-11-2026",
+    "16-11-2026",
+    "17-11-2026",
+    "18-11-2026"
+   ]
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "DL01 bật Zalo nhưng thiếu token": {
+  "chuong": [
+   {
+    "document_name": "SA-2026-11-18",
+    "document_type": "Daily Lunch Count",
+    "email_content": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 900.000 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "for_user": "bepan.bep@example.com",
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "type": "Alert"
+   }
+  ],
+  "email": [
+   {
+    "message": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 900.000 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "recipients": [
+     "bep@example.com",
+     "quanly@example.com"
+    ],
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "template": null
+   }
+  ],
+  "ket_qua": {
+   "actual_cost": "100000.0",
+   "auto_calculate": "1",
+   "budget_total": "0.0",
+   "checkin_count": "0",
+   "cutoff_time": "9:30:00.123456",
+   "date": "2026-11-18",
+   "extra_count": "0",
+   "food_cost_per_meal": "0.0",
+   "food_cost_total": "0.0",
+   "fruit_cost_per_meal": "0.0",
+   "fruit_cost_total": "0.0",
+   "fruit_grams_per_meal": "0.0",
+   "fruit_qty_kg": "0.0",
+   "guest_count": "0",
+   "notified_at": "2026-11-18 13:00:00.123456",
+   "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven\nZalo: thiếu token hoặc chat_id",
+   "opt_out_count": "0",
+   "send_notification": "0",
+   "so_dong": 0,
+   "total_meals": "0",
+   "variance": "100000.0"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "DL02 Zalo đủ token và người nhận": {
+  "chuong": [
+   {
+    "document_name": "SA-2026-11-18",
+    "document_type": "Daily Lunch Count",
+    "email_content": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 900.000 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "for_user": "bepan.bep@example.com",
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "type": "Alert"
+   }
+  ],
+  "email": [
+   {
+    "message": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 900.000 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "recipients": [
+     "bep@example.com",
+     "quanly@example.com"
+    ],
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "template": null
+   }
+  ],
+  "ket_qua": {
+   "actual_cost": "100000.0",
+   "auto_calculate": "1",
+   "budget_total": "0.0",
+   "checkin_count": "0",
+   "cutoff_time": "9:30:00.123456",
+   "date": "2026-11-18",
+   "extra_count": "0",
+   "food_cost_per_meal": "0.0",
+   "food_cost_total": "0.0",
+   "fruit_cost_per_meal": "0.0",
+   "fruit_cost_total": "0.0",
+   "fruit_grams_per_meal": "0.0",
+   "fruit_qty_kg": "0.0",
+   "guest_count": "0",
+   "notified_at": "2026-11-18 13:00:00.123456",
+   "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven\nZalo 111: OK\nZalo 222: OK",
+   "opt_out_count": "0",
+   "send_notification": "0",
+   "so_dong": 0,
+   "total_meals": "0",
+   "variance": "100000.0"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": [
+   {
+    "json": {
+     "chat_id": "111",
+     "text": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)\nTỔNG: 0 suất\n- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0\nNgân sách theo định mức (chi từ quỹ tiền mặt):\n- Thực phẩm: 0 x 0 đ = 0 đ\n- Hoa quả: 0 x 0 đ = 0 đ\n- TỔNG: 0 đ\nTồn quỹ tiền mặt hiện tại: 900.000 đ\nChi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18"
+    },
+    "url": "https://bot-api.zaloplatforms.com/bottok-thu/sendMessage"
+   },
+   {
+    "json": {
+     "chat_id": "222",
+     "text": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)\nTỔNG: 0 suất\n- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0\nNgân sách theo định mức (chi từ quỹ tiền mặt):\n- Thực phẩm: 0 x 0 đ = 0 đ\n- Hoa quả: 0 x 0 đ = 0 đ\n- TỔNG: 0 đ\nTồn quỹ tiền mặt hiện tại: 900.000 đ\nChi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18"
+    },
+    "url": "https://bot-api.zaloplatforms.com/bottok-thu/sendMessage"
+   }
+  ]
+ },
+ "DL03 Zalo lỗi mạng: ghi lỗi, vẫn lưu": {
+  "chuong": [
+   {
+    "document_name": "SA-2026-11-18",
+    "document_type": "Daily Lunch Count",
+    "email_content": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 900.000 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "for_user": "bepan.bep@example.com",
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "type": "Alert"
+   }
+  ],
+  "email": [
+   {
+    "message": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 900.000 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "recipients": [
+     "bep@example.com",
+     "quanly@example.com"
+    ],
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "template": null
+   }
+  ],
+  "ket_qua": {
+   "actual_cost": "100000.0",
+   "auto_calculate": "1",
+   "budget_total": "0.0",
+   "checkin_count": "0",
+   "cutoff_time": "9:30:00.123456",
+   "date": "2026-11-18",
+   "extra_count": "0",
+   "food_cost_per_meal": "0.0",
+   "food_cost_total": "0.0",
+   "fruit_cost_per_meal": "0.0",
+   "fruit_cost_total": "0.0",
+   "fruit_grams_per_meal": "0.0",
+   "fruit_qty_kg": "0.0",
+   "guest_count": "0",
+   "notified_at": "2026-11-18 13:00:00.123456",
+   "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven\nZalo 111: lỗi mạng lỗi\nZalo 222: lỗi mạng lỗi",
+   "opt_out_count": "0",
+   "send_notification": "0",
+   "so_dong": 0,
+   "total_meals": "0",
+   "variance": "100000.0"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": [
+   {
+    "json": {
+     "chat_id": "111",
+     "text": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)\nTỔNG: 0 suất\n- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0\nNgân sách theo định mức (chi từ quỹ tiền mặt):\n- Thực phẩm: 0 x 0 đ = 0 đ\n- Hoa quả: 0 x 0 đ = 0 đ\n- TỔNG: 0 đ\nTồn quỹ tiền mặt hiện tại: 900.000 đ\nChi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18"
+    },
+    "url": "https://bot-api.zaloplatforms.com/bottok-thu/sendMessage"
+   },
+   {
+    "json": {
+     "chat_id": "222",
+     "text": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)\nTỔNG: 0 suất\n- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0\nNgân sách theo định mức (chi từ quỹ tiền mặt):\n- Thực phẩm: 0 x 0 đ = 0 đ\n- Hoa quả: 0 x 0 đ = 0 đ\n- TỔNG: 0 đ\nTồn quỹ tiền mặt hiện tại: 900.000 đ\nChi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18"
+    },
+    "url": "https://bot-api.zaloplatforms.com/bottok-thu/sendMessage"
+   }
+  ]
+ },
+ "DL04 tài khoản bếp không tồn tại: ghi lỗi ERP": {
+  "chuong": [],
+  "email": [
+   {
+    "message": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 900.000 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "recipients": [
+     "bep@example.com",
+     "quanly@example.com"
+    ],
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "template": null
+   }
+  ],
+  "ket_qua": {
+   "actual_cost": "100000.0",
+   "auto_calculate": "1",
+   "budget_total": "0.0",
+   "checkin_count": "0",
+   "cutoff_time": "9:30:00.123456",
+   "date": "2026-11-18",
+   "extra_count": "0",
+   "food_cost_per_meal": "0.0",
+   "food_cost_total": "0.0",
+   "fruit_cost_per_meal": "0.0",
+   "fruit_cost_total": "0.0",
+   "fruit_grams_per_meal": "0.0",
+   "fruit_qty_kg": "0.0",
+   "guest_count": "0",
+   "notified_at": "2026-11-18 13:00:00.123456",
+   "notify_log": "ERP: lỗi Could not find For User: khong-ton-tai@example.com\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven\nZalo 111: OK\nZalo 222: OK",
+   "opt_out_count": "0",
+   "send_notification": "0",
+   "so_dong": 0,
+   "total_meals": "0",
+   "variance": "100000.0"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": [
+   {
+    "json": {
+     "chat_id": "111",
+     "text": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)\nTỔNG: 0 suất\n- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0\nNgân sách theo định mức (chi từ quỹ tiền mặt):\n- Thực phẩm: 0 x 0 đ = 0 đ\n- Hoa quả: 0 x 0 đ = 0 đ\n- TỔNG: 0 đ\nTồn quỹ tiền mặt hiện tại: 900.000 đ\nChi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18"
+    },
+    "url": "https://bot-api.zaloplatforms.com/bottok-thu/sendMessage"
+   },
+   {
+    "json": {
+     "chat_id": "222",
+     "text": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)\nTỔNG: 0 suất\n- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0\nNgân sách theo định mức (chi từ quỹ tiền mặt):\n- Thực phẩm: 0 x 0 đ = 0 đ\n- Hoa quả: 0 x 0 đ = 0 đ\n- TỔNG: 0 đ\nTồn quỹ tiền mặt hiện tại: 900.000 đ\nChi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18"
+    },
+    "url": "https://bot-api.zaloplatforms.com/bottok-thu/sendMessage"
+   }
+  ]
+ },
+ "DL05 chưa cấu hình người nhận nào": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "actual_cost": "100000.0",
+   "auto_calculate": "1",
+   "budget_total": "0.0",
+   "checkin_count": "0",
+   "cutoff_time": "9:30:00.123456",
+   "date": "2026-11-18",
+   "extra_count": "0",
+   "food_cost_per_meal": "0.0",
+   "food_cost_total": "0.0",
+   "fruit_cost_per_meal": "0.0",
+   "fruit_cost_total": "0.0",
+   "fruit_grams_per_meal": "0.0",
+   "fruit_qty_kg": "0.0",
+   "guest_count": "0",
+   "notified_at": "2026-11-18 13:00:00.123456",
+   "notify_log": "Chưa cấu hình người nhận trong Lunch Settings",
+   "opt_out_count": "0",
+   "send_notification": "0",
+   "so_dong": 0,
+   "total_meals": "0",
+   "variance": "100000.0"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "DL06 lưu không bật gửi: không thông báo": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "actual_cost": "123000.0",
+   "auto_calculate": "1",
+   "budget_total": "0.0",
+   "checkin_count": "0",
+   "cutoff_time": "9:30:00.123456",
+   "date": "2026-11-18",
+   "extra_count": "0",
+   "food_cost_per_meal": "0.0",
+   "food_cost_total": "0.0",
+   "fruit_cost_per_meal": "0.0",
+   "fruit_cost_total": "0.0",
+   "fruit_grams_per_meal": "0.0",
+   "fruit_qty_kg": "0.0",
+   "guest_count": "0",
+   "notified_at": "2026-11-18 13:00:00.123456",
+   "notify_log": "Chưa cấu hình người nhận trong Lunch Settings",
+   "opt_out_count": "0",
+   "send_notification": "0",
+   "so_dong": 0,
+   "total_meals": "0",
+   "variance": "100000.0"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "DL07 phiếu tạo tay: không tự tính suất (script tính đang tắt)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "actual_cost": "0.0",
+   "auto_calculate": "1",
+   "budget_total": "0.0",
+   "checkin_count": "0",
+   "cutoff_time": "13:00:00.123456",
+   "date": "2026-11-17",
+   "extra_count": "0",
+   "food_cost_per_meal": "0.0",
+   "food_cost_total": "0.0",
+   "fruit_cost_per_meal": "0.0",
+   "fruit_cost_total": "0.0",
+   "fruit_grams_per_meal": "0.0",
+   "fruit_qty_kg": "0.0",
+   "guest_count": "0",
+   "notified_at": null,
+   "notify_log": null,
+   "opt_out_count": "0",
+   "send_notification": "0",
+   "so_dong": 0,
+   "total_meals": "0",
+   "variance": "0.0"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "JOB00 việc chạy nền Bếp ăn đang bật": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   "30 9 * * *"
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "JOB01 9:30 tạo phiếu suất ăn và gửi thông báo": {
+  "chuong": [
+   {
+    "document_name": "SA-2026-11-18",
+    "document_type": "Daily Lunch Count",
+    "email_content": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 09:30)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 0 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "for_user": "bepan.bep@example.com",
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "type": "Alert"
+   }
+  ],
+  "email": [
+   {
+    "message": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 09:30)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 0 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "recipients": [
+     "bep@example.com",
+     "quanly@example.com"
+    ],
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "template": null
+   }
+  ],
+  "ket_qua": [
+   1,
+   {
+    "actual_cost": "0.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:30:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "0.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "JOB02 chạy lại cùng ngày: lưu phiếu cũ, gửi lại": {
+  "chuong": [
+   {
+    "document_name": "SA-2026-11-18",
+    "document_type": "Daily Lunch Count",
+    "email_content": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 0 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "for_user": "bepan.bep@example.com",
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "type": "Alert"
+   }
+  ],
+  "email": [
+   {
+    "message": "SUẤT ĂN TRƯA NGÀY 18/11/2026 (chốt 9:30:)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 0 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-18",
+    "recipients": [
+     "bep@example.com",
+     "quanly@example.com"
+    ],
+    "subject": "Suất ăn trưa 18/11/2026: 0 suất",
+    "template": null
+   }
+  ],
+  "ket_qua": [
+   1,
+   {
+    "actual_cost": "0.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:31:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "0.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "JOB03 ngày lễ: không tạo phiếu": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   1,
+   null
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "JOB04 chủ nhật (nghỉ tuần): không tạo phiếu": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   1,
+   null
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "JOB05 tắt tự động chốt: không tạo phiếu": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   1,
+   null
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "JOB06 không bỏ ngày nghỉ: ngày lễ vẫn tạo phiếu": {
+  "chuong": [
+   {
+    "document_name": "SA-2026-11-20",
+    "document_type": "Daily Lunch Count",
+    "email_content": "SUẤT ĂN TRƯA NGÀY 20/11/2026 (chốt 09:35)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 0 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-20",
+    "for_user": "bepan.bep@example.com",
+    "subject": "Suất ăn trưa 20/11/2026: 0 suất",
+    "type": "Alert"
+   }
+  ],
+  "email": [
+   {
+    "message": "SUẤT ĂN TRƯA NGÀY 20/11/2026 (chốt 09:35)<br>TỔNG: 0 suất<br>- NV check-in: 0 | Báo không ăn: 0 | Ăn thêm: 0 | Khách: 0<br>Ngân sách theo định mức (chi từ quỹ tiền mặt):<br>- Thực phẩm: 0 x 0 đ = 0 đ<br>- Hoa quả: 0 x 0 đ = 0 đ<br>- TỔNG: 0 đ<br>Tồn quỹ tiền mặt hiện tại: 0 đ<br>Chi tiết: <URL>/app/daily-lunch-count/SA-2026-11-20",
+    "recipients": [
+     "bep@example.com",
+     "quanly@example.com"
+    ],
+    "subject": "Suất ăn trưa 20/11/2026: 0 suất",
+    "template": null
+   }
+  ],
+  "ket_qua": [
+   1,
+   {
+    "actual_cost": "0.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:35:00.123456",
+    "date": "2026-11-20",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-20 09:35:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "0.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LA01 nhân viên báo không ăn, tự gắn theo tài khoản": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjustment_type": "Không ăn",
+   "date": "2026-11-18",
+   "employee": "<E1>",
+   "employee_name": "BEPAN Mot",
+   "qty": "1",
+   "reason": "Đi công tác"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LA02 báo trùng loại cùng ngày bị chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bạn đã báo 'Không ăn' cho ngày này rồi.",
+  "zalo": []
+ },
+ "LA03 ăn thêm cùng ngày (khác loại) được": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjustment_type": "Ăn thêm (nhân viên)",
+   "date": "2026-11-18",
+   "employee": "<E1>",
+   "employee_name": "BEPAN Mot",
+   "qty": "1",
+   "reason": null
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LA04 khách số suất 0 bị chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Số suất khách phải từ 1 trở lên",
+  "zalo": []
+ },
+ "LA05 khách 3 suất, bỏ nhân viên đã chọn": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjustment_type": "Khách",
+   "date": "2026-11-18",
+   "employee": null,
+   "employee_name": null,
+   "qty": "3",
+   "reason": "Đối tác"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LA06 tài khoản chưa gắn nhân viên bị chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Tài khoản của bạn chưa được gắn với hồ sơ nhân viên. Vui lòng liên hệ HCNS.",
+  "zalo": []
+ },
+ "LA07 báo cho ngày mai trước giờ chốt": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjustment_type": "Không ăn",
+   "date": "2026-11-19",
+   "employee": "<E2>",
+   "employee_name": "BEPAN Hai",
+   "qty": "1",
+   "reason": null
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LA07b nhân viên nghỉ việc vẫn báo được khi HCNS chọn": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjustment_type": "Ăn thêm (nhân viên)",
+   "date": "2026-11-19",
+   "employee": "<E4>",
+   "employee_name": "BEPAN Bon",
+   "qty": "1",
+   "reason": null
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LA08 báo sau giờ chốt: vẫn ghi, cảnh báo": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjustment_type": "Không ăn",
+   "date": "2026-11-18",
+   "employee": "<E2>",
+   "employee_name": "BEPAN Hai",
+   "qty": "1",
+   "reason": null
+  },
+  "msgprint": [
+   {
+    "indicator": "orange",
+    "message": "Đã quá giờ chốt 09:30: bếp đã nhận số suất hôm nay. Điều chỉnh này vẫn được ghi nhận để tính chi phí, nhưng hãy báo trực tiếp cho bếp.",
+    "title": "Quá giờ chốt"
+   }
+  ],
+  "ok": true,
+  "zalo": []
+ },
+ "LA09 sửa báo cũ sau giờ chốt: không cảnh báo": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "employee": "<E1>",
+   "reason": "Họp chiều"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LA10 HCNS báo ăn thêm cho nhân viên khác": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "adjustment_type": "Ăn thêm (nhân viên)",
+   "date": "2026-11-18",
+   "employee": "<E3>",
+   "employee_name": "BEPAN Ba",
+   "qty": "1",
+   "reason": null
+  },
+  "msgprint": [
+   {
+    "indicator": "orange",
+    "message": "Đã quá giờ chốt 09:30: bếp đã nhận số suất hôm nay. Điều chỉnh này vẫn được ghi nhận để tính chi phí, nhưng hãy báo trực tiếp cho bếp.",
+    "title": "Quá giờ chốt"
+   }
+  ],
+  "ok": true,
+  "zalo": []
+ },
+ "LF01 bếp lập phiếu thu bị chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Chỉ HCNS / Kế toán được lập phiếu thu quỹ. Bếp chỉ lập phiếu Chi.",
+  "zalo": []
+ },
+ "LF02 HCNS ghi số dư đầu kỳ, bỏ hạng mục chi": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "amount": "1000000.0",
+    "category": null,
+    "description": "Đầu kỳ",
+    "docstatus": "1",
+    "employee_count": "0",
+    "employees_detail": null,
+    "entry_type": "Số dư đầu kỳ",
+    "month": null,
+    "person": null,
+    "person_name": null,
+    "posting_date": "2026-11-18",
+    "rate_per_day": "0.0",
+    "signed_amount": "1000000.0",
+    "working_days": "0"
+   },
+   {
+    "actual_cost": "0.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:31:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "0.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LF03 bếp chi đi chợ: cập nhật chi thực tế phiếu suất ăn": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "amount": "300000.0",
+    "category": "Đi chợ thực phẩm",
+    "description": "Chợ sáng",
+    "docstatus": "1",
+    "employee_count": "0",
+    "employees_detail": null,
+    "entry_type": "Chi",
+    "month": null,
+    "person": "<E1>",
+    "person_name": "BEPAN Mot",
+    "posting_date": "2026-11-18",
+    "rate_per_day": "0.0",
+    "signed_amount": "-300000.0",
+    "working_days": "0"
+   },
+   {
+    "actual_cost": "300000.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:31:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "300000.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LF04 bếp chi hoa quả tráng miệng: cộng vào chi thực tế": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "amount": "100000.0",
+    "category": "Hoa quả tráng miệng",
+    "description": "Hoa quả",
+    "docstatus": "1",
+    "employee_count": "0",
+    "employees_detail": null,
+    "entry_type": "Chi",
+    "month": null,
+    "person": null,
+    "person_name": null,
+    "posting_date": "2026-11-18",
+    "rate_per_day": "0.0",
+    "signed_amount": "-100000.0",
+    "working_days": "0"
+   },
+   {
+    "actual_cost": "400000.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:31:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "400000.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LF05 chi hoa quả thắp hương: không tính vào chi thực tế": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "amount": "50000.0",
+    "category": "Hoa quả thắp hương",
+    "description": "Thắp hương",
+    "docstatus": "1",
+    "employee_count": "0",
+    "employees_detail": null,
+    "entry_type": "Chi",
+    "month": null,
+    "person": null,
+    "person_name": null,
+    "posting_date": "2026-11-18",
+    "rate_per_day": "0.0",
+    "signed_amount": "-50000.0",
+    "working_days": "0"
+   },
+   {
+    "actual_cost": "400000.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:31:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "400000.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LF06 chi vượt tồn quỹ bị chặn khi gửi": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Tồn quỹ hiện còn 550.000 đ, không đủ để chi 5.000.000 đ. Cần ghi Số dư đầu kỳ hoặc phiếu thu trước.",
+  "zalo": []
+ },
+ "LF07 số tiền 0 bị chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Số tiền phải lớn hơn 0",
+  "zalo": []
+ },
+ "LF08 tháng sai định dạng bị chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Tháng phải có dạng YYYY-MM, ví dụ 2026-11",
+  "zalo": []
+ },
+ "LF09 kế toán lập thu bổ sung tháng, tự tính": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "amount": "3600000.0",
+    "category": null,
+    "description": "Bổ sung quỹ bếp ăn tháng 11/2026",
+    "docstatus": "0",
+    "employee_count": "3",
+    "employees_detail": "BEPAN Mot, BEPAN Hai, BEPAN Ba",
+    "entry_type": "Thu bổ sung tháng",
+    "month": "2026-11",
+    "person": null,
+    "person_name": null,
+    "posting_date": "2026-11-18",
+    "rate_per_day": "50000.0",
+    "signed_amount": "3600000.0",
+    "working_days": "24"
+   },
+   {
+    "actual_cost": "400000.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:31:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "400000.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LF10 thu bổ sung trùng tháng bị chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Tháng 2026-11 đã có phiếu thu bổ sung.",
+  "zalo": []
+ },
+ "LF11 hủy phiếu chi đi chợ: tính lại chi thực tế": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "amount": "300000.0",
+    "category": "Đi chợ thực phẩm",
+    "description": "Chợ sáng",
+    "docstatus": "2",
+    "employee_count": "0",
+    "employees_detail": null,
+    "entry_type": "Chi",
+    "month": null,
+    "person": "<E1>",
+    "person_name": "BEPAN Mot",
+    "posting_date": "2026-11-18",
+    "rate_per_day": "0.0",
+    "signed_amount": "-300000.0",
+    "working_days": "0"
+   },
+   {
+    "actual_cost": "100000.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:31:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "100000.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LF12 nhân viên không có quyền lập phiếu quỹ": {
+  "chuong": [],
+  "email": [],
+  "loi": "PermissionError",
+  "msgprint": [
+   {
+    "indicator": "",
+    "message": "User bepan.nv1@example.com does not have doctype access via role permission for document Lunch Fund Entry",
+    "title": "Message"
+   }
+  ],
+  "ok": false,
+  "thong_bao_loi": "",
+  "zalo": []
+ },
+ "LF13 nhân viên nộp quỹ: tồn quỹ tăng": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "amount": "50000.0",
+    "category": null,
+    "description": "Nộp quỹ",
+    "docstatus": "1",
+    "employee_count": "0",
+    "employees_detail": null,
+    "entry_type": "Nhân viên nộp quỹ",
+    "month": null,
+    "person": "<E2>",
+    "person_name": "BEPAN Hai",
+    "posting_date": "2026-11-18",
+    "rate_per_day": "0.0",
+    "signed_amount": "50000.0",
+    "working_days": "0"
+   },
+   {
+    "actual_cost": "100000.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:31:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "100000.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "LF14 thu bổ sung tháng không tự tính, nhập tay": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "amount": "777000.0",
+    "category": null,
+    "description": "Tháng 10 nhập tay",
+    "docstatus": "0",
+    "employee_count": "0",
+    "employees_detail": null,
+    "entry_type": "Thu bổ sung tháng",
+    "month": "2026-10",
+    "person": null,
+    "person_name": null,
+    "posting_date": "2026-11-18",
+    "rate_per_day": "0.0",
+    "signed_amount": "777000.0",
+    "working_days": "0"
+   },
+   {
+    "actual_cost": "100000.0",
+    "auto_calculate": "1",
+    "budget_total": "0.0",
+    "checkin_count": "0",
+    "cutoff_time": "9:30:00.123456",
+    "date": "2026-11-18",
+    "extra_count": "0",
+    "food_cost_per_meal": "0.0",
+    "food_cost_total": "0.0",
+    "fruit_cost_per_meal": "0.0",
+    "fruit_cost_total": "0.0",
+    "fruit_grams_per_meal": "0.0",
+    "fruit_qty_kg": "0.0",
+    "guest_count": "0",
+    "notified_at": "2026-11-18 09:31:00.123456",
+    "notify_log": "ERP: OK\nEmail: OK (bep@example.com, quanly@example.com)\nRaven: chưa cài app Raven",
+    "opt_out_count": "0",
+    "send_notification": "0",
+    "so_dong": 0,
+    "total_meals": "0",
+    "variance": "100000.0"
+   }
+  ],
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "NC Chi quỹ tháng này": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": 150000.0,
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "NC Chi thực tế tháng này": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": 123000.0,
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "NC Tồn quỹ bếp ăn": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": 900000.0,
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "NC Điều chỉnh báo hôm nay": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": 5.0,
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "NC Định mức chi tháng này": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": 0.0,
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "PQ quyền trên 4 DocType theo vai trò": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "bep Daily Lunch Count": "rwcd---repes",
+   "bep Lunch Adjustment": "rwcd---repes",
+   "bep Lunch Fund Entry": "rwcds--repes",
+   "bep Lunch Settings": "------------",
+   "hr Daily Lunch Count": "rwcd---repes",
+   "hr Lunch Adjustment": "rwcd---repes",
+   "hr Lunch Fund Entry": "rwcdscarepes",
+   "hr Lunch Settings": "rwcd-----pes",
+   "kt Daily Lunch Count": "------------",
+   "kt Lunch Adjustment": "------------",
+   "kt Lunch Fund Entry": "rwcdscarepes",
+   "kt Lunch Settings": "------------",
+   "nv1 Daily Lunch Count": "rwcd---repes",
+   "nv1 Lunch Adjustment": "rwc------pes",
+   "nv1 Lunch Fund Entry": "------------",
+   "nv1 Lunch Settings": "------------",
+   "nv2 Daily Lunch Count": "rwcd---repes",
+   "nv2 Lunch Adjustment": "rwc------pes",
+   "nv2 Lunch Fund Entry": "------------",
+   "nv2 Lunch Settings": "------------"
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "RP Suất ăn hôm nay (quản trị)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "cot": [
+    "Suat"
+   ],
+   "dong": [
+    {
+     "suat": 0.0
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "RP Sổ quỹ bếp ăn (bếp)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "cot": [
+    "Ngày",
+    "Số phiếu",
+    "Loại",
+    "Hạng mục",
+    "Diễn giải",
+    "Người chi/nộp",
+    "Thu",
+    "Chi",
+    "Tồn quỹ"
+   ],
+   "dong": [
+    {
+     "chi": null,
+     "diễn_giải": "Đầu kỳ",
+     "hạng_mục": "",
+     "loại": "Số dư đầu kỳ",
+     "ngày": "2026-11-18",
+     "người_chi/nộp": "",
+     "số_phiếu": "<LF02>",
+     "thu": 1000000.0,
+     "tồn_quỹ": 900000.0
+    },
+    {
+     "chi": 100000.0,
+     "diễn_giải": "Hoa quả",
+     "hạng_mục": "Hoa quả tráng miệng",
+     "loại": "Chi",
+     "ngày": "2026-11-18",
+     "người_chi/nộp": "",
+     "số_phiếu": "<LF04>",
+     "thu": null,
+     "tồn_quỹ": 900000.0
+    },
+    {
+     "chi": 50000.0,
+     "diễn_giải": "Thắp hương",
+     "hạng_mục": "Hoa quả thắp hương",
+     "loại": "Chi",
+     "ngày": "2026-11-18",
+     "người_chi/nộp": "",
+     "số_phiếu": "<LF05>",
+     "thu": null,
+     "tồn_quỹ": 900000.0
+    },
+    {
+     "chi": null,
+     "diễn_giải": "Nộp quỹ",
+     "hạng_mục": "",
+     "loại": "Nhân viên nộp quỹ",
+     "ngày": "2026-11-18",
+     "người_chi/nộp": "BEPAN Hai",
+     "số_phiếu": "<LF13>",
+     "thu": 50000.0,
+     "tồn_quỹ": 900000.0
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "RP Sổ quỹ bếp ăn (quản trị)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "cot": [
+    "Ngày",
+    "Số phiếu",
+    "Loại",
+    "Hạng mục",
+    "Diễn giải",
+    "Người chi/nộp",
+    "Thu",
+    "Chi",
+    "Tồn quỹ"
+   ],
+   "dong": [
+    {
+     "chi": null,
+     "diễn_giải": "Đầu kỳ",
+     "hạng_mục": "",
+     "loại": "Số dư đầu kỳ",
+     "ngày": "2026-11-18",
+     "người_chi/nộp": "",
+     "số_phiếu": "<LF02>",
+     "thu": 1000000.0,
+     "tồn_quỹ": 900000.0
+    },
+    {
+     "chi": 100000.0,
+     "diễn_giải": "Hoa quả",
+     "hạng_mục": "Hoa quả tráng miệng",
+     "loại": "Chi",
+     "ngày": "2026-11-18",
+     "người_chi/nộp": "",
+     "số_phiếu": "<LF04>",
+     "thu": null,
+     "tồn_quỹ": 900000.0
+    },
+    {
+     "chi": 50000.0,
+     "diễn_giải": "Thắp hương",
+     "hạng_mục": "Hoa quả thắp hương",
+     "loại": "Chi",
+     "ngày": "2026-11-18",
+     "người_chi/nộp": "",
+     "số_phiếu": "<LF05>",
+     "thu": null,
+     "tồn_quỹ": 900000.0
+    },
+    {
+     "chi": null,
+     "diễn_giải": "Nộp quỹ",
+     "hạng_mục": "",
+     "loại": "Nhân viên nộp quỹ",
+     "ngày": "2026-11-18",
+     "người_chi/nộp": "BEPAN Hai",
+     "số_phiếu": "<LF13>",
+     "thu": 50000.0,
+     "tồn_quỹ": 900000.0
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "RP Thống kê suất ăn trưa theo tháng (quản trị)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "cot": [
+    "Tháng",
+    "Số ngày",
+    "Tổng suất",
+    "Suất khách",
+    "TB suất/ngày",
+    "Thực phẩm (định mức)",
+    "Hoa quả (định mức)",
+    "Tổng định mức",
+    "Chi thực tế",
+    "Chênh lệch"
+   ],
+   "dong": [
+    {
+     "chi_thực_tế": 123000.0,
+     "chênh_lệch": 100000.0,
+     "hoa_quả_(định_mức)": 0.0,
+     "suất_khách": 0.0,
+     "số_ngày": 3,
+     "tb_suất/ngày": 0.0,
+     "tháng": "2026-11",
+     "thực_phẩm_(định_mức)": 0.0,
+     "tổng_suất": 0.0,
+     "tổng_định_mức": 0.0
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "RP Thống kê theo tháng (nhân viên không có quyền)": {
+  "chuong": [],
+  "email": [],
+  "loi": "PermissionError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "You don't have access to Report: Thống kê suất ăn trưa theo tháng",
+  "zalo": []
+ },
+ "WB01 trang /bep-an (khách)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "co_form_bao_an": false,
+   "co_ung_dung_bep_an": true,
+   "goi_api_bep_an_ngay": true,
+   "status": 200
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "WB02 trang /bep-an (nhân viên)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "co_form_bao_an": false,
+   "co_ung_dung_bep_an": true,
+   "goi_api_bep_an_ngay": true,
+   "status": 200
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ },
+ "WB03 form /bao-an-trua/new (nhân viên)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "co_form_bao_an": true,
+   "co_ung_dung_bep_an": false,
+   "goi_api_bep_an_ngay": false,
+   "status": 200
+  },
+  "msgprint": [],
+  "ok": true,
+  "zalo": []
+ }
+}
