@@ -103,7 +103,14 @@ doctype_js = {
 		# Sinh mã vật tư: mã dự kiến, phần còn thiếu, vật tư cùng mã hàng NCC; NCC mặc định
 		# ở bảng Supplier Items — trước đây nằm trong erpnext/stock/doctype/item/item.js.
 		"public/js/material_code/item.js",
+		# Đồ dùng văn phòng: mặt hàng nhóm KVP-01..04 tự điền NCC, kho, tài khoản chi phí —
+		# trước đây là Client Script "Item - Mac dinh do dung van phong" trong database.
+		"do_dung_van_phong/js/item.js",
 	],
+	# Đồ dùng văn phòng: phiếu kho / kiểm kê liên quan Kho văn phòng chỉ cho chọn nhóm
+	# KVP-01..04 — trước đây là hai Client Script "... - Che do do dung van phong".
+	"Stock Entry": "do_dung_van_phong/js/stock_entry.js",
+	"Stock Reconciliation": "do_dung_van_phong/js/stock_reconciliation.js",
 	# Sinh mã vật tư: khóa Mã thương hiệu / Mã nhóm đã lưu.
 	"Brand": "public/js/material_code/brand.js",
 	"Item Group": "public/js/material_code/item_group.js",
@@ -178,6 +185,8 @@ before_install = [
 	"miyano_erp.miyano_jira.setup.ensure_roles",
 	# Mua bán: ghi nhớ site đã mang các tuỳ biến mua/bán hay chưa.
 	"miyano_erp.miyano_buying_selling.setup.before_install",
+	# Đồ dùng văn phòng: workspace tạo tay trên site gốc (module Stock) nhường cho module.
+	"miyano_erp.do_dung_van_phong.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -200,6 +209,8 @@ after_install = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
 	"miyano_erp.miyano_buying_selling.setup.after_install",
+	# Đồ dùng văn phòng: tắt 3 Client Script cũ, gieo khối HTML của workspace nếu thiếu.
+	"miyano_erp.do_dung_van_phong.setup.after_install",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
