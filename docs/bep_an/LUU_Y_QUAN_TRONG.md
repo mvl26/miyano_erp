@@ -53,21 +53,34 @@ cũng đạt bài đối chiếu.
 Sau khi lên: Bếp ăn **không còn cần** `server_script_enabled`. Nếu ai đó bật lại một script cũ, nó
 chạy song song với code (thông báo gửi hai lần, phiếu 9:30 lưu hai lần). Sửa nghiệp vụ thì sửa trong module.
 
-### Kiểm trước khi chạy install-app (không thuộc Bếp ăn)
+### Stock Settings có 11 dòng DocField trùng (không thuộc Bếp ăn)
 
-Trên site thử ERPNext 15.83 (gốc, và bản erpnext đã sửa cũng vậy), `install-app miyano_erp` bản
-develop dừng giữa chừng ở `miyano_material_code.setup.after_migrate`:
-`UniqueFieldnameError: Stock Settings: Fieldname quality_inspection_settings_section appears
-multiple times`. Nguyên nhân: `field_order` của Stock Settings trong ERPNext 15.83 khai trùng 11
-tên trường, `DocType.prepare_for_import` của Frappe tạo dòng DocField trùng theo, rồi mọi lần lưu
-Custom Field trên Stock Settings đều bị kiểm trùng tên chặn lại. Kiểm trên site gốc (chỉ đọc):
+`field_order` của Stock Settings trong ERPNext 15.83 (và bản erpnext đã sửa) khai hai lần 11 trường
+(khối Stock Reservation và khối Quality Inspection). Mỗi lần đồng bộ DocType từ JSON,
+`DocType.prepare_for_import` của Frappe tạo dòng DocField cho cả hai lần. Site gốc có đúng 11 dòng
+trùng đó (kiểm ngày 06/12/2026). Hệ quả: thêm Custom Field vào Stock Settings đều bị chặn với
+`UniqueFieldnameError: ... appears multiple times`.
+
+Trong miyano_erp, chỉ phần sinh mã vật tư (`miyano_material_code.setup.after_migrate`) thêm Custom
+Field vào Stock Settings, và chỉ khi erpnext **không còn** `erpnext/stock/item_code_rule.py`:
+
+- erpnext đã sửa, nhánh develop hiện nay (còn tệp đó): phần này bỏ qua, install-app / migrate không
+  gặp lỗi;
+- ERPNext gốc (site thử): install-app dừng ở lỗi trên. Trên site thử, các dòng trùng đã được xoá
+  (giữ dòng `idx` nhỏ nhất) trước khi cài — bước chuẩn bị site thử, không phải bước của module.
+
+Kiểm (chỉ đọc, trong thư mục bench):
 
 ```bash
+ls apps/erpnext/erpnext/stock/item_code_rule.py
 bench --site <site> mariadb -e "select fieldname, count(*) from tabDocField where parent='Stock Settings' group by fieldname having count(*) > 1"
 ```
 
-Có dòng nào thì phải xử lý trước khi cài. Trên site thử, các dòng trùng đã được xoá (giữ dòng
-`idx` nhỏ nhất) trước khi cài — đó là bước chuẩn bị site thử, không phải bước của module này.
+Ngày bỏ quy tắc sinh mã vật tư khỏi erpnext đã sửa: xoá dòng trùng bằng tay trước khi migrate
+**không đủ**, vì JSON của Stock Settings đổi nên migrate đồng bộ lại DocType và tạo lại dòng trùng
+ngay trước `after_migrate`. Phải bỏ 11 tên trùng khỏi `field_order` trong `stock_settings.json` cùng
+lần đó, giữ lần xuất hiện thứ hai (tab Stock Reservation sau tab Serial & Batch, mục Quality
+Inspection trong tab Quality): đó là thứ tự ERPNext version-15 mới hơn đã sửa.
 
 ### Xuất lại trước ngày lên
 
