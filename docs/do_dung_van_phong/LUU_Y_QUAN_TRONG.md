@@ -49,18 +49,34 @@ Cả hai đường đều:
 Không cần `bench build`: file JS khai trong `doctype_js` được máy chủ đọc và gửi kèm metadata của
 form, không qua bước build. install-app / migrate đã xoá cache; người dùng chỉ cần tải lại trang.
 
-Trước khi chạy install-app / migrate, kiểm Stock Settings có dòng DocField trùng không (chỉ đọc):
+### Stock Settings có 11 dòng DocField trùng (không thuộc module này)
+
+`field_order` của Stock Settings trong ERPNext 15.83 (và bản erpnext đã sửa) khai hai lần 11 trường
+(khối Stock Reservation và khối Quality Inspection). Mỗi lần đồng bộ DocType từ JSON,
+`DocType.prepare_for_import` của Frappe tạo dòng DocField cho cả hai lần. Site gốc có đúng 11 dòng
+trùng đó (kiểm ngày 06/12/2026). Hệ quả: thêm Custom Field vào Stock Settings đều bị chặn với
+`UniqueFieldnameError: ... appears multiple times`.
+
+Trong miyano_erp, chỉ phần sinh mã vật tư (`miyano_material_code.setup.after_migrate`) thêm Custom
+Field vào Stock Settings, và chỉ khi erpnext **không còn** `erpnext/stock/item_code_rule.py`:
+
+- erpnext đã sửa, nhánh develop hiện nay (còn tệp đó): phần này bỏ qua, install-app / migrate không
+  gặp lỗi;
+- ERPNext gốc (site thử): install-app dừng ở lỗi trên. Trên site thử, các dòng trùng đã được xoá
+  (giữ dòng `idx` nhỏ nhất) trước khi cài — bước chuẩn bị site thử, không phải bước của module.
+
+Kiểm (chỉ đọc, trong thư mục bench):
 
 ```bash
+ls apps/erpnext/erpnext/stock/item_code_rule.py
 bench --site <site> mariadb -e "select fieldname, count(*) from tabDocField where parent='Stock Settings' group by fieldname having count(*) > 1"
 ```
 
-Có dòng trả về thì install-app miyano_erp (cả bản develop, không riêng module này) dừng ở
-`UniqueFieldnameError` khi `after_migrate` của phần sinh mã vật tư thêm Custom Field vào Stock
-Settings. Nguyên nhân: `field_order` của Stock Settings trong ERPNext 15.83 khai trùng 11 tên trường,
-`DocType.prepare_for_import` của Frappe tạo dòng DocField trùng theo. Phải xử lý trước khi cài. Trên
-site thử, các dòng trùng đã được xoá (giữ dòng `idx` nhỏ nhất) trước khi cài — đó là bước chuẩn bị
-site thử, không phải bước của module này.
+Ngày bỏ quy tắc sinh mã vật tư khỏi erpnext đã sửa: xoá dòng trùng bằng tay trước khi migrate
+**không đủ**, vì JSON của Stock Settings đổi nên migrate đồng bộ lại DocType và tạo lại dòng trùng
+ngay trước `after_migrate`. Phải bỏ 11 tên trùng khỏi `field_order` trong `stock_settings.json` cùng
+lần đó, giữ lần xuất hiện thứ hai (tab Stock Reservation sau tab Serial & Batch, mục Quality
+Inspection trong tab Quality): đó là thứ tự ERPNext version-15 mới hơn đã sửa.
 
 ## Dữ liệu danh mục mà file JS nhắc tên (module KHÔNG gieo)
 
