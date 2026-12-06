@@ -64,8 +64,8 @@ trùng đó (kiểm ngày 06/12/2026). Hệ quả: thêm Custom Field vào Stock
 Trong miyano_erp, chỉ phần sinh mã vật tư (`miyano_material_code.setup.after_migrate`) thêm Custom
 Field vào Stock Settings, và chỉ khi erpnext **không còn** `erpnext/stock/item_code_rule.py`:
 
-- erpnext đã sửa, nhánh develop hiện nay (còn tệp đó): phần này bỏ qua, install-app / migrate không
-  gặp lỗi;
+- erpnext đã sửa, nhánh develop hiện nay, và erpnext trên site gốc (còn tệp đó, kiểm ngày
+  06/12/2026): phần này bỏ qua, install-app / migrate không gặp lỗi. Không cần sửa database site gốc;
 - ERPNext gốc (site thử): install-app dừng ở lỗi trên. Trên site thử, các dòng trùng đã được xoá
   (giữ dòng `idx` nhỏ nhất) trước khi cài — bước chuẩn bị site thử, không phải bước của module.
 
