@@ -92,7 +92,8 @@ code giữ lại, không nối vào đâu.
 
 Hệ quả của script tính suất đang tắt (đúng như site gốc hôm nay): phiếu suất ăn không tự tính
 số suất, định mức chi; `budget_total` = 0 nên thẻ "Định mức chi tháng này" = 0 và chênh lệch =
-chi thực tế. **[Chưa kiểm]** việc tắt ngày 10/11 là cố ý hay không — hỏi người dùng trước khi bật.
+chi thực tế. Người dùng xác nhận ngày 06/12/2026: tắt script tính suất ngày 10/11 là **cố ý**, nên
+khi lên app vẫn để tắt.
 
 ## Phiên bản Python của máy ERP
 
@@ -104,13 +105,14 @@ tách nhau, nên:
   không phải Administrator;
 - Python 3.12 trở lên (PEP 709): chạy bình thường.
 
-Máy ERP chạy Ubuntu 24.04 (Python hệ thống 3.12), nên kết quả chuẩn `tests/goc/ket_qua_goc.json`
-được ghi bằng Python 3.12. **[Chưa kiểm]** Python của env bench trên máy ERP:
-`~/frappe-bench/env/bin/python --version`. Nếu là 3.10 / 3.11 thì trên site gốc hôm nay HCNS, kế
-toán, bếp đều không lưu được phiếu quỹ, còn sau khi lên app thì lưu được — một thay đổi hành vi
-cần báo trước. Script "Tính suất & chi phí" có cùng dạng (`excl_emps`, `first`).
+Env bench trên máy ERP chạy **Python 3.12** (người dùng xác nhận ngày 06/12/2026), nên trên site gốc
+script chạy bình thường và lưu được phiếu quỹ. Kết quả chuẩn `tests/goc/ket_qua_goc.json` được ghi
+bằng Python 3.12, cùng bản với production, nên lên app không đổi hành vi. Script "Tính suất & chi
+phí" có cùng dạng (`excl_emps`, `first`).
 
-Code của module là hàm Python thường nên chạy như nhau trên 3.10 – 3.12 (bài đối chiếu đạt trên cả hai).
+Code của module là hàm Python thường nên chạy như nhau trên 3.10 – 3.12 (bài đối chiếu đạt trên cả
+hai). Nếu sau này dựng site gốc trên bench Python 3.10 / 3.11 để đối chiếu thì script gốc sẽ lỗi
+`NameError`, còn module thì không: đó là khác biệt của môi trường thử, không phải lỗi tách.
 
 ## Vai trò "Bếp ăn"
 
@@ -134,9 +136,9 @@ Lunch Settings nên không bị ảnh hưởng.
   Settings (trường Password). Lỗi mạng chỉ ghi vào `notify_log`, không chặn lưu phiếu.
 - **Raven**: gửi vào kênh `raven_channel` nếu có app Raven; không có thì ghi "chưa cài app Raven".
 - Trường `reminder_*`, `fund_receiver`, VietQR của Lunch Settings / Lunch Fund Entry: không script
-  nào trong 10 script dùng. **[Chưa kiểm]** app khác trên site gốc (erp_ai, miyano_portal,
-  miyano_pda...) có dùng không: `grep -rln "Lunch Fund Entry\|Lunch Settings\|reminder_sent_at" ~/frappe-bench/apps/*/`.
-  Tên DocType không đổi nên code như thế vẫn chạy.
+  nào trong 10 script dùng. App khác trên máy ERP cũng không dùng: ngày 06/12/2026 lệnh
+  `grep -rln "Lunch Fund Entry\|Lunch Settings\|reminder_sent_at" ~/frappe-bench/apps/*/` không trả
+  về tệp nào. Các trường này chỉ là dữ liệu, không có code đọc.
 - Trường `custom_lunch*` trên Attendance, Shift Type, Salary Slip, Salary Structure Assignment,
   Employee (tạo 29/07 và 03/12/2026) thuộc chấm công / tính lương, **không** thuộc module này.
 
