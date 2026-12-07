@@ -174,6 +174,18 @@ Lunch Settings nên không bị ảnh hưởng.
   nhưng thông điệp khác (script API của Frappe không có thông điệp). Bài đối chiếu chỉ so loại lỗi.
 - Báo cáo "Sổ quỹ bếp ăn" hiện cùng một "Tồn quỹ" cho mọi dòng trong một ngày — đúng như site gốc,
   giữ nguyên.
+- **Thẻ "Custom Documents" trên workspace.** Frappe tự thêm thẻ này vào workspace, liệt kê các DocType
+  **tạo tay** thuộc module của workspace (`frappe.desk.desktop.get_custom_reports_and_doctypes`, khi
+  workspace không bật "Hide Custom DocTypes and Reports"). Trên site gốc, workspace "Bếp ăn" và các
+  workspace module HR của hrms không bật cờ đó ("HR", "Leaves", "Employee Lifecycle"...) đều có thẻ này
+  với Daily Lunch Count, Lunch Adjustment, Lunch Fund Entry, Lunch Settings (kiểm trên site đối chứng
+  ngày 07/12/2026). Sau khi lên, 4 DocType đó là DocType chuẩn của module Bep An nên không còn trong thẻ;
+  workspace "Bếp ăn" (nay thuộc Bep An, không có DocType tạo tay) không còn thẻ này. Module không tự
+  thêm liên kết vào workspace trên site gốc; muốn giữ thì thêm trên giao diện sau khi lên. Bộ kịch bản không so trang workspace nên không bắt được khác
+  biệt này (module Truyền thông nội bộ có so, và gặp đúng khác biệt đó).
+- **Notification Log có cột `app`.** Frappe 15.120 tự điền `app` theo DocType của chứng từ: trên site
+  gốc là rỗng (DocType tạo tay), sau khi lên là `miyano_erp`. Chuông trên desk không lọc theo `app`
+  nên người dùng thấy như cũ.
 
 ## Kiểm chứng tương đương với site gốc
 
