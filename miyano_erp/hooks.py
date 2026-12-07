@@ -109,6 +109,10 @@ doctype_js = {
 		# ở bảng Supplier Items — trước đây nằm trong erpnext/stock/doctype/item/item.js.
 		"public/js/material_code/item.js",
 	],
+	# Helpdesk: nút Tạo Task / Tạo Maintenance Visit trên HD Ticket (màn hình desk) và ghi phiếu
+	# bảo trì ngược về HD Ticket.
+	"HD Ticket": "public/js/miyano_helpdesk/hd_ticket.js",
+	"Maintenance Visit": "public/js/miyano_helpdesk/maintenance_visit.js",
 	# Sinh mã vật tư: khóa Mã thương hiệu / Mã nhóm đã lưu.
 	"Brand": "public/js/material_code/brand.js",
 	"Item Group": "public/js/material_code/item_group.js",
@@ -201,6 +205,8 @@ before_install = [
 	"miyano_erp.miyano_buying_selling.setup.before_install",
 	# Cảnh báo hạn dùng: Script Report của site chính nhường chỗ cho báo cáo của module.
 	"miyano_erp.expiry_alert.setup.before_install",
+	# Helpdesk: DocType "Phan He ERP" của site chính nhường chỗ cho DocType của module.
+	"miyano_erp.miyano_helpdesk.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -225,6 +231,8 @@ after_install = [
 	"miyano_erp.miyano_buying_selling.setup.after_install",
 	# Cảnh báo hạn dùng: trường "HSD tối thiểu khi xuất" trên Item / Item Group, thẻ số, tắt script cũ.
 	"miyano_erp.expiry_alert.setup.after_install",
+	# Helpdesk: trường trên HD Ticket / Task (site có app helpdesk), danh mục Phân hệ ERP, tắt script cũ.
+	"miyano_erp.miyano_helpdesk.setup.after_install",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
@@ -255,6 +263,8 @@ after_migrate = [
 	"miyano_erp.miyano_buying_selling.setup.after_migrate",
 	# Cảnh báo hạn dùng: chỉ tạo trường tuỳ biến còn thiếu.
 	"miyano_erp.expiry_alert.setup.after_migrate",
+	# Helpdesk: chỉ tạo trường tuỳ biến còn thiếu trên HD Ticket / Task (site có app helpdesk).
+	"miyano_erp.miyano_helpdesk.setup.after_migrate",
 	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (module Access; cờ `mvl_rbac_enabled`, tắt thì
 	# không làm gì). Ma trận là nguồn quyền duy nhất, nên sync chạy sau mọi hook tự cấp vai
 	# trò / quyền ở trên (R-19). Trên bản erpnext đã sửa, sync đứng cuối after_migrate của
@@ -464,7 +474,13 @@ doc_events = {
 	# giao (`miyano_erp/access/assign_share.py`; Assign To huỷ là ToDo sang Cancelled nên cần cả
 	# `on_update`).
 	"ToDo": {
-		"after_insert": ["miyano_erp.access.assign_share.on_todo_change"],
+		"after_insert": [
+			"miyano_erp.access.assign_share.on_todo_change",
+			# Helpdesk: giao HD Ticket thì gửi email cho người được giao, rồi tạo Task cho họ
+			# (thứ tự chạy của hai Server Script gốc).
+			"miyano_erp.miyano_helpdesk.giao_viec.email_khi_duoc_giao",
+			"miyano_erp.miyano_helpdesk.giao_viec.tao_task_khi_duoc_giao",
+		],
 		"on_update": ["miyano_erp.access.assign_share.on_todo_change"],
 		"on_trash": ["miyano_erp.access.assign_share.on_todo_change"],
 	},
@@ -473,6 +489,23 @@ doc_events = {
 	# trực tiếp; đổi vai trò của User được phát hiện ở móc `on_update` của User.
 	"User": {
 		"on_update": "miyano_erp.access.audit_mail.on_change",
+	},
+	# Helpdesk (HD Ticket là DocType của app helpdesk; site không cài thì các móc này không chạy):
+	# khách hàng mặc định, đếm thời gian xử lý.
+	# `ticket.tu_hoan_thanh_task` (phiếu xử lý xong thì Task liên quan tự hoàn thành) CHƯA được
+	# nối vào `on_update`: trên site chính Server Script này lỗi ở `frappe.parse_json` nên Task
+	# chưa từng tự hoàn thành; nối vào là bật một việc mới. Chờ quyết định — xem
+	# docs/miyano_helpdesk/LUU_Y_QUAN_TRONG.md.
+	"HD Ticket": {
+		"before_insert": "miyano_erp.miyano_helpdesk.ticket.mac_dinh_khach_hang",
+		"validate": "miyano_erp.miyano_helpdesk.ticket.dem_thoi_gian_khi_luu",
+	},
+	# Helpdesk: Khách hàng / NCC của ERP có sẵn trong danh sách khách hàng của helpdesk.
+	"Customer": {
+		"on_update": "miyano_erp.miyano_helpdesk.ticket.dong_bo_khach_hang",
+	},
+	"Supplier": {
+		"on_update": "miyano_erp.miyano_helpdesk.ticket.dong_bo_nha_cung_cap",
 	},
 	**{
 		doctype: {
@@ -721,6 +754,8 @@ scheduler_events = {
 	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
 	"hourly": [
 		"miyano_erp.miyano_debt_reconciliation.tasks.hourly",
+		# Helpdesk: cập nhật thời gian xử lý của các phiếu hỗ trợ đang mở.
+		"miyano_erp.miyano_helpdesk.ticket.dem_thoi_gian_moi_gio",
 	],
 	"daily": [
 		# TBYT: đồng bộ hiệu lực chứng từ hồ sơ pháp lý theo ngày hết hạn.
