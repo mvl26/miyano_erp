@@ -1065,7 +1065,6 @@ Workspace chỉ ảnh hưởng giao diện. Roles của Workspace chuẩn bị g
 | HR, Employee Lifecycle, Recruitment | HU, HM, VW (Recruitment thêm DH) |
 | Shift & Attendance, Leaves, Performance, Expense Claims, Tax & Benefits | EMP, HU, HM, DH, VW |
 | Payroll, Salary Payout | HM, AM, VW |
-| Thong Bao | SNA |
 | Website | WM, MK |
 | Integrations, Manufacturing, Build, Users, Welcome Workspace | SYS |
 | IMM Operations | assetcore – ngoài phạm vi |
