@@ -124,3 +124,19 @@ chạy được trên site đối chứng phải đổi đúng câu `str.format`
 "Dong bo workflow khi Huy" kiểm bằng test đơn vị vì ERPNext gốc không có `workflow_state` trên
 đơn bán. Hai nhánh miễn trừ của "Chặn Submit PI" (phiếu trả hàng, hóa đơn đầu kỳ) cũng kiểm
 bằng test đơn vị.
+
+## Đợt 4 — báo cáo "Bảng theo dõi chứng từ Mua hàng - Bán hàng"
+
+Script Report cùng tên của site chính (350 dòng script lưu trong database, 22 cột, 6 chế độ xem,
+song ngữ Việt/Anh, biểu đồ doanh thu theo khách hàng) nay là báo cáo chuẩn của module:
+`report/bảng_theo_dõi_chứng_từ_mua_hàng___bán_hàng/` (`.py` chuyển cơ học từ script gốc, `.js`
+là đoạn JS gốc). Patch `chuyen_bao_cao` chuyển bản ghi trên site chính thành báo cáo chuẩn.
+
+- Báo cáo dùng `Purchase Order.custom_so_theo_doi` và `custom_khong_can_so` (đã có trong
+  `form_dot_2.json`) và bảng Fast EInvoice Document của module HĐĐT.
+- Khác script gốc đúng một chỗ: cột "Nguồn đơn" đọc `Sales Order.custom_nguon_don` (trường của
+  cổng khách hàng) khi site có trường đó; site không có thì coi như trống ("Nội bộ").
+- Kiểm chứng (`tests/test_bao_cao_theo_doi_chung_tu.py`): cùng dữ liệu, 11 bộ lọc tiếng Việt, 5
+  chế độ xem tiếng Anh và chế độ xuất file được chạy qua script gốc trong sandbox của Frappe và
+  qua `execute` của module, so cột, dòng, bảng doanh thu, biểu đồ, thẻ tổng. Site thử không có
+  trường `custom_nguon_don` nên giá trị "Nguồn đơn" của cổng khách hàng chưa được kiểm.

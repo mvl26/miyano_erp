@@ -262,6 +262,8 @@ after_install = [
 	"miyano_erp.miyano_hr.setup.after_install",
 	# Đào tạo: tắt 8 Client Script cũ.
 	"miyano_erp.miyano_education.patches.v1_0.tat_script_cu.execute",
+	# Báo cáo: gieo các báo cáo tạo tay của site chính mà site chưa có.
+	"miyano_erp.miyano_reports.setup.after_install",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
@@ -300,6 +302,8 @@ after_migrate = [
 	"miyano_erp.miyano_crm.setup.after_migrate",
 	# Nhân sự: vai trò và trường tuỳ biến còn thiếu.
 	"miyano_erp.miyano_hr.setup.after_migrate",
+	# Báo cáo: gieo báo cáo còn thiếu (kể cả báo cáo của app vừa được cài thêm).
+	"miyano_erp.miyano_reports.setup.after_migrate",
 	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (module Access; cờ `mvl_rbac_enabled`, tắt thì
 	# không làm gì). Ma trận là nguồn quyền duy nhất, nên sync chạy sau mọi hook tự cấp vai
 	# trò / quyền ở trên (R-19). Trên bản erpnext đã sửa, sync đứng cuối after_migrate của

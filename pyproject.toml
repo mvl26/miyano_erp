@@ -72,6 +72,7 @@ typing-modules = ["frappe.types.DF"]
 "miyano_erp/miyano_crm/**" = ["RUF001", "RUF002", "RUF003"]
 "miyano_erp/miyano_office/**" = ["RUF001", "RUF002", "RUF003"]
 "miyano_erp/miyano_hr/**" = ["RUF001", "RUF002", "RUF003"]
+"miyano_erp/miyano_reports/**" = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.format]
 quote-style = "double"

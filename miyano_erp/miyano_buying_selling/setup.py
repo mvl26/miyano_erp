@@ -64,7 +64,11 @@ def da_co_tuy_bien() -> bool:
 
 
 def before_install():
+	from miyano_erp.miyano_buying_selling.patches.v1_0 import chuyen_bao_cao
+
 	frappe.flags.buying_selling_moi = not da_co_tuy_bien()
+	# `install-app` không chạy patch: Script Report của site chính nhường chỗ cho báo cáo của module.
+	chuyen_bao_cao.execute()
 
 
 def after_install():

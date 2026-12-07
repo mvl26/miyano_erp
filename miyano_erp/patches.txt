@@ -10,6 +10,8 @@ miyano_erp.patches.tach_app.chuyen_module_def_supply_notification
 miyano_erp.contract_management.patches.v1_0.chuyen_doctype_tuy_bien
 # Cảnh báo hạn dùng: Script Report trong database nhường chỗ cho báo cáo của module.
 miyano_erp.expiry_alert.patches.v1_0.chuyen_bao_cao
+# Mua bán: Script Report theo dõi chứng từ mua - bán nhường chỗ cho báo cáo của module.
+miyano_erp.miyano_buying_selling.patches.v1_0.chuyen_bao_cao
 # Helpdesk: DocType "Phan He ERP" tạo tay trên site chính trở thành DocType của app.
 miyano_erp.miyano_helpdesk.patches.v1_0.chuyen_doctype_tuy_bien
 # Hành chính: DocType "Daily Uniform 5S Check" tạo tay trên site chính trở thành DocType của app.
