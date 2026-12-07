@@ -1,0 +1,188 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:MNB-{YYYY}-{#####}",
+ "creation": "2026-10-25 12:39:54.794090",
+ "description": "B\u00e0i \u0111\u0103ng tr\u00ean M\u1ea1ng n\u1ed9i b\u1ed9 Miyano (/mang-noi-bo)",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "category",
+  "pinned",
+  "cb1",
+  "tom_tat",
+  "edited_on",
+  "sec_nd",
+  "content",
+  "mentions",
+  "sec_kd",
+  "kudos_to",
+  "kudos_badge",
+  "sec_ev",
+  "event_start",
+  "event_location",
+  "sec_poll",
+  "poll_options",
+  "poll_multi"
+ ],
+ "fields": [
+  {
+   "default": "Th\u1ea3o lu\u1eadn",
+   "fieldname": "category",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Chuy\u00ean m\u1ee5c",
+   "options": "Th\u1ea3o lu\u1eadn\nTin c\u00f4ng ty\nKhen ng\u1ee3i\nH\u1ecfi \u0111\u00e1p\nS\u1ef1 ki\u1ec7n\nChia s\u1ebb ki\u1ebfn th\u1ee9c\nTh\u0103m d\u00f2 \u00fd ki\u1ebfn",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "pinned",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ghim l\u00ean \u0111\u1ea7u"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tom_tat",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "T\u00f3m t\u1eaft",
+   "length": 180,
+   "read_only": 1
+  },
+  {
+   "fieldname": "edited_on",
+   "fieldtype": "Datetime",
+   "label": "S\u1eeda l\u1ea7n cu\u1ed1i",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sec_nd",
+   "fieldtype": "Section Break",
+   "label": "N\u1ed9i dung"
+  },
+  {
+   "fieldname": "content",
+   "fieldtype": "Text Editor",
+   "label": "N\u1ed9i dung"
+  },
+  {
+   "description": "JSON danh s\u00e1ch user",
+   "fieldname": "mentions",
+   "fieldtype": "Small Text",
+   "label": "Ng\u01b0\u1eddi \u0111\u01b0\u1ee3c nh\u1eafc",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sec_kd",
+   "fieldtype": "Section Break",
+   "label": "Khen ng\u1ee3i"
+  },
+  {
+   "description": "JSON danh s\u00e1ch user",
+   "fieldname": "kudos_to",
+   "fieldtype": "Small Text",
+   "label": "Khen ng\u1ee3i \u0111\u1ed3ng nghi\u1ec7p"
+  },
+  {
+   "fieldname": "kudos_badge",
+   "fieldtype": "Data",
+   "label": "Huy hi\u1ec7u"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sec_ev",
+   "fieldtype": "Section Break",
+   "label": "S\u1ef1 ki\u1ec7n"
+  },
+  {
+   "fieldname": "event_start",
+   "fieldtype": "Datetime",
+   "label": "Th\u1eddi gian s\u1ef1 ki\u1ec7n"
+  },
+  {
+   "fieldname": "event_location",
+   "fieldtype": "Data",
+   "label": "\u0110\u1ecba \u0111i\u1ec3m"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sec_poll",
+   "fieldtype": "Section Break",
+   "label": "Th\u0103m d\u00f2 \u00fd ki\u1ebfn"
+  },
+  {
+   "fieldname": "poll_options",
+   "fieldtype": "Small Text",
+   "label": "C\u00e1c l\u1ef1a ch\u1ecdn (m\u1ed7i d\u00f2ng 1 l\u1ef1a ch\u1ecdn)"
+  },
+  {
+   "default": "0",
+   "fieldname": "poll_multi",
+   "fieldtype": "Check",
+   "label": "Cho ch\u1ecdn nhi\u1ec1u"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-10-25 12:39:54.794090",
+ "modified_by": "Administrator",
+ "module": "Miyano Truyen Thong Noi Bo",
+ "name": "Intranet Post",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "show_title_field_in_link": 1,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "tom_tat"
+}

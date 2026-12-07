@@ -1,0 +1,15 @@
+{
+ "M\u1ea1ng n\u1ed9i b\u1ed9 - m\u1edf b\u00e0i tr\u00ean giao di\u1ec7n web": {
+  "creation": "2026-10-25 13:05:12.621029",
+  "docstatus": 0,
+  "doctype": "Client Script",
+  "dt": "Intranet Post",
+  "enabled": 1,
+  "idx": 0,
+  "modified": "2026-10-25 13:05:12.621029",
+  "module": "Truy\u1ec1n th\u00f4ng n\u1ed9i b\u1ed9",
+  "name": "M\u1ea1ng n\u1ed9i b\u1ed9 - m\u1edf b\u00e0i tr\u00ean giao di\u1ec7n web",
+  "script": "frappe.ui.form.on('Intranet Post', {\n    refresh(frm) {\n        if (frm.is_new()) return;\n        const url = '/mang-noi-bo?p=' + encodeURIComponent(frm.doc.name);\n        frm.add_custom_button(__('Xem tr\u00ean M\u1ea1ng n\u1ed9i b\u1ed9'), () => window.open(url, '_self'));\n        // Nh\u00e2n vi\u00ean th\u01b0\u1eddng (b\u1ea5m t\u1eeb th\u00f4ng b\u00e1o) \u0111\u01b0\u1ee3c chuy\u1ec3n th\u1eb3ng sang giao di\u1ec7n M\u1ea1ng n\u1ed9i b\u1ed9\n        if (!frappe.user.has_role('System Manager') && !frappe.user.has_role('HR Manager')) {\n            window.location.href = url;\n        }\n    }\n});",
+  "view": "Form"
+ }
+}

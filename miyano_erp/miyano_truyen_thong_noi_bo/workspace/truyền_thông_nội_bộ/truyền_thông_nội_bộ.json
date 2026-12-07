@@ -1,0 +1,168 @@
+{
+ "charts": [
+  {
+   "chart_name": "Th\u00f4ng b\u00e1o ph\u00e1t h\u00e0nh theo th\u00e1ng",
+   "label": "Th\u00f4ng b\u00e1o ph\u00e1t h\u00e0nh theo th\u00e1ng"
+  },
+  {
+   "chart_name": "Th\u00f4ng b\u00e1o theo lo\u1ea1i",
+   "label": "Th\u00f4ng b\u00e1o theo lo\u1ea1i"
+  }
+ ],
+ "content": "[{\"id\":\"h1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>T\u1ed5ng quan</b></span>\",\"col\":12}},{\"id\":\"n1\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"T\u1ed5ng th\u00f4ng b\u00e1o \u0111\u00e3 ph\u00e1t h\u00e0nh\",\"col\":4}},{\"id\":\"n2\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Ph\u00e1t h\u00e0nh trong th\u00e1ng n\u00e0y\",\"col\":4}},{\"id\":\"n3\",\"type\":\"number_card\",\"data\":{\"number_card_name\":\"Th\u00f4ng b\u00e1o kh\u1ea9n\",\"col\":4}},{\"id\":\"sp1\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"h2\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Thao t\u00e1c nhanh</b></span>\",\"col\":12}},{\"id\":\"a1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"So\u1ea1n th\u00f4ng b\u00e1o m\u1edbi\",\"col\":3}},{\"id\":\"a2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"B\u1ea3n nh\u00e1p ch\u1edd ph\u00e1t h\u00e0nh\",\"col\":3}},{\"id\":\"a3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Nh\u1eadt k\u00fd email \u0111\u00e3 g\u1eedi\",\"col\":3}},{\"id\":\"a4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"B\u00e1o c\u00e1o th\u00f4ng b\u00e1o (b\u1ea3ng)\",\"col\":3}},{\"id\":\"sp2\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"h3\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>L\u1ecbch s\u1eed th\u00f4ng b\u00e1o theo th\u1eddi gian</b></span>\",\"col\":12}},{\"id\":\"c1\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Th\u00f4ng b\u00e1o ph\u00e1t h\u00e0nh theo th\u00e1ng\",\"col\":7}},{\"id\":\"c2\",\"type\":\"chart\",\"data\":{\"chart_name\":\"Th\u00f4ng b\u00e1o theo lo\u1ea1i\",\"col\":5}},{\"id\":\"ql\",\"type\":\"quick_list\",\"data\":{\"quick_list_name\":\"M\u1edbi ph\u00e1t h\u00e0nh g\u1ea7n \u0111\u00e2y\",\"col\":12}},{\"id\":\"sp3\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"h4\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Xem l\u1ea1i theo ph\u00e2n lo\u1ea1i</b></span>\",\"col\":12}},{\"id\":\"b0\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"T\u1ea5t c\u1ea3 th\u00f4ng b\u00e1o \u0111\u00e3 ph\u00e1t h\u00e0nh\",\"col\":3}},{\"id\":\"b1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Th\u00f4ng b\u00e1o chung\",\"col\":3}},{\"id\":\"b2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Quy \u0111\u1ecbnh - Ch\u00ednh s\u00e1ch\",\"col\":3}},{\"id\":\"b3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Nh\u00e2n s\u1ef1\",\"col\":3}},{\"id\":\"b4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"S\u1ef1 ki\u1ec7n - \u0110\u00e0o t\u1ea1o\",\"col\":3}},{\"id\":\"b5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Kh\u1ea9n\",\"col\":3}},{\"id\":\"sp4\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"h5\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Xem l\u1ea1i theo ph\u1ea1m vi g\u1eedi</b></span>\",\"col\":12}},{\"id\":\"p1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"G\u1eedi to\u00e0n c\u00f4ng ty\",\"col\":3}},{\"id\":\"p2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"G\u1eedi theo ph\u00f2ng ban\",\"col\":3}},{\"id\":\"p3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"G\u1eedi nh\u00e2n vi\u00ean c\u1ee5 th\u1ec3\",\"col\":3}}]",
+ "creation": "2026-10-24 05:02:31.067616",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "notification",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Truy\u1ec1n th\u00f4ng n\u1ed9i b\u1ed9",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Truy\u1ec1n th\u00f4ng n\u1ed9i b\u1ed9",
+   "link_count": 0,
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Th\u00f4ng b\u00e1o n\u1ed9i b\u1ed9",
+   "link_count": 0,
+   "link_to": "Internal Announcement",
+   "link_type": "DocType",
+   "onboard": 1,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-10-25 10:45:25.867605",
+ "modified_by": "Administrator",
+ "module": "Miyano Truyen Thong Noi Bo",
+ "name": "Truy\u1ec1n th\u00f4ng n\u1ed9i b\u1ed9",
+ "number_cards": [
+  {
+   "label": "T\u1ed5ng th\u00f4ng b\u00e1o \u0111\u00e3 ph\u00e1t h\u00e0nh",
+   "number_card_name": "T\u1ed5ng th\u00f4ng b\u00e1o \u0111\u00e3 ph\u00e1t h\u00e0nh"
+  },
+  {
+   "label": "Ph\u00e1t h\u00e0nh trong th\u00e1ng n\u00e0y",
+   "number_card_name": "Ph\u00e1t h\u00e0nh trong th\u00e1ng n\u00e0y"
+  },
+  {
+   "label": "Th\u00f4ng b\u00e1o kh\u1ea9n",
+   "number_card_name": "Th\u00f4ng b\u00e1o kh\u1ea9n"
+  }
+ ],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [
+  {
+   "document_type": "Internal Announcement",
+   "label": "M\u1edbi ph\u00e1t h\u00e0nh g\u1ea7n \u0111\u00e2y",
+   "quick_list_filter": "[[\"Internal Announcement\",\"docstatus\",\"=\",1,false]]"
+  }
+ ],
+ "roles": [],
+ "sequence_id": 58.0,
+ "shortcuts": [
+  {
+   "color": "Green",
+   "doc_view": "",
+   "label": "So\u1ea1n th\u00f4ng b\u00e1o m\u1edbi",
+   "type": "URL",
+   "url": "/app/internal-announcement/new"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "",
+   "label": "B\u1ea3n nh\u00e1p ch\u1edd ph\u00e1t h\u00e0nh",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=0"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "Nh\u1eadt k\u00fd email \u0111\u00e3 g\u1eedi",
+   "type": "URL",
+   "url": "/app/email-queue?reference_doctype=Internal%20Announcement"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "B\u00e1o c\u00e1o th\u00f4ng b\u00e1o (b\u1ea3ng)",
+   "type": "URL",
+   "url": "/app/internal-announcement/view/report?docstatus=1"
+  },
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "T\u1ea5t c\u1ea3 th\u00f4ng b\u00e1o \u0111\u00e3 ph\u00e1t h\u00e0nh",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=1"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Th\u00f4ng b\u00e1o chung",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Th%C3%B4ng%20b%C3%A1o%20chung"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Quy \u0111\u1ecbnh - Ch\u00ednh s\u00e1ch",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Quy%20%C4%91%E1%BB%8Bnh%20-%20Ch%C3%ADnh%20s%C3%A1ch"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Nh\u00e2n s\u1ef1",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Nh%C3%A2n%20s%E1%BB%B1"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "S\u1ef1 ki\u1ec7n - \u0110\u00e0o t\u1ea1o",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=S%E1%BB%B1%20ki%E1%BB%87n%20-%20%C4%90%C3%A0o%20t%E1%BA%A1o"
+  },
+  {
+   "color": "Red",
+   "doc_view": "",
+   "label": "Kh\u1ea9n",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Kh%E1%BA%A9n"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "G\u1eedi to\u00e0n c\u00f4ng ty",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=1&pham_vi=To%C3%A0n%20c%C3%B4ng%20ty"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "G\u1eedi theo ph\u00f2ng ban",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=1&pham_vi=Theo%20ph%C3%B2ng%20ban"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "G\u1eedi nh\u00e2n vi\u00ean c\u1ee5 th\u1ec3",
+   "type": "URL",
+   "url": "/app/internal-announcement?docstatus=1&pham_vi=Nh%C3%A2n%20vi%C3%AAn%20c%E1%BB%A5%20th%E1%BB%83"
+  }
+ ],
+ "title": "Truy\u1ec1n th\u00f4ng n\u1ed9i b\u1ed9"
+}

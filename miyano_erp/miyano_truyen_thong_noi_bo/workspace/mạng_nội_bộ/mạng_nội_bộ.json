@@ -1,0 +1,69 @@
+{
+ "charts": [],
+ "content": "[{\"type\":\"custom_block\",\"data\":{\"custom_block_name\":\"M\u1ea1ng n\u1ed9i b\u1ed9 - chuy\u1ec3n trang\",\"col\":12}},{\"id\":\"h1\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>M\u1ea1ng n\u1ed9i b\u1ed9 Miyano</b></span>\",\"col\":12}},{\"id\":\"p1\",\"type\":\"paragraph\",\"data\":{\"text\":\"N\u01a1i c\u00f4ng ty n\u00f3i v\u1edbi nh\u00e2n vi\u00ean v\u00e0 nh\u00e2n vi\u00ean n\u00f3i v\u1edbi nhau: \u0111\u0103ng b\u00e0i k\u00e8m \u1ea3nh, t\u1ec7p; b\u00ecnh lu\u1eadn, th\u1ea3 c\u1ea3m x\u00fac; nh\u1eafc t\u00ean \u0111\u1ed3ng nghi\u1ec7p; t\u00ecm l\u1ea1i b\u00e0i c\u0169. \u0110\u0103ng nh\u1eadp b\u1eb1ng ch\u00ednh t\u00e0i kho\u1ea3n ERP, d\u00f9ng \u0111\u01b0\u1ee3c tr\u00ean \u0111i\u1ec7n tho\u1ea1i.\",\"col\":12}},{\"id\":\"s1\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"M\u1edf M\u1ea1ng n\u1ed9i b\u1ed9\",\"col\":4}},{\"id\":\"s2\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Th\u00f4ng b\u00e1o c\u1ee7a t\u00f4i\",\"col\":4}},{\"id\":\"s3\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"T\u00ecm ki\u1ebfm b\u00e0i \u0111\u0103ng\",\"col\":4}},{\"id\":\"s4\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"\u0110\u1ed3ng nghi\u1ec7p\",\"col\":4}},{\"id\":\"s5\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Th\u00f4ng b\u00e1o ch\u00ednh th\u1ee9c (email)\",\"col\":4}}]",
+ "creation": "2026-10-24 05:35:14.745875",
+ "custom_blocks": [
+  {
+   "custom_block_name": "M\u1ea1ng n\u1ed9i b\u1ed9 - chuy\u1ec3n trang",
+   "label": "M\u1ea1ng n\u1ed9i b\u1ed9 - chuy\u1ec3n trang"
+  }
+ ],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "message",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "M\u1ea1ng n\u1ed9i b\u1ed9",
+ "links": [],
+ "modified": "2026-10-25 13:07:28.695192",
+ "modified_by": "Administrator",
+ "module": "Miyano Truyen Thong Noi Bo",
+ "name": "M\u1ea1ng n\u1ed9i b\u1ed9",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 5.0,
+ "shortcuts": [
+  {
+   "color": "Blue",
+   "doc_view": "",
+   "label": "M\u1edf M\u1ea1ng n\u1ed9i b\u1ed9",
+   "type": "URL",
+   "url": "/mang-noi-bo"
+  },
+  {
+   "color": "Orange",
+   "doc_view": "",
+   "label": "Th\u00f4ng b\u00e1o c\u1ee7a t\u00f4i",
+   "type": "URL",
+   "url": "/app/notification-log"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "T\u00ecm ki\u1ebfm b\u00e0i \u0111\u0103ng",
+   "type": "URL",
+   "url": "/mang-noi-bo#feed"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "\u0110\u1ed3ng nghi\u1ec7p",
+   "type": "URL",
+   "url": "/mang-noi-bo#people"
+  },
+  {
+   "color": "Green",
+   "doc_view": "",
+   "label": "Th\u00f4ng b\u00e1o ch\u00ednh th\u1ee9c (email)",
+   "type": "URL",
+   "url": "/app/truy\u1ec1n-th\u00f4ng-n\u1ed9i-b\u1ed9"
+  }
+ ],
+ "title": "M\u1ea1ng n\u1ed9i b\u1ed9"
+}

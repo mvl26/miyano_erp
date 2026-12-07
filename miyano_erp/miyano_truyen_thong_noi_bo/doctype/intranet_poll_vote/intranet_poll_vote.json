@@ -1,0 +1,82 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "hash",
+ "creation": "2026-10-25 12:39:55.701949",
+ "description": "Phi\u1ebfu b\u00ecnh ch\u1ecdn tr\u00ean M\u1ea1ng n\u1ed9i b\u1ed9",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "post",
+  "option_index"
+ ],
+ "fields": [
+  {
+   "fieldname": "post",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "B\u00e0i \u0111\u0103ng",
+   "options": "Intranet Post",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "option_index",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "L\u1ef1a ch\u1ecdn s\u1ed1"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-10-25 12:39:55.701949",
+ "modified_by": "Administrator",
+ "module": "Miyano Truyen Thong Noi Bo",
+ "name": "Intranet Poll Vote",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

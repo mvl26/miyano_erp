@@ -178,6 +178,9 @@ before_install = [
 	"miyano_erp.miyano_jira.setup.ensure_roles",
 	# Mua bán: ghi nhớ site đã mang các tuỳ biến mua/bán hay chưa.
 	"miyano_erp.miyano_buying_selling.setup.before_install",
+	# Truyền thông nội bộ: DocType / thẻ số / biểu đồ / web page / workspace tạo tay trên site gốc
+	# thành bản của module (install-app không chạy patch chuyen_sang_app).
+	"miyano_erp.miyano_truyen_thong_noi_bo.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -200,6 +203,9 @@ after_install = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
 	"miyano_erp.miyano_buying_selling.setup.after_install",
+	# Truyền thông nội bộ: chặn module theo người dùng như module cũ, tắt script cũ, gieo khối HTML
+	# của workspace "Mạng nội bộ" nếu thiếu.
+	"miyano_erp.miyano_truyen_thong_noi_bo.setup.after_install",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
@@ -730,6 +736,8 @@ override_whitelisted_methods = {
 	"erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country": (
 		"miyano_erp.vietnam_accounting.chart.get_charts_for_country"
 	),
+	# Truyền thông nội bộ: trang /mang-noi-bo gọi /api/method/mnb_api (tên của Server Script API cũ).
+	"mnb_api": "miyano_erp.miyano_truyen_thong_noi_bo.api.mnb_api",
 }
 #
 # each overriding function accepts a `data` argument;

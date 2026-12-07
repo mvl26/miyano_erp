@@ -1,0 +1,51 @@
+# Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
+
+"""Cài module Truyền thông nội bộ.
+
+Site gốc nhận module theo một trong hai đường:
+
+- `install-app miyano_erp` (miyano_erp chưa cài): hook dưới đây làm việc của ba patch, vì
+  install-app đánh dấu mọi patch là đã chạy mà không chạy;
+- `migrate` (miyano_erp đã cài từ trước): ba patch trong patches.txt.
+
+Site chưa từng có module: bước đồng bộ tạo đủ DocType, thẻ số, biểu đồ, web page, workspace từ
+file của module; không có script cũ để tắt; khối HTML được gieo. Không gieo dữ liệu nghiệp vụ.
+"""
+
+import json
+import os
+
+import frappe
+
+from miyano_erp.miyano_truyen_thong_noi_bo.patches.v1_0 import chuyen_sang_app, tat_script_cu
+
+
+def before_install():
+	# Không tạo Module Def ở đây: install-app tạo ngay sau bước này (`add_module_defs`).
+	chuyen_sang_app.chuyen()
+
+
+def after_install():
+	chuyen_sang_app.chep_chan_module()
+	tat_script_cu.execute()
+	gieo_khoi_html()
+
+
+def gieo_khoi_html():
+	"""Khối HTML mà workspace "Mạng nội bộ" hiển thị (chuyển sang /mang-noi-bo). Có rồi thì giữ nguyên."""
+	with open(
+		os.path.join(os.path.dirname(__file__), "du_lieu", "custom_html_block.json"), encoding="utf-8"
+	) as f:
+		khoi = json.load(f)
+	for block in khoi:
+		if frappe.db.exists("Custom HTML Block", block["name"]):
+			continue
+		doc = frappe.new_doc("Custom HTML Block")
+		doc.name = block["name"]
+		doc.private = block["private"]
+		doc.html = block["html"]
+		doc.script = block["script"]
+		doc.style = block["style"]
+		for role in block["roles"]:
+			doc.append("roles", {"role": role})
+		doc.insert(ignore_permissions=True, set_name=block["name"])

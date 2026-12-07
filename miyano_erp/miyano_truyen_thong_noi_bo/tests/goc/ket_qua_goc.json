@@ -1,0 +1,4622 @@
+{
+ "AN01 thông báo toàn công ty": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "author": "Hoàng Thị Năm",
+   "content": "<p>Nội dung TB1</p>",
+   "date": "2026-11-18",
+   "file": "",
+   "name": "<TB1>",
+   "title": "Lịch nghỉ &lt;Tết&gt;",
+   "type": "Thông báo chung"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AN02 thông báo gửi riêng người khác": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bạn không thuộc phạm vi nhận thông báo này."
+ },
+ "AN03 thông báo gửi riêng mình": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "author": "Hoàng Thị Năm",
+   "content": "<p>Nội dung TB9</p>",
+   "date": "2026-11-18",
+   "file": "https://tep.example.com/lich-cat-dien.pdf",
+   "name": "<TB9>",
+   "title": "Khẩn: mất điện",
+   "type": "Khẩn"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AN04 thông báo đã huỷ": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bạn không thuộc phạm vi nhận thông báo này."
+ },
+ "AN05 thông báo nháp (quản trị)": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bạn không thuộc phạm vi nhận thông báo này."
+ },
+ "AN06 thông báo không tồn tại": {
+  "chuong": [],
+  "email": [],
+  "loi": "DoesNotExistError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Internal Announcement TBNB-0000-0000 not found"
+ },
+ "AP01 khách (chưa đăng nhập)": {
+  "chuong": [],
+  "email": [],
+  "loi": "PermissionError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": ""
+ },
+ "AP02 tài khoản chưa gắn nhân viên": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Tài khoản của bạn chưa gắn với hồ sơ nhân viên đang làm việc nên chưa dùng được Mạng nội bộ. Vui lòng liên hệ phòng HCNS."
+ },
+ "AP03 quản trị không có hồ sơ nhân viên vẫn dùng được": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": false,
+   "posts": []
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP04 nhân viên đăng bài thảo luận, nhắc tên": {
+  "chuong": [
+   {
+    "document_name": "<P1>",
+    "document_type": "Intranet Post",
+    "email_content": "Chiều nay họp giao ban lúc 15h, mọi người nhớ mang laptop và tài liệu quý III nhé. Ai bận thì báo trước trong nhóm để sắ…",
+    "for_user": "ttnb.lac@example.com",
+    "from_user": "ttnb.nv1@example.com",
+    "link": "/mang-noi-bo?p=<P1>",
+    "subject": "<b>Nguyễn Văn Một</b> đã nhắc đến bạn trong một bài đăng",
+    "type": "Mention"
+   },
+   {
+    "document_name": "<P1>",
+    "document_type": "Intranet Post",
+    "email_content": "Chiều nay họp giao ban lúc 15h, mọi người nhớ mang laptop và tài liệu quý III nhé. Ai bận thì báo trước trong nhóm để sắ…",
+    "for_user": "ttnb.nv2@example.com",
+    "from_user": "ttnb.nv1@example.com",
+    "link": "/mang-noi-bo?p=<P1>",
+    "subject": "<b>Nguyễn Văn Một</b> đã nhắc đến bạn trong một bài đăng",
+    "type": "Mention"
+   }
+  ],
+  "email": [
+   {
+    "add_unsubscribe_link": null,
+    "args": {
+     "body_content": "<b>Nguyễn Văn Một</b> đã nhắc đến bạn trong một bài đăng",
+     "description": "Chiều nay họp giao ban lúc 15h, mọi người nhớ mang laptop và tài liệu quý III nhé. Ai bận thì báo trước trong nhóm để sắ…",
+     "doc_link": "/mang-noi-bo?p=<P1>"
+    },
+    "attachments": null,
+    "message": null,
+    "recipients": [
+     ".",
+     ".",
+     "2",
+     "@",
+     "a",
+     "b",
+     "c",
+     "e",
+     "e",
+     "l",
+     "m",
+     "m",
+     "n",
+     "n",
+     "o",
+     "p",
+     "t",
+     "t",
+     "v",
+     "x"
+    ],
+    "reference": [
+     null,
+     null
+    ],
+    "sender": null,
+    "subject": "Nguyễn Văn Một đã nhắc đến bạn trong một bài đăng",
+    "template": "new_notification"
+   },
+   {
+    "add_unsubscribe_link": null,
+    "args": {
+     "body_content": "<b>Nguyễn Văn Một</b> đã nhắc đến bạn trong một bài đăng",
+     "description": "Chiều nay họp giao ban lúc 15h, mọi người nhớ mang laptop và tài liệu quý III nhé. Ai bận thì báo trước trong nhóm để sắ…",
+     "doc_link": "/mang-noi-bo?p=<P1>"
+    },
+    "attachments": null,
+    "message": null,
+    "recipients": [
+     ".",
+     ".",
+     "@",
+     "a",
+     "a",
+     "b",
+     "c",
+     "c",
+     "e",
+     "e",
+     "l",
+     "l",
+     "m",
+     "m",
+     "n",
+     "o",
+     "p",
+     "t",
+     "t",
+     "x"
+    ],
+    "reference": [
+     null,
+     null
+    ],
+    "sender": null,
+    "subject": "Nguyễn Văn Một đã nhắc đến bạn trong một bài đăng",
+    "template": "new_notification"
+   }
+  ],
+  "ket_qua": {
+   "name": "<P1>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP05 nhân viên đăng Tin công ty: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Chỉ quản trị viên (Ban lãnh đạo/HCNS) mới đăng được mục Tin công ty."
+ },
+ "AP06 HCNS đăng Tin công ty, ghim: báo mọi người": {
+  "chuong": [
+   {
+    "document_name": "<P2>",
+    "document_type": "Intranet Post",
+    "email_content": "",
+    "for_user": "ttnb.nv1@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "/mang-noi-bo?p=<P2>",
+    "subject": "📢 Tin công ty: Chào mừng nhân viên mới",
+    "type": "Alert"
+   },
+   {
+    "document_name": "<P2>",
+    "document_type": "Intranet Post",
+    "email_content": "",
+    "for_user": "ttnb.nv2@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "/mang-noi-bo?p=<P2>",
+    "subject": "📢 Tin công ty: Chào mừng nhân viên mới",
+    "type": "Alert"
+   },
+   {
+    "document_name": "<P2>",
+    "document_type": "Intranet Post",
+    "email_content": "",
+    "for_user": "ttnb.nv3@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "/mang-noi-bo?p=<P2>",
+    "subject": "📢 Tin công ty: Chào mừng nhân viên mới",
+    "type": "Alert"
+   }
+  ],
+  "email": [],
+  "ket_qua": {
+   "name": "<P2>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP07 khen ngợi chưa chọn người: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Hãy chọn ít nhất một đồng nghiệp để khen ngợi."
+ },
+ "AP08 khen ngợi hai người, nhắc tên một người đã được khen": {
+  "chuong": [
+   {
+    "document_name": "<P3>",
+    "document_type": "Intranet Post",
+    "email_content": "Cảm ơn đã hỗ trợ",
+    "for_user": "ttnb.hr@example.com",
+    "from_user": "ttnb.nv2@example.com",
+    "link": "/mang-noi-bo?p=<P3>",
+    "subject": "<b>Trần Thị Hai</b> đã nhắc đến bạn trong một bài đăng",
+    "type": "Mention"
+   },
+   {
+    "document_name": "<P3>",
+    "document_type": "Intranet Post",
+    "email_content": "Cảm ơn đã hỗ trợ",
+    "for_user": "ttnb.nv1@example.com",
+    "from_user": "ttnb.nv2@example.com",
+    "link": "/mang-noi-bo?p=<P3>",
+    "subject": "🏆 <b>Trần Thị Hai</b> đã khen ngợi bạn trên Mạng nội bộ",
+    "type": "Alert"
+   },
+   {
+    "document_name": "<P3>",
+    "document_type": "Intranet Post",
+    "email_content": "Cảm ơn đã hỗ trợ",
+    "for_user": "ttnb.nv3@example.com",
+    "from_user": "ttnb.nv2@example.com",
+    "link": "/mang-noi-bo?p=<P3>",
+    "subject": "🏆 <b>Trần Thị Hai</b> đã khen ngợi bạn trên Mạng nội bộ",
+    "type": "Alert"
+   }
+  ],
+  "email": [
+   {
+    "add_unsubscribe_link": null,
+    "args": {
+     "body_content": "<b>Trần Thị Hai</b> đã nhắc đến bạn trong một bài đăng",
+     "description": "Cảm ơn đã hỗ trợ",
+     "doc_link": "/mang-noi-bo?p=<P3>"
+    },
+    "attachments": null,
+    "message": null,
+    "recipients": [
+     ".",
+     ".",
+     "@",
+     "a",
+     "b",
+     "c",
+     "e",
+     "e",
+     "h",
+     "l",
+     "m",
+     "m",
+     "n",
+     "o",
+     "p",
+     "r",
+     "t",
+     "t",
+     "x"
+    ],
+    "reference": [
+     null,
+     null
+    ],
+    "sender": null,
+    "subject": "Trần Thị Hai đã nhắc đến bạn trong một bài đăng",
+    "template": "new_notification"
+   }
+  ],
+  "ket_qua": {
+   "name": "<P3>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP09 thăm dò một lựa chọn: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Thăm dò ý kiến cần ít nhất 2 lựa chọn."
+ },
+ "AP10 thăm dò ba lựa chọn": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "name": "<P4>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP11 thăm dò nhiều lựa chọn": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "name": "<P5>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP12 sự kiện chưa có giờ: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Sự kiện cần có thời gian."
+ },
+ "AP13 sự kiện có giờ, địa điểm": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "name": "<P6>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP14 bài trống: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bài đăng chưa có nội dung."
+ },
+ "AP15 bài chỉ có tệp: gắn tệp của mình, bỏ tệp người khác": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "name": "<P7>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP16 loại bài không có trong danh mục: thành Thảo luận": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "name": "<P8>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP17 bài vừa đăng (P1) trong cơ sở dữ liệu": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "category": "Thảo luận",
+   "content": "<p>Chiều nay <b>họp</b> giao ban lúc 15h, mọi người nhớ mang laptop và tài liệu quý III nhé. Ai bận thì báo trước trong nhóm để sắp xếp lại lịch cho hợp lý.</p>",
+   "edited_on": null,
+   "event_location": "",
+   "event_start": null,
+   "kudos_badge": "",
+   "kudos_to": "",
+   "mentions": "[\"ttnb.nv2@example.com\", \"ttnb.lac@example.com\", \"khong-co@example.com\"]",
+   "owner": "ttnb.nv1@example.com",
+   "pinned": "0",
+   "poll_multi": "0",
+   "poll_options": "",
+   "tom_tat": "Chiều nay họp giao ban lúc 15h, mọi người nhớ mang laptop và tài liệu quý III nhé. Ai bận thì báo trước trong nhóm để sắp xếp lại lịch cho hợp lý."
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP18 bài P2 (Tin công ty)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "category": "Tin công ty",
+   "content": "<p>Chào mừng nhân viên mới</p>",
+   "edited_on": null,
+   "event_location": "",
+   "event_start": null,
+   "kudos_badge": "",
+   "kudos_to": "",
+   "mentions": "",
+   "owner": "ttnb.hr@example.com",
+   "pinned": "1",
+   "poll_multi": "0",
+   "poll_options": "",
+   "tom_tat": "Chào mừng nhân viên mới"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP19 bài P3 (khen ngợi)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "category": "Khen ngợi",
+   "content": "<p>Cảm ơn đã hỗ trợ</p>",
+   "edited_on": null,
+   "event_location": "",
+   "event_start": null,
+   "kudos_badge": "Đồng đội",
+   "kudos_to": "[\"ttnb.nv1@example.com\", \"ttnb.nv3@example.com\"]",
+   "mentions": "[\"ttnb.nv1@example.com\", \"ttnb.hr@example.com\"]",
+   "owner": "ttnb.nv2@example.com",
+   "pinned": "0",
+   "poll_multi": "0",
+   "poll_options": "",
+   "tom_tat": "Cảm ơn đã hỗ trợ"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "AP20 bài P8 (loại lạ)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "category": "Thảo luận",
+   "content": "<p>Hỏi chút</p>",
+   "edited_on": null,
+   "event_location": "",
+   "event_start": null,
+   "kudos_badge": "",
+   "kudos_to": "",
+   "mentions": "",
+   "owner": "ttnb.nv2@example.com",
+   "pinned": "0",
+   "poll_multi": "0",
+   "poll_options": "",
+   "tom_tat": "Hỏi chút"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "BM01 lưu bài": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "saved": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "BM02 bỏ lưu": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "saved": 0
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "BM03 lưu lại": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "saved": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "BM04 lưu bài khác": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "saved": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "BT01 khởi động trang (nhân viên)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "announcements": [
+    {
+     "date": "2026-11-18",
+     "name": "<TB9>",
+     "title": "Khẩn: mất điện",
+     "type": "Khẩn"
+    },
+    {
+     "date": "2026-11-18",
+     "name": "<TB1>",
+     "title": "Lịch nghỉ &lt;Tết&gt;",
+     "type": "Thông báo chung"
+    }
+   ],
+   "birthdays": [
+    {
+     "date": "2026-11-18",
+     "days": 0,
+     "department": "TTNB Phòng A",
+     "image": "",
+     "name": "Vũ Văn Sáu",
+     "user": ""
+    },
+    {
+     "date": "2026-11-25",
+     "days": 7,
+     "department": "TTNB Phòng A",
+     "image": "",
+     "name": "Nguyễn Văn Một",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "date": "2026-12-15",
+     "days": 27,
+     "department": "TTNB Phòng B",
+     "image": "",
+     "name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    }
+   ],
+   "categories": [
+    "Thảo luận",
+    "Tin công ty",
+    "Khen ngợi",
+    "Hỏi đáp",
+    "Sự kiện",
+    "Chia sẻ kiến thức",
+    "Thăm dò ý kiến"
+   ],
+   "events": [
+    {
+     "event_location": "Ba Vì",
+     "event_start": "2026-11-20 08:00:00",
+     "name": "<P6>",
+     "tom_tat": "Dã ngoại cuối năm"
+    }
+   ],
+   "holidays": [
+    {
+     "date": "2026-12-24",
+     "description": "Tất niên"
+    },
+    {
+     "date": "2027-01-01",
+     "description": "Tết Dương lịch"
+    }
+   ],
+   "is_admin": false,
+   "joiners": [
+    {
+     "days": 20,
+     "department": "TTNB Phòng B",
+     "designation": "",
+     "image": "",
+     "joined": "2026-10-29",
+     "name": "Trần Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "me": {
+    "branch": "",
+    "department": "TTNB Phòng A",
+    "designation": "TTNB Chuyên viên",
+    "dob_md": "11-25",
+    "email": "mot@miyano.test",
+    "employee": "<E1>",
+    "image": "",
+    "joined": "2020-03-01",
+    "name": "Nguyễn Văn Một",
+    "phone": "0901000001",
+    "user": "ttnb.nv1@example.com"
+   },
+   "on_leave": [
+    {
+     "half_day": 0,
+     "name": "Lê Văn Ba",
+     "to_date": "2026-11-19"
+    }
+   ],
+   "people": [
+    {
+     "branch": "",
+     "department": "",
+     "designation": "",
+     "dob_md": "03-01",
+     "email": "nam@miyano.test",
+     "employee": "<E5>",
+     "image": "",
+     "joined": "2018-05-05",
+     "name": "Hoàng Thị Năm",
+     "phone": "",
+     "user": "ttnb.hr@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng B",
+     "designation": "TTNB Chuyên viên",
+     "dob_md": "12-15",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "image": "",
+     "joined": "2026-09-01",
+     "name": "Lê Văn Ba",
+     "phone": "",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng A",
+     "designation": "TTNB Chuyên viên",
+     "dob_md": "11-25",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "image": "",
+     "joined": "2020-03-01",
+     "name": "Nguyễn Văn Một",
+     "phone": "0901000001",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng B",
+     "designation": "",
+     "dob_md": "11-10",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "image": "",
+     "joined": "2026-10-29",
+     "name": "Trần Thị Hai",
+     "phone": "0901000002",
+     "user": "ttnb.nv2@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng A",
+     "designation": "",
+     "dob_md": "11-18",
+     "email": "",
+     "employee": "<E6>",
+     "image": "",
+     "joined": "2021-01-04",
+     "name": "Vũ Văn Sáu",
+     "phone": "",
+     "user": ""
+    }
+   ],
+   "server_time": "2026-11-18 09:24:00.123456",
+   "stats": {
+    "people": 5,
+    "posts_month": 8
+   },
+   "unread": 3
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "BT02 khởi động trang (HCNS)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "announcements": [
+    {
+     "date": "2026-11-18",
+     "name": "<TB9>",
+     "title": "Khẩn: mất điện",
+     "type": "Khẩn"
+    },
+    {
+     "date": "2026-11-18",
+     "name": "<TB1>",
+     "title": "Lịch nghỉ &lt;Tết&gt;",
+     "type": "Thông báo chung"
+    }
+   ],
+   "birthdays": [
+    {
+     "date": "2026-11-18",
+     "days": 0,
+     "department": "TTNB Phòng A",
+     "image": "",
+     "name": "Vũ Văn Sáu",
+     "user": ""
+    },
+    {
+     "date": "2026-11-25",
+     "days": 7,
+     "department": "TTNB Phòng A",
+     "image": "",
+     "name": "Nguyễn Văn Một",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "date": "2026-12-15",
+     "days": 27,
+     "department": "TTNB Phòng B",
+     "image": "",
+     "name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    }
+   ],
+   "categories": [
+    "Thảo luận",
+    "Tin công ty",
+    "Khen ngợi",
+    "Hỏi đáp",
+    "Sự kiện",
+    "Chia sẻ kiến thức",
+    "Thăm dò ý kiến"
+   ],
+   "events": [
+    {
+     "event_location": "Ba Vì",
+     "event_start": "2026-11-20 08:00:00",
+     "name": "<P6>",
+     "tom_tat": "Dã ngoại cuối năm"
+    }
+   ],
+   "holidays": [
+    {
+     "date": "2026-12-24",
+     "description": "Tất niên"
+    },
+    {
+     "date": "2027-01-01",
+     "description": "Tết Dương lịch"
+    }
+   ],
+   "is_admin": true,
+   "joiners": [
+    {
+     "days": 20,
+     "department": "TTNB Phòng B",
+     "designation": "",
+     "image": "",
+     "joined": "2026-10-29",
+     "name": "Trần Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "me": {
+    "branch": "",
+    "department": "",
+    "designation": "",
+    "dob_md": "03-01",
+    "email": "nam@miyano.test",
+    "employee": "<E5>",
+    "image": "",
+    "joined": "2018-05-05",
+    "name": "Hoàng Thị Năm",
+    "phone": "",
+    "user": "ttnb.hr@example.com"
+   },
+   "on_leave": [
+    {
+     "half_day": 0,
+     "name": "Lê Văn Ba",
+     "to_date": "2026-11-19"
+    }
+   ],
+   "people": [
+    {
+     "branch": "",
+     "department": "",
+     "designation": "",
+     "dob_md": "03-01",
+     "email": "nam@miyano.test",
+     "employee": "<E5>",
+     "image": "",
+     "joined": "2018-05-05",
+     "name": "Hoàng Thị Năm",
+     "phone": "",
+     "user": "ttnb.hr@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng B",
+     "designation": "TTNB Chuyên viên",
+     "dob_md": "12-15",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "image": "",
+     "joined": "2026-09-01",
+     "name": "Lê Văn Ba",
+     "phone": "",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng A",
+     "designation": "TTNB Chuyên viên",
+     "dob_md": "11-25",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "image": "",
+     "joined": "2020-03-01",
+     "name": "Nguyễn Văn Một",
+     "phone": "0901000001",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng B",
+     "designation": "",
+     "dob_md": "11-10",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "image": "",
+     "joined": "2026-10-29",
+     "name": "Trần Thị Hai",
+     "phone": "0901000002",
+     "user": "ttnb.nv2@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng A",
+     "designation": "",
+     "dob_md": "11-18",
+     "email": "",
+     "employee": "<E6>",
+     "image": "",
+     "joined": "2021-01-04",
+     "name": "Vũ Văn Sáu",
+     "phone": "",
+     "user": ""
+    }
+   ],
+   "server_time": "2026-11-18 09:25:00.123456",
+   "stats": {
+    "people": 5,
+    "posts_month": 8
+   },
+   "unread": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "BT03 khởi động trang (quản trị)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "announcements": [
+    {
+     "date": "2026-11-18",
+     "name": "<TB9>",
+     "title": "Khẩn: mất điện",
+     "type": "Khẩn"
+    },
+    {
+     "date": "2026-11-18",
+     "name": "<TB1>",
+     "title": "Lịch nghỉ &lt;Tết&gt;",
+     "type": "Thông báo chung"
+    }
+   ],
+   "birthdays": [
+    {
+     "date": "2026-11-18",
+     "days": 0,
+     "department": "TTNB Phòng A",
+     "image": "",
+     "name": "Vũ Văn Sáu",
+     "user": ""
+    },
+    {
+     "date": "2026-11-25",
+     "days": 7,
+     "department": "TTNB Phòng A",
+     "image": "",
+     "name": "Nguyễn Văn Một",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "date": "2026-12-15",
+     "days": 27,
+     "department": "TTNB Phòng B",
+     "image": "",
+     "name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    }
+   ],
+   "categories": [
+    "Thảo luận",
+    "Tin công ty",
+    "Khen ngợi",
+    "Hỏi đáp",
+    "Sự kiện",
+    "Chia sẻ kiến thức",
+    "Thăm dò ý kiến"
+   ],
+   "events": [
+    {
+     "event_location": "Ba Vì",
+     "event_start": "2026-11-20 08:00:00",
+     "name": "<P6>",
+     "tom_tat": "Dã ngoại cuối năm"
+    }
+   ],
+   "holidays": [
+    {
+     "date": "2026-12-24",
+     "description": "Tất niên"
+    },
+    {
+     "date": "2027-01-01",
+     "description": "Tết Dương lịch"
+    }
+   ],
+   "is_admin": true,
+   "joiners": [
+    {
+     "days": 20,
+     "department": "TTNB Phòng B",
+     "designation": "",
+     "image": "",
+     "joined": "2026-10-29",
+     "name": "Trần Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "me": {
+    "department": "",
+    "designation": "",
+    "employee": "",
+    "image": "",
+    "name": "TTNB qt",
+    "user": "ttnb.qt@example.com"
+   },
+   "on_leave": [
+    {
+     "half_day": 0,
+     "name": "Lê Văn Ba",
+     "to_date": "2026-11-19"
+    }
+   ],
+   "people": [
+    {
+     "branch": "",
+     "department": "",
+     "designation": "",
+     "dob_md": "03-01",
+     "email": "nam@miyano.test",
+     "employee": "<E5>",
+     "image": "",
+     "joined": "2018-05-05",
+     "name": "Hoàng Thị Năm",
+     "phone": "",
+     "user": "ttnb.hr@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng B",
+     "designation": "TTNB Chuyên viên",
+     "dob_md": "12-15",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "image": "",
+     "joined": "2026-09-01",
+     "name": "Lê Văn Ba",
+     "phone": "",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng A",
+     "designation": "TTNB Chuyên viên",
+     "dob_md": "11-25",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "image": "",
+     "joined": "2020-03-01",
+     "name": "Nguyễn Văn Một",
+     "phone": "0901000001",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng B",
+     "designation": "",
+     "dob_md": "11-10",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "image": "",
+     "joined": "2026-10-29",
+     "name": "Trần Thị Hai",
+     "phone": "0901000002",
+     "user": "ttnb.nv2@example.com"
+    },
+    {
+     "branch": "",
+     "department": "TTNB Phòng A",
+     "designation": "",
+     "dob_md": "11-18",
+     "email": "",
+     "employee": "<E6>",
+     "image": "",
+     "joined": "2021-01-04",
+     "name": "Vũ Văn Sáu",
+     "phone": "",
+     "user": ""
+    }
+   ],
+   "server_time": "2026-11-18 09:26:00.123456",
+   "stats": {
+    "people": 5,
+    "posts_month": 8
+   },
+   "unread": 0
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "CH Thông báo phát hành theo tháng": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "datasets": [
+    {
+     "name": "Thông báo phát hành theo tháng",
+     "values": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      3.0
+     ]
+    }
+   ],
+   "labels": [
+    "Nov 2025",
+    "Dec 2025",
+    "Jan 2026",
+    "Feb 2026",
+    "Mar 2026",
+    "Apr 2026",
+    "May 2026",
+    "Jun 2026",
+    "Jul 2026",
+    "Aug 2026",
+    "Sep 2026",
+    "Oct 2026",
+    "Nov 2026"
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "CH Thông báo theo loại": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "datasets": [
+    {
+     "name": "Thông báo theo loại",
+     "values": [
+      2,
+      1
+     ]
+    }
+   ],
+   "labels": [
+    "Thông báo chung",
+    "Khẩn"
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "CM01 bình luận bài người khác: báo chủ bài": {
+  "chuong": [
+   {
+    "document_name": "<P1>",
+    "document_type": "Intranet Post",
+    "email_content": "",
+    "for_user": "ttnb.nv1@example.com",
+    "from_user": "ttnb.nv2@example.com",
+    "link": "/mang-noi-bo?p=<P1>",
+    "subject": "💬 <b>Trần Thị Hai</b> đã bình luận bài của bạn: Đã nhận",
+    "type": "Alert"
+   }
+  ],
+  "email": [],
+  "ket_qua": {
+   "author": "Trần Thị Hai",
+   "can_delete": true,
+   "content": "<p>Đã nhận</p>",
+   "creation": "2026-11-18 08:42:00.123456",
+   "image": "",
+   "name": "<BL1>",
+   "owner": "ttnb.nv2@example.com"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "CM02 bình luận trống": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bình luận trống."
+ },
+ "CM03 bình luận có nhắc chủ bài: không báo bình luận": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "author": "Lê Văn Ba",
+   "can_delete": true,
+   "content": "<p>Nhắc anh Một</p>",
+   "creation": "2026-11-18 08:44:00.123456",
+   "image": "",
+   "name": "<BL2>",
+   "owner": "ttnb.nv3@example.com"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "CM04 tự bình luận bài mình": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "author": "Nguyễn Văn Một",
+   "can_delete": true,
+   "content": "<p>OK</p>",
+   "creation": "2026-11-18 08:45:00.123456",
+   "image": "",
+   "name": "<BL3>",
+   "owner": "ttnb.nv1@example.com"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "CM05 bình luận bài không tồn tại": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bài đăng không còn tồn tại."
+ },
+ "CM06 xoá bình luận của người khác: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bạn chỉ xóa được bình luận của mình."
+ },
+ "CM07 xoá bình luận của mình": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "CM08 HCNS xoá bình luận người khác": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "CM09 xoá bình luận không tồn tại": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Không tìm thấy bình luận."
+ },
+ "DL01 xoá bài người khác: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bạn chỉ xóa được bài của mình."
+ },
+ "DL02 trước khi xoá P1": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "Comment": 1,
+   "File": 0,
+   "Intranet Bookmark": 1,
+   "Intranet Poll Vote": 0,
+   "Intranet Post": 1,
+   "Intranet Reaction": 2,
+   "Notification Log": 4
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "DL03 chủ bài xoá P1: xoá cả cảm xúc, bình luận, lưu, tệp, thông báo": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "DL04 sau khi xoá P1": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "Comment": 0,
+   "File": 0,
+   "Intranet Bookmark": 0,
+   "Intranet Poll Vote": 0,
+   "Intranet Post": 0,
+   "Intranet Reaction": 0,
+   "Notification Log": 0
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "DL05 HCNS xoá bài thăm dò của nhân viên": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "DL06 xoá bài không tồn tại": {
+  "chuong": [],
+  "email": [],
+  "loi": "DoesNotExistError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Intranet Post MNB-0000-00000 not found"
+ },
+ "DL07 thao tác lạ": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Thao tác không hợp lệ: xyz"
+ },
+ "DL08 không gửi thao tác": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Thao tác không hợp lệ: "
+ },
+ "FD01 bảng tin (nhân viên)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": false,
+   "posts": [
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Hỏi đáp",
+     "comments": [
+      {
+       "author": "Nguyễn Văn Một",
+       "can_delete": false,
+       "content": "<p>OK</p>",
+       "creation": "2026-11-18 08:45:00.123456",
+       "image": "",
+       "name": "<BL3>",
+       "owner": "ttnb.nv1@example.com"
+      }
+     ],
+     "content": "<p>Họp dời sang 16h</p>",
+     "creation": "2026-11-18 08:18:00.123456",
+     "edited_on": "2026-11-18 09:05:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P1>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 1,
+     "poll": null,
+     "reactions": {
+      "clap": 1,
+      "wow": 1
+     },
+     "reactors": [
+      "Nguyễn Văn Một",
+      "Lê Văn Ba"
+     ],
+     "saved": true
+    },
+    {
+     "author": "Trần Thị Hai",
+     "author_image": "",
+     "author_title": "TTNB Phòng B",
+     "can_edit": true,
+     "can_pin": false,
+     "category": "Thảo luận",
+     "comments": [],
+     "content": "<p>Hỏi chút</p>",
+     "creation": "2026-11-18 08:30:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P8>",
+     "owner": "ttnb.nv2@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    },
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Chia sẻ kiến thức",
+     "comments": [],
+     "content": "<p>Ảnh cũ đã gỡ</p>",
+     "creation": "2026-11-18 08:29:00.123456",
+     "edited_on": "2026-11-18 09:07:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P7>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    },
+    {
+     "author": "Hoàng Thị Năm",
+     "author_image": "",
+     "author_title": "",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Sự kiện",
+     "comments": [],
+     "content": "<p>Dã ngoại cuối năm</p>",
+     "creation": "2026-11-18 08:27:00.123456",
+     "edited_on": null,
+     "event_location": "Ba Vì",
+     "event_start": "2026-11-20 08:00:00",
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P6>",
+     "owner": "ttnb.hr@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    },
+    {
+     "author": "Hoàng Thị Năm",
+     "author_image": "",
+     "author_title": "",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Thăm dò ý kiến",
+     "comments": [],
+     "content": "",
+     "creation": "2026-11-18 08:25:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P5>",
+     "owner": "ttnb.hr@example.com",
+     "pinned": 0,
+     "poll": {
+      "counts": [
+       0,
+       1
+      ],
+      "mine": [],
+      "multi": 1,
+      "options": [
+       "Sáng",
+       "Chiều"
+      ],
+      "voters": 1
+     },
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    },
+    {
+     "author": "Lê Văn Ba",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng B",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Thăm dò ý kiến",
+     "comments": [],
+     "content": "<p>Ăn trưa ở đâu?</p>",
+     "creation": "2026-11-18 08:24:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P4>",
+     "owner": "ttnb.nv3@example.com",
+     "pinned": 0,
+     "poll": {
+      "counts": [
+       0,
+       1,
+       0
+      ],
+      "mine": [
+       1
+      ],
+      "multi": 0,
+      "options": [
+       "Quán A",
+       "Quán B",
+       "Quán C"
+      ],
+      "voters": 1
+     },
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    },
+    {
+     "author": "Trần Thị Hai",
+     "author_image": "",
+     "author_title": "TTNB Phòng B",
+     "can_edit": true,
+     "can_pin": false,
+     "category": "Khen ngợi",
+     "comments": [],
+     "content": "<p>Cảm ơn đã hỗ trợ</p>",
+     "creation": "2026-11-18 08:22:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [
+      {
+       "image": "",
+       "name": "Nguyễn Văn Một",
+       "user": "ttnb.nv1@example.com"
+      },
+      {
+       "image": "",
+       "name": "Lê Văn Ba",
+       "user": "ttnb.nv3@example.com"
+      }
+     ],
+     "kudos_badge": "Đồng đội",
+     "my_reaction": "",
+     "name": "<P3>",
+     "owner": "ttnb.nv2@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": true
+    },
+    {
+     "author": "Hoàng Thị Năm",
+     "author_image": "",
+     "author_title": "",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Tin công ty",
+     "comments": [],
+     "content": "<p>Chào mừng nhân viên mới</p>",
+     "creation": "2026-11-18 08:20:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P2>",
+     "owner": "ttnb.hr@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD02 bảng tin trang 1 (2 bài)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": true,
+   "posts": [
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Hỏi đáp",
+     "comments": [
+      {
+       "author": "Nguyễn Văn Một",
+       "can_delete": false,
+       "content": "<p>OK</p>",
+       "creation": "2026-11-18 08:45:00.123456",
+       "image": "",
+       "name": "<BL3>",
+       "owner": "ttnb.nv1@example.com"
+      }
+     ],
+     "content": "<p>Họp dời sang 16h</p>",
+     "creation": "2026-11-18 08:18:00.123456",
+     "edited_on": "2026-11-18 09:05:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P1>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 1,
+     "poll": null,
+     "reactions": {
+      "clap": 1,
+      "wow": 1
+     },
+     "reactors": [
+      "Nguyễn Văn Một",
+      "Lê Văn Ba"
+     ],
+     "saved": true
+    },
+    {
+     "author": "Trần Thị Hai",
+     "author_image": "",
+     "author_title": "TTNB Phòng B",
+     "can_edit": true,
+     "can_pin": false,
+     "category": "Thảo luận",
+     "comments": [],
+     "content": "<p>Hỏi chút</p>",
+     "creation": "2026-11-18 08:30:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P8>",
+     "owner": "ttnb.nv2@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD03 bảng tin trang 2": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": true,
+   "posts": [
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Chia sẻ kiến thức",
+     "comments": [],
+     "content": "<p>Ảnh cũ đã gỡ</p>",
+     "creation": "2026-11-18 08:29:00.123456",
+     "edited_on": "2026-11-18 09:07:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P7>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    },
+    {
+     "author": "Hoàng Thị Năm",
+     "author_image": "",
+     "author_title": "",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Sự kiện",
+     "comments": [],
+     "content": "<p>Dã ngoại cuối năm</p>",
+     "creation": "2026-11-18 08:27:00.123456",
+     "edited_on": null,
+     "event_location": "Ba Vì",
+     "event_start": "2026-11-20 08:00:00",
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P6>",
+     "owner": "ttnb.hr@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD04 lọc loại Khen ngợi": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": false,
+   "posts": [
+    {
+     "author": "Trần Thị Hai",
+     "author_image": "",
+     "author_title": "TTNB Phòng B",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Khen ngợi",
+     "comments": [],
+     "content": "<p>Cảm ơn đã hỗ trợ</p>",
+     "creation": "2026-11-18 08:22:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [
+      {
+       "image": "",
+       "name": "Nguyễn Văn Một",
+       "user": "ttnb.nv1@example.com"
+      },
+      {
+       "image": "",
+       "name": "Lê Văn Ba",
+       "user": "ttnb.nv3@example.com"
+      }
+     ],
+     "kudos_badge": "Đồng đội",
+     "my_reaction": "",
+     "name": "<P3>",
+     "owner": "ttnb.nv2@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD05 bài của một người": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": false,
+   "posts": [
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Chia sẻ kiến thức",
+     "comments": [],
+     "content": "<p>Ảnh cũ đã gỡ</p>",
+     "creation": "2026-11-18 08:29:00.123456",
+     "edited_on": "2026-11-18 09:07:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P7>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    },
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Hỏi đáp",
+     "comments": [
+      {
+       "author": "Nguyễn Văn Một",
+       "can_delete": false,
+       "content": "<p>OK</p>",
+       "creation": "2026-11-18 08:45:00.123456",
+       "image": "",
+       "name": "<BL3>",
+       "owner": "ttnb.nv1@example.com"
+      }
+     ],
+     "content": "<p>Họp dời sang 16h</p>",
+     "creation": "2026-11-18 08:18:00.123456",
+     "edited_on": "2026-11-18 09:05:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "wow",
+     "name": "<P1>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 1,
+     "poll": null,
+     "reactions": {
+      "clap": 1,
+      "wow": 1
+     },
+     "reactors": [
+      "Nguyễn Văn Một",
+      "Lê Văn Ba"
+     ],
+     "saved": false
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD06 tìm chữ": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": false,
+   "posts": [
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Hỏi đáp",
+     "comments": [
+      {
+       "author": "Nguyễn Văn Một",
+       "can_delete": false,
+       "content": "<p>OK</p>",
+       "creation": "2026-11-18 08:45:00.123456",
+       "image": "",
+       "name": "<BL3>",
+       "owner": "ttnb.nv1@example.com"
+      }
+     ],
+     "content": "<p>Họp dời sang 16h</p>",
+     "creation": "2026-11-18 08:18:00.123456",
+     "edited_on": "2026-11-18 09:05:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "wow",
+     "name": "<P1>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 1,
+     "poll": null,
+     "reactions": {
+      "clap": 1,
+      "wow": 1
+     },
+     "reactors": [
+      "Nguyễn Văn Một",
+      "Lê Văn Ba"
+     ],
+     "saved": false
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD07 bài đã lưu": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": false,
+   "posts": [
+    {
+     "author": "Trần Thị Hai",
+     "author_image": "",
+     "author_title": "TTNB Phòng B",
+     "can_edit": true,
+     "can_pin": false,
+     "category": "Khen ngợi",
+     "comments": [],
+     "content": "<p>Cảm ơn đã hỗ trợ</p>",
+     "creation": "2026-11-18 08:22:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [
+      {
+       "image": "",
+       "name": "Nguyễn Văn Một",
+       "user": "ttnb.nv1@example.com"
+      },
+      {
+       "image": "",
+       "name": "Lê Văn Ba",
+       "user": "ttnb.nv3@example.com"
+      }
+     ],
+     "kudos_badge": "Đồng đội",
+     "my_reaction": "",
+     "name": "<P3>",
+     "owner": "ttnb.nv2@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": true
+    },
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Hỏi đáp",
+     "comments": [
+      {
+       "author": "Nguyễn Văn Một",
+       "can_delete": false,
+       "content": "<p>OK</p>",
+       "creation": "2026-11-18 08:45:00.123456",
+       "image": "",
+       "name": "<BL3>",
+       "owner": "ttnb.nv1@example.com"
+      }
+     ],
+     "content": "<p>Họp dời sang 16h</p>",
+     "creation": "2026-11-18 08:18:00.123456",
+     "edited_on": "2026-11-18 09:05:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P1>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 1,
+     "poll": null,
+     "reactions": {
+      "clap": 1,
+      "wow": 1
+     },
+     "reactors": [
+      "Nguyễn Văn Một",
+      "Lê Văn Ba"
+     ],
+     "saved": true
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD08 chưa lưu bài nào": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": false,
+   "posts": []
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD09 sự kiện": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": false,
+   "posts": [
+    {
+     "author": "Hoàng Thị Năm",
+     "author_image": "",
+     "author_title": "",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Sự kiện",
+     "comments": [],
+     "content": "<p>Dã ngoại cuối năm</p>",
+     "creation": "2026-11-18 08:27:00.123456",
+     "edited_on": null,
+     "event_location": "Ba Vì",
+     "event_start": "2026-11-20 08:00:00",
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P6>",
+     "owner": "ttnb.hr@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD10 một bài": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": false,
+   "posts": [
+    {
+     "author": "Lê Văn Ba",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng B",
+     "can_edit": false,
+     "can_pin": false,
+     "category": "Thăm dò ý kiến",
+     "comments": [],
+     "content": "<p>Ăn trưa ở đâu?</p>",
+     "creation": "2026-11-18 08:24:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P4>",
+     "owner": "ttnb.nv3@example.com",
+     "pinned": 0,
+     "poll": {
+      "counts": [
+       0,
+       1,
+       0
+      ],
+      "mine": [],
+      "multi": 0,
+      "options": [
+       "Quán A",
+       "Quán B",
+       "Quán C"
+      ],
+      "voters": 1
+     },
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "FD11 bảng tin (HCNS)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "has_more": true,
+   "posts": [
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": true,
+     "can_pin": true,
+     "category": "Hỏi đáp",
+     "comments": [
+      {
+       "author": "Nguyễn Văn Một",
+       "can_delete": true,
+       "content": "<p>OK</p>",
+       "creation": "2026-11-18 08:45:00.123456",
+       "image": "",
+       "name": "<BL3>",
+       "owner": "ttnb.nv1@example.com"
+      }
+     ],
+     "content": "<p>Họp dời sang 16h</p>",
+     "creation": "2026-11-18 08:18:00.123456",
+     "edited_on": "2026-11-18 09:05:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P1>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 1,
+     "poll": null,
+     "reactions": {
+      "clap": 1,
+      "wow": 1
+     },
+     "reactors": [
+      "Nguyễn Văn Một",
+      "Lê Văn Ba"
+     ],
+     "saved": false
+    },
+    {
+     "author": "Trần Thị Hai",
+     "author_image": "",
+     "author_title": "TTNB Phòng B",
+     "can_edit": true,
+     "can_pin": true,
+     "category": "Thảo luận",
+     "comments": [],
+     "content": "<p>Hỏi chút</p>",
+     "creation": "2026-11-18 08:30:00.123456",
+     "edited_on": null,
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P8>",
+     "owner": "ttnb.nv2@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    },
+    {
+     "author": "Nguyễn Văn Một",
+     "author_image": "",
+     "author_title": "TTNB Chuyên viên · TTNB Phòng A",
+     "can_edit": true,
+     "can_pin": true,
+     "category": "Chia sẻ kiến thức",
+     "comments": [],
+     "content": "<p>Ảnh cũ đã gỡ</p>",
+     "creation": "2026-11-18 08:29:00.123456",
+     "edited_on": "2026-11-18 09:07:00.123456",
+     "event_location": "",
+     "event_start": null,
+     "files": [],
+     "kudos": [],
+     "kudos_badge": "",
+     "my_reaction": "",
+     "name": "<P7>",
+     "owner": "ttnb.nv1@example.com",
+     "pinned": 0,
+     "poll": null,
+     "reactions": {},
+     "reactors": [],
+     "saved": false
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA01 HCNS soạn thông báo toàn công ty (nháp): tính người nhận": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "amended_from": null,
+   "chia_se": [],
+   "docstatus": 0,
+   "loai_thong_bao": "Thông báo chung",
+   "nguoi_nhan": [
+    {
+     "department": null,
+     "email": "nam@miyano.test",
+     "employee": "<E5>",
+     "employee_name": "Hoàng Thị Năm",
+     "user": "ttnb.hr@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "employee_name": "NGUYỄN VĂN MỘT",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "",
+     "employee": "<E6>",
+     "employee_name": "Vũ Văn Sáu",
+     "user": null
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "employee_name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "employee_name": "Trần  Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "pham_vi": "Toàn công ty",
+   "so_nguoi_nhan": 5,
+   "tieu_de": "Lịch nghỉ &lt;Tết&gt;",
+   "trang_thai_gui": "Nháp - chưa phát hành"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA02 theo phòng ban, chưa chọn phòng: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Vui lòng chọn ít nhất một phòng ban nhận."
+ },
+ "IA03 theo phòng ban chọn khối: lấy cả phòng con": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "amended_from": null,
+   "chia_se": [],
+   "docstatus": 0,
+   "loai_thong_bao": "Sự kiện - Đào tạo",
+   "nguoi_nhan": [
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "employee_name": "NGUYỄN VĂN MỘT",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "",
+     "employee": "<E6>",
+     "employee_name": "Vũ Văn Sáu",
+     "user": null
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "employee_name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "employee_name": "Trần  Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "pham_vi": "Theo phòng ban",
+   "so_nguoi_nhan": 4,
+   "tieu_de": "Họp khối",
+   "trang_thai_gui": "Nháp - chưa phát hành"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA04 phòng không có ai đang làm: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Không tìm thấy nhân viên đang làm việc nào thuộc phạm vi đã chọn."
+ },
+ "IA05 nhân viên cụ thể, chưa chọn ai: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Vui lòng chọn ít nhất một nhân viên nhận."
+ },
+ "IA06 nhân viên cụ thể: lấy cả người đã nghỉ việc": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "amended_from": null,
+   "chia_se": [],
+   "docstatus": 0,
+   "loai_thong_bao": "Nhân sự",
+   "nguoi_nhan": [
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "bon@miyano.test",
+     "employee": "<E4>",
+     "employee_name": "Phạm Văn Bốn",
+     "user": null
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "employee_name": "Trần  Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "pham_vi": "Nhân viên cụ thể",
+   "so_nguoi_nhan": 2,
+   "tieu_de": "Gửi riêng",
+   "trang_thai_gui": "Nháp - chưa phát hành"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA07 phát hành TB1 (toàn công ty, gửi email)": {
+  "chuong": [
+   {
+    "document_name": "<TB1>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv1@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Lịch nghỉ &amp;lt;Tết&amp;gt;",
+    "type": "Alert"
+   },
+   {
+    "document_name": "<TB1>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv2@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Lịch nghỉ &amp;lt;Tết&amp;gt;",
+    "type": "Alert"
+   },
+   {
+    "document_name": "<TB1>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv3@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Lịch nghỉ &amp;lt;Tết&amp;gt;",
+    "type": "Alert"
+   }
+  ],
+  "email": [
+   {
+    "add_unsubscribe_link": 0,
+    "args": null,
+    "attachments": [],
+    "message": "<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:680px;margin:0 auto;border:1px solid #e3e6ea;border-radius:6px;overflow:hidden\"><div style=\"background:#1f4e79;color:#fff;padding:14px 20px;font-size:13px;letter-spacing:.5px\">CÔNG TY TNHH MIYANO VIỆT NAM &nbsp;|&nbsp; THÔNG BÁO NỘI BỘ</div><div style=\"padding:20px\"><h2 style=\"margin:0 0 6px;font-size:20px;color:#1d2125\">Lịch nghỉ &amp;lt;Tết&amp;gt;</h2><div style=\"color:#6b7280;font-size:12px;margin-bottom:16px\">Thông báo chung &nbsp;•&nbsp; Ngày 18/11/2026 &nbsp;•&nbsp; Số: <TB1></div><div style=\"font-size:14px;line-height:1.6;color:#1d2125\"><p>Nội dung TB1</p></div><div style=\"margin-top:24px\"><a href=\"<URL>/app/internal-announcement/<TB1>\" style=\"background:#1f4e79;color:#fff;text-decoration:none;padding:9px 16px;border-radius:4px;font-size:13px\">Xem trên ERP</a></div></div><div style=\"background:#f6f7f9;color:#8a9099;font-size:11px;padding:10px 20px\">Email được gửi tự động từ hệ thống ERP Miyano. Vui lòng không trả lời email này.</div></div>",
+    "recipients": [
+     "mot@miyano.test",
+     "nam@miyano.test",
+     "ttnb.nv2@example.com",
+     "ttnb.nv3@example.com"
+    ],
+    "reference": [
+     "Internal Announcement",
+     "<TB1>"
+    ],
+    "sender": "Miyano - Thông báo nội bộ <info@miyano.com.vn>",
+    "subject": "[Thông báo nội bộ] Lịch nghỉ &lt;Tết&gt;",
+    "template": null
+   }
+  ],
+  "ket_qua": {
+   "amended_from": null,
+   "chia_se": [
+    {
+     "everyone": "1",
+     "read": "1",
+     "share": "",
+     "user": "",
+     "write": ""
+    }
+   ],
+   "docstatus": 1,
+   "loai_thong_bao": "Thông báo chung",
+   "nguoi_nhan": [
+    {
+     "department": null,
+     "email": "nam@miyano.test",
+     "employee": "<E5>",
+     "employee_name": "Hoàng Thị Năm",
+     "user": "ttnb.hr@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "employee_name": "NGUYỄN VĂN MỘT",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "",
+     "employee": "<E6>",
+     "employee_name": "Vũ Văn Sáu",
+     "user": null
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "employee_name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "employee_name": "Trần  Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "pham_vi": "Toàn công ty",
+   "so_nguoi_nhan": 5,
+   "tieu_de": "Lịch nghỉ &lt;Tết&gt;",
+   "trang_thai_gui": "Đã phát hành - đã xếp hàng gửi email tới 4 địa chỉ"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA08 phát hành TB3 (theo phòng ban, không gửi email)": {
+  "chuong": [
+   {
+    "document_name": "<TB3>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv1@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Họp khối",
+    "type": "Alert"
+   },
+   {
+    "document_name": "<TB3>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv2@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Họp khối",
+    "type": "Alert"
+   },
+   {
+    "document_name": "<TB3>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv3@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Họp khối",
+    "type": "Alert"
+   }
+  ],
+  "email": [],
+  "ket_qua": {
+   "amended_from": null,
+   "chia_se": [
+    {
+     "everyone": "",
+     "read": "1",
+     "share": "",
+     "user": "ttnb.nv1@example.com",
+     "write": ""
+    },
+    {
+     "everyone": "",
+     "read": "1",
+     "share": "",
+     "user": "ttnb.nv2@example.com",
+     "write": ""
+    },
+    {
+     "everyone": "",
+     "read": "1",
+     "share": "",
+     "user": "ttnb.nv3@example.com",
+     "write": ""
+    }
+   ],
+   "docstatus": 1,
+   "loai_thong_bao": "Sự kiện - Đào tạo",
+   "nguoi_nhan": [
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "employee_name": "NGUYỄN VĂN MỘT",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "",
+     "employee": "<E6>",
+     "employee_name": "Vũ Văn Sáu",
+     "user": null
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "employee_name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "employee_name": "Trần  Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "pham_vi": "Theo phòng ban",
+   "so_nguoi_nhan": 4,
+   "tieu_de": "Họp khối",
+   "trang_thai_gui": "Đã phát hành trên ERP (không gửi email)"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA09 thông báo khẩn có tệp đính kèm, phát hành": {
+  "chuong": [
+   {
+    "document_name": "<TB9>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv1@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Khẩn: mất điện",
+    "type": "Alert"
+   }
+  ],
+  "email": [
+   {
+    "add_unsubscribe_link": 0,
+    "args": null,
+    "attachments": [
+     {
+      "fid": "<TEP lich-cat-dien.pdf>"
+     }
+    ],
+    "message": "<div style=\"font-family:Arial,Helvetica,sans-serif;max-width:680px;margin:0 auto;border:1px solid #e3e6ea;border-radius:6px;overflow:hidden\"><div style=\"background:#c0392b;color:#fff;padding:14px 20px;font-size:13px;letter-spacing:.5px\">CÔNG TY TNHH MIYANO VIỆT NAM &nbsp;|&nbsp; THÔNG BÁO NỘI BỘ</div><div style=\"padding:20px\"><h2 style=\"margin:0 0 6px;font-size:20px;color:#1d2125\">Khẩn: mất điện</h2><div style=\"color:#6b7280;font-size:12px;margin-bottom:16px\">Khẩn &nbsp;•&nbsp; Ngày 18/11/2026 &nbsp;•&nbsp; Số: <TB9></div><div style=\"font-size:14px;line-height:1.6;color:#1d2125\"><p>Nội dung TB9</p></div><div style=\"margin-top:24px\"><a href=\"<URL>/app/internal-announcement/<TB9>\" style=\"background:#c0392b;color:#fff;text-decoration:none;padding:9px 16px;border-radius:4px;font-size:13px\">Xem trên ERP</a></div></div><div style=\"background:#f6f7f9;color:#8a9099;font-size:11px;padding:10px 20px\">Email được gửi tự động từ hệ thống ERP Miyano. Vui lòng không trả lời email này.</div></div>",
+    "recipients": [
+     "mot@miyano.test",
+     "nam@miyano.test"
+    ],
+    "reference": [
+     "Internal Announcement",
+     "<TB9>"
+    ],
+    "sender": "Miyano - Thông báo nội bộ <info@miyano.com.vn>",
+    "subject": "[KHẨN] Khẩn: mất điện",
+    "template": null
+   }
+  ],
+  "ket_qua": {
+   "nhap": {
+    "amended_from": null,
+    "chia_se": [],
+    "docstatus": 0,
+    "loai_thong_bao": "Khẩn",
+    "nguoi_nhan": [
+     {
+      "department": null,
+      "email": "nam@miyano.test",
+      "employee": "<E5>",
+      "employee_name": "Hoàng Thị Năm",
+      "user": "ttnb.hr@example.com"
+     },
+     {
+      "department": "TTNB Phòng A - M",
+      "email": "mot@miyano.test",
+      "employee": "<E1>",
+      "employee_name": "NGUYỄN VĂN MỘT",
+      "user": "ttnb.nv1@example.com"
+     },
+     {
+      "department": "TTNB Phòng A - M",
+      "email": "",
+      "employee": "<E6>",
+      "employee_name": "Vũ Văn Sáu",
+      "user": null
+     }
+    ],
+    "pham_vi": "Nhân viên cụ thể",
+    "so_nguoi_nhan": 3,
+    "tieu_de": "Khẩn: mất điện",
+    "trang_thai_gui": "Nháp - chưa phát hành"
+   },
+   "phat_hanh": {
+    "amended_from": null,
+    "chia_se": [
+     {
+      "everyone": "",
+      "read": "1",
+      "share": "",
+      "user": "ttnb.hr@example.com",
+      "write": ""
+     },
+     {
+      "everyone": "",
+      "read": "1",
+      "share": "",
+      "user": "ttnb.nv1@example.com",
+      "write": ""
+     }
+    ],
+    "docstatus": 1,
+    "loai_thong_bao": "Khẩn",
+    "nguoi_nhan": [
+     {
+      "department": null,
+      "email": "nam@miyano.test",
+      "employee": "<E5>",
+      "employee_name": "Hoàng Thị Năm",
+      "user": "ttnb.hr@example.com"
+     },
+     {
+      "department": "TTNB Phòng A - M",
+      "email": "mot@miyano.test",
+      "employee": "<E1>",
+      "employee_name": "NGUYỄN VĂN MỘT",
+      "user": "ttnb.nv1@example.com"
+     },
+     {
+      "department": "TTNB Phòng A - M",
+      "email": "",
+      "employee": "<E6>",
+      "employee_name": "Vũ Văn Sáu",
+      "user": null
+     }
+    ],
+    "pham_vi": "Nhân viên cụ thể",
+    "so_nguoi_nhan": 3,
+    "tieu_de": "Khẩn: mất điện",
+    "trang_thai_gui": "Đã phát hành - đã xếp hàng gửi email tới 2 địa chỉ"
+   }
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA10 nhân viên soạn thông báo của mình": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "amended_from": null,
+   "chia_se": [],
+   "docstatus": 0,
+   "loai_thong_bao": "Thông báo chung",
+   "nguoi_nhan": [
+    {
+     "department": null,
+     "email": "nam@miyano.test",
+     "employee": "<E5>",
+     "employee_name": "Hoàng Thị Năm",
+     "user": "ttnb.hr@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "employee_name": "NGUYỄN VĂN MỘT",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "",
+     "employee": "<E6>",
+     "employee_name": "Vũ Văn Sáu",
+     "user": null
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "employee_name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "employee_name": "Trần  Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "pham_vi": "Toàn công ty",
+   "so_nguoi_nhan": 5,
+   "tieu_de": "Nhân viên soạn",
+   "trang_thai_gui": "Nháp - chưa phát hành"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA11 nhân viên phát hành: không có quyền": {
+  "chuong": [],
+  "email": [],
+  "loi": "PermissionError",
+  "msgprint": [
+   {
+    "indicator": "",
+    "message": "User ttnb.nv1@example.com does not have doctype access via role permission for document Internal Announcement",
+    "title": "Message"
+   }
+  ],
+  "ok": false,
+  "thong_bao_loi": ""
+ },
+ "IA12 nhân viên xem được thông báo nào": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "TB1": true,
+   "TB10": true,
+   "TB3": true,
+   "TB6": false,
+   "TB9": true
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA13 HCNS huỷ TB3": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "amended_from": null,
+   "chia_se": [
+    {
+     "everyone": "",
+     "read": "1",
+     "share": "",
+     "user": "ttnb.nv1@example.com",
+     "write": ""
+    },
+    {
+     "everyone": "",
+     "read": "1",
+     "share": "",
+     "user": "ttnb.nv2@example.com",
+     "write": ""
+    },
+    {
+     "everyone": "",
+     "read": "1",
+     "share": "",
+     "user": "ttnb.nv3@example.com",
+     "write": ""
+    }
+   ],
+   "docstatus": 2,
+   "loai_thong_bao": "Sự kiện - Đào tạo",
+   "nguoi_nhan": [
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "employee_name": "NGUYỄN VĂN MỘT",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "",
+     "employee": "<E6>",
+     "employee_name": "Vũ Văn Sáu",
+     "user": null
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "employee_name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "employee_name": "Trần  Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "pham_vi": "Theo phòng ban",
+   "so_nguoi_nhan": 4,
+   "tieu_de": "Họp khối",
+   "trang_thai_gui": "Đã phát hành trên ERP (không gửi email)"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "IA14 sửa đổi TB3 thành toàn công ty: tính lại người nhận": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "amended_from": "<TB3>",
+   "chia_se": [],
+   "docstatus": 0,
+   "loai_thong_bao": "Sự kiện - Đào tạo",
+   "nguoi_nhan": [
+    {
+     "department": null,
+     "email": "nam@miyano.test",
+     "employee": "<E5>",
+     "employee_name": "Hoàng Thị Năm",
+     "user": "ttnb.hr@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "employee_name": "NGUYỄN VĂN MỘT",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "",
+     "employee": "<E6>",
+     "employee_name": "Vũ Văn Sáu",
+     "user": null
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "employee_name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "employee_name": "Trần  Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "pham_vi": "Toàn công ty",
+   "so_nguoi_nhan": 5,
+   "tieu_de": "Họp khối",
+   "trang_thai_gui": "Nháp - chưa phát hành"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "NC Phát hành trong tháng này": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": 3.0,
+  "msgprint": [],
+  "ok": true
+ },
+ "NC Thông báo khẩn": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": 1.0,
+  "msgprint": [],
+  "ok": true
+ },
+ "NC Tổng thông báo đã phát hành": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": 3.0,
+  "msgprint": [],
+  "ok": true
+ },
+ "NC00 phát hành thêm một thông báo chung": {
+  "chuong": [
+   {
+    "document_name": "<TB11>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv1@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Lịch họp giao ban",
+    "type": "Alert"
+   },
+   {
+    "document_name": "<TB11>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv2@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Lịch họp giao ban",
+    "type": "Alert"
+   },
+   {
+    "document_name": "<TB11>",
+    "document_type": "Internal Announcement",
+    "email_content": "",
+    "for_user": "ttnb.nv3@example.com",
+    "from_user": "ttnb.hr@example.com",
+    "link": "",
+    "subject": "<b>Thông báo nội bộ:</b> Lịch họp giao ban",
+    "type": "Alert"
+   }
+  ],
+  "email": [],
+  "ket_qua": {
+   "amended_from": null,
+   "chia_se": [
+    {
+     "everyone": "1",
+     "read": "1",
+     "share": "",
+     "user": "",
+     "write": ""
+    }
+   ],
+   "docstatus": 1,
+   "loai_thong_bao": "Thông báo chung",
+   "nguoi_nhan": [
+    {
+     "department": null,
+     "email": "nam@miyano.test",
+     "employee": "<E5>",
+     "employee_name": "Hoàng Thị Năm",
+     "user": "ttnb.hr@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "mot@miyano.test",
+     "employee": "<E1>",
+     "employee_name": "NGUYỄN VĂN MỘT",
+     "user": "ttnb.nv1@example.com"
+    },
+    {
+     "department": "TTNB Phòng A - M",
+     "email": "",
+     "employee": "<E6>",
+     "employee_name": "Vũ Văn Sáu",
+     "user": null
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv3@example.com",
+     "employee": "<E3>",
+     "employee_name": "Lê Văn Ba",
+     "user": "ttnb.nv3@example.com"
+    },
+    {
+     "department": "TTNB Phòng B - M",
+     "email": "ttnb.nv2@example.com",
+     "employee": "<E2>",
+     "employee_name": "Trần  Thị Hai",
+     "user": "ttnb.nv2@example.com"
+    }
+   ],
+   "pham_vi": "Toàn công ty",
+   "so_nguoi_nhan": 5,
+   "tieu_de": "Lịch họp giao ban",
+   "trang_thai_gui": "Đã phát hành trên ERP (không gửi email)"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "NT01 thông báo của nhân viên": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "items": [
+    {
+     "creation": "2026-11-18 08:42:00.123456",
+     "from": "Trần Thị Hai",
+     "image": "",
+     "post": "<P1>",
+     "read": 0,
+     "subject": "💬 <b>Trần Thị Hai</b> đã bình luận bài của bạn: Đã nhận",
+     "type": "Alert"
+    },
+    {
+     "creation": "2026-11-18 08:22:00.123456",
+     "from": "Trần Thị Hai",
+     "image": "",
+     "post": "<P3>",
+     "read": 0,
+     "subject": "🏆 <b>Trần Thị Hai</b> đã khen ngợi bạn trên Mạng nội bộ",
+     "type": "Alert"
+    },
+    {
+     "creation": "2026-11-18 08:20:00.123456",
+     "from": "Hoàng Thị Năm",
+     "image": "",
+     "post": "<P2>",
+     "read": 0,
+     "subject": "📢 Tin công ty: Chào mừng nhân viên mới",
+     "type": "Alert"
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "NT02 số bài mới từ một mốc": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "count": 6,
+   "unread": 3
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "NT03 không gửi mốc": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "count": 0,
+   "unread": 3
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "NT04 đánh dấu đã đọc": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "NT05 sau khi đọc": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "items": [
+    {
+     "creation": "2026-11-18 08:42:00.123456",
+     "from": "Trần Thị Hai",
+     "image": "",
+     "post": "<P1>",
+     "read": 1,
+     "subject": "💬 <b>Trần Thị Hai</b> đã bình luận bài của bạn: Đã nhận",
+     "type": "Alert"
+    },
+    {
+     "creation": "2026-11-18 08:22:00.123456",
+     "from": "Trần Thị Hai",
+     "image": "",
+     "post": "<P3>",
+     "read": 1,
+     "subject": "🏆 <b>Trần Thị Hai</b> đã khen ngợi bạn trên Mạng nội bộ",
+     "type": "Alert"
+    },
+    {
+     "creation": "2026-11-18 08:20:00.123456",
+     "from": "Hoàng Thị Năm",
+     "image": "",
+     "post": "<P2>",
+     "read": 1,
+     "subject": "📢 Tin công ty: Chào mừng nhân viên mới",
+     "type": "Alert"
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "NT06 người chưa có thông báo": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "items": [
+    {
+     "creation": "2026-11-18 08:20:00.123456",
+     "from": "Hoàng Thị Năm",
+     "image": "",
+     "post": "<P2>",
+     "read": 0,
+     "subject": "📢 Tin công ty: Chào mừng nhân viên mới",
+     "type": "Alert"
+    },
+    {
+     "creation": "2026-11-18 08:18:00.123456",
+     "from": "Nguyễn Văn Một",
+     "image": "",
+     "post": "<P1>",
+     "read": 0,
+     "subject": "<b>Nguyễn Văn Một</b> đã nhắc đến bạn trong một bài đăng",
+     "type": "Mention"
+    }
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "PN01 nhân viên ghim: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Chỉ quản trị viên mới ghim được bài."
+ },
+ "PN02 HCNS ghim P1": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "pinned": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "PN03 HCNS bỏ ghim P2": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "pinned": 0
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "PQ quyền trên 5 DocType theo vai trò": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "hr Internal Announcement": "rwcdscarepes",
+   "hr Intranet Bookmark": "rwcd---repes",
+   "hr Intranet Poll Vote": "rwcd---repes",
+   "hr Intranet Post": "rwcd---repes",
+   "hr Intranet Reaction": "rwcd---repes",
+   "lac Internal Announcement": "r--------pe-",
+   "lac Intranet Bookmark": "------------",
+   "lac Intranet Poll Vote": "------------",
+   "lac Intranet Post": "------------",
+   "lac Intranet Reaction": "------------",
+   "nv1 Internal Announcement": "r-c------pe-",
+   "nv1 Intranet Bookmark": "------------",
+   "nv1 Intranet Poll Vote": "rwcd---repes",
+   "nv1 Intranet Post": "rwcd---repes",
+   "nv1 Intranet Reaction": "rwcd---repes",
+   "nv2 Internal Announcement": "r-c------pe-",
+   "nv2 Intranet Bookmark": "------------",
+   "nv2 Intranet Poll Vote": "rwcd---repes",
+   "nv2 Intranet Post": "rwcd---repes",
+   "nv2 Intranet Reaction": "rwcd---repes",
+   "nv3 Internal Announcement": "r-c------pe-",
+   "nv3 Intranet Bookmark": "------------",
+   "nv3 Intranet Poll Vote": "rwcd---repes",
+   "nv3 Intranet Post": "rwcd---repes",
+   "nv3 Intranet Reaction": "rwcd---repes",
+   "qt Internal Announcement": "rwcdscarepes",
+   "qt Intranet Bookmark": "rwcd---repes",
+   "qt Intranet Poll Vote": "rwcd---repes",
+   "qt Intranet Post": "rwcd---repes",
+   "qt Intranet Reaction": "rwcd---repes"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "RX01 thả like": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "my_reaction": "like",
+   "reactions": {
+    "like": 1
+   },
+   "reactors": [
+    "Trần Thị Hai"
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "RX02 đổi sang love": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "my_reaction": "love",
+   "reactions": {
+    "love": 1
+   },
+   "reactors": [
+    "Trần Thị Hai"
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "RX03 bấm lại love: bỏ": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "my_reaction": "",
+   "reactions": {},
+   "reactors": []
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "RX04 cảm xúc lạ: không ghi": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "my_reaction": "",
+   "reactions": {},
+   "reactors": []
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "RX05 tự thả cảm xúc bài mình": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "my_reaction": "clap",
+   "reactions": {
+    "clap": 1
+   },
+   "reactors": [
+    "Nguyễn Văn Một"
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "RX06 người khác thả wow": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "my_reaction": "wow",
+   "reactions": {
+    "clap": 1,
+    "wow": 1
+   },
+   "reactors": [
+    "Nguyễn Văn Một",
+    "Lê Văn Ba"
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "RX07 bài không tồn tại": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bài đăng không còn tồn tại."
+ },
+ "UP01 sửa bài người khác: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bạn chỉ sửa được bài của mình."
+ },
+ "UP02 chủ bài sửa, nhắc thêm người: chỉ báo người mới": {
+  "chuong": [
+   {
+    "document_name": "<P1>",
+    "document_type": "Intranet Post",
+    "email_content": "Họp dời sang 16h",
+    "for_user": "ttnb.nv3@example.com",
+    "from_user": "ttnb.nv1@example.com",
+    "link": "/mang-noi-bo?p=<P1>",
+    "subject": "<b>Nguyễn Văn Một</b> đã nhắc đến bạn trong một bài đăng",
+    "type": "Mention"
+   }
+  ],
+  "email": [
+   {
+    "add_unsubscribe_link": null,
+    "args": {
+     "body_content": "<b>Nguyễn Văn Một</b> đã nhắc đến bạn trong một bài đăng",
+     "description": "Họp dời sang 16h",
+     "doc_link": "/mang-noi-bo?p=<P1>"
+    },
+    "attachments": null,
+    "message": null,
+    "recipients": [
+     ".",
+     ".",
+     "3",
+     "@",
+     "a",
+     "b",
+     "c",
+     "e",
+     "e",
+     "l",
+     "m",
+     "m",
+     "n",
+     "n",
+     "o",
+     "p",
+     "t",
+     "t",
+     "v",
+     "x"
+    ],
+    "reference": [
+     null,
+     null
+    ],
+    "sender": null,
+    "subject": "Nguyễn Văn Một đã nhắc đến bạn trong một bài đăng",
+    "template": "new_notification"
+   }
+  ],
+  "ket_qua": {
+   "name": "<P1>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "UP03 bài P1 sau khi sửa": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "category": "Hỏi đáp",
+   "content": "<p>Họp dời sang 16h</p>",
+   "edited_on": "2026-11-18 09:05:00.123456",
+   "event_location": "",
+   "event_start": null,
+   "kudos_badge": "",
+   "kudos_to": "",
+   "mentions": "[\"ttnb.nv2@example.com\", \"ttnb.nv3@example.com\"]",
+   "owner": "ttnb.nv1@example.com",
+   "pinned": "0",
+   "poll_multi": "0",
+   "poll_options": "",
+   "tom_tat": "Họp dời sang 16h"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "UP04 HCNS sửa bài nhân viên, gỡ tệp": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "name": "<P7>"
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "UP05 tệp còn gắn với P7": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "Comment": 1,
+   "File": 0,
+   "Intranet Bookmark": 0,
+   "Intranet Poll Vote": 0,
+   "Intranet Post": 1,
+   "Intranet Reaction": 0,
+   "Notification Log": 0
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "UP06 sửa Thăm dò còn một lựa chọn: chặn": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Thăm dò ý kiến cần ít nhất 2 lựa chọn."
+ },
+ "VT01 bình chọn lựa chọn 0": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "VT02 đổi sang lựa chọn 1": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "VT03 người khác chọn 1": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "VT04 bấm lại lựa chọn 1: bỏ": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "VT05 lựa chọn ngoài danh sách": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "VT06 nhiều lựa chọn: chọn 0": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "VT07 nhiều lựa chọn: chọn thêm 1": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "VT08 nhiều lựa chọn: bỏ 0": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "ok": 1
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "VT09 bình chọn bài không có thăm dò": {
+  "chuong": [],
+  "email": [],
+  "loi": "ValidationError",
+  "msgprint": [],
+  "ok": false,
+  "thong_bao_loi": "Bài này không có bình chọn."
+ },
+ "WB01 trang /mang-noi-bo (khách)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "co_ung_dung": true,
+   "goi_api": true,
+   "status": 200,
+   "tieu_de": true
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "WB02 trang /mang-noi-bo (nhân viên)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "co_ung_dung": true,
+   "goi_api": true,
+   "status": 200,
+   "tieu_de": true
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "WS thanh bên (hr)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "icon": "message",
+    "indicator_color": "green",
+    "is_hidden": 0,
+    "name": "Mạng nội bộ",
+    "parent_page": "",
+    "public": 1,
+    "title": "Mạng nội bộ"
+   },
+   {
+    "icon": "notification",
+    "indicator_color": "green",
+    "is_hidden": 0,
+    "name": "Truyền thông nội bộ",
+    "parent_page": "",
+    "public": 1,
+    "title": "Truyền thông nội bộ"
+   }
+  ],
+  "msgprint": [],
+  "ok": true
+ },
+ "WS thanh bên (nv1)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": [
+   {
+    "icon": "message",
+    "indicator_color": "green",
+    "is_hidden": 0,
+    "name": "Mạng nội bộ",
+    "parent_page": "",
+    "public": 1,
+    "title": "Mạng nội bộ"
+   },
+   {
+    "icon": "notification",
+    "indicator_color": "green",
+    "is_hidden": 0,
+    "name": "Truyền thông nội bộ",
+    "parent_page": "",
+    "public": 1,
+    "title": "Truyền thông nội bộ"
+   }
+  ],
+  "msgprint": [],
+  "ok": true
+ },
+ "WS thẻ số, biểu đồ thấy được (hr)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "bieu_do": [
+    "Thông báo phát hành theo tháng",
+    "Thông báo theo loại"
+   ],
+   "the_so": [
+    "Phát hành trong tháng này",
+    "Thông báo khẩn",
+    "Tổng thông báo đã phát hành"
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "WS thẻ số, biểu đồ thấy được (nv1)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "bieu_do": [
+    "Thông báo phát hành theo tháng",
+    "Thông báo theo loại"
+   ],
+   "the_so": [
+    "Phát hành trong tháng này",
+    "Thông báo khẩn",
+    "Tổng thông báo đã phát hành"
+   ]
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "WS trang Mạng nội bộ (hr)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "cards": {
+    "items": [
+     {
+      "label": "Custom Documents",
+      "links": [
+       {
+        "label": "Internal Announcement",
+        "link_to": "Internal Announcement",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Bookmark",
+        "link_to": "Intranet Bookmark",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Poll Vote",
+        "link_to": "Intranet Poll Vote",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Post",
+        "link_to": "Intranet Post",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Reaction",
+        "link_to": "Intranet Reaction",
+        "link_type": "doctype",
+        "type": "Link"
+       }
+      ]
+     }
+    ]
+   },
+   "charts": {
+    "items": []
+   },
+   "custom_blocks": {
+    "items": [
+     {
+      "custom_block_name": "Mạng nội bộ - chuyển trang",
+      "docstatus": 0,
+      "doctype": "Workspace Custom Block",
+      "idx": 1,
+      "label": "Mạng nội bộ - chuyển trang"
+     }
+    ]
+   },
+   "number_cards": {
+    "items": []
+   },
+   "onboardings": {
+    "items": []
+   },
+   "quick_lists": {
+    "items": []
+   },
+   "shortcuts": {
+    "items": [
+     {
+      "color": "Blue",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 1,
+      "kanban_board": null,
+      "label": "Mở Mạng nội bộ",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/mang-noi-bo"
+     },
+     {
+      "color": "Orange",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 2,
+      "kanban_board": null,
+      "label": "Thông báo của tôi",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/notification-log"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 3,
+      "kanban_board": null,
+      "label": "Tìm kiếm bài đăng",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/mang-noi-bo#feed"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 4,
+      "kanban_board": null,
+      "label": "Đồng nghiệp",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/mang-noi-bo#people"
+     },
+     {
+      "color": "Green",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 5,
+      "kanban_board": null,
+      "label": "Thông báo chính thức (email)",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/truyền-thông-nội-bộ"
+     }
+    ]
+   }
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "WS trang Mạng nội bộ (nv1)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "cards": {
+    "items": [
+     {
+      "label": "Custom Documents",
+      "links": [
+       {
+        "label": "Internal Announcement",
+        "link_to": "Internal Announcement",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Poll Vote",
+        "link_to": "Intranet Poll Vote",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Post",
+        "link_to": "Intranet Post",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Reaction",
+        "link_to": "Intranet Reaction",
+        "link_type": "doctype",
+        "type": "Link"
+       }
+      ]
+     }
+    ]
+   },
+   "charts": {
+    "items": []
+   },
+   "custom_blocks": {
+    "items": [
+     {
+      "custom_block_name": "Mạng nội bộ - chuyển trang",
+      "docstatus": 0,
+      "doctype": "Workspace Custom Block",
+      "idx": 1,
+      "label": "Mạng nội bộ - chuyển trang"
+     }
+    ]
+   },
+   "number_cards": {
+    "items": []
+   },
+   "onboardings": {
+    "items": []
+   },
+   "quick_lists": {
+    "items": []
+   },
+   "shortcuts": {
+    "items": [
+     {
+      "color": "Blue",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 1,
+      "kanban_board": null,
+      "label": "Mở Mạng nội bộ",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/mang-noi-bo"
+     },
+     {
+      "color": "Orange",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 2,
+      "kanban_board": null,
+      "label": "Thông báo của tôi",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/notification-log"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 3,
+      "kanban_board": null,
+      "label": "Tìm kiếm bài đăng",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/mang-noi-bo#feed"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 4,
+      "kanban_board": null,
+      "label": "Đồng nghiệp",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/mang-noi-bo#people"
+     },
+     {
+      "color": "Green",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 5,
+      "kanban_board": null,
+      "label": "Thông báo chính thức (email)",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/truyền-thông-nội-bộ"
+     }
+    ]
+   }
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "WS trang Truyền thông nội bộ (hr)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "cards": {
+    "items": [
+     {
+      "dependencies": null,
+      "description": null,
+      "docstatus": 0,
+      "doctype": "Workspace Link",
+      "hidden": 0,
+      "icon": null,
+      "idx": 1,
+      "is_query_report": 0,
+      "label": "Truyền thông nội bộ",
+      "link_count": 0,
+      "link_to": null,
+      "link_type": "DocType",
+      "links": [
+       {
+        "dependencies": null,
+        "description": null,
+        "docstatus": 0,
+        "doctype": "Workspace Link",
+        "hidden": 0,
+        "icon": null,
+        "idx": 2,
+        "is_query_report": 0,
+        "label": "Thông báo nội bộ",
+        "link_count": 0,
+        "link_to": "Internal Announcement",
+        "link_type": "DocType",
+        "onboard": 1,
+        "only_for": null,
+        "report_ref_doctype": null,
+        "type": "Link"
+       }
+      ],
+      "onboard": 0,
+      "only_for": null,
+      "report_ref_doctype": null,
+      "type": "Card Break"
+     },
+     {
+      "label": "Custom Documents",
+      "links": [
+       {
+        "label": "Internal Announcement",
+        "link_to": "Internal Announcement",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Bookmark",
+        "link_to": "Intranet Bookmark",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Poll Vote",
+        "link_to": "Intranet Poll Vote",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Post",
+        "link_to": "Intranet Post",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Reaction",
+        "link_to": "Intranet Reaction",
+        "link_type": "doctype",
+        "type": "Link"
+       }
+      ]
+     }
+    ]
+   },
+   "charts": {
+    "items": [
+     {
+      "chart_name": "Thông báo phát hành theo tháng",
+      "docstatus": 0,
+      "doctype": "Workspace Chart",
+      "idx": 1,
+      "label": "Thông báo phát hành theo tháng"
+     },
+     {
+      "chart_name": "Thông báo theo loại",
+      "docstatus": 0,
+      "doctype": "Workspace Chart",
+      "idx": 2,
+      "label": "Thông báo theo loại"
+     }
+    ]
+   },
+   "custom_blocks": {
+    "items": []
+   },
+   "number_cards": {
+    "items": [
+     {
+      "docstatus": 0,
+      "doctype": "Workspace Number Card",
+      "idx": 1,
+      "label": "Tổng thông báo đã phát hành",
+      "number_card_name": "Tổng thông báo đã phát hành"
+     },
+     {
+      "docstatus": 0,
+      "doctype": "Workspace Number Card",
+      "idx": 2,
+      "label": "Phát hành trong tháng này",
+      "number_card_name": "Phát hành trong tháng này"
+     },
+     {
+      "docstatus": 0,
+      "doctype": "Workspace Number Card",
+      "idx": 3,
+      "label": "Thông báo khẩn",
+      "number_card_name": "Thông báo khẩn"
+     }
+    ]
+   },
+   "onboardings": {
+    "items": []
+   },
+   "quick_lists": {
+    "items": [
+     {
+      "docstatus": 0,
+      "doctype": "Workspace Quick List",
+      "document_type": "Internal Announcement",
+      "idx": 1,
+      "label": "Mới phát hành gần đây",
+      "quick_list_filter": "[[\"Internal Announcement\",\"docstatus\",\"=\",1,false]]"
+     }
+    ]
+   },
+   "shortcuts": {
+    "items": [
+     {
+      "color": "Green",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 1,
+      "kanban_board": null,
+      "label": "Soạn thông báo mới",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement/new"
+     },
+     {
+      "color": "Orange",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 2,
+      "kanban_board": null,
+      "label": "Bản nháp chờ phát hành",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=0"
+     },
+     {
+      "color": "Blue",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 3,
+      "kanban_board": null,
+      "label": "Nhật ký email đã gửi",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/email-queue?reference_doctype=Internal%20Announcement"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 4,
+      "kanban_board": null,
+      "label": "Báo cáo thông báo (bảng)",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement/view/report?docstatus=1"
+     },
+     {
+      "color": "Blue",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 5,
+      "kanban_board": null,
+      "label": "Tất cả thông báo đã phát hành",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 6,
+      "kanban_board": null,
+      "label": "Thông báo chung",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Th%C3%B4ng%20b%C3%A1o%20chung"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 7,
+      "kanban_board": null,
+      "label": "Quy định - Chính sách",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Quy%20%C4%91%E1%BB%8Bnh%20-%20Ch%C3%ADnh%20s%C3%A1ch"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 8,
+      "kanban_board": null,
+      "label": "Nhân sự",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Nh%C3%A2n%20s%E1%BB%B1"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 9,
+      "kanban_board": null,
+      "label": "Sự kiện - Đào tạo",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=S%E1%BB%B1%20ki%E1%BB%87n%20-%20%C4%90%C3%A0o%20t%E1%BA%A1o"
+     },
+     {
+      "color": "Red",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 10,
+      "kanban_board": null,
+      "label": "Khẩn",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Kh%E1%BA%A9n"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 11,
+      "kanban_board": null,
+      "label": "Gửi toàn công ty",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&pham_vi=To%C3%A0n%20c%C3%B4ng%20ty"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 12,
+      "kanban_board": null,
+      "label": "Gửi theo phòng ban",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&pham_vi=Theo%20ph%C3%B2ng%20ban"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 13,
+      "kanban_board": null,
+      "label": "Gửi nhân viên cụ thể",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&pham_vi=Nh%C3%A2n%20vi%C3%AAn%20c%E1%BB%A5%20th%E1%BB%83"
+     }
+    ]
+   }
+  },
+  "msgprint": [],
+  "ok": true
+ },
+ "WS trang Truyền thông nội bộ (nv1)": {
+  "chuong": [],
+  "email": [],
+  "ket_qua": {
+   "cards": {
+    "items": [
+     {
+      "dependencies": null,
+      "description": null,
+      "docstatus": 0,
+      "doctype": "Workspace Link",
+      "hidden": 0,
+      "icon": null,
+      "idx": 1,
+      "is_query_report": 0,
+      "label": "Truyền thông nội bộ",
+      "link_count": 0,
+      "link_to": null,
+      "link_type": "DocType",
+      "links": [
+       {
+        "dependencies": null,
+        "description": null,
+        "docstatus": 0,
+        "doctype": "Workspace Link",
+        "hidden": 0,
+        "icon": null,
+        "idx": 2,
+        "is_query_report": 0,
+        "label": "Thông báo nội bộ",
+        "link_count": 0,
+        "link_to": "Internal Announcement",
+        "link_type": "DocType",
+        "onboard": 1,
+        "only_for": null,
+        "report_ref_doctype": null,
+        "type": "Link"
+       }
+      ],
+      "onboard": 0,
+      "only_for": null,
+      "report_ref_doctype": null,
+      "type": "Card Break"
+     },
+     {
+      "label": "Custom Documents",
+      "links": [
+       {
+        "label": "Internal Announcement",
+        "link_to": "Internal Announcement",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Poll Vote",
+        "link_to": "Intranet Poll Vote",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Post",
+        "link_to": "Intranet Post",
+        "link_type": "doctype",
+        "type": "Link"
+       },
+       {
+        "label": "Intranet Reaction",
+        "link_to": "Intranet Reaction",
+        "link_type": "doctype",
+        "type": "Link"
+       }
+      ]
+     }
+    ]
+   },
+   "charts": {
+    "items": [
+     {
+      "chart_name": "Thông báo phát hành theo tháng",
+      "docstatus": 0,
+      "doctype": "Workspace Chart",
+      "idx": 1,
+      "label": "Thông báo phát hành theo tháng"
+     },
+     {
+      "chart_name": "Thông báo theo loại",
+      "docstatus": 0,
+      "doctype": "Workspace Chart",
+      "idx": 2,
+      "label": "Thông báo theo loại"
+     }
+    ]
+   },
+   "custom_blocks": {
+    "items": []
+   },
+   "number_cards": {
+    "items": [
+     {
+      "docstatus": 0,
+      "doctype": "Workspace Number Card",
+      "idx": 1,
+      "label": "Tổng thông báo đã phát hành",
+      "number_card_name": "Tổng thông báo đã phát hành"
+     },
+     {
+      "docstatus": 0,
+      "doctype": "Workspace Number Card",
+      "idx": 2,
+      "label": "Phát hành trong tháng này",
+      "number_card_name": "Phát hành trong tháng này"
+     },
+     {
+      "docstatus": 0,
+      "doctype": "Workspace Number Card",
+      "idx": 3,
+      "label": "Thông báo khẩn",
+      "number_card_name": "Thông báo khẩn"
+     }
+    ]
+   },
+   "onboardings": {
+    "items": []
+   },
+   "quick_lists": {
+    "items": [
+     {
+      "docstatus": 0,
+      "doctype": "Workspace Quick List",
+      "document_type": "Internal Announcement",
+      "idx": 1,
+      "label": "Mới phát hành gần đây",
+      "quick_list_filter": "[[\"Internal Announcement\",\"docstatus\",\"=\",1,false]]"
+     }
+    ]
+   },
+   "shortcuts": {
+    "items": [
+     {
+      "color": "Green",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 1,
+      "kanban_board": null,
+      "label": "Soạn thông báo mới",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement/new"
+     },
+     {
+      "color": "Orange",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 2,
+      "kanban_board": null,
+      "label": "Bản nháp chờ phát hành",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=0"
+     },
+     {
+      "color": "Blue",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 3,
+      "kanban_board": null,
+      "label": "Nhật ký email đã gửi",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/email-queue?reference_doctype=Internal%20Announcement"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 4,
+      "kanban_board": null,
+      "label": "Báo cáo thông báo (bảng)",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement/view/report?docstatus=1"
+     },
+     {
+      "color": "Blue",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 5,
+      "kanban_board": null,
+      "label": "Tất cả thông báo đã phát hành",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 6,
+      "kanban_board": null,
+      "label": "Thông báo chung",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Th%C3%B4ng%20b%C3%A1o%20chung"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 7,
+      "kanban_board": null,
+      "label": "Quy định - Chính sách",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Quy%20%C4%91%E1%BB%8Bnh%20-%20Ch%C3%ADnh%20s%C3%A1ch"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 8,
+      "kanban_board": null,
+      "label": "Nhân sự",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Nh%C3%A2n%20s%E1%BB%B1"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 9,
+      "kanban_board": null,
+      "label": "Sự kiện - Đào tạo",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=S%E1%BB%B1%20ki%E1%BB%87n%20-%20%C4%90%C3%A0o%20t%E1%BA%A1o"
+     },
+     {
+      "color": "Red",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 10,
+      "kanban_board": null,
+      "label": "Khẩn",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&loai_thong_bao=Kh%E1%BA%A9n"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 11,
+      "kanban_board": null,
+      "label": "Gửi toàn công ty",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&pham_vi=To%C3%A0n%20c%C3%B4ng%20ty"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 12,
+      "kanban_board": null,
+      "label": "Gửi theo phòng ban",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&pham_vi=Theo%20ph%C3%B2ng%20ban"
+     },
+     {
+      "color": "Grey",
+      "doc_view": "",
+      "docstatus": 0,
+      "doctype": "Workspace Shortcut",
+      "format": null,
+      "icon": null,
+      "idx": 13,
+      "kanban_board": null,
+      "label": "Gửi nhân viên cụ thể",
+      "link_to": null,
+      "report_ref_doctype": null,
+      "restrict_to_domain": null,
+      "stats_filter": null,
+      "type": "URL",
+      "url": "/app/internal-announcement?docstatus=1&pham_vi=Nh%C3%A2n%20vi%C3%AAn%20c%E1%BB%A5%20th%E1%BB%83"
+     }
+    ]
+   }
+  },
+  "msgprint": [],
+  "ok": true
+ }
+}

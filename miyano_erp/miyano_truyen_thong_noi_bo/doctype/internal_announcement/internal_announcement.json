@@ -1,0 +1,208 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "TBNB-.YYYY.-.####",
+ "creation": "2026-10-24 05:00:17.899867",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "tieu_de",
+  "loai_thong_bao",
+  "ngay_ban_hanh",
+  "cb1",
+  "pham_vi",
+  "phong_ban",
+  "nhan_vien",
+  "gui_email",
+  "sec_nd",
+  "noi_dung",
+  "dinh_kem",
+  "sec_nn",
+  "so_nguoi_nhan",
+  "trang_thai_gui",
+  "nguoi_nhan",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "bold": 1,
+   "fieldname": "tieu_de",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Ti\u00eau \u0111\u1ec1",
+   "length": 200,
+   "reqd": 1
+  },
+  {
+   "default": "Th\u00f4ng b\u00e1o chung",
+   "fieldname": "loai_thong_bao",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Lo\u1ea1i th\u00f4ng b\u00e1o",
+   "options": "Th\u00f4ng b\u00e1o chung\nQuy \u0111\u1ecbnh - Ch\u00ednh s\u00e1ch\nNh\u00e2n s\u1ef1\nS\u1ef1 ki\u1ec7n - \u0110\u00e0o t\u1ea1o\nKh\u1ea9n"
+  },
+  {
+   "default": "Today",
+   "fieldname": "ngay_ban_hanh",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ng\u00e0y ban h\u00e0nh"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "To\u00e0n c\u00f4ng ty",
+   "fieldname": "pham_vi",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Ph\u1ea1m vi g\u1eedi",
+   "options": "To\u00e0n c\u00f4ng ty\nTheo ph\u00f2ng ban\nNh\u00e2n vi\u00ean c\u1ee5 th\u1ec3",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.pham_vi=='Theo ph\u00f2ng ban'",
+   "fieldname": "phong_ban",
+   "fieldtype": "Table MultiSelect",
+   "label": "Ph\u00f2ng ban nh\u1eadn",
+   "mandatory_depends_on": "eval:doc.pham_vi=='Theo ph\u00f2ng ban'",
+   "options": "Internal Announcement Department"
+  },
+  {
+   "depends_on": "eval:doc.pham_vi=='Nh\u00e2n vi\u00ean c\u1ee5 th\u1ec3'",
+   "fieldname": "nhan_vien",
+   "fieldtype": "Table MultiSelect",
+   "label": "Nh\u00e2n vi\u00ean nh\u1eadn",
+   "mandatory_depends_on": "eval:doc.pham_vi=='Nh\u00e2n vi\u00ean c\u1ee5 th\u1ec3'",
+   "options": "Internal Announcement Employee"
+  },
+  {
+   "default": "1",
+   "fieldname": "gui_email",
+   "fieldtype": "Check",
+   "label": "G\u1eedi email khi ph\u00e1t h\u00e0nh"
+  },
+  {
+   "fieldname": "sec_nd",
+   "fieldtype": "Section Break",
+   "label": "N\u1ed9i dung"
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Text Editor",
+   "label": "N\u1ed9i dung",
+   "reqd": 1
+  },
+  {
+   "fieldname": "dinh_kem",
+   "fieldtype": "Attach",
+   "label": "File \u0111\u00ednh k\u00e8m (g\u1eedi k\u00e8m email)"
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "sec_nn",
+   "fieldtype": "Section Break",
+   "label": "Ng\u01b0\u1eddi nh\u1eadn"
+  },
+  {
+   "fieldname": "so_nguoi_nhan",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "S\u1ed1 ng\u01b0\u1eddi nh\u1eadn",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_thai_gui",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tr\u1ea1ng th\u00e1i g\u1eedi",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "nguoi_nhan",
+   "fieldtype": "Table",
+   "label": "Danh s\u00e1ch ng\u01b0\u1eddi nh\u1eadn (t\u1ef1 t\u00ednh khi l\u01b0u)",
+   "options": "Internal Announcement Recipient",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Internal Announcement",
+   "print_hide": 1,
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-10-30 04:25:04.054053",
+ "modified_by": "Administrator",
+ "module": "Miyano Truyen Thong Noi Bo",
+ "name": "Internal Announcement",
+ "naming_rule": "Expression",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "HR Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "if_owner": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Employee",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "search_fields": "tieu_de,loai_thong_bao",
+ "show_title_field_in_link": 1,
+ "sort_field": "ngay_ban_hanh",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "tieu_de",
+ "track_changes": 1
+}

@@ -1,0 +1,19 @@
+{
+	"doctypes": {
+		"Internal Announcement": {
+			"state": "keep_standard"
+		},
+		"Intranet Bookmark": {
+			"state": "keep_standard"
+		},
+		"Intranet Poll Vote": {
+			"state": "keep_standard"
+		},
+		"Intranet Post": {
+			"state": "keep_standard"
+		},
+		"Intranet Reaction": {
+			"state": "keep_standard"
+		}
+	}
+}

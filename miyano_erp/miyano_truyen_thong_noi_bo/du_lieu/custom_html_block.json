@@ -1,0 +1,10 @@
+[
+ {
+  "html": "<div style=\"padding:12px 0;font-family:system-ui\"><p>\u0110ang m\u1edf M\u1ea1ng n\u1ed9i b\u1ed9\u2026 <a href=\"/mang-noi-bo\">B\u1ea5m v\u00e0o \u0111\u00e2y n\u1ebfu trang kh\u00f4ng t\u1ef1 chuy\u1ec3n.</a></p></div>",
+  "name": "M\u1ea1ng n\u1ed9i b\u1ed9 - chuy\u1ec3n trang",
+  "private": 0,
+  "roles": [],
+  "script": "// Khi m\u1edf workspace 'M\u1ea1ng n\u1ed9i b\u1ed9' th\u00ec chuy\u1ec3n th\u1eb3ng sang giao di\u1ec7n web /mang-noi-bo.\n// Kh\u00f4ng chuy\u1ec3n khi qu\u1ea3n tr\u1ecb vi\u00ean \u0111ang \u1edf ch\u1ebf \u0111\u1ed9 ch\u1ec9nh s\u1eeda workspace (b\u1ea5m 'Ch\u1ec9nh s\u1eeda' tr\u01b0\u1edbc khi v\u00e0o).\nsetTimeout(function () {\n  var ws = window.frappe && (frappe.workspace || (frappe.pages && frappe.pages.Workspaces && frappe.pages.Workspaces.workspace));\n  var editing = ws && ws.is_read_only === false;\n  if (!editing && decodeURIComponent(window.location.pathname).indexOf('/app/m\u1ea1ng-n\u1ed9i-b\u1ed9') === 0) {\n    window.location.href = '/mang-noi-bo';\n  }\n}, 30);",
+  "style": ""
+ }
+]
