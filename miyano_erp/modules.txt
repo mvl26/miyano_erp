@@ -13,4 +13,5 @@ Expiry Alert
 Miyano Helpdesk
 Miyano CRM
 Miyano Office
+Miyano HR
 Access

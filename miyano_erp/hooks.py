@@ -113,6 +113,8 @@ doctype_js = {
 	# bảo trì ngược về HD Ticket.
 	"HD Ticket": "public/js/miyano_helpdesk/hd_ticket.js",
 	"Maintenance Visit": "public/js/miyano_helpdesk/maintenance_visit.js",
+	# Nhân sự: nút tạo Employee Advance / Expense Claim trên Travel Request.
+	"Travel Request": "public/js/miyano_hr/travel_request.js",
 	# Hành chính: nút "Xác nhận hoàn thành" / "Mở lại sự kiện" trên Event.
 	"Event": "public/js/miyano_office/event.js",
 	# Sinh mã vật tư: khóa Mã thương hiệu / Mã nhóm đã lưu.
@@ -124,6 +126,8 @@ doctype_js = {
 # danh sách — trước đây là Client Script (List) của site chính.
 doctype_list_js = {
 	"Blanket Order": "public/js/miyano_buying_selling/blanket_order_list.js",
+	# Nhân sự: độ rộng cột trên danh sách Expense Claim.
+	"Expense Claim": "public/js/miyano_hr/expense_claim_list.js",
 	"Delivery Note": "public/js/miyano_buying_selling/delivery_note_list.js",
 	"Journal Entry": "public/js/miyano_buying_selling/journal_entry_list.js",
 	"Landed Cost Voucher": "public/js/miyano_buying_selling/landed_cost_voucher_list.js",
@@ -211,6 +215,8 @@ before_install = [
 	"miyano_erp.miyano_helpdesk.setup.before_install",
 	# Hành chính: DocType "Daily Uniform 5S Check" của site chính nhường chỗ cho DocType của module.
 	"miyano_erp.miyano_office.setup.before_install",
+	# Nhân sự: vai trò "HĐLĐ - Xem lương" và DocType "Employment Contract" của site chính.
+	"miyano_erp.miyano_hr.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -243,12 +249,16 @@ after_install = [
 	"miyano_erp.miyano_office.setup.after_install",
 	# HĐĐT: tắt script hàng khuyến mại cũ.
 	"miyano_erp.patches.v1_0.tat_script_hddt_khuyen_mai.execute",
+	# Nhân sự: trường tuỳ biến, khối HTML lịch tháng, mẫu in HĐLĐ, tắt script cũ.
+	"miyano_erp.miyano_hr.setup.after_install",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
 # Jira Settings / Jira Issue / Workspace Jira.
 before_migrate = [
 	"miyano_erp.miyano_jira.setup.ensure_roles",
+	# Nhân sự: vai trò "HĐLĐ - Xem lương" phải có trước khi đồng bộ DocType "Employment Contract".
+	"miyano_erp.miyano_hr.setup.dam_bao_vai_tro",
 ]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
@@ -277,6 +287,8 @@ after_migrate = [
 	"miyano_erp.miyano_helpdesk.setup.after_migrate",
 	# CRM: chỉ tạo trường marketing còn thiếu trên Lead / Campaign.
 	"miyano_erp.miyano_crm.setup.after_migrate",
+	# Nhân sự: vai trò và trường tuỳ biến còn thiếu.
+	"miyano_erp.miyano_hr.setup.after_migrate",
 	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (module Access; cờ `mvl_rbac_enabled`, tắt thì
 	# không làm gì). Ma trận là nguồn quyền duy nhất, nên sync chạy sau mọi hook tự cấp vai
 	# trò / quyền ở trên (R-19). Trên bản erpnext đã sửa, sync đứng cuối after_migrate của
@@ -515,6 +527,16 @@ doc_events = {
 	"HD Ticket": {
 		"before_insert": "miyano_erp.miyano_helpdesk.ticket.mac_dinh_khach_hang",
 		"validate": "miyano_erp.miyano_helpdesk.ticket.dem_thoi_gian_khi_luu",
+	},
+	# Nhân sự: kiểm tra và tính trạng thái hợp đồng lao động; ngày hết hạn hợp đồng trên hồ sơ
+	# nhân viên đi theo hợp đồng đang hiệu lực.
+	"Employment Contract": {
+		"validate": "miyano_erp.miyano_hr.hop_dong_lao_dong.kiem_tra_va_trang_thai",
+		"on_update": "miyano_erp.miyano_hr.hop_dong_lao_dong.cap_nhat_ho_so_nhan_vien",
+	},
+	# Nhân sự: người duyệt mặc định của yêu cầu chấm công.
+	"Attendance Request": {
+		"validate": "miyano_erp.miyano_hr.cham_cong.nguoi_duyet_mac_dinh",
 	},
 	# CRM: lead mới được gắn chiến dịch theo UTM, chuẩn hoá số điện thoại, đánh dấu trùng, chấm điểm.
 	"Lead": {
@@ -768,6 +790,8 @@ scheduler_events = {
 		# Hợp đồng: đúng lịch của các Server Script gốc (giờ máy chủ).
 		"30 1 * * *": ["miyano_erp.contract_management.tai_chinh.tinh_lai_hang_dem"],
 		"0 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_het_han"],
+		# Nhân sự: cập nhật trạng thái hợp đồng lao động và nhắc hết hạn, 07:05 hằng ngày.
+		"5 7 * * *": ["miyano_erp.miyano_hr.hop_dong_lao_dong.trang_thai_va_nhac_het_han"],
 		"10 7 * * *": ["miyano_erp.contract_management.nhac_viec.canh_bao_khung"],
 		"15 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_ky_thanh_toan"],
 		# Mua bán: báo cáo đầu ngày các hóa đơn mua đến hạn, từ thứ Hai đến thứ Bảy.
@@ -851,6 +875,8 @@ override_whitelisted_methods = {
 	"miyano_mr_po_status": "miyano_erp.miyano_buying_selling.don_mua.miyano_mr_po_status",
 	# Cảnh báo hạn dùng: thẻ số "Lô hàng sắp hết hạn" gọi API này bằng tên trần.
 	"miyano_hsd_count_lo_sap_het_han": "miyano_erp.expiry_alert.lo_sap_het_han.miyano_hsd_count_lo_sap_het_han",
+	# Nhân sự: khối "Lịch tháng dạng lưới" gọi API này bằng tên trần.
+	"mg_lich_thang": "miyano_erp.miyano_hr.lich_thang.mg_lich_thang",
 }
 #
 # each overriding function accepts a `data` argument;

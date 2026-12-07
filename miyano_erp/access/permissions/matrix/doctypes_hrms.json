@@ -1268,6 +1268,9 @@
 		"Daily Uniform 5S Check": {
 			"state": "keep_standard"
 		},
+		"Employment Contract": {
+			"state": "keep_standard"
+		},
 		"Vehicle Log": {
 			"state": "g1_only"
 		},
