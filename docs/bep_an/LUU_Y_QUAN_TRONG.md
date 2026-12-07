@@ -132,6 +132,19 @@ hai). Nếu sau này dựng site gốc trên bench Python 3.10 / 3.11 để đ�
 Site gốc có sẵn vai trò "Bếp ăn" (có quyền trên Daily Lunch Count, Lunch Adjustment, Lunch Fund Entry). Module không tạo vai trò. Trên
 site mới, Frappe tự tạo vai trò còn thiếu khi đồng bộ DocType (`make_module_and_roles`).
 
+## Ma trận phân quyền RBAC
+
+Trên site gốc 6 DocType là DocType tạo tay: RBAC (module Access) chỉ cảnh báo và giữ quyền đang có.
+Thành DocType của app thì RBAC đòi chúng có trong ma trận; thiếu là lỗi 9.3.1, và trên site bật
+`mvl_rbac_enabled` cả lượt đồng bộ quyền sau migrate bị bỏ qua (test
+`access.tests.test_matrix_data.test_real_matrix_has_no_errors` cũng hỏng).
+
+Vì vậy module thêm `miyano_erp/access/permissions/matrix/doctypes_miyano_erp_bep_an.json`: 4 DocType
+chính (Daily Lunch Count, Lunch Adjustment, Lunch Fund Entry, Lunch Settings) ở trạng thái
+`keep_standard`, tức giữ đúng quyền khai trong JSON của DocType — chính là quyền trên site gốc (site
+gốc không có Custom DocPerm nào cho chúng). Hai bảng con không cần khai. Muốn đưa Bếp ăn vào ma
+trận theo mã vai trò (trạng thái `matrix`) thì sửa tệp này; `test_noi_day` kiểm 4 DocType có mặt.
+
 ## Site mới: đặt Lunch Settings trước khi dùng
 
 Trên site chưa từng có Bếp ăn, Lunch Settings được tạo với giá trị mặc định, trừ "Giờ chốt": Frappe
@@ -172,13 +185,15 @@ Lunch Settings nên không bị ảnh hưởng.
 - `kich_ban.py`: 58 bước đi qua đường người dùng đi, dưới tài khoản có vai trò thật (nhân viên,
   bếp, HCNS, kế toán): báo ăn qua form, việc 9:30, phiếu quỹ (lưu / gửi / hủy), thông báo cho bếp
   (email, chuông, Zalo), API của `/bep-an`, 3 báo cáo, thẻ số, biểu đồ, ma trận quyền, trang web.
-  Đồng hồ bị "đóng băng", mọi thay đổi bị rollback.
+  Đồng hồ bị "đóng băng", mọi thay đổi bị rollback. Nhân viên đang làm có sẵn trên site (vd
+  "_Test Employee" do test của app khác tạo) được cho tạm nghỉ trong lúc chạy, để phiếu thu bổ sung
+  đếm đúng 6 nhân viên của kịch bản như trên site đối chứng; chạy xong thì rollback trả lại.
 - `goc/ket_qua_goc.json`: kết quả của bộ kịch bản trên site đối chứng (Python 3.12).
 - `test_doi_chieu_site_goc.py`: chạy bộ kịch bản trên site cài app, so từng bước với kết quả gốc.
 - `test_cau_truc.py`: file JSON của module và bản có hiệu lực trên site (trường, thứ tự, thuộc
   tính, quyền; nội dung báo cáo, thẻ số, biểu đồ, web form, web page, workspace) so với `goc/`.
 - `test_noi_day.py`: bảng "script gốc -> chỗ thay thế", controller gọi đúng hàm, lịch chạy, API,
-  patch, script cũ đã tắt.
+  patch, script cũ đã tắt, DocType có trong ma trận RBAC.
 
 Ghi lại kết quả chuẩn khi nghiệp vụ trên site gốc đổi trước ngày lên: chép lại vào `goc/`, chạy hai
 lệnh ở đầu `site_doi_chung.py` bằng Python 3.12, rồi sửa code cho test xanh trở lại.

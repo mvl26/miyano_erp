@@ -6,6 +6,7 @@ Mất một dòng nối thì form vẫn mở, chứng từ vẫn lưu, chỉ là
 biến mất. Bài test giữ bảng "script gốc -> chỗ thay thế" và kiểm từng dòng.
 """
 
+import glob
 import json
 import os
 from unittest.mock import patch
@@ -177,3 +178,24 @@ class TestNoiDay(FrappeTestCase):
 		)
 		self.assertTrue(job, "Chưa có Scheduled Job Type của việc chốt 9:30 (chạy bench migrate).")
 		self.assertEqual((job.stopped, job.frequency, job.cron_format), (0, "Cron", "30 9 * * *"))
+
+	def test_doctype_co_trong_ma_tran_rbac(self):
+		"""DocType của app nằm ngoài ma trận RBAC là lỗi 9.3.1: cả lượt đồng bộ quyền bị bỏ qua.
+
+		Trên site gốc 6 DocType là DocType tạo tay (RBAC chỉ cảnh báo, giữ quyền đang có). Thành
+		DocType của app thì phải có trong ma trận; `keep_standard` giữ đúng quyền trong JSON — chính là
+		quyền của site gốc (site gốc không có Custom DocPerm nào cho chúng).
+		"""
+		from miyano_erp.access.permissions.matrix import load_matrix
+
+		ma_tran = load_matrix().doctypes
+		chinh = []
+		for tep in glob.glob(os.path.join(os.path.dirname(__file__), "..", "doctype", "*", "*.json")):
+			with open(tep, encoding="utf-8") as f:
+				dt = json.load(f)
+			if dt.get("doctype") == "DocType" and not dt.get("istable"):
+				chinh.append(dt["name"])
+		self.assertEqual(len(chinh), 4, chinh)
+		for ten in chinh:
+			self.assertIn(ten, ma_tran, f"{ten} chưa có trong miyano_erp/access/permissions/matrix/")
+			self.assertEqual(ma_tran[ten].state, "keep_standard", ten)

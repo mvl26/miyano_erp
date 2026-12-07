@@ -24,6 +24,7 @@ import frappe
 import frappe.integrations.utils
 import frappe.utils
 import frappe.utils.data
+from frappe.desk.doctype.dashboard_chart import dashboard_chart as bieu_do
 from frappe.utils import strip_html
 
 NGAY = "2026-11-18"  # thứ Tư
@@ -84,11 +85,16 @@ def luc(gio):
 	Phần micro giây phải khác 0: nếu bằng 0, cột `modified` đọc từ DB ra "11:00:00" còn chứng từ
 	trong bộ nhớ giữ "11:00:00.000000", Frappe báo TimestampMismatchError khi Gửi (submit) — lỗi chỉ
 	có ở đồng hồ giả, request thật không bao giờ rơi đúng .000000.
+
+	Mô-đun Dashboard Chart chép `now_datetime` vào tên của nó lúc import (`from frappe.utils import
+	now_datetime`), nên phải vá cả tên đó: không thì biểu đồ chạy theo giờ thật mỗi khi mô-đun được
+	import trước kịch bản (chạy chung với test khác).
 	"""
 	dt = frappe.utils.get_datetime(gio).replace(microsecond=123456)
 	with (
 		patch("frappe.utils.data.now_datetime", return_value=dt),
 		patch("frappe.utils.now_datetime", return_value=dt),
+		patch.object(bieu_do, "now_datetime", return_value=dt),
 	):
 		yield
 
@@ -204,6 +210,14 @@ class KichBan:
 			e.insert(ignore_permissions=True)
 			self.nv[nhan] = e.name
 			self.gan_nhan(e.name, f"<{nhan}>")
+		# Site gốc dựng kết quả chuẩn chỉ có 6 nhân viên trên. Nhân viên khác có sẵn trên site (vd
+		# "_Test Employee" mà test của app khác tạo và commit) làm đổi số người của phiếu thu bổ sung:
+		# cho họ tạm nghỉ trong kịch bản (cuối kịch bản rollback, dữ liệu thật không đổi).
+		frappe.db.sql(
+			"""update `tabEmployee` set status = 'Inactive'
+			where status = 'Active' and name not in %(nv)s""",
+			{"nv": tuple(self.nv.values())},
+		)
 		self.cai_dat(
 			enabled=1,
 			cutoff_time="09:30:00",

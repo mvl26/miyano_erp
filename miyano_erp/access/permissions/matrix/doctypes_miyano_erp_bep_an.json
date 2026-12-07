@@ -1,0 +1,16 @@
+{
+	"doctypes": {
+		"Daily Lunch Count": {
+			"state": "keep_standard"
+		},
+		"Lunch Adjustment": {
+			"state": "keep_standard"
+		},
+		"Lunch Fund Entry": {
+			"state": "keep_standard"
+		},
+		"Lunch Settings": {
+			"state": "keep_standard"
+		}
+	}
+}
