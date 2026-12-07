@@ -55,3 +55,13 @@ chứng từ mua/bán: tiền và tên hàng chảy từ đơn sang phiếu, hó
 
 Chưa kiểm: JS trên form mới ở mức được nạp, chưa bấm thử trên trình duyệt; mẫu in mới kiểm
 "in ra được và có tên hàng", chưa so hình ảnh với bản in của site gốc.
+
+## Đối chiếu với site chính (cấu hình xuất ngày 04/12/2026)
+
+- Script "Hóa đơn mua đến hạn - gửi ngay khi Submit" đang **tắt** trên site chính (từ
+  03/12/2026): `hoa_don_mua_den_han.gui_ngay_khi_duyet` còn trong code nhưng không được nối
+  hook. Báo cáo đầu ngày 7:00 vẫn chạy.
+- Client Script "PO List - Can phai ten NCC" lấy theo bản của site chính.
+- Site chính có thêm nhiều Client Script danh sách và Server Script mua hàng chưa được chuyển
+  (tô màu theo trạng thái, hiển thị đủ tên, giá gồm VAT trên PO, chặn trùng PO từ yêu cầu vật
+  tư, nhắc NCC phản hồi PO…). Form, mẫu in và Property Setter cũng chưa đối chiếu với site chính.

@@ -121,17 +121,17 @@ class TestMauIn(FrappeTestCase):
 
 
 class TestNoiDay(FrappeTestCase):
-	def test_email_den_han_khi_duyet_hoa_don_mua(self):
-		ham = frappe.get_hooks("doc_events")["Purchase Invoice"]["on_submit"]
-		self.assertIn(MB + "hoa_don_mua_den_han.gui_ngay_khi_duyet", ham)
-		# Trên site gốc script này chạy SAU script cập nhật số liệu tài chính hợp đồng; khi có
-		# module Contract Management thì thứ tự đó phải được giữ.
-		hop_dong = "miyano_erp.contract_management.tai_chinh.tu_hoa_don"
-		if hop_dong in ham:
-			self.assertLess(ham.index(hop_dong), ham.index(MB + "hoa_don_mua_den_han.gui_ngay_khi_duyet"))
+	def test_email_gui_ngay_khi_duyet_dang_tat_nhu_site_chinh(self):
+		"""Script "gửi ngay khi Submit" đang tắt trên site chính: code còn đó, không được nối."""
+		tat = [s["name"] for s in _goc("server_scripts.json") if s.get("disabled")]
+		self.assertEqual(tat, ["Hóa đơn mua đến hạn - gửi ngay khi Submit"])
+		ham = frappe.get_hooks("doc_events").get("Purchase Invoice", {}).get("on_submit", [])
+		self.assertNotIn(MB + "hoa_don_mua_den_han.gui_ngay_khi_duyet", ham)
 
 	def test_lich_bao_cao_dau_ngay(self):
-		lich = {s["cron_format"] for s in _goc("server_scripts.json") if s["cron_format"]}
+		lich = {
+			s["cron_format"] for s in _goc("server_scripts.json") if s["cron_format"] and not s["disabled"]
+		}
 		self.assertEqual(lich, {"0 7 * * 1-6"})
 		cron = frappe.get_hooks("scheduler_events")["cron"]
 		self.assertIn(MB + "hoa_don_mua_den_han.bao_cao_dau_ngay", cron["0 7 * * 1-6"])

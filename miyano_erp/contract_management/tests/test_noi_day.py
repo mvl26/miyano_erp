@@ -20,16 +20,11 @@ GOC = os.path.join(os.path.dirname(__file__), "goc")
 DAY_NOI = {
 	("Contract", "autoname"): ["hop_dong.dat_ten"],
 	("Contract", "before_insert"): ["hop_dong.truoc_khi_tao"],
-	("Contract", "validate"): [
-		"hop_dong.gan_thoa_thuan_khung",
-		"hop_dong.kiem_tra_khi_luu",
-		"hop_dong.quyen_sua_theo_nhom",
-	],
+	("Contract", "validate"): ["hop_dong.quyen_sua_theo_nhom"],
 	("Blanket Order", "validate"): ["thoa_thuan_khung.kiem_tra_hop_dong"],
 	("Blanket Order", "on_submit"): ["thoa_thuan_khung.duyet_gan_vao_hop_dong"],
 	("Blanket Order", "on_cancel"): ["thoa_thuan_khung.huy_go_khoi_hop_dong"],
 	("Blanket Order", "before_update_after_submit"): ["thoa_thuan_khung.kiem_soat_dieu_chinh_sau_duyet"],
-	("Purchase Order", "before_validate"): ["chung_tu.bat_buoc_tren_don"],
 	("Purchase Order", "validate"): ["chung_tu.khoa_gia_khung_tren_don", "chung_tu.kiem_tra_tren_don"],
 	("Sales Order", "before_validate"): ["chung_tu.bat_buoc_tren_don"],
 	("Sales Order", "validate"): ["chung_tu.khoa_gia_khung_tren_don", "chung_tu.kiem_tra_tren_don"],
@@ -65,9 +60,14 @@ SU_KIEN = {
 }
 
 
-def _script_goc():
+def _moi_script_goc():
 	with open(os.path.join(GOC, "server_scripts.json"), encoding="utf-8") as f:
 		return json.load(f)
+
+
+def _script_goc():
+	"""Chỉ các script đang BẬT trên site chính: script đang tắt thì không được nối hook."""
+	return [s for s in _moi_script_goc() if not s.get("disabled")]
 
 
 class TestNoiDay(FrappeTestCase):
@@ -138,6 +138,26 @@ class TestNoiDay(FrappeTestCase):
 		self.assertTrue(chung_tu._tu_ngay_hieu_luc(don), "ngoài bộ test luôn áp dụng")
 		self.assertFalse(chung_tu._tu_ngay_hieu_luc(don_cu))
 
+	def test_script_dang_tat_tren_site_chinh_khong_duoc_noi(self):
+		"""Ba script hợp đồng đang tắt trên site chính: code còn đó nhưng không được chạy."""
+		tat = {s["name"] for s in _moi_script_goc() if s.get("disabled")}
+		self.assertEqual(
+			tat,
+			{
+				"Hợp đồng - Gắn thỏa thuận khung",
+				"Hợp đồng - Kiểm tra khi lưu",
+				"Hợp đồng - Bắt buộc trên Purchase Order",
+			},
+		)
+		hooks = frappe.get_hooks("doc_events")
+		da_noi = {h for su_kien in hooks.values() for ds in su_kien.values() for h in ds}
+		self.assertNotIn(CM + "hop_dong.gan_thoa_thuan_khung", da_noi)
+		self.assertNotIn(CM + "hop_dong.kiem_tra_khi_luu", da_noi)
+		self.assertNotIn(
+			CM + "chung_tu.bat_buoc_tren_don", hooks.get("Purchase Order", {}).get("before_validate", [])
+		)
+		self.assertIn(CM + "chung_tu.bat_buoc_tren_don", hooks["Sales Order"]["before_validate"])
+
 	def test_loc_danh_sach_hop_dong(self):
 		self.assertIn(
 			CM + "hop_dong.loc_theo_nhom_va_vai_tro",
@@ -167,11 +187,11 @@ class TestNoiDay(FrappeTestCase):
 			)
 
 	def test_patch_tat_dung_cac_script_cua_site_goc(self):
-		self.assertEqual(sorted(tat_script_cu.SERVER_SCRIPTS), sorted(s["name"] for s in _script_goc()))
+		self.assertEqual(sorted(tat_script_cu.SERVER_SCRIPTS), sorted(s["name"] for s in _moi_script_goc()))
 
 	def test_patch_tat_script_cu(self):
 		"""Site gốc: script cũ bị tắt (không xoá), script không liên quan giữ nguyên."""
-		goc = _script_goc()[0]
+		goc = _moi_script_goc()[0]
 		for ten in (goc["name"], "_HD script khac"):
 			if frappe.db.exists("Server Script", ten):
 				frappe.delete_doc("Server Script", ten, force=True)

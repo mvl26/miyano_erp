@@ -31,14 +31,23 @@ def chay(site: str):
 		for s in json.load(f):
 			if frappe.db.exists("Server Script", s["name"]):
 				frappe.delete_doc("Server Script", s["name"], force=True)
-			frappe.get_doc(dict(s, doctype="Server Script")).insert(ignore_permissions=True)
+			frappe.get_doc(
+				dict({k: v for k, v in s.items() if k != "modified"}, doctype="Server Script")
+			).insert(ignore_permissions=True)
 	frappe.db.commit()
+	# Site đối chứng có thể đang mang script của nghiệp vụ khác (vd hợp đồng bắt buộc trên hóa
+	# đơn mua): tắt tạm trong giao dịch này để chỉ đo hai script của module.
+	cua_module = [
+		x["name"] for x in json.load(open(os.path.join(GOC, "server_scripts.json"), encoding="utf-8"))
+	]
+	frappe.db.sql("update `tabServer Script` set disabled = 1 where name not in %s", (cua_module,))
 	frappe.cache.delete_value("server_script_map")
 	try:
 		with patch("frappe.utils.safe_exec.is_safe_exec_enabled", return_value=True):
 			ket_qua = kich_ban.chay()
 	finally:
 		frappe.db.rollback()
+		frappe.cache.delete_value("server_script_map")
 	with open(KET_QUA, "w", encoding="utf-8") as f:
 		json.dump(ket_qua, f, ensure_ascii=False, indent=1, sort_keys=True)
 		f.write("\n")

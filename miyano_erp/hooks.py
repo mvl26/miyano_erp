@@ -566,11 +566,10 @@ doc_events = {
 			"miyano_erp.access.pricing_guard.validate",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
 		],
-		"on_submit": [
-			"miyano_erp.contract_management.tai_chinh.tu_hoa_don",
-			# Mua bán: hóa đơn mua đến hạn ngay khi duyệt thì gửi email cho kế toán.
-			"miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.gui_ngay_khi_duyet",
-		],
+		# Email "gửi ngay khi duyệt hóa đơn mua đến hạn" đang TẮT trên site chính (từ
+		# 03/12/2026) nên `hoa_don_mua_den_han.gui_ngay_khi_duyet` không được nối; báo cáo đầu
+		# ngày vẫn chạy.
+		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 		"on_cancel": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 	},
 	"Payment Entry": {
@@ -586,11 +585,9 @@ doc_events = {
 	"Contract": {
 		"autoname": "miyano_erp.contract_management.hop_dong.dat_ten",
 		"before_insert": "miyano_erp.contract_management.hop_dong.truoc_khi_tao",
-		"validate": [
-			"miyano_erp.contract_management.hop_dong.gan_thoa_thuan_khung",
-			"miyano_erp.contract_management.hop_dong.kiem_tra_khi_luu",
-			"miyano_erp.contract_management.hop_dong.quyen_sua_theo_nhom",
-		],
+		# Trên site chính, hai script "Gắn thỏa thuận khung" và "Kiểm tra khi lưu" đang TẮT
+		# (từ 18/11/2026) nên `hop_dong.gan_thoa_thuan_khung` / `kiem_tra_khi_luu` không được nối.
+		"validate": "miyano_erp.contract_management.hop_dong.quyen_sua_theo_nhom",
 	},
 	"Blanket Order": {
 		"validate": "miyano_erp.contract_management.thoa_thuan_khung.kiem_tra_hop_dong",
@@ -599,7 +596,8 @@ doc_events = {
 		"before_update_after_submit": "miyano_erp.contract_management.thoa_thuan_khung.kiem_soat_dieu_chinh_sau_duyet",
 	},
 	"Purchase Order": {
-		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
+		# "Bắt buộc trên Purchase Order" đang TẮT trên site chính (từ 04/11/2026): đơn mua
+		# không bắt buộc hợp đồng, không tự áp giá khung. Đơn bán vẫn bật.
 		"validate": [
 			# RBAC H2 (xem khối "Quotation" ở trên).
 			"miyano_erp.access.pricing_guard.validate",
