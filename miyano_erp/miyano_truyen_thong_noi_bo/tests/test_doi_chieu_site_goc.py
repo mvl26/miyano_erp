@@ -12,7 +12,10 @@ API `mnb_api`, thẻ số, biểu đồ, workspace, quyền, trang /mang-noi-bo.
 Một khác biệt đã biết, được loại ra có chủ ý (docs/miyano_truyen_thong_noi_bo/LUU_Y_QUAN_TRONG.md):
 workspace của module tạo tay có thêm thẻ "Custom Documents" do Frappe tự sinh, liệt kê DocType TẠO TAY
 của module (`frappe.desk.desktop.get_custom_reports_and_doctypes`, khi workspace không bật
-`hide_custom`). DocType thành DocType chuẩn của app thì thẻ đó không còn.
+`hide_custom`). DocType thành DocType chuẩn của app thì thẻ đó không còn. Khác biệt này chỉ có trong
+dữ liệu `get_desktop_page` trả về: desk chỉ chèn thẻ tự sinh sau khối thẻ cuối cùng trong nội dung
+workspace (`add_custom_cards_in_content` trong workspace.js), mà hai workspace này không có khối thẻ
+nào, nên người dùng chưa từng thấy thẻ đó.
 """
 
 import json

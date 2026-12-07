@@ -157,14 +157,14 @@ quyền trên site gốc (site gốc không có Custom DocPerm nào cho chúng).
 
 ## Khác biệt đã biết
 
-- **Thẻ "Custom Documents" trên hai workspace biến mất.** Frappe tự thêm thẻ này vào workspace, liệt kê
-  các DocType **tạo tay** của module của workspace (`frappe.desk.desktop.get_custom_reports_and_doctypes`,
-  khi workspace không bật "Hide Custom DocTypes and Reports"). Trên site gốc, cả hai workspace hiện thẻ
-  đó với 5 DocType (người không đọc được DocType nào thì không thấy dòng đó). Thành DocType chuẩn thì
-  thẻ không còn: trên workspace "Truyền thông nội bộ" chỉ còn thẻ "Truyền thông nội bộ" (liên kết
-  Thông báo nội bộ); workspace "Mạng nội bộ" vốn tự chuyển sang `/mang-noi-bo` nên gần như không ai
-  thấy. Module **không** tự thêm thẻ vào workspace trên site gốc. Muốn giữ liên kết tới danh sách bài
-  đăng, cảm xúc, bình chọn, lưu bài thì thêm một thẻ vào workspace trên giao diện sau khi lên.
+- **Thẻ "Custom Documents" trong dữ liệu trang workspace.** Frappe tự thêm thẻ này vào dữ liệu trang
+  workspace mà `frappe.desk.desktop.get_desktop_page` trả về, liệt kê các DocType **tạo tay** của module
+  của workspace (`get_custom_reports_and_doctypes`, khi workspace không bật "Hide Custom DocTypes and
+  Reports"). Trên site gốc, dữ liệu của cả hai workspace có thẻ đó với 5 DocType; thành DocType chuẩn
+  thì thẻ không còn. **Người dùng không thấy khác gì:** desk chỉ chèn thẻ tự sinh vào ngay sau khối thẻ
+  cuối cùng trong nội dung workspace (`add_custom_cards_in_content` trong
+  `frappe/public/js/frappe/views/workspace/workspace.js`), mà nội dung hai workspace này (chép nguyên
+  từ site gốc) không có khối thẻ nào, nên trên site gốc thẻ đó cũng chưa từng hiện.
   `test_doi_chieu_site_goc` loại đúng thẻ tự sinh này khỏi kết quả gốc (đếm đủ 4 trang có nó) và
   kiểm bên app không có.
 - **Notification Log có cột `app`.** Frappe 15.120 tự điền `app` theo DocType của chứng từ: trên site
