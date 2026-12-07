@@ -174,21 +174,26 @@ Lunch Settings nên không bị ảnh hưởng.
   nhưng thông điệp khác (script API của Frappe không có thông điệp). Bài đối chiếu chỉ so loại lỗi.
 - Báo cáo "Sổ quỹ bếp ăn" hiện cùng một "Tồn quỹ" cho mọi dòng trong một ngày — đúng như site gốc,
   giữ nguyên.
-- **Thẻ "Custom Documents" trên workspace.** Frappe tự thêm thẻ này vào workspace, liệt kê các DocType
-  **tạo tay** thuộc module của workspace (`frappe.desk.desktop.get_custom_reports_and_doctypes`, khi
-  workspace không bật "Hide Custom DocTypes and Reports"). Trên site gốc (truy vấn chỉ đọc ngày
-  07/12/2026), module HR có 8 DocType tạo tay: 4 của Bếp ăn (Daily Lunch Count, Lunch Adjustment, Lunch
-  Fund Entry, Lunch Settings) và 4 khác (Clinical Procedure Template, Daily Uniform 5S Check, Document
-  Record, Employment Contract). Workspace "Bếp ăn" (trên site gốc thuộc module HR) và các workspace
-  module HR của hrms không bật cờ đó ("HR", "Leaves", "Employee Lifecycle"...) đều hiện thẻ này với cả
-  8 DocType. Sau khi lên:
-  - các workspace module HR vẫn có thẻ, chỉ mất 4 DocType Bếp ăn (nay là DocType chuẩn của module Bep An);
-  - workspace "Bếp ăn" nay thuộc Bep An, module không có DocType tạo tay, nên mất **cả thẻ**, kể cả liên
-    kết tới 4 DocType không thuộc Bếp ăn. Bốn DocType đó vẫn có trong thẻ trên các workspace HR.
+- **Thẻ tự sinh "Custom Documents" / "Custom Reports" trên workspace module HR.** Frappe tự thêm hai
+  thẻ này vào workspace, liệt kê DocType **tạo tay** và báo cáo **không chuẩn** thuộc module của
+  workspace (`frappe.desk.desktop.get_custom_reports_and_doctypes`, khi workspace không bật "Hide Custom
+  DocTypes and Reports"). Desk chỉ hiện chúng ngay sau khối thẻ cuối cùng trong nội dung workspace
+  (`add_custom_cards_in_content` trong `frappe/public/js/frappe/views/workspace/workspace.js`).
+  - Workspace "Bếp ăn" (trên site gốc thuộc module HR, nay thuộc Bep An) không có khối thẻ nào trong
+    nội dung, nên trên site gốc hai thẻ này cũng chưa từng hiện: người dùng không thấy khác gì.
+  - Các workspace module HR của hrms có khối thẻ và không bật cờ đó ("HR", "Leaves", "Employee
+    Lifecycle", "Recruitment", "Performance" theo hrms trên bench thử) thì có hiện. Trên site gốc (truy
+    vấn chỉ đọc ngày 07/12/2026), module HR có 8 DocType tạo tay: 4 của Bếp ăn (Daily Lunch Count,
+    Lunch Adjustment, Lunch Fund Entry, Lunch Settings) và 4 khác (Clinical Procedure Template, Daily
+    Uniform 5S Check, Document Record, Employment Contract); 3 báo cáo của Bếp ăn (Suất ăn hôm nay, Sổ
+    quỹ bếp ăn, Thống kê suất ăn trưa theo tháng) là báo cáo không chuẩn thuộc HR. Sau khi lên, chúng là
+    DocType / báo cáo chuẩn của module Bep An nên rời hai thẻ đó; 4 DocType kia (và báo cáo không chuẩn
+    khác của HR, nếu có) vẫn ở lại.
 
-  Module không tự thêm liên kết vào workspace trên site gốc; muốn giữ thì thêm trên giao diện sau khi
-  lên. Bộ kịch bản không so trang workspace nên không bắt được khác biệt này (module Truyền thông nội
-  bộ có so, và gặp đúng khác biệt đó).
+  Các DocType và hai trong ba báo cáo vẫn có lối tắt trên workspace "Bếp ăn"; "Suất ăn hôm nay" mở qua
+  ô tìm kiếm hoặc danh sách báo cáo. Module không tự thêm liên kết vào workspace HR; muốn giữ thì thêm
+  trên giao diện sau khi lên. Bộ kịch bản không so trang workspace nên không bắt được khác biệt này
+  (module Truyền thông nội bộ có so, và gặp đúng khác biệt đó).
 - **Notification Log có cột `app`.** Frappe 15.120 tự điền `app` theo DocType của chứng từ: trên site
   gốc là rỗng (DocType tạo tay), sau khi lên là `miyano_erp`. Chuông trên desk không lọc theo `app`
   nên người dùng thấy như cũ.
