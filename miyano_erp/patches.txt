@@ -51,3 +51,5 @@ miyano_erp.patches.v1_0.tat_script_hddt_khuyen_mai
 # Nhân sự: tắt script cũ, trường tuỳ biến, khối HTML lịch tháng và mẫu in HĐLĐ lần đầu.
 miyano_erp.miyano_hr.patches.v1_0.tat_script_cu
 miyano_erp.miyano_hr.patches.v1_0.gieo_lan_dau
+# Đào tạo: tắt 8 Client Script cũ.
+miyano_erp.miyano_education.patches.v1_0.tat_script_cu

@@ -113,6 +113,11 @@ doctype_js = {
 	# bảo trì ngược về HD Ticket.
 	"HD Ticket": "public/js/miyano_helpdesk/hd_ticket.js",
 	"Maintenance Visit": "public/js/miyano_helpdesk/maintenance_visit.js",
+	# Đào tạo (DocType của app education; site không cài thì các file này không được nạp): tổng thời
+	# lượng và tiến độ khoá học, lọc khoá học theo học viên, tài liệu buổi học.
+	"Course Enrollment": "public/js/miyano_education/course_enrollment.js",
+	"Course Schedule": "public/js/miyano_education/course_schedule.js",
+	"Monthly Training Plan": "public/js/miyano_education/monthly_training_plan.js",
 	# Nhân sự: nút tạo Employee Advance / Expense Claim trên Travel Request.
 	"Travel Request": "public/js/miyano_hr/travel_request.js",
 	# Hành chính: nút "Xác nhận hoàn thành" / "Mở lại sự kiện" trên Event.
@@ -126,6 +131,10 @@ doctype_js = {
 # danh sách — trước đây là Client Script (List) của site chính.
 doctype_list_js = {
 	"Blanket Order": "public/js/miyano_buying_selling/blanket_order_list.js",
+	# Đào tạo: % hoàn thành trên danh sách ghi danh; mặc định chỉ hiện chương trình / nhóm đang bật.
+	"Course Enrollment": "public/js/miyano_education/course_enrollment_list.js",
+	"Program": "public/js/miyano_education/program_list.js",
+	"Student Group": "public/js/miyano_education/student_group_list.js",
 	# Nhân sự: độ rộng cột trên danh sách Expense Claim.
 	"Expense Claim": "public/js/miyano_hr/expense_claim_list.js",
 	"Delivery Note": "public/js/miyano_buying_selling/delivery_note_list.js",
@@ -251,6 +260,8 @@ after_install = [
 	"miyano_erp.patches.v1_0.tat_script_hddt_khuyen_mai.execute",
 	# Nhân sự: trường tuỳ biến, khối HTML lịch tháng, mẫu in HĐLĐ, tắt script cũ.
 	"miyano_erp.miyano_hr.setup.after_install",
+	# Đào tạo: tắt 8 Client Script cũ.
+	"miyano_erp.miyano_education.patches.v1_0.tat_script_cu.execute",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của

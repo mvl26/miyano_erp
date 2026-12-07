@@ -14,4 +14,5 @@ Miyano Helpdesk
 Miyano CRM
 Miyano Office
 Miyano HR
+Miyano Education
 Access
