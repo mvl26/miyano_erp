@@ -8,6 +8,8 @@ miyano_erp.patches.tach_app.chuyen_module_def_warehouse_operations
 miyano_erp.patches.tach_app.chuyen_module_def_supply_notification
 # Hợp đồng: hai DocType tạo tay trên site gốc trở thành DocType của app.
 miyano_erp.contract_management.patches.v1_0.chuyen_doctype_tuy_bien
+# Cảnh báo hạn dùng: Script Report trong database nhường chỗ cho báo cáo của module.
+miyano_erp.expiry_alert.patches.v1_0.chuyen_bao_cao
 
 # Tách app: kế toán VN (TT99) chuyển từ module Regional của erpnext sang Vietnam Accounting.
 miyano_erp.vietnam_accounting.patches.chuyen_module_ke_toan_vn
@@ -27,3 +29,6 @@ miyano_erp.contract_management.patches.v1_0.gieo_lan_dau
 miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu
 miyano_erp.miyano_buying_selling.patches.v1_0.gieo_lan_dau
 miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu_dot_2
+# Cảnh báo hạn dùng: tắt script cũ, trường tuỳ biến và thẻ số lần đầu.
+miyano_erp.expiry_alert.patches.v1_0.tat_script_cu
+miyano_erp.expiry_alert.patches.v1_0.gieo_lan_dau

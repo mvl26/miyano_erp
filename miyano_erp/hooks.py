@@ -199,6 +199,8 @@ before_install = [
 	"miyano_erp.miyano_jira.setup.ensure_roles",
 	# Mua bán: ghi nhớ site đã mang các tuỳ biến mua/bán hay chưa.
 	"miyano_erp.miyano_buying_selling.setup.before_install",
+	# Cảnh báo hạn dùng: Script Report của site chính nhường chỗ cho báo cáo của module.
+	"miyano_erp.expiry_alert.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -221,6 +223,8 @@ after_install = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
 	"miyano_erp.miyano_buying_selling.setup.after_install",
+	# Cảnh báo hạn dùng: trường "HSD tối thiểu khi xuất" trên Item / Item Group, thẻ số, tắt script cũ.
+	"miyano_erp.expiry_alert.setup.after_install",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
@@ -249,6 +253,8 @@ after_migrate = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: chỉ tạo Property Setter / trường tuỳ biến còn thiếu.
 	"miyano_erp.miyano_buying_selling.setup.after_migrate",
+	# Cảnh báo hạn dùng: chỉ tạo trường tuỳ biến còn thiếu.
+	"miyano_erp.expiry_alert.setup.after_migrate",
 	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (module Access; cờ `mvl_rbac_enabled`, tắt thì
 	# không làm gì). Ma trận là nguồn quyền duy nhất, nên sync chạy sau mọi hook tự cấp vai
 	# trò / quyền ở trên (R-19). Trên bản erpnext đã sửa, sync đứng cuối after_migrate của
@@ -704,6 +710,8 @@ scheduler_events = {
 		"15 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_ky_thanh_toan"],
 		# Mua bán: báo cáo đầu ngày các hóa đơn mua đến hạn, từ thứ Hai đến thứ Bảy.
 		"0 7 * * 1-6": ["miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.bao_cao_dau_ngay"],
+		# Cảnh báo hạn dùng: email + chuông về lô sắp hết hạn, 7h00 thứ Hai và thứ Năm.
+		"0 7 * * 1,4": ["miyano_erp.expiry_alert.lo_sap_het_han.gui_canh_bao"],
 		# Mua bán: `don_mua.nhac_ncc_chua_phan_hoi` (nhắc khi NCC chưa phản hồi email PO sau 2 giờ
 		# làm việc, lịch gốc "*/15 8-17 * * 1-5") CHƯA được nối. Trên site chính Server Script này
 		# lỗi ở câu `str.format` nên chưa từng nhắc được ai; nối vào là bật một việc mới: lần
@@ -777,6 +785,8 @@ override_whitelisted_methods = {
 	# Giữ nguyên tên để form và mọi nơi đang gọi không phải đổi.
 	"get_item_buying_rate": "miyano_erp.miyano_buying_selling.gia_mua.get_item_buying_rate",
 	"miyano_mr_po_status": "miyano_erp.miyano_buying_selling.don_mua.miyano_mr_po_status",
+	# Cảnh báo hạn dùng: thẻ số "Lô hàng sắp hết hạn" gọi API này bằng tên trần.
+	"miyano_hsd_count_lo_sap_het_han": "miyano_erp.expiry_alert.lo_sap_het_han.miyano_hsd_count_lo_sap_het_han",
 }
 #
 # each overriding function accepts a `data` argument;
