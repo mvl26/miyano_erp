@@ -43,6 +43,17 @@ def _doc_json(ten):
 		return json.load(f)
 
 
+def _form() -> dict:
+	"""`form.json` (đợt 1, từ site thử) cộng `form_dot_2.json` (đợt 2, từ bản xuất site chính
+	04/12/2026: phản hồi NCC và giá gồm VAT trên đơn mua, tên viết tắt khách hàng, cột danh sách)."""
+	form = _doc_json("form.json")
+	for dot_2 in (_doc_json("form_dot_2.json"),):
+		for doctype, fields in dot_2["custom_fields"].items():
+			form["custom_fields"].setdefault(doctype, []).extend(fields)
+		form["property_setters"].extend(dot_2["property_setters"])
+	return form
+
+
 def _module():
 	return MODULE if frappe.db.exists("Module Def", MODULE) else None
 
@@ -57,13 +68,14 @@ def before_install():
 
 
 def after_install():
-	from miyano_erp.miyano_buying_selling.patches.v1_0 import tat_script_cu
+	from miyano_erp.miyano_buying_selling.patches.v1_0 import tat_script_cu, tat_script_cu_dot_2
 
 	moi = frappe.flags.get("buying_selling_moi")
 	dam_bao_cau_truc()
 	if moi:
 		gieo_du_lieu()
 	tat_script_cu.execute()
+	tat_script_cu_dot_2.execute()
 
 
 def after_migrate():
@@ -74,7 +86,7 @@ def after_migrate():
 
 
 def dam_bao_cau_truc():
-	form = _doc_json("form.json")
+	form = _form()
 	lam_tron = _doc_json("lam_tron.json")
 	_dam_bao_truong(form["custom_fields"])
 	can_doi_cot = _dam_bao_thuoc_tinh_truong(lam_tron)
@@ -173,7 +185,7 @@ def _dam_bao_property_setter(property_setters: list, mot_lan=False):
 
 def gieo_du_lieu():
 	gieo_mau_in()
-	_dam_bao_property_setter(_doc_json("form.json")["property_setters"], mot_lan=True)
+	_dam_bao_property_setter(_form()["property_setters"], mot_lan=True)
 	gieo_cau_hinh_lam_tron()
 	frappe.clear_cache()
 

@@ -9,7 +9,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.miyano_buying_selling import setup
-from miyano_erp.miyano_buying_selling.patches.v1_0 import tat_script_cu
+from miyano_erp.miyano_buying_selling.patches.v1_0 import tat_script_cu, tat_script_cu_dot_2
 
 MB = "miyano_erp.miyano_buying_selling."
 GOC = os.path.join(os.path.dirname(__file__), "goc")
@@ -39,12 +39,16 @@ class TestMauIn(FrappeTestCase):
 			db = frappe.db.get_value(
 				"Print Format",
 				m["name"],
-				["doc_type", "html", "format_data", "css", "disabled"],
+				["doc_type", "html", "format_data", "css", "disabled", "module"],
 				as_dict=True,
 			)
 			self.assertTrue(db, m["name"])
 			for k in ("doc_type", "html", "format_data", "css"):
 				self.assertEqual(m.get(k) or None, db.get(k) or None, f"{m['name']}.{k}")
+			# "Phiếu xuất kho (02-VT)" còn được module Kế toán VN cài (đang bật) trong khi trên
+			# site gốc mẫu này tắt. Site cài mới thì bản của Kế toán VN có trước và được giữ.
+			if db.module == "Vietnam Accounting":
+				continue
 			self.assertEqual(m.get("disabled") or 0, db.disabled, m["name"])
 
 	def test_mau_in_mac_dinh_nhu_site_goc(self):
@@ -132,31 +136,107 @@ class TestNoiDay(FrappeTestCase):
 		lich = {
 			s["cron_format"] for s in _goc("server_scripts.json") if s["cron_format"] and not s["disabled"]
 		}
-		self.assertEqual(lich, {"0 7 * * 1-6"})
+		self.assertEqual(lich, {"0 7 * * 1-6", "*/15 8-17 * * 1-5"})
 		cron = frappe.get_hooks("scheduler_events")["cron"]
 		self.assertIn(MB + "hoa_don_mua_den_han.bao_cao_dau_ngay", cron["0 7 * * 1-6"])
 
+	def test_nhac_ncc_chua_duoc_noi_lich(self):
+		"""Script nhắc NCC trên site chính lỗi ở `str.format` nên chưa từng nhắc được ai. Code đã
+		chuyển và đã đối chứng, nhưng nối lịch là bật một việc mới: phải có quyết định trước."""
+		goc = next(s for s in _goc("server_scripts.json") if s["cron_format"] == "*/15 8-17 * * 1-5")
+		self.assertIn(".format(", goc["script"])
+		da_noi = [h for ds in frappe.get_hooks("scheduler_events")["cron"].values() for h in ds]
+		self.assertNotIn(MB + "don_mua.nhac_ncc_chua_phan_hoi", da_noi)
+
+	def test_su_kien_chung_tu_noi_dung_thu_tu_script_goc(self):
+		su_kien = frappe.get_hooks("doc_events")
+		po = su_kien["Purchase Order"]
+		self.assertEqual(po["before_validate"], [MB + "gia_mua.po_tra_gia_theo_bang_gia"])
+		# Script sửa sau chạy trước: chặn trùng (05/11 17:55) → giá gồm VAT (05/11 15:54) → hợp đồng.
+		cua_module = [h for h in po["validate"] if h.startswith(MB)]
+		self.assertEqual(
+			cua_module, [MB + "don_mua.chan_trung_tu_yeu_cau_vat_tu", MB + "don_mua.tinh_gia_gom_vat"]
+		)
+		hop_dong = [i for i, h in enumerate(po["validate"]) if ".contract_management." in h]
+		self.assertLess(po["validate"].index(cua_module[-1]), min(hop_dong))
+		self.assertEqual(po["before_submit"], [MB + "don_mua.tinh_gia_gom_vat"])
+		self.assertEqual(
+			po["before_update_after_submit"],
+			[MB + "don_mua.ghi_nhan_ncc_phan_hoi", MB + "don_mua.tinh_gia_gom_vat"],
+		)
+		self.assertEqual(
+			su_kien["Material Request"]["before_validate"], [MB + "gia_mua.mr_bo_gia_ban_tu_don_ban"]
+		)
+		self.assertIn(
+			MB + "chung_tu.chan_duyet_hoa_don_mua_thieu_chung_tu",
+			su_kien["Purchase Invoice"]["before_submit"],
+		)
+		self.assertIn(MB + "chung_tu.dong_bo_workflow_don_ban_khi_huy", su_kien["Sales Order"]["on_cancel"])
+
+	def test_api_giu_ten_cu(self):
+		"""Hai API trước là Server Script, form gọi bằng tên trần: tên đó phải còn gọi được."""
+		doi = frappe.get_hooks("override_whitelisted_methods")
+		api = {s["api_method"]: s["name"] for s in _goc("server_scripts.json") if s["api_method"]}
+		self.assertEqual(sorted(api), ["get_item_buying_rate", "miyano_mr_po_status"])
+		for ten in api:
+			ham = frappe.get_attr(doi[ten][-1])
+			self.assertIn(ham, frappe.whitelisted, ten)
+			self.assertNotIn(ham, frappe.guest_methods, ten)
+
+	def test_chan_hoa_don_mua_mac_dinh_tat_trong_bo_test(self):
+		from miyano_erp.miyano_buying_selling import chung_tu
+
+		hd = frappe._dict(is_return=0, is_opening="No", bill_no="", bill_date=None, name="x")
+		hd.payment_terms_template = None
+		self.assertFalse(frappe.flags.chan_hoa_don_mua_thieu_chung_tu)
+		chung_tu.chan_duyet_hoa_don_mua_thieu_chung_tu(hd)  # cờ tắt: không chặn
+		frappe.flags.chan_hoa_don_mua_thieu_chung_tu = True
+		self.addCleanup(frappe.flags.pop, "chan_hoa_don_mua_thieu_chung_tu", None)
+		self.assertRaises(frappe.ValidationError, chung_tu.chan_duyet_hoa_don_mua_thieu_chung_tu, hd)
+		# Phiếu trả hàng và hóa đơn đầu kỳ được miễn.
+		chung_tu.chan_duyet_hoa_don_mua_thieu_chung_tu(frappe._dict(hd, is_return=1))
+		chung_tu.chan_duyet_hoa_don_mua_thieu_chung_tu(frappe._dict(hd, is_opening="Yes"))
+
+	def test_dong_bo_workflow_don_ban_khi_huy(self):
+		from unittest.mock import patch
+
+		from miyano_erp.miyano_buying_selling import chung_tu
+
+		def don(co_truong, trang_thai=None):
+			meta = frappe._dict(has_field=lambda f: co_truong and f == "workflow_state")
+			return frappe._dict(meta=meta, name="SO-1", workflow_state=trang_thai)
+
+		with patch.object(frappe.db, "set_value") as ghi:
+			chung_tu.dong_bo_workflow_don_ban_khi_huy(don(False))  # site chưa bật workflow đơn bán
+			chung_tu.dong_bo_workflow_don_ban_khi_huy(don(True, "Đã hủy"))  # đã đúng
+			ghi.assert_not_called()
+			chung_tu.dong_bo_workflow_don_ban_khi_huy(don(True, "Đã duyệt"))
+			ghi.assert_called_once_with(
+				"Sales Order", "SO-1", "workflow_state", "Đã hủy", update_modified=False
+			)
+
 	def test_js_tren_form_va_danh_sach(self):
-		form = frappe.get_hooks("doctype_js")
-		danh_sach = frappe.get_hooks("doctype_list_js")
-		for hook, doctype, ten in (
-			(form, "Purchase Order", "purchase_order"),
-			(form, "Purchase Invoice", "purchase_invoice"),
-			(form, "Purchase Receipt", "purchase_receipt"),
-			(form, "Material Request", "material_request"),
-			(danh_sach, "Purchase Order", "purchase_order_list"),
-			(danh_sach, "Purchase Receipt", "purchase_receipt_list"),
-			(danh_sach, "Sales Order", "sales_order_list"),
-		):
-			duong_dan = f"public/js/miyano_buying_selling/{ten}.js"
-			self.assertIn(duong_dan, hook.get(doctype, []), doctype)
-			self.assertTrue(os.path.exists(frappe.get_app_path("miyano_erp", *duong_dan.split("/"))))
+		"""Mỗi Client Script gốc nằm trong đúng file JS của DocType và kiểu màn hình của nó, theo
+		đúng thứ tự Frappe từng nạp; file đó được nối trong hooks."""
+		hook = {"Form": frappe.get_hooks("doctype_js"), "List": frappe.get_hooks("doctype_list_js")}
+		tong = []
+		for ten_file, mo_ta in _goc("client_scripts_theo_file.json").items():
+			duong_dan = "public/js/miyano_buying_selling/" + ten_file
+			self.assertIn(duong_dan, hook[mo_ta["view"]].get(mo_ta["doctype"], []), ten_file)
+			with open(frappe.get_app_path("miyano_erp", *duong_dan.split("/")), encoding="utf-8") as f:
+				noi_dung = f.read()
+			vi_tri = [noi_dung.find(f"// ---- Client Script gốc: {ten} ----") for ten in mo_ta["scripts"]]
+			self.assertNotIn(-1, vi_tri, ten_file)
+			self.assertEqual(vi_tri, sorted(vi_tri), ten_file)
+			self.assertEqual(noi_dung.count("// ---- Client Script gốc: "), len(vi_tri), ten_file)
+			tong += mo_ta["scripts"]
+		self.assertEqual(sorted(tong), sorted(_goc("client_scripts.json")))
 
 	def test_patch_tat_dung_cac_script_goc(self):
-		self.assertEqual(
-			sorted(tat_script_cu.SERVER_SCRIPTS), sorted(s["name"] for s in _goc("server_scripts.json"))
-		)
-		self.assertEqual(sorted(tat_script_cu.CLIENT_SCRIPTS), sorted(_goc("client_scripts.json")))
+		server = tat_script_cu.SERVER_SCRIPTS + tat_script_cu_dot_2.SERVER_SCRIPTS
+		client = tat_script_cu.CLIENT_SCRIPTS + tat_script_cu_dot_2.CLIENT_SCRIPTS
+		self.assertEqual(sorted(server), sorted(s["name"] for s in _goc("server_scripts.json")))
+		self.assertEqual(sorted(client), sorted(_goc("client_scripts.json")))
 
 	def test_patch_tat_script_cu(self):
 		ten = tat_script_cu.SERVER_SCRIPTS[0]

@@ -1,0 +1,473 @@
+{
+ "custom_fields": {
+  "Purchase Order": [
+   {
+    "allow_on_submit": 1,
+    "description": "Đơn bán mà PO này phục vụ, dùng cho báo cáo Bảng theo dõi chứng từ Mua hàng - Bán hàng khi liên kết gốc theo mặt hàng bị thiếu hoặc không còn đúng.",
+    "fieldname": "custom_so_theo_doi",
+    "fieldtype": "Link",
+    "insert_after": "schedule_date",
+    "label": "Related Sales Order",
+    "options": "Sales Order"
+   },
+   {
+    "allow_on_submit": 1,
+    "fieldname": "custom_khong_can_so",
+    "fieldtype": "Check",
+    "insert_after": "custom_so_theo_doi",
+    "label": "No Sale order needed (stock purchase)"
+   },
+   {
+    "depends_on": "eval:doc.docstatus==1",
+    "fieldname": "custom_tinh_trang_nhan_hang",
+    "fieldtype": "HTML",
+    "insert_after": "items",
+    "label": "Tình trạng nhận hàng & hóa đơn",
+    "no_copy": 1,
+    "print_hide": 1
+   },
+   {
+    "collapsible": 1,
+    "fieldname": "custom_sec_phan_hoi_ncc",
+    "fieldtype": "Section Break",
+    "insert_after": "other_charges_calculation",
+    "label": "Phản hồi NCC"
+   },
+   {
+    "allow_on_submit": 1,
+    "description": "Tự tích khi NCC trả lời email PO. Nếu NCC phản hồi qua điện thoại/Zalo/kênh khác, người phụ trách tích tay để hệ thống không nhắc.",
+    "fieldname": "custom_ncc_da_phan_hoi",
+    "fieldtype": "Check",
+    "insert_after": "custom_sec_phan_hoi_ncc",
+    "label": "NCC đã phản hồi",
+    "no_copy": 1
+   },
+   {
+    "allow_on_submit": 1,
+    "depends_on": "eval:doc.custom_ncc_da_phan_hoi",
+    "fieldname": "custom_kenh_phan_hoi",
+    "fieldtype": "Select",
+    "insert_after": "custom_ncc_da_phan_hoi",
+    "label": "Kênh phản hồi",
+    "mandatory_depends_on": "eval:doc.custom_ncc_da_phan_hoi",
+    "no_copy": 1,
+    "options": "\nEmail\nĐiện thoại\nZalo\nKhác"
+   },
+   {
+    "fieldname": "custom_cb_phan_hoi_ncc",
+    "fieldtype": "Column Break",
+    "insert_after": "custom_thoi_gian_phan_hoi"
+   },
+   {
+    "allow_on_submit": 1,
+    "depends_on": "eval:doc.custom_ncc_da_phan_hoi",
+    "fieldname": "custom_thoi_gian_phan_hoi",
+    "fieldtype": "Datetime",
+    "insert_after": "custom_kenh_phan_hoi",
+    "label": "Thời gian phản hồi",
+    "no_copy": 1
+   },
+   {
+    "allow_on_submit": 1,
+    "depends_on": "eval:doc.custom_ncc_da_phan_hoi",
+    "fieldname": "custom_ghi_chu_phan_hoi",
+    "fieldtype": "Small Text",
+    "insert_after": "custom_cb_phan_hoi_ncc",
+    "label": "Ghi chú phản hồi",
+    "no_copy": 1
+   },
+   {
+    "allow_on_submit": 1,
+    "fieldname": "custom_da_nhac_ncc",
+    "fieldtype": "Check",
+    "insert_after": "custom_ghi_chu_phan_hoi",
+    "label": "Đã nhắc NCC phản hồi",
+    "no_copy": 1,
+    "read_only": 1
+   }
+  ],
+  "Purchase Order Item": [
+   {
+    "allow_on_submit": 1,
+    "description": "Tự tính khi lưu PO (Server Script). Dùng cho email gửi NCC.",
+    "fieldname": "custom_thue_suat",
+    "fieldtype": "Percent",
+    "insert_after": "amount",
+    "label": "Thuế suất (%)",
+    "no_copy": 1,
+    "read_only": 1
+   },
+   {
+    "allow_on_submit": 1,
+    "description": "Tự tính khi lưu PO (Server Script). Dùng cho email gửi NCC.",
+    "fieldname": "custom_don_gia_gom_vat",
+    "fieldtype": "Currency",
+    "insert_after": "custom_thue_suat",
+    "label": "Đơn giá (gồm VAT)",
+    "no_copy": 1,
+    "options": "currency",
+    "read_only": 1
+   },
+   {
+    "allow_on_submit": 1,
+    "description": "Tự tính khi lưu PO (Server Script). Dùng cho email gửi NCC.",
+    "fieldname": "custom_thanh_tien_gom_vat",
+    "fieldtype": "Currency",
+    "insert_after": "custom_don_gia_gom_vat",
+    "label": "Thành tiền (gồm VAT)",
+    "no_copy": 1,
+    "options": "currency",
+    "read_only": 1
+   }
+  ],
+  "Customer": [
+   {
+    "description": "Tên gọi ngắn của khách hàng, dùng để hiển thị/tìm kiếm. Ví dụ: PK Minh Tâm",
+    "fieldname": "custom_ten_viet_tat",
+    "fieldtype": "Data",
+    "in_global_search": 1,
+    "in_standard_filter": 1,
+    "insert_after": "custom_ma_ngan",
+    "label": "Tên viết tắt"
+   }
+  ],
+  "Payment Request": [
+   {
+    "allow_on_submit": 1,
+    "default": "__user",
+    "fieldname": "custom_nguoi_yeu_cau",
+    "fieldtype": "Link",
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "insert_after": "party_type",
+    "label": "Tài khoản yêu cầu",
+    "options": "User",
+    "read_only": 1
+   },
+   {
+    "allow_on_submit": 1,
+    "fetch_from": "custom_nguoi_yeu_cau.full_name",
+    "fieldname": "custom_ten_nguoi_yeu_cau",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "insert_after": "custom_nguoi_yeu_cau",
+    "label": "Tên người yêu cầu",
+    "read_only": 1
+   },
+   {
+    "allow_on_submit": 1,
+    "fetch_from": "reference_name.due_date",
+    "fetch_if_empty": 1,
+    "fieldname": "custom_thoi_han_thanh_toan",
+    "fieldtype": "Date",
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "insert_after": "transaction_date",
+    "label": "Thời hạn thanh toán"
+   }
+  ]
+ },
+ "property_setters": [
+  {
+   "doc_type": "Purchase Order",
+   "field_name": null,
+   "property": "title_field",
+   "value": "supplier",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Purchase Order",
+   "field_name": "per_billed",
+   "property": "in_list_view",
+   "value": "0",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Purchase Order",
+   "field_name": "supplier_name",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Purchase Order",
+   "field_name": "supplier",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Purchase Order",
+   "field_name": "contract",
+   "property": "no_copy",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "amount",
+   "property": "label",
+   "value": "Tổng tiền trước thuế",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "rate",
+   "property": "label",
+   "value": "Đơn giá trước thuế",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "custom_thue_suat",
+   "property": "columns",
+   "value": "1",
+   "property_type": "Int"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "custom_thue_suat",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "item_name",
+   "property": "allow_on_submit",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "received_qty",
+   "property": "columns",
+   "value": "1",
+   "property_type": "Int"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "received_qty",
+   "property": "depends_on",
+   "value": "eval:parent.docstatus==1",
+   "property_type": "Code"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "received_qty",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "received_qty",
+   "property": "label",
+   "value": "Đã nhận",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "schedule_date",
+   "property": "columns",
+   "value": "1",
+   "property_type": "Int"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "schedule_date",
+   "property": "in_list_view",
+   "value": "0",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Purchase Order Item",
+   "field_name": "warehouse",
+   "property": "in_list_view",
+   "value": "0",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Sales Order",
+   "field_name": null,
+   "property": "title_field",
+   "value": "customer",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Sales Order",
+   "field_name": "transaction_date",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Sales Order Item",
+   "field_name": "item_name",
+   "property": "allow_on_submit",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Sales Order Item",
+   "field_name": "uom",
+   "property": "columns",
+   "value": "1",
+   "property_type": "Int"
+  },
+  {
+   "doc_type": "Sales Order Item",
+   "field_name": "uom",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Purchase Invoice",
+   "field_name": "title",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Material Request",
+   "field_name": "per_ordered",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Material Request",
+   "field_name": "title",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Material Request",
+   "field_name": "transaction_date",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Delivery Note",
+   "field_name": "grand_total",
+   "property": "in_list_view",
+   "value": "0",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Delivery Note",
+   "field_name": "posting_date",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Entry",
+   "field_name": "paid_amount",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Entry",
+   "field_name": "received_amount",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Entry",
+   "field_name": "title",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Entry",
+   "field_name": "total_allocated_amount",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Request",
+   "field_name": "custom_nguoi_yeu_cau",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Request",
+   "field_name": "custom_thoi_han_thanh_toan",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Request",
+   "field_name": "grand_total",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Request",
+   "field_name": null,
+   "property": "sort_field",
+   "value": "custom_thoi_han_thanh_toan",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Payment Request",
+   "field_name": null,
+   "property": "sort_order",
+   "value": "ASC",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Payment Request",
+   "field_name": "naming_series",
+   "property": "in_list_view",
+   "value": "0",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Request",
+   "field_name": "party_name",
+   "property": "allow_on_submit",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Payment Request",
+   "field_name": "party_name",
+   "property": "in_list_view",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Stock Entry",
+   "field_name": null,
+   "property": "sort_field",
+   "value": "posting_date",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Landed Cost Voucher",
+   "field_name": null,
+   "property": "sort_field",
+   "value": "posting_date",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Stock Reconciliation",
+   "field_name": null,
+   "property": "sort_field",
+   "value": "posting_date",
+   "property_type": "Data"
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Dựng site đối chứng (ERPNext gốc + hai Server Script nguyên bản trong `goc/`) và ghi kết
+"""Dựng site đối chứng (ERPNext gốc + các Server Script nguyên bản trong `goc/`) và ghi kết
 quả chuẩn của `kich_ban.py` vào `goc/ket_qua_goc.json`. Từ thư mục `sites` của bench:
 
 	bench new-site mb-goc.local --install-app erpnext
@@ -26,17 +26,24 @@ def chay(site: str):
 	frappe.connect()
 	if "miyano_erp" in frappe.get_installed_apps():
 		frappe.throw("Site đối chứng không được cài miyano_erp.")
+	from miyano_erp.miyano_buying_selling import setup
+
 	testing.before_tests()
+	# Trường tuỳ biến và Property Setter: cùng một nguồn với app (`du_lieu/`, lấy từ site
+	# chính). Thứ được ĐỐI CHỨNG là logic của script.
+	setup.dam_bao_cau_truc()
 	with open(os.path.join(GOC, "server_scripts.json"), encoding="utf-8") as f:
 		for s in json.load(f):
 			if frappe.db.exists("Server Script", s["name"]):
 				frappe.delete_doc("Server Script", s["name"], force=True)
-			frappe.get_doc(
+			d = frappe.get_doc(
 				dict({k: v for k, v in s.items() if k != "modified"}, doctype="Server Script")
 			).insert(ignore_permissions=True)
+			# Frappe chạy các script cùng sự kiện theo `modified` giảm dần: giữ mốc của site chính.
+			frappe.db.set_value("Server Script", d.name, "modified", s["modified"], update_modified=False)
 	frappe.db.commit()
 	# Site đối chứng có thể đang mang script của nghiệp vụ khác (vd hợp đồng bắt buộc trên hóa
-	# đơn mua): tắt tạm trong giao dịch này để chỉ đo hai script của module.
+	# đơn mua): tắt tạm trong giao dịch này để chỉ đo các script của module.
 	cua_module = [
 		x["name"] for x in json.load(open(os.path.join(GOC, "server_scripts.json"), encoding="utf-8"))
 	]

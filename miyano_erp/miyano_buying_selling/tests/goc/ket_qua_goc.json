@@ -35,7 +35,7 @@
      "anh.dn@miyano.com.vn",
      "ha.ntt@miyano.com.vn"
     ],
-    "noi_dung": "<p>Kính gửi chị Đoàn Ngọc Anh và chị Nguyễn Thị Thu Hà,</p><p>Tính đến ngày <b>07/12/2026</b>, có <b>3</b> hóa đơn mua đã nộp (Submit) trên ERP và <b>đã đến hạn / quá hạn thanh toán</b>, tổng số tiền cần chi: <b style='color:#c00'>VND 7.350.300</b>.</p><p>Đề nghị chị Hà <b>lập lệnh chi trên Vietcombank</b> cho từng hóa đơn dưới đây. Chỉ lập lệnh khi hóa đơn GTGT của NCC đã được nhập đầy đủ trên ERP. Sau khi chi, tạo <b>Payment Entry</b> liên kết hóa đơn để cập nhật công nợ.</p><p style='color:#c00'><b>Lưu ý:</b> 2 hóa đơn chưa nhập Số/Ngày hóa đơn GTGT của NCC (trường Supplier Invoice No/Date). Cần bổ sung và đối chiếu HĐ GTGT trước khi lập lệnh.</p><p><b>A. Tổng hợp</b></p><table style='border-collapse:collapse;font-size:13px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Hóa đơn ERP</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Nhà cung cấp</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Số HĐ GTGT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Hạn TT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Quá hạn</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Số tiền cần chi</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">TK nhận (NCC)</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_QUA_HAN>'><PI_QUA_HAN></a></td><td style=\"border:1px solid #ccc;padding:5px\">_MB NCC B &amp; Co</td><td style=\"border:1px solid #ccc;padding:5px\"><span style='color:#c00'>Chưa nhập</span></td><td style=\"border:1px solid #ccc;padding:5px\">02/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">5 ngày</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 2.100.100</b></td><td style=\"border:1px solid #ccc;padding:5px\"><i>Chưa khai báo</i></td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_HOM_NAY>'><PI_HOM_NAY></a></td><td style=\"border:1px solid #ccc;padding:5px\">_MB NCC A</td><td style=\"border:1px solid #ccc;padding:5px\"><span style='color:#c00'>Chưa nhập</span></td><td style=\"border:1px solid #ccc;padding:5px\">07/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">Hôm nay</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 4.500.100</b></td><td style=\"border:1px solid #ccc;padding:5px\">0011&lt;22&gt;33 – _MB Vietcombank</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">3</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_CO_SO_HD>'><PI_CO_SO_HD></a></td><td style=\"border:1px solid #ccc;padding:5px\">_MB NCC B &amp; Co</td><td style=\"border:1px solid #ccc;padding:5px\">00&lt;12&gt;&amp;3 (01/12/2026)</td><td style=\"border:1px solid #ccc;padding:5px\">07/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">Hôm nay</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 750.100</b></td><td style=\"border:1px solid #ccc;padding:5px\"><i>Chưa khai báo</i></td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"><b>Tổng cộng</b></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 7.350.300</b></td><td style=\"border:1px solid #ccc;padding:5px\"></td></tr></table><p><b>B. Chi tiết hàng hóa theo từng hóa đơn</b></p><p style='margin-bottom:4px'><b><PI_QUA_HAN> – _MB NCC B &amp; Co</b> | Điều khoản: — | Tổng HĐ: VND 2.100.100 | Còn phải trả: <b>VND 2.100.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 700.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 2.100.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='margin-bottom:4px'><b><PI_HOM_NAY> – _MB NCC A</b> | Điều khoản: — | Tổng HĐ: VND 4.500.100 | Còn phải trả: <b>VND 4.500.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 1.500.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 4.500.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='margin-bottom:4px'><b><PI_CO_SO_HD> – _MB NCC B &amp; Co</b> | Điều khoản: — | Tổng HĐ: VND 750.100 | Còn phải trả: <b>VND 750.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 250.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 750.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='color:#888'>Email tự động từ ERP Miyano, gửi lúc 7:00 sáng thứ Hai – thứ Bảy. Không có khoản đến hạn thì không gửi. Hóa đơn đến hạn phát sinh trong ngày sẽ được gửi email riêng ngay khi nộp.</p>",
+    "noi_dung": "<p>Kính gửi chị Đoàn Ngọc Anh và chị Nguyễn Thị Thu Hà,</p><p>Tính đến ngày <b>07/12/2026</b>, có <b>3</b> hóa đơn mua đã nộp (Submit) trên ERP và <b>đã đến hạn / quá hạn thanh toán</b>, tổng số tiền cần chi: <b style='color:#c00'>VND 7.350.300</b>.</p><p>Đề nghị chị Hà <b>lập lệnh chi trên Vietcombank</b> cho từng hóa đơn dưới đây. Chỉ lập lệnh khi hóa đơn GTGT của NCC đã được nhập đầy đủ trên ERP. Sau khi chi, tạo <b>Payment Entry</b> liên kết hóa đơn để cập nhật công nợ.</p><p style='color:#c00'><b>Lưu ý:</b> 2 hóa đơn chưa nhập Số/Ngày hóa đơn GTGT của NCC (trường Supplier Invoice No/Date). Cần bổ sung và đối chiếu HĐ GTGT trước khi lập lệnh.</p><p><b>A. Tổng hợp</b></p><table style='border-collapse:collapse;font-size:13px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Hóa đơn ERP</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Nhà cung cấp</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Số HĐ GTGT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Hạn TT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Quá hạn</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Số tiền cần chi</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">TK nhận (NCC)</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_QUA_HAN>'><PI_QUA_HAN></a></td><td style=\"border:1px solid #ccc;padding:5px\">MB NCC B &amp; Co</td><td style=\"border:1px solid #ccc;padding:5px\"><span style='color:#c00'>Chưa nhập</span></td><td style=\"border:1px solid #ccc;padding:5px\">02/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">5 ngày</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 2.100.100</b></td><td style=\"border:1px solid #ccc;padding:5px\"><i>Chưa khai báo</i></td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_HOM_NAY>'><PI_HOM_NAY></a></td><td style=\"border:1px solid #ccc;padding:5px\">MB NCC A</td><td style=\"border:1px solid #ccc;padding:5px\"><span style='color:#c00'>Chưa nhập</span></td><td style=\"border:1px solid #ccc;padding:5px\">07/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">Hôm nay</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 4.500.100</b></td><td style=\"border:1px solid #ccc;padding:5px\">0011&lt;22&gt;33 – MB Vietcombank</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">3</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_CO_SO_HD>'><PI_CO_SO_HD></a></td><td style=\"border:1px solid #ccc;padding:5px\">MB NCC B &amp; Co</td><td style=\"border:1px solid #ccc;padding:5px\">00&lt;12&gt;&amp;3 (01/12/2026)</td><td style=\"border:1px solid #ccc;padding:5px\">07/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">Hôm nay</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 750.100</b></td><td style=\"border:1px solid #ccc;padding:5px\"><i>Chưa khai báo</i></td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"><b>Tổng cộng</b></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 7.350.300</b></td><td style=\"border:1px solid #ccc;padding:5px\"></td></tr></table><p><b>B. Chi tiết hàng hóa theo từng hóa đơn</b></p><p style='margin-bottom:4px'><b><PI_QUA_HAN> – MB NCC B &amp; Co</b> | Điều khoản: — | Tổng HĐ: VND 2.100.100 | Còn phải trả: <b>VND 2.100.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 700.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 2.100.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='margin-bottom:4px'><b><PI_HOM_NAY> – MB NCC A</b> | Điều khoản: — | Tổng HĐ: VND 4.500.100 | Còn phải trả: <b>VND 4.500.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 1.500.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 4.500.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='margin-bottom:4px'><b><PI_CO_SO_HD> – MB NCC B &amp; Co</b> | Điều khoản: — | Tổng HĐ: VND 750.100 | Còn phải trả: <b>VND 750.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 250.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 750.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='color:#888'>Email tự động từ ERP Miyano, gửi lúc 7:00 sáng thứ Hai – thứ Bảy. Không có khoản đến hạn thì không gửi. Hóa đơn đến hạn phát sinh trong ngày sẽ được gửi email riêng ngay khi nộp.</p>",
     "tieu_de": "[Báo cáo đầu ngày 07/12/2026] 3 hóa đơn mua đến hạn thanh toán – tổng VND 7.350.300"
    }
   ]
@@ -52,9 +52,523 @@
      "anh.dn@miyano.com.vn",
      "ha.ntt@miyano.com.vn"
     ],
-    "noi_dung": "<p>Kính gửi chị Đoàn Ngọc Anh và chị Nguyễn Thị Thu Hà,</p><p>Tính đến ngày <b>07/12/2026</b>, có <b>2</b> hóa đơn mua đã nộp (Submit) trên ERP và <b>đã đến hạn / quá hạn thanh toán</b>, tổng số tiền cần chi: <b style='color:#c00'>VND 2.850.200</b>.</p><p>Đề nghị chị Hà <b>lập lệnh chi trên Vietcombank</b> cho từng hóa đơn dưới đây. Chỉ lập lệnh khi hóa đơn GTGT của NCC đã được nhập đầy đủ trên ERP. Sau khi chi, tạo <b>Payment Entry</b> liên kết hóa đơn để cập nhật công nợ.</p><p style='color:#c00'><b>Lưu ý:</b> 1 hóa đơn chưa nhập Số/Ngày hóa đơn GTGT của NCC (trường Supplier Invoice No/Date). Cần bổ sung và đối chiếu HĐ GTGT trước khi lập lệnh.</p><p><b>A. Tổng hợp</b></p><table style='border-collapse:collapse;font-size:13px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Hóa đơn ERP</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Nhà cung cấp</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Số HĐ GTGT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Hạn TT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Quá hạn</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Số tiền cần chi</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">TK nhận (NCC)</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_QUA_HAN>'><PI_QUA_HAN></a></td><td style=\"border:1px solid #ccc;padding:5px\">_MB NCC B &amp; Co</td><td style=\"border:1px solid #ccc;padding:5px\"><span style='color:#c00'>Chưa nhập</span></td><td style=\"border:1px solid #ccc;padding:5px\">02/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">5 ngày</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 2.100.100</b></td><td style=\"border:1px solid #ccc;padding:5px\"><i>Chưa khai báo</i></td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_CO_SO_HD>'><PI_CO_SO_HD></a></td><td style=\"border:1px solid #ccc;padding:5px\">_MB NCC B &amp; Co</td><td style=\"border:1px solid #ccc;padding:5px\">00&lt;12&gt;&amp;3 (01/12/2026)</td><td style=\"border:1px solid #ccc;padding:5px\">07/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">Hôm nay</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 750.100</b></td><td style=\"border:1px solid #ccc;padding:5px\"><i>Chưa khai báo</i></td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"><b>Tổng cộng</b></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 2.850.200</b></td><td style=\"border:1px solid #ccc;padding:5px\"></td></tr></table><p><b>B. Chi tiết hàng hóa theo từng hóa đơn</b></p><p style='margin-bottom:4px'><b><PI_QUA_HAN> – _MB NCC B &amp; Co</b> | Điều khoản: — | Tổng HĐ: VND 2.100.100 | Còn phải trả: <b>VND 2.100.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 700.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 2.100.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='margin-bottom:4px'><b><PI_CO_SO_HD> – _MB NCC B &amp; Co</b> | Điều khoản: — | Tổng HĐ: VND 750.100 | Còn phải trả: <b>VND 750.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 250.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 750.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">_MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='color:#888'>Email tự động từ ERP Miyano, gửi lúc 7:00 sáng thứ Hai – thứ Bảy. Không có khoản đến hạn thì không gửi. Hóa đơn đến hạn phát sinh trong ngày sẽ được gửi email riêng ngay khi nộp.</p>",
+    "noi_dung": "<p>Kính gửi chị Đoàn Ngọc Anh và chị Nguyễn Thị Thu Hà,</p><p>Tính đến ngày <b>07/12/2026</b>, có <b>2</b> hóa đơn mua đã nộp (Submit) trên ERP và <b>đã đến hạn / quá hạn thanh toán</b>, tổng số tiền cần chi: <b style='color:#c00'>VND 2.850.200</b>.</p><p>Đề nghị chị Hà <b>lập lệnh chi trên Vietcombank</b> cho từng hóa đơn dưới đây. Chỉ lập lệnh khi hóa đơn GTGT của NCC đã được nhập đầy đủ trên ERP. Sau khi chi, tạo <b>Payment Entry</b> liên kết hóa đơn để cập nhật công nợ.</p><p style='color:#c00'><b>Lưu ý:</b> 1 hóa đơn chưa nhập Số/Ngày hóa đơn GTGT của NCC (trường Supplier Invoice No/Date). Cần bổ sung và đối chiếu HĐ GTGT trước khi lập lệnh.</p><p><b>A. Tổng hợp</b></p><table style='border-collapse:collapse;font-size:13px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Hóa đơn ERP</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Nhà cung cấp</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Số HĐ GTGT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Hạn TT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Quá hạn</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Số tiền cần chi</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">TK nhận (NCC)</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_QUA_HAN>'><PI_QUA_HAN></a></td><td style=\"border:1px solid #ccc;padding:5px\">MB NCC B &amp; Co</td><td style=\"border:1px solid #ccc;padding:5px\"><span style='color:#c00'>Chưa nhập</span></td><td style=\"border:1px solid #ccc;padding:5px\">02/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">5 ngày</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 2.100.100</b></td><td style=\"border:1px solid #ccc;padding:5px\"><i>Chưa khai báo</i></td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\"><a href='<URL>/app/purchase-invoice/<PI_CO_SO_HD>'><PI_CO_SO_HD></a></td><td style=\"border:1px solid #ccc;padding:5px\">MB NCC B &amp; Co</td><td style=\"border:1px solid #ccc;padding:5px\">00&lt;12&gt;&amp;3 (01/12/2026)</td><td style=\"border:1px solid #ccc;padding:5px\">07/12/2026</td><td style=\"border:1px solid #ccc;padding:5px\">Hôm nay</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 750.100</b></td><td style=\"border:1px solid #ccc;padding:5px\"><i>Chưa khai báo</i></td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"><b>Tổng cộng</b></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px\"></td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\"><b>VND 2.850.200</b></td><td style=\"border:1px solid #ccc;padding:5px\"></td></tr></table><p><b>B. Chi tiết hàng hóa theo từng hóa đơn</b></p><p style='margin-bottom:4px'><b><PI_QUA_HAN> – MB NCC B &amp; Co</b> | Điều khoản: — | Tổng HĐ: VND 2.100.100 | Còn phải trả: <b>VND 2.100.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 700.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 2.100.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='margin-bottom:4px'><b><PI_CO_SO_HD> – MB NCC B &amp; Co</b> | Điều khoản: — | Tổng HĐ: VND 750.100 | Còn phải trả: <b>VND 750.100</b></p><table style='border-collapse:collapse;font-size:12px'><tr><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">STT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Mã hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Tên hàng</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">ĐVT</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">SL</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Đơn giá</th><th style=\"border:1px solid #ccc;padding:5px;background:#f2f2f2\">Thành tiền</th></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">1</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">3</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 250.000</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 750.000</td></tr><tr><td style=\"border:1px solid #ccc;padding:5px\">2</td><td style=\"border:1px solid #ccc;padding:5px\">MB-DV-1</td><td style=\"border:1px solid #ccc;padding:5px\">Dịch vụ &amp;lt;thử&amp;gt; &amp;amp; kiểm</td><td style=\"border:1px solid #ccc;padding:5px\">Nos</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">1</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td><td style=\"border:1px solid #ccc;padding:5px;text-align:right\">VND 100</td></tr></table><p style='color:#888'>Email tự động từ ERP Miyano, gửi lúc 7:00 sáng thứ Hai – thứ Bảy. Không có khoản đến hạn thì không gửi. Hóa đơn đến hạn phát sinh trong ngày sẽ được gửi email riêng ngay khi nộp.</p>",
     "tieu_de": "[Báo cáo đầu ngày 07/12/2026] 2 hóa đơn mua đến hạn thanh toán – tổng VND 2.850.200"
    }
   ]
+ },
+ "GM01 yêu cầu mua sinh từ đơn bán: bỏ giá bán, dòng khác giữ giá": {
+  "ok": [
+   [
+    "MB-HH-1",
+    0,
+    0
+   ],
+   [
+    "MB-HH-2",
+    700,
+    700
+   ]
+  ],
+  "thong_bao": []
+ },
+ "GM02 yêu cầu không phải loại Mua: giữ nguyên giá": {
+  "ok": [
+   [
+    "MB-HH-1",
+    50000,
+    50000
+   ]
+  ],
+  "thong_bao": []
+ },
+ "GM03 API get_item_buying_rate": {
+  "ok": {
+   "bảng giá khác": {
+    "rate": null
+   },
+   "không truyền ngày": {
+    "rate": 11000.0
+   },
+   "mã chưa có giá": {
+    "rate": null
+   },
+   "ngày sang năm": {
+    "rate": 20000.0
+   },
+   "ngày trong kỳ giá cũ": {
+    "rate": 9000.0
+   },
+   "theo hộp, quy từ giá đơn vị tồn kho": {
+    "rate": 60000.0
+   },
+   "thiếu hệ số quy đổi": {
+    "rate": 5000.0
+   },
+   "đúng đơn vị, lấy giá hiệu lực mới nhất": {
+    "rate": 11000.0
+   }
+  },
+  "thong_bao": []
+ },
+ "NH01 nhắc NCC: quá 2 giờ làm việc thì nhắc, NCC trả lời email thì ghi nhận": {
+  "ok": {
+   "<PO_CHUA_GUI>": {
+    "chuong": [],
+    "custom_da_nhac_ncc": 0,
+    "custom_kenh_phan_hoi": "",
+    "custom_ncc_da_phan_hoi": 0,
+    "custom_thoi_gian_phan_hoi": "",
+    "viec": []
+   },
+   "<PO_DA_TRA_LOI>": {
+    "chuong": [],
+    "custom_da_nhac_ncc": 0,
+    "custom_kenh_phan_hoi": "Email",
+    "custom_ncc_da_phan_hoi": 1,
+    "custom_thoi_gian_phan_hoi": "2026-12-04 16:10:00",
+    "viec": []
+   },
+   "<PO_SANG_NAY>": {
+    "chuong": [],
+    "custom_da_nhac_ncc": 0,
+    "custom_kenh_phan_hoi": "",
+    "custom_ncc_da_phan_hoi": 0,
+    "custom_thoi_gian_phan_hoi": "",
+    "viec": []
+   },
+   "<PO_T6>": {
+    "chuong": [
+     {
+      "for_user": "Administrator",
+      "subject": "[Nhắc NCC] MB NCC A chưa phản hồi PO <PO_T6> sau 2 giờ làm việc. Vui lòng liên hệ nhắc NCC; nếu NCC đã phản hồi qua điện thoại/Zalo thì tích 'NCC đã phản hồi' trên PO.",
+      "type": "Alert"
+     }
+    ],
+    "custom_da_nhac_ncc": 1,
+    "custom_kenh_phan_hoi": "",
+    "custom_ncc_da_phan_hoi": 0,
+    "custom_thoi_gian_phan_hoi": "",
+    "viec": [
+     {
+      "allocated_to": "Administrator",
+      "date": "2026-12-07",
+      "description": "[Nhắc NCC] MB NCC A chưa phản hồi PO <PO_T6> sau 2 giờ làm việc. Vui lòng liên hệ nhắc NCC; nếu NCC đã phản hồi qua điện thoại/Zalo thì tích 'NCC đã phản hồi' trên PO.",
+      "priority": "High",
+      "status": "Open"
+     }
+    ]
+   },
+   "<PO_TRUOC_TRIEN_KHAI>": {
+    "chuong": [],
+    "custom_da_nhac_ncc": 0,
+    "custom_kenh_phan_hoi": "",
+    "custom_ncc_da_phan_hoi": 0,
+    "custom_thoi_gian_phan_hoi": "",
+    "viec": []
+   }
+  },
+  "thong_bao": []
+ },
+ "NH02 ngày nghỉ không tính giờ; đơn đã nhắc không nhắc lại": {
+  "ok": {
+   "<PO_GUI_NGAY_NGHI>": {
+    "chuong": [],
+    "custom_da_nhac_ncc": 0,
+    "custom_kenh_phan_hoi": "",
+    "custom_ncc_da_phan_hoi": 0,
+    "custom_thoi_gian_phan_hoi": "",
+    "viec": []
+   },
+   "<PO_QUA_NGAY_NGHI>": {
+    "chuong": [
+     {
+      "for_user": "Administrator",
+      "subject": "[Nhắc NCC] MB NCC A chưa phản hồi PO <PO_QUA_NGAY_NGHI> sau 2 giờ làm việc. Vui lòng liên hệ nhắc NCC; nếu NCC đã phản hồi qua điện thoại/Zalo thì tích 'NCC đã phản hồi' trên PO.",
+      "type": "Alert"
+     }
+    ],
+    "custom_da_nhac_ncc": 1,
+    "custom_kenh_phan_hoi": "",
+    "custom_ncc_da_phan_hoi": 0,
+    "custom_thoi_gian_phan_hoi": "",
+    "viec": [
+     {
+      "allocated_to": "Administrator",
+      "date": "2026-12-07",
+      "description": "[Nhắc NCC] MB NCC A chưa phản hồi PO <PO_QUA_NGAY_NGHI> sau 2 giờ làm việc. Vui lòng liên hệ nhắc NCC; nếu NCC đã phản hồi qua điện thoại/Zalo thì tích 'NCC đã phản hồi' trên PO.",
+      "priority": "High",
+      "status": "Open"
+     }
+    ]
+   },
+   "<PO_T6>": {
+    "chuong": [
+     {
+      "for_user": "Administrator",
+      "subject": "[Nhắc NCC] MB NCC A chưa phản hồi PO <PO_T6> sau 2 giờ làm việc. Vui lòng liên hệ nhắc NCC; nếu NCC đã phản hồi qua điện thoại/Zalo thì tích 'NCC đã phản hồi' trên PO.",
+      "type": "Alert"
+     }
+    ],
+    "custom_da_nhac_ncc": 1,
+    "custom_kenh_phan_hoi": "",
+    "custom_ncc_da_phan_hoi": 0,
+    "custom_thoi_gian_phan_hoi": "",
+    "viec": [
+     {
+      "allocated_to": "Administrator",
+      "date": "2026-12-07",
+      "description": "[Nhắc NCC] MB NCC A chưa phản hồi PO <PO_T6> sau 2 giờ làm việc. Vui lòng liên hệ nhắc NCC; nếu NCC đã phản hồi qua điện thoại/Zalo thì tích 'NCC đã phản hồi' trên PO.",
+      "priority": "High",
+      "status": "Open"
+     }
+    ]
+   }
+  },
+  "thong_bao": []
+ },
+ "NH03 tích NCC đã phản hồi: ghi thời gian, đóng việc nhắc": {
+  "ok": {
+   "<PO_T6>": {
+    "chuong": [
+     {
+      "for_user": "Administrator",
+      "subject": "[Nhắc NCC] MB NCC A chưa phản hồi PO <PO_T6> sau 2 giờ làm việc. Vui lòng liên hệ nhắc NCC; nếu NCC đã phản hồi qua điện thoại/Zalo thì tích 'NCC đã phản hồi' trên PO.",
+      "type": "Alert"
+     }
+    ],
+    "custom_da_nhac_ncc": 1,
+    "custom_kenh_phan_hoi": "Zalo",
+    "custom_ncc_da_phan_hoi": 1,
+    "custom_thoi_gian_phan_hoi": "2026-12-07 09:30:00",
+    "viec": [
+     {
+      "allocated_to": "Administrator",
+      "date": "2026-12-07",
+      "description": "[Nhắc NCC] MB NCC A chưa phản hồi PO <PO_T6> sau 2 giờ làm việc. Vui lòng liên hệ nhắc NCC; nếu NCC đã phản hồi qua điện thoại/Zalo thì tích 'NCC đã phản hồi' trên PO.",
+      "priority": "High",
+      "status": "Closed"
+     },
+     {
+      "allocated_to": "Administrator",
+      "date": "2026-12-07",
+      "description": "Kiểm tra điều khoản giao hàng",
+      "priority": "Medium",
+      "status": "Open"
+     }
+    ]
+   }
+  },
+  "thong_bao": []
+ },
+ "PI01 thiếu hết: chặn": {
+  "loi": "ValidationError: Không thể Submit: vui lòng bổ sung Số hóa đơn NCC (Supplier Invoice No), Ngày hóa đơn NCC (Supplier Invoice Date), File hóa đơn GTGT đính kèm (.pdf hoặc .xml), Payment Terms Template trước khi Submit hóa đơn mua hàng.",
+  "thong_bao": []
+ },
+ "PI02 có số hóa đơn, tệp không phải pdf/xml: chặn": {
+  "loi": "ValidationError: Không thể Submit: vui lòng bổ sung Ngày hóa đơn NCC (Supplier Invoice Date), File hóa đơn GTGT đính kèm (.pdf hoặc .xml), Payment Terms Template trước khi Submit hóa đơn mua hàng.",
+  "thong_bao": []
+ },
+ "PI03 đủ số, ngày, tệp pdf nhưng thiếu điều khoản thanh toán: chặn": {
+  "loi": "ValidationError: Không thể Submit: vui lòng bổ sung Payment Terms Template trước khi Submit hóa đơn mua hàng.",
+  "thong_bao": []
+ },
+ "PI04 đủ chứng từ, tệp pdf: duyệt được": {
+  "ok": 1,
+  "thong_bao": []
+ },
+ "PI05 đủ chứng từ, tệp XML viết hoa: duyệt được": {
+  "ok": 1,
+  "thong_bao": []
+ },
+ "PO01 đơn mua mới từ yêu cầu mua: tra giá, tính giá gồm VAT": {
+  "ok": [
+   {
+    "amount": 66000.0,
+    "custom_don_gia_gom_vat": 11880.0,
+    "custom_thanh_tien_gom_vat": 71280.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-1",
+    "price_list_rate": 11000.0,
+    "qty": 6.0,
+    "rate": 11000.0,
+    "uom": "Nos"
+   },
+   {
+    "amount": 300000.0,
+    "custom_don_gia_gom_vat": 63000.0,
+    "custom_thanh_tien_gom_vat": 315000.0,
+    "custom_thue_suat": 5.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-2",
+    "price_list_rate": 60000.0,
+    "qty": 5.0,
+    "rate": 60000.0,
+    "uom": "Box"
+   },
+   {
+    "amount": 0.0,
+    "custom_don_gia_gom_vat": 0.0,
+    "custom_thanh_tien_gom_vat": 0.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-3",
+    "price_list_rate": 0.0,
+    "qty": 2.0,
+    "rate": 0.0,
+    "uom": "Nos"
+   },
+   {
+    "amount": 15554.0,
+    "custom_don_gia_gom_vat": 8399.0,
+    "custom_thanh_tien_gom_vat": 16798.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-1",
+    "price_list_rate": 11000.0,
+    "qty": 2.0,
+    "rate": 7777.0,
+    "uom": "Nos"
+   }
+  ],
+  "thong_bao": [
+   "Chưa có giá mua của mã MB-HH-3 trong bảng giá MB Giá mua. Vui lòng nhập đơn giá."
+  ]
+ },
+ "PO02 đổi bảng giá trên đơn đã lưu: tra lại mọi dòng": {
+  "ok": [
+   {
+    "amount": 90000.0,
+    "custom_don_gia_gom_vat": 16200.0,
+    "custom_thanh_tien_gom_vat": 97200.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-1",
+    "price_list_rate": 15000.0,
+    "qty": 6.0,
+    "rate": 15000.0,
+    "uom": "Nos"
+   },
+   {
+    "amount": 0.0,
+    "custom_don_gia_gom_vat": 0.0,
+    "custom_thanh_tien_gom_vat": 0.0,
+    "custom_thue_suat": 5.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-2",
+    "price_list_rate": 0.0,
+    "qty": 5.0,
+    "rate": 0.0,
+    "uom": "Box"
+   },
+   {
+    "amount": 0.0,
+    "custom_don_gia_gom_vat": 0.0,
+    "custom_thanh_tien_gom_vat": 0.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-3",
+    "price_list_rate": 0.0,
+    "qty": 2.0,
+    "rate": 0.0,
+    "uom": "Nos"
+   },
+   {
+    "amount": 30000.0,
+    "custom_don_gia_gom_vat": 16200.0,
+    "custom_thanh_tien_gom_vat": 32400.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-1",
+    "price_list_rate": 15000.0,
+    "qty": 2.0,
+    "rate": 15000.0,
+    "uom": "Nos"
+   }
+  ],
+  "thong_bao": [
+   "Chưa có giá mua của mã MB-HH-2 trong bảng giá MB Giá mua 2. Vui lòng nhập đơn giá.",
+   "Chưa có giá mua của mã MB-HH-3 trong bảng giá MB Giá mua 2. Vui lòng nhập đơn giá."
+  ]
+ },
+ "PO03 nhập tay đơn giá rồi lưu: không tra lại": {
+  "ok": [
+   {
+    "amount": 90000.0,
+    "custom_don_gia_gom_vat": 16200.0,
+    "custom_thanh_tien_gom_vat": 97200.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-1",
+    "price_list_rate": 15000.0,
+    "qty": 6.0,
+    "rate": 15000.0,
+    "uom": "Nos"
+   },
+   {
+    "amount": 6173.0,
+    "custom_don_gia_gom_vat": 1296.0,
+    "custom_thanh_tien_gom_vat": 6482.0,
+    "custom_thue_suat": 5.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-2",
+    "price_list_rate": 0.0,
+    "qty": 5.0,
+    "rate": 1234.5,
+    "uom": "Box"
+   },
+   {
+    "amount": 2469.0,
+    "custom_don_gia_gom_vat": 1333.0,
+    "custom_thanh_tien_gom_vat": 2667.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-3",
+    "price_list_rate": 0.0,
+    "qty": 2.0,
+    "rate": 1234.5,
+    "uom": "Nos"
+   },
+   {
+    "amount": 30000.0,
+    "custom_don_gia_gom_vat": 16200.0,
+    "custom_thanh_tien_gom_vat": 32400.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-1",
+    "price_list_rate": 15000.0,
+    "qty": 2.0,
+    "rate": 15000.0,
+    "uom": "Nos"
+   }
+  ],
+  "thong_bao": []
+ },
+ "PO04 đơn mua phần còn lại của dòng yêu cầu: được, không có thuế": {
+  "ok": [
+   {
+    "amount": 44000.0,
+    "custom_don_gia_gom_vat": 11000.0,
+    "custom_thanh_tien_gom_vat": 44000.0,
+    "custom_thue_suat": 0.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-1",
+    "price_list_rate": 11000.0,
+    "qty": 4.0,
+    "rate": 11000.0,
+    "uom": "Nos"
+   }
+  ],
+  "thong_bao": []
+ },
+ "PO05 đơn mua vượt số lượng dòng yêu cầu: chặn trùng": {
+  "loi": "ValidationError: Không thể tạo trùng Đơn mua hàng từ Yêu cầu vật tư:<ul><li>Đã tạo Đơn mua hàng cho NCC <b>MB NCC B & Co</b>: <a href='/app/purchase-order/<PO_B>'><PO_B></a> (Nháp) – mặt hàng: MB-HH-1</li><li>Đã tạo Đơn mua hàng cho NCC <b>MB NCC A</b>: <a href='/app/purchase-order/<PO_A>'><PO_A></a> (Nháp) – mặt hàng: MB-HH-1</li></ul>Hãy mở Đơn mua hàng đã có để chỉnh sửa, hoặc giảm số lượng cho đúng phần còn lại.",
+  "thong_bao": []
+ },
+ "PO06 API miyano_mr_po_status": {
+  "ok": {
+   "co": [
+    {
+     "done": 2,
+     "pos": [
+      {
+       "docstatus": 0,
+       "name": "<PO_B>",
+       "supplier_name": "MB NCC B & Co"
+      },
+      {
+       "docstatus": 0,
+       "name": "<PO_A>",
+       "supplier_name": "MB NCC A"
+      }
+     ],
+     "supplier": "MB NCC A",
+     "supplier_name": "MB NCC A",
+     "total": 2
+    },
+    {
+     "done": 1,
+     "pos": [
+      {
+       "docstatus": 0,
+       "name": "<PO_A>",
+       "supplier_name": "MB NCC A"
+      }
+     ],
+     "supplier": "MB NCC B & Co",
+     "supplier_name": "MB NCC B & Co",
+     "total": 1
+    },
+    {
+     "done": 0,
+     "pos": [
+      {
+       "docstatus": 0,
+       "name": "<PO_A>",
+       "supplier_name": "MB NCC A"
+      }
+     ],
+     "supplier": "",
+     "supplier_name": "",
+     "total": 1
+    }
+   ],
+   "khong_co": "ValidationError: Không có quyền xem Yêu cầu vật tư này"
+  },
+  "thong_bao": []
+ },
+ "PO07 duyệt đơn mua: giá gồm VAT": {
+  "ok": [
+   {
+    "amount": 90000.0,
+    "custom_don_gia_gom_vat": 16200.0,
+    "custom_thanh_tien_gom_vat": 97200.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-1",
+    "price_list_rate": 15000.0,
+    "qty": 6.0,
+    "rate": 15000.0,
+    "uom": "Nos"
+   },
+   {
+    "amount": 6173.0,
+    "custom_don_gia_gom_vat": 1296.0,
+    "custom_thanh_tien_gom_vat": 6482.0,
+    "custom_thue_suat": 5.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-2",
+    "price_list_rate": 0.0,
+    "qty": 5.0,
+    "rate": 1234.5,
+    "uom": "Box"
+   },
+   {
+    "amount": 2469.0,
+    "custom_don_gia_gom_vat": 1333.0,
+    "custom_thanh_tien_gom_vat": 2667.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-3",
+    "price_list_rate": 0.0,
+    "qty": 2.0,
+    "rate": 1234.5,
+    "uom": "Nos"
+   },
+   {
+    "amount": 30000.0,
+    "custom_don_gia_gom_vat": 16200.0,
+    "custom_thanh_tien_gom_vat": 32400.0,
+    "custom_thue_suat": 8.0,
+    "discount_percentage": 0.0,
+    "item_code": "MB-HH-1",
+    "price_list_rate": 15000.0,
+    "qty": 2.0,
+    "rate": 15000.0,
+    "uom": "Nos"
+   }
+  ],
+  "thong_bao": []
  }
 }

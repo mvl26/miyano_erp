@@ -65,15 +65,20 @@ doctype_js = {
 	"Contract": "public/js/contract_management/contract.js",
 	"Purchase Order": [
 		"public/js/contract_management/purchase_order.js",
-		# Mua bán: địa chỉ giao hàng Kho Himedic; đồ dùng văn phòng nhập giá theo hóa đơn.
+		# Mua bán: địa chỉ giao hàng Kho Himedic / Kho Long Biên; đồ dùng văn phòng nhập giá
+		# theo hóa đơn; điền đơn giá theo bảng giá mua; bảng tình trạng nhận hàng.
 		"public/js/miyano_buying_selling/purchase_order.js",
 	],
-	"Sales Order": "public/js/contract_management/sales_order.js",
+	"Sales Order": [
+		"public/js/contract_management/sales_order.js",
+		# Mua bán: cột Item Tax Template trong bảng hàng chỉ hiện thuế suất.
+		"public/js/miyano_buying_selling/sales_order.js",
+	],
 	"Purchase Invoice": [
 		"public/js/contract_management/purchase_invoice.js",
 		"public/js/miyano_buying_selling/purchase_invoice.js",
 	],
-	# Mua bán: chế độ đồ dùng văn phòng trên yêu cầu mua.
+	# Mua bán: chế độ đồ dùng văn phòng; trạng thái đơn mua theo NCC trên yêu cầu mua.
 	"Material Request": "public/js/miyano_buying_selling/material_request.js",
 	"Delivery Note": [
 		# Warehouse Operations: nút và hộp thoại quản lý vị trí.
@@ -109,11 +114,27 @@ doctype_js = {
 	"Item Group": "public/js/material_code/item_group.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
-# Mua bán: dải tổng giá trị và bố cục cột trên danh sách — trước đây là Client Script (List).
+# Mua bán: tô màu theo trạng thái, hiện đủ tên đối tác, dải tổng giá trị và bố cục cột trên
+# danh sách — trước đây là Client Script (List) của site chính.
 doctype_list_js = {
+	"Blanket Order": "public/js/miyano_buying_selling/blanket_order_list.js",
+	"Delivery Note": "public/js/miyano_buying_selling/delivery_note_list.js",
+	"Journal Entry": "public/js/miyano_buying_selling/journal_entry_list.js",
+	"Landed Cost Voucher": "public/js/miyano_buying_selling/landed_cost_voucher_list.js",
+	"Material Request": "public/js/miyano_buying_selling/material_request_list.js",
+	"Payment Entry": "public/js/miyano_buying_selling/payment_entry_list.js",
+	"Payment Request": "public/js/miyano_buying_selling/payment_request_list.js",
+	"Pick List": "public/js/miyano_buying_selling/pick_list_list.js",
+	"Purchase Invoice": "public/js/miyano_buying_selling/purchase_invoice_list.js",
 	"Purchase Order": "public/js/miyano_buying_selling/purchase_order_list.js",
 	"Purchase Receipt": "public/js/miyano_buying_selling/purchase_receipt_list.js",
+	"Quotation": "public/js/miyano_buying_selling/quotation_list.js",
+	"Request for Quotation": "public/js/miyano_buying_selling/request_for_quotation_list.js",
+	"Sales Invoice": "public/js/miyano_buying_selling/sales_invoice_list.js",
 	"Sales Order": "public/js/miyano_buying_selling/sales_order_list.js",
+	"Stock Entry": "public/js/miyano_buying_selling/stock_entry_list.js",
+	"Stock Reconciliation": "public/js/miyano_buying_selling/stock_reconciliation_list.js",
+	"Supplier Quotation": "public/js/miyano_buying_selling/supplier_quotation_list.js",
 }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 doctype_tree_js = {
@@ -569,6 +590,8 @@ doc_events = {
 		# Email "gửi ngay khi duyệt hóa đơn mua đến hạn" đang TẮT trên site chính (từ
 		# 03/12/2026) nên `hoa_don_mua_den_han.gui_ngay_khi_duyet` không được nối; báo cáo đầu
 		# ngày vẫn chạy.
+		# Mua bán: chặn duyệt khi thiếu số/ngày hóa đơn NCC, file hóa đơn, điều khoản thanh toán.
+		"before_submit": "miyano_erp.miyano_buying_selling.chung_tu.chan_duyet_hoa_don_mua_thieu_chung_tu",
 		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 		"on_cancel": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 	},
@@ -598,12 +621,27 @@ doc_events = {
 	"Purchase Order": {
 		# "Bắt buộc trên Purchase Order" đang TẮT trên site chính (từ 04/11/2026): đơn mua
 		# không bắt buộc hợp đồng, không tự áp giá khung. Đơn bán vẫn bật.
+		# Mua bán: dòng sinh từ Yêu cầu mua lấy đơn giá theo bảng giá mua.
+		"before_validate": "miyano_erp.miyano_buying_selling.gia_mua.po_tra_gia_theo_bang_gia",
+		# Thứ tự `validate` là thứ tự Frappe chạy các Server Script gốc (sửa sau chạy trước):
+		# chặn trùng (05/11 17:55) → giá gồm VAT (05/11 15:54) → hai script hợp đồng (25/10).
 		"validate": [
 			# RBAC H2 (xem khối "Quotation" ở trên).
 			"miyano_erp.access.pricing_guard.validate",
+			"miyano_erp.miyano_buying_selling.don_mua.chan_trung_tu_yeu_cau_vat_tu",
+			"miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
 		],
+		"before_submit": "miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
+		"before_update_after_submit": [
+			"miyano_erp.miyano_buying_selling.don_mua.ghi_nhan_ncc_phan_hoi",
+			"miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
+		],
+	},
+	# Mua bán: yêu cầu mua sinh từ đơn bán không mang giá bán sang.
+	"Material Request": {
+		"before_validate": "miyano_erp.miyano_buying_selling.gia_mua.mr_bo_gia_ban_tu_don_ban",
 	},
 	"Sales Order": {
 		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
@@ -613,6 +651,8 @@ doc_events = {
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
 		],
+		# Mua bán: hủy bằng nút Cancel chuẩn thì trạng thái workflow cũng về "Đã hủy".
+		"on_cancel": "miyano_erp.miyano_buying_selling.chung_tu.dong_bo_workflow_don_ban_khi_huy",
 	},
 	"Delivery Note": {
 		# Hợp đồng: phiếu xuất lấy hợp đồng của đơn bán; xuất trực tiếp thì bắt buộc chọn.
@@ -664,6 +704,11 @@ scheduler_events = {
 		"15 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_ky_thanh_toan"],
 		# Mua bán: báo cáo đầu ngày các hóa đơn mua đến hạn, từ thứ Hai đến thứ Bảy.
 		"0 7 * * 1-6": ["miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.bao_cao_dau_ngay"],
+		# Mua bán: `don_mua.nhac_ncc_chua_phan_hoi` (nhắc khi NCC chưa phản hồi email PO sau 2 giờ
+		# làm việc, lịch gốc "*/15 8-17 * * 1-5") CHƯA được nối. Trên site chính Server Script này
+		# lỗi ở câu `str.format` nên chưa từng nhắc được ai; nối vào là bật một việc mới: lần
+		# chạy đầu sẽ nhắc mọi đơn mua đã gửi email từ 09/11/2026 mà NCC chưa trả lời. Chờ quyết
+		# định — xem docs/miyano_buying_selling/LUU_Y_QUAN_TRONG.md.
 	},
 	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
 	"hourly": [
@@ -728,6 +773,10 @@ override_whitelisted_methods = {
 	"erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country": (
 		"miyano_erp.vietnam_accounting.chart.get_charts_for_country"
 	),
+	# Mua bán: hai API trước đây là Server Script, gọi bằng tên trần (`/api/method/<tên>`).
+	# Giữ nguyên tên để form và mọi nơi đang gọi không phải đổi.
+	"get_item_buying_rate": "miyano_erp.miyano_buying_selling.gia_mua.get_item_buying_rate",
+	"miyano_mr_po_status": "miyano_erp.miyano_buying_selling.don_mua.miyano_mr_po_status",
 }
 #
 # each overriding function accepts a `data` argument;

@@ -26,3 +26,4 @@ miyano_erp.contract_management.patches.v1_0.gieo_lan_dau
 # Mua bán: tắt script cũ, gieo mẫu in và cấu hình làm tròn lần đầu.
 miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu
 miyano_erp.miyano_buying_selling.patches.v1_0.gieo_lan_dau
+miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu_dot_2

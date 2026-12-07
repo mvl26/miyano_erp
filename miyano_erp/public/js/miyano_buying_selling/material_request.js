@@ -183,3 +183,133 @@ frappe.ui.form.on("Material Request Item", {
 		frappe.model.set_value(cdt, cdn, "warehouse", MIYANO_OFFICE_WH);
 	},
 });
+
+// ---- Client Script gốc: Material Request - Trạng thái PO theo NCC ----
+// Hiển thị NCC đã có Đơn mua hàng và thay hộp thoại Tạo > Purchase Order bằng bảng trạng thái theo NCC
+// Dữ liệu: Server Script API miyano_mr_po_status. Chặn trùng thực sự: Server Script "Mua hàng - PO chặn trùng từ Yêu cầu vật tư"
+frappe.ui.form.on("Material Request", {
+	refresh(frm) {
+		if (frm.doc.docstatus !== 1 || frm.doc.material_request_type !== "Purchase") return;
+		const lbl = __("Purchase Order");
+		if (frm.custom_buttons && frm.custom_buttons[lbl]) {
+			frm.remove_custom_button(lbl, __("Create"));
+			frm.add_custom_button(
+				lbl,
+				function () {
+					miyano_po_dialog(frm);
+				},
+				__("Create")
+			);
+		}
+		frappe
+			.call({ method: "miyano_mr_po_status", args: { mr: frm.doc.name } })
+			.then(function (r) {
+				const seen = {},
+					list = [];
+				(r.message || []).forEach(function (g) {
+					g.pos.forEach(function (p) {
+						if (!seen[p.name]) {
+							seen[p.name] = 1;
+							list.push(p);
+						}
+					});
+				});
+				if (!list.length) return;
+				frm.dashboard.set_headline_alert(
+					"Đã tạo Đơn mua hàng cho NCC: " +
+						list
+							.map(function (p) {
+								return (
+									"<b>" +
+									frappe.utils.escape_html(p.supplier_name || "") +
+									"</b> (<a href='/app/purchase-order/" +
+									p.name +
+									"'>" +
+									p.name +
+									"</a>" +
+									(p.docstatus === 0 ? " – Nháp" : "") +
+									")"
+								);
+							})
+							.join("; "),
+					"blue"
+				);
+			});
+	},
+});
+
+function miyano_po_dialog(frm) {
+	frappe
+		.call({ method: "miyano_mr_po_status", args: { mr: frm.doc.name }, freeze: true })
+		.then(function (r) {
+			const rows = r.message || [];
+			const d = new frappe.ui.Dialog({
+				title: "Tạo Đơn mua hàng theo NCC",
+				size: "large",
+				fields: [{ fieldtype: "HTML", fieldname: "t" }],
+			});
+			const body = rows
+				.map(function (x, i) {
+					const pos =
+						x.pos
+							.map(function (p) {
+								return (
+									"<a href='/app/purchase-order/" +
+									p.name +
+									"'>" +
+									p.name +
+									"</a> <span class='text-muted'>(" +
+									(p.docstatus === 0 ? "Nháp" : "Đã duyệt") +
+									")</span>"
+								);
+							})
+							.join("<br>") || "—";
+					const action =
+						x.done < x.total
+							? "<button class='btn btn-xs btn-primary' data-i='" +
+							  i +
+							  "'>" +
+							  (x.pos.length ? "Tạo ĐMH phần còn lại" : "Tạo ĐMH") +
+							  "</button>"
+							: "<span class='indicator-pill green'>Đã tạo đủ</span>";
+					const name = x.supplier
+						? "<b>" +
+						  frappe.utils.escape_html(x.supplier) +
+						  "</b><br><small class='text-muted'>" +
+						  frappe.utils.escape_html(x.supplier_name || "") +
+						  "</small>"
+						: "<i>Chưa gán NCC cho mặt hàng</i>";
+					return (
+						"<tr><td>" +
+						name +
+						"</td><td>" +
+						x.done +
+						"/" +
+						x.total +
+						" mặt hàng</td><td>" +
+						pos +
+						"</td><td>" +
+						action +
+						"</td></tr>"
+					);
+				})
+				.join("");
+			d.fields_dict.t.$wrapper.html(
+				"<table class='table table-bordered'><thead><tr><th>NCC</th><th>Đã đặt</th><th>Đơn mua hàng</th><th></th></tr></thead><tbody>" +
+					body +
+					"</tbody></table>" +
+					"<div class='text-muted small'>Mặt hàng đã đặt đủ số lượng sẽ không được đưa vào Đơn mua hàng mới. Hệ thống chặn lưu nếu tạo trùng (kể cả với đơn Nháp).</div>"
+			);
+			d.$wrapper.on("click", "button[data-i]", function (e) {
+				const x = rows[e.currentTarget.dataset.i];
+				d.hide();
+				frappe.model.open_mapped_doc({
+					method: "erpnext.stock.doctype.material_request.material_request.make_purchase_order",
+					frm: frm,
+					args: { default_supplier: x.supplier || null },
+					run_link_triggers: true,
+				});
+			});
+			d.show();
+		});
+}

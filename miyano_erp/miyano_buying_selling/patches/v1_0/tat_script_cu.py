@@ -24,13 +24,17 @@ CLIENT_SCRIPTS = (
 
 
 def execute():
-	for name in SERVER_SCRIPTS:
+	tat(SERVER_SCRIPTS, CLIENT_SCRIPTS)
+
+
+def tat(server_scripts, client_scripts):
+	for name in server_scripts:
 		if not frappe.db.exists("Server Script", name):
 			continue
 		frappe.db.set_value("Server Script", name, "disabled", 1)
 		for job in frappe.get_all("Scheduled Job Type", filters={"server_script": name}, pluck="name"):
 			frappe.db.set_value("Scheduled Job Type", job, "stopped", 1)
-	for name in CLIENT_SCRIPTS:
+	for name in client_scripts:
 		if frappe.db.exists("Client Script", name):
 			frappe.db.set_value("Client Script", name, "enabled", 0)
 	frappe.cache.delete_value("server_script_map")

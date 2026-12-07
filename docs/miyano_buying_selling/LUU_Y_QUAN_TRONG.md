@@ -62,6 +62,65 @@ Chưa kiểm: JS trên form mới ở mức được nạp, chưa bấm thử tr
   03/12/2026): `hoa_don_mua_den_han.gui_ngay_khi_duyet` còn trong code nhưng không được nối
   hook. Báo cáo đầu ngày 7:00 vẫn chạy.
 - Client Script "PO List - Can phai ten NCC" lấy theo bản của site chính.
-- Site chính có thêm nhiều Client Script danh sách và Server Script mua hàng chưa được chuyển
-  (tô màu theo trạng thái, hiển thị đủ tên, giá gồm VAT trên PO, chặn trùng PO từ yêu cầu vật
-  tư, nhắc NCC phản hồi PO…). Form, mẫu in và Property Setter cũng chưa đối chiếu với site chính.
+
+## Đợt 2 — script mua/bán của site chính (bản xuất 04/12/2026)
+
+| Nội dung | Script trên site chính | Nay ở đâu |
+|---|---|---|
+| Yêu cầu mua sinh từ đơn bán không mang giá bán sang | Giá mua - MR bỏ giá bán từ đơn bán | `gia_mua.mr_bo_gia_ban_tu_don_ban` |
+| Đơn mua từ yêu cầu mua lấy giá theo bảng giá mua; đổi bảng giá thì tra lại mọi dòng | Giá mua - PO tra giá theo bảng giá mua | `gia_mua.po_tra_gia_theo_bang_gia` |
+| API tra giá cho form đơn mua | Giá mua - API tra giá theo price list | `gia_mua.get_item_buying_rate` |
+| Thuế suất, đơn giá và thành tiền gồm VAT trên dòng đơn mua | PO - Tính giá gồm VAT dòng hàng (3 script, 3 sự kiện) | `don_mua.tinh_gia_gom_vat` |
+| Chặn tạo trùng đơn mua từ một dòng yêu cầu vật tư | Mua hàng - PO chặn trùng từ Yêu cầu vật tư | `don_mua.chan_trung_tu_yeu_cau_vat_tu` |
+| API trạng thái đơn mua theo NCC của yêu cầu vật tư | Mua hàng - API trạng thái PO theo NCC của MR | `don_mua.miyano_mr_po_status` |
+| Tích "NCC đã phản hồi": ghi thời gian, đóng việc nhắc | Mua hàng - Ghi nhận NCC phản hồi PO | `don_mua.ghi_nhan_ncc_phan_hoi` |
+| Nhắc khi NCC chưa phản hồi email PO sau 2 giờ làm việc | Mua hàng - Nhắc NCC chưa phản hồi PO sau 2 giờ | `don_mua.nhac_ncc_chua_phan_hoi` — **chưa nối lịch**, xem dưới |
+| Chặn duyệt hóa đơn mua thiếu số/ngày hóa đơn NCC, tệp hóa đơn, điều khoản thanh toán | Kế toán - Chặn Submit PI thiếu chứng từ | `chung_tu.chan_duyet_hoa_don_mua_thieu_chung_tu` |
+| Hủy đơn bán bằng nút Cancel chuẩn thì workflow cũng về "Đã hủy" | Sales Order - Dong bo workflow khi Huy | `chung_tu.dong_bo_workflow_don_ban_khi_huy` |
+| 45 Client Script form và danh sách (tô màu theo trạng thái, hiện đủ tên, rút gọn mã số, tên viết tắt khách hàng, bảng tình trạng nhận hàng, địa chỉ Kho Long Biên…) | Client Script | `public/js/miyano_buying_selling/` — 23 file, tổng 54 script |
+| 17 trường tuỳ biến (phản hồi NCC, giá gồm VAT, đơn bán liên quan, tên viết tắt khách hàng, người yêu cầu và hạn thanh toán trên Payment Request) và 43 thuộc tính form/danh sách | Custom Field, Property Setter | `du_lieu/form_dot_2.json` |
+
+Hai API vẫn gọi được bằng tên cũ (`/api/method/get_item_buying_rate`,
+`/api/method/miyano_mr_po_status`) nhờ `override_whitelisted_methods` trong `hooks.py`.
+
+### Bốn điều phải biết
+
+1. **Script nhắc NCC trên site chính đang lỗi, chưa từng nhắc được ai.** Nó dựng câu nhắc bằng
+   `str.format`, thứ Frappe cấm trong Server Script ("format is an unsafe attribute"): job lỗi
+   ngay khi gặp đơn mua đầu tiên quá 2 giờ, các đơn sau đó trong vòng lặp cũng không được xử lý.
+   Code đã chuyển và đã đối chứng phần logic, nhưng **lịch chạy chưa được nối** trong
+   `hooks.py`. Nối vào là bật một việc mới: lần chạy đầu sẽ tạo thông báo và việc cần làm (ưu
+   tiên Cao) cho mọi đơn mua đã gửi email từ 09/11/2026 mà NCC chưa trả lời. Cần quyết định:
+   bật (có nên dời mốc `AP_DUNG_TU` về ngày lên bản mới không), hay bỏ.
+2. **Chặn duyệt hóa đơn mua thiếu chứng từ tắt trong bộ test** (cờ
+   `frappe.flags.chan_hoa_don_mua_thieu_chung_tu`), vì test của các module khác duyệt hóa đơn
+   mua không đính kèm tệp. Ngoài bộ test quy định luôn bật, đúng như site chính.
+3. **Thứ tự Client Script trong một file** theo ngày tạo script. Bản xuất không có ngày tạo;
+   script không có trên site thử thì lấy theo ngày sửa cuối. Các script chỉ nối tiếp
+   `onload`/`refresh` của nhau nên thứ tự không đổi kết quả, nhưng lần xuất sau nên kèm
+   trường `creation`.
+4. **`Customer.custom_ten_viet_tat` đứng sau `custom_ma_ngan`** trên site chính; trường đó là
+   của cổng khách hàng. Site không có `miyano_portal` thì "Tên viết tắt" nằm cuối form.
+
+### Chưa chuyển trong đợt này
+
+- "Supplier Auto Ma NCC": trường `ma_ncc` không còn trên form Supplier của site chính; script
+  vẫn bật nhưng giá trị nó gán không được lưu. Nên tắt trên site chính.
+- "Cảnh báo HSD - Lô hàng sắp hết hạn" (lịch gửi email + API thẻ số): đi cùng báo cáo "Lô
+  hàng sắp hết hạn" và trường `custom_hsd_toi_thieu_thang` trên Item / Item Group; sẽ chuyển
+  cùng nhóm báo cáo kho.
+- "Creating barcode (Batch)", chế độ đồ dùng văn phòng trên Stock Entry / Stock Reconciliation
+  / Item: nhánh `feat/office-supplies`.
+- Trường của cổng khách hàng, đào tạo, `workflow_state`, `permlevel`, giá trị mặc định
+  `tax_category` trên Customer/Supplier: thuộc app hoặc module khác.
+- 61 báo cáo, 37 mẫu in, 20 Notification của site chính chưa đối chiếu.
+
+### Kiểm chứng đợt 2
+
+`tests/kich_ban_dot_2.py` thêm 18 bước (GM, PO, NH, PI) vào kịch bản đối chứng: site đối
+chứng chạy nguyên văn Server Script của site chính, site cài app chạy code, kết quả phải
+giống hệt (giá từng dòng, thông báo lỗi, việc nhắc, kết quả API). Riêng script nhắc NCC, để
+chạy được trên site đối chứng phải đổi đúng câu `str.format` sang toán tử `%`.
+"Dong bo workflow khi Huy" kiểm bằng test đơn vị vì ERPNext gốc không có `workflow_state` trên
+đơn bán. Hai nhánh miễn trừ của "Chặn Submit PI" (phiếu trả hàng, hóa đơn đầu kỳ) cũng kiểm
+bằng test đơn vị.
