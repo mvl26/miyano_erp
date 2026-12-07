@@ -11,4 +11,6 @@ Contract Management
 Miyano Buying Selling
 Expiry Alert
 Miyano Helpdesk
+Miyano CRM
+Miyano Office
 Access

@@ -1,0 +1,14 @@
+[
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "Before Validate",
+  "event_frequency": "All",
+  "modified": "2026-11-05 11:33:56.227257",
+  "name": "HĐĐT - Hàng khuyến mại đơn giá 0",
+  "reference_doctype": "Fast EInvoice Document",
+  "script": "# Dòng hàng có đơn giá thực thu = 0 (hàng tặng / khuyến mại) -> gửi HĐĐT với\n# đơn giá 0, không chiết khấu, Tính chất = 2 (Khuyến mại) và ghi chú\n# \"Hàng khuyến mại không thu tiền\". Chỉ áp dụng cho hóa đơn gốc / thay thế\n# đang ở trạng thái 01 - Nháp hoặc 02 - Đã xem nháp.\nNOTE = \"Hàng khuyến mại không thu tiền\"\nflt = frappe.utils.flt\n\nif doc.invoice_type in (\"Hóa đơn gốc\", \"Hóa đơn thay thế\") and not doc.is_edit_locked and (doc.status or \"01\")[:2] in (\"01\", \"02\"):\n    for l in doc.lines:\n        if str(l.process_type or \"1\") not in (\"1\", \"2\"):\n            continue\n        qty = flt(l.qty)\n        net = qty * flt(l.price) - flt(l.discount_amount)\n        if qty <= 0 or not (abs(net) < 1 or flt(l.discount_rate) >= 100):\n            continue\n        l.price = 0\n        l.discount_rate = 0\n        l.discount_amount = 0\n        l.amount = 0\n        l.tax_amount = 0\n        l.is_promotion = 1\n        l.process_type = \"2\"\n        l.note = NOTE\n        name = l.item_name or \"\"\n        if NOTE not in name:\n            l.item_name = (name + \" (\" + NOTE + \")\")[:140]\n",
+  "script_type": "DocType Event"
+ }
+]

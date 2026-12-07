@@ -1,0 +1,245 @@
+{
+ "custom_fields": {
+  "Lead": [
+   {
+    "fieldname": "custom_sec_mkt",
+    "fieldtype": "Section Break",
+    "insert_after": "campaign_name",
+    "label": "Nguồn chiến dịch & Marketing"
+   },
+   {
+    "fieldname": "custom_channel",
+    "fieldtype": "Select",
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "insert_after": "custom_sec_mkt",
+    "label": "Kênh",
+    "options": "\nFacebook\nGoogle\nZalo\nHội nghị - Hội thảo\nEmail\nWebsite\nGiới thiệu\nKhác"
+   },
+   {
+    "fieldname": "custom_segment_spd",
+    "fieldtype": "Select",
+    "in_standard_filter": 1,
+    "insert_after": "custom_channel",
+    "label": "Phân khúc SPD",
+    "options": "\nPhòng khám / PKĐK\nTổng thầu VTYT\nBệnh viện\nKhác"
+   },
+   {
+    "fieldname": "custom_buying_role",
+    "fieldtype": "Select",
+    "insert_after": "custom_segment_spd",
+    "label": "Vai trò trong mua sắm",
+    "options": "\nNgười sử dụng\nTrưởng khoa / phòng\nPhòng Vật tư - TTB\nPhòng TCKT\nBan Giám đốc\nChủ DN / Giám đốc tổng thầu\nKhác"
+   },
+   {
+    "fieldname": "custom_lead_score",
+    "fieldtype": "Int",
+    "insert_after": "custom_buying_role",
+    "label": "Điểm lead"
+   },
+   {
+    "fieldname": "custom_consent",
+    "fieldtype": "Check",
+    "insert_after": "custom_lead_score",
+    "label": "Đồng ý xử lý dữ liệu cá nhân"
+   },
+   {
+    "fieldname": "custom_possible_duplicate",
+    "fieldtype": "Link",
+    "insert_after": "custom_consent",
+    "label": "Có thể trùng với",
+    "options": "Lead",
+    "read_only": 1
+   },
+   {
+    "fieldname": "custom_message",
+    "fieldtype": "Small Text",
+    "insert_after": "custom_possible_duplicate",
+    "label": "Nhu cầu khách để lại"
+   },
+   {
+    "fieldname": "custom_col_mkt",
+    "fieldtype": "Column Break",
+    "insert_after": "custom_message"
+   },
+   {
+    "fieldname": "custom_utm_source",
+    "fieldtype": "Data",
+    "insert_after": "custom_col_mkt",
+    "label": "UTM source"
+   },
+   {
+    "fieldname": "custom_utm_medium",
+    "fieldtype": "Data",
+    "insert_after": "custom_utm_source",
+    "label": "UTM medium"
+   },
+   {
+    "fieldname": "custom_utm_campaign",
+    "fieldtype": "Data",
+    "insert_after": "custom_utm_medium",
+    "label": "UTM campaign"
+   },
+   {
+    "fieldname": "custom_utm_content",
+    "fieldtype": "Data",
+    "insert_after": "custom_utm_campaign",
+    "label": "UTM content"
+   },
+   {
+    "fieldname": "custom_utm_term",
+    "fieldtype": "Data",
+    "insert_after": "custom_utm_content",
+    "label": "UTM term (từ khóa)"
+   },
+   {
+    "fieldname": "custom_click_id",
+    "fieldtype": "Data",
+    "insert_after": "custom_utm_term",
+    "label": "Click ID (gclid / fbclid)"
+   },
+   {
+    "fieldname": "custom_external_lead_id",
+    "fieldtype": "Data",
+    "insert_after": "custom_click_id",
+    "label": "ID lead bên ngoài (FB/Zalo)",
+    "search_index": 1
+   },
+   {
+    "fieldname": "custom_landing_page",
+    "fieldtype": "Data",
+    "insert_after": "custom_external_lead_id",
+    "label": "Trang đích"
+   }
+  ],
+  "Campaign": [
+   {
+    "fieldname": "custom_sec_info",
+    "fieldtype": "Section Break",
+    "insert_after": "naming_series",
+    "label": "Thông tin chiến dịch"
+   },
+   {
+    "fieldname": "custom_is_group",
+    "fieldtype": "Check",
+    "insert_after": "custom_sec_info",
+    "label": "Là chiến dịch tổng"
+   },
+   {
+    "fieldname": "custom_parent_campaign",
+    "fieldtype": "Link",
+    "insert_after": "custom_is_group",
+    "label": "Chiến dịch cha",
+    "options": "Campaign"
+   },
+   {
+    "fieldname": "custom_channel",
+    "fieldtype": "Select",
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "insert_after": "custom_parent_campaign",
+    "label": "Kênh",
+    "options": "\nFacebook\nGoogle\nZalo\nHội nghị - Hội thảo\nEmail\nWebsite\nGiới thiệu\nKhác\nĐa kênh"
+   },
+   {
+    "fieldname": "custom_segment",
+    "fieldtype": "Select",
+    "in_standard_filter": 1,
+    "insert_after": "custom_channel",
+    "label": "Phân khúc mục tiêu",
+    "options": "\nPhòng khám / PKĐK\nTổng thầu VTYT\nBệnh viện\nĐa phân khúc"
+   },
+   {
+    "default": "Lên kế hoạch",
+    "fieldname": "custom_campaign_status",
+    "fieldtype": "Select",
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "insert_after": "custom_segment",
+    "label": "Trạng thái chiến dịch",
+    "options": "Lên kế hoạch\nĐang chạy\nTạm dừng\nKết thúc"
+   },
+   {
+    "fieldname": "custom_campaign_owner",
+    "fieldtype": "Link",
+    "insert_after": "custom_campaign_status",
+    "label": "Người phụ trách",
+    "options": "User"
+   },
+   {
+    "fieldname": "custom_col_info",
+    "fieldtype": "Column Break",
+    "insert_after": "custom_campaign_owner"
+   },
+   {
+    "fieldname": "custom_start_date",
+    "fieldtype": "Date",
+    "insert_after": "custom_col_info",
+    "label": "Ngày bắt đầu"
+   },
+   {
+    "fieldname": "custom_end_date",
+    "fieldtype": "Date",
+    "insert_after": "custom_start_date",
+    "label": "Ngày kết thúc"
+   },
+   {
+    "description": "Giá trị utm_campaign gắn trên link quảng cáo. Lead có utm_campaign trùng mã này sẽ tự gắn vào chiến dịch.",
+    "fieldname": "custom_utm_campaign",
+    "fieldtype": "Data",
+    "insert_after": "custom_end_date",
+    "label": "Mã UTM campaign",
+    "unique": 1
+   },
+   {
+    "fieldname": "custom_landing_url",
+    "fieldtype": "Data",
+    "insert_after": "custom_utm_campaign",
+    "label": "Landing page / Link quảng cáo",
+    "options": "URL"
+   },
+   {
+    "fieldname": "custom_sec_budget",
+    "fieldtype": "Section Break",
+    "insert_after": "custom_landing_url",
+    "label": "Ngân sách & KPI"
+   },
+   {
+    "fieldname": "custom_budget",
+    "fieldtype": "Currency",
+    "insert_after": "custom_sec_budget",
+    "label": "Ngân sách (VNĐ)"
+   },
+   {
+    "description": "Cập nhật hằng tuần từ trình quản lý quảng cáo",
+    "fieldname": "custom_actual_cost",
+    "fieldtype": "Currency",
+    "insert_after": "custom_budget",
+    "label": "Chi phí thực tế (VNĐ)"
+   },
+   {
+    "fieldname": "custom_col_budget",
+    "fieldtype": "Column Break",
+    "insert_after": "custom_actual_cost"
+   },
+   {
+    "fieldname": "custom_kpi_leads",
+    "fieldtype": "Int",
+    "insert_after": "custom_col_budget",
+    "label": "KPI số lead"
+   },
+   {
+    "fieldname": "custom_kpi_opps",
+    "fieldtype": "Int",
+    "insert_after": "custom_kpi_leads",
+    "label": "KPI số cơ hội"
+   },
+   {
+    "fieldname": "custom_kpi_revenue",
+    "fieldtype": "Currency",
+    "insert_after": "custom_kpi_opps",
+    "label": "KPI doanh thu (VNĐ)"
+   }
+  ]
+ }
+}

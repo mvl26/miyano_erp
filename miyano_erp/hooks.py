@@ -113,6 +113,8 @@ doctype_js = {
 	# bảo trì ngược về HD Ticket.
 	"HD Ticket": "public/js/miyano_helpdesk/hd_ticket.js",
 	"Maintenance Visit": "public/js/miyano_helpdesk/maintenance_visit.js",
+	# Hành chính: nút "Xác nhận hoàn thành" / "Mở lại sự kiện" trên Event.
+	"Event": "public/js/miyano_office/event.js",
 	# Sinh mã vật tư: khóa Mã thương hiệu / Mã nhóm đã lưu.
 	"Brand": "public/js/material_code/brand.js",
 	"Item Group": "public/js/material_code/item_group.js",
@@ -207,6 +209,8 @@ before_install = [
 	"miyano_erp.expiry_alert.setup.before_install",
 	# Helpdesk: DocType "Phan He ERP" của site chính nhường chỗ cho DocType của module.
 	"miyano_erp.miyano_helpdesk.setup.before_install",
+	# Hành chính: DocType "Daily Uniform 5S Check" của site chính nhường chỗ cho DocType của module.
+	"miyano_erp.miyano_office.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -233,6 +237,12 @@ after_install = [
 	"miyano_erp.expiry_alert.setup.after_install",
 	# Helpdesk: trường trên HD Ticket / Task (site có app helpdesk), danh mục Phân hệ ERP, tắt script cũ.
 	"miyano_erp.miyano_helpdesk.setup.after_install",
+	# CRM: trường marketing trên Lead / Campaign, tắt script chấm điểm Lead cũ.
+	"miyano_erp.miyano_crm.setup.after_install",
+	# Hành chính: tắt script nhắc báo cáo lao động, lọc 5S và nút Event cũ.
+	"miyano_erp.miyano_office.setup.after_install",
+	# HĐĐT: tắt script hàng khuyến mại cũ.
+	"miyano_erp.patches.v1_0.tat_script_hddt_khuyen_mai.execute",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
@@ -265,6 +275,8 @@ after_migrate = [
 	"miyano_erp.expiry_alert.setup.after_migrate",
 	# Helpdesk: chỉ tạo trường tuỳ biến còn thiếu trên HD Ticket / Task (site có app helpdesk).
 	"miyano_erp.miyano_helpdesk.setup.after_migrate",
+	# CRM: chỉ tạo trường marketing còn thiếu trên Lead / Campaign.
+	"miyano_erp.miyano_crm.setup.after_migrate",
 	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (module Access; cờ `mvl_rbac_enabled`, tắt thì
 	# không làm gì). Ma trận là nguồn quyền duy nhất, nên sync chạy sau mọi hook tự cấp vai
 	# trò / quyền ở trên (R-19). Trên bản erpnext đã sửa, sync đứng cuối after_migrate của
@@ -377,6 +389,10 @@ permission_query_conditions = {
 		# Hợp đồng: lọc theo nhóm hợp đồng và vai trò (mục 3.10 đặc tả).
 		"miyano_erp.contract_management.hop_dong.loc_theo_nhom_va_vai_tro",
 	],
+	# Hành chính: nhân viên thường chỉ xem phiếu kiểm tra đồng phục & 5S của chính mình.
+	"Daily Uniform 5S Check": (
+		"miyano_erp.miyano_office.doctype.daily_uniform_5s_check.daily_uniform_5s_check.chi_xem_cua_minh"
+	),
 }
 
 has_permission = {
@@ -499,6 +515,14 @@ doc_events = {
 	"HD Ticket": {
 		"before_insert": "miyano_erp.miyano_helpdesk.ticket.mac_dinh_khach_hang",
 		"validate": "miyano_erp.miyano_helpdesk.ticket.dem_thoi_gian_khi_luu",
+	},
+	# CRM: lead mới được gắn chiến dịch theo UTM, chuẩn hoá số điện thoại, đánh dấu trùng, chấm điểm.
+	"Lead": {
+		"before_insert": "miyano_erp.miyano_crm.lead.truoc_khi_tao",
+	},
+	# HĐĐT: dòng hàng tặng / khuyến mại gửi đi với đơn giá 0 và Tính chất = 2.
+	"Fast EInvoice Document": {
+		"before_validate": "miyano_erp.miyano_einvoice.khuyen_mai.danh_dau_hang_khuyen_mai",
 	},
 	# Helpdesk: Khách hàng / NCC của ERP có sẵn trong danh sách khách hàng của helpdesk.
 	"Customer": {
@@ -730,6 +754,11 @@ scheduler_events = {
 		"0 8 * * *": [
 			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",
 		],
+		# Hành chính: `bao_cao_dinh_ky.nhac_bao_cao_dinh_ky` (nhắc nộp báo cáo định kỳ về lao động và
+		# ATVSLĐ, lịch gốc "0 8 * * 1-5") CHƯA được nối. Trên site chính Server Script này lỗi ngay
+		# ở dòng tách bộ giá trị `ngay, thang, cong_nam = bc["han"]` (sandbox của Frappe không hỗ
+		# trợ) nên chưa từng tạo việc hay gửi email nào; nối vào là bật một việc mới. Chờ quyết
+		# định — xem docs/miyano_office/LUU_Y_QUAN_TRONG.md.
 		# Thông báo chuỗi cung ứng: nhắc theo ngày. Cron chạy MỖI GIỜ, hàm tự so với "Giờ
 		# chạy hằng ngày" trong Cài đặt thông báo — đổi giờ nhắc là việc của nghiệp vụ trên
 		# giao diện, không phải sửa file này rồi deploy.

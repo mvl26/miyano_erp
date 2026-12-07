@@ -69,6 +69,8 @@ typing-modules = ["frappe.types.DF"]
 # Cảnh báo hạn dùng: nội dung email chép nguyên từ script gốc (có dấu "–").
 "miyano_erp/expiry_alert/**" = ["RUF001", "RUF002", "RUF003"]
 "miyano_erp/miyano_helpdesk/**" = ["RUF001", "RUF002", "RUF003"]
+"miyano_erp/miyano_crm/**" = ["RUF001", "RUF002", "RUF003"]
+"miyano_erp/miyano_office/**" = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.format]
 quote-style = "double"
