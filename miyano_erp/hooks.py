@@ -108,7 +108,12 @@ doctype_js = {
 		# Sinh mã vật tư: mã dự kiến, phần còn thiếu, vật tư cùng mã hàng NCC; NCC mặc định
 		# ở bảng Supplier Items — trước đây nằm trong erpnext/stock/doctype/item/item.js.
 		"public/js/material_code/item.js",
+		# Đồ dùng văn phòng: mã hàng nhóm KVP-01..04 tự điền NCC, kho và tài khoản chi phí.
+		"public/js/miyano_buying_selling/item.js",
 	],
+	# Đồ dùng văn phòng: phiếu kho và kiểm kê của Kho văn phòng chỉ thao tác với nhóm KVP-01..04.
+	"Stock Entry": "public/js/miyano_buying_selling/stock_entry.js",
+	"Stock Reconciliation": "public/js/miyano_buying_selling/stock_reconciliation.js",
 	# Sinh mã vật tư: khóa Mã thương hiệu / Mã nhóm đã lưu.
 	"Brand": "public/js/material_code/brand.js",
 	"Item Group": "public/js/material_code/item_group.js",

@@ -109,8 +109,8 @@ Hai API vẫn gọi được bằng tên cũ (`/api/method/get_item_buying_rate`
 - "Cảnh báo HSD - Lô hàng sắp hết hạn" (lịch gửi email + API thẻ số): đi cùng báo cáo "Lô
   hàng sắp hết hạn" và trường `custom_hsd_toi_thieu_thang` trên Item / Item Group; sẽ chuyển
   cùng nhóm báo cáo kho.
-- "Creating barcode (Batch)", chế độ đồ dùng văn phòng trên Stock Entry / Stock Reconciliation
-  / Item: nhánh `feat/office-supplies`.
+- "Creating barcode (Batch)": gán hai trường `item_bar_code`, `batch_bar_code` không có trên
+  form Batch của site chính nên không còn tác dụng. Không chuyển; nên tắt trên site chính.
 - Trường của cổng khách hàng, đào tạo, `workflow_state`, `permlevel`, giá trị mặc định
   `tax_category` trên Customer/Supplier: thuộc app hoặc module khác.
 - 61 báo cáo, 37 mẫu in, 20 Notification của site chính chưa đối chiếu.
@@ -124,3 +124,23 @@ chạy được trên site đối chứng phải đổi đúng câu `str.format`
 "Dong bo workflow khi Huy" kiểm bằng test đơn vị vì ERPNext gốc không có `workflow_state` trên
 đơn bán. Hai nhánh miễn trừ của "Chặn Submit PI" (phiếu trả hàng, hóa đơn đầu kỳ) cũng kiểm
 bằng test đơn vị.
+
+## Đợt 3 — đồ dùng văn phòng trên kho và mã hàng
+
+Ba Client Script còn lại của chế độ đồ dùng văn phòng (bốn script trên yêu cầu mua, đơn mua,
+phiếu nhập, hóa đơn mua đã chuyển ở đợt 1):
+
+| Script trên site chính | Nay ở đâu |
+|---|---|
+| Stock Entry - Che do do dung van phong | `public/js/miyano_buying_selling/stock_entry.js` |
+| Stock Reconciliation - Che do do dung van phong | `public/js/miyano_buying_selling/stock_reconciliation.js` |
+| Item - Mac dinh do dung van phong | `public/js/miyano_buying_selling/item.js` |
+
+Cả ba chỉ chạy trên trình duyệt và **dựa vào dữ liệu có sẵn của site chính, module không gieo**:
+kho "Kho văn phòng - M", bốn nhóm hàng KVP-01..04, NCC `SUP-2026-00001`, thương hiệu "Văn
+phòng phẩm (chung)", công ty "Miyano", hai tài khoản 6423 và 6427. Site thiếu các bản ghi này
+thì script không có tác dụng (kho, nhóm hàng) hoặc báo lỗi liên kết khi lưu mã hàng (NCC,
+thương hiệu, tài khoản).
+
+Kiểm chứng: cú pháp khi ghép với JS của ERPNext và của các module khác trên cùng form, dây nối
+hook, patch tắt script cũ. Chưa bấm thử trên trình duyệt.

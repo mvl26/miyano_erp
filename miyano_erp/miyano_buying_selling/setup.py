@@ -68,7 +68,11 @@ def before_install():
 
 
 def after_install():
-	from miyano_erp.miyano_buying_selling.patches.v1_0 import tat_script_cu, tat_script_cu_dot_2
+	from miyano_erp.miyano_buying_selling.patches.v1_0 import (
+		tat_script_cu,
+		tat_script_cu_dot_2,
+		tat_script_cu_dot_3,
+	)
 
 	moi = frappe.flags.get("buying_selling_moi")
 	dam_bao_cau_truc()
@@ -76,6 +80,7 @@ def after_install():
 		gieo_du_lieu()
 	tat_script_cu.execute()
 	tat_script_cu_dot_2.execute()
+	tat_script_cu_dot_3.execute()
 
 
 def after_migrate():

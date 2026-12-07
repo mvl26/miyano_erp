@@ -9,7 +9,11 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.miyano_buying_selling import setup
-from miyano_erp.miyano_buying_selling.patches.v1_0 import tat_script_cu, tat_script_cu_dot_2
+from miyano_erp.miyano_buying_selling.patches.v1_0 import (
+	tat_script_cu,
+	tat_script_cu_dot_2,
+	tat_script_cu_dot_3,
+)
 
 MB = "miyano_erp.miyano_buying_selling."
 GOC = os.path.join(os.path.dirname(__file__), "goc")
@@ -235,6 +239,7 @@ class TestNoiDay(FrappeTestCase):
 	def test_patch_tat_dung_cac_script_goc(self):
 		server = tat_script_cu.SERVER_SCRIPTS + tat_script_cu_dot_2.SERVER_SCRIPTS
 		client = tat_script_cu.CLIENT_SCRIPTS + tat_script_cu_dot_2.CLIENT_SCRIPTS
+		client += tat_script_cu_dot_3.CLIENT_SCRIPTS
 		self.assertEqual(sorted(server), sorted(s["name"] for s in _goc("server_scripts.json")))
 		self.assertEqual(sorted(client), sorted(_goc("client_scripts.json")))
 
