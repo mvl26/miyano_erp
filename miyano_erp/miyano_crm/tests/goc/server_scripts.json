@@ -1,0 +1,14 @@
+[
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "Before Insert",
+  "event_frequency": "All",
+  "modified": "2026-10-27 08:22:36.017249",
+  "name": "CRM - Lead: gắn chiến dịch, chống trùng, chấm điểm",
+  "reference_doctype": "Lead",
+  "script": "utm_c = (doc.custom_utm_campaign or \"\").strip().lower()\nif utm_c:\n    doc.custom_utm_campaign = utm_c\n    c = frappe.db.get_value(\"Campaign\", {\"custom_utm_campaign\": utm_c}, [\"name\", \"custom_channel\"], as_dict=True)\n    if c:\n        doc.campaign_name = c.name\n        if not doc.custom_channel and c.custom_channel and c.custom_channel != \"Đa kênh\":\n            doc.custom_channel = c.custom_channel\n\nif not doc.custom_channel and doc.custom_utm_source:\n    s = doc.custom_utm_source.lower()\n    if \"facebook\" in s or s in (\"fb\", \"ig\", \"instagram\", \"meta\"):\n        doc.custom_channel = \"Facebook\"\n    elif \"google\" in s:\n        doc.custom_channel = \"Google\"\n    elif \"zalo\" in s:\n        doc.custom_channel = \"Zalo\"\n    else:\n        doc.custom_channel = \"Website\"\n\nif doc.campaign_name and not doc.custom_channel:\n    camp_ch = frappe.db.get_value(\"Campaign\", doc.campaign_name, \"custom_channel\")\n    if camp_ch and camp_ch != \"Đa kênh\":\n        doc.custom_channel = camp_ch\n\nif doc.mobile_no:\n    p = \"\".join([x for x in doc.mobile_no if x.isdigit() or x == \"+\"])\n    if p.startswith(\"+84\"):\n        p = \"0\" + p[3:]\n    elif p.startswith(\"84\") and len(p) == 11:\n        p = \"0\" + p[2:]\n    doc.mobile_no = p\n    # ERPNext tự tạo Contact kèm Lead; Contact sẽ ghi ngược SĐT vào Lead nên phải chuẩn hóa cả Contact\n    cd = doc.get(\"contact_doc\")\n    if cd:\n        for row in (cd.get(\"phone_nos\") or []):\n            row.phone = p\n        cd.mobile_no = p\n        cd.phone = p\n\ndup = None\nif doc.mobile_no:\n    dup = frappe.db.get_value(\"Lead\", {\"mobile_no\": doc.mobile_no}, \"name\")\nif not dup and doc.email_id:\n    dup = frappe.db.get_value(\"Lead\", {\"email_id\": doc.email_id}, \"name\")\nif dup:\n    doc.custom_possible_duplicate = dup\n\nif not doc.custom_lead_score:\n    score = 0\n    role_pts = {\"Ban Giám đốc\": 30, \"Chủ DN / Giám đốc tổng thầu\": 30, \"Phòng Vật tư - TTB\": 25, \"Phòng TCKT\": 15, \"Trưởng khoa / phòng\": 15, \"Người sử dụng\": 5}\n    score += role_pts.get(doc.custom_buying_role or \"\", 0)\n    if doc.custom_segment_spd in (\"Phòng khám / PKĐK\", \"Tổng thầu VTYT\"):\n        score += 20\n    elif doc.custom_segment_spd == \"Bệnh viện\":\n        score += 15\n    if doc.custom_message:\n        score += 10\n    if doc.custom_channel in (\"Facebook\", \"Google\", \"Zalo\", \"Website\"):\n        score += 10\n    doc.custom_lead_score = score\n",
+  "script_type": "DocType Event"
+ }
+]

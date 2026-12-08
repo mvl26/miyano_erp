@@ -46,6 +46,12 @@ class TestCauTruc(FrappeTestCase):
 	def test_thuoc_tinh_truong_chung_nhu_site_goc(self):
 		"""Mọi trường có ở cả hai site phải cùng thuộc tính (trong đó có `precision`, `length`)."""
 		lech = []
+		# `meta_site_goc.json` chụp từ site thử; thuộc tính trong `form_dot_2.json` lấy theo site
+		# chính (bản xuất 04/12/2026) và được kiểm ở `test_tuy_bien_dot_2_nhu_site_chinh`.
+		theo_site_chinh = {
+			(ps["doc_type"], ps["field_name"], ps["property"])
+			for ps in setup._doc_json("form_dot_2.json")["property_setters"]
+		}
 		for doctype, goc in _meta_goc().items():
 			meta = frappe.get_meta(doctype)
 			for f in goc["fields"]:
@@ -54,9 +60,32 @@ class TestCauTruc(FrappeTestCase):
 				if not df or fn.startswith(BO_QUA_TRUONG) or (doctype, fn) in BO_QUA:
 					continue
 				for prop in THUOC_TINH:
+					if (doctype, fn, prop) in theo_site_chinh:
+						continue
 					if (f.get(prop) or None) != (df.get(prop) or None):
 						lech.append(f"{doctype}.{fn}.{prop}: gốc={f.get(prop)!r} app={df.get(prop)!r}")
 		self.assertFalse(lech, "\n".join(lech[:30]))
+
+	def test_tuy_bien_dot_2_nhu_site_chinh(self):
+		"""Trường tuỳ biến và thuộc tính form đợt 2 có hiệu lực đúng như bản xuất site chính."""
+		dot_2 = setup._doc_json("form_dot_2.json")
+		for doctype, fields in dot_2["custom_fields"].items():
+			meta = frappe.get_meta(doctype)
+			for f in fields:
+				df = meta.get_field(f["fieldname"])
+				self.assertTrue(df, f"{doctype}.{f['fieldname']}")
+				for prop, gia_tri in f.items():
+					if prop == "insert_after":
+						continue
+					self.assertEqual(str(df.get(prop)), str(gia_tri), f"{doctype}.{f['fieldname']}.{prop}")
+		for ps in dot_2["property_setters"]:
+			meta = frappe.get_meta(ps["doc_type"])
+			co = meta.get_field(ps["field_name"]) if ps["field_name"] else meta
+			self.assertEqual(
+				str(co.get(ps["property"])),
+				str(ps["value"]),
+				f"{ps['doc_type']}.{ps['field_name']}.{ps['property']}",
+			)
 
 	def test_truong_site_goc_co_ma_app_chua_co_deu_thuoc_app_khac(self):
 		"""Trường còn thiếu so với site gốc chỉ được là trường của app/module khác."""
@@ -70,9 +99,7 @@ class TestCauTruc(FrappeTestCase):
 			"column_break_ejcc",
 			"contract",
 		)
-		cua_module = {
-			f["fieldname"] for fs in setup._doc_json("form.json")["custom_fields"].values() for f in fs
-		}
+		cua_module = {f["fieldname"] for fs in setup._form()["custom_fields"].values() for f in fs}
 		for doctype, goc in _meta_goc().items():
 			meta = frappe.get_meta(doctype)
 			for f in goc["fields"]:

@@ -8,6 +8,16 @@ miyano_erp.patches.tach_app.chuyen_module_def_warehouse_operations
 miyano_erp.patches.tach_app.chuyen_module_def_supply_notification
 # Hợp đồng: hai DocType tạo tay trên site gốc trở thành DocType của app.
 miyano_erp.contract_management.patches.v1_0.chuyen_doctype_tuy_bien
+# Cảnh báo hạn dùng: Script Report trong database nhường chỗ cho báo cáo của module.
+miyano_erp.expiry_alert.patches.v1_0.chuyen_bao_cao
+# Mua bán: Script Report theo dõi chứng từ mua - bán nhường chỗ cho báo cáo của module.
+miyano_erp.miyano_buying_selling.patches.v1_0.chuyen_bao_cao
+# Helpdesk: DocType "Phan He ERP" tạo tay trên site chính trở thành DocType của app.
+miyano_erp.miyano_helpdesk.patches.v1_0.chuyen_doctype_tuy_bien
+# Hành chính: DocType "Daily Uniform 5S Check" tạo tay trên site chính trở thành DocType của app.
+miyano_erp.miyano_office.patches.v1_0.chuyen_doctype_tuy_bien
+# Nhân sự: DocType "Employment Contract" tạo tay trên site chính trở thành DocType của app.
+miyano_erp.miyano_hr.patches.v1_0.chuyen_doctype_tuy_bien
 
 # Tách app: kế toán VN (TT99) chuyển từ module Regional của erpnext sang Vietnam Accounting.
 miyano_erp.vietnam_accounting.patches.chuyen_module_ke_toan_vn
@@ -30,3 +40,23 @@ miyano_erp.contract_management.patches.v1_0.gieo_lan_dau
 # Mua bán: tắt script cũ, gieo mẫu in và cấu hình làm tròn lần đầu.
 miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu
 miyano_erp.miyano_buying_selling.patches.v1_0.gieo_lan_dau
+miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu_dot_2
+miyano_erp.miyano_buying_selling.patches.v1_0.gieo_mau_in_dot_2
+# Cảnh báo hạn dùng: tắt script cũ, trường tuỳ biến và thẻ số lần đầu.
+miyano_erp.expiry_alert.patches.v1_0.tat_script_cu
+miyano_erp.expiry_alert.patches.v1_0.gieo_lan_dau
+# Helpdesk: tắt script cũ, trường tuỳ biến trên HD Ticket / Task, danh mục Phân hệ ERP.
+miyano_erp.miyano_helpdesk.patches.v1_0.tat_script_cu
+miyano_erp.miyano_helpdesk.patches.v1_0.gieo_lan_dau
+# CRM: tắt script chấm điểm Lead cũ, trường marketing trên Lead / Campaign.
+miyano_erp.miyano_crm.patches.v1_0.tat_script_cu
+miyano_erp.miyano_crm.patches.v1_0.gieo_lan_dau
+# Hành chính: tắt script nhắc báo cáo lao động, lọc 5S và nút Event cũ.
+miyano_erp.miyano_office.patches.v1_0.tat_script_cu
+# HĐĐT: tắt script hàng khuyến mại cũ.
+miyano_erp.patches.v1_0.tat_script_hddt_khuyen_mai
+# Nhân sự: tắt script cũ, trường tuỳ biến, khối HTML lịch tháng và mẫu in HĐLĐ lần đầu.
+miyano_erp.miyano_hr.patches.v1_0.tat_script_cu
+miyano_erp.miyano_hr.patches.v1_0.gieo_lan_dau
+# Đào tạo: tắt 8 Client Script cũ.
+miyano_erp.miyano_education.patches.v1_0.tat_script_cu

@@ -12,7 +12,10 @@ Ba nguồn, đều lấy từ site gốc và bản erpnext đã sửa, không vi
   lệch 1 đồng giữa các chứng từ, nới tên hàng một nửa thì lỗi cắt chuỗi khi tạo chứng từ kế.
 - `du_lieu/form.json` — trường tuỳ biến và Property Setter còn lại của các form mua/bán
   (cột trên lưới, thứ tự sắp xếp danh sách, mẫu in mặc định).
-- `du_lieu/print_format.json` — 12 mẫu in tạo trên site gốc. Hai mẫu "Miyano - Xác nhận đơn
+- `du_lieu/print_format.json` — 17 mẫu in: 16 mẫu tạo trên site gốc (12 mẫu đợt đầu; đợt mẫu in
+  thêm "Phiếu mua hàng Miyano", "PHIẾU NHẬP KHO", "Biên bản kiểm kê MVL", "Print barcode") và
+  "Miyano - Phiếu xuất kho kiêm BBBG (02-VT)" — bản của site thử, giữ song song với bản site chính.
+  Hai mẫu "Miyano - Xác nhận đơn
   hàng" và "Miyano - Yêu cầu báo giá" gọi hàm Jinja `la_dong_giu_cho` của miyano_portal nên
   thuộc về app đó, không nằm ở đây.
 
@@ -43,6 +46,17 @@ def _doc_json(ten):
 		return json.load(f)
 
 
+def _form() -> dict:
+	"""`form.json` (đợt 1, từ site thử) cộng `form_dot_2.json` (đợt 2, từ bản xuất site chính
+	04/12/2026: phản hồi NCC và giá gồm VAT trên đơn mua, tên viết tắt khách hàng, cột danh sách)."""
+	form = _doc_json("form.json")
+	for dot_2 in (_doc_json("form_dot_2.json"),):
+		for doctype, fields in dot_2["custom_fields"].items():
+			form["custom_fields"].setdefault(doctype, []).extend(fields)
+		form["property_setters"].extend(dot_2["property_setters"])
+	return form
+
+
 def _module():
 	return MODULE if frappe.db.exists("Module Def", MODULE) else None
 
@@ -53,17 +67,22 @@ def da_co_tuy_bien() -> bool:
 
 
 def before_install():
+	from miyano_erp.miyano_buying_selling.patches.v1_0 import chuyen_bao_cao
+
 	frappe.flags.buying_selling_moi = not da_co_tuy_bien()
+	# `install-app` không chạy patch: Script Report của site chính nhường chỗ cho báo cáo của module.
+	chuyen_bao_cao.execute()
 
 
 def after_install():
-	from miyano_erp.miyano_buying_selling.patches.v1_0 import tat_script_cu
+	from miyano_erp.miyano_buying_selling.patches.v1_0 import tat_script_cu, tat_script_cu_dot_2
 
 	moi = frappe.flags.get("buying_selling_moi")
 	dam_bao_cau_truc()
 	if moi:
 		gieo_du_lieu()
 	tat_script_cu.execute()
+	tat_script_cu_dot_2.execute()
 
 
 def after_migrate():
@@ -74,7 +93,7 @@ def after_migrate():
 
 
 def dam_bao_cau_truc():
-	form = _doc_json("form.json")
+	form = _form()
 	lam_tron = _doc_json("lam_tron.json")
 	_dam_bao_truong(form["custom_fields"])
 	can_doi_cot = _dam_bao_thuoc_tinh_truong(lam_tron)
@@ -173,13 +192,16 @@ def _dam_bao_property_setter(property_setters: list, mot_lan=False):
 
 def gieo_du_lieu():
 	gieo_mau_in()
-	_dam_bao_property_setter(_doc_json("form.json")["property_setters"], mot_lan=True)
+	_dam_bao_property_setter(_form()["property_setters"], mot_lan=True)
 	gieo_cau_hinh_lam_tron()
 	frappe.clear_cache()
 
 
 def gieo_mau_in():
-	"""12 mẫu in của site gốc. Mẫu đã có thì giữ nguyên (người dùng có thể đã sửa)."""
+	"""Mẫu in của site gốc. Mẫu đã có thì giữ nguyên (người dùng có thể đã sửa).
+
+	Trả về tên các mẫu vừa tạo."""
+	da_tao = []
 	for row in _doc_json("print_format.json"):
 		if frappe.db.exists("Print Format", row["name"]):
 			continue
@@ -188,6 +210,8 @@ def gieo_mau_in():
 			doc.module = _module()
 		doc.flags.ignore_validate = True
 		doc.insert(ignore_permissions=True, set_name=row["name"])
+		da_tao.append(row["name"])
+	return da_tao
 
 
 def gieo_cau_hinh_lam_tron():

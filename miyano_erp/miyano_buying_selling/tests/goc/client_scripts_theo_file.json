@@ -1,0 +1,194 @@
+{
+ "blanket_order_list.js": {
+  "doctype": "Blanket Order",
+  "view": "List",
+  "scripts": [
+   "Blanket Order List - Hien thi day du ten",
+   "Blanket Order List - To mau theo trang thai"
+  ]
+ },
+ "delivery_note_list.js": {
+  "doctype": "Delivery Note",
+  "view": "List",
+  "scripts": [
+   "Delivery Note List - Hien thi day du ten",
+   "Delivery Note List - Cot gon va % giao SO",
+   "Delivery Note List - To mau theo trang thai"
+  ]
+ },
+ "journal_entry_list.js": {
+  "doctype": "Journal Entry",
+  "view": "List",
+  "scripts": [
+   "Journal Entry List - To mau theo trang thai"
+  ]
+ },
+ "landed_cost_voucher_list.js": {
+  "doctype": "Landed Cost Voucher",
+  "view": "List",
+  "scripts": [
+   "Landed Cost Voucher List - Hien thi day du ten"
+  ]
+ },
+ "material_request.js": {
+  "doctype": "Material Request",
+  "view": "Form",
+  "scripts": [
+   "Material Request - Che do do dung van phong",
+   "Material Request - Trạng thái PO theo NCC"
+  ]
+ },
+ "material_request_list.js": {
+  "doctype": "Material Request",
+  "view": "List",
+  "scripts": [
+   "Material Request List - Hien thi day du ten",
+   "Material Request List - To mau theo trang thai"
+  ]
+ },
+ "payment_entry_list.js": {
+  "doctype": "Payment Entry",
+  "view": "List",
+  "scripts": [
+   "Payment Entry List - Tong gia tri",
+   "Payment Entry List - Hien thi day du ten",
+   "Payment Entry List - To mau theo trang thai"
+  ]
+ },
+ "payment_request_list.js": {
+  "doctype": "Payment Request",
+  "view": "List",
+  "scripts": [
+   "Payment Request List - Do rong cot",
+   "Payment Request List - Hien thi day du ten",
+   "Payment Request List - Loc chua thanh toan",
+   "Payment Request List - To mau theo trang thai"
+  ]
+ },
+ "pick_list_list.js": {
+  "doctype": "Pick List",
+  "view": "List",
+  "scripts": [
+   "Pick List List - Hien thi day du ten",
+   "Pick List List - To mau theo trang thai"
+  ]
+ },
+ "purchase_invoice.js": {
+  "doctype": "Purchase Invoice",
+  "view": "Form",
+  "scripts": [
+   "Purchase Invoice - Gia do dung van phong theo hoa don"
+  ]
+ },
+ "purchase_invoice_list.js": {
+  "doctype": "Purchase Invoice",
+  "view": "List",
+  "scripts": [
+   "PI List - Hien thi day du ten NCC",
+   "Purchase Invoice List - To mau theo trang thai"
+  ]
+ },
+ "purchase_order.js": {
+  "doctype": "Purchase Order",
+  "view": "Form",
+  "scripts": [
+   "Purchase Order - Auto Shipping Address for Kho Himedic",
+   "Purchase Order - Gia do dung van phong theo hoa don",
+   "Giá mua - PO điền rate theo price list",
+   "Purchase Order - Auto Shipping Address for Kho Long Bien",
+   "Purchase Order - Tinh trang nhan hang"
+  ]
+ },
+ "purchase_order_list.js": {
+  "doctype": "Purchase Order",
+  "view": "List",
+  "scripts": [
+   "PO List - Can phai ten NCC",
+   "Purchase Order List - Tong gia tri",
+   "PO List - Rut gon ma so",
+   "PO List - Ten nha cung cap",
+   "Purchase Order List - To mau theo trang thai"
+  ]
+ },
+ "purchase_receipt.js": {
+  "doctype": "Purchase Receipt",
+  "view": "Form",
+  "scripts": [
+   "Purchase Receipt - Gia do dung van phong theo hoa don"
+  ]
+ },
+ "purchase_receipt_list.js": {
+  "doctype": "Purchase Receipt",
+  "view": "List",
+  "scripts": [
+   "Purchase Receipt List - Hide ID & Widen Title",
+   "Purchase Receipt List - To mau theo trang thai",
+   "PR List - Hien thi day du ten NCC"
+  ]
+ },
+ "quotation_list.js": {
+  "doctype": "Quotation",
+  "view": "List",
+  "scripts": [
+   "Quotation List - Hien thi day du ten",
+   "Quotation List - To mau theo trang thai"
+  ]
+ },
+ "request_for_quotation_list.js": {
+  "doctype": "Request for Quotation",
+  "view": "List",
+  "scripts": [
+   "Request for Quotation List - Hien thi day du ten",
+   "Request for Quotation List - To mau theo trang thai"
+  ]
+ },
+ "sales_invoice_list.js": {
+  "doctype": "Sales Invoice",
+  "view": "List",
+  "scripts": [
+   "Sales Invoice List - Hien thi day du ten",
+   "Sales Invoice List - To mau theo trang thai"
+  ]
+ },
+ "sales_order.js": {
+  "doctype": "Sales Order",
+  "view": "Form",
+  "scripts": [
+   "Sales Order - Thue suat trong Items"
+  ]
+ },
+ "sales_order_list.js": {
+  "doctype": "Sales Order",
+  "view": "List",
+  "scripts": [
+   "Sales Order List - Tong gia tri",
+   "Sales Order List - Hien thi day du ten",
+   "Sales Order List - Ten viet tat KH",
+   "Sales Order List - To mau theo trang thai",
+   "Sales Order List - Cot hien thi"
+  ]
+ },
+ "stock_entry_list.js": {
+  "doctype": "Stock Entry",
+  "view": "List",
+  "scripts": [
+   "Stock Entry List - Hien thi day du ten",
+   "Stock Entry List - To mau theo trang thai"
+  ]
+ },
+ "stock_reconciliation_list.js": {
+  "doctype": "Stock Reconciliation",
+  "view": "List",
+  "scripts": [
+   "Stock Reconciliation List - Hien thi day du ten"
+  ]
+ },
+ "supplier_quotation_list.js": {
+  "doctype": "Supplier Quotation",
+  "view": "List",
+  "scripts": [
+   "Supplier Quotation List - Hien thi day du ten",
+   "Supplier Quotation List - To mau theo trang thai"
+  ]
+ }
+}

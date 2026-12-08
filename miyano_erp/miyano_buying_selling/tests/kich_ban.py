@@ -1,10 +1,17 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Kịch bản email "hóa đơn mua đến hạn" — chạy được trên site đối chứng (ERPNext gốc + hai
-Server Script nguyên bản) và trên site cài miyano_erp. Hai site phải cho ra kết quả giống hệt:
-có gửi hay không, gửi cho ai, tiêu đề, toàn bộ nội dung HTML.
+"""Kịch bản nghiệp vụ mua bán — chạy được trên site đối chứng (ERPNext gốc + Server Script
+nguyên bản của site chính trong `goc/server_scripts.json`) và trên site cài miyano_erp. Hai
+site phải cho ra kết quả giống hệt.
 
-Tên chứng từ được thay bằng bí danh; thời gian đóng băng ở `HOM_NAY`.
+- DH: email "hóa đơn mua đến hạn" — có gửi hay không, gửi cho ai, tiêu đề, toàn bộ HTML.
+- GM: giá mua theo bảng giá (yêu cầu mua, đơn mua, API `get_item_buying_rate`).
+- PO: giá gồm VAT trên dòng đơn mua, chặn trùng đơn mua từ một dòng yêu cầu vật tư,
+  API `miyano_mr_po_status`.
+- NH: nhắc khi NCC chưa phản hồi email PO sau 2 giờ làm việc; ghi nhận NCC đã phản hồi.
+- PI: chặn duyệt hóa đơn mua thiếu chứng từ.
+
+Tên chứng từ được thay bằng bí danh; thời gian đóng băng ở `HOM_NAY` (thứ Hai 07/12/2026 09:30).
 """
 
 import datetime
@@ -13,13 +20,15 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_days
 
+from miyano_erp.miyano_buying_selling.tests.kich_ban_dot_2 import DotHai
+
 HOM_NAY = datetime.datetime(2026, 12, 7, 9, 30, 0)
-NCC_A, NCC_B = "_MB NCC A", "_MB NCC B & Co"
-DV = "_MB-DV-1"
+NCC_A, NCC_B = "MB NCC A", "MB NCC B & Co"
+DV = "MB-DV-1"
 SCRIPT_BAO_CAO = "Báo cáo đầu ngày - Hóa đơn mua đến hạn"
 
 
-class KichBan:
+class KichBan(DotHai):
 	def __init__(self):
 		self.ket_qua = {}
 		self.bi_danh = {}
@@ -83,13 +92,13 @@ class KichBan:
 			).insert()
 		# Hóa đơn đến hạn có sẵn trên site (ngoài kịch bản) sẽ lọt vào báo cáo đầu ngày.
 		frappe.db.sql("update `tabPurchase Invoice` set outstanding_amount = 0 where docstatus = 1")
-		if not frappe.db.exists("Bank", "_MB Vietcombank"):
-			frappe.get_doc({"doctype": "Bank", "bank_name": "_MB Vietcombank"}).insert()
+		if not frappe.db.exists("Bank", "MB Vietcombank"):
+			frappe.get_doc({"doctype": "Bank", "bank_name": "MB Vietcombank"}).insert()
 		frappe.get_doc(
 			{
 				"doctype": "Bank Account",
-				"account_name": "_MB TK NCC A",
-				"bank": "_MB Vietcombank",
+				"account_name": "MB TK NCC A",
+				"bank": "MB Vietcombank",
 				"bank_account_no": "0011<22>33",
 				"party_type": "Supplier",
 				"party": NCC_A,
@@ -128,6 +137,7 @@ class KichBan:
 
 	def chay(self):
 		self.nen()
+		self.chan_pi(False)
 		# Địa chỉ site nằm trong đường dẫn tới hóa đơn trong email.
 		self.bi_danh[frappe.utils.get_url()] = "<URL>"
 		b = self.buoc
@@ -156,6 +166,7 @@ class KichBan:
 			self.bao_cao()
 
 		b("DH08 báo cáo đầu ngày sau khi một hóa đơn đã trả hết", da_tra)
+		self.chay_dot_2()
 		return self.ket_qua
 
 
@@ -175,3 +186,4 @@ def chay() -> dict:
 			return kb.chay()
 	finally:
 		frappe.flags.in_test = cu
+		frappe.flags.chan_hoa_don_mua_thieu_chung_tu = None

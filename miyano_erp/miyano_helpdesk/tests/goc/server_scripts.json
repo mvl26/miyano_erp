@@ -1,0 +1,98 @@
+[
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "After Save",
+  "event_frequency": "All",
+  "modified": "2026-10-24 05:41:00.257028",
+  "name": "Helpdesk - Dong bo Customer sang HD Customer",
+  "reference_doctype": "Customer",
+  "script": "title = doc.customer_name\nif title:\n    n = \"[KH] \" + title\n    if not frappe.db.exists(\"HD Customer\", n):\n        frappe.get_doc({\"doctype\": \"HD Customer\", \"customer_name\": n}).insert(ignore_permissions=True)\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "After Save",
+  "event_frequency": "All",
+  "modified": "2026-10-24 05:41:00.375456",
+  "name": "Helpdesk - Dong bo Supplier sang HD Customer",
+  "reference_doctype": "Supplier",
+  "script": "title = doc.supplier_name\nif title:\n    n = \"[NCC] \" + title\n    if not frappe.db.exists(\"HD Customer\", n):\n        frappe.get_doc({\"doctype\": \"HD Customer\", \"customer_name\": n}).insert(ignore_permissions=True)\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "Before Insert",
+  "event_frequency": "All",
+  "modified": "2026-10-24 05:41:00.509298",
+  "name": "Helpdesk - Mac dinh khach hang Miyano",
+  "reference_doctype": "HD Ticket",
+  "script": "if not doc.customer:\n    if not frappe.db.exists(\"HD Customer\", \"Miyano\"):\n        frappe.get_doc({\"doctype\": \"HD Customer\", \"customer_name\": \"Miyano\"}).insert(ignore_permissions=True)\n    doc.customer = \"Miyano\"\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "After Insert",
+  "event_frequency": "All",
+  "modified": "2026-10-25 09:30:32.643207",
+  "name": "HD Ticket - Tự tạo Task khi được giao",
+  "reference_doctype": "ToDo",
+  "script": "# Miyano: khi một người được giao HD Ticket -> tự tạo Task cho người đó\nPROJECT = \"PROJ-0094\"  # Helpdesk - Xử lý phiếu hỗ trợ (Các loại dự án khác)\n\nif doc.reference_type == \"HD Ticket\" and doc.status == \"Open\" and doc.allocated_to and doc.allocated_to != \"Administrator\":\n    ticket = frappe.get_doc(\"HD Ticket\", doc.reference_name)\n    existing = frappe.get_all(\n        \"Task\",\n        filters={\n            \"custom_hd_ticket\": ticket.name,\n            \"status\": [\"not in\", [\"Completed\", \"Cancelled\"]],\n            \"_assign\": [\"like\", \"%\" + doc.allocated_to + \"%\"],\n        },\n        pluck=\"name\",\n    )\n    if not existing:\n        today = frappe.utils.getdate(frappe.utils.today())\n        end = frappe.utils.getdate(ticket.resolution_by) if ticket.resolution_by else None\n        start = today\n        if end and end < today:\n            start = end\n        priority = ticket.priority if ticket.priority in [\"Low\", \"Medium\", \"High\", \"Urgent\"] else \"Medium\"\n        desc = ticket.description or (\"<p>\" + (ticket.subject or \"\") + \"</p>\")\n        task = frappe.get_doc({\n            \"doctype\": \"Task\",\n            \"subject\": (\"[#\" + str(ticket.name) + \"] \" + (ticket.subject or \"\"))[:140],\n            \"project\": PROJECT,\n            \"custom_hd_ticket\": ticket.name,\n            \"company\": ticket.get(\"custom_company\") or \"Miyano\",\n            \"priority\": priority,\n            \"exp_start_date\": start,\n            \"exp_end_date\": end,\n            \"description\": desc + \"<p><em>Tự động tạo khi được giao HD Ticket #\" + str(ticket.name) + \"</em></p>\",\n        })\n        task.insert(ignore_permissions=True)\n        frappe.get_doc({\n            \"doctype\": \"ToDo\",\n            \"allocated_to\": doc.allocated_to,\n            \"assigned_by\": doc.assigned_by or frappe.session.user,\n            \"reference_type\": \"Task\",\n            \"reference_name\": task.name,\n            \"description\": task.subject,\n            \"priority\": \"High\" if priority in [\"High\", \"Urgent\"] else priority,\n            \"date\": end,\n        }).insert(ignore_permissions=True)\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "After Save",
+  "event_frequency": "All",
+  "modified": "2026-10-25 12:45:21.600380",
+  "name": "HD Ticket - Tự hoàn thành Task khi xử lý xong",
+  "reference_doctype": "HD Ticket",
+  "script": "# Miyano: HD Ticket chuyển sang Resolved/Closed -> tự hoàn thành các Task liên quan\nif doc.has_value_changed(\"status\") and frappe.db.get_value(\"HD Ticket Status\", doc.status, \"category\") == \"Resolved\":\n    tasks = frappe.get_all(\n        \"Task\",\n        filters={\"custom_hd_ticket\": doc.name, \"status\": [\"not in\", [\"Completed\", \"Cancelled\"]]},\n        pluck=\"name\",\n    )\n    for name in tasks:\n        try:\n            task = frappe.get_doc(\"Task\", name)\n            assignees = frappe.parse_json(task.get(\"_assign\") or \"[]\")\n            task.status = \"Completed\"\n            task.completed_on = frappe.utils.today()\n            if not task.get(\"completed_by\"):\n                task.completed_by = assignees[0] if assignees else frappe.session.user\n            task.save(ignore_permissions=True)\n            task.add_comment(\"Info\", \"Tự động hoàn thành vì HD Ticket #\" + str(doc.name) + \" chuyển sang \" + doc.status)\n        except Exception:\n            frappe.log_error(title=\"Tự hoàn thành Task từ HD Ticket \" + str(doc.name), message=\"Không hoàn thành được Task \" + str(name))\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "Before Save",
+  "event_frequency": "All",
+  "modified": "2026-10-26 14:14:38.398844",
+  "name": "HD Ticket - Đếm thời gian xử lý (khi lưu)",
+  "reference_doctype": "HD Ticket",
+  "script": "\ndef fmt_vn(secs):\n    d = secs // 86400\n    h = (secs % 86400) // 3600\n    m = (secs % 3600) // 60\n    if d > 0:\n        return str(d) + \" ngày \" + str(h) + \" giờ\"\n    if h > 0:\n        return str(h) + \" giờ \" + str(m) + \" phút\"\n    return str(m) + \" phút\"\n\nnow = frappe.utils.now_datetime()\nstart = doc.creation or now\ncategory = frappe.db.get_value(\"HD Ticket Status\", doc.status, \"category\") if doc.status else None\nif category == \"Resolved\":\n    if doc.resolution_date:\n        end = doc.resolution_date\n    elif doc.custom_thoi_gian_xu_ly and not doc.has_value_changed(\"status\"):\n        end = None\n    else:\n        end = now\nelse:\n    end = now\nif end:\n    secs = int(frappe.utils.time_diff_in_seconds(end, start))\n    doc.custom_thoi_gian_xu_ly = secs if secs > 0 else 0\ndoc.custom_tg_xu_ly = fmt_vn(int(doc.custom_thoi_gian_xu_ly or 0))\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "After Insert",
+  "event_frequency": "All",
+  "modified": "2026-11-16 15:47:44.438288",
+  "name": "HD Ticket - Email khi duoc giao viec",
+  "reference_doctype": "ToDo",
+  "script": "if doc.reference_type == \"HD Ticket\" and doc.reference_name and doc.status != \"Cancelled\":\n\n    ticket = frappe.get_doc(\"HD Ticket\", doc.reference_name)\n\n    recipient = doc.allocated_to\n    if recipient and recipient not in (\"Administrator\", \"Guest\"):\n\n        recipient_name = frappe.db.get_value(\"User\", recipient, \"full_name\") or recipient\n\n        assigned_by = doc.assigned_by or frappe.session.user\n        assigner_name = frappe.db.get_value(\"User\", assigned_by, \"full_name\") or assigned_by\n\n        due = ticket.get(\"custom_han_hoan_thanh\")\n        try:\n            due_text = frappe.utils.formatdate(due, \"dd/MM/yyyy\") if due else \"Chưa đặt hạn\"\n        except Exception:\n            due_text = str(due) if due else \"Chưa đặt hạn\"\n\n        ticket_type = ticket.get(\"custom_tinh_chat_phieu\") or ticket.get(\"ticket_type\") or \"-\"\n        priority = ticket.get(\"priority\") or \"-\"\n        erp_module = ticket.get(\"custom_phan_he_erp\") or \"-\"\n        source = ticket.get(\"custom_nguon_phat_sinh\") or \"-\"\n        project = ticket.get(\"project\") or ticket.get(\"custom_project\") or \"-\"\n        description = ticket.get(\"description\") or \"<i>(Ticket không có phần mô tả chi tiết)</i>\"\n        tname = str(ticket.name)\n        tsubject = ticket.subject\n\n        try:\n            base_url = frappe.utils.get_url()\n        except Exception:\n            base_url = \"\"\n        ticket_url = base_url + \"/helpdesk/tickets/\" + tname\n\n        subject = f\"[Giao việc #{tname}] {tsubject} - hạn {due_text}\"\n\n        message = f\"\"\"\n<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937;line-height:1.6\">\n  <p>Xin chào <b>{recipient_name}</b>,</p>\n  <p>Bạn vừa được giao xử lý phiếu hỗ trợ <b>#{tname}</b> trên hệ thống Helpdesk Miyano.</p>\n\n  <table cellpadding=\"6\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:12px 0;width:100%;max-width:640px\">\n    <tr><td style=\"background:#f3f4f6;width:190px\"><b>Mã phiếu</b></td><td style=\"background:#f9fafb\">#{tname}</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Chủ đề</b></td><td style=\"background:#f9fafb\">{tsubject}</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Người giao</b></td><td style=\"background:#f9fafb\">{assigner_name}</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Hạn hoàn thành</b></td><td style=\"background:#f9fafb;color:#b91c1c\"><b>{due_text}</b></td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Tính chất phiếu</b></td><td style=\"background:#f9fafb\">{ticket_type}</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Mức ưu tiên</b></td><td style=\"background:#f9fafb\">{priority}</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Phân hệ ERP</b></td><td style=\"background:#f9fafb\">{erp_module}</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Nguồn phát sinh</b></td><td style=\"background:#f9fafb\">{source}</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Dự án</b></td><td style=\"background:#f9fafb\">{project}</td></tr>\n  </table>\n\n  <p style=\"margin-bottom:4px\"><b>Yêu cầu chi tiết:</b></p>\n  <div style=\"border-left:3px solid #2563eb;padding:8px 14px;background:#f8fafc;max-width:640px\">\n    {description}\n  </div>\n\n  <p style=\"margin-top:18px\">\n    <a href=\"{ticket_url}\" style=\"background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;display:inline-block\">Mở ticket để xử lý</a>\n  </p>\n\n  <p style=\"color:#6b7280;font-size:12px;margin-top:20px\">Email tự động từ Helpdesk Miyano. Vui lòng cập nhật tiến độ trực tiếp trên ticket.</p>\n</div>\n\"\"\"\n\n        frappe.sendmail(\n            recipients=[recipient],\n            subject=subject,\n            message=message,\n            reference_doctype=\"HD Ticket\",\n            reference_name=tname,\n            now=True,\n        )\n",
+  "script_type": "DocType Event"
+ },
+ {
+  "api_method": null,
+  "cron_format": null,
+  "disabled": 0,
+  "doctype_event": "Before Insert",
+  "event_frequency": "Hourly",
+  "modified": "2026-10-26 14:14:38.298954",
+  "name": "HD Ticket - Đếm thời gian xử lý (mỗi giờ)",
+  "reference_doctype": null,
+  "script": "\ndef fmt_vn(secs):\n    d = secs // 86400\n    h = (secs % 86400) // 3600\n    m = (secs % 3600) // 60\n    if d > 0:\n        return str(d) + \" ngày \" + str(h) + \" giờ\"\n    if h > 0:\n        return str(h) + \" giờ \" + str(m) + \" phút\"\n    return str(m) + \" phút\"\n\nresolved_statuses = [s.name for s in frappe.get_all(\"HD Ticket Status\", filters={\"category\": \"Resolved\"}, fields=[\"name\"])]\nnow = frappe.utils.now_datetime()\ntickets = frappe.get_all(\"HD Ticket\", fields=[\"name\", \"status\", \"creation\", \"resolution_date\", \"custom_thoi_gian_xu_ly\", \"custom_tg_xu_ly\"], limit_page_length=0)\nfor t in tickets:\n    if t.status in resolved_statuses:\n        if t.resolution_date:\n            end = t.resolution_date\n        elif t.custom_thoi_gian_xu_ly:\n            end = None\n        else:\n            end = now\n    else:\n        end = now\n    if end:\n        secs = int(frappe.utils.time_diff_in_seconds(end, t.creation))\n        if secs < 0:\n            secs = 0\n    else:\n        secs = int(t.custom_thoi_gian_xu_ly)\n    txt = fmt_vn(secs)\n    if secs != int(t.custom_thoi_gian_xu_ly or 0) or txt != t.custom_tg_xu_ly:\n        frappe.db.set_value(\"HD Ticket\", t.name, {\"custom_thoi_gian_xu_ly\": secs, \"custom_tg_xu_ly\": txt}, update_modified=False)\n",
+  "script_type": "Scheduler Event"
+ }
+]

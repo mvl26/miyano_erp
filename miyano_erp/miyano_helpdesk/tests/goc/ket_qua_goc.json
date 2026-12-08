@@ -1,0 +1,330 @@
+{
+ "T01 phiếu mới không chọn khách hàng: mặc định Miyano, thời gian 0 phút": {
+  "ok": [
+   {
+    "custom_tg_xu_ly": "0 phút",
+    "custom_thoi_gian_xu_ly": 0.0,
+    "customer": "Miyano",
+    "status": "Open"
+   },
+   true
+  ],
+  "thu": []
+ },
+ "T02 phiếu đã chọn khách hàng: giữ nguyên": {
+  "ok": {
+   "custom_tg_xu_ly": "0 phút",
+   "custom_thoi_gian_xu_ly": 0.0,
+   "customer": "HD Khách riêng",
+   "status": "Open"
+  },
+  "thu": []
+ },
+ "T03 lưu lại sau 1 ngày 2 giờ 5 phút": {
+  "ok": {
+   "custom_tg_xu_ly": "1 ngày 2 giờ",
+   "custom_thoi_gian_xu_ly": 93900.0,
+   "customer": "Miyano",
+   "status": "Open"
+  },
+  "thu": []
+ },
+ "T04 lưu lại sau 3 giờ 10 phút": {
+  "ok": {
+   "custom_tg_xu_ly": "3 giờ 10 phút",
+   "custom_thoi_gian_xu_ly": 11400.0,
+   "customer": "HD Khách riêng",
+   "status": "Open"
+  },
+  "thu": []
+ },
+ "T05 giao phiếu khẩn có hạn: email đủ thông tin, tạo Task ưu tiên cao": {
+  "ok": [
+   {
+    "_assign": "[\"hd.nhan@example.com\"]",
+    "company": "Miyano",
+    "completed_by": null,
+    "completed_on": null,
+    "description": "<p>Máy in <b>kẹt giấy</b></p><p><em>Tự động tạo khi được giao HD Ticket #900001</em></p>",
+    "exp_end_date": "2026-12-09",
+    "exp_start_date": "2026-12-07",
+    "ghi_chu": [],
+    "priority": "Urgent",
+    "project": "PROJ-0094",
+    "status": "Open",
+    "subject": "[#900001] Phiếu thử (sửa)",
+    "viec_can_lam": [
+     {
+      "allocated_to": "hd.nhan@example.com",
+      "assigned_by": "hd.giao@example.com",
+      "date": "2026-12-09",
+      "description": "[#900001] Phiếu thử (sửa)",
+      "priority": "High",
+      "status": "Open"
+     }
+    ]
+   }
+  ],
+  "thu": [
+   {
+    "chung_tu": [
+     "HD Ticket",
+     "900001"
+    ],
+    "gui_ngay": true,
+    "nguoi_nhan": [
+     "hd.nhan@example.com"
+    ],
+    "noi_dung": "\n<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937;line-height:1.6\">\n  <p>Xin chào <b>Người Nhận</b>,</p>\n  <p>Bạn vừa được giao xử lý phiếu hỗ trợ <b>#900001</b> trên hệ thống Helpdesk Miyano.</p>\n\n  <table cellpadding=\"6\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:12px 0;width:100%;max-width:640px\">\n    <tr><td style=\"background:#f3f4f6;width:190px\"><b>Mã phiếu</b></td><td style=\"background:#f9fafb\">#900001</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Chủ đề</b></td><td style=\"background:#f9fafb\">Phiếu thử (sửa)</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Người giao</b></td><td style=\"background:#f9fafb\">Người Giao</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Hạn hoàn thành</b></td><td style=\"background:#f9fafb;color:#b91c1c\"><b>10/12/2026</b></td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Tính chất phiếu</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Mức ưu tiên</b></td><td style=\"background:#f9fafb\">Urgent</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Phân hệ ERP</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Nguồn phát sinh</b></td><td style=\"background:#f9fafb\">Chỉ đạo BGĐ</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Dự án</b></td><td style=\"background:#f9fafb\">PROJ-0094</td></tr>\n  </table>\n\n  <p style=\"margin-bottom:4px\"><b>Yêu cầu chi tiết:</b></p>\n  <div style=\"border-left:3px solid #2563eb;padding:8px 14px;background:#f8fafc;max-width:640px\">\n    <p>Máy in <b>kẹt giấy</b></p>\n  </div>\n\n  <p style=\"margin-top:18px\">\n    <a href=\"<URL>/helpdesk/tickets/900001\" style=\"background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;display:inline-block\">Mở ticket để xử lý</a>\n  </p>\n\n  <p style=\"color:#6b7280;font-size:12px;margin-top:20px\">Email tự động từ Helpdesk Miyano. Vui lòng cập nhật tiến độ trực tiếp trên ticket.</p>\n</div>\n",
+    "tieu_de": "[Giao việc #900001] Phiếu thử (sửa) - hạn 10/12/2026"
+   }
+  ]
+ },
+ "T06 giao lại cho cùng người: gửi email, không tạo Task thứ hai": {
+  "ok": [
+   {
+    "_assign": "[\"hd.nhan@example.com\"]",
+    "company": "Miyano",
+    "completed_by": null,
+    "completed_on": null,
+    "description": "<p>Máy in <b>kẹt giấy</b></p><p><em>Tự động tạo khi được giao HD Ticket #900001</em></p>",
+    "exp_end_date": "2026-12-09",
+    "exp_start_date": "2026-12-07",
+    "ghi_chu": [],
+    "priority": "Urgent",
+    "project": "PROJ-0094",
+    "status": "Open",
+    "subject": "[#900001] Phiếu thử (sửa)",
+    "viec_can_lam": [
+     {
+      "allocated_to": "hd.nhan@example.com",
+      "assigned_by": "hd.giao@example.com",
+      "date": "2026-12-09",
+      "description": "[#900001] Phiếu thử (sửa)",
+      "priority": "High",
+      "status": "Open"
+     }
+    ]
+   }
+  ],
+  "thu": [
+   {
+    "chung_tu": [
+     "HD Ticket",
+     "900001"
+    ],
+    "gui_ngay": true,
+    "nguoi_nhan": [
+     "hd.nhan@example.com"
+    ],
+    "noi_dung": "\n<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937;line-height:1.6\">\n  <p>Xin chào <b>Người Nhận</b>,</p>\n  <p>Bạn vừa được giao xử lý phiếu hỗ trợ <b>#900001</b> trên hệ thống Helpdesk Miyano.</p>\n\n  <table cellpadding=\"6\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:12px 0;width:100%;max-width:640px\">\n    <tr><td style=\"background:#f3f4f6;width:190px\"><b>Mã phiếu</b></td><td style=\"background:#f9fafb\">#900001</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Chủ đề</b></td><td style=\"background:#f9fafb\">Phiếu thử (sửa)</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Người giao</b></td><td style=\"background:#f9fafb\">Người Giao</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Hạn hoàn thành</b></td><td style=\"background:#f9fafb;color:#b91c1c\"><b>10/12/2026</b></td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Tính chất phiếu</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Mức ưu tiên</b></td><td style=\"background:#f9fafb\">Urgent</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Phân hệ ERP</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Nguồn phát sinh</b></td><td style=\"background:#f9fafb\">Chỉ đạo BGĐ</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Dự án</b></td><td style=\"background:#f9fafb\">PROJ-0094</td></tr>\n  </table>\n\n  <p style=\"margin-bottom:4px\"><b>Yêu cầu chi tiết:</b></p>\n  <div style=\"border-left:3px solid #2563eb;padding:8px 14px;background:#f8fafc;max-width:640px\">\n    <p>Máy in <b>kẹt giấy</b></p>\n  </div>\n\n  <p style=\"margin-top:18px\">\n    <a href=\"<URL>/helpdesk/tickets/900001\" style=\"background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;display:inline-block\">Mở ticket để xử lý</a>\n  </p>\n\n  <p style=\"color:#6b7280;font-size:12px;margin-top:20px\">Email tự động từ Helpdesk Miyano. Vui lòng cập nhật tiến độ trực tiếp trên ticket.</p>\n</div>\n",
+    "tieu_de": "[Giao việc #900001] Phiếu thử (sửa) - hạn 10/12/2026"
+   }
+  ]
+ },
+ "T07 phiếu quá hạn, không mô tả, không mức ưu tiên, tiêu đề dài": {
+  "ok": [
+   {
+    "_assign": "[\"hd.nhan@example.com\"]",
+    "company": "Miyano",
+    "completed_by": null,
+    "completed_on": null,
+    "description": "<p>Phiếu rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài </p><p><em>Tự động tạo khi được giao HD Ticket #900003</em></p>",
+    "exp_end_date": "2026-12-01",
+    "exp_start_date": "2026-12-01",
+    "ghi_chu": [],
+    "priority": "Medium",
+    "project": "PROJ-0094",
+    "status": "Open",
+    "subject": "[#900003] Phiếu rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất ",
+    "viec_can_lam": [
+     {
+      "allocated_to": "hd.nhan@example.com",
+      "assigned_by": "Administrator",
+      "date": "2026-12-01",
+      "description": "[#900003] Phiếu rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất ",
+      "priority": "Medium",
+      "status": "Open"
+     }
+    ]
+   }
+  ],
+  "thu": [
+   {
+    "chung_tu": [
+     "HD Ticket",
+     "900003"
+    ],
+    "gui_ngay": true,
+    "nguoi_nhan": [
+     "hd.nhan@example.com"
+    ],
+    "noi_dung": "\n<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937;line-height:1.6\">\n  <p>Xin chào <b>Người Nhận</b>,</p>\n  <p>Bạn vừa được giao xử lý phiếu hỗ trợ <b>#900003</b> trên hệ thống Helpdesk Miyano.</p>\n\n  <table cellpadding=\"6\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:12px 0;width:100%;max-width:640px\">\n    <tr><td style=\"background:#f3f4f6;width:190px\"><b>Mã phiếu</b></td><td style=\"background:#f9fafb\">#900003</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Chủ đề</b></td><td style=\"background:#f9fafb\">Phiếu rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài </td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Người giao</b></td><td style=\"background:#f9fafb\">Administrator</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Hạn hoàn thành</b></td><td style=\"background:#f9fafb;color:#b91c1c\"><b>Chưa đặt hạn</b></td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Tính chất phiếu</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Mức ưu tiên</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Phân hệ ERP</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Nguồn phát sinh</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Dự án</b></td><td style=\"background:#f9fafb\">-</td></tr>\n  </table>\n\n  <p style=\"margin-bottom:4px\"><b>Yêu cầu chi tiết:</b></p>\n  <div style=\"border-left:3px solid #2563eb;padding:8px 14px;background:#f8fafc;max-width:640px\">\n    <i>(Ticket không có phần mô tả chi tiết)</i>\n  </div>\n\n  <p style=\"margin-top:18px\">\n    <a href=\"<URL>/helpdesk/tickets/900003\" style=\"background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;display:inline-block\">Mở ticket để xử lý</a>\n  </p>\n\n  <p style=\"color:#6b7280;font-size:12px;margin-top:20px\">Email tự động từ Helpdesk Miyano. Vui lòng cập nhật tiến độ trực tiếp trên ticket.</p>\n</div>\n",
+    "tieu_de": "[Giao việc #900003] Phiếu rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài rất dài  - hạn Chưa đặt hạn"
+   }
+  ]
+ },
+ "T08 giao cho Administrator: không email, không Task": {
+  "ok": [],
+  "thu": []
+ },
+ "T09 việc đã huỷ: không email, không Task": {
+  "ok": [],
+  "thu": []
+ },
+ "T10 việc đã đóng: có email, không Task": {
+  "ok": [],
+  "thu": [
+   {
+    "chung_tu": [
+     "HD Ticket",
+     "900002"
+    ],
+    "gui_ngay": true,
+    "nguoi_nhan": [
+     "hd.nhan@example.com"
+    ],
+    "noi_dung": "\n<div style=\"font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#1f2937;line-height:1.6\">\n  <p>Xin chào <b>Người Nhận</b>,</p>\n  <p>Bạn vừa được giao xử lý phiếu hỗ trợ <b>#900002</b> trên hệ thống Helpdesk Miyano.</p>\n\n  <table cellpadding=\"6\" cellspacing=\"0\" border=\"0\" style=\"border-collapse:collapse;margin:12px 0;width:100%;max-width:640px\">\n    <tr><td style=\"background:#f3f4f6;width:190px\"><b>Mã phiếu</b></td><td style=\"background:#f9fafb\">#900002</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Chủ đề</b></td><td style=\"background:#f9fafb\">Phiếu thử (sửa)</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Người giao</b></td><td style=\"background:#f9fafb\">Người Giao</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Hạn hoàn thành</b></td><td style=\"background:#f9fafb;color:#b91c1c\"><b>Chưa đặt hạn</b></td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Tính chất phiếu</b></td><td style=\"background:#f9fafb\">Yêu cầu phần mềm</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Mức ưu tiên</b></td><td style=\"background:#f9fafb\">Low</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Phân hệ ERP</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Nguồn phát sinh</b></td><td style=\"background:#f9fafb\">-</td></tr>\n    <tr><td style=\"background:#f3f4f6\"><b>Dự án</b></td><td style=\"background:#f9fafb\">-</td></tr>\n  </table>\n\n  <p style=\"margin-bottom:4px\"><b>Yêu cầu chi tiết:</b></p>\n  <div style=\"border-left:3px solid #2563eb;padding:8px 14px;background:#f8fafc;max-width:640px\">\n    <i>(Ticket không có phần mô tả chi tiết)</i>\n  </div>\n\n  <p style=\"margin-top:18px\">\n    <a href=\"<URL>/helpdesk/tickets/900002\" style=\"background:#2563eb;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:6px;display:inline-block\">Mở ticket để xử lý</a>\n  </p>\n\n  <p style=\"color:#6b7280;font-size:12px;margin-top:20px\">Email tự động từ Helpdesk Miyano. Vui lòng cập nhật tiến độ trực tiếp trên ticket.</p>\n</div>\n",
+    "tieu_de": "[Giao việc #900002] Phiếu thử (sửa) - hạn Chưa đặt hạn"
+   }
+  ]
+ },
+ "T11 phiếu chuyển Resolved: Task tự hoàn thành, thời gian chốt": {
+  "ok": {
+   "phieu": {
+    "custom_tg_xu_ly": "1 ngày 2 giờ",
+    "custom_thoi_gian_xu_ly": 93900.0,
+    "customer": "Miyano",
+    "status": "Resolved"
+   },
+   "task": [
+    {
+     "_assign": "",
+     "company": "Miyano",
+     "completed_by": "hd.nhan@example.com",
+     "completed_on": "2026-12-07",
+     "description": "<p>Máy in <b>kẹt giấy</b></p><p><em>Tự động tạo khi được giao HD Ticket #900001</em></p>",
+     "exp_end_date": "2026-12-09",
+     "exp_start_date": "2026-12-07",
+     "ghi_chu": [
+      "Tự động hoàn thành vì HD Ticket #900001 chuyển sang Resolved"
+     ],
+     "priority": "Urgent",
+     "project": "PROJ-0094",
+     "status": "Completed",
+     "subject": "[#900001] Phiếu thử (sửa)",
+     "viec_can_lam": [
+      {
+       "allocated_to": "hd.nhan@example.com",
+       "assigned_by": "hd.giao@example.com",
+       "date": "2026-12-09",
+       "description": "[#900001] Phiếu thử (sửa)",
+       "priority": "High",
+       "status": "Closed"
+      }
+     ]
+    }
+   ]
+  },
+  "thu": []
+ },
+ "T12 lưu lại phiếu đã xong: không đổi gì": {
+  "ok": {
+   "phieu": {
+    "custom_tg_xu_ly": "1 ngày 2 giờ",
+    "custom_thoi_gian_xu_ly": 93900.0,
+    "customer": "Miyano",
+    "status": "Resolved"
+   },
+   "task": [
+    {
+     "_assign": "",
+     "company": "Miyano",
+     "completed_by": "hd.nhan@example.com",
+     "completed_on": "2026-12-07",
+     "description": "<p>Máy in <b>kẹt giấy</b></p><p><em>Tự động tạo khi được giao HD Ticket #900001</em></p>",
+     "exp_end_date": "2026-12-09",
+     "exp_start_date": "2026-12-07",
+     "ghi_chu": [
+      "Tự động hoàn thành vì HD Ticket #900001 chuyển sang Resolved"
+     ],
+     "priority": "Urgent",
+     "project": "PROJ-0094",
+     "status": "Completed",
+     "subject": "[#900001] Phiếu thử (sửa)",
+     "viec_can_lam": [
+      {
+       "allocated_to": "hd.nhan@example.com",
+       "assigned_by": "hd.giao@example.com",
+       "date": "2026-12-09",
+       "description": "[#900001] Phiếu thử (sửa)",
+       "priority": "High",
+       "status": "Closed"
+      }
+     ]
+    }
+   ]
+  },
+  "thu": []
+ },
+ "T12b phiếu đã xong, chưa có ngày xử lý, lưu lại sau 3 ngày: giữ số đã chốt": {
+  "ok": [
+   {
+    "custom_tg_xu_ly": "1 ngày 2 giờ",
+    "custom_thoi_gian_xu_ly": 93900.0,
+    "customer": "Miyano",
+    "status": "Resolved"
+   },
+   "None"
+  ],
+  "thu": []
+ },
+ "T13 job mỗi giờ: phiếu mở đếm tiếp, phiếu xong giữ số đã chốt": {
+  "ok": {
+   "a": {
+    "custom_tg_xu_ly": "1 ngày 2 giờ",
+    "custom_thoi_gian_xu_ly": 93900.0,
+    "customer": "Miyano",
+    "status": "Resolved"
+   },
+   "b": {
+    "custom_tg_xu_ly": "3 giờ 10 phút",
+    "custom_thoi_gian_xu_ly": 11400.0,
+    "customer": "HD Khách riêng",
+    "status": "Open"
+   },
+   "c": {
+    "custom_tg_xu_ly": "0 phút",
+    "custom_thoi_gian_xu_ly": 0.0,
+    "customer": "Miyano",
+    "status": "Open"
+   },
+   "d": {
+    "custom_tg_xu_ly": "5 giờ 59 phút",
+    "custom_thoi_gian_xu_ly": 21540.0,
+    "customer": "Miyano",
+    "status": "Open"
+   },
+   "e": {
+    "custom_tg_xu_ly": "2 giờ 0 phút",
+    "custom_thoi_gian_xu_ly": 7200.0,
+    "customer": "Miyano",
+    "status": "Closed"
+   },
+   "f": {
+    "custom_tg_xu_ly": "1 ngày 3 giờ",
+    "custom_thoi_gian_xu_ly": 99000.0,
+    "customer": "Miyano",
+    "status": "Resolved"
+   }
+  },
+  "thu": []
+ },
+ "T14 lưu Khách hàng / NCC: có trong danh sách khách hàng helpdesk, không trùng": {
+  "ok": [
+   "[KH] HD Khách thử",
+   "[NCC] HD NCC thử"
+  ],
+  "thu": []
+ }
+}

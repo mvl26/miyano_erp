@@ -754,7 +754,10 @@ class KichBan:
 		b("PO18 đơn tạo trước ngày hiệu lực: không bắt buộc hợp đồng", chung_tu_cu)
 
 		def duyet_va_khung():
-			d = self.don(PO, "PO_DUYET", NCC_A, [(VT1, 85, 1), (VT2, 10, 1)], mb.name, duyet=True)
+			khung = {"blanket_order": bo}
+			d = self.don(
+				PO, "PO_DUYET", NCC_A, [(VT1, 85, 1000, khung), (VT2, 10, 2000, khung)], mb.name, duyet=True
+			)
 			return [
 				self.xem_dong(d),
 				frappe.get_all(
@@ -1044,8 +1047,14 @@ class KichBan:
 		b("NHAC07 cảnh báo 80% không lặp", lambda: self.viec_theo_lich("canh_bao_khung"))
 
 		def dat_het():
+			khung = {"blanket_order": self.bo}
 			self.don(
-				"Purchase Order", "N_PO_HET", NCC_A, [(VT1, 15, 1), (VT2, 40, 1)], self.mb.name, duyet=True
+				"Purchase Order",
+				"N_PO_HET",
+				NCC_A,
+				[(VT1, 15, 1000, khung), (VT2, 40, 2000, khung)],
+				self.mb.name,
+				duyet=True,
 			)
 			return self.viec_theo_lich("canh_bao_khung")
 

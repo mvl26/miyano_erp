@@ -65,15 +65,20 @@ doctype_js = {
 	"Contract": "public/js/contract_management/contract.js",
 	"Purchase Order": [
 		"public/js/contract_management/purchase_order.js",
-		# Mua bán: địa chỉ giao hàng Kho Himedic; đồ dùng văn phòng nhập giá theo hóa đơn.
+		# Mua bán: địa chỉ giao hàng Kho Himedic / Kho Long Biên; đồ dùng văn phòng nhập giá
+		# theo hóa đơn; điền đơn giá theo bảng giá mua; bảng tình trạng nhận hàng.
 		"public/js/miyano_buying_selling/purchase_order.js",
 	],
-	"Sales Order": "public/js/contract_management/sales_order.js",
+	"Sales Order": [
+		"public/js/contract_management/sales_order.js",
+		# Mua bán: cột Item Tax Template trong bảng hàng chỉ hiện thuế suất.
+		"public/js/miyano_buying_selling/sales_order.js",
+	],
 	"Purchase Invoice": [
 		"public/js/contract_management/purchase_invoice.js",
 		"public/js/miyano_buying_selling/purchase_invoice.js",
 	],
-	# Mua bán: chế độ đồ dùng văn phòng trên yêu cầu mua.
+	# Mua bán: chế độ đồ dùng văn phòng; trạng thái đơn mua theo NCC trên yêu cầu mua.
 	"Material Request": "public/js/miyano_buying_selling/material_request.js",
 	"Delivery Note": [
 		# Warehouse Operations: nút và hộp thoại quản lý vị trí.
@@ -104,16 +109,51 @@ doctype_js = {
 		# ở bảng Supplier Items — trước đây nằm trong erpnext/stock/doctype/item/item.js.
 		"public/js/material_code/item.js",
 	],
+	# Helpdesk: nút Tạo Task / Tạo Maintenance Visit trên HD Ticket (màn hình desk) và ghi phiếu
+	# bảo trì ngược về HD Ticket.
+	"HD Ticket": "public/js/miyano_helpdesk/hd_ticket.js",
+	"Maintenance Visit": "public/js/miyano_helpdesk/maintenance_visit.js",
+	# Đào tạo (DocType của app education; site không cài thì các file này không được nạp): tổng thời
+	# lượng và tiến độ khoá học, lọc khoá học theo học viên, tài liệu buổi học.
+	"Course Enrollment": "public/js/miyano_education/course_enrollment.js",
+	"Course Schedule": "public/js/miyano_education/course_schedule.js",
+	"Monthly Training Plan": "public/js/miyano_education/monthly_training_plan.js",
+	# Nhân sự: nút tạo Employee Advance / Expense Claim trên Travel Request.
+	"Travel Request": "public/js/miyano_hr/travel_request.js",
+	# Hành chính: nút "Xác nhận hoàn thành" / "Mở lại sự kiện" trên Event.
+	"Event": "public/js/miyano_office/event.js",
 	# Sinh mã vật tư: khóa Mã thương hiệu / Mã nhóm đã lưu.
 	"Brand": "public/js/material_code/brand.js",
 	"Item Group": "public/js/material_code/item_group.js",
 }
 # doctype_list_js = {"doctype" : "public/js/doctype_list.js"}
-# Mua bán: dải tổng giá trị và bố cục cột trên danh sách — trước đây là Client Script (List).
+# Mua bán: tô màu theo trạng thái, hiện đủ tên đối tác, dải tổng giá trị và bố cục cột trên
+# danh sách — trước đây là Client Script (List) của site chính.
 doctype_list_js = {
+	"Blanket Order": "public/js/miyano_buying_selling/blanket_order_list.js",
+	# Đào tạo: % hoàn thành trên danh sách ghi danh; mặc định chỉ hiện chương trình / nhóm đang bật.
+	"Course Enrollment": "public/js/miyano_education/course_enrollment_list.js",
+	"Program": "public/js/miyano_education/program_list.js",
+	"Student Group": "public/js/miyano_education/student_group_list.js",
+	# Nhân sự: độ rộng cột trên danh sách Expense Claim.
+	"Expense Claim": "public/js/miyano_hr/expense_claim_list.js",
+	"Delivery Note": "public/js/miyano_buying_selling/delivery_note_list.js",
+	"Journal Entry": "public/js/miyano_buying_selling/journal_entry_list.js",
+	"Landed Cost Voucher": "public/js/miyano_buying_selling/landed_cost_voucher_list.js",
+	"Material Request": "public/js/miyano_buying_selling/material_request_list.js",
+	"Payment Entry": "public/js/miyano_buying_selling/payment_entry_list.js",
+	"Payment Request": "public/js/miyano_buying_selling/payment_request_list.js",
+	"Pick List": "public/js/miyano_buying_selling/pick_list_list.js",
+	"Purchase Invoice": "public/js/miyano_buying_selling/purchase_invoice_list.js",
 	"Purchase Order": "public/js/miyano_buying_selling/purchase_order_list.js",
 	"Purchase Receipt": "public/js/miyano_buying_selling/purchase_receipt_list.js",
+	"Quotation": "public/js/miyano_buying_selling/quotation_list.js",
+	"Request for Quotation": "public/js/miyano_buying_selling/request_for_quotation_list.js",
+	"Sales Invoice": "public/js/miyano_buying_selling/sales_invoice_list.js",
 	"Sales Order": "public/js/miyano_buying_selling/sales_order_list.js",
+	"Stock Entry": "public/js/miyano_buying_selling/stock_entry_list.js",
+	"Stock Reconciliation": "public/js/miyano_buying_selling/stock_reconciliation_list.js",
+	"Supplier Quotation": "public/js/miyano_buying_selling/supplier_quotation_list.js",
 }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 doctype_tree_js = {
@@ -181,6 +221,14 @@ before_install = [
 	"miyano_erp.miyano_jira.setup.ensure_roles",
 	# Mua bán: ghi nhớ site đã mang các tuỳ biến mua/bán hay chưa.
 	"miyano_erp.miyano_buying_selling.setup.before_install",
+	# Cảnh báo hạn dùng: Script Report của site chính nhường chỗ cho báo cáo của module.
+	"miyano_erp.expiry_alert.setup.before_install",
+	# Helpdesk: DocType "Phan He ERP" của site chính nhường chỗ cho DocType của module.
+	"miyano_erp.miyano_helpdesk.setup.before_install",
+	# Hành chính: DocType "Daily Uniform 5S Check" của site chính nhường chỗ cho DocType của module.
+	"miyano_erp.miyano_office.setup.before_install",
+	# Nhân sự: vai trò "HĐLĐ - Xem lương" và DocType "Employment Contract" của site chính.
+	"miyano_erp.miyano_hr.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -205,6 +253,24 @@ after_install = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
 	"miyano_erp.miyano_buying_selling.setup.after_install",
+	# Cảnh báo hạn dùng: trường "HSD tối thiểu khi xuất" trên Item / Item Group, thẻ số, tắt script cũ.
+	"miyano_erp.expiry_alert.setup.after_install",
+	# Helpdesk: trường trên HD Ticket / Task (site có app helpdesk), danh mục Phân hệ ERP, tắt script cũ.
+	"miyano_erp.miyano_helpdesk.setup.after_install",
+	# CRM: trường marketing trên Lead / Campaign, tắt script chấm điểm Lead cũ.
+	"miyano_erp.miyano_crm.setup.after_install",
+	# Hành chính: tắt script nhắc báo cáo lao động, lọc 5S và nút Event cũ.
+	"miyano_erp.miyano_office.setup.after_install",
+	# HĐĐT: tắt script hàng khuyến mại cũ.
+	"miyano_erp.patches.v1_0.tat_script_hddt_khuyen_mai.execute",
+	# Nhân sự: trường tuỳ biến, khối HTML lịch tháng, mẫu in HĐLĐ, tắt script cũ.
+	"miyano_erp.miyano_hr.setup.after_install",
+	# Đào tạo: tắt 8 Client Script cũ.
+	"miyano_erp.miyano_education.patches.v1_0.tat_script_cu.execute",
+	# Báo cáo: gieo các báo cáo tạo tay của site chính mà site chưa có.
+	"miyano_erp.miyano_reports.setup.after_install",
+	# Workspace: workspace của site chính cùng thẻ số, biểu đồ, khối HTML (sau báo cáo: thẻ số đọc báo cáo).
+	"miyano_erp.miyano_workspace.setup.after_install",
 ]
 
 before_migrate = [
@@ -215,6 +281,8 @@ before_migrate = [
 	# Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
 	# Jira Settings / Jira Issue / Workspace Jira.
 	"miyano_erp.miyano_jira.setup.ensure_roles",
+	# Nhân sự: vai trò "HĐLĐ - Xem lương" phải có trước khi đồng bộ DocType "Employment Contract".
+	"miyano_erp.miyano_hr.setup.dam_bao_vai_tro",
 ]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
@@ -240,6 +308,18 @@ after_migrate = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: chỉ tạo Property Setter / trường tuỳ biến còn thiếu.
 	"miyano_erp.miyano_buying_selling.setup.after_migrate",
+	# Cảnh báo hạn dùng: chỉ tạo trường tuỳ biến còn thiếu.
+	"miyano_erp.expiry_alert.setup.after_migrate",
+	# Helpdesk: chỉ tạo trường tuỳ biến còn thiếu trên HD Ticket / Task (site có app helpdesk).
+	"miyano_erp.miyano_helpdesk.setup.after_migrate",
+	# CRM: chỉ tạo trường marketing còn thiếu trên Lead / Campaign.
+	"miyano_erp.miyano_crm.setup.after_migrate",
+	# Nhân sự: vai trò và trường tuỳ biến còn thiếu.
+	"miyano_erp.miyano_hr.setup.after_migrate",
+	# Báo cáo: gieo báo cáo còn thiếu (kể cả báo cáo của app vừa được cài thêm).
+	"miyano_erp.miyano_reports.setup.after_migrate",
+	# Workspace: tạo cái còn thiếu; workspace còn là bản gốc của app thì thay bằng bản site chính.
+	"miyano_erp.miyano_workspace.setup.after_migrate",
 	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (module Access; cờ `mvl_rbac_enabled`, tắt thì
 	# không làm gì). Ma trận là nguồn quyền duy nhất, nên sync chạy sau mọi hook tự cấp vai
 	# trò / quyền ở trên (R-19). Trên bản erpnext đã sửa, sync đứng cuối after_migrate của
@@ -352,6 +432,10 @@ permission_query_conditions = {
 		# Hợp đồng: lọc theo nhóm hợp đồng và vai trò (mục 3.10 đặc tả).
 		"miyano_erp.contract_management.hop_dong.loc_theo_nhom_va_vai_tro",
 	],
+	# Hành chính: nhân viên thường chỉ xem phiếu kiểm tra đồng phục & 5S của chính mình.
+	"Daily Uniform 5S Check": (
+		"miyano_erp.miyano_office.doctype.daily_uniform_5s_check.daily_uniform_5s_check.chi_xem_cua_minh"
+	),
 }
 
 has_permission = {
@@ -449,7 +533,13 @@ doc_events = {
 	# giao (`miyano_erp/access/assign_share.py`; Assign To huỷ là ToDo sang Cancelled nên cần cả
 	# `on_update`).
 	"ToDo": {
-		"after_insert": ["miyano_erp.access.assign_share.on_todo_change"],
+		"after_insert": [
+			"miyano_erp.access.assign_share.on_todo_change",
+			# Helpdesk: giao HD Ticket thì gửi email cho người được giao, rồi tạo Task cho họ
+			# (thứ tự chạy của hai Server Script gốc).
+			"miyano_erp.miyano_helpdesk.giao_viec.email_khi_duoc_giao",
+			"miyano_erp.miyano_helpdesk.giao_viec.tao_task_khi_duoc_giao",
+		],
 		"on_update": ["miyano_erp.access.assign_share.on_todo_change"],
 		"on_trash": ["miyano_erp.access.assign_share.on_todo_change"],
 	},
@@ -458,6 +548,41 @@ doc_events = {
 	# trực tiếp; đổi vai trò của User được phát hiện ở móc `on_update` của User.
 	"User": {
 		"on_update": "miyano_erp.access.audit_mail.on_change",
+	},
+	# Helpdesk (HD Ticket là DocType của app helpdesk; site không cài thì các móc này không chạy):
+	# khách hàng mặc định, đếm thời gian xử lý.
+	# `ticket.tu_hoan_thanh_task` (phiếu xử lý xong thì Task liên quan tự hoàn thành) CHƯA được
+	# nối vào `on_update`: trên site chính Server Script này lỗi ở `frappe.parse_json` nên Task
+	# chưa từng tự hoàn thành; nối vào là bật một việc mới. Chờ quyết định — xem
+	# docs/miyano_helpdesk/LUU_Y_QUAN_TRONG.md.
+	"HD Ticket": {
+		"before_insert": "miyano_erp.miyano_helpdesk.ticket.mac_dinh_khach_hang",
+		"validate": "miyano_erp.miyano_helpdesk.ticket.dem_thoi_gian_khi_luu",
+	},
+	# Nhân sự: kiểm tra và tính trạng thái hợp đồng lao động; ngày hết hạn hợp đồng trên hồ sơ
+	# nhân viên đi theo hợp đồng đang hiệu lực.
+	"Employment Contract": {
+		"validate": "miyano_erp.miyano_hr.hop_dong_lao_dong.kiem_tra_va_trang_thai",
+		"on_update": "miyano_erp.miyano_hr.hop_dong_lao_dong.cap_nhat_ho_so_nhan_vien",
+	},
+	# Nhân sự: người duyệt mặc định của yêu cầu chấm công.
+	"Attendance Request": {
+		"validate": "miyano_erp.miyano_hr.cham_cong.nguoi_duyet_mac_dinh",
+	},
+	# CRM: lead mới được gắn chiến dịch theo UTM, chuẩn hoá số điện thoại, đánh dấu trùng, chấm điểm.
+	"Lead": {
+		"before_insert": "miyano_erp.miyano_crm.lead.truoc_khi_tao",
+	},
+	# HĐĐT: dòng hàng tặng / khuyến mại gửi đi với đơn giá 0 và Tính chất = 2.
+	"Fast EInvoice Document": {
+		"before_validate": "miyano_erp.miyano_einvoice.khuyen_mai.danh_dau_hang_khuyen_mai",
+	},
+	# Helpdesk: Khách hàng / NCC của ERP có sẵn trong danh sách khách hàng của helpdesk.
+	"Customer": {
+		"on_update": "miyano_erp.miyano_helpdesk.ticket.dong_bo_khach_hang",
+	},
+	"Supplier": {
+		"on_update": "miyano_erp.miyano_helpdesk.ticket.dong_bo_nha_cung_cap",
 	},
 	**{
 		doctype: {
@@ -578,11 +703,12 @@ doc_events = {
 			"miyano_erp.access.pricing_guard.validate",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
 		],
-		"on_submit": [
-			"miyano_erp.contract_management.tai_chinh.tu_hoa_don",
-			# Mua bán: hóa đơn mua đến hạn ngay khi duyệt thì gửi email cho kế toán.
-			"miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.gui_ngay_khi_duyet",
-		],
+		# Email "gửi ngay khi duyệt hóa đơn mua đến hạn" đang TẮT trên site chính (từ
+		# 03/12/2026) nên `hoa_don_mua_den_han.gui_ngay_khi_duyet` không được nối; báo cáo đầu
+		# ngày vẫn chạy.
+		# Mua bán: chặn duyệt khi thiếu số/ngày hóa đơn NCC, file hóa đơn, điều khoản thanh toán.
+		"before_submit": "miyano_erp.miyano_buying_selling.chung_tu.chan_duyet_hoa_don_mua_thieu_chung_tu",
+		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 		"on_cancel": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
 	},
 	"Payment Entry": {
@@ -598,11 +724,9 @@ doc_events = {
 	"Contract": {
 		"autoname": "miyano_erp.contract_management.hop_dong.dat_ten",
 		"before_insert": "miyano_erp.contract_management.hop_dong.truoc_khi_tao",
-		"validate": [
-			"miyano_erp.contract_management.hop_dong.gan_thoa_thuan_khung",
-			"miyano_erp.contract_management.hop_dong.kiem_tra_khi_luu",
-			"miyano_erp.contract_management.hop_dong.quyen_sua_theo_nhom",
-		],
+		# Trên site chính, hai script "Gắn thỏa thuận khung" và "Kiểm tra khi lưu" đang TẮT
+		# (từ 18/11/2026) nên `hop_dong.gan_thoa_thuan_khung` / `kiem_tra_khi_luu` không được nối.
+		"validate": "miyano_erp.contract_management.hop_dong.quyen_sua_theo_nhom",
 	},
 	"Blanket Order": {
 		"validate": "miyano_erp.contract_management.thoa_thuan_khung.kiem_tra_hop_dong",
@@ -611,13 +735,29 @@ doc_events = {
 		"before_update_after_submit": "miyano_erp.contract_management.thoa_thuan_khung.kiem_soat_dieu_chinh_sau_duyet",
 	},
 	"Purchase Order": {
-		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
+		# "Bắt buộc trên Purchase Order" đang TẮT trên site chính (từ 04/11/2026): đơn mua
+		# không bắt buộc hợp đồng, không tự áp giá khung. Đơn bán vẫn bật.
+		# Mua bán: dòng sinh từ Yêu cầu mua lấy đơn giá theo bảng giá mua.
+		"before_validate": "miyano_erp.miyano_buying_selling.gia_mua.po_tra_gia_theo_bang_gia",
+		# Thứ tự `validate` là thứ tự Frappe chạy các Server Script gốc (sửa sau chạy trước):
+		# chặn trùng (05/11 17:55) → giá gồm VAT (05/11 15:54) → hai script hợp đồng (25/10).
 		"validate": [
 			# RBAC H2 (xem khối "Quotation" ở trên).
 			"miyano_erp.access.pricing_guard.validate",
+			"miyano_erp.miyano_buying_selling.don_mua.chan_trung_tu_yeu_cau_vat_tu",
+			"miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
 		],
+		"before_submit": "miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
+		"before_update_after_submit": [
+			"miyano_erp.miyano_buying_selling.don_mua.ghi_nhan_ncc_phan_hoi",
+			"miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
+		],
+	},
+	# Mua bán: yêu cầu mua sinh từ đơn bán không mang giá bán sang.
+	"Material Request": {
+		"before_validate": "miyano_erp.miyano_buying_selling.gia_mua.mr_bo_gia_ban_tu_don_ban",
 	},
 	"Sales Order": {
 		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
@@ -627,6 +767,8 @@ doc_events = {
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
 		],
+		# Mua bán: hủy bằng nút Cancel chuẩn thì trạng thái workflow cũng về "Đã hủy".
+		"on_cancel": "miyano_erp.miyano_buying_selling.chung_tu.dong_bo_workflow_don_ban_khi_huy",
 	},
 	"Delivery Note": {
 		# Hợp đồng: phiếu xuất lấy hợp đồng của đơn bán; xuất trực tiếp thì bắt buộc chọn.
@@ -665,6 +807,11 @@ scheduler_events = {
 		"0 8 * * *": [
 			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",
 		],
+		# Hành chính: `bao_cao_dinh_ky.nhac_bao_cao_dinh_ky` (nhắc nộp báo cáo định kỳ về lao động và
+		# ATVSLĐ, lịch gốc "0 8 * * 1-5") CHƯA được nối. Trên site chính Server Script này lỗi ngay
+		# ở dòng tách bộ giá trị `ngay, thang, cong_nam = bc["han"]` (sandbox của Frappe không hỗ
+		# trợ) nên chưa từng tạo việc hay gửi email nào; nối vào là bật một việc mới. Chờ quyết
+		# định — xem docs/miyano_office/LUU_Y_QUAN_TRONG.md.
 		# Thông báo chuỗi cung ứng: nhắc theo ngày. Cron chạy MỖI GIỜ, hàm tự so với "Giờ
 		# chạy hằng ngày" trong Cài đặt thông báo — đổi giờ nhắc là việc của nghiệp vụ trên
 		# giao diện, không phải sửa file này rồi deploy.
@@ -674,14 +821,25 @@ scheduler_events = {
 		# Hợp đồng: đúng lịch của các Server Script gốc (giờ máy chủ).
 		"30 1 * * *": ["miyano_erp.contract_management.tai_chinh.tinh_lai_hang_dem"],
 		"0 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_het_han"],
+		# Nhân sự: cập nhật trạng thái hợp đồng lao động và nhắc hết hạn, 07:05 hằng ngày.
+		"5 7 * * *": ["miyano_erp.miyano_hr.hop_dong_lao_dong.trang_thai_va_nhac_het_han"],
 		"10 7 * * *": ["miyano_erp.contract_management.nhac_viec.canh_bao_khung"],
 		"15 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_ky_thanh_toan"],
 		# Mua bán: báo cáo đầu ngày các hóa đơn mua đến hạn, từ thứ Hai đến thứ Bảy.
 		"0 7 * * 1-6": ["miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.bao_cao_dau_ngay"],
+		# Cảnh báo hạn dùng: email + chuông về lô sắp hết hạn, 7h00 thứ Hai và thứ Năm.
+		"0 7 * * 1,4": ["miyano_erp.expiry_alert.lo_sap_het_han.gui_canh_bao"],
+		# Mua bán: `don_mua.nhac_ncc_chua_phan_hoi` (nhắc khi NCC chưa phản hồi email PO sau 2 giờ
+		# làm việc, lịch gốc "*/15 8-17 * * 1-5") CHƯA được nối. Trên site chính Server Script này
+		# lỗi ở câu `str.format` nên chưa từng nhắc được ai; nối vào là bật một việc mới: lần
+		# chạy đầu sẽ nhắc mọi đơn mua đã gửi email từ 09/11/2026 mà NCC chưa trả lời. Chờ quyết
+		# định — xem docs/miyano_buying_selling/LUU_Y_QUAN_TRONG.md.
 	},
 	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
 	"hourly": [
 		"miyano_erp.miyano_debt_reconciliation.tasks.hourly",
+		# Helpdesk: cập nhật thời gian xử lý của các phiếu hỗ trợ đang mở.
+		"miyano_erp.miyano_helpdesk.ticket.dem_thoi_gian_moi_gio",
 	],
 	"daily": [
 		# TBYT: đồng bộ hiệu lực chứng từ hồ sơ pháp lý theo ngày hết hạn.
@@ -742,6 +900,14 @@ override_whitelisted_methods = {
 	"erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts.get_charts_for_country": (
 		"miyano_erp.vietnam_accounting.chart.get_charts_for_country"
 	),
+	# Mua bán: hai API trước đây là Server Script, gọi bằng tên trần (`/api/method/<tên>`).
+	# Giữ nguyên tên để form và mọi nơi đang gọi không phải đổi.
+	"get_item_buying_rate": "miyano_erp.miyano_buying_selling.gia_mua.get_item_buying_rate",
+	"miyano_mr_po_status": "miyano_erp.miyano_buying_selling.don_mua.miyano_mr_po_status",
+	# Cảnh báo hạn dùng: thẻ số "Lô hàng sắp hết hạn" gọi API này bằng tên trần.
+	"miyano_hsd_count_lo_sap_het_han": "miyano_erp.expiry_alert.lo_sap_het_han.miyano_hsd_count_lo_sap_het_han",
+	# Nhân sự: khối "Lịch tháng dạng lưới" gọi API này bằng tên trần.
+	"mg_lich_thang": "miyano_erp.miyano_hr.lich_thang.mg_lich_thang",
 }
 #
 # each overriding function accepts a `data` argument;

@@ -87,3 +87,18 @@ kết quả chuẩn (lệnh ở đầu `site_doi_chung.py`), rồi sửa code ch
   bấm thử từng nút trên trình duyệt.
 - Hai báo cáo Report Builder ("Công nợ theo hợp đồng", "Sổ đăng ký hợp đồng") chép nguyên
   cấu hình cột; chưa so dữ liệu.
+
+## Đối chiếu với site chính (cấu hình xuất ngày 04/12/2026)
+
+Module ban đầu được chuyển từ site thử. Site chính khác ở mấy điểm sau, và module theo site chính:
+
+- Ba Server Script đang **tắt** trên site chính, nên hàm tương ứng còn trong code nhưng **không
+  được nối hook**: "Hợp đồng - Gắn thỏa thuận khung" (`hop_dong.gan_thoa_thuan_khung`), "Hợp
+  đồng - Kiểm tra khi lưu" (`hop_dong.kiem_tra_khi_luu`), "Hợp đồng - Bắt buộc trên Purchase
+  Order" (`chung_tu.bat_buoc_tren_don` cho đơn mua; đơn bán vẫn bật). Muốn bật lại thì nối
+  hook trong `hooks.py` và ghi lại kết quả chuẩn.
+- Client Script "Hợp đồng - Lọc trên Purchase Order" trên site chính còn tự điền hợp đồng khi
+  nhà cung cấp có đúng một hợp đồng Active; JS của module dùng bản đó.
+- Nội dung 28 script còn lại giống hệt giữa hai site.
+- Trường tuỳ biến và Property Setter (`tuy_bien.json`) vẫn lấy từ site thử, CHƯA đối chiếu
+  với bản xuất của site chính.
