@@ -21,4 +21,5 @@ def before_install():
 
 
 def after_install():
+	chuyen_sang_app.chep_chan_module()
 	tat_script_cu.execute()

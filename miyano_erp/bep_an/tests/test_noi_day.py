@@ -14,7 +14,7 @@ from unittest.mock import patch
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from miyano_erp.bep_an.patches.v1_0 import tat_script_cu
+from miyano_erp.bep_an.patches.v1_0 import chuyen_sang_app, tat_script_cu
 
 BA = "miyano_erp.bep_an."
 GOC = os.path.join(os.path.dirname(__file__), "goc")
@@ -178,6 +178,54 @@ class TestNoiDay(FrappeTestCase):
 		)
 		self.assertTrue(job, "Chưa có Scheduled Job Type của việc chốt 9:30 (chạy bench migrate).")
 		self.assertEqual((job.stopped, job.frequency, job.cron_format), (0, "Cron", "30 9 * * *"))
+
+	def test_chep_chan_module(self):
+		"""Ai bị chặn HR thì sau khi lên app vẫn không thấy workspace "Bếp ăn" trên thanh bên.
+
+		Trên site gốc workspace thuộc module HR; chặn HR là ẩn nó. Người không bị chặn vẫn thấy.
+		"""
+		from frappe.desk.desktop import get_workspace_sidebar_items
+
+		email = "bep-an.chan-module@example.com"
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Chặn module",
+					"send_welcome_email": 0,
+					# Không dùng Employee: ERPNext gỡ vai trò đó khỏi người dùng chưa gắn hồ sơ nhân viên.
+					"roles": [{"role": "Bếp ăn"}],
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.delete("Block Module", {"parenttype": "User", "parent": email})
+
+		def thay_bep_an():
+			frappe.clear_cache(user=email)
+			frappe.set_user(email)
+			try:
+				return "Bếp ăn" in [p["name"] for p in get_workspace_sidebar_items()["pages"]]
+			finally:
+				frappe.set_user("Administrator")
+
+		def bi_chan():
+			return frappe.get_all(
+				"Block Module",
+				filters={"parenttype": "User", "parent": email},
+				order_by="idx",
+				pluck="module",
+			)
+
+		self.assertTrue(thay_bep_an(), "Người dùng vai trò Bếp ăn không bị chặn phải thấy workspace.")
+		dong = frappe.new_doc("Block Module")
+		dong.update({"parenttype": "User", "parent": email, "parentfield": "block_modules", "module": "HR"})
+		dong.idx = 1
+		dong.db_insert()
+		chuyen_sang_app.chep_chan_module()
+		self.assertEqual(bi_chan(), ["HR", chuyen_sang_app.MODULE])
+		chuyen_sang_app.chep_chan_module()
+		self.assertEqual(len(bi_chan()), 2, "Chạy lại không được thêm dòng.")
+		self.assertFalse(thay_bep_an(), "Bị chặn HR thì không thấy workspace Bếp ăn, như site gốc.")
 
 	def test_doctype_co_trong_ma_tran_rbac(self):
 		"""DocType của app nằm ngoài ma trận RBAC là lỗi 9.3.1: cả lượt đồng bộ quyền bị bỏ qua.

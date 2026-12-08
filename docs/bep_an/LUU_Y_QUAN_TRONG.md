@@ -39,6 +39,8 @@ Cả hai đường đều làm:
    (`suat_an.chot_suat_an_hang_ngay`, cron `30 9 * * *`) thay chỗ.
 4. `/api/method/bep_an_ngay` mà trang `/bep-an` gọi vẫn chạy: `override_whitelisted_methods` trỏ
    tên cũ sang `bep_an.api.bep_an_ngay`.
+5. Người dùng / Module Profile đang **chặn module HR** được chặn thêm module Bep An (mục "Chặn module"
+   dưới đây).
 
 Đã thử cả hai đường trên site đối chứng có dữ liệu mẫu (phiếu suất ăn có dòng con, báo ăn, phiếu
 quỹ đã gửi / nháp, Lunch Settings có bảng con):
@@ -92,6 +94,37 @@ script, báo cáo... với `tests/goc/`; có khác thì chép lại và sinh l�
 
 Báo cáo, thẻ số, biểu đồ, web form, web page, workspace thì ngược lại: Frappe giữ bản trong
 database nếu nó mới hơn hoặc bằng file.
+
+## Chặn module (Block Module) và thanh bên
+
+Frappe ẩn workspace trên thanh bên (và thẻ số, biểu đồ trong danh sách) theo **module của bản ghi**:
+module nằm trong danh sách chặn của người dùng thì không hiện. Trên site gốc mọi thứ của Bếp ăn mang
+module HR, nên ai bị chặn HR thì không thấy workspace "Bếp ăn". Sau khi đổi sang module Bep An, danh
+sách chặn cũ không còn tác dụng với chúng nữa.
+
+Vì vậy `chuyen_sang_app.chep_chan_module` (patch khi migrate, `after_install` khi install-app) thêm
+dòng chặn "Bep An" cho mọi người dùng và Module Profile đang chặn "HR". Ghi thẳng dòng con, không lưu
+người dùng / hồ sơ (lưu Module Profile sẽ ghi đè danh sách chặn riêng của từng người). Chạy lại không
+thêm dòng.
+
+Bản sao lưu cấu hình site gốc ngày 04/12/2026 có 4 Module Profile chặn HR: "User project", "MVL PDA",
+"Sale-Classic-crmOnly", "Customer". Người dùng có thể bị chặn trực tiếp mà không qua hồ sơ, nên patch
+đọc bảng Block Module chứ không dựa vào danh sách này.
+
+Đã thử trên site nhân bản từ site đối chứng (chưa cài app, Bếp ăn thuộc HR), thêm một Module Profile
+và một người dùng chặn HR (vai trò "Bếp ăn"), rồi `install-app`: trước và sau, người bị chặn không
+thấy workspace "Bếp ăn", người không bị chặn thì thấy. Chỉ chặn HR mà không chép thì sau khi lên app
+người bị chặn **thấy** workspace (đã kiểm). `test_noi_day.test_chep_chan_module` giữ phép thử này.
+
+Từ nay chặn HR **không** còn kéo theo Bếp ăn: muốn ẩn Bếp ăn với một người mới thì chặn cả "Bep An".
+
+Khác biệt còn lại, không chép được: Frappe chỉ cho người dùng mở workspace của module mà họ đọc được
+ít nhất một DocType (không phải bảng con), Page hoặc Report thuộc module đó. Trên site gốc module HR
+có DocType mà mọi người dùng desk đọc được, nên ai không bị chặn HR cũng thấy workspace "Bếp ăn". Sau
+khi lên app, chỉ người có quyền đọc một DocType / báo cáo của Bep An thấy nó: vai trò Employee (người
+dùng gắn hồ sơ nhân viên), Bếp ăn, HR Manager, Accounts Manager, System Manager. Người dùng không có
+vai trò nào trong số đó mất lối vào workspace, nhưng trên site gốc họ cũng không mở được lối tắt nào
+trong đó (mọi lối tắt, kể cả `/bao-an-trua/new`, cần quyền trên DocType Bếp ăn).
 
 ## Hai script đang TẮT trên site gốc
 
