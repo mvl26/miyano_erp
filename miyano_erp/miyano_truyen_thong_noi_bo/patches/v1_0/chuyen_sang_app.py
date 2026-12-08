@@ -109,6 +109,8 @@ def chep_chan_module():
 		dong.idx = frappe.db.count("Block Module", {"parenttype": r.parenttype, "parent": r.parent}) + 1
 		dong.db_insert()
 		co_roi.add((r.parenttype, r.parent))
+		# Thanh bên đọc người dùng qua get_cached_doc: xoá bản đệm để dòng mới có hiệu lực ngay.
+		frappe.clear_document_cache(r.parenttype, r.parent)
 		if r.parenttype == "User":
 			frappe.clear_cache(user=r.parent)
 

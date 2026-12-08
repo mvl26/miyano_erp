@@ -67,6 +67,13 @@ Cả hai đường đều làm:
    nữa; tắt để trên site không còn hai bản trông như cùng hiệu lực.
 5. Khối HTML "Mạng nội bộ - chuyển trang" được gieo nếu thiếu (có rồi thì giữ nguyên). Custom HTML
    Block không đồng bộ theo module nên module tự gieo từ `du_lieu/custom_html_block.json`.
+6. 5 bản dịch tiếng Việt của tên DocType ("Internal Announcement" -> "Thông báo nội bộ", "New Internal
+   Announcement", "Internal Announcement Department / Employee / Recipient") được gieo nếu thiếu từ
+   `du_lieu/translation.json`. Trên site gốc chúng là bản ghi Translation (tạo ngày 24 và 25/10/2026,
+   không có trong KIT_04; lấy từ bản sao lưu cấu hình site gốc ngày 04/12/2026). Site gốc đã có nên
+   giữ nguyên, kể cả khi người dùng đã sửa câu dịch; site mới thì có đúng 5 bản ghi như site gốc, nếu
+   không tên DocType hiện tiếng Anh. Gieo bản ghi (không đưa vào `translations/vi.csv`) vì bản ghi
+   Translation là thứ site gốc đang dùng và thắng bản dịch trong file của app.
 
 Module Def cũ "Truyền thông nội bộ" được **giữ lại, rỗng**: xoá nó là việc của quản trị, không cần cho
 module chạy (dòng chặn module cũ của người dùng vẫn trỏ vào nó).
@@ -193,11 +200,15 @@ quyền trên site gốc (site gốc không có Custom DocPerm nào cho chúng).
   ERP (Python 3.10 cho kết quả giống hệt).
 - `test_doi_chieu_site_goc.py`: chạy bộ kịch bản trên site cài app, so từng bước với kết quả gốc.
 - `test_cau_truc.py`: file JSON của module và bản có hiệu lực trên site (trường, thứ tự, thuộc tính,
-  quyền; nội dung thẻ số, biểu đồ, web page, workspace, khối HTML) so với `goc/`; patch không bỏ sót
-  bản ghi nào; chạy lại patch không ghi gì.
+  quyền; nội dung thẻ số, biểu đồ, web page, workspace, khối HTML) so với `goc/`; 5 bản dịch có trên
+  site, có hiệu lực và gieo lại không ghi đè; patch không bỏ sót bản ghi nào; chạy lại patch không ghi
+  gì.
 - `test_noi_day.py`: bảng "script gốc -> chỗ thay thế", controller gọi đúng hàm, API giữ đường dẫn cũ
   và chặn khách, form script, patch và hook cài đặt, tên module không trùng module cũ trong database,
   script cũ đã tắt, chép dòng chặn module, DocType có trong ma trận RBAC.
+
+Ngày 08/12/2026 (thêm bản dịch): nhân bản site đối chứng (chưa cài miyano_erp), `install-app` nhánh
+này: DocType thành của app, 5 bản dịch được gieo; ba file test đạt (9 + 12 + 1).
 
 Ghi lại kết quả chuẩn khi nghiệp vụ trên site gốc đổi trước ngày lên: chép lại vào `goc/`, chạy hai
 lệnh ở đầu `site_doi_chung.py` bằng Python 3.12, rồi sửa code cho test xanh trở lại.

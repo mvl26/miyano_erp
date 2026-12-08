@@ -184,6 +184,32 @@ class TestCauTruc(FrappeTestCase):
 			lech = _lech({k: v for k, v in goc.items() if k != "roles"}, that)
 			self.assertFalse(lech, f"Custom HTML Block {ten}: lệch site gốc:\n" + "\n".join(lech))
 
+	def test_ban_dich_nhu_site_goc(self):
+		"""5 bản ghi Translation (tên DocType) của site gốc có trên site và có hiệu lực."""
+		from miyano_erp.miyano_truyen_thong_noi_bo import setup
+
+		with open(
+			os.path.join(frappe.get_module_path(MODULE), "du_lieu", "translation.json"), encoding="utf-8"
+		) as f:
+			ban_dich = json.load(f)
+		self.assertEqual(len(ban_dich), 5)
+		self.assertIn("Internal Announcement", {r["source_text"] for r in ban_dich})
+		for r in ban_dich:
+			that = frappe.db.get_value(
+				"Translation",
+				{"language": r["language"], "source_text": r["source_text"], "context": ["is", "not set"]},
+				"translated_text",
+			)
+			self.assertEqual(that, r["translated_text"], r["source_text"])
+			self.assertEqual(frappe._(r["source_text"], lang=r["language"]), r["translated_text"])
+		# Gieo lại không ghi đè bản người dùng đã sửa.
+		ten = frappe.db.get_value("Translation", {"source_text": ban_dich[0]["source_text"]})
+		frappe.db.set_value("Translation", ten, "translated_text", "đã sửa trên site")
+		setup.gieo_ban_dich()
+		self.assertEqual(frappe.db.get_value("Translation", ten, "translated_text"), "đã sửa trên site")
+		self.assertEqual(frappe.db.count("Translation", {"source_text": ban_dich[0]["source_text"]}), 1)
+		frappe.db.rollback()
+
 	def test_patch_chuyen_du_moi_thu_cua_site_goc(self):
 		"""Không bản ghi nào của site gốc bị bỏ sót trong patch chuyển sang app."""
 		self.assertEqual(set(chuyen_sang_app.DOCTYPES), set(_doc("doctypes.json")))
