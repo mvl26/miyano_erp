@@ -143,7 +143,7 @@ là đoạn JS gốc). Patch `chuyen_bao_cao` chuyển bản ghi trên site chí
 
 ## Đợt 5 — mẫu in còn thiếu (bản xuất 04/12/2026)
 
-Thêm bốn mẫu in tạo tay của site chính vào `du_lieu/print_format.json` (tổng 16 mẫu):
+Thêm bốn mẫu in tạo tay của site chính vào `du_lieu/print_format.json` (tổng 17 mẫu, tính cả bản BBBG thứ hai bên dưới):
 
 | Mẫu in | Chứng từ | Ghi chú |
 |---|---|---|
@@ -153,15 +153,21 @@ Thêm bốn mẫu in tạo tay của site chính vào `du_lieu/print_format.json
 | Print barcode | Warehouse | Đọc trường `barcode` của kho; kho không có trường đó thì chỉ in tên |
 
 - "Phiếu mua hàng MVL" nay gieo ở trạng thái **tắt** như site chính (đợt đầu lấy từ site thử nên còn bật).
-- Site cài mới: `gieo_du_lieu` tạo cả 16 mẫu và hai mẫu in mặc định mới.
+- Site cài mới: `gieo_du_lieu` tạo cả 17 mẫu và hai mẫu in mặc định mới.
 - Site đã cài module từ trước: patch `gieo_mau_in_dot_2` tạo cái còn thiếu, không ghi đè mẫu đã có.
   Nếu chính patch vừa tạo "Phiếu mua hàng Miyano" thì tắt luôn "Phiếu mua hàng MVL".
 - Site chính: cả bốn mẫu và mẫu in mặc định đã có sẵn, patch không đổi gì.
 
-Chưa giải quyết: "Miyano - Phiếu xuất kho kiêm BBBG (V4)" trong app (lấy từ site thử ở đợt đầu, tiêu
-đề "PHIẾU XUẤT KHO KIÊM BIÊN BẢN BÀN GIAO", có dòng mẫu số 02-VT) khác bản site chính ngày 04/12
-(tiêu đề "PHIẾU GIAO HÀNG"). Cần người phụ trách xác nhận bản nào đúng. Site chính không bị ảnh
-hưởng vì mẫu đã có thì không ghi đè.
+**Hai bản phiếu xuất kho kiêm BBBG** (quyết định 08/12/2026: giữ cả hai):
+
+| Tên mẫu in | Nội dung | Nguồn |
+|---|---|---|
+| Miyano - Phiếu xuất kho kiêm BBBG (V4) | Tiêu đề "PHIẾU GIAO HÀNG" | Site chính 04/12; vẫn là mẫu in mặc định của Delivery Note |
+| Miyano - Phiếu xuất kho kiêm BBBG (02-VT) | Tiêu đề "PHIẾU XUẤT KHO KIÊM BIÊN BẢN BÀN GIAO", có dòng mẫu số 02-VT | Site thử (bản app gieo dưới tên V4 ở đợt đầu) |
+
+- Site chính: bản V4 đã có nên giữ nguyên; patch tạo thêm bản 02-VT (một mẫu in mới xuất hiện trong danh sách chọn).
+- Site đã được module gieo từ đợt đầu: bản V4 trên site đó đang mang nội dung 02-VT và KHÔNG bị ghi đè.
+  Muốn đúng như site chính thì xoá mẫu V4 trên site đó rồi chạy lại `setup.gieo_mau_in()`.
 
 Không chuyển: hai mẫu "BCTC TT99 - …" gắn với hai báo cáo TT99 cũ không có trong app (module Kế
 toán VN có báo cáo B01/B02 riêng); tám mẫu của cổng khách hàng (thuộc miyano_portal); "IRS 1099 Form".

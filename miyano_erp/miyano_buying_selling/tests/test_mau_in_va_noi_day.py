@@ -16,6 +16,7 @@ GOC = os.path.join(os.path.dirname(__file__), "goc")
 MAU_IN_CUA_PORTAL = {"Miyano - Xác nhận đơn hàng", "Miyano - Yêu cầu báo giá"}
 # Mẫu in trên chứng từ kho không có khách / NCC: in thử ở `test_mau_in_kho_in_duoc_tren_erpnext_goc`.
 MAU_IN_KHO = {"Stock Entry", "Stock Reconciliation", "Warehouse"}
+BBBG = "Miyano - Phiếu xuất kho kiêm BBBG (V4)"
 # Mẫu in mặc định thêm ở đợt mẫu in (bản xuất site chính 04/12/2026).
 MAC_DINH_DOT_MAU_IN = {
 	"Purchase Order": "Phiếu mua hàng Miyano",
@@ -39,9 +40,9 @@ def _tao(doctype, ten, **gia_tri):
 
 
 class TestMauIn(FrappeTestCase):
-	def test_du_16_mau_in_noi_dung_nhu_site_goc(self):
+	def test_du_17_mau_in_noi_dung_nhu_site_goc(self):
 		mau = setup._doc_json("print_format.json")
-		self.assertEqual(len(mau), 16)
+		self.assertEqual(len(mau), 17)
 		for m in mau:
 			db = frappe.db.get_value(
 				"Print Format",
@@ -172,6 +173,18 @@ class TestMauIn(FrappeTestCase):
 		)
 		self.assertIn("_MB-IN-1", html)
 		self.assertIn(kho, frappe.get_print("Warehouse", kho, print_format="Print barcode"))
+
+	def test_hai_ban_phieu_xuat_kho_kiem_bbbg(self):
+		"""Tên gốc mang nội dung site chính ("PHIẾU GIAO HÀNG") và vẫn là mẫu in mặc định; bản lấy từ
+		site thử ở đợt đầu (mẫu số 02-VT) được giữ dưới tên riêng."""
+		mau = {m["name"]: m for m in setup._doc_json("print_format.json")}
+		site_chinh, site_thu = BBBG, "Miyano - Phiếu xuất kho kiêm BBBG (02-VT)"
+		self.assertIn("PHIẾU GIAO HÀNG</div>", mau[site_chinh]["html"])
+		self.assertNotIn("Mẫu số: 02 - VT", mau[site_chinh]["html"])
+		self.assertIn("PHIẾU XUẤT KHO KIÊM BIÊN BẢN BÀN GIAO</div>", mau[site_thu]["html"])
+		self.assertIn("Mẫu số: 02 - VT", mau[site_thu]["html"])
+		self.assertEqual((mau[site_chinh].get("disabled") or 0, mau[site_thu].get("disabled") or 0), (0, 0))
+		self.assertEqual(frappe.get_meta("Delivery Note").default_print_format, site_chinh)
 
 	def test_mau_in_mac_dinh_dot_mau_in(self):
 		form = setup._form()["property_setters"]

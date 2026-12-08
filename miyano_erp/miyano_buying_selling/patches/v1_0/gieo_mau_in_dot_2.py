@@ -3,7 +3,8 @@
 """Bốn mẫu in mua hàng / kho còn thiếu ("Phiếu mua hàng Miyano", "PHIẾU NHẬP KHO", "Biên bản
 kiểm kê MVL", "Print barcode") và mẫu in mặc định của Đơn mua hàng, Kiểm kê kho — cho site đã
 cài module trước khi có các mẫu này. Chỉ tạo cái còn thiếu: trên site chính các mẫu và mẫu in
-mặc định đã có sẵn nên patch không đổi gì.
+mặc định đó đã có sẵn nên không bị đổi; thứ duy nhất được tạo thêm ở đó là "Miyano - Phiếu xuất
+kho kiêm BBBG (02-VT)" — bản thứ hai của phiếu xuất kho kiêm BBBG, giữ song song với bản đang dùng.
 
 Site nào vừa được tạo "Phiếu mua hàng Miyano" ở đây tức là mẫu in của nó do module gieo từ đợt đầu,
 khi "Phiếu mua hàng MVL" còn được gieo ở trạng thái bật. Trên site chính mẫu cũ đó đã tắt (đã thay

@@ -12,8 +12,10 @@ Ba nguồn, đều lấy từ site gốc và bản erpnext đã sửa, không vi
   lệch 1 đồng giữa các chứng từ, nới tên hàng một nửa thì lỗi cắt chuỗi khi tạo chứng từ kế.
 - `du_lieu/form.json` — trường tuỳ biến và Property Setter còn lại của các form mua/bán
   (cột trên lưới, thứ tự sắp xếp danh sách, mẫu in mặc định).
-- `du_lieu/print_format.json` — 16 mẫu in tạo trên site gốc (12 mẫu đợt đầu; đợt mẫu in thêm
-  "Phiếu mua hàng Miyano", "PHIẾU NHẬP KHO", "Biên bản kiểm kê MVL", "Print barcode"). Hai mẫu "Miyano - Xác nhận đơn
+- `du_lieu/print_format.json` — 17 mẫu in: 16 mẫu tạo trên site gốc (12 mẫu đợt đầu; đợt mẫu in
+  thêm "Phiếu mua hàng Miyano", "PHIẾU NHẬP KHO", "Biên bản kiểm kê MVL", "Print barcode") và
+  "Miyano - Phiếu xuất kho kiêm BBBG (02-VT)" — bản của site thử, giữ song song với bản site chính.
+  Hai mẫu "Miyano - Xác nhận đơn
   hàng" và "Miyano - Yêu cầu báo giá" gọi hàm Jinja `la_dong_giu_cho` của miyano_portal nên
   thuộc về app đó, không nằm ở đây.
 
