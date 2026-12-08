@@ -26,7 +26,10 @@ class TestCaiDatTBYT(FrappeTestCase):
 		frappe.clear_cache()
 
 	def test_hook_duoc_dang_ky(self):
-		self.assertIn("miyano_erp.tbyt.cai_dat.before_install", frappe.get_hooks("before_install", app_name="miyano_erp"))
+		self.assertIn(
+			"miyano_erp.tbyt.cai_dat.before_install",
+			frappe.get_hooks("before_install", app_name="miyano_erp"),
+		)
 
 	def test_nhuong_module_def_cua_erpnext(self):
 		"""Dòng cũ của erpnext bị xoá, rồi Frappe tạo lại được cho miyano_erp không lỗi trùng."""
@@ -41,14 +44,18 @@ class TestCaiDatTBYT(FrappeTestCase):
 	def test_giu_nguyen_khi_module_def_da_thuoc_app(self):
 		truoc = frappe.db.get_value("Module Def", "TBYT", ["app_name", "creation"], as_dict=True)
 		cai_dat.before_install()
-		self.assertEqual(frappe.db.get_value("Module Def", "TBYT", ["app_name", "creation"], as_dict=True), truoc)
+		self.assertEqual(
+			frappe.db.get_value("Module Def", "TBYT", ["app_name", "creation"], as_dict=True), truoc
+		)
 
 	def test_doctype_tbyt_van_tro_dung_module_sau_khi_nhuong(self):
 		frappe.db.set_value("Module Def", "TBYT", "app_name", "erpnext", update_modified=False)
+		so_ban_ghi = frappe.db.count("TBYT Document Type")
 		cai_dat.before_install()
 		_tao_lai_nhu_install_app()
 		self.assertEqual(frappe.db.get_value("DocType", "TBYT Document Type", "module"), "TBYT")
-		self.assertTrue(frappe.db.exists("TBYT Document Type", {}))
+		# Chỉ xoá dòng Module Def, không đụng DocType hay dữ liệu của module.
+		self.assertEqual(frappe.db.count("TBYT Document Type"), so_ban_ghi)
 
 	def test_khong_nhuong_thi_install_app_loi_trung(self):
 		"""Khoá nguyên nhân: thiếu before_install thì install-app gặp đúng lỗi đã thấy."""
