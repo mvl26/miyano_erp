@@ -168,12 +168,26 @@
    "Sales Order List - Cot hien thi"
   ]
  },
+ "stock_entry.js": {
+  "doctype": "Stock Entry",
+  "view": "Form",
+  "scripts": [
+   "Stock Entry - Che do do dung van phong"
+  ]
+ },
  "stock_entry_list.js": {
   "doctype": "Stock Entry",
   "view": "List",
   "scripts": [
    "Stock Entry List - Hien thi day du ten",
    "Stock Entry List - To mau theo trang thai"
+  ]
+ },
+ "stock_reconciliation.js": {
+  "doctype": "Stock Reconciliation",
+  "view": "Form",
+  "scripts": [
+   "Stock Reconciliation - Che do do dung van phong"
   ]
  },
  "stock_reconciliation_list.js": {
@@ -189,6 +203,13 @@
   "scripts": [
    "Supplier Quotation List - Hien thi day du ten",
    "Supplier Quotation List - To mau theo trang thai"
+  ]
+ },
+ "item.js": {
+  "doctype": "Item",
+  "view": "Form",
+  "scripts": [
+   "Item - Mac dinh do dung van phong"
   ]
  }
 }
