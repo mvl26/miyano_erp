@@ -20,6 +20,8 @@ miyano_erp.access.patches.chuyen_module_access
 miyano_erp.patches.v1_0.setup_debt_reconciliation
 miyano_erp.patches.v1_0.mark_default_item_supplier
 miyano_erp.supply_notification.patches.v1_0.gieo_lan_dau
+# Thông báo: workspace "Thong Bao" lỗi, đã bỏ khỏi app; xoá bản ghi còn lại trên site.
+miyano_erp.supply_notification.patches.v1_0.xoa_workspace_thong_bao
 # Hợp đồng: tắt Server Script / Client Script cũ (logic đã vào code), gieo dữ liệu lần đầu.
 miyano_erp.contract_management.patches.v1_0.tat_script_cu
 miyano_erp.contract_management.patches.v1_0.gieo_lan_dau

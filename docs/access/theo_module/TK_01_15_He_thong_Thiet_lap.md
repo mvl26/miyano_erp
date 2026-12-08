@@ -163,7 +163,6 @@
 | Workspace (tên trên site) | Roles |
 |---|---|
 | Home, Tools | mọi user nội bộ |
-| Thong Bao | SNA |
 | Website | WM, MK |
 | Integrations, Manufacturing, Build, Users, Welcome Workspace | SYS |
 | IMM Operations | assetcore – ngoài phạm vi |
