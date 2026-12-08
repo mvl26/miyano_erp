@@ -171,6 +171,9 @@ before_install = [
 	"miyano_erp.warehouse_operations.setup.before_install",
 	# Thông báo chuỗi cung ứng: như trên, và ghi nhớ module có mới với site hay không.
 	"miyano_erp.supply_notification.setup.before_install",
+	# TBYT: như trên. Thiếu bước này thì install-app trên site production dừng vì
+	# Module Def "TBYT" của erpnext đã có (DuplicateEntryError).
+	"miyano_erp.tbyt.cai_dat.before_install",
 	# Hợp đồng: ghi nhớ site đã có nghiệp vụ hợp đồng hay chưa (để gieo dữ liệu một lần).
 	"miyano_erp.contract_management.setup.before_install",
 	# Jira: vai trò Jira Manager / Jira User phải có trước khi đồng bộ DocType và
