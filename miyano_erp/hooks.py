@@ -135,6 +135,8 @@ after_install = [
 	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
 	# chưa từng có module. Site đã có module thì không gieo lại.
 	"miyano_erp.supply_notification.setup.after_install",
+	# Bot Telegram: Telegram ID trên Liên hệ, Tên hay gọi trên Mặt hàng.
+	"miyano_erp.miyano_telegram.setup.after_migrate",
 ]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
@@ -148,6 +150,9 @@ after_migrate = [
 	"miyano_erp.miyano_einvoice.setup.after_migrate",
 	# Thông báo chuỗi cung ứng: chỉ vai trò mà code cần và xoá cache, không gieo dữ liệu.
 	"miyano_erp.supply_notification.setup.after_migrate",
+	# Bot Telegram: Telegram ID trên Liên hệ, Tên hay gọi trên Mặt hàng (site cũ đã có
+	# thì chỉ cập nhật, giữ dữ liệu).
+	"miyano_erp.miyano_telegram.setup.after_migrate",
 ]
 
 # Uninstallation
