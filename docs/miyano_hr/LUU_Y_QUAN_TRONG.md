@@ -34,9 +34,8 @@ Mua bán, Helpdesk, Hành chính), nên cả năm đều được nối như sit
 
 ## KHÔNG nằm trong module này
 
-- Các trường khác của site chính trên Employee, Department, Attendance Request, Expense Claim,
-  Travel Request (mã nhân viên, miễn chấm công, buổi nửa ngày, công tác…), `workflow_state`,
-  DocType "Business Trip": chưa chuyển.
+- Các trường, Property Setter, List View Settings nhân sự còn lại của site chính: đã chuyển ở
+  đợt 2 (mục cuối). Phần không chuyển và lý do cũng ghi ở đó.
 - Script đang tắt "Employee - Cấp Mã nhân viên MVL-HR", "Nhắc check in và check out", "In words
   expense invoice": không chuyển.
 - Workspace và các khối khác đang dùng "Employment Contract" (bảng điều khiển hợp đồng): thuộc
@@ -52,6 +51,10 @@ Mỗi hàm được so với chính script gốc chạy trong sandbox Server Scr
 - `tests/test_lich_thang.py`: 37 tổ hợp người xem × phạm vi (lãnh đạo, trưởng bộ phận, nhân viên,
   người đã nghỉ, người không có hồ sơ). Bài này tự bỏ qua trên site không có hrms.
 - `tests/test_cham_cong_va_noi_day.py`: 7 tình huống người duyệt; cấu trúc, hook, API, patch.
+- `tests/test_tuy_bien_con_lai.py` (đợt 2): Property Setter có hiệu lực trên meta; chỉ tạo cái
+  còn thiếu, giữ Property Setter người dùng đã đổi giá trị, chạy lại không tạo thêm; bỏ qua trường
+  không có trên site; List View Settings gieo cái thiếu, không đè cái đã có; dữ liệu không chứa
+  phần do RBAC hay hrms quản lý.
 
 Chưa kiểm: hai file JS và khối lịch tháng trên trình duyệt; mẫu in HĐLĐ mới kiểm nội dung được
 gieo đúng, chưa in thử.
@@ -81,3 +84,81 @@ Bảy mẫu in tạo tay, gieo cái còn thiếu ở mọi lần migrate (hrms c
   Chép nguyên để giống site chính, không sửa.
 - Mẫu in mặc định của Salary Slip trên site chính là "Phiếu lương MVL"; mẫu này không nằm trong
   bản xuất mẫu in tạo tay nên không có trong app.
+
+## Đợt 2 — tuỳ biến nhân sự còn lại trong database (bản xuất 04/12/2026)
+
+Rà toàn bộ phần nhân sự của bản erpnext đã sửa (code) và của database site chính, so với `develop`
+và các nhánh đang mở ngày 08/12/2026. Đợt này chuyển phần chưa có ở đâu:
+
+| Nội dung | Trên site chính | Nay ở đâu |
+|---|---|---|
+| "Mã nhân viên" (`custom_employee_code`, duy nhất, chỉ đọc), "Không đưa vào bảng công" (`custom_exclude_from_attendance_sheet`) | Custom Field tạo tay trên Employee | `du_lieu/tuy_bien.json` → `custom_fields` |
+| "Bank Account" (`custom_bank`), "Tài khoản yêu cầu" / "Tên người yêu cầu" (`custom_nguoi_yeu_cau`, `custom_ten_nguoi_yeu_cau`) | Custom Field tạo tay trên Expense Claim | như trên |
+| 23 Property Setter cột danh sách, ẩn, bắt buộc: Employee (cột danh sách, ẩn Employee Number, bắt buộc Naming Series), Department, Attendance, Employee Checkin, Expense Claim, Leave Allocation, Salary Slip, Shift Location (ẩn nút lấy toạ độ) | Property Setter (Customize Form, List Settings) | `du_lieu/tuy_bien.json` → `property_setters`, dựng bởi `setup.dam_bao_property_setter` |
+| Thứ tự trường trên form Expense Claim, Travel Request | Property Setter `field_order` | như trên |
+| Cột và tuỳ chọn danh sách của 7 DocType: Attendance, Department, Employee, Employee Checkin, Expense Claim, Leave Allocation, Salary Slip | List View Settings | `du_lieu/tuy_bien.json` → `list_view_settings`, gieo bởi `setup.gieo_list_view_settings` |
+
+Cách dựng:
+
+- Chạy ở `after_install` và mọi lần `migrate`, chỉ tạo cái còn thiếu (hrms có thể được cài sau).
+  Property Setter đã có (kể cả khác giá trị) và List View Settings đã có là lựa chọn của người
+  dùng: giữ nguyên. Trên site chính mọi thứ đã có nên lên app không đổi gì.
+- Property Setter bị bỏ qua khi DocType hoặc trường chưa có trên site: không cài hrms; trường
+  `verification_image` của Employee Checkin chỉ có trong bản hrms đã sửa; hai trường BHXH (dưới).
+  Cũng bỏ qua khi trường đã mang đúng giá trị.
+- Không lấy 29 Property Setter trùng giá trị chuẩn của ERPNext / hrms gốc (naming series
+  `HR-EMP-`, `HR-EXP-.YYYY.-`…, cột Employee Name…): trên site mới chúng không đổi gì.
+- Cột "Lương đóng BHXH" / "Mã chính sách BHXH" của danh sách Employee chỉ được đặt khi hai trường
+  đó đã có. Hai trường do nhánh `feat/miyano-core-tach-sua-erpnext` tạo; nếu `after_migrate` của
+  module này chạy trước thì lần migrate sau mới đặt.
+- "Không đưa vào bảng công" đặt sau `custom_exempt_from_checkin` (trường của bản hrms đã sửa).
+  Trên hrms gốc không có trường đó, Frappe đặt trường xuống cuối form.
+- "Mã nhân viên" do Server Script "Employee - Cấp Mã nhân viên MVL-HR" điền; script này đang tắt
+  trên site chính và không chuyển. Trường được chuyển để giữ dữ liệu đã cấp; mã mới hiện không ai
+  điền.
+
+### Hiện trạng phần nhân sự (rà ngày 08/12/2026)
+
+Code bản erpnext đã sửa (`mvl26/erpnext` `develop` 95890ea, so với v15.83.0) chỉ sửa ba DocType
+nhân sự trong `setup/doctype`:
+
+| Sửa trong code erpnext | Ở đâu |
+|---|---|
+| Employee: 4 trường (số người phụ thuộc, lương đóng BHXH, mã chính sách BHXH, mã số thuế), `autoname`, bớt lựa chọn tình trạng hôn nhân | Nhánh `feat/miyano-core-tach-sua-erpnext`, chưa merge. Nhánh `feat/missing-funtional` cũng tạo 3 trường đầu (module Vietnam Accounting): hai nhánh trùng nhau, phải chọn một khi gộp |
+| `precision = 0`: Employee.ctc, Employee External Work History.salary, Vehicle.vehicle_value | `develop`, `miyano_buying_selling/du_lieu/lam_tron.json` |
+| Phạm vi hồ sơ nhân sự của RBAC (`permission_query_conditions`, `has_permission` trên 35 DocType) | `develop`, module `access` |
+
+Database site chính:
+
+| Phần | Ở đâu |
+|---|---|
+| Hợp đồng lao động, chấm công, lịch tháng, Travel Request, 8 mẫu in | `develop`, đợt 1 của module này |
+| Kiểm tra đồng phục & 5S | `develop`, module Miyano Office |
+| 12 workspace nhân sự (workspace "Bếp ăn" đi cùng nhánh bếp ăn), khối HTML trang chủ, báo cáo "khoản tạm ứng" và "Weekly Reminder Trigger Report" | `develop`, module Miyano Workspace, Miyano Reports |
+| Custom DocPerm; Property Setter `permlevel`, `reqd`, `default`; 11 Workflow `WF-*` và "Cong Tac Approval" cùng trường `workflow_state` | `develop`, ma trận RBAC (`access/permissions/matrix/doctypes_hrms.json`, `workflows.json`) |
+| Bếp ăn: 6 DocType, các Server Script, 3 báo cáo, workspace, web form | Nhánh `feat/bep-an-miyano`, chưa merge |
+| Trường tạo tay, Property Setter, List View Settings còn lại | Đợt 2 này |
+
+Không chuyển:
+
+- **Của bản hrms đã sửa (`mvl26/hrms`), do code của nó tạo:** các trường `custom_*` trên
+  Attendance, Leave Application, Leave Type, Salary Slip, Salary Structure Assignment, Shift Type,
+  Employee Checkin, Employee (số CCCD, số sổ BHXH, miễn chấm công, tự chấm ăn trưa), Expense
+  Claim (`custom_business_trip`), Attendance Request (`custom_half_day_session`, lựa chọn lý do);
+  DocType Business Trip, Monthly Attendance Sheet; mẫu in "Phiếu lương MVL" và mặc định của nó.
+  Thuộc đợt tách fork hrms sang `miyano_hrm`.
+- Hai trường Shift Type `custom_half_day_grace_minutes`, `custom_half_day_min_fraction`: bản hrms
+  đã sửa đã bỏ (thay bằng luật giờ, `docs/spec/flex-shift-and-timekeeping-pipeline.md` của hrms).
+  Còn trong database site chính nhưng không code nào đọc.
+- Salary Slip `rounded_total` ẩn / hiện: Payroll Settings của hrms ghi.
+- Đang tắt trên site chính: Server Script "In words expense invoice", "Employee - Cấp Mã nhân viên
+  MVL-HR", "Nhắc check in và check out"; Client Script "Check IP device - Employee checkin", "In
+  words expense invoice"; Notification "Bắn thông báo check-in/out"; Auto Email Report "Nhắc nhở
+  báo cáo tuần", "Nhắc nhở báo cáo tháng" (gắn danh sách người nhận).
+- DocType tạo tay "Document Record": rỗng (một Section Break), 0 bản ghi, chỉ System Manager.
+- Email Template của hrms (Leave…, Interview…, Exit Questionnaire…): hrms tự tạo khi cài.
+- Bản dịch (Translation): chuyển chung cho mọi module ở bước sau (`docs/upgrade_v16/`).
+
+Chưa kiểm: tạo 5 trường trên site thật (cần `migrate`); phần trên DocType của hrms (Expense
+Claim, Attendance…) vì bench thử không có hrms. Phần trên Employee, Department chạy thử trên site
+không có hrms, trong một giao dịch rồi hoàn lại.
