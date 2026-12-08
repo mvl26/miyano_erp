@@ -153,6 +153,32 @@ after_install = [
 	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
 	# chưa từng có module. Site đã có module thì không gieo lại.
 	"miyano_erp.supply_notification.setup.after_install",
+<<<<<<< Updated upstream
+=======
+	# Hợp đồng: trường tuỳ biến, vai trò; site chưa có nghiệp vụ thì gieo Loại hợp đồng,
+	# phân quyền và khối HTML của workspace MỘT lần.
+	"miyano_erp.contract_management.setup.after_install",
+	# Jira: field Jira trên Task (và HD Ticket nếu site có helpdesk).
+	"miyano_erp.miyano_jira.setup.after_migrate",
+	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
+	"miyano_erp.miyano_buying_selling.setup.after_install",
+	# Nhận diện: tên ứng dụng "Miyano ERP", bỏ bốn mục Help trỏ ra ngoài của erpnext.
+	"miyano_erp.miyano_erp.branding.apply",
+	# TBYT: danh mục 23 loại chứng từ và quy tắc theo phân loại (bên fork là patch của erpnext).
+	"miyano_erp.tbyt.setup.setup_tbyt_masters",
+	# Kế toán VN: số người phụ thuộc, lương đóng BHXH, mã chính sách BHXH trên Employee.
+	"miyano_erp.vietnam_accounting.employee_fields.ensure",
+]
+
+before_migrate = [
+	# Module Def cho module không có DocType (Miyano Material Code, Miyano Buying Selling):
+	# migrate không tự tạo, thiếu thì lưu báo cáo của module lỗi LinkValidationError và
+	# Custom Field / Property Setter không gắn được module.
+	"miyano_erp.module_defs.ensure",
+	# Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
+	# Jira Settings / Jira Issue / Workspace Jira.
+	"miyano_erp.miyano_jira.setup.ensure_roles",
+>>>>>>> Stashed changes
 ]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
