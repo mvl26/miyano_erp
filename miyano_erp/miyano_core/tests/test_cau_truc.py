@@ -28,7 +28,13 @@ class TestCauTruc(FrappeTestCase):
 	def test_property_setter_co_hieu_luc(self):
 		for ps in setup._du_lieu()["property_setters"]:
 			nhan = f"{ps['doc_type']}.{ps['field_name']}.{ps['property']}"
-			self.assertTrue(setup._co_property_setter(ps["doc_type"], ps["field_name"], ps["property"]), nhan)
+			ten = setup._co_property_setter(ps["doc_type"], ps["field_name"], ps["property"])
+			self.assertTrue(ten, nhan)
+			co_san = frappe.db.get_value("Property Setter", ten, ["module", "value"], as_dict=True)
+			if str(co_san.value) != str(ps["value"]):
+				# Tuỳ biến người dùng có từ trước: giữ giá trị, không nhận về module của app.
+				self.assertNotEqual(co_san.module, setup.MODULE, nhan)
+				continue
 			meta = frappe.get_meta(ps["doc_type"])
 			gia_tri = (
 				meta.get_field(ps["field_name"]).get(ps["property"])
@@ -36,6 +42,30 @@ class TestCauTruc(FrappeTestCase):
 				else meta.get(ps["property"])
 			)
 			self.assertEqual(str(gia_tri), str(ps["value"]), nhan)
+
+	def test_khong_nhan_property_setter_cua_nguoi_dung(self):
+		"""Property Setter người dùng tạo, khác giá trị bản đã sửa: giữ giá trị, không gắn module app."""
+		ps = next(p for p in setup._du_lieu()["property_setters"] if p["property"] == "label")
+		loc = {"doc_type": ps["doc_type"], "field_name": ps["field_name"], "property": ps["property"]}
+		frappe.db.delete("Property Setter", loc)
+		nguoi_dung = frappe.get_doc(
+			{
+				"doctype": "Property Setter",
+				"doctype_or_field": "DocField",
+				**loc,
+				"value": "Nhãn người dùng tự đặt",
+				"property_type": ps["property_type"],
+			}
+		).insert(ignore_permissions=True)
+		frappe.db.set_value("Property Setter", nguoi_dung.name, "module", None, update_modified=False)
+		setup.dam_bao_property_setter()
+		self.assertEqual(
+			frappe.db.get_value("Property Setter", nguoi_dung.name, ["value", "module"]),
+			("Nhãn người dùng tự đặt", None),
+		)
+		self.assertEqual(frappe.db.count("Property Setter", loc), 1)
+		frappe.db.rollback()
+		frappe.clear_cache(doctype=ps["doc_type"])
 
 	def test_share_balance_giu_cot_so_le(self):
 		"""Gốc là Int; bản đã sửa là Currency. Cột phải là decimal, không phải int."""

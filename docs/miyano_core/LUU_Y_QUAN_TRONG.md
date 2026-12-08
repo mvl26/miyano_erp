@@ -38,7 +38,9 @@ Cùng nhánh, ngoài module này:
 ## Cách dựng
 
 - `setup.dam_bao_cau_truc` chạy khi cài app và mỗi lần migrate, **chỉ tạo cái còn thiếu**.
-  Property Setter / trường người dùng đã chỉnh qua Customize Form không bị ghi đè. Tên app chỉ
+  Property Setter / trường người dùng đã chỉnh qua Customize Form không bị ghi đè. Property
+  Setter có sẵn chỉ được gắn module Miyano Core khi **cùng giá trị** với bản đã sửa; khác giá trị
+  là tuỳ biến của người dùng, gắn module app thì `uninstall-app miyano_erp` sẽ xoá nó. Tên app chỉ
   đổi khi đang là "ERPNext" hoặc trống.
 - Workspace, báo cáo, biểu đồ giữ nguyên `modified` của bản đã sửa (riêng "Today task" đổi
   module sang Miyano Core nên đặt `modified` mới). Frappe chỉ nhập tệp mới hơn bản trong
@@ -61,6 +63,15 @@ Cùng nhánh, ngoài module này:
   DocType "mồ côi" (đã thấy trên site thử: 4 DocType FS, Jira Issue, Jira Settings, MVL Approval
   Limits). Bảng dữ liệu và giá trị Singles KHÔNG bị xoá; install-app miyano_erp tạo lại DocType
   từ JSON. Không mất dữ liệu, nhưng giữa hai bước các form đó không mở được.
+- **Nhãn Task trên site gốc vẫn là tiếng Anh**: bản sao lưu cấu hình site gốc ngày 04/12/2026 có
+  3 Property Setter tạo bằng Customize Form ngày 25/02/2026, nhãn "Expected Start Date",
+  "Expected End Date", "Expected Time (in hours)" cho `exp_start_date`, `exp_end_date`,
+  `expected_time`. Chúng đang thắng nhãn tiếng Việt trong JSON của bản đã sửa, và module giữ
+  nguyên chúng, nên sau khi lên nhãn hiển thị không đổi. Site mới nhận nhãn tiếng Việt. Muốn
+  site gốc hiện tiếng Việt thì xoá đúng 3 bản ghi Property Setter đó (`Task-exp_start_date-label`,
+  `Task-exp_end_date-label`, `Task-expected_time-label`) rồi migrate; KHÔNG dùng "Reset to
+  defaults" của Customize Form (xoá mọi tuỳ biến của Task).
+  Property Setter "Task-subject-length" của site gốc cùng giá trị với bản đã sửa.
 - Hai Server Script email cũ bị tắt (không xoá) ở patch `tat_script_email_cu`.
 - Workspace "Selling" / "ERPNext Settings" / "ERPNext Integrations" bị xoá ở mỗi lần migrate
   (ERPNext gốc tạo lại chúng mỗi lần).
@@ -80,7 +91,8 @@ Cùng nhánh, ngoài module này:
 
 ## Kiểm chứng
 
-- `tests/test_cau_truc.py`: trường, Property Setter có hiệu lực trên meta, cột Share Balance
+- `tests/test_cau_truc.py`: trường, Property Setter có hiệu lực trên meta (trừ tuỳ biến của người
+  dùng có từ trước, phải giữ giá trị và không bị gắn module app), cột Share Balance
   là decimal, thứ tự Task, General Ledger, workspace bị xoá lại sau khi migrate tạo lại, tên
   app, menu trợ giúp, chân email, Connections hóa đơn bán, hook email; chạy lại không tạo thêm.
 - `tests/test_core_patches.py`, `tests/test_dong_bo.py`, `tests/test_branding.py`,

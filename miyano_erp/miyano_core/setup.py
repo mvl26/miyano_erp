@@ -111,12 +111,18 @@ def dam_bao_property_setter():
 
 	Không so vì trước khi đổi sang ERPNext gốc, DocField còn mang giá trị của bản đã sửa:
 	bỏ qua lúc đó thì sau khi đổi sẽ thiếu (xem `before_migrate`).
+
+	Property Setter đã có (người dùng tạo bằng Customize Form) thì giữ nguyên giá trị: nó đang có
+	hiệu lực trên site. Chỉ nhận về module khi cùng giá trị với bản đã sửa; khác giá trị là tuỳ biến
+	của người dùng, gắn module của app thì `uninstall-app` sẽ xoá nó. Site gốc (sao lưu 04/12/2026)
+	có 3 cái như thế: nhãn tiếng Anh của Task exp_start_date / exp_end_date / expected_time.
 	"""
 	module = _module()
 	doi_cot = set()
 	for ps in _du_lieu()["property_setters"]:
 		if ten := _co_property_setter(ps["doc_type"], ps["field_name"], ps["property"]):
-			if module and not frappe.db.get_value("Property Setter", ten, "module"):
+			co_san = frappe.db.get_value("Property Setter", ten, ["module", "value"], as_dict=True)
+			if module and not co_san.module and str(co_san.value) == str(ps["value"]):
 				frappe.db.set_value("Property Setter", ten, "module", module, update_modified=False)
 			continue
 		frappe.get_doc(
