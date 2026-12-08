@@ -1,0 +1,3257 @@
+{
+ "BC01 lịch hết hạn và thanh toán 90 ngày": {
+  "ok": {
+   "cot": [
+    [
+     "date",
+     "Ngày",
+     "Date"
+    ],
+    [
+     "kind",
+     "Loại sự kiện",
+     "Data"
+    ],
+    [
+     "contract",
+     "Hợp đồng",
+     "Dynamic Link"
+    ],
+    [
+     "doctype",
+     "Doctype",
+     "Data"
+    ],
+    [
+     "title",
+     "Tiêu đề",
+     "Data"
+    ],
+    [
+     "party",
+     "Đối tác / Nhân viên",
+     "Data"
+    ],
+    [
+     "category",
+     "Loại hợp đồng",
+     "Data"
+    ],
+    [
+     "amount",
+     "Số tiền",
+     "Currency"
+    ],
+    [
+     "manager",
+     "Phụ trách",
+     "Data"
+    ],
+    [
+     "days",
+     "Còn (ngày)",
+     "Int"
+    ]
+   ],
+   "dong": [
+    {
+     "amount": null,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_0>",
+     "date": "2026-12-07",
+     "days": 0,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ N_0"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ mua vào",
+     "contract": "<N_T3>",
+     "date": "2026-12-08",
+     "days": 1,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC A",
+     "title": "HĐ N_T3"
+    },
+    {
+     "amount": 12000000.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_KHONG_NGUOI_NHAN>",
+     "date": "2026-12-12",
+     "days": 5,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ N_KHONG_NGUOI_NHAN"
+    },
+    {
+     "amount": 12000000.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_THANG>",
+     "date": "2026-12-12",
+     "days": 5,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC B",
+     "title": "HĐ N_THANG"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ mua vào",
+     "contract": "<N_T7>",
+     "date": "2026-12-12",
+     "days": 5,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC A",
+     "title": "HĐ N_T7"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_BIEN_DONG>",
+     "date": "2026-12-12",
+     "days": 5,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC B",
+     "title": "HĐ N_BIEN_DONG"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ bán ra",
+     "contract": "<N_7>",
+     "date": "2026-12-14",
+     "days": 7,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD KH A",
+     "title": "HĐ N_7"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ mua vào",
+     "contract": "<N_CHUA_KY>",
+     "date": "2026-12-14",
+     "days": 7,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC A",
+     "title": "HĐ N_CHUA_KY"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ mua vào",
+     "contract": "<N_CHU_SO_HUU>",
+     "date": "2026-12-14",
+     "days": 7,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC A",
+     "title": "HĐ N_CHU_SO_HUU"
+    },
+    {
+     "amount": 12000000.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_QUY>",
+     "date": "2026-12-31",
+     "days": 24,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng quý",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC B",
+     "title": "HĐ N_QUY"
+    },
+    {
+     "amount": 0.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_60>",
+     "date": "2027-01-01",
+     "days": 25,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán ",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ N_60"
+    },
+    {
+     "amount": 0.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<Q_THUE>",
+     "date": "2027-01-01",
+     "days": 25,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán ",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ Q_THUE"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ mua vào",
+     "contract": "<N_30>",
+     "date": "2027-01-06",
+     "days": 30,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC A",
+     "title": "HĐ N_30"
+    },
+    {
+     "amount": 12000000.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_KHONG_NGUOI_NHAN>",
+     "date": "2027-01-12",
+     "days": 36,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ N_KHONG_NGUOI_NHAN"
+    },
+    {
+     "amount": 12000000.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_THANG>",
+     "date": "2027-01-12",
+     "days": 36,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC B",
+     "title": "HĐ N_THANG"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_BIEN_DONG>",
+     "date": "2027-01-12",
+     "days": 36,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC B",
+     "title": "HĐ N_BIEN_DONG"
+    },
+    {
+     "amount": 0.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_60>",
+     "date": "2027-02-01",
+     "days": 56,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán ",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ N_60"
+    },
+    {
+     "amount": 0.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<Q_THUE>",
+     "date": "2027-02-01",
+     "days": 56,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán ",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ Q_THUE"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_60>",
+     "date": "2027-02-05",
+     "days": 60,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ N_60"
+    },
+    {
+     "amount": 12000000.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_KHONG_NGUOI_NHAN>",
+     "date": "2027-02-12",
+     "days": 67,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ N_KHONG_NGUOI_NHAN"
+    },
+    {
+     "amount": 12000000.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_THANG>",
+     "date": "2027-02-12",
+     "days": 67,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC B",
+     "title": "HĐ N_THANG"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_BIEN_DONG>",
+     "date": "2027-02-12",
+     "days": 67,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC B",
+     "title": "HĐ N_BIEN_DONG"
+    },
+    {
+     "amount": 0.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<Q_THUE>",
+     "date": "2027-03-01",
+     "days": 84,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán ",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ Q_THUE"
+    }
+   ]
+  },
+  "thong_bao": []
+ },
+ "BC02 lịch hết hạn và thanh toán 10 ngày": {
+  "ok": {
+   "cot": [
+    [
+     "date",
+     "Ngày",
+     "Date"
+    ],
+    [
+     "kind",
+     "Loại sự kiện",
+     "Data"
+    ],
+    [
+     "contract",
+     "Hợp đồng",
+     "Dynamic Link"
+    ],
+    [
+     "doctype",
+     "Doctype",
+     "Data"
+    ],
+    [
+     "title",
+     "Tiêu đề",
+     "Data"
+    ],
+    [
+     "party",
+     "Đối tác / Nhân viên",
+     "Data"
+    ],
+    [
+     "category",
+     "Loại hợp đồng",
+     "Data"
+    ],
+    [
+     "amount",
+     "Số tiền",
+     "Currency"
+    ],
+    [
+     "manager",
+     "Phụ trách",
+     "Data"
+    ],
+    [
+     "days",
+     "Còn (ngày)",
+     "Int"
+    ]
+   ],
+   "dong": [
+    {
+     "amount": null,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_0>",
+     "date": "2026-12-07",
+     "days": 0,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ N_0"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ mua vào",
+     "contract": "<N_T3>",
+     "date": "2026-12-08",
+     "days": 1,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC A",
+     "title": "HĐ N_T3"
+    },
+    {
+     "amount": 12000000.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_KHONG_NGUOI_NHAN>",
+     "date": "2026-12-12",
+     "days": 5,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": null,
+     "party": "_HD NCC B",
+     "title": "HĐ N_KHONG_NGUOI_NHAN"
+    },
+    {
+     "amount": 12000000.0,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_THANG>",
+     "date": "2026-12-12",
+     "days": 5,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC B",
+     "title": "HĐ N_THANG"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ mua vào",
+     "contract": "<N_T7>",
+     "date": "2026-12-12",
+     "days": 5,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC A",
+     "title": "HĐ N_T7"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng thuê nhà / văn phòng",
+     "contract": "<N_BIEN_DONG>",
+     "date": "2026-12-12",
+     "days": 5,
+     "doctype": "Contract",
+     "kind": "Kỳ thanh toán Hàng tháng",
+     "manager": "_HD Phụ trách",
+     "party": "_HD NCC B",
+     "title": "HĐ N_BIEN_DONG"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ bán ra",
+     "contract": "<N_7>",
+     "date": "2026-12-14",
+     "days": 7,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD KH A",
+     "title": "HĐ N_7"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ mua vào",
+     "contract": "<N_CHUA_KY>",
+     "date": "2026-12-14",
+     "days": 7,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC A",
+     "title": "HĐ N_CHUA_KY"
+    },
+    {
+     "amount": null,
+     "category": "Hợp đồng dịch vụ mua vào",
+     "contract": "<N_CHU_SO_HUU>",
+     "date": "2026-12-14",
+     "days": 7,
+     "doctype": "Contract",
+     "kind": "Hết hạn hợp đồng",
+     "manager": null,
+     "party": "_HD NCC A",
+     "title": "HĐ N_CHU_SO_HUU"
+    }
+   ]
+  },
+  "thong_bao": []
+ },
+ "BC03 tiến độ hợp đồng khung": {
+  "ok": {
+   "cot": [
+    [
+     "contract",
+     "Hợp đồng",
+     "Link"
+    ],
+    [
+     "title",
+     "Tiêu đề",
+     "Data"
+    ],
+    [
+     "party",
+     "Đối tác",
+     "Data"
+    ],
+    [
+     "bo",
+     "Thỏa thuận khung",
+     "Link"
+    ],
+    [
+     "to_date",
+     "Hết hạn khung",
+     "Date"
+    ],
+    [
+     "item",
+     "Mặt hàng",
+     "Link"
+    ],
+    [
+     "item_name",
+     "Tên hàng",
+     "Data"
+    ],
+    [
+     "qty",
+     "SL khung",
+     "Float"
+    ],
+    [
+     "rate",
+     "Đơn giá",
+     "Currency"
+    ],
+    [
+     "ordered",
+     "Đã đặt",
+     "Float"
+    ],
+    [
+     "remaining",
+     "Còn lại",
+     "Float"
+    ],
+    [
+     "pct",
+     "% SL",
+     "Percent"
+    ],
+    [
+     "value",
+     "Giá trị khung",
+     "Currency"
+    ],
+    [
+     "used_value",
+     "Giá trị đã đặt",
+     "Currency"
+    ]
+   ],
+   "dong": [
+    {
+     "bo": "<B_BO>",
+     "contract": "<B_HD_MB>",
+     "item": "_HD-VT-1",
+     "item_name": "Tên _HD-VT-1",
+     "ordered": 0,
+     "party": "_HD KH A",
+     "pct": 0.0,
+     "qty": 100.0,
+     "rate": 1000.0,
+     "remaining": 100.0,
+     "title": "HĐ B_HD_MB",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<B_BO>",
+     "contract": "<B_HD_MB>",
+     "item": "_HD-VT-2",
+     "item_name": "Tên _HD-VT-2",
+     "ordered": 5.0,
+     "party": "_HD KH A",
+     "pct": 10.0,
+     "qty": 50.0,
+     "rate": 2000.0,
+     "remaining": 45.0,
+     "title": "HĐ B_HD_MB",
+     "to_date": "2027-12-31",
+     "used_value": 10000.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<K_BO_BAN>",
+     "contract": "<K_HD_BAN>",
+     "item": "_HD-VT-1",
+     "item_name": "Tên _HD-VT-1",
+     "ordered": 0,
+     "party": "_HD KH A",
+     "pct": 0.0,
+     "qty": 100.0,
+     "rate": 1000.0,
+     "remaining": 100.0,
+     "title": "HĐ K_HD_BAN",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<K_BO_BAN>",
+     "contract": "<K_HD_BAN>",
+     "item": "_HD-VT-2",
+     "item_name": "Tên _HD-VT-2",
+     "ordered": 0,
+     "party": "_HD KH A",
+     "pct": 0.0,
+     "qty": 50.0,
+     "rate": 2000.0,
+     "remaining": 50.0,
+     "title": "HĐ K_HD_BAN",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<K_BO_KY>",
+     "contract": "<K_HD_KY>",
+     "item": "_HD-VT-1",
+     "item_name": "Tên _HD-VT-1",
+     "ordered": 0,
+     "party": "_HD NCC A",
+     "pct": 0.0,
+     "qty": 100.0,
+     "rate": 1000.0,
+     "remaining": 100.0,
+     "title": "HĐ K_HD_KY",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<K_BO_KY>",
+     "contract": "<K_HD_KY>",
+     "item": "_HD-VT-2",
+     "item_name": "Tên _HD-VT-2",
+     "ordered": 0,
+     "party": "_HD NCC A",
+     "pct": 0.0,
+     "qty": 50.0,
+     "rate": 2000.0,
+     "remaining": 50.0,
+     "title": "HĐ K_HD_KY",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<K_BO_TU_DO_2>",
+     "contract": "<K_CHON_79>",
+     "item": "_HD-VT-1",
+     "item_name": "Tên _HD-VT-1",
+     "ordered": 0,
+     "party": "_HD NCC A",
+     "pct": 0.0,
+     "qty": 100.0,
+     "rate": 1000.0,
+     "remaining": 100.0,
+     "title": "HĐ K_CHON_79",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<K_BO_TU_DO_2>",
+     "contract": "<K_CHON_79>",
+     "item": "_HD-VT-2",
+     "item_name": "Tên _HD-VT-2",
+     "ordered": 0,
+     "party": "_HD NCC A",
+     "pct": 0.0,
+     "qty": 50.0,
+     "rate": 2000.0,
+     "remaining": 50.0,
+     "title": "HĐ K_CHON_79",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<M_BO2>",
+     "contract": "<M_HD_MB2>",
+     "item": "_HD-VT-3",
+     "item_name": "Tên _HD-VT-3",
+     "ordered": 0,
+     "party": "_HD NCC A",
+     "pct": 0.0,
+     "qty": 10.0,
+     "rate": 300.0,
+     "remaining": 10.0,
+     "title": "HĐ M_HD_MB2",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 3000.0
+    },
+    {
+     "bo": "<M_BO>",
+     "contract": "<M_HD_MB>",
+     "item": "_HD-VT-1",
+     "item_name": "Tên _HD-VT-1",
+     "ordered": 100.0,
+     "party": "_HD NCC A",
+     "pct": 100.0,
+     "qty": 100.0,
+     "rate": 1000.0,
+     "remaining": 0.0,
+     "title": "HĐ M_HD_MB",
+     "to_date": "2027-12-31",
+     "used_value": 100000.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<M_BO>",
+     "contract": "<M_HD_MB>",
+     "item": "_HD-VT-2",
+     "item_name": "Tên _HD-VT-2",
+     "ordered": 55.0,
+     "party": "_HD NCC A",
+     "pct": 110.0,
+     "qty": 50.0,
+     "rate": 2000.0,
+     "remaining": -5.0,
+     "title": "HĐ M_HD_MB",
+     "to_date": "2027-12-31",
+     "used_value": 110000.0,
+     "value": 100000.0
+    }
+   ]
+  },
+  "thong_bao": []
+ },
+ "BC04 tiến độ hợp đồng khung loại Selling": {
+  "ok": {
+   "cot": [
+    [
+     "contract",
+     "Hợp đồng",
+     "Link"
+    ],
+    [
+     "title",
+     "Tiêu đề",
+     "Data"
+    ],
+    [
+     "party",
+     "Đối tác",
+     "Data"
+    ],
+    [
+     "bo",
+     "Thỏa thuận khung",
+     "Link"
+    ],
+    [
+     "to_date",
+     "Hết hạn khung",
+     "Date"
+    ],
+    [
+     "item",
+     "Mặt hàng",
+     "Link"
+    ],
+    [
+     "item_name",
+     "Tên hàng",
+     "Data"
+    ],
+    [
+     "qty",
+     "SL khung",
+     "Float"
+    ],
+    [
+     "rate",
+     "Đơn giá",
+     "Currency"
+    ],
+    [
+     "ordered",
+     "Đã đặt",
+     "Float"
+    ],
+    [
+     "remaining",
+     "Còn lại",
+     "Float"
+    ],
+    [
+     "pct",
+     "% SL",
+     "Percent"
+    ],
+    [
+     "value",
+     "Giá trị khung",
+     "Currency"
+    ],
+    [
+     "used_value",
+     "Giá trị đã đặt",
+     "Currency"
+    ]
+   ],
+   "dong": [
+    {
+     "bo": "<B_BO>",
+     "contract": "<B_HD_MB>",
+     "item": "_HD-VT-1",
+     "item_name": "Tên _HD-VT-1",
+     "ordered": 0,
+     "party": "_HD KH A",
+     "pct": 0.0,
+     "qty": 100.0,
+     "rate": 1000.0,
+     "remaining": 100.0,
+     "title": "HĐ B_HD_MB",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<B_BO>",
+     "contract": "<B_HD_MB>",
+     "item": "_HD-VT-2",
+     "item_name": "Tên _HD-VT-2",
+     "ordered": 5.0,
+     "party": "_HD KH A",
+     "pct": 10.0,
+     "qty": 50.0,
+     "rate": 2000.0,
+     "remaining": 45.0,
+     "title": "HĐ B_HD_MB",
+     "to_date": "2027-12-31",
+     "used_value": 10000.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<K_BO_BAN>",
+     "contract": "<K_HD_BAN>",
+     "item": "_HD-VT-1",
+     "item_name": "Tên _HD-VT-1",
+     "ordered": 0,
+     "party": "_HD KH A",
+     "pct": 0.0,
+     "qty": 100.0,
+     "rate": 1000.0,
+     "remaining": 100.0,
+     "title": "HĐ K_HD_BAN",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    },
+    {
+     "bo": "<K_BO_BAN>",
+     "contract": "<K_HD_BAN>",
+     "item": "_HD-VT-2",
+     "item_name": "Tên _HD-VT-2",
+     "ordered": 0,
+     "party": "_HD KH A",
+     "pct": 0.0,
+     "qty": 50.0,
+     "rate": 2000.0,
+     "remaining": 50.0,
+     "title": "HĐ K_HD_BAN",
+     "to_date": "2027-12-31",
+     "used_value": 0.0,
+     "value": 100000.0
+    }
+   ]
+  },
+  "thong_bao": []
+ },
+ "DN01 từ đơn bán: lấy hợp đồng của đơn": {
+  "ok": "<B_HD_DV>",
+  "thong_bao": []
+ },
+ "DN02 từ đơn bán nhưng chọn hợp đồng khác": {
+  "loi": "ValidationError: Hợp đồng <KT_HD_KHAC_BAN> khác với hợp đồng <B_HD_DV> của đơn hàng gốc.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <KT_HD_KHAC_BAN> khác với hợp đồng <B_HD_DV> của đơn hàng gốc."
+   }
+  ]
+ },
+ "DN03 gộp hai đơn bán khác hợp đồng": {
+  "loi": "ValidationError: Các dòng thuộc nhiều hợp đồng khác nhau (<B_HD_DV>, <B_HD_MB>). Mỗi chứng từ chỉ theo một hợp đồng, vui lòng tách chứng từ.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Các dòng thuộc nhiều hợp đồng khác nhau (<B_HD_DV>, <B_HD_MB>). Mỗi chứng từ chỉ theo một hợp đồng, vui lòng tách chứng từ."
+   }
+  ]
+ },
+ "DN04 xuất trực tiếp không hợp đồng": {
+  "loi": "ValidationError: Phiếu xuất không tạo từ đơn bán hàng phải chọn Hợp đồng bán ra.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Phiếu xuất không tạo từ đơn bán hàng phải chọn Hợp đồng bán ra."
+   }
+  ]
+ },
+ "DN05 xuất trực tiếp có hợp đồng": {
+  "ok": "<KT_HD_KHAC_BAN>",
+  "thong_bao": []
+ },
+ "DN06 hợp đồng của khách hàng khác": {
+  "loi": "ValidationError: Hợp đồng <KT_HD_KH_B> thuộc đối tác _HD KH B, không khớp với chứng từ này.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <KT_HD_KH_B> thuộc đối tác _HD KH B, không khớp với chứng từ này."
+   }
+  ]
+ },
+ "HD01 thiếu loại hợp đồng": {
+  "loi": "ValidationError: Vui lòng chọn Loại hợp đồng trước khi lưu.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Vui lòng chọn Loại hợp đồng trước khi lưu."
+   }
+  ]
+ },
+ "HD02 loại hợp đồng đã ngừng": {
+  "loi": "ValidationError: Loại hợp đồng này đã ngừng sử dụng.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Loại hợp đồng này đã ngừng sử dụng."
+   }
+  ]
+ },
+ "HD03 tạo hợp đồng dịch vụ mua vào": {
+  "ok": {
+   "billed_amount": 0.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<HD_DV_MUA>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 0.0,
+   "reminder_days": 30,
+   "status": "Unsigned"
+  },
+  "thong_bao": []
+ },
+ "HD04 số hợp đồng kế tiếp cùng tiền tố": {
+  "ok": {
+   "billed_amount": 0.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<HD_DV_MUA_2>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 0.0,
+   "reminder_days": 30,
+   "status": "Unsigned"
+  },
+  "thong_bao": []
+ },
+ "HD05 hợp đồng bán ra: hướng và người phụ trách": {
+  "ok": {
+   "billed_amount": 0.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-B",
+   "contract_group": "Thương mại",
+   "contract_manager": "<NHAN_VIEN>",
+   "contract_type": "Bán ra",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<HD_DV_BAN>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 0.0,
+   "reminder_days": 45,
+   "status": "Unsigned"
+  },
+  "thong_bao": []
+ },
+ "HD06 loại hợp đồng lệch loại đối tác thường dùng": {
+  "ok": {
+   "billed_amount": 0.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Bán ra",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<HD_LECH>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 0.0,
+   "reminder_days": 30,
+   "status": "Unsigned"
+  },
+  "thong_bao": [
+   {
+    "alert": 1,
+    "indicator": "orange",
+    "message": "Loại hợp đồng này thường dùng cho đối tác Supplier, đang chọn Customer"
+   }
+  ]
+ },
+ "HD07 phụ lục thiếu hợp đồng cha": {
+  "loi": "ValidationError: Phụ lục / biên bản phải chọn Hợp đồng cha / hợp đồng gốc.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Phụ lục / biên bản phải chọn Hợp đồng cha / hợp đồng gốc."
+   }
+  ]
+ },
+ "HD08 phụ lục khác đối tác với hợp đồng cha": {
+  "loi": "ValidationError: Hợp đồng cha thuộc đối tác _HD NCC A, khác với đối tác của văn bản này.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng cha thuộc đối tác _HD NCC A, khác với đối tác của văn bản này."
+   }
+  ]
+ },
+ "HD09 phụ lục hợp lệ: hợp đồng cha thành nhóm": {
+  "ok": [
+   {
+    "billed_amount": 0.0,
+    "blanket_order": null,
+    "category_prefix": "HDDV-M",
+    "contract_group": "Thương mại",
+    "contract_manager": null,
+    "contract_type": "Mua vào",
+    "document_kind": "Phụ lục",
+    "is_group": 0,
+    "name": "<HD_PHU_LUC>",
+    "outstanding_amount": 0.0,
+    "paid_amount": 0.0,
+    "parent_contract": "<HD_DV_MUA>",
+    "remaining_value": 0.0,
+    "reminder_days": 30,
+    "status": "Unsigned"
+   },
+   {
+    "billed_amount": 0.0,
+    "blanket_order": null,
+    "category_prefix": "HDDV-M",
+    "contract_group": "Thương mại",
+    "contract_manager": null,
+    "contract_type": "Mua vào",
+    "document_kind": "Hợp đồng",
+    "is_group": 1,
+    "name": "<HD_DV_MUA>",
+    "outstanding_amount": 0.0,
+    "paid_amount": 0.0,
+    "parent_contract": null,
+    "remaining_value": 0.0,
+    "reminder_days": 30,
+    "status": "Unsigned"
+   }
+  ],
+  "thong_bao": []
+ },
+ "HD10 đã ký nhưng thiếu bản scan": {
+  "loi": "ValidationError: Phải đính kèm Bản scan đã ký trước khi tick Đã ký.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Phải đính kèm Bản scan đã ký trước khi tick Đã ký."
+   }
+  ]
+ },
+ "HD11 đã ký có bản scan": {
+  "ok": {
+   "billed_amount": 0.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<HD_KY>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 0.0,
+   "reminder_days": 30,
+   "status": "Active"
+  },
+  "thong_bao": []
+ },
+ "HD12 hợp đồng khung ký khi chưa có thỏa thuận khung": {
+  "loi": "ValidationError: Hợp đồng khung cần có Thỏa thuận khung (Blanket Order) đã duyệt trước khi tick Đã ký. Lưu hợp đồng, bấm Tạo thỏa thuận khung, duyệt rồi quay lại ký.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng khung cần có Thỏa thuận khung (Blanket Order) đã duyệt trước khi tick Đã ký. Lưu hợp đồng, bấm Tạo thỏa thuận khung, duyệt rồi quay lại ký."
+   }
+  ]
+ },
+ "HD13 ngày kết thúc trước ngày bắt đầu": {
+  "loi": "ValidationError: End Date cannot be before Start Date.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "End Date cannot be before Start Date."
+   }
+  ]
+ },
+ "HD14 đã thanh lý thì thành Inactive": {
+  "ok": {
+   "billed_amount": 0.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<HD_THANH_LY>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 0.0,
+   "reminder_days": 30,
+   "status": "Inactive"
+  },
+  "thong_bao": []
+ },
+ "HD15 sửa: tick Đã ký thiếu bản scan": {
+  "loi": "ValidationError: Phải đính kèm Bản scan đã ký trước khi tick Đã ký.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Phải đính kèm Bản scan đã ký trước khi tick Đã ký."
+   }
+  ]
+ },
+ "NHAC01 nhắc hết hạn ngày thứ Hai": {
+  "ok": [
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ]
+  ],
+  "thong_bao": [],
+  "thu": [
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_CHU_SO_HUU>"
+    ],
+    "nguoi_nhan": [
+     "_hd_mua@example.com",
+     "_hd_tpmua@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng <b><N_CHU_SO_HUU></b> – HĐ N_CHU_SO_HUU<br>Đối tác: _HD NCC A<br>Loại: Hợp đồng dịch vụ mua vào<br>Ngày hết hạn: <b>14-12-2026</b></p><p>Vui lòng rà soát gia hạn, thanh lý hoặc ký mới.</p><p><a href='/app/contract/<N_CHU_SO_HUU>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Hợp đồng <N_CHU_SO_HUU> còn 7 ngày hết hạn"
+   },
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_60>"
+    ],
+    "nguoi_nhan": [],
+    "noi_dung": "<p>Hợp đồng <b><N_60></b> – HĐ N_60<br>Đối tác: _HD NCC B<br>Loại: Hợp đồng thuê nhà / văn phòng<br>Ngày hết hạn: <b>05-02-2027</b></p><p>Vui lòng rà soát gia hạn, thanh lý hoặc ký mới.</p><p><a href='/app/contract/<N_60>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Hợp đồng <N_60> còn 60 ngày hết hạn"
+   },
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_0>"
+    ],
+    "nguoi_nhan": [],
+    "noi_dung": "<p>Hợp đồng <b><N_0></b> – HĐ N_0<br>Đối tác: _HD NCC B<br>Loại: Hợp đồng thuê nhà / văn phòng<br>Ngày hết hạn: <b>07-12-2026</b></p><p>Vui lòng rà soát gia hạn, thanh lý hoặc ký mới.</p><p><a href='/app/contract/<N_0>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Hợp đồng <N_0> hết hạn hôm nay"
+   },
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_7>"
+    ],
+    "nguoi_nhan": [
+     "_hd_tpban@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng <b><N_7></b> – HĐ N_7<br>Đối tác: _HD KH A<br>Loại: Hợp đồng dịch vụ bán ra<br>Ngày hết hạn: <b>14-12-2026</b></p><p>Vui lòng rà soát gia hạn, thanh lý hoặc ký mới.</p><p><a href='/app/contract/<N_7>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Hợp đồng <N_7> còn 7 ngày hết hạn"
+   },
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_30>"
+    ],
+    "nguoi_nhan": [
+     "_hd_phutrach@example.com",
+     "_hd_tpmua@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng <b><N_30></b> – HĐ N_30<br>Đối tác: _HD NCC A<br>Loại: Hợp đồng dịch vụ mua vào<br>Ngày hết hạn: <b>06-01-2027</b></p><p>Vui lòng rà soát gia hạn, thanh lý hoặc ký mới.</p><p><a href='/app/contract/<N_30>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Hợp đồng <N_30> còn 30 ngày hết hạn"
+   }
+  ]
+ },
+ "NHAC02 chạy lại trong ngày: không nhắc lần hai": {
+  "ok": [
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ]
+  ],
+  "thong_bao": []
+ },
+ "NHAC03 mai là ngày lễ: nhắc gộp vào hôm nay": {
+  "ok": [
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_T3>::DUE::_hd_tpmua@example.com",
+    "<N_T3>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-08"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ]
+  ],
+  "thong_bao": [],
+  "thu": [
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_T3>"
+    ],
+    "nguoi_nhan": [
+     "_hd_tpmua@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng <b><N_T3></b> – HĐ N_T3<br>Đối tác: _HD NCC A<br>Loại: Hợp đồng dịch vụ mua vào<br>Ngày hết hạn: <b>08-12-2026</b></p><p>Vui lòng rà soát gia hạn, thanh lý hoặc ký mới.</p><p><a href='/app/contract/<N_T3>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Hợp đồng <N_T3> còn 1 ngày hết hạn"
+   }
+  ]
+ },
+ "NHAC04 thứ Sáu: nhắc gộp cả thứ Bảy, Chủ nhật": {
+  "ok": [
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_T7>::DUE::_hd_tpmua@example.com",
+    "<N_T7>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-12"
+   ],
+   [
+    "<N_T3>::DUE::_hd_tpmua@example.com",
+    "<N_T3>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-08"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ]
+  ],
+  "thong_bao": [],
+  "thu": [
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_T7>"
+    ],
+    "nguoi_nhan": [
+     "_hd_tpmua@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng <b><N_T7></b> – HĐ N_T7<br>Đối tác: _HD NCC A<br>Loại: Hợp đồng dịch vụ mua vào<br>Ngày hết hạn: <b>12-12-2026</b></p><p>Vui lòng rà soát gia hạn, thanh lý hoặc ký mới.</p><p><a href='/app/contract/<N_T7>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Hợp đồng <N_T7> còn 1 ngày hết hạn"
+   }
+  ]
+ },
+ "NHAC05 thứ Bảy: không chạy": {
+  "ok": [
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_T7>::DUE::_hd_tpmua@example.com",
+    "<N_T7>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-12"
+   ],
+   [
+    "<N_T3>::DUE::_hd_tpmua@example.com",
+    "<N_T3>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-08"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ]
+  ],
+  "thong_bao": []
+ },
+ "NHAC06 cảnh báo thỏa thuận khung 80%": {
+  "ok": [
+   [
+    "BO::<M_BO>::BO80",
+    "<M_HD_MB>",
+    "BO80",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_T7>::DUE::_hd_tpmua@example.com",
+    "<N_T7>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-12"
+   ],
+   [
+    "<N_T3>::DUE::_hd_tpmua@example.com",
+    "<N_T3>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-08"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ]
+  ],
+  "thong_bao": [],
+  "thu": [
+   {
+    "chung_tu": [
+     "Contract",
+     "<M_HD_MB>"
+    ],
+    "nguoi_nhan": [
+     "_hd_tpmua@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng khung <b><M_HD_MB></b> – HĐ M_HD_MB<br>Đối tác: _HD NCC A<br>Thỏa thuận khung: <M_BO> (hết hạn 31-12-2027)<br>Giá trị đã đặt: VND 115.000,00 / VND 200.000,00 (57%)</p><ul><li>Tên _HD-VT-1: đã đặt 85.0/100.0 (85%)</li></ul><p>Vui lòng rà soát: ký phụ lục bổ sung khối lượng, gia hạn hoặc ký hợp đồng khung mới.</p><p><a href='/app/contract/<M_HD_MB>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Hợp đồng khung <M_HD_MB> đã dùng trên 80% khối lượng"
+   }
+  ]
+ },
+ "NHAC07 cảnh báo 80% không lặp": {
+  "ok": [
+   [
+    "BO::<M_BO>::BO80",
+    "<M_HD_MB>",
+    "BO80",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_T7>::DUE::_hd_tpmua@example.com",
+    "<N_T7>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-12"
+   ],
+   [
+    "<N_T3>::DUE::_hd_tpmua@example.com",
+    "<N_T3>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-08"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ]
+  ],
+  "thong_bao": []
+ },
+ "NHAC08 cảnh báo thỏa thuận khung 100%": {
+  "ok": [
+   [
+    "BO::<M_BO>::BO100",
+    "<M_HD_MB>",
+    "BO100",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "BO::<M_BO>::BO80",
+    "<M_HD_MB>",
+    "BO80",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_T7>::DUE::_hd_tpmua@example.com",
+    "<N_T7>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-12"
+   ],
+   [
+    "<N_T3>::DUE::_hd_tpmua@example.com",
+    "<N_T3>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-08"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ]
+  ],
+  "thong_bao": [
+   {
+    "alert": 1,
+    "indicator": "blue",
+    "message": "Đã áp đơn giá theo thỏa thuận khung cho: _HD-VT-1, _HD-VT-2"
+   }
+  ],
+  "thu": [
+   {
+    "chung_tu": [
+     "Contract",
+     "<M_HD_MB>"
+    ],
+    "nguoi_nhan": [
+     "_hd_tpmua@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng khung <b><M_HD_MB></b> – HĐ M_HD_MB<br>Đối tác: _HD NCC A<br>Thỏa thuận khung: <M_BO> (hết hạn 31-12-2027)<br>Giá trị đã đặt: VND 210.000,00 / VND 200.000,00 (105%)</p><ul><li>Tên _HD-VT-2: đã đặt 55.0/50.0 (110%)</li><li>Tên _HD-VT-1: đã đặt 100.0/100.0 (100%)</li></ul><p>Vui lòng rà soát: ký phụ lục bổ sung khối lượng, gia hạn hoặc ký hợp đồng khung mới.</p><p><a href='/app/contract/<M_HD_MB>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Hợp đồng khung <M_HD_MB> đã dùng hết khối lượng"
+   }
+  ]
+ },
+ "NHAC09 nhắc kỳ thanh toán": {
+  "ok": [
+   [
+    "BO::<M_BO>::BO100",
+    "<M_HD_MB>",
+    "BO100",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "BO::<M_BO>::BO80",
+    "<M_HD_MB>",
+    "BO80",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_T7>::DUE::_hd_tpmua@example.com",
+    "<N_T7>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-12"
+   ],
+   [
+    "<N_T3>::DUE::_hd_tpmua@example.com",
+    "<N_T3>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-08"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "PAY::<N_THANG>::2026-12-12",
+    "<N_THANG>",
+    "PAY",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "PAY::<N_QUY>::2026-12-31",
+    "<N_QUY>",
+    "PAY",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "PAY::<N_BIEN_DONG>::2026-12-12",
+    "<N_BIEN_DONG>",
+    "PAY",
+    "*",
+    "2027-12-31"
+   ]
+  ],
+  "thong_bao": [],
+  "thu": [
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_BIEN_DONG>"
+    ],
+    "nguoi_nhan": [
+     "_hd_phutrach@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng <b><N_BIEN_DONG></b> – HĐ N_BIEN_DONG<br>Đối tác: _HD NCC B<br>Kỳ: Hàng tháng, đến hạn <b>12-12-2026</b><br>Số tiền: theo hóa đơn thực tế</p><p>Kế toán vui lòng lập / kiểm tra hóa đơn mua hàng gắn hợp đồng này (nút Tạo → Tạo hóa đơn nháp kỳ này trên hợp đồng).</p><p><a href='/app/contract/<N_BIEN_DONG>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Kỳ thanh toán 12-12-2026 – HĐ N_BIEN_DONG"
+   },
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_QUY>"
+    ],
+    "nguoi_nhan": [
+     "_hd_phutrach@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng <b><N_QUY></b> – HĐ N_QUY<br>Đối tác: _HD NCC B<br>Kỳ: Hàng quý, đến hạn <b>31-12-2026</b><br>Số tiền: VND 12.000.000,00</p><p>Kế toán vui lòng lập / kiểm tra hóa đơn mua hàng gắn hợp đồng này (nút Tạo → Tạo hóa đơn nháp kỳ này trên hợp đồng).</p><p><a href='/app/contract/<N_QUY>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Kỳ thanh toán 31-12-2026 – HĐ N_QUY"
+   },
+   {
+    "chung_tu": [
+     "Contract",
+     "<N_THANG>"
+    ],
+    "nguoi_nhan": [
+     "_hd_phutrach@example.com"
+    ],
+    "noi_dung": "<p>Hợp đồng <b><N_THANG></b> – HĐ N_THANG<br>Đối tác: _HD NCC B<br>Kỳ: Hàng tháng, đến hạn <b>12-12-2026</b><br>Số tiền: VND 12.000.000,00</p><p>Kế toán vui lòng lập / kiểm tra hóa đơn mua hàng gắn hợp đồng này (nút Tạo → Tạo hóa đơn nháp kỳ này trên hợp đồng).</p><p><a href='/app/contract/<N_THANG>'>Mở hợp đồng</a></p>",
+    "tieu_de": "[ERP] Kỳ thanh toán 12-12-2026 – HĐ N_THANG"
+   }
+  ]
+ },
+ "NHAC10 nhắc kỳ thanh toán không lặp": {
+  "ok": [
+   [
+    "BO::<M_BO>::BO100",
+    "<M_HD_MB>",
+    "BO100",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "BO::<M_BO>::BO80",
+    "<M_HD_MB>",
+    "BO80",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "<N_7>::7D::_hd_tpban@example.com",
+    "<N_7>",
+    "7D",
+    "_hd_tpban@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_30>::REMIND::_hd_phutrach@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_phutrach@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_30>::REMIND::_hd_tpmua@example.com",
+    "<N_30>",
+    "REMIND",
+    "_hd_tpmua@example.com",
+    "2027-01-06"
+   ],
+   [
+    "<N_T7>::DUE::_hd_tpmua@example.com",
+    "<N_T7>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-12"
+   ],
+   [
+    "<N_T3>::DUE::_hd_tpmua@example.com",
+    "<N_T3>",
+    "DUE",
+    "_hd_tpmua@example.com",
+    "2026-12-08"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_mua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_mua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "<N_CHU_SO_HUU>::7D::_hd_tpmua@example.com",
+    "<N_CHU_SO_HUU>",
+    "7D",
+    "_hd_tpmua@example.com",
+    "2026-12-14"
+   ],
+   [
+    "PAY::<N_THANG>::2026-12-12",
+    "<N_THANG>",
+    "PAY",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "PAY::<N_QUY>::2026-12-31",
+    "<N_QUY>",
+    "PAY",
+    "*",
+    "2027-12-31"
+   ],
+   [
+    "PAY::<N_BIEN_DONG>::2026-12-12",
+    "<N_BIEN_DONG>",
+    "PAY",
+    "*",
+    "2027-12-31"
+   ]
+  ],
+  "thong_bao": []
+ },
+ "PI01 từ đơn mua: lấy hợp đồng của đơn": {
+  "ok": "<M_HD_DV>",
+  "thong_bao": []
+ },
+ "PI02 từ đơn mua nhưng chọn hợp đồng khác": {
+  "loi": "ValidationError: Hợp đồng <KT_HD_KHAC> khác với hợp đồng <M_HD_DV> của đơn hàng gốc.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <KT_HD_KHAC> khác với hợp đồng <M_HD_DV> của đơn hàng gốc."
+   }
+  ]
+ },
+ "PI03 hóa đơn trực tiếp không hợp đồng": {
+  "loi": "ValidationError: Hóa đơn mua không tạo từ đơn mua hàng phải chọn Hợp đồng mua vào (trừ hàng nhập Kho văn phòng).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hóa đơn mua không tạo từ đơn mua hàng phải chọn Hợp đồng mua vào (trừ hàng nhập Kho văn phòng)."
+   }
+  ]
+ },
+ "PI04 hóa đơn trực tiếp có hợp đồng": {
+  "ok": "<KT_HD_KHAC>",
+  "thong_bao": []
+ },
+ "PI05 hợp đồng của nhà cung cấp khác": {
+  "loi": "ValidationError: Hợp đồng <KT_HD_NCC_B> thuộc đối tác _HD NCC B, không khớp với chứng từ này.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <KT_HD_NCC_B> thuộc đối tác _HD NCC B, không khớp với chứng từ này."
+   }
+  ]
+ },
+ "PO01 không có hợp đồng": {
+  "loi": "ValidationError: Đơn mua hàng phải chọn Hợp đồng mua vào với nhà cung cấp (trừ đơn nhập Kho văn phòng).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Đơn mua hàng phải chọn Hợp đồng mua vào với nhà cung cấp (trừ đơn nhập Kho văn phòng)."
+   }
+  ]
+ },
+ "PO02 chỉ nhập kho văn phòng thì được miễn": {
+  "ok": {
+   "contract": null,
+   "dong": [
+    {
+     "blanket_order": null,
+     "blanket_order_rate": 0.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 0.0,
+     "rate": 900.0
+    }
+   ],
+   "tong": 1800.0
+  },
+  "thong_bao": []
+ },
+ "PO03 lẫn kho văn phòng và kho khác thì không miễn": {
+  "loi": "ValidationError: Đơn mua hàng phải chọn Hợp đồng mua vào với nhà cung cấp (trừ đơn nhập Kho văn phòng).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Đơn mua hàng phải chọn Hợp đồng mua vào với nhà cung cấp (trừ đơn nhập Kho văn phòng)."
+   }
+  ]
+ },
+ "PO04 hợp đồng của khách hàng": {
+  "loi": "ValidationError: Hợp đồng <M_HD_BAN> không phải hợp đồng mua vào.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <M_HD_BAN> không phải hợp đồng mua vào."
+   }
+  ]
+ },
+ "PO05 hợp đồng dịch vụ: không cần thỏa thuận khung": {
+  "ok": {
+   "contract": "<M_HD_DV>",
+   "dong": [
+    {
+     "blanket_order": null,
+     "blanket_order_rate": 0.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 0.0,
+     "rate": 900.0
+    }
+   ],
+   "tong": 1800.0
+  },
+  "thong_bao": []
+ },
+ "PO06 hợp đồng của nhà cung cấp khác": {
+  "loi": "ValidationError: Hợp đồng <M_HD_NCC_B> thuộc đối tác _HD NCC B, không khớp với đơn hàng này.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <M_HD_NCC_B> thuộc đối tác _HD NCC B, không khớp với đơn hàng này."
+   }
+  ]
+ },
+ "PO07 hợp đồng đã thanh lý": {
+  "loi": "ValidationError: Hợp đồng <M_HD_TL> đã thanh lý, không gắn được đơn hàng mới.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <M_HD_TL> đã thanh lý, không gắn được đơn hàng mới."
+   }
+  ]
+ },
+ "PO08 hợp đồng chưa ký (cảnh báo trạng thái)": {
+  "ok": {
+   "contract": "<M_HD_CHUA_KY>",
+   "dong": [
+    {
+     "blanket_order": null,
+     "blanket_order_rate": 0.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 0.0,
+     "rate": 900.0
+    }
+   ],
+   "tong": 1800.0
+  },
+  "thong_bao": [
+   {
+    "alert": 1,
+    "indicator": "orange",
+    "message": "Hợp đồng <M_HD_CHUA_KY> đang ở trạng thái Unsigned."
+   }
+  ]
+ },
+ "PO09 hợp đồng hàng hóa chưa có thỏa thuận khung": {
+  "loi": "ValidationError: Hợp đồng <M_HD_MB_TRONG> chưa có thỏa thuận khung (Blanket Order) được duyệt. Đề nghị lập và duyệt thỏa thuận khung cho hợp đồng trước khi đặt hàng.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <M_HD_MB_TRONG> chưa có thỏa thuận khung (Blanket Order) được duyệt. Đề nghị lập và duyệt thỏa thuận khung cho hợp đồng trước khi đặt hàng."
+   }
+  ]
+ },
+ "PO10 hợp đồng hàng hóa: áp giá khung": {
+  "ok": {
+   "contract": "<M_HD_MB>",
+   "dong": [
+    {
+     "blanket_order": "<M_BO>",
+     "blanket_order_rate": 1000.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 1000.0,
+     "rate": 1000.0
+    },
+    {
+     "blanket_order": "<M_BO>",
+     "blanket_order_rate": 2000.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-2",
+     "price_list_rate": 0.0,
+     "rate": 2000.0
+    }
+   ],
+   "tong": 8000.0
+  },
+  "thong_bao": [
+   {
+    "alert": 1,
+    "indicator": "blue",
+    "message": "Đã áp đơn giá theo thỏa thuận khung cho: _HD-VT-1"
+   }
+  ]
+ },
+ "PO11 mặt hàng không có trong thỏa thuận khung": {
+  "loi": "ValidationError: Các mặt hàng chưa có trong thỏa thuận khung của hợp đồng <M_HD_MB>: _HD-VT-3. Đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng bổ sung vào thỏa thuận khung trước.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Các mặt hàng chưa có trong thỏa thuận khung của hợp đồng <M_HD_MB>: _HD-VT-3. Đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng bổ sung vào thỏa thuận khung trước."
+   }
+  ]
+ },
+ "PO12 không chọn hợp đồng: tự lấy từ thỏa thuận khung của dòng": {
+  "ok": {
+   "contract": "<M_HD_MB>",
+   "dong": [
+    {
+     "blanket_order": "<M_BO>",
+     "blanket_order_rate": 1000.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 0.0,
+     "rate": 1000.0
+    }
+   ],
+   "tong": 4000.0
+  },
+  "thong_bao": []
+ },
+ "PO13 hai dòng hai thỏa thuận khung": {
+  "loi": "ValidationError: Các mặt hàng chưa có trong thỏa thuận khung của hợp đồng <M_HD_MB>: _HD-VT-3. Đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng bổ sung vào thỏa thuận khung trước.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Các mặt hàng chưa có trong thỏa thuận khung của hợp đồng <M_HD_MB>: _HD-VT-3. Đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng bổ sung vào thỏa thuận khung trước."
+   }
+  ]
+ },
+ "PO14 thỏa thuận khung đã hết hạn": {
+  "loi": "ValidationError: Thỏa thuận khung <M_BO_HET_HAN> đã hết hạn ngày 30-11-2026. Không đặt hàng theo khung này nữa.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Thỏa thuận khung <M_BO_HET_HAN> đã hết hạn ngày 30-11-2026. Không đặt hàng theo khung này nữa."
+   }
+  ]
+ },
+ "PO15 thỏa thuận khung của hợp đồng khác với hợp đồng trên đơn": {
+  "loi": "ValidationError: Thỏa thuận khung <M_BO> thuộc hợp đồng <M_HD_MB>, khác với hợp đồng đang chọn trên đơn.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Thỏa thuận khung <M_BO> thuộc hợp đồng <M_HD_MB>, khác với hợp đồng đang chọn trên đơn."
+   }
+  ]
+ },
+ "PO16 sửa giá trên đơn theo khung: bị kéo về giá khung": {
+  "ok": {
+   "contract": "<M_HD_MB>",
+   "dong": [
+    {
+     "blanket_order": "<M_BO>",
+     "blanket_order_rate": 1000.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 1000.0,
+     "rate": 1000.0
+    },
+    {
+     "blanket_order": "<M_BO>",
+     "blanket_order_rate": 2000.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-2",
+     "price_list_rate": 0.0,
+     "rate": 2000.0
+    }
+   ],
+   "tong": 8000.0
+  },
+  "thong_bao": [
+   {
+    "alert": 1,
+    "indicator": "blue",
+    "message": "Đã áp đơn giá theo thỏa thuận khung cho: _HD-VT-1"
+   }
+  ]
+ },
+ "PO17 khóa giá khung": {
+  "loi": "ValidationError: Đơn giá phải theo thỏa thuận khung: _HD-VT-1 (đang 1.500,00, giá khung 1.000,00). Muốn đổi giá, đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng điều chỉnh thỏa thuận khung.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Đơn giá phải theo thỏa thuận khung: _HD-VT-1 (đang 1.500,00, giá khung 1.000,00). Muốn đổi giá, đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng điều chỉnh thỏa thuận khung."
+   }
+  ]
+ },
+ "PO18 đơn tạo trước ngày hiệu lực: không bắt buộc hợp đồng": {
+  "ok": {
+   "contract": null,
+   "dong": [
+    {
+     "blanket_order": null,
+     "blanket_order_rate": 0.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 0.0,
+     "rate": 900.0
+    }
+   ],
+   "tong": 1800.0
+  },
+  "thong_bao": []
+ },
+ "PO19 duyệt đơn theo khung: cộng số lượng đã đặt": {
+  "ok": [
+   {
+    "contract": "<M_HD_MB>",
+    "dong": [
+     {
+      "blanket_order": "<M_BO>",
+      "blanket_order_rate": 1000.0,
+      "discount_percentage": 0.0,
+      "item_code": "_HD-VT-1",
+      "price_list_rate": 1000.0,
+      "rate": 1000.0
+     },
+     {
+      "blanket_order": "<M_BO>",
+      "blanket_order_rate": 2000.0,
+      "discount_percentage": 0.0,
+      "item_code": "_HD-VT-2",
+      "price_list_rate": 2000.0,
+      "rate": 2000.0
+     }
+    ],
+    "tong": 105000.0
+   },
+   [
+    {
+     "item_code": "_HD-VT-1",
+     "ordered_qty": 85.0
+    },
+    {
+     "item_code": "_HD-VT-2",
+     "ordered_qty": 10.0
+    }
+   ]
+  ],
+  "thong_bao": [
+   {
+    "alert": 1,
+    "indicator": "blue",
+    "message": "Đã áp đơn giá theo thỏa thuận khung cho: _HD-VT-1, _HD-VT-2"
+   }
+  ]
+ },
+ "PR01 từ đơn mua: lấy hợp đồng của đơn": {
+  "ok": "<M_HD_DV>",
+  "thong_bao": []
+ },
+ "PR02 từ đơn mua nhưng chọn hợp đồng khác": {
+  "loi": "ValidationError: Hợp đồng <KT_HD_KHAC> khác với hợp đồng <M_HD_DV> của đơn hàng gốc.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <KT_HD_KHAC> khác với hợp đồng <M_HD_DV> của đơn hàng gốc."
+   }
+  ]
+ },
+ "PR03 gộp hai đơn mua khác hợp đồng": {
+  "loi": "ValidationError: Các dòng thuộc nhiều hợp đồng khác nhau (<M_HD_DV>, <M_HD_MB>). Mỗi chứng từ chỉ theo một hợp đồng, vui lòng tách chứng từ.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Các dòng thuộc nhiều hợp đồng khác nhau (<M_HD_DV>, <M_HD_MB>). Mỗi chứng từ chỉ theo một hợp đồng, vui lòng tách chứng từ."
+   }
+  ]
+ },
+ "PR04 từ đơn mua được miễn: cũng miễn": {
+  "ok": null,
+  "thong_bao": []
+ },
+ "PR05 nhập trực tiếp không hợp đồng": {
+  "loi": "ValidationError: Phiếu nhập không tạo từ đơn mua hàng phải chọn Hợp đồng mua vào (trừ hàng nhập Kho văn phòng).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Phiếu nhập không tạo từ đơn mua hàng phải chọn Hợp đồng mua vào (trừ hàng nhập Kho văn phòng)."
+   }
+  ]
+ },
+ "PR06 nhập trực tiếp vào kho văn phòng": {
+  "ok": null,
+  "thong_bao": []
+ },
+ "PR07 nhập trực tiếp có hợp đồng": {
+  "ok": "<KT_HD_KHAC>",
+  "thong_bao": []
+ },
+ "PR08 hợp đồng của nhà cung cấp khác": {
+  "loi": "ValidationError: Hợp đồng <KT_HD_NCC_B> thuộc đối tác _HD NCC B, không khớp với chứng từ này.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <KT_HD_NCC_B> thuộc đối tác _HD NCC B, không khớp với chứng từ này."
+   }
+  ]
+ },
+ "PR09 phiếu trả hàng không bắt buộc": {
+  "ok": null,
+  "thong_bao": []
+ },
+ "QUYEN danh sách hợp đồng của Administrator": {
+  "ok": [
+   "<Q_BAN>",
+   "<Q_PHU_TRACH>",
+   "<Q_TU_TAO>",
+   "<Q_MUA>",
+   "<Q_THUE>"
+  ],
+  "thong_bao": []
+ },
+ "QUYEN danh sách hợp đồng của _hd_ban@example.com": {
+  "ok": [
+   "<Q_BAN>",
+   "<Q_PHU_TRACH>",
+   "<Q_TU_TAO>"
+  ],
+  "thong_bao": []
+ },
+ "QUYEN danh sách hợp đồng của _hd_kt@example.com": {
+  "loi": "PermissionError: ",
+  "thong_bao": [
+   {
+    "message": "User <strong>_hd_kt@example.com</strong> does not have doctype access via role permission for document <strong>Contract</strong>"
+   }
+  ]
+ },
+ "QUYEN danh sách hợp đồng của _hd_mua@example.com": {
+  "ok": [
+   "<Q_TU_TAO>",
+   "<Q_MUA>",
+   "<Q_THUE>"
+  ],
+  "thong_bao": []
+ },
+ "QUYEN danh sách hợp đồng của _hd_ns@example.com": {
+  "ok": [
+   "<Q_THUE>"
+  ],
+  "thong_bao": []
+ },
+ "QUYEN danh sách hợp đồng của _hd_phutrach@example.com": {
+  "ok": [
+   "<Q_PHU_TRACH>",
+   "<Q_MUA>",
+   "<Q_THUE>"
+  ],
+  "thong_bao": []
+ },
+ "QUYEN danh sách hợp đồng của _hd_tpban@example.com": {
+  "ok": [
+   "<Q_BAN>",
+   "<Q_PHU_TRACH>",
+   "<Q_TU_TAO>"
+  ],
+  "thong_bao": []
+ },
+ "QUYEN danh sách hợp đồng của _hd_tpmua@example.com": {
+  "ok": [
+   "<Q_MUA>",
+   "<Q_THUE>"
+  ],
+  "thong_bao": []
+ },
+ "QUYEN người mua tự tạo hợp đồng bán ra của mình": {
+  "ok": {
+   "billed_amount": 0.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-B",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Bán ra",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<Q_TU_TAO>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 0.0,
+   "reminder_days": 30,
+   "status": "Unsigned"
+  },
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_BAN bởi _hd_ban@example.com": {
+  "ok": "sửa bởi _hd_ban@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_BAN bởi _hd_kt@example.com": {
+  "loi": "PermissionError: ",
+  "thong_bao": [
+   {
+    "message": "User <strong>_hd_kt@example.com</strong> does not have doctype access via role permission for document <strong>Contract</strong>"
+   }
+  ]
+ },
+ "QUYEN sửa Q_BAN bởi _hd_mua@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra)."
+   }
+  ]
+ },
+ "QUYEN sửa Q_BAN bởi _hd_ns@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra)."
+   }
+  ]
+ },
+ "QUYEN sửa Q_BAN bởi _hd_phutrach@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra)."
+   }
+  ]
+ },
+ "QUYEN sửa Q_BAN bởi _hd_tpban@example.com": {
+  "ok": "sửa bởi _hd_tpban@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_MUA bởi _hd_ban@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Mua vào).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Mua vào)."
+   }
+  ]
+ },
+ "QUYEN sửa Q_MUA bởi _hd_kt@example.com": {
+  "loi": "PermissionError: ",
+  "thong_bao": [
+   {
+    "message": "User <strong>_hd_kt@example.com</strong> does not have doctype access via role permission for document <strong>Contract</strong>"
+   }
+  ]
+ },
+ "QUYEN sửa Q_MUA bởi _hd_mua@example.com": {
+  "ok": "sửa bởi _hd_mua@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_MUA bởi _hd_ns@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Mua vào).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Mua vào)."
+   }
+  ]
+ },
+ "QUYEN sửa Q_MUA bởi _hd_phutrach@example.com": {
+  "ok": "sửa bởi _hd_phutrach@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_MUA bởi _hd_tpban@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Mua vào).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Mua vào)."
+   }
+  ]
+ },
+ "QUYEN sửa Q_PHU_TRACH bởi _hd_ban@example.com": {
+  "ok": "sửa bởi _hd_ban@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_PHU_TRACH bởi _hd_kt@example.com": {
+  "loi": "PermissionError: ",
+  "thong_bao": [
+   {
+    "message": "User <strong>_hd_kt@example.com</strong> does not have doctype access via role permission for document <strong>Contract</strong>"
+   }
+  ]
+ },
+ "QUYEN sửa Q_PHU_TRACH bởi _hd_mua@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra)."
+   }
+  ]
+ },
+ "QUYEN sửa Q_PHU_TRACH bởi _hd_ns@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Thương mại (Bán ra)."
+   }
+  ]
+ },
+ "QUYEN sửa Q_PHU_TRACH bởi _hd_phutrach@example.com": {
+  "ok": "sửa bởi _hd_phutrach@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_PHU_TRACH bởi _hd_tpban@example.com": {
+  "ok": "sửa bởi _hd_tpban@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_THUE bởi _hd_ban@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Vận hành văn phòng (Mua vào).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Vận hành văn phòng (Mua vào)."
+   }
+  ]
+ },
+ "QUYEN sửa Q_THUE bởi _hd_kt@example.com": {
+  "loi": "PermissionError: ",
+  "thong_bao": [
+   {
+    "message": "User <strong>_hd_kt@example.com</strong> does not have doctype access via role permission for document <strong>Contract</strong>"
+   }
+  ]
+ },
+ "QUYEN sửa Q_THUE bởi _hd_mua@example.com": {
+  "ok": "sửa bởi _hd_mua@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_THUE bởi _hd_ns@example.com": {
+  "ok": "sửa bởi _hd_ns@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_THUE bởi _hd_phutrach@example.com": {
+  "ok": "sửa bởi _hd_phutrach@example.com",
+  "thong_bao": []
+ },
+ "QUYEN sửa Q_THUE bởi _hd_tpban@example.com": {
+  "loi": "ValidationError: Bạn không có quyền sửa hợp đồng thuộc nhóm Vận hành văn phòng (Mua vào).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Bạn không có quyền sửa hợp đồng thuộc nhóm Vận hành văn phòng (Mua vào)."
+   }
+  ]
+ },
+ "QUYEN điều kiện lọc của Administrator": {
+  "ok": null,
+  "thong_bao": []
+ },
+ "QUYEN điều kiện lọc của _hd_ban@example.com": {
+  "ok": "((`tabContract`.contract_group = 'Thương mại' and `tabContract`.party_type = 'Customer') or (`tabContract`.owner = '_hd_ban@example.com'))",
+  "thong_bao": []
+ },
+ "QUYEN điều kiện lọc của _hd_kt@example.com": {
+  "ok": null,
+  "thong_bao": []
+ },
+ "QUYEN điều kiện lọc của _hd_mua@example.com": {
+  "ok": "((`tabContract`.contract_group = 'Thương mại' and `tabContract`.party_type = 'Supplier') or (`tabContract`.contract_group = 'Vận hành văn phòng') or (`tabContract`.owner = '_hd_mua@example.com'))",
+  "thong_bao": []
+ },
+ "QUYEN điều kiện lọc của _hd_ns@example.com": {
+  "ok": "((`tabContract`.contract_group in ('Nhân sự', 'Vận hành văn phòng')) or (`tabContract`.party_type = 'Employee') or (`tabContract`.owner = '_hd_ns@example.com'))",
+  "thong_bao": []
+ },
+ "QUYEN điều kiện lọc của _hd_phutrach@example.com": {
+  "ok": "((`tabContract`.contract_group = 'Thương mại' and `tabContract`.party_type = 'Supplier') or (`tabContract`.contract_group = 'Vận hành văn phòng') or (`tabContract`.owner = '_hd_phutrach@example.com') or (`tabContract`.contract_manager = '<NHAN_VIEN>'))",
+  "thong_bao": []
+ },
+ "QUYEN điều kiện lọc của _hd_tpban@example.com": {
+  "ok": "((`tabContract`.contract_group = 'Thương mại' and `tabContract`.party_type = 'Customer') or (`tabContract`.owner = '_hd_tpban@example.com'))",
+  "thong_bao": []
+ },
+ "QUYEN điều kiện lọc của _hd_tpmua@example.com": {
+  "ok": "((`tabContract`.contract_group = 'Thương mại' and `tabContract`.party_type = 'Supplier') or (`tabContract`.contract_group = 'Vận hành văn phòng') or (`tabContract`.owner = '_hd_tpmua@example.com'))",
+  "thong_bao": []
+ },
+ "SI01 từ đơn bán: lấy hợp đồng của đơn": {
+  "ok": "<B_HD_DV>",
+  "thong_bao": []
+ },
+ "SI02 hóa đơn trực tiếp không hợp đồng": {
+  "loi": "ValidationError: Hóa đơn bán không tạo từ đơn bán hàng phải chọn Hợp đồng bán ra.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hóa đơn bán không tạo từ đơn bán hàng phải chọn Hợp đồng bán ra."
+   }
+  ]
+ },
+ "SI03 hóa đơn trực tiếp có hợp đồng": {
+  "ok": "<KT_HD_KHAC_BAN>",
+  "thong_bao": []
+ },
+ "SI04 hợp đồng của khách hàng khác": {
+  "loi": "ValidationError: Hợp đồng <KT_HD_KH_B> thuộc đối tác _HD KH B, không khớp với chứng từ này.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <KT_HD_KH_B> thuộc đối tác _HD KH B, không khớp với chứng từ này."
+   }
+  ]
+ },
+ "SI05 hợp đồng chưa ký (cảnh báo trạng thái)": {
+  "ok": "<KT_HD_BAN_CHUA_KY>",
+  "thong_bao": [
+   {
+    "alert": 1,
+    "indicator": "orange",
+    "message": "Hợp đồng <KT_HD_BAN_CHUA_KY> đang ở trạng thái Unsigned."
+   }
+  ]
+ },
+ "SO01 không có hợp đồng": {
+  "loi": "ValidationError: Đơn bán hàng phải chọn Hợp đồng bán ra với khách hàng (trừ đơn Mua lẻ, Theo bảng giá, Theo báo giá hoặc đơn từ Client Portal).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Đơn bán hàng phải chọn Hợp đồng bán ra với khách hàng (trừ đơn Mua lẻ, Theo bảng giá, Theo báo giá hoặc đơn từ Client Portal)."
+   }
+  ]
+ },
+ "SO02 hợp đồng của nhà cung cấp": {
+  "loi": "ValidationError: Hợp đồng <B_HD_MUA> không phải hợp đồng bán ra.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <B_HD_MUA> không phải hợp đồng bán ra."
+   }
+  ]
+ },
+ "SO03 hợp đồng dịch vụ bán ra": {
+  "ok": {
+   "contract": "<B_HD_DV>",
+   "dong": [
+    {
+     "blanket_order": null,
+     "blanket_order_rate": 0.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 0.0,
+     "rate": 900.0
+    }
+   ],
+   "tong": 1800.0
+  },
+  "thong_bao": []
+ },
+ "SO04 hợp đồng hàng hóa: áp giá khung": {
+  "ok": {
+   "contract": "<B_HD_MB>",
+   "dong": [
+    {
+     "blanket_order": "<B_BO>",
+     "blanket_order_rate": 1000.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 1000.0,
+     "rate": 1000.0
+    },
+    {
+     "blanket_order": "<B_BO>",
+     "blanket_order_rate": 2000.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-2",
+     "price_list_rate": 2000.0,
+     "rate": 2000.0
+    }
+   ],
+   "tong": 4000.0
+  },
+  "thong_bao": [
+   {
+    "alert": 1,
+    "indicator": "blue",
+    "message": "Đã áp đơn giá theo thỏa thuận khung cho: _HD-VT-1, _HD-VT-2"
+   }
+  ]
+ },
+ "SO05 mặt hàng ngoài thỏa thuận khung": {
+  "loi": "ValidationError: Các mặt hàng chưa có trong thỏa thuận khung của hợp đồng <B_HD_MB>: _HD-VT-3. Đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng bổ sung vào thỏa thuận khung trước.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Các mặt hàng chưa có trong thỏa thuận khung của hợp đồng <B_HD_MB>: _HD-VT-3. Đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng bổ sung vào thỏa thuận khung trước."
+   }
+  ]
+ },
+ "SO06 hợp đồng của khách hàng khác": {
+  "loi": "ValidationError: Hợp đồng <B_HD_DV> thuộc đối tác _HD KH A, không khớp với đơn hàng này.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <B_HD_DV> thuộc đối tác _HD KH A, không khớp với đơn hàng này."
+   }
+  ]
+ },
+ "SO07 đơn trả hàng không bắt buộc": {
+  "ok": {
+   "contract": null,
+   "dong": [
+    {
+     "blanket_order": null,
+     "blanket_order_rate": 0.0,
+     "discount_percentage": 0.0,
+     "item_code": "_HD-VT-1",
+     "price_list_rate": 0.0,
+     "rate": 900.0
+    }
+   ],
+   "tong": 1800.0
+  },
+  "thong_bao": []
+ },
+ "TC01 duyệt hóa đơn mua": {
+  "ok": {
+   "billed_amount": 3000000.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<TC_HD_MUA>",
+   "outstanding_amount": 3000000.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 7000000.0,
+   "reminder_days": 30,
+   "status": "Active"
+  },
+  "thong_bao": []
+ },
+ "TC02 duyệt hóa đơn mua thứ hai": {
+  "ok": {
+   "billed_amount": 4500000.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<TC_HD_MUA>",
+   "outstanding_amount": 4500000.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 5500000.0,
+   "reminder_days": 30,
+   "status": "Active"
+  },
+  "thong_bao": []
+ },
+ "TC03 thanh toán một phần": {
+  "ok": {
+   "billed_amount": 4500000.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<TC_HD_MUA>",
+   "outstanding_amount": 3500000.0,
+   "paid_amount": 1000000.0,
+   "parent_contract": null,
+   "remaining_value": 5500000.0,
+   "reminder_days": 30,
+   "status": "Active"
+  },
+  "thong_bao": []
+ },
+ "TC04 hủy thanh toán": {
+  "ok": {
+   "billed_amount": 4500000.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<TC_HD_MUA>",
+   "outstanding_amount": 4500000.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 5500000.0,
+   "reminder_days": 30,
+   "status": "Active"
+  },
+  "thong_bao": []
+ },
+ "TC05 hủy hóa đơn mua thứ hai": {
+  "ok": {
+   "billed_amount": 3000000.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<TC_HD_MUA>",
+   "outstanding_amount": 3000000.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 7000000.0,
+   "reminder_days": 30,
+   "status": "Active"
+  },
+  "thong_bao": []
+ },
+ "TC06 duyệt hóa đơn bán": {
+  "ok": {
+   "billed_amount": 2000000.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-B",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Bán ra",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<TC_HD_BAN>",
+   "outstanding_amount": 2000000.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 3000000.0,
+   "reminder_days": 30,
+   "status": "Active"
+  },
+  "thong_bao": []
+ },
+ "TC07 thu tiền hóa đơn bán": {
+  "ok": {
+   "billed_amount": 2000000.0,
+   "blanket_order": null,
+   "category_prefix": "HDDV-B",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Bán ra",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<TC_HD_BAN>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 2000000.0,
+   "parent_contract": null,
+   "remaining_value": 3000000.0,
+   "reminder_days": 30,
+   "status": "Active"
+  },
+  "thong_bao": []
+ },
+ "TC08 tính lại hằng đêm": {
+  "ok": [
+   {
+    "billed_amount": 3000000.0,
+    "blanket_order": null,
+    "category_prefix": "HDDV-M",
+    "contract_group": "Thương mại",
+    "contract_manager": null,
+    "contract_type": "Mua vào",
+    "document_kind": "Hợp đồng",
+    "is_group": 0,
+    "name": "<TC_HD_MUA>",
+    "outstanding_amount": 3000000.0,
+    "paid_amount": 0.0,
+    "parent_contract": null,
+    "remaining_value": 7000000.0,
+    "reminder_days": 30,
+    "status": "Active"
+   },
+   {
+    "billed_amount": 2000000.0,
+    "blanket_order": null,
+    "category_prefix": "HDDV-B",
+    "contract_group": "Thương mại",
+    "contract_manager": null,
+    "contract_type": "Bán ra",
+    "document_kind": "Hợp đồng",
+    "is_group": 0,
+    "name": "<TC_HD_BAN>",
+    "outstanding_amount": 0.0,
+    "paid_amount": 2000000.0,
+    "parent_contract": null,
+    "remaining_value": 3000000.0,
+    "reminder_days": 30,
+    "status": "Active"
+   }
+  ],
+  "thong_bao": []
+ },
+ "TTK01 hợp đồng khác đối tác": {
+  "loi": "ValidationError: Hợp đồng <K_HD> thuộc đối tác _HD NCC A, khác với đối tác của thỏa thuận khung.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <K_HD> thuộc đối tác _HD NCC A, khác với đối tác của thỏa thuận khung."
+   }
+  ]
+ },
+ "TTK02 lệch hướng mua/bán": {
+  "loi": "ValidationError: Loại thỏa thuận khung (Selling) không khớp với hướng của hợp đồng.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Loại thỏa thuận khung (Selling) không khớp với hướng của hợp đồng."
+   }
+  ]
+ },
+ "TTK03 hợp đồng đã có ngày thanh lý": {
+  "loi": "ValidationError: Hợp đồng <K_HD_TL> đã thanh lý.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <K_HD_TL> đã thanh lý."
+   }
+  ]
+ },
+ "TTK04 bắt đầu trước hiệu lực hợp đồng": {
+  "loi": "ValidationError: Ngày bắt đầu thỏa thuận khung phải từ ngày hiệu lực hợp đồng (01-02-2026).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Ngày bắt đầu thỏa thuận khung phải từ ngày hiệu lực hợp đồng (01-02-2026)."
+   }
+  ]
+ },
+ "TTK05 kết thúc sau hạn hợp đồng": {
+  "loi": "ValidationError: Ngày kết thúc thỏa thuận khung không được sau ngày hết hạn hợp đồng (30-06-2027).",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Ngày kết thúc thỏa thuận khung không được sau ngày hết hạn hợp đồng (30-06-2027)."
+   }
+  ]
+ },
+ "TTK06 hợp đồng không phải loại khung (chỉ cảnh báo)": {
+  "ok": [
+   "<K_BO_DV>",
+   null
+  ],
+  "thong_bao": [
+   {
+    "alert": 1,
+    "indicator": "orange",
+    "message": "Hợp đồng <K_HD_DV> không thuộc loại hợp đồng khung."
+   }
+  ]
+ },
+ "TTK07 duyệt: gắn ngược vào hợp đồng": {
+  "ok": [
+   1,
+   {
+    "billed_amount": 0.0,
+    "blanket_order": "<K_BO>",
+    "category_prefix": "HDK-M",
+    "contract_group": "Thương mại",
+    "contract_manager": null,
+    "contract_type": "Mua vào",
+    "document_kind": "Hợp đồng",
+    "is_group": 0,
+    "name": "<K_HD>",
+    "outstanding_amount": 0.0,
+    "paid_amount": 0.0,
+    "parent_contract": null,
+    "remaining_value": 0.0,
+    "reminder_days": 60,
+    "status": "Active"
+   }
+  ],
+  "thong_bao": []
+ },
+ "TTK08 hợp đồng đã có thỏa thuận khung khác": {
+  "loi": "ValidationError: Hợp đồng <K_HD> đã gắn thỏa thuận khung <K_BO> đang hiệu lực. Mỗi hợp đồng khung chỉ gắn một thỏa thuận khung.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Hợp đồng <K_HD> đã gắn thỏa thuận khung <K_BO> đang hiệu lực. Mỗi hợp đồng khung chỉ gắn một thỏa thuận khung."
+   }
+  ]
+ },
+ "TTK09 hợp đồng khung ký sau khi có thỏa thuận khung đã duyệt": {
+  "ok": {
+   "billed_amount": 0.0,
+   "blanket_order": "<K_BO_KY>",
+   "category_prefix": "HDK-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<K_HD_KY>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 0.0,
+   "reminder_days": 60,
+   "status": "Active"
+  },
+  "thong_bao": []
+ },
+ "TTK10 không đổi gì thì lưu được": {
+  "ok": {
+   "binh_luan": [],
+   "hang": [
+    [
+     "_HD-VT-1",
+     100.0,
+     1000.0
+    ],
+    [
+     "_HD-VT-2",
+     50.0,
+     2000.0
+    ]
+   ],
+   "ly_do": null,
+   "to_date": "2027-06-30"
+  },
+  "thong_bao": []
+ },
+ "TTK11 đổi giá khi không có vai trò duyệt": {
+  "loi": "ValidationError: Chỉ Ban lãnh đạo hoặc Trưởng bộ phận mua hàng (vai trò Duyệt hợp đồng khung) mới được điều chỉnh hợp đồng khung đã duyệt.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Chỉ Ban lãnh đạo hoặc Trưởng bộ phận mua hàng (vai trò Duyệt hợp đồng khung) mới được điều chỉnh hợp đồng khung đã duyệt."
+   }
+  ]
+ },
+ "TTK12 đổi giá thiếu lý do": {
+  "loi": "ValidationError: Vui lòng nhập Lý do điều chỉnh trước khi lưu thay đổi hợp đồng khung.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Vui lòng nhập Lý do điều chỉnh trước khi lưu thay đổi hợp đồng khung."
+   }
+  ]
+ },
+ "TTK13 đổi giá có lý do": {
+  "ok": {
+   "binh_luan": [
+    "<b>Điều chỉnh hợp đồng khung</b> — lý do: NCC tăng giá &lt;b&gt;10%&lt;/b&gt;<br>• _HD-VT-1: đơn giá 1.000,00 → 1.100,00"
+   ],
+   "hang": [
+    [
+     "_HD-VT-1",
+     100.0,
+     1100.0
+    ],
+    [
+     "_HD-VT-2",
+     50.0,
+     2000.0
+    ]
+   ],
+   "ly_do": "",
+   "to_date": "2027-06-30"
+  },
+  "thong_bao": []
+ },
+ "TTK14 thêm mặt hàng và đổi hạn": {
+  "ok": {
+   "binh_luan": [
+    "<b>Điều chỉnh hợp đồng khung</b> — lý do: NCC tăng giá &lt;b&gt;10%&lt;/b&gt;<br>• _HD-VT-1: đơn giá 1.000,00 → 1.100,00",
+    "<b>Điều chỉnh hợp đồng khung</b> — lý do: bổ sung<br>• Thêm _HD-VT-3 (SL 10.0, giá 500,00)<br>• Ngày hết hạn 30-06-2027 → 31-05-2027"
+   ],
+   "hang": [
+    [
+     "_HD-VT-1",
+     100.0,
+     1100.0
+    ],
+    [
+     "_HD-VT-2",
+     50.0,
+     2000.0
+    ],
+    [
+     "_HD-VT-3",
+     10.0,
+     500.0
+    ]
+   ],
+   "ly_do": "",
+   "to_date": "2027-05-31"
+  },
+  "thong_bao": []
+ },
+ "TTK15 mặt hàng lặp": {
+  "loi": "ValidationError: Mặt hàng _HD-VT-1 bị lặp trong hợp đồng khung.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Mặt hàng _HD-VT-1 bị lặp trong hợp đồng khung."
+   }
+  ]
+ },
+ "TTK16 đơn giá bằng 0": {
+  "loi": "ValidationError: Mặt hàng _HD-VT-2: đơn giá phải lớn hơn 0.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Mặt hàng _HD-VT-2: đơn giá phải lớn hơn 0."
+   }
+  ]
+ },
+ "TTK17 giảm số lượng dưới mức đã đặt": {
+  "loi": "ValidationError: Mặt hàng _HD-VT-1: số lượng 5.0 nhỏ hơn số lượng đã đặt 20.0.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Mặt hàng _HD-VT-1: số lượng 5.0 nhỏ hơn số lượng đã đặt 20.0."
+   }
+  ]
+ },
+ "TTK18 đổi mã dòng đã có đơn đặt": {
+  "loi": "ValidationError: Dòng 1: mặt hàng _HD-VT-1 đã có đơn đặt (20.0), không được đổi sang mã khác. Hãy thêm dòng mới.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Dòng 1: mặt hàng _HD-VT-1 đã có đơn đặt (20.0), không được đổi sang mã khác. Hãy thêm dòng mới."
+   }
+  ]
+ },
+ "TTK19 bỏ dòng đã có đơn đặt": {
+  "loi": "ValidationError: Không được bỏ mặt hàng _HD-VT-2 vì đã có đơn đặt 5.0.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Không được bỏ mặt hàng _HD-VT-2 vì đã có đơn đặt 5.0."
+   }
+  ]
+ },
+ "TTK20 bỏ dòng chưa có đơn đặt": {
+  "ok": {
+   "binh_luan": [
+    "<b>Điều chỉnh hợp đồng khung</b> — lý do: NCC tăng giá &lt;b&gt;10%&lt;/b&gt;<br>• _HD-VT-1: đơn giá 1.000,00 → 1.100,00",
+    "<b>Điều chỉnh hợp đồng khung</b> — lý do: bổ sung<br>• Thêm _HD-VT-3 (SL 10.0, giá 500,00)<br>• Ngày hết hạn 30-06-2027 → 31-05-2027",
+    "<b>Điều chỉnh hợp đồng khung</b> — lý do: bỏ VT3<br>• Bỏ _HD-VT-3"
+   ],
+   "hang": [
+    [
+     "_HD-VT-1",
+     100.0,
+     1100.0
+    ],
+    [
+     "_HD-VT-2",
+     50.0,
+     2000.0
+    ]
+   ],
+   "ly_do": "",
+   "to_date": "2027-05-31"
+  },
+  "thong_bao": []
+ },
+ "TTK21 chọn thỏa thuận khung chưa duyệt trên hợp đồng": {
+  "loi": "ValidationError: Thỏa thuận khung <K_BO_NHAP> chưa được duyệt hoặc đã hủy.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Thỏa thuận khung <K_BO_NHAP> chưa được duyệt hoặc đã hủy."
+   }
+  ]
+ },
+ "TTK22 chọn thỏa thuận khung bán cho hợp đồng mua": {
+  "loi": "ValidationError: Thỏa thuận khung <K_BO_BAN> không phải thỏa thuận mua của nhà cung cấp _HD NCC A.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Thỏa thuận khung <K_BO_BAN> không phải thỏa thuận mua của nhà cung cấp _HD NCC A."
+   }
+  ]
+ },
+ "TTK23 chọn thỏa thuận khung đã thuộc hợp đồng khác": {
+  "loi": "ValidationError: Thỏa thuận khung <K_BO> đã thuộc hợp đồng <K_HD>.",
+  "thong_bao": [
+   {
+    "indicator": "red",
+    "message": "Thỏa thuận khung <K_BO> đã thuộc hợp đồng <K_HD>."
+   }
+  ]
+ },
+ "TTK24 chọn thỏa thuận khung hợp lệ: ghi ngược hợp đồng": {
+  "ok": [
+   {
+    "billed_amount": 0.0,
+    "blanket_order": "<K_BO_TU_DO>",
+    "category_prefix": "HDMB-M",
+    "contract_group": "Thương mại",
+    "contract_manager": null,
+    "contract_type": "Mua vào",
+    "document_kind": "Hợp đồng",
+    "is_group": 0,
+    "name": "<K_CHON_79>",
+    "outstanding_amount": 0.0,
+    "paid_amount": 0.0,
+    "parent_contract": null,
+    "remaining_value": 0.0,
+    "reminder_days": 30,
+    "status": "Unsigned"
+   },
+   "<K_CHON_79>"
+  ],
+  "thong_bao": []
+ },
+ "TTK25 đổi thỏa thuận khung trên hợp đồng: gỡ cái cũ": {
+  "ok": [
+   null,
+   "<K_CHON_79>"
+  ],
+  "thong_bao": []
+ },
+ "TTK26 hủy thỏa thuận khung: gỡ khỏi hợp đồng": {
+  "ok": {
+   "billed_amount": 0.0,
+   "blanket_order": null,
+   "category_prefix": "HDK-M",
+   "contract_group": "Thương mại",
+   "contract_manager": null,
+   "contract_type": "Mua vào",
+   "document_kind": "Hợp đồng",
+   "is_group": 0,
+   "name": "<K_HD>",
+   "outstanding_amount": 0.0,
+   "paid_amount": 0.0,
+   "parent_contract": null,
+   "remaining_value": 0.0,
+   "reminder_days": 60,
+   "status": "Active"
+  },
+  "thong_bao": []
+ }
+}
