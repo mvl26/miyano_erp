@@ -207,9 +207,13 @@ after_install = [
 	"miyano_erp.miyano_buying_selling.setup.after_install",
 ]
 
-# Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
-# Jira Settings / Jira Issue / Workspace Jira.
 before_migrate = [
+	# Module Def cho module không có DocType (Miyano Material Code, Miyano Buying Selling):
+	# migrate không tự tạo, thiếu thì lưu báo cáo của module lỗi LinkValidationError và
+	# Custom Field / Property Setter không gắn được module.
+	"miyano_erp.module_defs.ensure",
+	# Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
+	# Jira Settings / Jira Issue / Workspace Jira.
 	"miyano_erp.miyano_jira.setup.ensure_roles",
 ]
 

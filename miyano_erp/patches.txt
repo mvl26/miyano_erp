@@ -19,6 +19,8 @@ miyano_erp.access.patches.chuyen_module_access
 # Patches added in this section will be executed after doctypes are migrated
 miyano_erp.patches.v1_0.setup_debt_reconciliation
 miyano_erp.patches.v1_0.mark_default_item_supplier
+# Mua bán: gắn module cho Custom Field / Property Setter dựng khi còn thiếu Module Def.
+miyano_erp.patches.v1_0.gan_module_tuy_bien_mua_ban
 miyano_erp.supply_notification.patches.v1_0.gieo_lan_dau
 # Thông báo: workspace "Thong Bao" lỗi, đã bỏ khỏi app; xoá bản ghi còn lại trên site.
 miyano_erp.supply_notification.patches.v1_0.xoa_workspace_thong_bao
