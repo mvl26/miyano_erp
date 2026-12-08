@@ -2,6 +2,8 @@
 
 """Đồ dùng văn phòng: file JS, workspace, khối HTML của module phải là bản của site gốc.
 
+Workspace giữ module Stock như site gốc, nên ai thấy / ai bị chặn không đổi.
+
 `goc/` chép từ site gốc (KIT_04 V1.1, 05/12/2026): 3 Client Script, workspace "Đồ dùng văn phòng",
 khối HTML "Đồ dùng văn phòng - Bảng điều khiển".
 """
@@ -18,6 +20,8 @@ from miyano_erp.do_dung_van_phong.patches.v1_0 import chuyen_sang_app, tat_scrip
 
 GOC = os.path.join(os.path.dirname(__file__), "goc")
 MODULE = "Do Dung Van Phong"
+# Workspace giữ module của site gốc (xem patches/v1_0/chuyen_sang_app.py).
+MODULE_WORKSPACE = "Stock"
 WORKSPACE = "Đồ dùng văn phòng"
 KHOI = "Đồ dùng văn phòng - Bảng điều khiển"
 # DocType -> file JS của module (đường dẫn trong hooks.doctype_js).
@@ -115,19 +119,81 @@ class TestDoDungVanPhong(FrappeTestCase):
 		self.assertNotEqual(_dau_hieu(s["script"]), _dau_hieu(s["script"].replace("KVP-04", "KVP-05")))
 
 	def test_file_workspace_cua_module_nhu_site_goc(self):
-		p = os.path.join(frappe.get_module_path(MODULE), "workspace", frappe.scrub(WORKSPACE))
-		with open(os.path.join(p, frappe.scrub(WORKSPACE) + ".json"), encoding="utf-8") as f:
+		with open(
+			os.path.join(os.path.dirname(setup.__file__), "du_lieu", "workspace.json"), encoding="utf-8"
+		) as f:
 			that = json.load(f)
-		self.assertEqual(that["module"], MODULE)
+		self.assertEqual(that["module"], MODULE_WORKSPACE)
 		lech = _lech(_goc("workspace.json"), that)
 		self.assertFalse(lech, "\n".join(lech))
+
+	def test_khong_dong_bo_workspace_tu_thu_muc_module(self):
+		"""Workspace trong thư mục `workspace/` của module sẽ được đồng bộ (và mang module của tệp)."""
+		self.assertFalse(os.path.exists(os.path.join(frappe.get_module_path(MODULE), "workspace")))
 
 	def test_workspace_tren_site(self):
 		self.assertTrue(frappe.db.exists("Workspace", WORKSPACE))
 		that = frappe.get_doc("Workspace", WORKSPACE).as_dict()
-		self.assertEqual(that["module"], MODULE)
+		self.assertEqual(that["module"], MODULE_WORKSPACE)
 		lech = _lech(_goc("workspace.json"), that)
 		self.assertFalse(lech, "\n".join(lech))
+
+	def test_workspace_hien_voi_nguoi_dung_kho(self):
+		"""Như site gốc: người dùng kho (không phải Workspace Manager) thấy workspace; chặn Stock thì không.
+
+		Workspace mang module không có DocType / Page / Report (như Do Dung Van Phong) thì Frappe ẩn nó
+		với mọi người trừ Workspace Manager — lý do workspace giữ module Stock.
+		"""
+		from frappe.desk.desktop import get_workspace_sidebar_items
+
+		email = "ddvp.kho@example.com"
+		if not frappe.db.exists("User", email):
+			frappe.get_doc(
+				{
+					"doctype": "User",
+					"email": email,
+					"first_name": "Kho",
+					"send_welcome_email": 0,
+					"roles": [{"role": "Stock User"}],
+				}
+			).insert(ignore_permissions=True)
+		frappe.db.delete("Block Module", {"parenttype": "User", "parent": email})
+
+		def thay():
+			frappe.clear_document_cache("User", email)
+			frappe.clear_cache(user=email)
+			frappe.set_user(email)
+			try:
+				return WORKSPACE in [p["name"] for p in get_workspace_sidebar_items()["pages"]]
+			finally:
+				frappe.set_user("Administrator")
+
+		self.assertNotIn("Workspace Manager", frappe.get_roles(email))
+		self.assertTrue(thay(), "Người dùng kho phải thấy workspace Đồ dùng văn phòng.")
+		dong = frappe.new_doc("Block Module")
+		dong.update(
+			{"parenttype": "User", "parent": email, "parentfield": "block_modules", "module": "Stock"}
+		)
+		dong.idx = 1
+		dong.db_insert()
+		self.assertFalse(thay(), "Bị chặn Stock thì không thấy, như site gốc.")
+		frappe.db.rollback()
+
+	def test_gieo_workspace_khong_ghi_de(self):
+		frappe.db.set_value("Workspace", WORKSPACE, "indicator_color", "red")
+		setup.gieo_workspace()
+		self.assertEqual(frappe.db.get_value("Workspace", WORKSPACE, "indicator_color"), "red")
+		frappe.db.rollback()
+
+	def test_chuyen_tra_workspace_ve_stock(self):
+		"""Site đã cài bản đầu của module (workspace mang module Do Dung Van Phong)."""
+		truoc = frappe.db.get_value("Workspace", WORKSPACE, "modified")
+		frappe.db.set_value("Workspace", WORKSPACE, "module", MODULE, update_modified=False)
+		chuyen_sang_app.chuyen()
+		self.assertEqual(
+			frappe.db.get_value("Workspace", WORKSPACE, ["module", "modified"]), (MODULE_WORKSPACE, truoc)
+		)
+		frappe.db.rollback()
 
 	def test_khoi_html_tren_site_nhu_site_goc(self):
 		(goc,) = _goc("custom_html_block.json")

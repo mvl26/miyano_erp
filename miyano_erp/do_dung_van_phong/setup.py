@@ -8,6 +8,10 @@ Site gốc nhận module theo một trong hai đường:
   install-app đánh dấu mọi patch là đã chạy mà không chạy;
 - `migrate` (miyano_erp đã cài từ trước): ba patch trong patches.txt.
 
+Workspace "Đồ dùng văn phòng" và khối HTML của nó là bản ghi trong database (module Stock, như site
+gốc), không đồng bộ từ thư mục module: site chưa có thì gieo, có rồi thì giữ nguyên. Lý do giữ module
+Stock: `patches/v1_0/chuyen_sang_app.py`.
+
 Module không gieo dữ liệu danh mục: nhóm hàng KVP-01..04, "Kho văn phòng - M", nhà cung cấp
 SUP-2026-00001, tài khoản 6423 / 6427 là dữ liệu có sẵn của site gốc mà file JS nhắc tên.
 """
@@ -28,6 +32,7 @@ def before_install():
 def after_install():
 	tat_script_cu.execute()
 	gieo_khoi_html()
+	gieo_workspace()
 
 
 def gieo_khoi_html():
@@ -48,3 +53,16 @@ def gieo_khoi_html():
 		for role in block["roles"]:
 			doc.append("roles", {"role": role})
 		doc.insert(ignore_permissions=True, set_name=block["name"])
+
+
+def gieo_workspace():
+	"""Workspace "Đồ dùng văn phòng" (module Stock). Có rồi thì giữ nguyên. Gieo sau khối HTML: workspace
+	liên kết tới khối."""
+	with open(os.path.join(os.path.dirname(__file__), "du_lieu", "workspace.json"), encoding="utf-8") as f:
+		ws = json.load(f)
+	if frappe.db.exists("Workspace", ws["name"]):
+		return
+	doc = frappe.get_doc(
+		{k: v for k, v in ws.items() if k not in ("creation", "modified", "modified_by", "owner", "idx")}
+	)
+	doc.insert(ignore_permissions=True, set_name=ws["name"])

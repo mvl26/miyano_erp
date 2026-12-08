@@ -185,7 +185,8 @@ before_install = [
 	"miyano_erp.miyano_jira.setup.ensure_roles",
 	# Mua bán: ghi nhớ site đã mang các tuỳ biến mua/bán hay chưa.
 	"miyano_erp.miyano_buying_selling.setup.before_install",
-	# Đồ dùng văn phòng: workspace tạo tay trên site gốc (module Stock) nhường cho module.
+	# Đồ dùng văn phòng: workspace tạo tay trên site gốc giữ module Stock (lý do trong
+	# do_dung_van_phong/patches/v1_0/chuyen_sang_app.py).
 	"miyano_erp.do_dung_van_phong.setup.before_install",
 ]
 after_install = [
@@ -209,7 +210,7 @@ after_install = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
 	"miyano_erp.miyano_buying_selling.setup.after_install",
-	# Đồ dùng văn phòng: tắt 3 Client Script cũ, gieo khối HTML của workspace nếu thiếu.
+	# Đồ dùng văn phòng: tắt 3 Client Script cũ, gieo khối HTML và workspace nếu thiếu.
 	"miyano_erp.do_dung_van_phong.setup.after_install",
 ]
 

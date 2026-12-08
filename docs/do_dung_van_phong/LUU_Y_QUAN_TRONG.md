@@ -12,7 +12,7 @@ trong database (không có trong bản erpnext đã sửa, nên không có nhán
 | Client Script "Item - Mac dinh do dung van phong" | `do_dung_van_phong/js/item.js` |
 | Client Script "Stock Entry - Che do do dung van phong" | `do_dung_van_phong/js/stock_entry.js` |
 | Client Script "Stock Reconciliation - Che do do dung van phong" | `do_dung_van_phong/js/stock_reconciliation.js` |
-| Workspace "Đồ dùng văn phòng" (module Stock) | `do_dung_van_phong/workspace/` (module Do Dung Van Phong) |
+| Workspace "Đồ dùng văn phòng" (module Stock) | **giữ module Stock**; `do_dung_van_phong/du_lieu/workspace.json`, gieo nếu thiếu |
 | Custom HTML Block "Đồ dùng văn phòng - Bảng điều khiển" | `do_dung_van_phong/du_lieu/custom_html_block.json`, gieo nếu thiếu |
 | 4 Client Script Material Request / Purchase Order / Purchase Receipt / Purchase Invoice | **đã** nằm trong module Miyano Buying Selling (`public/js/miyano_buying_selling/`), module đó tự tắt script cũ |
 
@@ -40,11 +40,34 @@ Nếu miyano_erp đã được cài từ trước: `bench --site <site> migrate`
 
 Cả hai đường đều:
 
-1. đổi module của workspace "Đồ dùng văn phòng" (Stock -> Do Dung Van Phong), không đổi `modified`;
-   nội dung workspace trong database được giữ (Frappe chỉ ghi file đè khi file mới hơn);
+1. **không** đổi workspace "Đồ dùng văn phòng": nó giữ module Stock, nội dung và `modified` (mục
+   dưới đây). Site chưa có workspace thì được gieo từ `du_lieu/workspace.json`;
 2. **tắt** (không xoá) 3 Client Script cũ. Để cả hai chạy thì mỗi sự kiện chạy hai lần (thêm hai
    dòng nhà cung cấp trên mặt hàng mới...);
 3. tạo khối HTML nếu site chưa có; có rồi thì giữ nguyên.
+
+### Vì sao workspace giữ module Stock
+
+Frappe chỉ cho người dùng không có vai trò Workspace Manager mở workspace (và hiện nó trên thanh bên)
+khi họ đọc được ít nhất một DocType (không phải bảng con), Page hoặc Report **thuộc module của
+workspace** (`frappe.desk.desktop.Workspace.__init__`, frappe 15.120.1). Module Do Dung Van Phong
+chỉ có file JS, không có DocType / Page / Report nào. Bản đầu của module này (2d51928) đổi workspace
+sang Do Dung Van Phong, nên sau khi lên app workspace **biến khỏi thanh bên của mọi người** trừ
+Workspace Manager.
+
+Đã kiểm ngày 08/12/2026 trên site nhân bản từ site đối chứng (frappe 15.120.1, nguyên bản Đồ dùng
+văn phòng của site gốc, người dùng vai trò Stock User): workspace mang module Do Dung Van Phong thì
+người đó không thấy, mang module Stock thì thấy.
+
+Giữ module Stock thì mọi thứ y như site gốc: ai đọc được một DocType kho thì thấy; người dùng /
+Module Profile chặn module Stock thì không thấy (bản sao lưu cấu hình site gốc ngày 04/12/2026 có 5
+Module Profile chặn Stock: "User project", "Sale-Classic-crmOnly", "Quality Manager - Hà",
+"Customer", "Nhân Viên Pháp Chế - HR - Kế toán - Yến").
+
+Vì vậy workspace không nằm trong thư mục `workspace/` của module (Frappe đồng bộ mọi workspace trong
+đó và gán module theo tệp) mà ở `du_lieu/workspace.json`, gieo khi site chưa có — như khối HTML. Sửa
+workspace thì sửa trên giao diện (Workspace Manager); tệp chỉ dùng cho site mới. Patch
+`chuyen_sang_app` trả workspace về Stock nếu site đã cài bản đầu của module.
 
 Không cần `bench build`: file JS khai trong `doctype_js` được máy chủ đọc và gửi kèm metadata của
 form, không qua bước build. install-app / migrate đã xoá cache; người dùng chỉ cần tải lại trang.
@@ -98,12 +121,23 @@ làm gì (điều kiện bật chế độ không bao giờ đúng).
 
 - `goc/`: nguyên bản của site gốc (3 Client Script, workspace, khối HTML).
 - `test_do_dung_van_phong.py`: mỗi Client Script gốc có file JS thay thế đúng DocType, file JS là
-  script gốc, workspace và khối HTML (file của module và bản trên site) như site gốc, gieo khối
-  HTML không ghi đè, patch tắt script, patch chuyển chạy lại không đổi gì, patch / hook cài đặt.
+  script gốc, workspace và khối HTML (file của module và bản trên site) như site gốc, workspace mang
+  module Stock và không nằm trong thư mục đồng bộ của module, người dùng Stock User (không phải
+  Workspace Manager) thấy workspace và bị chặn Stock thì không, gieo khối HTML / workspace không ghi
+  đè, patch trả workspace về Stock, patch tắt script, patch chuyển chạy lại không đổi gì, patch / hook
+  cài đặt.
 
 Đã chạy trên site thử (06/12/2026, frappe 15.120.1 + ERPNext 15.83 gốc, nạp nguyên bản của site gốc
-vào): cả hai đường, install-app và cài develop rồi migrate sang nhánh này, đều cho workspace đổi
-module mà `modified` và nội dung giữ nguyên, khối HTML không đổi, 3 Client Script tắt, 10/10 test.
+vào): cả hai đường, install-app và cài develop rồi migrate sang nhánh này (bản đầu, workspace đổi
+module), cho `modified` và nội dung workspace giữ nguyên, khối HTML không đổi, 3 Client Script tắt,
+10/10 test.
+
+Ngày 08/12/2026, bản giữ module Stock, đường install-app trên site nhân bản như trên, thêm một người
+dùng Stock User và một Module Profile chặn Stock: workspace giữ module Stock và `modified`, người
+dùng tự do thấy, người bị chặn không thấy (trước và sau giống nhau), 3 Client Script tắt, 14/14 test.
+Xoá workspace và khối HTML rồi chạy `gieo_lan_dau` (như site mới): cả hai được tạo lại, workspace
+module Stock, nội dung như site gốc. Đường cài develop rồi migrate không chạy lại cho bản này: hai
+patch của nó trên site gốc không làm gì (workspace đã là Stock, đã có workspace và khối HTML).
 
 Giao diện thử bằng Chromium headless trên cùng site: mở form mới Item / Stock Entry / Stock
 Reconciliation, chọn nhóm KVP và Kho văn phòng, gọi validate với một dòng hàng ngoài nhóm. Ghi lại
