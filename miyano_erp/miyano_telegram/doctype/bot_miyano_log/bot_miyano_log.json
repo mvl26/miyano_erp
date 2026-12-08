@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "hash",
+ "creation": "2026-11-04 08:56:59.591218",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "thoi_gian",
+  "nguoi_dung",
+  "ho_ten",
+  "telegram_id",
+  "kenh",
+  "col1",
+  "loai",
+  "ket_qua",
+  "xac_nhan",
+  "chung_tu",
+  "thoi_gian_phan_hoi",
+  "sec_nd",
+  "cau_hoi",
+  "cong_cu",
+  "tra_loi",
+  "sec_cp",
+  "so_lan_goi",
+  "token_vao",
+  "col2",
+  "token_ra",
+  "tim_web",
+  "mo_hinh"
+ ],
+ "fields": [
+  {
+   "fieldname": "thoi_gian",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Thời gian"
+  },
+  {
+   "fieldname": "nguoi_dung",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Tài khoản ERP"
+  },
+  {
+   "fieldname": "ho_ten",
+   "fieldtype": "Data",
+   "label": "Họ tên Telegram"
+  },
+  {
+   "fieldname": "telegram_id",
+   "fieldtype": "Data",
+   "label": "Telegram ID"
+  },
+  {
+   "fieldname": "kenh",
+   "fieldtype": "Select",
+   "label": "Kênh",
+   "options": "Chat riêng\nNhóm"
+  },
+  {
+   "fieldname": "col1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Loại",
+   "options": "Hỏi đáp\nTra cứu ERP\nThao tác ghi\nTạo ticket\nTìm web\nĐăng nhập\nBấm nút"
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Kết quả",
+   "options": "Thành công\nLỗi\nKhông có quyền\nChờ xác nhận"
+  },
+  {
+   "fieldname": "xac_nhan",
+   "fieldtype": "Select",
+   "in_standard_filter": 1,
+   "label": "Xác nhận",
+   "options": "\nKhông cần\nChờ\nĐồng ý\nSửa\nTừ chối\nHủy\nHết hạn"
+  },
+  {
+   "fieldname": "chung_tu",
+   "fieldtype": "Data",
+   "label": "Chứng từ / ticket"
+  },
+  {
+   "fieldname": "thoi_gian_phan_hoi",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Thời gian phản hồi (giây)"
+  },
+  {
+   "fieldname": "sec_nd",
+   "fieldtype": "Section Break",
+   "label": "Nội dung"
+  },
+  {
+   "fieldname": "cau_hoi",
+   "fieldtype": "Small Text",
+   "label": "Câu hỏi / yêu cầu"
+  },
+  {
+   "fieldname": "cong_cu",
+   "fieldtype": "Small Text",
+   "label": "Công cụ đã gọi"
+  },
+  {
+   "fieldname": "tra_loi",
+   "fieldtype": "Text",
+   "label": "Trả lời của bot"
+  },
+  {
+   "fieldname": "sec_cp",
+   "fieldtype": "Section Break",
+   "label": "Chi phí API"
+  },
+  {
+   "fieldname": "so_lan_goi",
+   "fieldtype": "Int",
+   "label": "Số lượt gọi Claude"
+  },
+  {
+   "fieldname": "token_vao",
+   "fieldtype": "Int",
+   "label": "Token vào"
+  },
+  {
+   "fieldname": "col2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "token_ra",
+   "fieldtype": "Int",
+   "label": "Token ra"
+  },
+  {
+   "fieldname": "tim_web",
+   "fieldtype": "Int",
+   "label": "Số lần tìm/đọc web"
+  },
+  {
+   "fieldname": "mo_hinh",
+   "fieldtype": "Data",
+   "label": "Mô hình"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Miyano Telegram",
+ "name": "Bot Miyano Log",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "cau_hoi"
+}

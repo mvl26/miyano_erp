@@ -196,6 +196,8 @@ after_install = [
 	# Thông báo chuỗi cung ứng: vai trò quản trị; gieo điểm mặc định MỘT lần nếu site
 	# chưa từng có module. Site đã có module thì không gieo lại.
 	"miyano_erp.supply_notification.setup.after_install",
+	# Bot Telegram: Telegram ID trên Liên hệ, Tên hay gọi trên Mặt hàng.
+	"miyano_erp.miyano_telegram.setup.after_migrate",
 	# Hợp đồng: trường tuỳ biến, vai trò; site chưa có nghiệp vụ thì gieo Loại hợp đồng,
 	# phân quyền và khối HTML của workspace MỘT lần.
 	"miyano_erp.contract_management.setup.after_install",
@@ -224,6 +226,9 @@ after_migrate = [
 	"miyano_erp.miyano_material_code.setup.after_migrate",
 	# Thông báo chuỗi cung ứng: chỉ vai trò mà code cần và xoá cache, không gieo dữ liệu.
 	"miyano_erp.supply_notification.setup.after_migrate",
+	# Bot Telegram: Telegram ID trên Liên hệ, Tên hay gọi trên Mặt hàng (site cũ đã có
+	# thì chỉ cập nhật, giữ dữ liệu).
+	"miyano_erp.miyano_telegram.setup.after_migrate",
 	# Hợp đồng: chỉ tạo trường tuỳ biến / Property Setter / vai trò còn thiếu.
 	"miyano_erp.contract_management.setup.after_migrate",
 	# Jira: vai trò, field Jira trên Task; field + HD Form Script trên HD Ticket nếu

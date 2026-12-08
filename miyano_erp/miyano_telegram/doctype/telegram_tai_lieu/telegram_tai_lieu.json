@@ -1,0 +1,157 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "hash",
+ "creation": "2026-10-27 09:39:07.436457",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "nguoi_gui",
+  "nhom",
+  "chat_id",
+  "message_id",
+  "thoi_gian",
+  "loai_file",
+  "ten_file",
+  "loai_tai_lieu",
+  "trang_thai",
+  "tom_tat",
+  "customer",
+  "khach_tren_don",
+  "hang_hoa",
+  "noi_dung_json",
+  "file_goc"
+ ],
+ "fields": [
+  {
+   "fieldname": "nguoi_gui",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Người gửi"
+  },
+  {
+   "fieldname": "nhom",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Nhóm Telegram"
+  },
+  {
+   "fieldname": "chat_id",
+   "fieldtype": "Data",
+   "label": "Chat ID"
+  },
+  {
+   "fieldname": "message_id",
+   "fieldtype": "Data",
+   "label": "Message ID"
+  },
+  {
+   "fieldname": "thoi_gian",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Thời gian gửi"
+  },
+  {
+   "fieldname": "loai_file",
+   "fieldtype": "Data",
+   "label": "Loại file"
+  },
+  {
+   "fieldname": "ten_file",
+   "fieldtype": "Data",
+   "label": "Tên file"
+  },
+  {
+   "fieldname": "loai_tai_lieu",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Loại tài liệu"
+  },
+  {
+   "default": "Đã đọc",
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Trạng thái",
+   "options": "Đã đọc\nKhông đọc được"
+  },
+  {
+   "fieldname": "tom_tat",
+   "fieldtype": "Small Text",
+   "label": "Tóm tắt"
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Khách hàng (ERP)",
+   "options": "Customer"
+  },
+  {
+   "fieldname": "khach_tren_don",
+   "fieldtype": "Data",
+   "label": "Khách ghi trên đơn"
+  },
+  {
+   "fieldname": "hang_hoa",
+   "fieldtype": "Table",
+   "label": "Tên hàng",
+   "options": "Telegram Tai Lieu Hang"
+  },
+  {
+   "fieldname": "noi_dung_json",
+   "fieldtype": "JSON",
+   "label": "Nội dung trích xuất (JSON)"
+  },
+  {
+   "fieldname": "file_goc",
+   "fieldtype": "Attach",
+   "label": "File gốc"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Miyano Telegram",
+ "name": "Telegram Tai Lieu",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "All",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "tom_tat"
+}
