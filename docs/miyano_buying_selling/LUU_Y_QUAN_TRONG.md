@@ -144,3 +144,50 @@ thương hiệu, tài khoản).
 
 Kiểm chứng: cú pháp khi ghép với JS của ERPNext và của các module khác trên cùng form, dây nối
 hook, patch tắt script cũ. Chưa bấm thử trên trình duyệt.
+
+## Đợt 4 — báo cáo "Bảng theo dõi chứng từ Mua hàng - Bán hàng"
+
+Script Report cùng tên của site chính (350 dòng script lưu trong database, 22 cột, 6 chế độ xem,
+song ngữ Việt/Anh, biểu đồ doanh thu theo khách hàng) nay là báo cáo chuẩn của module:
+`report/bảng_theo_dõi_chứng_từ_mua_hàng___bán_hàng/` (`.py` chuyển cơ học từ script gốc, `.js`
+là đoạn JS gốc). Patch `chuyen_bao_cao` chuyển bản ghi trên site chính thành báo cáo chuẩn.
+
+- Báo cáo dùng `Purchase Order.custom_so_theo_doi` và `custom_khong_can_so` (đã có trong
+  `form_dot_2.json`) và bảng Fast EInvoice Document của module HĐĐT.
+- Khác script gốc đúng một chỗ: cột "Nguồn đơn" đọc `Sales Order.custom_nguon_don` (trường của
+  cổng khách hàng) khi site có trường đó; site không có thì coi như trống ("Nội bộ").
+- Kiểm chứng (`tests/test_bao_cao_theo_doi_chung_tu.py`): cùng dữ liệu, 11 bộ lọc tiếng Việt, 5
+  chế độ xem tiếng Anh và chế độ xuất file được chạy qua script gốc trong sandbox của Frappe và
+  qua `execute` của module, so cột, dòng, bảng doanh thu, biểu đồ, thẻ tổng. Site thử không có
+  trường `custom_nguon_don` nên giá trị "Nguồn đơn" của cổng khách hàng chưa được kiểm.
+
+## Đợt 5 — mẫu in còn thiếu (bản xuất 04/12/2026)
+
+Thêm bốn mẫu in tạo tay của site chính vào `du_lieu/print_format.json` (tổng 17 mẫu, tính cả bản BBBG thứ hai bên dưới):
+
+| Mẫu in | Chứng từ | Ghi chú |
+|---|---|---|
+| Phiếu mua hàng Miyano | Purchase Order | Mẫu in mặc định của đơn mua trên site chính |
+| PHIẾU NHẬP KHO | Stock Entry | Dựng bằng Print Format Builder |
+| Biên bản kiểm kê MVL | Stock Reconciliation | Mẫu in mặc định của kiểm kê kho |
+| Print barcode | Warehouse | Đọc trường `barcode` của kho; kho không có trường đó thì chỉ in tên |
+
+- "Phiếu mua hàng MVL" nay gieo ở trạng thái **tắt** như site chính (đợt đầu lấy từ site thử nên còn bật).
+- Site cài mới: `gieo_du_lieu` tạo cả 17 mẫu và hai mẫu in mặc định mới.
+- Site đã cài module từ trước: patch `gieo_mau_in_dot_2` tạo cái còn thiếu, không ghi đè mẫu đã có.
+  Nếu chính patch vừa tạo "Phiếu mua hàng Miyano" thì tắt luôn "Phiếu mua hàng MVL".
+- Site chính: cả bốn mẫu và mẫu in mặc định đã có sẵn, patch không đổi gì.
+
+**Hai bản phiếu xuất kho kiêm BBBG** (quyết định 08/12/2026: giữ cả hai):
+
+| Tên mẫu in | Nội dung | Nguồn |
+|---|---|---|
+| Miyano - Phiếu xuất kho kiêm BBBG (V4) | Tiêu đề "PHIẾU GIAO HÀNG" | Site chính 04/12; vẫn là mẫu in mặc định của Delivery Note |
+| Miyano - Phiếu xuất kho kiêm BBBG (02-VT) | Tiêu đề "PHIẾU XUẤT KHO KIÊM BIÊN BẢN BÀN GIAO", có dòng mẫu số 02-VT | Site thử (bản app gieo dưới tên V4 ở đợt đầu) |
+
+- Site chính: bản V4 đã có nên giữ nguyên; patch tạo thêm bản 02-VT (một mẫu in mới xuất hiện trong danh sách chọn).
+- Site đã được module gieo từ đợt đầu: bản V4 trên site đó đang mang nội dung 02-VT và KHÔNG bị ghi đè.
+  Muốn đúng như site chính thì xoá mẫu V4 trên site đó rồi chạy lại `setup.gieo_mau_in()`.
+
+Không chuyển: hai mẫu "BCTC TT99 - …" gắn với hai báo cáo TT99 cũ không có trong app (module Kế
+toán VN có báo cáo B01/B02 riêng); tám mẫu của cổng khách hàng (thuộc miyano_portal); "IRS 1099 Form".

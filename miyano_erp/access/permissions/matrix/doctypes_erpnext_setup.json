@@ -299,6 +299,9 @@
 		},
 		"Quotation Lost Reason": {
 			"state": "ref_master"
+		},
+		"Phan He ERP": {
+			"state": "keep_standard"
 		}
 	}
 }

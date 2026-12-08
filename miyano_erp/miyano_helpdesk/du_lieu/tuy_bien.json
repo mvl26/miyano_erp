@@ -1,0 +1,223 @@
+{
+ "custom_fields": {
+  "HD Ticket": [
+   {
+    "description": "Yêu cầu phần mềm: lỗi, tính năng, tự động hóa. Công việc nghiệp vụ: việc được giao thực hiện trên ERP.",
+    "fieldname": "custom_tinh_chat_phieu",
+    "fieldtype": "Select",
+    "in_standard_filter": 1,
+    "insert_after": "agent_group",
+    "label": "Tính chất phiếu",
+    "options": "\nYêu cầu phần mềm\nCông việc nghiệp vụ\nChuẩn hóa dữ liệu\nQuy chế – Quy trình"
+   },
+   {
+    "fieldname": "custom_phan_he_erp",
+    "fieldtype": "Link",
+    "in_standard_filter": 1,
+    "insert_after": "custom_tinh_chat_phieu",
+    "label": "Phân hệ ERP",
+    "options": "Phan He ERP"
+   },
+   {
+    "fieldname": "custom_nguon_phat_sinh",
+    "fieldtype": "Select",
+    "in_standard_filter": 1,
+    "insert_after": "custom_phan_he_erp",
+    "label": "Nguồn phát sinh",
+    "options": "\nChỉ đạo BGĐ\nNgười dùng đề xuất\nPhát hiện khi rà soát\nKhách hàng – NCC"
+   },
+   {
+    "fieldname": "custom_han_hoan_thanh",
+    "fieldtype": "Date",
+    "in_standard_filter": 1,
+    "insert_after": "custom_nguon_phat_sinh",
+    "label": "Hạn hoàn thành"
+   },
+   {
+    "description": "Đếm từ lúc tạo phiếu đến khi Resolved/Closed. Cập nhật mỗi giờ.",
+    "fieldname": "custom_thoi_gian_xu_ly",
+    "fieldtype": "Duration",
+    "insert_after": "resolution_time",
+    "label": "Thời gian xử lý (giây)",
+    "read_only": 1
+   },
+   {
+    "description": "Đếm từ lúc tạo phiếu đến khi Resolved/Closed. Cập nhật mỗi giờ.",
+    "fieldname": "custom_tg_xu_ly",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "insert_after": "custom_thoi_gian_xu_ly",
+    "label": "Thời gian xử lý",
+    "read_only": 1
+   },
+   {
+    "fieldname": "custom_sb_lien_ket_erp",
+    "fieldtype": "Section Break",
+    "insert_after": "resolution_failed_by",
+    "label": "Liên kết ERP"
+   },
+   {
+    "fieldname": "custom_project",
+    "fieldtype": "Link",
+    "insert_after": "custom_sb_lien_ket_erp",
+    "label": "Dự án",
+    "options": "Project"
+   },
+   {
+    "default": "Miyano",
+    "fieldname": "custom_company",
+    "fieldtype": "Link",
+    "insert_after": "custom_project",
+    "label": "Công ty",
+    "options": "Company"
+   },
+   {
+    "fieldname": "custom_cb_lien_ket_erp",
+    "fieldtype": "Column Break",
+    "insert_after": "custom_company"
+   },
+   {
+    "fetch_from": "custom_serial_no.customer",
+    "fetch_if_empty": 1,
+    "fieldname": "custom_erp_customer",
+    "fieldtype": "Link",
+    "insert_after": "custom_cb_lien_ket_erp",
+    "label": "Khách hàng (ERPNext)",
+    "options": "Customer"
+   },
+   {
+    "fieldname": "custom_lead",
+    "fieldtype": "Link",
+    "insert_after": "custom_erp_customer",
+    "label": "Lead",
+    "options": "Lead"
+   },
+   {
+    "collapsible": 1,
+    "fieldname": "custom_sb_bao_hanh",
+    "fieldtype": "Section Break",
+    "insert_after": "custom_lead",
+    "label": "Bảo hành"
+   },
+   {
+    "fieldname": "custom_serial_no",
+    "fieldtype": "Link",
+    "insert_after": "custom_sb_bao_hanh",
+    "label": "Serial No",
+    "options": "Serial No"
+   },
+   {
+    "fetch_from": "custom_serial_no.item_code",
+    "fetch_if_empty": 1,
+    "fieldname": "custom_item_code",
+    "fieldtype": "Link",
+    "insert_after": "custom_serial_no",
+    "label": "Mã hàng",
+    "options": "Item"
+   },
+   {
+    "fieldname": "custom_maintenance_visit",
+    "fieldtype": "Link",
+    "insert_after": "custom_item_code",
+    "label": "Phiếu bảo trì",
+    "options": "Maintenance Visit",
+    "read_only": 1
+   },
+   {
+    "fieldname": "custom_cb_bao_hanh",
+    "fieldtype": "Column Break",
+    "insert_after": "custom_maintenance_visit"
+   },
+   {
+    "fetch_from": "custom_serial_no.maintenance_status",
+    "fieldname": "custom_maintenance_status",
+    "fieldtype": "Data",
+    "insert_after": "custom_cb_bao_hanh",
+    "label": "Tình trạng bảo hành/AMC",
+    "read_only": 1
+   },
+   {
+    "fetch_from": "custom_serial_no.warranty_expiry_date",
+    "fieldname": "custom_warranty_expiry_date",
+    "fieldtype": "Date",
+    "insert_after": "custom_maintenance_status",
+    "label": "Hết hạn bảo hành",
+    "read_only": 1
+   },
+   {
+    "fetch_from": "custom_serial_no.amc_expiry_date",
+    "fieldname": "custom_amc_expiry_date",
+    "fieldtype": "Date",
+    "insert_after": "custom_warranty_expiry_date",
+    "label": "Hết hạn AMC",
+    "read_only": 1
+   }
+  ],
+  "Task": [
+   {
+    "fieldname": "custom_hd_ticket",
+    "fieldtype": "Link",
+    "insert_after": "issue",
+    "label": "HD Ticket",
+    "options": "HD Ticket"
+   }
+  ]
+ },
+ "phan_he_erp": [
+  {
+   "ten_phan_he": "Mua hàng",
+   "mo_ta": "Đơn mua, NCC, hóa đơn mua, hợp đồng NCC",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Bán hàng",
+   "mo_ta": "Báo giá, đơn bán, khách hàng, công nợ phải thu",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Kho vận",
+   "mo_ta": "Nhập xuất kho, kiểm kê, mã hàng, vị trí kho",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Kế toán",
+   "mo_ta": "Bút toán, thanh toán, ngân hàng, hóa đơn điện tử",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Nhân sự",
+   "mo_ta": "Hồ sơ NV, hợp đồng LĐ, chấm công, lương, cơ cấu tổ chức",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Dự án & Công việc",
+   "mo_ta": "Project, Task, Timesheet, KPI",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Hợp đồng",
+   "mo_ta": "Quản lý hợp đồng bán/mua/nguyên tắc",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Helpdesk & Cơ sở kiến thức",
+   "mo_ta": "Phiếu hỗ trợ, bài viết KB",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Truyền thông nội bộ",
+   "mo_ta": "Thông báo, chat, mạng xã hội nội bộ",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Hệ thống & Phân quyền",
+   "mo_ta": "Người dùng, phân quyền, cấu hình, tích hợp",
+   "disabled": 0
+  },
+  {
+   "ten_phan_he": "Khác",
+   "mo_ta": "Không thuộc phân hệ nào ở trên",
+   "disabled": 0
+  }
+ ]
+}

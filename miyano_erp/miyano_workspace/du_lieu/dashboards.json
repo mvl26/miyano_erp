@@ -1,0 +1,306 @@
+[
+ {
+  "name": "Quản trị Kho",
+  "cards": [
+   {
+    "card": "Kho: Giá trị tồn kho"
+   },
+   {
+    "card": "Kho: Dòng tồn (vật tư × kho)"
+   },
+   {
+    "card": "Kho: Vật tư dự kiến âm (thiếu hàng)"
+   },
+   {
+    "card": "Kho: Lô hết hạn trong 6 tháng"
+   },
+   {
+    "card": "Kho: Nhập mua tháng này"
+   },
+   {
+    "card": "Kho: Xuất bán tháng này"
+   },
+   {
+    "card": "Kho: Nhập mua năm nay"
+   },
+   {
+    "card": "Kho: Giá trị đơn mua hàng năm nay (chưa VAT)"
+   },
+   {
+    "card": "Kho: Xuất bán năm nay"
+   },
+   {
+    "card": "Kho: PO chờ nhận hàng"
+   },
+   {
+    "card": "Kho: SO chờ giao hàng"
+   },
+   {
+    "card": "Kho: Lô đã hết hạn còn tồn"
+   }
+  ],
+  "charts": [
+   {
+    "chart": "Kho: Nhập – xuất theo tháng (giá trị)",
+    "width": "Full"
+   },
+   {
+    "chart": "Kho: Giá trị nhập mua theo kỳ",
+    "width": "Half"
+   },
+   {
+    "chart": "Kho: Giá trị xuất bán theo kỳ",
+    "width": "Half"
+   },
+   {
+    "chart": "Kho: Số phiếu nhập kho theo kỳ",
+    "width": "Half"
+   },
+   {
+    "chart": "Kho: Số phiếu giao hàng theo kỳ",
+    "width": "Half"
+   },
+   {
+    "chart": "Kho: Giá trị tồn theo kho",
+    "width": "Half"
+   },
+   {
+    "chart": "Kho: Giá trị tồn theo nhóm hàng",
+    "width": "Half"
+   },
+   {
+    "chart": "Kho: Top 10 vật tư xuất bán (năm nay)",
+    "width": "Full"
+   },
+   {
+    "chart": "Kho: Top khách hàng theo giá trị giao hàng (năm nay)",
+    "width": "Half"
+   },
+   {
+    "chart": "Kho: Top nhà cung cấp theo giá trị nhập (năm nay)",
+    "width": "Half"
+   },
+   {
+    "chart": "Kho: Số lần khách đặt hàng (SO, năm nay)",
+    "width": "Half"
+   },
+   {
+    "chart": "Kho: Số lần đặt nhà cung cấp (PO, năm nay)",
+    "width": "Half"
+   }
+  ],
+  "dashboard_name": "Quản trị Kho",
+  "is_default": 0,
+  "is_standard": 0,
+  "module": "Stock"
+ },
+ {
+  "name": "Quản trị Mua hàng",
+  "cards": [
+   {
+    "card": "Mua hàng: Đặt mua tháng này"
+   },
+   {
+    "card": "Mua hàng: Đặt mua năm nay"
+   },
+   {
+    "card": "Mua hàng: Hóa đơn mua tháng này"
+   },
+   {
+    "card": "Mua hàng: Đã chi trả NCC tháng này"
+   },
+   {
+    "card": "Mua hàng: Tổng phải trả NCC"
+   },
+   {
+    "card": "Mua hàng: Phải trả quá hạn"
+   },
+   {
+    "card": "Mua hàng: Đến hạn trả trong 7 ngày"
+   },
+   {
+    "card": "Mua hàng: HĐ chưa có số HĐ GTGT"
+   },
+   {
+    "card": "Mua hàng: PO chờ nhận hàng"
+   },
+   {
+    "card": "Mua hàng: PO giao trễ"
+   },
+   {
+    "card": "Mua hàng: PO chờ hóa đơn"
+   },
+   {
+    "card": "Mua hàng: Yêu cầu mua chờ đặt"
+   },
+   {
+    "card": "Mua hàng: Báo giá NCC còn hiệu lực"
+   }
+  ],
+  "charts": [
+   {
+    "chart": "Mua hàng: Đặt mua – Hóa đơn – Thanh toán theo tháng",
+    "width": "Full"
+   },
+   {
+    "chart": "Mua hàng: Tuổi nợ phải trả",
+    "width": "Half"
+   },
+   {
+    "chart": "Mua hàng: Phải trả theo NCC (top 10)",
+    "width": "Half"
+   },
+   {
+    "chart": "Mua hàng: Top 10 NCC theo hóa đơn mua (năm nay)",
+    "width": "Half"
+   },
+   {
+    "chart": "Mua hàng: Cơ cấu mua theo nhóm hàng (năm nay)",
+    "width": "Half"
+   },
+   {
+    "chart": "Mua hàng: Số PO theo NCC (năm nay)",
+    "width": "Half"
+   },
+   {
+    "chart": "Mua hàng: Trạng thái đơn mua (năm nay)",
+    "width": "Half"
+   },
+   {
+    "chart": "Mua hàng: Tỷ lệ giao đúng hạn theo tháng (%)",
+    "width": "Half"
+   },
+   {
+    "chart": "Mua hàng: Lead time PO → nhận hàng theo tháng (ngày)",
+    "width": "Half"
+   },
+   {
+    "chart": "Mua hàng: Giá trị đặt mua theo tháng",
+    "width": "Half"
+   },
+   {
+    "chart": "Mua hàng: Đã chi trả NCC theo tháng",
+    "width": "Half"
+   }
+  ],
+  "dashboard_name": "Quản trị Mua hàng",
+  "is_default": 0,
+  "is_standard": 0,
+  "module": "Buying"
+ },
+ {
+  "name": "Quản trị bán hàng",
+  "cards": [
+   {
+    "card": "Doanh thu tháng này"
+   },
+   {
+    "card": "Doanh thu năm nay"
+   },
+   {
+    "card": "Lợi nhuận gộp tháng này"
+   },
+   {
+    "card": "Lợi nhuận gộp năm nay"
+   },
+   {
+    "card": "Đơn hàng mới tháng này"
+   },
+   {
+    "card": "Hóa đơn tháng này"
+   },
+   {
+    "card": "Tiền thu từ khách tháng này"
+   },
+   {
+    "card": "Công nợ phải thu"
+   },
+   {
+    "card": "Nợ quá hạn"
+   },
+   {
+    "card": "Hóa đơn quá hạn"
+   },
+   {
+    "card": "Đơn chờ giao"
+   },
+   {
+    "card": "Giá trị đơn chờ giao"
+   },
+   {
+    "card": "Đơn giao quá hẹn"
+   },
+   {
+    "card": "Đơn chờ Miyano xác nhận"
+   },
+   {
+    "card": "Lead mới tháng này"
+   },
+   {
+    "card": "Báo giá đang mở"
+   }
+  ],
+  "charts": [
+   {
+    "chart": "Doanh thu theo tháng",
+    "width": "Half"
+   },
+   {
+    "chart": "Doanh thu & lợi nhuận gộp theo tháng",
+    "width": "Half"
+   },
+   {
+    "chart": "Biên lợi nhuận gộp theo tháng (%)",
+    "width": "Half"
+   },
+   {
+    "chart": "Giá trị đơn hàng theo tháng",
+    "width": "Half"
+   },
+   {
+    "chart": "Top 10 khách hàng (12 tháng)",
+    "width": "Half"
+   },
+   {
+    "chart": "Doanh thu theo nhóm khách hàng (12 tháng)",
+    "width": "Half"
+   },
+   {
+    "chart": "Doanh thu theo nhóm hàng (12 tháng)",
+    "width": "Half"
+   },
+   {
+    "chart": "Lợi nhuận gộp theo nhóm hàng (12 tháng)",
+    "width": "Half"
+   },
+   {
+    "chart": "Thu tiền từ khách hàng theo tháng",
+    "width": "Half"
+   },
+   {
+    "chart": "Tuổi nợ phải thu theo khách hàng",
+    "width": "Half"
+   },
+   {
+    "chart": "Tỷ lệ giao hàng đúng hạn theo tháng (%)",
+    "width": "Half"
+   },
+   {
+    "chart": "Tình trạng đơn hàng (12 tháng)",
+    "width": "Half"
+   },
+   {
+    "chart": "Lead mới theo tháng",
+    "width": "Half"
+   },
+   {
+    "chart": "Lead theo trạng thái",
+    "width": "Half"
+   }
+  ],
+  "dashboard_name": "Quản trị bán hàng",
+  "is_default": 0,
+  "is_standard": 0,
+  "module": "Selling"
+ }
+]

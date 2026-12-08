@@ -1,0 +1,46 @@
+{
+ "course_enrollment.js": {
+  "doctype": "Course Enrollment",
+  "view": "Form",
+  "scripts": [
+   "Total time course enrollment",
+   "Tiến độ hoàn thành course percent",
+   "Tiến độ hoàn thành course"
+  ]
+ },
+ "course_enrollment_list.js": {
+  "doctype": "Course Enrollment",
+  "view": "List",
+  "scripts": [
+   "Hiển thị percent trên list"
+  ]
+ },
+ "course_schedule.js": {
+  "doctype": "Course Schedule",
+  "view": "Form",
+  "scripts": [
+   "Course Schedule - Tài liệu buổi học"
+  ]
+ },
+ "monthly_training_plan.js": {
+  "doctype": "Monthly Training Plan",
+  "view": "Form",
+  "scripts": [
+   "fillter theo course student đã chọn"
+  ]
+ },
+ "program_list.js": {
+  "doctype": "Program",
+  "view": "List",
+  "scripts": [
+   "Program - Mac dinh chuong trinh dang bat"
+  ]
+ },
+ "student_group_list.js": {
+  "doctype": "Student Group",
+  "view": "List",
+  "scripts": [
+   "Student Group - Mac dinh nhom da bat"
+  ]
+ }
+}

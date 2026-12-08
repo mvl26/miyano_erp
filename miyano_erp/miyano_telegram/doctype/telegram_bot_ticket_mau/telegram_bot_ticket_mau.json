@@ -1,0 +1,56 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-11-02 14:06:02.592562",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "team",
+  "loai",
+  "tu_khoa",
+  "noi_dung"
+ ],
+ "fields": [
+  {
+   "fieldname": "team",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Team (để trống = mọi team)"
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Loại ticket (để trống = mọi loại)"
+  },
+  {
+   "fieldname": "tu_khoa",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Từ khoá (vd TraceCore; nhiều từ cách dấu phẩy)"
+  },
+  {
+   "fieldname": "noi_dung",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Yêu cầu chung gắn vào mục F",
+   "reqd": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Miyano Telegram",
+ "name": "Telegram Bot Ticket Mau",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -9,4 +9,13 @@ Miyano Material Code
 Miyano Jira
 Contract Management
 Miyano Buying Selling
+Expiry Alert
+Miyano Helpdesk
+Miyano CRM
+Miyano Office
+Miyano HR
+Miyano Education
+Miyano Reports
+Miyano Workspace
 Access
+Miyano Telegram

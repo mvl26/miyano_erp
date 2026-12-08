@@ -18,6 +18,14 @@ from miyano_erp.miyano_buying_selling.patches.v1_0 import (
 MB = "miyano_erp.miyano_buying_selling."
 GOC = os.path.join(os.path.dirname(__file__), "goc")
 MAU_IN_CUA_PORTAL = {"Miyano - Xác nhận đơn hàng", "Miyano - Yêu cầu báo giá"}
+# Mẫu in trên chứng từ kho không có khách / NCC: in thử ở `test_mau_in_kho_in_duoc_tren_erpnext_goc`.
+MAU_IN_KHO = {"Stock Entry", "Stock Reconciliation", "Warehouse"}
+BBBG = "Miyano - Phiếu xuất kho kiêm BBBG (V4)"
+# Mẫu in mặc định thêm ở đợt mẫu in (bản xuất site chính 04/12/2026).
+MAC_DINH_DOT_MAU_IN = {
+	"Purchase Order": "Phiếu mua hàng Miyano",
+	"Stock Reconciliation": "Biên bản kiểm kê MVL",
+}
 
 
 def _goc(ten):
@@ -36,9 +44,9 @@ def _tao(doctype, ten, **gia_tri):
 
 
 class TestMauIn(FrappeTestCase):
-	def test_du_12_mau_in_noi_dung_nhu_site_goc(self):
+	def test_du_17_mau_in_noi_dung_nhu_site_goc(self):
 		mau = setup._doc_json("print_format.json")
-		self.assertEqual(len(mau), 12)
+		self.assertEqual(len(mau), 17)
 		for m in mau:
 			db = frappe.db.get_value(
 				"Print Format",
@@ -96,7 +104,7 @@ class TestMauIn(FrappeTestCase):
 		ngay = frappe.utils.today()
 		chung_tu = {}
 		for m in setup._doc_json("print_format.json"):
-			if m.get("disabled"):
+			if m.get("disabled") or m["doc_type"] in MAU_IN_KHO:
 				continue
 			doctype = m["doc_type"]
 			if doctype not in chung_tu:
@@ -126,6 +134,104 @@ class TestMauIn(FrappeTestCase):
 				chung_tu[doctype] = frappe.get_doc(d).insert()
 			html = frappe.get_print(doctype, chung_tu[doctype].name, print_format=m["name"])
 			self.assertIn("Hàng in thử", html, m["name"])
+
+	def test_mau_in_kho_in_duoc_tren_erpnext_goc(self):
+		cong_ty = frappe.db.get_value("Company", {"abbr": "M"}, "name")
+		if not cong_ty:
+			self.skipTest('Cần công ty viết tắt "M".')
+		kho = frappe.db.get_value("Warehouse", {"company": cong_ty, "is_group": 0}, "name")
+		hang = _tao(
+			"Item",
+			"_MB-IN-1",
+			item_code="_MB-IN-1",
+			item_name="Hàng in thử",
+			item_group=_la("Item Group"),
+			stock_uom="Nos",
+			is_stock_item=1,
+		)
+		nhap = frappe.get_doc(
+			{
+				"doctype": "Stock Entry",
+				"stock_entry_type": "Material Receipt",
+				"company": cong_ty,
+				"to_warehouse": kho,
+				"items": [{"item_code": hang, "qty": 3, "basic_rate": 1000, "t_warehouse": kho}],
+			}
+		).insert()
+		self.assertIn(
+			"Hàng in thử", frappe.get_print("Stock Entry", nhap.name, print_format="PHIẾU NHẬP KHO")
+		)
+		# In từ chứng từ chưa lưu: kiểm kê đầu tiên của một kho đòi tài khoản chênh lệch riêng.
+		kiem_ke = frappe.get_doc(
+			{
+				"doctype": "Stock Reconciliation",
+				"name": "MB-KIEM-KE-IN-THU",
+				"company": cong_ty,
+				"purpose": "Stock Reconciliation",
+				"posting_date": frappe.utils.today(),
+				"items": [{"item_code": hang, "warehouse": kho, "qty": 5, "valuation_rate": 1000}],
+			}
+		)
+		html = frappe.get_print(
+			"Stock Reconciliation", kiem_ke.name, print_format="Biên bản kiểm kê MVL", doc=kiem_ke
+		)
+		self.assertIn("_MB-IN-1", html)
+		self.assertIn(kho, frappe.get_print("Warehouse", kho, print_format="Print barcode"))
+
+	def test_hai_ban_phieu_xuat_kho_kiem_bbbg(self):
+		"""Tên gốc mang nội dung site chính ("PHIẾU GIAO HÀNG") và vẫn là mẫu in mặc định; bản lấy từ
+		site thử ở đợt đầu (mẫu số 02-VT) được giữ dưới tên riêng."""
+		mau = {m["name"]: m for m in setup._doc_json("print_format.json")}
+		site_chinh, site_thu = BBBG, "Miyano - Phiếu xuất kho kiêm BBBG (02-VT)"
+		self.assertIn("PHIẾU GIAO HÀNG</div>", mau[site_chinh]["html"])
+		self.assertNotIn("Mẫu số: 02 - VT", mau[site_chinh]["html"])
+		self.assertIn("PHIẾU XUẤT KHO KIÊM BIÊN BẢN BÀN GIAO</div>", mau[site_thu]["html"])
+		self.assertIn("Mẫu số: 02 - VT", mau[site_thu]["html"])
+		self.assertEqual((mau[site_chinh].get("disabled") or 0, mau[site_thu].get("disabled") or 0), (0, 0))
+		self.assertEqual(frappe.get_meta("Delivery Note").default_print_format, site_chinh)
+
+	def test_mau_in_mac_dinh_dot_mau_in(self):
+		form = setup._form()["property_setters"]
+		for doctype, ten in MAC_DINH_DOT_MAU_IN.items():
+			self.assertEqual(frappe.get_meta(doctype).default_print_format, ten, doctype)
+			self.assertIn((doctype, ten), [(p["doc_type"], p["value"]) for p in form])
+		# Mẫu cũ của đơn mua đang tắt trên site chính (đã thay bằng "Phiếu mua hàng Miyano").
+		tat = {m["name"] for m in setup._doc_json("print_format.json") if m.get("disabled")}
+		self.assertIn("Phiếu mua hàng MVL", tat)
+
+	def test_patch_gieo_mau_in_dot_2(self):
+		"""Site đã cài module từ trước: patch tạo mẫu và mẫu in mặc định còn thiếu, không ghi đè cái đã có."""
+		from miyano_erp.miyano_buying_selling.patches.v1_0 import gieo_mau_in_dot_2
+
+		frappe.db.savepoint("mau_in_dot_2")
+		self.addCleanup(frappe.clear_cache)
+		self.addCleanup(frappe.db.rollback, save_point="mau_in_dot_2")
+		ten = "Biên bản kiểm kê MVL"
+		goc = next(m for m in setup._doc_json("print_format.json") if m["name"] == ten)
+		frappe.delete_doc("Print Format", ten, force=True)
+		frappe.db.delete(
+			"Property Setter", {"doc_type": "Stock Reconciliation", "property": "default_print_format"}
+		)
+		frappe.db.set_value("Print Format", "Print barcode", "html", "<p>đã sửa</p>")
+		frappe.clear_cache(doctype="Stock Reconciliation")
+		truoc = frappe.db.count("Print Format")
+		gieo_mau_in_dot_2.execute()
+		self.assertEqual(frappe.db.count("Print Format"), truoc + 1)
+		self.assertEqual(frappe.db.get_value("Print Format", ten, "html"), goc["html"])
+		self.assertEqual(frappe.get_meta("Stock Reconciliation").default_print_format, ten)
+		self.assertEqual(frappe.db.get_value("Print Format", "Print barcode", "html"), "<p>đã sửa</p>")
+		# Mẫu mới đã có từ trước (site chính): patch không tự ý tắt mẫu cũ.
+		frappe.db.set_value("Print Format", gieo_mau_in_dot_2.MAU_CU, "disabled", 0)
+		ps = frappe.db.count("Property Setter")
+		gieo_mau_in_dot_2.execute()
+		self.assertEqual(frappe.db.get_value("Print Format", gieo_mau_in_dot_2.MAU_CU, "disabled"), 0)
+		# Mẫu mới vừa được gieo (site do module gieo từ đợt đầu): tắt mẫu cũ như site chính.
+		frappe.delete_doc("Print Format", gieo_mau_in_dot_2.MAU_MOI, force=True)
+		gieo_mau_in_dot_2.execute()
+		self.assertEqual(frappe.db.get_value("Print Format", gieo_mau_in_dot_2.MAU_CU, "disabled"), 1)
+		self.assertEqual(
+			(frappe.db.count("Print Format"), frappe.db.count("Property Setter")), (truoc + 1, ps)
+		)
 
 
 class TestNoiDay(FrappeTestCase):

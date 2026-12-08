@@ -102,9 +102,9 @@ def stock_settings_validate(doc, method=None):
 	"""
 	if not is_active() or doc.get("item_naming_by") != item_code_rule.RULE_MODE:
 		return
-	from frappe.custom.doctype.property_setter.property_setter import make_property_setter
+	from miyano_erp.miyano_material_code.setup import _property
 
-	make_property_setter("Item", "item_code", "reqd", 0, "Check", validate_fields_for_doctype=False)
+	_property("Item", "item_code", "reqd", 0, "Check")
 
 
 def bootinfo(bootinfo):

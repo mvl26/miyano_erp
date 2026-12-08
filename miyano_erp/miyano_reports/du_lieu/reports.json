@@ -1,0 +1,1015 @@
+[
+ {
+  "name": "task overdue",
+  "report_type": "Query Report",
+  "ref_doctype": "Task",
+  "module": "Projects",
+  "add_total_row": 0,
+  "query": "SELECT\r\n    t.name                                                 AS \"Task ID:Link/Task:140\",\r\n    t.subject                                              AS \"Subject::300\",\r\n    COALESCE(p.project_name, t.project)                    AS \"Project::220\",\r\n    GROUP_CONCAT(DISTINCT COALESCE(u.full_name, td.allocated_to)\r\n                 SEPARATOR ', ')                           AS \"Assigned To::250\",\r\n    COALESCE(o.full_name, t.owner)                         AS \"Owner::200\",\r\n    t.status                                               AS \"Status::120\",\r\n    t.priority                                             AS \"Priority::100\",\r\n    t.exp_start_date                                       AS \"Expected Start:Date:130\",\r\n    t.exp_end_date                                         AS \"Expected End:Date:130\"\r\nFROM `tabTask` t\r\nLEFT JOIN `tabProject` p\r\n       ON p.name = t.project\r\nLEFT JOIN `tabToDo` td\r\n       ON td.reference_type = 'Task'\r\n      AND td.reference_name = t.name\r\n      AND IFNULL(td.status,'') != 'Cancelled'\r\nLEFT JOIN `tabUser` u\r\n       ON u.name = td.allocated_to\r\nLEFT JOIN `tabUser` o\r\n       ON o.name = t.owner\r\nWHERE\r\n      t.exp_end_date IS NOT NULL\r\n  AND t.exp_end_date < CURDATE()\r\n  AND IFNULL(t.status,'') <> 'Completed'\r\nGROUP BY t.name\r\nORDER BY t.exp_end_date ASC;\r\n",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Projects User",
+   "Employee Self Service"
+  ]
+ },
+ {
+  "name": "Today task",
+  "report_type": "Query Report",
+  "ref_doctype": "Task",
+  "module": "Projects",
+  "add_total_row": 0,
+  "query": "SELECT\r\n    t.name                                                 AS \"Task ID:Link/Task:140\",\r\n    t.subject                                              AS \"Subject::300\",\r\n    COALESCE(p.project_name, t.project)                    AS \"Project::220\",\r\n    GROUP_CONCAT(DISTINCT COALESCE(u.full_name, td.allocated_to)\r\n                 SEPARATOR ', ')                           AS \"Assigned To::250\",\r\n    COALESCE(o.full_name, t.owner)                         AS \"Owner::200\",\r\n    COALESCE(c.full_name, t.completed_by)                  AS \"Completed By::200\",\r\n    t.completed_on                                         AS \"Completed On:Datetime:160\",\r\n    t.status                                               AS \"Status::120\",\r\n    t.priority                                             AS \"Priority::100\",\r\n    t.exp_start_date                                       AS \"Expected Start:Date:130\",\r\n    t.exp_end_date                                         AS \"Expected End:Date:130\"\r\nFROM `tabTask` t\r\nLEFT JOIN `tabProject` p\r\n       ON p.name = t.project\r\nLEFT JOIN `tabToDo` td\r\n       ON td.reference_type = 'Task'\r\n      AND td.reference_name = t.name\r\n      AND IFNULL(td.status,'') != 'Cancelled'\r\nLEFT JOIN `tabUser` u\r\n       ON u.name = td.allocated_to\r\nLEFT JOIN `tabUser` o\r\n       ON o.name = t.owner\r\nLEFT JOIN `tabUser` c\r\n       ON c.name = t.completed_by\r\nWHERE\r\n      (\r\n        (t.exp_start_date IS NOT NULL AND DATE(t.exp_start_date) = CURDATE())\r\n        OR\r\n        (t.exp_end_date   IS NOT NULL AND DATE(t.exp_end_date)   = CURDATE())\r\n      )\r\nGROUP BY t.name\r\nORDER BY\r\n    COALESCE(t.exp_start_date, t.exp_end_date) ASC,\r\n    t.exp_end_date ASC;\r\n",
+  "prepared_report": 1,
+  "timeout": 0,
+  "roles": [
+   "Projects User",
+   "Employee Self Service"
+  ]
+ },
+ {
+  "name": "Báo cáo ngày của Sales",
+  "report_type": "Query Report",
+  "ref_doctype": "Task",
+  "module": "CRM for sales",
+  "add_total_row": 0,
+  "query": "SELECT\r\n    name AS \"Mã Lead:Link/Lead:150\",\r\n    company_name AS \"Tên khách hàng:Data:200\",\r\n    status AS \"Trạng thái:Data:120\",\r\n    territory AS \"Khu vực:Data:120\",\r\n    lead_owner AS \"Người phụ trách:Link/User:150\",\r\n    creation AS \"Ngày tạo:Datetime:160\"\r\nFROM\r\n    `tabLead`\r\n    WHERE DATE(creation) = CURDATE()\r\nORDER BY creation DESC;\r\n\r\n",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Projects User",
+   "Employee Self Service"
+  ]
+ },
+ {
+  "name": "Training Progress",
+  "report_type": "Query Report",
+  "ref_doctype": "Course Enrollment",
+  "module": "Education",
+  "add_total_row": 0,
+  "query": "SELECT\r\n    ce.student,\r\n    ce.student_name,\r\n    ce.name AS enrollment,\r\n    ce.start_date,\r\n    ce.end_date,\r\n    \r\n    SUM(\r\n        CASE \r\n            WHEN LOWER(TRIM(sec.status)) IN ('hoàn thành','đã hoàn thành','da hoan thanh','completed','done','xong')\r\n            THEN \r\n                /* Parse hours -> float */\r\n                (\r\n                    /* Hours */\r\n                    IF(LOCATE('h', REPLACE(LOWER(sec.hours),' ','')) > 0,\r\n                        CAST(SUBSTRING_INDEX(REPLACE(LOWER(sec.hours),' ',''),'h',1) AS UNSIGNED),\r\n                        0\r\n                    )\r\n                    +\r\n                    /* Minutes */\r\n                    IF(LOCATE('m', REPLACE(LOWER(sec.hours),' ','')) > 0,\r\n                        CAST(\r\n                            IF(LOCATE('h', REPLACE(LOWER(sec.hours),' ','')) > 0,\r\n                                SUBSTRING_INDEX(SUBSTRING_INDEX(REPLACE(LOWER(sec.hours),' ',''),'m',1),'h',-1),\r\n                                SUBSTRING_INDEX(REPLACE(LOWER(sec.hours),' ',''),'m',1)\r\n                            ) AS UNSIGNED\r\n                        ) / 60,\r\n                        0\r\n                    )\r\n                )\r\n            ELSE 0\r\n        END\r\n    ) AS hours_completed,\r\n\r\n    SUM(\r\n        CASE\r\n            WHEN LOWER(TRIM(sec.status)) IN ('hoàn thành','đã hoàn thành','da hoan thanh','completed','done','xong')\r\n            THEN 1 ELSE 0\r\n        END\r\n    ) AS sections_completed,\r\n\r\n    COUNT(sec.name) AS sections_total\r\n\r\nFROM `tabCourse Enrollment` ce\r\nLEFT JOIN `tabCourse content` sec\r\n    ON sec.parent = ce.name\r\n\r\nWHERE ce.docstatus < 2\r\n\r\nGROUP BY\r\n    ce.student,\r\n    ce.student_name,\r\n    ce.name,\r\n    ce.start_date,\r\n    ce.end_date\r\n\r\nORDER BY\r\n    ce.student,\r\n    ce.start_date,\r\n    ce.name;",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "fieldname": "start_date",
+    "fieldtype": "Date",
+    "label": "Start Date",
+    "mandatory": 0,
+    "wildcard_filter": 0
+   },
+   {
+    "fieldname": "end_date",
+    "fieldtype": "Date",
+    "label": "End Date",
+    "mandatory": 0,
+    "wildcard_filter": 0
+   },
+   {
+    "fieldname": "student_name",
+    "fieldtype": "Link",
+    "label": "Student",
+    "mandatory": 0,
+    "options": "Student",
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Academics User",
+   "Instructor",
+   "All"
+  ]
+ },
+ {
+  "name": "khoản tạm ứng",
+  "report_type": "Custom Report",
+  "ref_doctype": "Employee Advance",
+  "module": "HR",
+  "add_total_row": 0,
+  "json": "{\"columns\":[{\"fieldname\":\"employee_name\",\"fieldtype\":\"Read Only\",\"label\":\"Employee Name\",\"insert_after_index\":-1,\"link_field\":{\"fieldname\":\"title\",\"names\":{}},\"doctype\":\"Employee Advance\",\"width\":100,\"id\":\"employee_name\",\"name\":\"Employee Name\",\"editable\":false,\"compareValue\":null},{\"fieldname\":\"travel_request\",\"fieldtype\":\"Link\",\"label\":\"Travel Request\",\"insert_after_index\":-1,\"link_field\":{\"fieldname\":\"title\",\"names\":{}},\"doctype\":\"Employee Advance\",\"options\":\"Travel Request\",\"width\":100,\"id\":\"travel_request\",\"name\":\"Travel Request\",\"editable\":false,\"compareValue\":null},{\"fieldname\":\"purpose\",\"fieldtype\":\"Small Text\",\"label\":\"Purpose\",\"insert_after_index\":-1,\"link_field\":{\"fieldname\":\"title\",\"names\":{}},\"doctype\":\"Employee Advance\",\"width\":100,\"id\":\"purpose\",\"name\":\"Purpose\",\"editable\":false,\"compareValue\":null},{\"label\":\"Title\",\"fieldname\":\"title\",\"fieldtype\":\"Link\",\"options\":\"Employee Advance\",\"width\":120,\"id\":\"title\",\"name\":\"Title\",\"editable\":false,\"compareValue\":null},{\"label\":\"Employee\",\"fieldname\":\"employee\",\"fieldtype\":\"Link\",\"options\":\"Employee\",\"width\":120,\"id\":\"employee\",\"name\":\"Employee\",\"editable\":false,\"compareValue\":null},{\"label\":\"Company\",\"fieldname\":\"company\",\"fieldtype\":\"Link\",\"options\":\"Company\",\"width\":120,\"id\":\"company\",\"name\":\"Company\",\"editable\":false,\"compareValue\":null},{\"label\":\"Posting Date\",\"fieldname\":\"posting_date\",\"fieldtype\":\"Date\",\"width\":120,\"id\":\"posting_date\",\"name\":\"Posting Date\",\"editable\":false},{\"label\":\"Advance Amount\",\"fieldname\":\"advance_amount\",\"fieldtype\":\"Currency\",\"options\":\"currency\",\"width\":120,\"id\":\"advance_amount\",\"name\":\"Advance Amount\",\"editable\":false,\"compareValue\":null},{\"label\":\"Paid Amount\",\"fieldname\":\"paid_amount\",\"fieldtype\":\"Currency\",\"options\":\"currency\",\"width\":120,\"id\":\"paid_amount\",\"name\":\"Paid Amount\",\"editable\":false,\"compareValue\":null},{\"label\":\"Claimed Amount\",\"fieldname\":\"claimed_amount\",\"fieldtype\":\"Currency\",\"options\":\"currency\",\"width\":120,\"id\":\"claimed_amount\",\"name\":\"Claimed Amount\",\"editable\":false,\"compareValue\":null},{\"label\":\"Status\",\"fieldname\":\"status\",\"fieldtype\":\"Data\",\"width\":120,\"id\":\"status\",\"name\":\"Status\",\"editable\":false,\"compareValue\":null}],\"filters\":{\"from_date\":\"2026-01-01\",\"to_date\":\"2026-03-18\",\"company\":\"Miyano\"}}",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Expense Approver",
+   "Employee",
+   "Employee Self Service"
+  ]
+ },
+ {
+  "name": "Blanket Order - Supplier day du",
+  "report_type": "Report Builder",
+  "ref_doctype": "Blanket Order",
+  "module": "Manufacturing",
+  "add_total_row": 0,
+  "json": "{\"filters\":[],\"fields\":[[\"name\",\"Blanket Order\"],[\"docstatus\",\"Blanket Order\"],[\"blanket_order_type\",\"Blanket Order\"],[\"supplier\",\"Blanket Order\"]],\"order_by\":\"`tabBlanket Order`.`modified` desc\",\"add_totals_row\":0,\"page_length\":20,\"column_widths\":{\"name\":120,\"docstatus\":120,\"blanket_order_type\":120,\"supplier\":567},\"group_by\":null}",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "System Manager",
+   "Customer"
+  ]
+ },
+ {
+  "name": "Helpdesk - Phân tích theo đội",
+  "report_type": "Query Report",
+  "ref_doctype": "HD Ticket",
+  "module": "Helpdesk",
+  "add_total_row": 1,
+  "query": "SELECT\n  IFNULL(t.agent_group, '(Chưa gán đội)') AS `Đội:Link/HD Team:200`,\n  COUNT(*) AS `Tổng ticket:Int:100`,\n  SUM(s.category = 'Open') AS `Đang mở:Int:90`,\n  SUM(s.category = 'Paused') AS `Chờ phản hồi:Int:110`,\n  SUM(s.category = 'Resolved') AS `Đã xử lý:Int:90`,\n  ROUND(AVG(NULLIF(t.first_response_time, 0)) / 3600, 1) AS `Phản hồi đầu TB (giờ):Float:160`,\n  ROUND(AVG(NULLIF(t.resolution_time, 0)) / 3600, 1) AS `Xử lý TB (giờ):Float:120`,\n  SUM(t.agreement_status = 'Failed') AS `Trễ SLA:Int:80`,\n  ROUND(100 * SUM(t.agreement_status = 'Failed') / COUNT(*), 1) AS `Tỷ lệ trễ SLA:Percent:120`\nFROM `tabHD Ticket` t\nLEFT JOIN `tabHD Ticket Status` s ON s.name = t.status\nWHERE t.opening_date BETWEEN %(from_date)s AND %(to_date)s\nGROUP BY t.agent_group\nORDER BY COUNT(*) DESC",
+  "javascript": "frappe.query_reports[\"Helpdesk - Phân tích theo đội\"] = {\n    filters: [\n        { fieldname: \"from_date\", label: \"Từ ngày\", fieldtype: \"Date\", reqd: 1, default: frappe.datetime.add_months(frappe.datetime.get_today(), -3) },\n        { fieldname: \"to_date\", label: \"Đến ngày\", fieldtype: \"Date\", reqd: 1, default: frappe.datetime.get_today() }\n    ]\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "System Manager",
+   "Agent Manager",
+   "Agent"
+  ]
+ },
+ {
+  "name": "Helpdesk - Phân tích theo người xử lý",
+  "report_type": "Query Report",
+  "ref_doctype": "HD Ticket",
+  "module": "Helpdesk",
+  "add_total_row": 1,
+  "query": "SELECT\n  IFNULL(JSON_UNQUOTE(JSON_EXTRACT(NULLIF(t._assign, ''), '$[0]')), '(Chưa giao)') AS `Người xử lý:Link/User:220`,\n  COUNT(*) AS `Tổng ticket:Int:100`,\n  SUM(s.category = 'Open') AS `Đang mở:Int:90`,\n  SUM(s.category = 'Paused') AS `Chờ phản hồi:Int:110`,\n  SUM(s.category = 'Resolved') AS `Đã xử lý:Int:90`,\n  ROUND(AVG(NULLIF(t.first_response_time, 0)) / 3600, 1) AS `Phản hồi đầu TB (giờ):Float:160`,\n  ROUND(AVG(NULLIF(t.resolution_time, 0)) / 3600, 1) AS `Xử lý TB (giờ):Float:120`,\n  SUM(t.agreement_status = 'Failed') AS `Trễ SLA:Int:80`,\n  ROUND(100 * SUM(t.agreement_status = 'Failed') / COUNT(*), 1) AS `Tỷ lệ trễ SLA:Percent:120`\nFROM `tabHD Ticket` t\nLEFT JOIN `tabHD Ticket Status` s ON s.name = t.status\nWHERE t.opening_date BETWEEN %(from_date)s AND %(to_date)s\nGROUP BY 1\nORDER BY COUNT(*) DESC",
+  "javascript": "frappe.query_reports[\"Helpdesk - Phân tích theo người xử lý\"] = {\n    filters: [\n        { fieldname: \"from_date\", label: \"Từ ngày\", fieldtype: \"Date\", reqd: 1, default: frappe.datetime.add_months(frappe.datetime.get_today(), -3) },\n        { fieldname: \"to_date\", label: \"Đến ngày\", fieldtype: \"Date\", reqd: 1, default: frappe.datetime.get_today() }\n    ]\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "System Manager",
+   "Agent Manager",
+   "Agent"
+  ]
+ },
+ {
+  "name": "Doanh thu & lợi nhuận gộp theo khách hàng",
+  "report_type": "Query Report",
+  "ref_doctype": "Sales Invoice",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select si.customer as \"Khách hàng:Link/Customer:200\", si.customer_name as \"Tên khách hàng:Data:260\", si.customer_group as \"Nhóm KH:Link/Customer Group:140\", count(distinct si.name) as \"Số hóa đơn:Int:90\", sum(sii.base_net_amount) as \"Doanh thu:Currency:150\", sum(ifnull(sii.incoming_rate,0)*sii.stock_qty) as \"Giá vốn:Currency:150\", sum(sii.base_net_amount) - sum(ifnull(sii.incoming_rate,0)*sii.stock_qty) as \"Lợi nhuận gộp:Currency:150\", round(100*(sum(sii.base_net_amount) - sum(ifnull(sii.incoming_rate,0)*sii.stock_qty))/nullif(sum(sii.base_net_amount),0),1) as \"Biên LN gộp (%%):Percent:110\", (select sum(x.outstanding_amount) from `tabSales Invoice` x where x.docstatus=1 and x.customer=si.customer and x.outstanding_amount>0) as \"Công nợ hiện tại:Currency:150\" from `tabSales Invoice` si join `tabSales Invoice Item` sii on sii.parent = si.name where si.docstatus = 1 and si.company = %(company)s and si.posting_date between %(from_date)s and %(to_date)s group by si.customer, si.customer_name, si.customer_group order by sum(sii.base_net_amount) desc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "Miyano",
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Công ty",
+    "mandatory": 1,
+    "options": "Company",
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-01-01",
+    "fieldname": "from_date",
+    "fieldtype": "Date",
+    "label": "Từ ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-12-31",
+    "fieldname": "to_date",
+    "fieldtype": "Date",
+    "label": "Đến ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Doanh thu & lợi nhuận gộp theo mặt hàng",
+  "report_type": "Query Report",
+  "ref_doctype": "Sales Invoice",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select sii.item_code as \"Mã hàng:Link/Item:160\", sii.item_name as \"Tên hàng:Data:300\", sii.item_group as \"Nhóm hàng:Link/Item Group:180\", sum(sii.stock_qty) as \"Số lượng:Float:100\", round(sum(sii.base_net_amount)/nullif(sum(sii.stock_qty),0),0) as \"Giá bán BQ:Currency:120\", round(sum(ifnull(sii.incoming_rate,0)*sii.stock_qty)/nullif(sum(sii.stock_qty),0),0) as \"Giá vốn BQ:Currency:120\", count(distinct si.name) as \"Số hóa đơn:Int:90\", sum(sii.base_net_amount) as \"Doanh thu:Currency:150\", sum(ifnull(sii.incoming_rate,0)*sii.stock_qty) as \"Giá vốn:Currency:150\", sum(sii.base_net_amount) - sum(ifnull(sii.incoming_rate,0)*sii.stock_qty) as \"Lợi nhuận gộp:Currency:150\", round(100*(sum(sii.base_net_amount) - sum(ifnull(sii.incoming_rate,0)*sii.stock_qty))/nullif(sum(sii.base_net_amount),0),1) as \"Biên LN gộp (%%):Percent:110\", count(distinct si.customer) as \"Số KH mua:Int:90\" from `tabSales Invoice` si join `tabSales Invoice Item` sii on sii.parent = si.name where si.docstatus = 1 and si.company = %(company)s and si.posting_date between %(from_date)s and %(to_date)s group by sii.item_code, sii.item_name, sii.item_group order by sum(sii.base_net_amount) desc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "Miyano",
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Công ty",
+    "mandatory": 1,
+    "options": "Company",
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-01-01",
+    "fieldname": "from_date",
+    "fieldtype": "Date",
+    "label": "Từ ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-12-31",
+    "fieldname": "to_date",
+    "fieldtype": "Date",
+    "label": "Đến ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Kho - Nhập xuất tồn theo kỳ",
+  "report_type": "Query Report",
+  "ref_doctype": "Stock Ledger Entry",
+  "module": "Stock",
+  "add_total_row": 1,
+  "query": "select\n  i.item_code as `Mã VT:Link/Item:140`,\n  i.item_name as `Tên vật tư:Data:260`,\n  i.item_group as `Nhóm hàng:Link/Item Group:170`,\n  i.stock_uom as `ĐVT:Data:70`,\n  t.open_qty as `Tồn đầu kỳ:Float:100`,\n  t.in_qty as `Nhập mua:Float:100`,\n  t.out_qty as `Xuất bán:Float:100`,\n  t.other_qty as `Khác (+/-):Float:100`,\n  t.close_qty as `Tồn cuối kỳ:Float:100`,\n  t.open_val as `GT tồn đầu:Currency:130`,\n  t.in_val as `GT nhập mua:Currency:130`,\n  t.out_val as `GT xuất bán:Currency:130`,\n  t.other_val as `GT khác:Currency:120`,\n  t.close_val as `GT tồn cuối:Currency:130`,\n  case when t.close_qty <> 0 then round(t.close_val / t.close_qty, 0) else 0 end as `Giá vốn BQ cuối kỳ:Currency:130`\nfrom (\n  select sle.item_code,\n    sum(case when sle.posting_date < p.f then sle.actual_qty else 0 end) as open_qty,\n    sum(case when sle.posting_date < p.f then sle.stock_value_difference else 0 end) as open_val,\n    sum(case when sle.posting_date between p.f and p.t and sle.voucher_type in ('Purchase Receipt','Purchase Invoice') and sle.actual_qty > 0 then sle.actual_qty else 0 end) as in_qty,\n    sum(case when sle.posting_date between p.f and p.t and sle.voucher_type in ('Purchase Receipt','Purchase Invoice') and sle.actual_qty > 0 then sle.stock_value_difference else 0 end) as in_val,\n    sum(case when sle.posting_date between p.f and p.t and sle.voucher_type in ('Delivery Note','Sales Invoice') and sle.actual_qty < 0 then -sle.actual_qty else 0 end) as out_qty,\n    sum(case when sle.posting_date between p.f and p.t and sle.voucher_type in ('Delivery Note','Sales Invoice') and sle.actual_qty < 0 then -sle.stock_value_difference else 0 end) as out_val,\n    sum(case when sle.posting_date between p.f and p.t and not ((sle.voucher_type in ('Purchase Receipt','Purchase Invoice') and sle.actual_qty > 0) or (sle.voucher_type in ('Delivery Note','Sales Invoice') and sle.actual_qty < 0)) then sle.actual_qty else 0 end) as other_qty,\n    sum(case when sle.posting_date between p.f and p.t and not ((sle.voucher_type in ('Purchase Receipt','Purchase Invoice') and sle.actual_qty > 0) or (sle.voucher_type in ('Delivery Note','Sales Invoice') and sle.actual_qty < 0)) then sle.stock_value_difference else 0 end) as other_val,\n    sum(case when sle.posting_date <= p.t then sle.actual_qty else 0 end) as close_qty,\n    sum(case when sle.posting_date <= p.t then sle.stock_value_difference else 0 end) as close_val\n  from `tabStock Ledger Entry` sle, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\n  where sle.is_cancelled = 0 and sle.posting_date <= p.t\n    and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = sle.warehouse and w.lft between pw.lft and pw.rgt))\n    and (%(include_office)s = 1 or sle.warehouse <> 'Kho văn phòng - M')\n  group by sle.item_code\n) t\njoin `tabItem` i on i.name = t.item_code\nwhere (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(item_group)s = '' or i.item_group in (select g.name from `tabItem Group` g, `tabItem Group` pg where pg.name = %(item_group)s and g.lft between pg.lft and pg.rgt))\n  and (abs(t.open_qty) + abs(t.in_qty) + abs(t.out_qty) + abs(t.other_qty) + abs(t.close_qty) > 0)\norder by t.out_val desc, t.close_val desc, i.item_code",
+  "javascript": "(function(){\n  window.miyano_kho = window.miyano_kho || {};\n  const K = window.miyano_kho;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Kho - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__kho_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Kho - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__kho_patched = true;\n  }\n  K.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  K.period_filter = function(def){\n    return {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def || 'Tháng này',\n      options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','Tất cả','Tùy chọn'].join('\\n'),\n      on_change: function(){\n        const r = frappe.query_report; if (r.__kho_lock) return;\n        const rg = K.range(r.get_filter_value('period'));\n        r.__kho_lock = true;\n        if (rg) { r.set_filter_value('from_date', rg[0]); r.set_filter_value('to_date', rg[1]); }\n        r.__kho_lock = false; r.refresh();\n      }};\n  };\n  K.date_filters = function(def){\n    const rg = K.range(def || 'Tháng này') || ['',''];\n    const oc = function(){\n      const r = frappe.query_report; if (r.__kho_lock) return;\n      const p = r.get_filter_value('period'); const pr = K.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__kho_lock = true;\n      if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn');\n      r.__kho_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: oc},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: oc}\n    ];\n  };\n  K.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data', description:'Gõ một phần mã hoặc tên vật tư'}; };\n  K.patch = function(report){ /* giữ lại để tương thích */ };\n})();\n\nfrappe.query_reports[\"Kho - Nhập xuất tồn theo kỳ\"] = {\n  filters: [\n    miyano_kho.period_filter('Tháng này'),\n    ...miyano_kho.date_filters('Tháng này'),\n    {fieldname:'warehouse', label:'Kho', fieldtype:'Link', options:'Warehouse', description:'Chọn kho cha sẽ gộp toàn bộ kho con'},\n    miyano_kho.item_filter(),\n    {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'},\n    {fieldname:'include_office', label:'Gồm Kho văn phòng', fieldtype:'Check', default:0}\n  ],\n  onload: function(report){ miyano_kho.patch(report); },\n  formatter: function(value, row, column, data, default_formatter){\n    value = default_formatter(value, row, column, data);\n    if (column.label === 'Tồn cuối kỳ' && data && data[column.fieldname] < 0) value = '<span style=\"color:var(--red-600)\">' + value + '</span>';\n    return value;\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Stock Manager",
+   "Stock User",
+   "Purchase User",
+   "Sales User",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Kho - Đối soát đặt hàng theo vật tư",
+  "report_type": "Query Report",
+  "ref_doctype": "Item",
+  "module": "Stock",
+  "add_total_row": 1,
+  "query": "select x.* from (\nselect\n  'Khách hàng đặt (SO)' as `Loại:Data:150`,\n  soi.item_code as `Mã VT:Link/Item:140`,\n  i.item_name as `Tên vật tư:Data:240`,\n  so.customer as `Khách hàng:Link/Customer:200`,\n  null as `Nhà cung cấp:Link/Supplier:200`,\n  count(distinct so.name) as `Số lần đặt:Int:90`,\n  sum(soi.stock_qty) as `Tổng SL:Float:100`,\n  i.stock_uom as `ĐVT:Data:60`,\n  sum(soi.base_net_amount) as `Tổng giá trị:Currency:130`,\n  round(min(soi.base_net_amount / nullif(soi.stock_qty, 0)), 0) as `Giá thấp nhất:Currency:120`,\n  round(max(soi.base_net_amount / nullif(soi.stock_qty, 0)), 0) as `Giá cao nhất:Currency:120`,\n  round(sum(soi.base_net_amount) / nullif(sum(soi.stock_qty), 0), 0) as `Giá bình quân:Currency:120`,\n  max(so.transaction_date) as `Lần cuối:Date:100`,\n  (select round(s2.base_net_amount / nullif(s2.stock_qty, 0), 0) from `tabSales Order Item` s2 join `tabSales Order` o2 on o2.name = s2.parent\n     where o2.docstatus = 1 and o2.customer = so.customer and s2.item_code = soi.item_code order by o2.transaction_date desc, o2.creation desc limit 1) as `Giá lần cuối:Currency:120`,\n  sum(soi.stock_qty - soi.delivered_qty * soi.conversion_factor) as `Còn chờ giao/nhận:Float:120`\nfrom `tabSales Order Item` soi\njoin `tabSales Order` so on so.name = soi.parent\njoin `tabItem` i on i.name = soi.item_code, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\nwhere so.docstatus = 1 and so.status not in ('Closed','Cancelled')\n  and so.transaction_date between p.f and p.t\n  and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(item_group)s = '' or i.item_group in (select g.name from `tabItem Group` g, `tabItem Group` pg where pg.name = %(item_group)s and g.lft between pg.lft and pg.rgt))\n  and (%(customer)s = '' or so.customer = %(customer)s)\n  and %(supplier)s = ''\n  and %(kind)s in ('', 'Tất cả', 'Khách hàng đặt (SO)')\ngroup by soi.item_code, so.customer\nunion all\nselect\n  'Đặt nhà cung cấp (PO)',\n  poi.item_code, i.item_name, null, po.supplier,\n  count(distinct po.name), sum(poi.stock_qty), i.stock_uom, sum(poi.base_net_amount),\n  round(min(poi.base_net_amount / nullif(poi.stock_qty, 0)), 0),\n  round(max(poi.base_net_amount / nullif(poi.stock_qty, 0)), 0),\n  round(sum(poi.base_net_amount) / nullif(sum(poi.stock_qty), 0), 0),\n  max(po.transaction_date),\n  (select round(p2.base_net_amount / nullif(p2.stock_qty, 0), 0) from `tabPurchase Order Item` p2 join `tabPurchase Order` o2 on o2.name = p2.parent\n     where o2.docstatus = 1 and o2.supplier = po.supplier and p2.item_code = poi.item_code order by o2.transaction_date desc, o2.creation desc limit 1),\n  sum(poi.stock_qty - poi.received_qty * poi.conversion_factor)\nfrom `tabPurchase Order Item` poi\njoin `tabPurchase Order` po on po.name = poi.parent\njoin `tabItem` i on i.name = poi.item_code, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\nwhere po.docstatus = 1 and po.status not in ('Closed','Cancelled')\n  and po.transaction_date between p.f and p.t\n  and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(item_group)s = '' or i.item_group in (select g.name from `tabItem Group` g, `tabItem Group` pg where pg.name = %(item_group)s and g.lft between pg.lft and pg.rgt))\n  and (%(supplier)s = '' or po.supplier = %(supplier)s)\n  and %(customer)s = ''\n  and %(kind)s in ('', 'Tất cả', 'Đặt nhà cung cấp (PO)')\ngroup by poi.item_code, po.supplier\n) x\norder by 2, 1, 9 desc",
+  "javascript": "(function(){\n  window.miyano_kho = window.miyano_kho || {};\n  const K = window.miyano_kho;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Kho - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__kho_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Kho - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__kho_patched = true;\n  }\n  K.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  K.period_filter = function(def){\n    return {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def || 'Tháng này',\n      options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','Tất cả','Tùy chọn'].join('\\n'),\n      on_change: function(){\n        const r = frappe.query_report; if (r.__kho_lock) return;\n        const rg = K.range(r.get_filter_value('period'));\n        r.__kho_lock = true;\n        if (rg) { r.set_filter_value('from_date', rg[0]); r.set_filter_value('to_date', rg[1]); }\n        r.__kho_lock = false; r.refresh();\n      }};\n  };\n  K.date_filters = function(def){\n    const rg = K.range(def || 'Tháng này') || ['',''];\n    const oc = function(){\n      const r = frappe.query_report; if (r.__kho_lock) return;\n      const p = r.get_filter_value('period'); const pr = K.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__kho_lock = true;\n      if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn');\n      r.__kho_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: oc},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: oc}\n    ];\n  };\n  K.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data', description:'Gõ một phần mã hoặc tên vật tư'}; };\n  K.patch = function(report){ /* giữ lại để tương thích */ };\n})();\n\nfrappe.query_reports[\"Kho - Đối soát đặt hàng theo vật tư\"] = {\n  filters: [\n    miyano_kho.period_filter('Năm nay'),\n    ...miyano_kho.date_filters('Năm nay'),\n    miyano_kho.item_filter(),\n    {fieldname:'kind', label:'Loại đơn', fieldtype:'Select', options:['Tất cả','Khách hàng đặt (SO)','Đặt nhà cung cấp (PO)'].join('\\n'), default:'Tất cả'},\n    {fieldname:'customer', label:'Khách hàng', fieldtype:'Link', options:'Customer'},\n    {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'},\n    {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}\n  ],\n  onload: function(report){\n    miyano_kho.patch(report);\n    report.page.add_inner_button(__('Xem lịch sử chi tiết'), function(){\n      const f = report.get_filter_values();\n      frappe.route_options = {period: f.period, from_date: f.from_date, to_date: f.to_date, item: f.item, customer: f.customer, supplier: f.supplier};\n      frappe.set_route('query-report', 'Kho - Lịch sử giao dịch vật tư');\n    });\n  },\n  formatter: function(value, row, column, data, default_formatter){\n    value = default_formatter(value, row, column, data);\n    if (column.label === 'Loại' && data) {\n      const c = (data[column.fieldname] || '').startsWith('Khách') ? 'blue' : 'orange';\n      value = '<span class=\"indicator-pill ' + c + '\">' + data[column.fieldname] + '</span>';\n    }\n    return value;\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Stock Manager",
+   "Stock User",
+   "Purchase User",
+   "Sales User",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Kho - Lô hàng sắp hết hạn",
+  "report_type": "Query Report",
+  "ref_doctype": "Batch",
+  "module": "Stock",
+  "add_total_row": 1,
+  "query": "select\n  bt.name as `Lô:Link/Batch:150`,\n  bt.item as `Mã VT:Link/Item:140`,\n  i.item_name as `Tên vật tư:Data:240`,\n  s.warehouse as `Kho:Link/Warehouse:160`,\n  s.qty as `Tồn lô:Float:90`,\n  i.stock_uom as `ĐVT:Data:60`,\n  bt.expiry_date as `Hết hạn:Date:100`,\n  datediff(bt.expiry_date, curdate()) as `Còn (ngày):Int:90`,\n  case when datediff(bt.expiry_date, curdate()) < 0 then 'Đã hết hạn'\n       when datediff(bt.expiry_date, curdate()) <= 30 then 'Dưới 30 ngày'\n       when datediff(bt.expiry_date, curdate()) <= 90 then 'Dưới 90 ngày'\n       when datediff(bt.expiry_date, curdate()) <= 180 then 'Dưới 180 ngày'\n       else 'Trên 180 ngày' end as `Cảnh báo:Data:120`,\n  bt.manufacturing_date as `Ngày SX:Date:95`,\n  bt.supplier as `Nhà cung cấp:Link/Supplier:160`,\n  round(s.qty * ifnull(bn.valuation_rate, 0), 0) as `Giá trị ước tính:Currency:130`\nfrom `tabBatch` bt\njoin `tabItem` i on i.name = bt.item\njoin (\n  select x.batch_no, x.warehouse, sum(x.qty) as qty from (\n    select sle.batch_no, sle.warehouse, sle.actual_qty as qty\n    from `tabStock Ledger Entry` sle\n    where sle.is_cancelled = 0 and ifnull(sle.serial_and_batch_bundle, '') = '' and ifnull(sle.batch_no, '') <> ''\n    union all\n    select sbe.batch_no, sle.warehouse, sbe.qty\n    from `tabStock Ledger Entry` sle\n    join `tabSerial and Batch Entry` sbe on sbe.parent = sle.serial_and_batch_bundle\n    where sle.is_cancelled = 0 and ifnull(sbe.batch_no, '') <> ''\n  ) x group by x.batch_no, x.warehouse having sum(x.qty) > 0\n) s on s.batch_no = bt.name\nleft join `tabBin` bn on bn.item_code = bt.item and bn.warehouse = s.warehouse\nwhere bt.expiry_date is not null\n  and datediff(bt.expiry_date, curdate()) <= ifnull(nullif(%(days)s, ''), 180)\n  and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = s.warehouse and w.lft between pw.lft and pw.rgt))\n  and (%(include_office)s = 1 or s.warehouse <> 'Kho văn phòng - M')\norder by bt.expiry_date, bt.item",
+  "javascript": "(function(){\n  window.miyano_kho = window.miyano_kho || {};\n  const K = window.miyano_kho;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Kho - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__kho_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Kho - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__kho_patched = true;\n  }\n  K.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  K.period_filter = function(def){\n    return {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def || 'Tháng này',\n      options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','Tất cả','Tùy chọn'].join('\\n'),\n      on_change: function(){\n        const r = frappe.query_report; if (r.__kho_lock) return;\n        const rg = K.range(r.get_filter_value('period'));\n        r.__kho_lock = true;\n        if (rg) { r.set_filter_value('from_date', rg[0]); r.set_filter_value('to_date', rg[1]); }\n        r.__kho_lock = false; r.refresh();\n      }};\n  };\n  K.date_filters = function(def){\n    const rg = K.range(def || 'Tháng này') || ['',''];\n    const oc = function(){\n      const r = frappe.query_report; if (r.__kho_lock) return;\n      const p = r.get_filter_value('period'); const pr = K.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__kho_lock = true;\n      if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn');\n      r.__kho_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: oc},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: oc}\n    ];\n  };\n  K.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data', description:'Gõ một phần mã hoặc tên vật tư'}; };\n  K.patch = function(report){ /* giữ lại để tương thích */ };\n})();\n\nfrappe.query_reports[\"Kho - Lô hàng sắp hết hạn\"] = {\n  filters: [\n    {fieldname:'days', label:'Hết hạn trong (ngày)', fieldtype:'Int', default:180, description:'Gồm cả lô đã hết hạn còn tồn'},\n    miyano_kho.item_filter(),\n    {fieldname:'warehouse', label:'Kho', fieldtype:'Link', options:'Warehouse'},\n    {fieldname:'include_office', label:'Gồm Kho văn phòng', fieldtype:'Check', default:0}\n  ],\n  onload: function(report){ miyano_kho.patch(report); },\n  formatter: function(value, row, column, data, default_formatter){\n    value = default_formatter(value, row, column, data);\n    if (column.label === 'Cảnh báo' && data) {\n      const m = {'Đã hết hạn':'red','Dưới 30 ngày':'red','Dưới 90 ngày':'orange','Dưới 180 ngày':'yellow','Trên 180 ngày':'green'};\n      value = '<span class=\"indicator-pill ' + (m[data[column.fieldname]] || 'gray') + '\">' + data[column.fieldname] + '</span>';\n    }\n    return value;\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Stock Manager",
+   "Stock User",
+   "Purchase User",
+   "Sales User",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Kho - Tồn kho theo nhóm hàng",
+  "report_type": "Query Report",
+  "ref_doctype": "Bin",
+  "module": "Stock",
+  "add_total_row": 1,
+  "query": "select\n  i.item_group as `Nhóm hàng:Link/Item Group:220`,\n  count(distinct b.item_code) as `Số mặt hàng:Int:100`,\n  sum(b.actual_qty) as `Tổng SL tồn:Float:110`,\n  sum(b.stock_value) as `Giá trị tồn:Currency:140`,\n  round(100 * sum(b.stock_value) / nullif((select sum(b2.stock_value) from `tabBin` b2 where b2.actual_qty <> 0 and (%(include_office)s = 1 or b2.warehouse <> 'Kho văn phòng - M') and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = b2.warehouse and w.lft between pw.lft and pw.rgt))), 0), 1) as `Tỷ trọng %%:Percent:100`\nfrom `tabBin` b\njoin `tabItem` i on i.name = b.item_code\nwhere b.actual_qty <> 0\n  and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = b.warehouse and w.lft between pw.lft and pw.rgt))\n  and (%(include_office)s = 1 or b.warehouse <> 'Kho văn phòng - M')\ngroup by i.item_group\norder by 4 desc",
+  "javascript": "(function(){\n  window.miyano_kho = window.miyano_kho || {};\n  const K = window.miyano_kho;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Kho - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__kho_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Kho - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__kho_patched = true;\n  }\n  K.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  K.period_filter = function(def){\n    return {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def || 'Tháng này',\n      options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','Tất cả','Tùy chọn'].join('\\n'),\n      on_change: function(){\n        const r = frappe.query_report; if (r.__kho_lock) return;\n        const rg = K.range(r.get_filter_value('period'));\n        r.__kho_lock = true;\n        if (rg) { r.set_filter_value('from_date', rg[0]); r.set_filter_value('to_date', rg[1]); }\n        r.__kho_lock = false; r.refresh();\n      }};\n  };\n  K.date_filters = function(def){\n    const rg = K.range(def || 'Tháng này') || ['',''];\n    const oc = function(){\n      const r = frappe.query_report; if (r.__kho_lock) return;\n      const p = r.get_filter_value('period'); const pr = K.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__kho_lock = true;\n      if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn');\n      r.__kho_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: oc},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: oc}\n    ];\n  };\n  K.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data', description:'Gõ một phần mã hoặc tên vật tư'}; };\n  K.patch = function(report){ /* giữ lại để tương thích */ };\n})();\n\nfrappe.query_reports[\"Kho - Tồn kho theo nhóm hàng\"] = {\n  filters: [\n    {fieldname:'warehouse', label:'Kho', fieldtype:'Link', options:'Warehouse'},\n    {fieldname:'include_office', label:'Gồm Kho văn phòng', fieldtype:'Check', default:0}\n  ],\n  onload: function(report){ miyano_kho.patch(report); },\n  get_chart_data: function(columns, result){\n    return { data: { labels: result.map(r => r['nhóm_hàng']), datasets: [{name:'Giá trị tồn', values: result.map(r => r['giá_trị_tồn'])}] }, type:'bar', colors:['#2563eb'] };\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Stock Manager",
+   "Stock User",
+   "Purchase User",
+   "Sales User",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Kho - Top vật tư xuất kho",
+  "report_type": "Query Report",
+  "ref_doctype": "Delivery Note",
+  "module": "Stock",
+  "add_total_row": 0,
+  "query": "select z.* from (select\n  row_number() over (order by sum(dni.base_net_amount) desc) as `#:Int:50`,\n  dni.item_code as `Mã VT:Link/Item:150`,\n  i.item_name as `Tên vật tư:Data:260`,\n  i.item_group as `Nhóm hàng:Link/Item Group:160`,\n  sum(dni.stock_qty) as `SL xuất:Float:100`,\n  i.stock_uom as `ĐVT:Data:60`,\n  sum(dni.base_net_amount) as `Giá trị xuất:Currency:140`,\n  count(distinct dn.name) as `Số phiếu:Int:80`,\n  count(distinct dn.customer) as `Số KH:Int:70`,\n  group_concat(distinct dn.customer order by dn.customer separator ', ') as `Khách hàng:Data:250`\nfrom `tabDelivery Note Item` dni\njoin `tabDelivery Note` dn on dn.name = dni.parent\njoin `tabItem` i on i.name = dni.item_code, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\nwhere dn.docstatus = 1 and dn.is_return = 0 and dn.posting_date between p.f and p.t\n  and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(item_group)s = '' or i.item_group in (select g.name from `tabItem Group` g, `tabItem Group` pg where pg.name = %(item_group)s and g.lft between pg.lft and pg.rgt))\n  and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = dni.warehouse and w.lft between pw.lft and pw.rgt))\ngroup by dni.item_code\norder by sum(dni.base_net_amount) desc) z\nwhere z.`#:Int:50` <= ifnull(nullif(%(top)s, ''), 50)",
+  "javascript": "(function(){\n  window.miyano_kho = window.miyano_kho || {};\n  const K = window.miyano_kho;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Kho - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__kho_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Kho - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__kho_patched = true;\n  }\n  K.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  K.period_filter = function(def){\n    return {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def || 'Tháng này',\n      options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','Tất cả','Tùy chọn'].join('\\n'),\n      on_change: function(){\n        const r = frappe.query_report; if (r.__kho_lock) return;\n        const rg = K.range(r.get_filter_value('period'));\n        r.__kho_lock = true;\n        if (rg) { r.set_filter_value('from_date', rg[0]); r.set_filter_value('to_date', rg[1]); }\n        r.__kho_lock = false; r.refresh();\n      }};\n  };\n  K.date_filters = function(def){\n    const rg = K.range(def || 'Tháng này') || ['',''];\n    const oc = function(){\n      const r = frappe.query_report; if (r.__kho_lock) return;\n      const p = r.get_filter_value('period'); const pr = K.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__kho_lock = true;\n      if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn');\n      r.__kho_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: oc},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: oc}\n    ];\n  };\n  K.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data', description:'Gõ một phần mã hoặc tên vật tư'}; };\n  K.patch = function(report){ /* giữ lại để tương thích */ };\n})();\n\nfrappe.query_reports[\"Kho - Top vật tư xuất kho\"] = {\n  filters: [\n    miyano_kho.period_filter('Năm nay'),\n    ...miyano_kho.date_filters('Năm nay'),\n    {fieldname:'top', label:'Top', fieldtype:'Int', default:20},\n    miyano_kho.item_filter(),\n    {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'},\n    {fieldname:'warehouse', label:'Kho', fieldtype:'Link', options:'Warehouse'}\n  ],\n  onload: function(report){ miyano_kho.patch(report); },\n  get_chart_data: function(columns, result){\n    const top = result.filter(r => r['mã_vt']).slice(0, 10);\n    return { data: { labels: top.map(r => r['mã_vt']), datasets: [{name:'Giá trị xuất', values: top.map(r => r['giá_trị_xuất'])}] }, type:'bar', colors:['#16a34a'] };\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Stock Manager",
+   "Stock User",
+   "Purchase User",
+   "Sales User",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Mua hàng - Hóa đơn phải trả",
+  "report_type": "Query Report",
+  "ref_doctype": "Purchase Invoice",
+  "module": "Buying",
+  "add_total_row": 1,
+  "query": "select\n  pi.name as `Hóa đơn:Link/Purchase Invoice:150`,\n  pi.posting_date as `Ngày:Date:95`,\n  pi.supplier as `Nhà cung cấp:Link/Supplier:170`,\n  pi.bill_no as `Số HĐ GTGT:Data:110`,\n  pi.bill_date as `Ngày HĐ GTGT:Date:100`,\n  pi.due_date as `Hạn thanh toán:Date:105`,\n  datediff(pi.due_date, curdate()) as `Còn (ngày):Int:80`,\n  pi.base_grand_total as `Tổng tiền:Currency:130`,\n  pi.base_grand_total - pi.outstanding_amount as `Đã trả:Currency:120`,\n  pi.outstanding_amount as `Còn phải trả:Currency:130`,\n  case when ifnull(pi.bill_no,'') = '' then 'Thiếu HĐ GTGT'\n       when pi.due_date < curdate() then 'Quá hạn – cần chi ngay'\n       when pi.due_date = curdate() then 'Đến hạn hôm nay – đủ ĐK chi'\n       when pi.due_date <= curdate() + interval 7 day then 'Đến hạn trong 7 ngày'\n       else 'Chưa đến hạn' end as `Điều kiện chi:Data:170`,\n  pi.status as `Trạng thái ERP:Data:90`,\n  (select group_concat(distinct pii.purchase_order separator ', ') from `tabPurchase Invoice Item` pii where pii.parent = pi.name and ifnull(pii.purchase_order,'') <> '') as `Đơn mua:Data:160`\nfrom `tabPurchase Invoice` pi\nwhere pi.docstatus = 1 and pi.outstanding_amount > 0 and pi.is_return = 0\n  and (%(supplier)s = '' or pi.supplier = %(supplier)s)\n  and (%(tinh_trang)s = '' or %(tinh_trang)s = 'Tất cả'\n       or (%(tinh_trang)s = 'Quá hạn' and pi.due_date < curdate())\n       or (%(tinh_trang)s = 'Đến hạn trong 7 ngày' and pi.due_date between curdate() and curdate() + interval 7 day)\n       or (%(tinh_trang)s = 'Đến hạn trong 30 ngày' and pi.due_date between curdate() and curdate() + interval 30 day)\n       or (%(tinh_trang)s = 'Thiếu HĐ GTGT' and ifnull(pi.bill_no,'') = '')\n       or (%(tinh_trang)s = 'Đủ điều kiện chi' and ifnull(pi.bill_no,'') <> '' and pi.due_date <= curdate()))\norder by pi.due_date, pi.supplier, pi.name",
+  "javascript": "(function(){\n  window.miyano_mh = window.miyano_mh || {};\n  const M = window.miyano_mh;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Mua hàng - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__mh_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Mua hàng - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__mh_patched = true;\n  }\n  M.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === '12 tháng gần nhất') { s = m.clone().subtract(11,'month').startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  M.period_filters = function(def){\n    def = def || 'Tháng này';\n    const rg = M.range(def) || ['',''];\n    const onp = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const pr = M.range(r.get_filter_value('period')); if (!pr) { r.refresh(); return; }\n      r.__mh_lock = true; r.set_filter_value('from_date', pr[0]); r.set_filter_value('to_date', pr[1]); r.__mh_lock = false; r.refresh();\n    };\n    const ond = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const p = r.get_filter_value('period'); const pr = M.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__mh_lock = true; if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn'); r.__mh_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def,\n        options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','12 tháng gần nhất','Tất cả','Tùy chọn'].join('\\n'), on_change: onp},\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: ond},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: ond}\n    ];\n  };\n  M.supplier_filter = function(){ return {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}; };\n  M.supplier_group_filter = function(){ return {fieldname:'supplier_group', label:'Nhóm NCC', fieldtype:'Link', options:'Supplier Group'}; };\n  M.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data'}; };\n  M.item_group_filter = function(){ return {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}; };\n  M.goto = function(report, opts){ frappe.route_options = opts || {}; frappe.set_route('query-report', report); };\n})();\n\nfrappe.query_reports['Mua hàng - Hóa đơn phải trả'] = {\n  filters: [\n    miyano_mh.supplier_filter(),\n    {fieldname:'tinh_trang', label:'Tình trạng', fieldtype:'Select', default:'Tất cả',\n     options:['Tất cả','Đủ điều kiện chi','Quá hạn','Đến hạn trong 7 ngày','Đến hạn trong 30 ngày','Thiếu HĐ GTGT'].join('\\n')}\n  ],\n  formatter: function(value, row, column, data, default_formatter){\n    value = default_formatter(value, row, column, data);\n    if (!data) return value;\n    if (column.fieldname === 'điều_kiện_chi') {\n      if ((data['điều_kiện_chi']||'').startsWith('Quá hạn')) value = '<span style=\"color:#c0392b;font-weight:600\">' + value + '</span>';\n      else if (data['điều_kiện_chi'] === 'Thiếu HĐ GTGT') value = '<span style=\"color:#b9770e;font-weight:600\">' + value + '</span>';\n      else if ((data['điều_kiện_chi']||'').startsWith('Đến hạn')) value = '<span style=\"color:#1f618d;font-weight:600\">' + value + '</span>';\n    }\n    if (column.fieldname === 'còn_(ngày)' && data['còn_(ngày)'] < 0) value = '<span style=\"color:#c0392b\">' + value + '</span>';\n    return value;\n  },\n  onload: function(report){\n    report.page.add_inner_button(__('Công nợ theo NCC'), function(){ const f = report.get_filter_values(); miyano_mh.goto('Mua hàng - Công nợ phải trả theo NCC', {supplier: f.supplier}); });\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Purchase User",
+   "Purchase Manager",
+   "Accounts User",
+   "Accounts Manager",
+   "Stock Manager",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Mua hàng - Công nợ phải trả theo NCC",
+  "report_type": "Query Report",
+  "ref_doctype": "Supplier",
+  "module": "Buying",
+  "add_total_row": 1,
+  "query": "select\n  pi.supplier as `Nhà cung cấp:Link/Supplier:200`,\n  s.supplier_group as `Nhóm NCC:Link/Supplier Group:130`,\n  count(*) as `Số HĐ:Int:70`,\n  sum(pi.outstanding_amount) as `Tổng phải trả:Currency:140`,\n  sum(case when pi.due_date >= curdate() then pi.outstanding_amount else 0 end) as `Chưa đến hạn:Currency:130`,\n  sum(case when pi.due_date between curdate() and curdate() + interval 7 day then pi.outstanding_amount else 0 end) as `Đến hạn 7 ngày:Currency:130`,\n  sum(case when pi.due_date < curdate() then pi.outstanding_amount else 0 end) as `Quá hạn:Currency:130`,\n  sum(case when datediff(curdate(), pi.due_date) between 1 and 30 then pi.outstanding_amount else 0 end) as `Quá hạn 1-30:Currency:120`,\n  sum(case when datediff(curdate(), pi.due_date) between 31 and 60 then pi.outstanding_amount else 0 end) as `Quá hạn 31-60:Currency:120`,\n  sum(case when datediff(curdate(), pi.due_date) between 61 and 90 then pi.outstanding_amount else 0 end) as `Quá hạn 61-90:Currency:120`,\n  sum(case when datediff(curdate(), pi.due_date) > 90 then pi.outstanding_amount else 0 end) as `Quá hạn >90:Currency:120`,\n  sum(case when ifnull(pi.bill_no,'') = '' then pi.outstanding_amount else 0 end) as `Thiếu HĐ GTGT:Currency:130`,\n  sum(case when ifnull(pi.bill_no,'') <> '' and pi.due_date <= curdate() then pi.outstanding_amount else 0 end) as `Đủ ĐK chi:Currency:130`,\n  min(pi.due_date) as `Hạn sớm nhất:Date:100`\nfrom `tabPurchase Invoice` pi join `tabSupplier` s on s.name = pi.supplier\nwhere pi.docstatus = 1 and pi.outstanding_amount <> 0\n  and (%(supplier)s = '' or pi.supplier = %(supplier)s)\n  and (%(supplier_group)s = '' or s.supplier_group = %(supplier_group)s)\ngroup by pi.supplier, s.supplier_group\norder by 4 desc",
+  "javascript": "(function(){\n  window.miyano_mh = window.miyano_mh || {};\n  const M = window.miyano_mh;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Mua hàng - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__mh_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Mua hàng - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__mh_patched = true;\n  }\n  M.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === '12 tháng gần nhất') { s = m.clone().subtract(11,'month').startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  M.period_filters = function(def){\n    def = def || 'Tháng này';\n    const rg = M.range(def) || ['',''];\n    const onp = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const pr = M.range(r.get_filter_value('period')); if (!pr) { r.refresh(); return; }\n      r.__mh_lock = true; r.set_filter_value('from_date', pr[0]); r.set_filter_value('to_date', pr[1]); r.__mh_lock = false; r.refresh();\n    };\n    const ond = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const p = r.get_filter_value('period'); const pr = M.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__mh_lock = true; if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn'); r.__mh_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def,\n        options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','12 tháng gần nhất','Tất cả','Tùy chọn'].join('\\n'), on_change: onp},\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: ond},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: ond}\n    ];\n  };\n  M.supplier_filter = function(){ return {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}; };\n  M.supplier_group_filter = function(){ return {fieldname:'supplier_group', label:'Nhóm NCC', fieldtype:'Link', options:'Supplier Group'}; };\n  M.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data'}; };\n  M.item_group_filter = function(){ return {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}; };\n  M.goto = function(report, opts){ frappe.route_options = opts || {}; frappe.set_route('query-report', report); };\n})();\n\nfrappe.query_reports['Mua hàng - Công nợ phải trả theo NCC'] = {\n  filters: [ miyano_mh.supplier_filter(), miyano_mh.supplier_group_filter() ],\n  onload: function(report){\n    report.page.add_inner_button(__('Hóa đơn phải trả'), function(){ const f = report.get_filter_values(); miyano_mh.goto('Mua hàng - Hóa đơn phải trả', {supplier: f.supplier, tinh_trang: 'Tất cả'}); });\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Purchase User",
+   "Purchase Manager",
+   "Accounts User",
+   "Accounts Manager",
+   "Stock Manager",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Mua hàng - Mua hàng theo nhóm hàng",
+  "report_type": "Query Report",
+  "ref_doctype": "Item Group",
+  "module": "Buying",
+  "add_total_row": 1,
+  "query": "select g.item_group as `Nhóm hàng:Link/Item Group:220`,\n  count(distinct g.item_code) as `Số mặt hàng:Int:90`,\n  sum(g.so_dong) as `Số dòng:Int:80`,\n  sum(g.qty) as `Số lượng:Float:100`,\n  sum(g.amt) as `Giá trị mua:Currency:150`,\n  round(100 * sum(g.amt) / nullif((select sum(ii.base_net_amount) from `tabPurchase Invoice Item` ii join `tabPurchase Invoice` p on p.name = ii.parent\n      where p.docstatus = 1 and (%(from_date)s = '' or p.posting_date >= %(from_date)s) and (%(to_date)s = '' or p.posting_date <= %(to_date)s)\n      and (%(supplier)s = '' or p.supplier = %(supplier)s)), 0), 1) as `Tỷ trọng %%:Percent:90`,\n  count(distinct g.supplier) as `Số NCC:Int:70`\nfrom (select pii.item_group, pii.item_code, pi.supplier, count(*) so_dong, sum(pii.stock_qty) qty, sum(pii.base_net_amount) amt\n  from `tabPurchase Invoice Item` pii join `tabPurchase Invoice` pi on pi.name = pii.parent\n  where pi.docstatus = 1\n    and (%(from_date)s = '' or pi.posting_date >= %(from_date)s) and (%(to_date)s = '' or pi.posting_date <= %(to_date)s)\n    and (%(supplier)s = '' or pi.supplier = %(supplier)s)\n  group by pii.item_group, pii.item_code, pi.supplier) g\ngroup by g.item_group\norder by 5 desc",
+  "javascript": "(function(){\n  window.miyano_mh = window.miyano_mh || {};\n  const M = window.miyano_mh;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Mua hàng - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__mh_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Mua hàng - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__mh_patched = true;\n  }\n  M.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === '12 tháng gần nhất') { s = m.clone().subtract(11,'month').startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  M.period_filters = function(def){\n    def = def || 'Tháng này';\n    const rg = M.range(def) || ['',''];\n    const onp = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const pr = M.range(r.get_filter_value('period')); if (!pr) { r.refresh(); return; }\n      r.__mh_lock = true; r.set_filter_value('from_date', pr[0]); r.set_filter_value('to_date', pr[1]); r.__mh_lock = false; r.refresh();\n    };\n    const ond = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const p = r.get_filter_value('period'); const pr = M.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__mh_lock = true; if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn'); r.__mh_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def,\n        options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','12 tháng gần nhất','Tất cả','Tùy chọn'].join('\\n'), on_change: onp},\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: ond},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: ond}\n    ];\n  };\n  M.supplier_filter = function(){ return {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}; };\n  M.supplier_group_filter = function(){ return {fieldname:'supplier_group', label:'Nhóm NCC', fieldtype:'Link', options:'Supplier Group'}; };\n  M.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data'}; };\n  M.item_group_filter = function(){ return {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}; };\n  M.goto = function(report, opts){ frappe.route_options = opts || {}; frappe.set_route('query-report', report); };\n})();\n\nfrappe.query_reports['Mua hàng - Mua hàng theo nhóm hàng'] = {\n  filters: [ ...miyano_mh.period_filters('Năm nay'), miyano_mh.supplier_filter() ]\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Purchase User",
+   "Purchase Manager",
+   "Accounts User",
+   "Accounts Manager",
+   "Stock Manager",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Mua hàng - So sánh giá mua giữa NCC",
+  "report_type": "Query Report",
+  "ref_doctype": "Item",
+  "module": "Buying",
+  "add_total_row": 0,
+  "query": "select t.item_code as `Mã VT:Link/Item:140`,\n  t.item_name as `Tên vật tư:Data:220`,\n  t.item_group as `Nhóm hàng:Link/Item Group:140`,\n  t.supplier as `Nhà cung cấp:Link/Supplier:170`,\n  t.lan as `Lần mua:Int:70`,\n  t.sl as `Số lượng:Float:90`,\n  t.uom as `ĐVT:Data:60`,\n  t.gia_tb as `Giá TB:Currency:110`,\n  t.gia_min as `Thấp nhất:Currency:110`,\n  t.gia_max as `Cao nhất:Currency:110`,\n  t.gia_cuoi as `Giá mua cuối:Currency:110`,\n  t.ngay_cuoi as `Ngày mua cuối:Date:100`,\n  t.so_ncc as `Số NCC:Int:70`,\n  t.gia_tot as `Giá TB tốt nhất:Currency:120`,\n  round(100 * (t.gia_tb - t.gia_tot) / nullif(t.gia_tot, 0), 1) as `Chênh so NCC tốt nhất %%:Percent:140`,\n  round((t.gia_tb - t.gia_tot) * t.sl, 0) as `Tiết kiệm tiềm năng:Currency:140`\nfrom (\n  select u.*, count(*) over (partition by u.item_code) so_ncc, min(u.gia_tb) over (partition by u.item_code) gia_tot\n  from (\n    select pri.item_code, max(i.item_name) item_name, max(i.item_group) item_group, pr.supplier, count(*) lan, sum(pri.stock_qty) sl, max(i.stock_uom) uom,\n      round(sum(pri.base_net_amount) / nullif(sum(pri.stock_qty), 0), 0) gia_tb,\n      round(min(pri.base_net_amount / nullif(pri.stock_qty, 0)), 0) gia_min,\n      round(max(pri.base_net_amount / nullif(pri.stock_qty, 0)), 0) gia_max,\n      cast(substring_index(group_concat(round(pri.base_net_amount / nullif(pri.stock_qty, 0), 0) order by pr.posting_date desc, pr.creation desc separator ','), ',', 1) as decimal(18, 0)) gia_cuoi,\n      max(pr.posting_date) ngay_cuoi\n    from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent join `tabItem` i on i.name = pri.item_code\n    where pr.docstatus = 1 and pr.is_return = 0 and pri.stock_qty > 0\n      and (%(from_date)s = '' or pr.posting_date >= %(from_date)s) and (%(to_date)s = '' or pr.posting_date <= %(to_date)s)\n      and (%(item)s = '' or pri.item_code like concat('%%', %(item)s, '%%') or pri.item_name like concat('%%', %(item)s, '%%'))\n      and (%(item_group)s = '' or i.item_group in (select g.name from `tabItem Group` g, `tabItem Group` pg where pg.name = %(item_group)s and g.lft between pg.lft and pg.rgt))\n    group by pri.item_code, pr.supplier\n  ) u\n) t\nwhere (%(supplier)s = '' or t.supplier = %(supplier)s)\n  and (%(chi_nhieu_ncc)s in ('', '0', 0) or t.so_ncc >= 2)\norder by t.item_code, t.gia_tb",
+  "javascript": "(function(){\n  window.miyano_mh = window.miyano_mh || {};\n  const M = window.miyano_mh;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Mua hàng - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__mh_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Mua hàng - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__mh_patched = true;\n  }\n  M.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === '12 tháng gần nhất') { s = m.clone().subtract(11,'month').startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  M.period_filters = function(def){\n    def = def || 'Tháng này';\n    const rg = M.range(def) || ['',''];\n    const onp = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const pr = M.range(r.get_filter_value('period')); if (!pr) { r.refresh(); return; }\n      r.__mh_lock = true; r.set_filter_value('from_date', pr[0]); r.set_filter_value('to_date', pr[1]); r.__mh_lock = false; r.refresh();\n    };\n    const ond = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const p = r.get_filter_value('period'); const pr = M.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__mh_lock = true; if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn'); r.__mh_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def,\n        options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','12 tháng gần nhất','Tất cả','Tùy chọn'].join('\\n'), on_change: onp},\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: ond},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: ond}\n    ];\n  };\n  M.supplier_filter = function(){ return {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}; };\n  M.supplier_group_filter = function(){ return {fieldname:'supplier_group', label:'Nhóm NCC', fieldtype:'Link', options:'Supplier Group'}; };\n  M.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data'}; };\n  M.item_group_filter = function(){ return {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}; };\n  M.goto = function(report, opts){ frappe.route_options = opts || {}; frappe.set_route('query-report', report); };\n})();\n\nfrappe.query_reports['Mua hàng - So sánh giá mua giữa NCC'] = {\n  filters: [ ...miyano_mh.period_filters('Năm nay'), miyano_mh.item_filter(), miyano_mh.item_group_filter(), miyano_mh.supplier_filter(),\n    {fieldname:'chi_nhieu_ncc', label:'Chỉ vật tư có từ 2 NCC', fieldtype:'Check', default:0} ],\n  formatter: function(value, row, column, data, default_formatter){\n    value = default_formatter(value, row, column, data);\n    if (data && column.fieldname === 'chênh_so_ncc_tốt_nhất_%' && data['chênh_so_ncc_tốt_nhất_%'] > 0) value = '<span style=\"color:#c0392b\">' + value + '</span>';\n    return value;\n  },\n  onload: function(report){\n    report.page.add_inner_button(__('Biến động giá (Kho)'), function(){ const f = report.get_filter_values(); miyano_mh.goto('Kho - Biến động giá vật tư', {period: 'Tất cả', item: f.item}); });\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Purchase User",
+   "Purchase Manager",
+   "Accounts User",
+   "Accounts Manager",
+   "Stock Manager",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "HD - Thống kê phiếu theo nhân viên",
+  "report_type": "Query Report",
+  "ref_doctype": "HD Ticket",
+  "module": "Helpdesk",
+  "add_total_row": 0,
+  "query": "SELECT\n  a.allocated_to AS \"Nhân viên:Link/User:220\",\n  COUNT(*) AS \"Tổng phiếu:Int:95\",\n  SUM(t.status = 'Open') AS \"Đang mở:Int:90\",\n  SUM(t.status = 'Replied') AS \"Đã phản hồi:Int:100\",\n  SUM(t.status = 'Resolved') AS \"Đã giải quyết:Int:110\",\n  SUM(t.status = 'Closed') AS \"Đã đóng:Int:85\",\n  COALESCE(SUM(t.status_category = 'Open' AND t.opening_date < DATE_SUB(CURDATE(), INTERVAL 7 DAY)), 0) AS \"Tồn trên 7 ngày:Int:120\",\n  COALESCE(SUM(t.status_category <> 'Resolved' AND t.custom_han_hoan_thanh < CURDATE()), 0) AS \"Quá hạn hoàn thành:Int:140\",\n  ROUND(100 * SUM(t.status_category = 'Resolved') / COUNT(*), 0) AS \"Tỷ lệ giải quyết:Percent:120\",\n  ROUND(AVG(CASE WHEN t.status_category = 'Resolved' AND t.resolution_date IS NOT NULL THEN TIMESTAMPDIFF(MINUTE, TIMESTAMP(t.opening_date, IFNULL(t.opening_time,'00:00:00')), t.resolution_date) END) / 1440, 1) AS \"TG giải quyết TB ngày:Float:150\"\nFROM (\n  SELECT DISTINCT td.allocated_to, td.reference_name\n  FROM `tabToDo` td\n  WHERE td.reference_type = 'HD Ticket' AND td.status <> 'Cancelled'\n) a\nJOIN `tabHD Ticket` t ON t.name = a.reference_name\nWHERE t.opening_date BETWEEN %(from_date)s AND IF(%(to_date)s = 'Today', CURDATE(), %(to_date)s)\n  AND (%(team)s = 'Tất cả' OR a.allocated_to IN (\n        SELECT m.user FROM `tabHD Team Member` m\n        WHERE m.parenttype = 'HD Team' AND m.parent = %(team)s))\nGROUP BY a.allocated_to\nORDER BY COUNT(*) DESC",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "2026-01-01",
+    "fieldname": "from_date",
+    "fieldtype": "Date",
+    "label": "Từ ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "Today",
+    "fieldname": "to_date",
+    "fieldtype": "Date",
+    "label": "Đến ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "Tất cả",
+    "fieldname": "team",
+    "fieldtype": "Select",
+    "label": "Nhóm",
+    "mandatory": 1,
+    "options": "Tất cả\nIT\nQuản lý dự án\nMarketing & Sales\nNguồn hàng & Mua hàng\nVận hành & Kho vận\nPháp chế Tuân thủ\nTài chính Kế toán\nNhân sự & Hành chính",
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Agent",
+   "System Manager",
+   "All",
+   "Agent Manager",
+   "Employee"
+  ]
+ },
+ {
+  "name": "HD - Xu hướng phiếu theo tuần",
+  "report_type": "Query Report",
+  "ref_doctype": "HD Ticket",
+  "module": "Helpdesk",
+  "add_total_row": 0,
+  "query": "SELECT w.tuan AS \"Tuần bắt đầu:Date:120\",\n  SUM(w.moi) AS \"Phiếu mới:Int:100\",\n  SUM(w.giai_quyet) AS \"Đã giải quyết:Int:120\",\n  SUM(w.moi) - SUM(w.giai_quyet) AS \"Chênh lệch tồn:Int:120\"\nFROM (\n  SELECT DATE_SUB(t.opening_date, INTERVAL WEEKDAY(t.opening_date) DAY) AS tuan, 1 AS moi, 0 AS giai_quyet\n  FROM `tabHD Ticket` t\n  WHERE t.opening_date BETWEEN %(from_date)s AND IF(%(to_date)s = 'Today', CURDATE(), %(to_date)s)\n  UNION ALL\n  SELECT DATE_SUB(DATE(t.resolution_date), INTERVAL WEEKDAY(t.resolution_date) DAY), 0, 1\n  FROM `tabHD Ticket` t\n  WHERE t.status_category = 'Resolved' AND DATE(t.resolution_date) BETWEEN %(from_date)s AND IF(%(to_date)s = 'Today', CURDATE(), %(to_date)s)\n) w\nGROUP BY w.tuan\nORDER BY w.tuan",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "2026-08-01",
+    "fieldname": "from_date",
+    "fieldtype": "Date",
+    "label": "Từ ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "Today",
+    "fieldname": "to_date",
+    "fieldtype": "Date",
+    "label": "Đến ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Agent",
+   "System Manager",
+   "All",
+   "Agent Manager",
+   "Employee"
+  ]
+ },
+ {
+  "name": "Doanh thu & lợi nhuận gộp theo tháng",
+  "report_type": "Query Report",
+  "ref_doctype": "Sales Invoice",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select date_format(si.posting_date,'%%Y-%%m') as \"Tháng:Data:90\", count(distinct si.name) as \"Số hóa đơn:Int:90\", sum(sii.base_net_amount) as \"Doanh thu:Currency:150\", sum(ifnull(sii.incoming_rate,0)*sii.stock_qty) as \"Giá vốn:Currency:150\", sum(sii.base_net_amount) - sum(ifnull(sii.incoming_rate,0)*sii.stock_qty) as \"Lợi nhuận gộp:Currency:150\", round(100*(sum(sii.base_net_amount) - sum(ifnull(sii.incoming_rate,0)*sii.stock_qty))/nullif(sum(sii.base_net_amount),0),1) as \"Biên LN gộp (%%):Percent:110\" from `tabSales Invoice` si join `tabSales Invoice Item` sii on sii.parent = si.name where si.docstatus = 1 and si.company = %(company)s and si.posting_date between %(from_date)s and %(to_date)s group by date_format(si.posting_date,'%%Y-%%m') order by 1",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "Miyano",
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Công ty",
+    "mandatory": 1,
+    "options": "Company",
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-01-01",
+    "fieldname": "from_date",
+    "fieldtype": "Date",
+    "label": "Từ ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-12-31",
+    "fieldname": "to_date",
+    "fieldtype": "Date",
+    "label": "Đến ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Doanh thu & lợi nhuận gộp theo nhóm hàng",
+  "report_type": "Query Report",
+  "ref_doctype": "Sales Invoice",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select sii.item_group as \"Nhóm hàng:Link/Item Group:260\", count(distinct sii.item_code) as \"Số mã hàng:Int:90\", sum(sii.stock_qty) as \"Số lượng:Float:100\", count(distinct si.name) as \"Số hóa đơn:Int:90\", sum(sii.base_net_amount) as \"Doanh thu:Currency:150\", sum(ifnull(sii.incoming_rate,0)*sii.stock_qty) as \"Giá vốn:Currency:150\", sum(sii.base_net_amount) - sum(ifnull(sii.incoming_rate,0)*sii.stock_qty) as \"Lợi nhuận gộp:Currency:150\", round(100*(sum(sii.base_net_amount) - sum(ifnull(sii.incoming_rate,0)*sii.stock_qty))/nullif(sum(sii.base_net_amount),0),1) as \"Biên LN gộp (%%):Percent:110\" from `tabSales Invoice` si join `tabSales Invoice Item` sii on sii.parent = si.name where si.docstatus = 1 and si.company = %(company)s and si.posting_date between %(from_date)s and %(to_date)s group by sii.item_group order by sum(sii.base_net_amount) desc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "Miyano",
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Công ty",
+    "mandatory": 1,
+    "options": "Company",
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-01-01",
+    "fieldname": "from_date",
+    "fieldtype": "Date",
+    "label": "Từ ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-12-31",
+    "fieldname": "to_date",
+    "fieldtype": "Date",
+    "label": "Đến ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Hóa đơn quá hạn thanh toán",
+  "report_type": "Query Report",
+  "ref_doctype": "Sales Invoice",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select si.customer as \"Khách hàng:Link/Customer:200\", si.customer_name as \"Tên khách hàng:Data:240\", si.name as \"Hóa đơn:Link/Sales Invoice:160\", si.posting_date as \"Ngày HĐ:Date:100\", si.due_date as \"Hạn thanh toán:Date:110\", datediff(curdate(), si.due_date) as \"Số ngày quá hạn:Int:110\", case when datediff(curdate(), si.due_date) <= 30 then '1-30' when datediff(curdate(), si.due_date) <= 60 then '31-60' when datediff(curdate(), si.due_date) <= 90 then '61-90' else '>90' end as \"Nhóm tuổi nợ:Data:100\", si.base_grand_total as \"Tổng HĐ:Currency:140\", si.outstanding_amount as \"Còn phải thu:Currency:140\", si.owner as \"Người lập:Link/User:160\" from `tabSales Invoice` si where si.docstatus = 1 and si.company = %(company)s and si.outstanding_amount > 0 and si.due_date < curdate() order by si.due_date asc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "Miyano",
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Công ty",
+    "mandatory": 1,
+    "options": "Company",
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Lead theo nguồn & trạng thái",
+  "report_type": "Query Report",
+  "ref_doctype": "Lead",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select ifnull(l.source, '(Chưa ghi nguồn)') as \"Nguồn:Data:160\", l.status as \"Trạng thái:Data:160\", count(*) as \"Số Lead:Int:90\", sum(case when l.creation >= date_sub(curdate(), interval 30 day) then 1 else 0 end) as \"Mới 30 ngày:Int:100\", sum(case when l.status in ('Converted','Opportunity','Quotation') then 1 else 0 end) as \"Đã chuyển đổi:Int:110\", min(l.creation) as \"Lead đầu:Datetime:140\", max(l.creation) as \"Lead mới nhất:Datetime:140\" from `tabLead` l group by ifnull(l.source,'(Chưa ghi nguồn)'), l.status order by count(*) desc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Đơn hàng chưa giao / chưa xuất hóa đơn",
+  "report_type": "Query Report",
+  "ref_doctype": "Sales Order",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select so.name as \"Đơn hàng:Link/Sales Order:140\", so.customer_name as \"Khách hàng:Data:220\", so.transaction_date as \"Ngày đặt:Date:100\", so.delivery_date as \"Hẹn giao:Date:100\", datediff(curdate(), so.delivery_date) as \"Ngày quá hẹn:Int:100\", so.status as \"Trạng thái:Data:140\", so.per_delivered as \"Đã giao (%%):Percent:90\", so.per_billed as \"Đã xuất HĐ (%%):Percent:100\", so.base_grand_total as \"Giá trị:Currency:140\", round(so.base_grand_total * (100 - so.per_delivered) / 100, 0) as \"Giá trị chưa giao:Currency:140\", round(so.base_grand_total * (100 - so.per_billed) / 100, 0) as \"Giá trị chưa xuất HĐ:Currency:150\", so.owner as \"Người tạo:Link/User:160\" from `tabSales Order` so where so.docstatus = 1 and so.company = %(company)s and so.status in ('To Deliver and Bill','To Deliver','To Bill') order by so.delivery_date asc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "Miyano",
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Công ty",
+    "mandatory": 1,
+    "options": "Company",
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Báo giá chưa chốt",
+  "report_type": "Query Report",
+  "ref_doctype": "Quotation",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select q.name as \"Báo giá:Link/Quotation:140\", q.customer_name as \"Khách hàng:Data:220\", q.quotation_to as \"Đối tượng:Data:90\", q.transaction_date as \"Ngày báo giá:Date:100\", q.valid_till as \"Hiệu lực đến:Date:100\", datediff(curdate(), q.transaction_date) as \"Số ngày chờ:Int:90\", q.status as \"Trạng thái:Data:110\", q.workflow_state as \"Bước duyệt:Data:140\", q.base_grand_total as \"Giá trị:Currency:140\", q.owner as \"Người lập:Link/User:160\" from `tabQuotation` q where q.docstatus in (0,1) and q.company = %(company)s and q.status not in ('Ordered','Lost','Cancelled','Expired') order by q.transaction_date desc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "Miyano",
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Công ty",
+    "mandatory": 1,
+    "options": "Company",
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Kho - Lịch sử giao dịch vật tư",
+  "report_type": "Query Report",
+  "ref_doctype": "Item",
+  "module": "Stock",
+  "add_total_row": 1,
+  "query": "select\n  x.d as `Ngày:Date:95`,\n  x.loai as `Loại:Data:130`,\n  x.dt as `doctype:Data:1`,\n  x.ct as `Số chứng từ:Dynamic Link/doctype:170`,\n  x.kh as `Khách hàng:Link/Customer:180`,\n  x.ncc as `Nhà cung cấp:Link/Supplier:180`,\n  x.item_code as `Mã VT:Link/Item:140`,\n  x.item_name as `Tên vật tư:Data:240`,\n  x.sl as `Số lượng:Float:90`,\n  x.dvt as `ĐVT:Data:60`,\n  x.gia as `Đơn giá:Currency:120`,\n  x.tt as `Thành tiền:Currency:130`,\n  x.kho as `Kho:Link/Warehouse:150`,\n  x.tt_ct as `Trạng thái:Data:130`\nfrom (\n\nselect so.transaction_date as d, 'Đơn hàng bán' as loai, 'Sales Order' as dt, so.name as ct, so.customer as kh, null as ncc,\n  soi.item_code, i.item_name, soi.stock_qty as sl, i.stock_uom as dvt,\n  round(soi.base_net_amount / nullif(soi.stock_qty, 0), 0) as gia, soi.base_net_amount as tt, soi.warehouse as kho, so.status as tt_ct\nfrom `tabSales Order Item` soi\njoin `tabSales Order` so on so.name = soi.parent\njoin `tabItem` i on i.name = soi.item_code, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\nwhere so.docstatus = 1 and so.transaction_date between p.f and p.t\n  and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(customer)s = '' or so.customer = %(customer)s)\n  and (%(supplier)s = '' or null = %(supplier)s)\n  and %(kind)s in ('', 'Tất cả', 'Đơn hàng bán')\n  and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = soi.warehouse and w.lft between pw.lft and pw.rgt))\nunion all\n\nselect dn.posting_date as d, 'Phiếu giao hàng' as loai, 'Delivery Note' as dt, dn.name as ct, dn.customer as kh, null as ncc,\n  dni.item_code, i.item_name, dni.stock_qty as sl, i.stock_uom as dvt,\n  round(dni.base_net_amount / nullif(dni.stock_qty, 0), 0) as gia, dni.base_net_amount as tt, dni.warehouse as kho, dn.status as tt_ct\nfrom `tabDelivery Note Item` dni\njoin `tabDelivery Note` dn on dn.name = dni.parent\njoin `tabItem` i on i.name = dni.item_code, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\nwhere dn.docstatus = 1 and dn.posting_date between p.f and p.t\n  and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(customer)s = '' or dn.customer = %(customer)s)\n  and (%(supplier)s = '' or null = %(supplier)s)\n  and %(kind)s in ('', 'Tất cả', 'Phiếu giao hàng')\n  and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = dni.warehouse and w.lft between pw.lft and pw.rgt))\nunion all\n\nselect po.transaction_date as d, 'Đơn mua hàng' as loai, 'Purchase Order' as dt, po.name as ct, null as kh, po.supplier as ncc,\n  poi.item_code, i.item_name, poi.stock_qty as sl, i.stock_uom as dvt,\n  round(poi.base_net_amount / nullif(poi.stock_qty, 0), 0) as gia, poi.base_net_amount as tt, poi.warehouse as kho, po.status as tt_ct\nfrom `tabPurchase Order Item` poi\njoin `tabPurchase Order` po on po.name = poi.parent\njoin `tabItem` i on i.name = poi.item_code, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\nwhere po.docstatus = 1 and po.transaction_date between p.f and p.t\n  and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(customer)s = '' or null = %(customer)s)\n  and (%(supplier)s = '' or po.supplier = %(supplier)s)\n  and %(kind)s in ('', 'Tất cả', 'Đơn mua hàng')\n  and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = poi.warehouse and w.lft between pw.lft and pw.rgt))\nunion all\n\nselect pr.posting_date as d, 'Phiếu nhập kho' as loai, 'Purchase Receipt' as dt, pr.name as ct, null as kh, pr.supplier as ncc,\n  pri.item_code, i.item_name, pri.stock_qty as sl, i.stock_uom as dvt,\n  round(pri.base_net_amount / nullif(pri.stock_qty, 0), 0) as gia, pri.base_net_amount as tt, pri.warehouse as kho, pr.status as tt_ct\nfrom `tabPurchase Receipt Item` pri\njoin `tabPurchase Receipt` pr on pr.name = pri.parent\njoin `tabItem` i on i.name = pri.item_code, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\nwhere pr.docstatus = 1 and pr.posting_date between p.f and p.t\n  and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(customer)s = '' or null = %(customer)s)\n  and (%(supplier)s = '' or pr.supplier = %(supplier)s)\n  and %(kind)s in ('', 'Tất cả', 'Phiếu nhập kho')\n  and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = pri.warehouse and w.lft between pw.lft and pw.rgt))\n) x\norder by 1 desc, 4",
+  "javascript": "(function(){\n  window.miyano_kho = window.miyano_kho || {};\n  const K = window.miyano_kho;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Kho - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__kho_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Kho - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__kho_patched = true;\n  }\n  K.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  K.period_filter = function(def){\n    return {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def || 'Tháng này',\n      options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','Tất cả','Tùy chọn'].join('\\n'),\n      on_change: function(){\n        const r = frappe.query_report; if (r.__kho_lock) return;\n        const rg = K.range(r.get_filter_value('period'));\n        r.__kho_lock = true;\n        if (rg) { r.set_filter_value('from_date', rg[0]); r.set_filter_value('to_date', rg[1]); }\n        r.__kho_lock = false; r.refresh();\n      }};\n  };\n  K.date_filters = function(def){\n    const rg = K.range(def || 'Tháng này') || ['',''];\n    const oc = function(){\n      const r = frappe.query_report; if (r.__kho_lock) return;\n      const p = r.get_filter_value('period'); const pr = K.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__kho_lock = true;\n      if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn');\n      r.__kho_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: oc},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: oc}\n    ];\n  };\n  K.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data', description:'Gõ một phần mã hoặc tên vật tư'}; };\n  K.patch = function(report){ /* giữ lại để tương thích */ };\n})();\n\nfrappe.query_reports[\"Kho - Lịch sử giao dịch vật tư\"] = {\n  filters: [\n    miyano_kho.period_filter('Năm nay'),\n    ...miyano_kho.date_filters('Năm nay'),\n    miyano_kho.item_filter(),\n    {fieldname:'kind', label:'Loại chứng từ', fieldtype:'Select', options:['Tất cả','Đơn hàng bán','Phiếu giao hàng','Đơn mua hàng','Phiếu nhập kho'].join('\\n'), default:'Tất cả'},\n    {fieldname:'customer', label:'Khách hàng', fieldtype:'Link', options:'Customer'},\n    {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'},\n    {fieldname:'warehouse', label:'Kho', fieldtype:'Link', options:'Warehouse'}\n  ],\n  onload: function(report){ miyano_kho.patch(report); },\n  formatter: function(value, row, column, data, default_formatter){\n    value = default_formatter(value, row, column, data);\n    if (column.label === 'Loại' && data) {\n      const m = {'Đơn hàng bán':'blue','Phiếu giao hàng':'green','Đơn mua hàng':'orange','Phiếu nhập kho':'purple'};\n      value = '<span class=\"indicator-pill ' + (m[data[column.fieldname]] || 'gray') + '\">' + data[column.fieldname] + '</span>';\n    }\n    return value;\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Stock Manager",
+   "Stock User",
+   "Purchase User",
+   "Sales User",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Kho - Biến động giá vật tư",
+  "report_type": "Query Report",
+  "ref_doctype": "Item",
+  "module": "Stock",
+  "add_total_row": 0,
+  "query": "select\n  t.thang as `Tháng:Data:80`,\n  t.item_code as `Mã VT:Link/Item:140`,\n  t.item_name as `Tên vật tư:Data:230`,\n  t.loai as `Loại:Data:70`,\n  t.kh as `Khách hàng:Link/Customer:170`,\n  t.ncc as `Nhà cung cấp:Link/Supplier:170`,\n  t.so_ct as `Số CT:Int:70`,\n  t.sl as `Số lượng:Float:90`,\n  t.dvt as `ĐVT:Data:60`,\n  t.gia_tb as `Giá bình quân:Currency:120`,\n  t.gia_min as `Giá thấp nhất:Currency:120`,\n  t.gia_max as `Giá cao nhất:Currency:120`,\n  lag(t.gia_tb) over (partition by t.item_code, t.loai, ifnull(t.kh,''), ifnull(t.ncc,'') order by t.thang) as `Giá kỳ trước:Currency:120`,\n  round(100 * (t.gia_tb - lag(t.gia_tb) over (partition by t.item_code, t.loai, ifnull(t.kh,''), ifnull(t.ncc,'') order by t.thang))\n        / nullif(lag(t.gia_tb) over (partition by t.item_code, t.loai, ifnull(t.kh,''), ifnull(t.ncc,'') order by t.thang), 0), 1) as `%% thay đổi:Percent:90`\nfrom (\n  select date_format(pr.posting_date, '%%Y-%%m') as thang, pri.item_code, i.item_name, 'Mua' as loai, null as kh, pr.supplier as ncc,\n    count(distinct pr.name) as so_ct, sum(pri.stock_qty) as sl, i.stock_uom as dvt,\n    round(sum(pri.base_net_amount) / nullif(sum(pri.stock_qty), 0), 0) as gia_tb,\n    round(min(pri.base_net_amount / nullif(pri.stock_qty, 0)), 0) as gia_min,\n    round(max(pri.base_net_amount / nullif(pri.stock_qty, 0)), 0) as gia_max\n  from `tabPurchase Receipt Item` pri\n  join `tabPurchase Receipt` pr on pr.name = pri.parent\n  join `tabItem` i on i.name = pri.item_code, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\n  where pr.docstatus = 1 and pr.is_return = 0 and pri.stock_qty > 0 and pr.posting_date between p.f and p.t\n    and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n    and (%(supplier)s = '' or pr.supplier = %(supplier)s)\n    and %(customer)s = ''\n    and %(kind)s in ('', 'Cả mua và bán', 'Giá mua')\n  group by date_format(pr.posting_date, '%%Y-%%m'), pri.item_code, pr.supplier\n  union all\n  select date_format(dn.posting_date, '%%Y-%%m'), dni.item_code, i.item_name, 'Bán', dn.customer, null,\n    count(distinct dn.name), sum(dni.stock_qty), i.stock_uom,\n    round(sum(dni.base_net_amount) / nullif(sum(dni.stock_qty), 0), 0),\n    round(min(dni.base_net_amount / nullif(dni.stock_qty, 0)), 0),\n    round(max(dni.base_net_amount / nullif(dni.stock_qty, 0)), 0)\n  from `tabDelivery Note Item` dni\n  join `tabDelivery Note` dn on dn.name = dni.parent\n  join `tabItem` i on i.name = dni.item_code, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\n  where dn.docstatus = 1 and dn.is_return = 0 and dni.stock_qty > 0 and dn.posting_date between p.f and p.t\n    and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n    and (%(customer)s = '' or dn.customer = %(customer)s)\n    and %(supplier)s = ''\n    and %(kind)s in ('', 'Cả mua và bán', 'Giá bán')\n  group by date_format(dn.posting_date, '%%Y-%%m'), dni.item_code, dn.customer\n) t\norder by 2, 1 desc, 4, 5, 6",
+  "javascript": "(function(){\n  window.miyano_kho = window.miyano_kho || {};\n  const K = window.miyano_kho;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Kho - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__kho_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Kho - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__kho_patched = true;\n  }\n  K.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  K.period_filter = function(def){\n    return {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def || 'Tháng này',\n      options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','Tất cả','Tùy chọn'].join('\\n'),\n      on_change: function(){\n        const r = frappe.query_report; if (r.__kho_lock) return;\n        const rg = K.range(r.get_filter_value('period'));\n        r.__kho_lock = true;\n        if (rg) { r.set_filter_value('from_date', rg[0]); r.set_filter_value('to_date', rg[1]); }\n        r.__kho_lock = false; r.refresh();\n      }};\n  };\n  K.date_filters = function(def){\n    const rg = K.range(def || 'Tháng này') || ['',''];\n    const oc = function(){\n      const r = frappe.query_report; if (r.__kho_lock) return;\n      const p = r.get_filter_value('period'); const pr = K.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__kho_lock = true;\n      if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn');\n      r.__kho_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: oc},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: oc}\n    ];\n  };\n  K.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data', description:'Gõ một phần mã hoặc tên vật tư'}; };\n  K.patch = function(report){ /* giữ lại để tương thích */ };\n})();\n\nfrappe.query_reports[\"Kho - Biến động giá vật tư\"] = {\n  filters: [\n    miyano_kho.period_filter('Năm nay'),\n    ...miyano_kho.date_filters('Năm nay'),\n    miyano_kho.item_filter(),\n    {fieldname:'kind', label:'Loại giá', fieldtype:'Select', options:['Cả mua và bán','Giá mua','Giá bán'].join('\\n'), default:'Cả mua và bán'},\n    {fieldname:'customer', label:'Khách hàng', fieldtype:'Link', options:'Customer'},\n    {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}\n  ],\n  onload: function(report){ miyano_kho.patch(report); },\n  formatter: function(value, row, column, data, default_formatter){\n    value = default_formatter(value, row, column, data);\n    if (column.label === '% thay đổi' && data && data[column.fieldname] != null) {\n      const v = data[column.fieldname];\n      if (v > 0) value = '<span style=\"color:var(--red-600)\">▲ ' + value + '</span>';\n      else if (v < 0) value = '<span style=\"color:var(--green-600)\">▼ ' + value + '</span>';\n    }\n    if (column.label === 'Loại' && data) value = '<span class=\"indicator-pill ' + (data[column.fieldname] === 'Mua' ? 'orange' : 'blue') + '\">' + data[column.fieldname] + '</span>';\n    return value;\n  },\n  get_chart_data: function(columns, result) {\n    // Biểu đồ chỉ có ý nghĩa khi lọc theo 1 vật tư: giá bình quân mua / bán theo tháng\n    const items = new Set(result.map(r => r['mã_vt']).filter(Boolean));\n    if (items.size !== 1) return null;\n    const months = [...new Set(result.map(r => r['tháng']))].sort();\n    const agg = (loai) => months.map(m => {\n      const rows = result.filter(r => r['tháng'] === m && r['loại'] === loai);\n      const sl = rows.reduce((a, r) => a + (r['số_lượng'] || 0), 0);\n      const tt = rows.reduce((a, r) => a + (r['số_lượng'] || 0) * (r['giá_bình_quân'] || 0), 0);\n      return sl ? Math.round(tt / sl) : null;\n    });\n    return {\n      data: { labels: months, datasets: [ {name: 'Giá mua BQ', values: agg('Mua')}, {name: 'Giá bán BQ', values: agg('Bán')} ] },\n      type: months.length > 1 ? 'line' : 'bar', colors: ['#f59e0b', '#2563eb'], lineOptions: {regionFill: 0, dotSize: 5}, axisOptions: {xIsSeries: 0}\n    };\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Stock Manager",
+   "Stock User",
+   "Purchase User",
+   "Sales User",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Kho - Tra cứu vật tư",
+  "report_type": "Query Report",
+  "ref_doctype": "Bin",
+  "module": "Stock",
+  "add_total_row": 1,
+  "query": "select\n  i.item_code as `Mã VT:Link/Item:140`,\n  i.item_name as `Tên vật tư:Data:250`,\n  i.item_group as `Nhóm hàng:Link/Item Group:150`,\n  i.stock_uom as `ĐVT:Data:60`,\n  b.warehouse as `Kho:Link/Warehouse:160`,\n  ifnull(b.actual_qty, 0) as `Tồn thực tế:Float:100`,\n  ifnull(b.reserved_qty, 0) as `Đặt bán chờ giao:Float:110`,\n  ifnull(b.ordered_qty, 0) as `Đặt mua chờ nhận:Float:110`,\n  ifnull(b.projected_qty, 0) as `Dự kiến:Float:90`,\n  round(ifnull(b.valuation_rate, 0), 0) as `Giá vốn:Currency:110`,\n  ifnull(b.stock_value, 0) as `Giá trị tồn:Currency:130`,\n  lp.posting_date as `Nhập cuối:Date:95`,\n  lp.supplier as `NCC nhập cuối:Link/Supplier:170`,\n  lp.rate as `Giá nhập cuối:Currency:110`,\n  ld.posting_date as `Xuất cuối:Date:95`,\n  ld.customer as `KH xuất cuối:Link/Customer:170`,\n  ld.rate as `Giá xuất cuối:Currency:110`,\n  (select count(distinct pr.name) from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent\n     where pr.docstatus = 1 and pri.item_code = i.name and pr.posting_date >= curdate() - interval 12 month) as `Lần nhập 12T:Int:90`,\n  (select count(distinct dn.name) from `tabDelivery Note Item` dni join `tabDelivery Note` dn on dn.name = dni.parent\n     where dn.docstatus = 1 and dni.item_code = i.name and dn.posting_date >= curdate() - interval 12 month) as `Lần xuất 12T:Int:90`,\n  (select count(distinct dn.customer) from `tabDelivery Note Item` dni join `tabDelivery Note` dn on dn.name = dni.parent\n     where dn.docstatus = 1 and dni.item_code = i.name) as `Số KH đã mua:Int:90`,\n  (select ip.price_list_rate from `tabItem Price` ip where ip.item_code = i.name and ip.selling = 1 order by ip.modified desc limit 1) as `Giá bán niêm yết:Currency:120`\nfrom `tabItem` i\nleft join `tabBin` b on b.item_code = i.name and (b.actual_qty <> 0 or b.ordered_qty <> 0 or b.reserved_qty <> 0)\nleft join (\n  select pri.item_code, pr.posting_date, pr.supplier, round(pri.base_net_amount / nullif(pri.stock_qty, 0), 0) as rate,\n    row_number() over (partition by pri.item_code order by pr.posting_date desc, pr.creation desc) as rn\n  from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent\n  where pr.docstatus = 1 and pri.stock_qty > 0\n) lp on lp.item_code = i.name and lp.rn = 1\nleft join (\n  select dni.item_code, dn.posting_date, dn.customer, round(dni.base_net_amount / nullif(dni.stock_qty, 0), 0) as rate,\n    row_number() over (partition by dni.item_code order by dn.posting_date desc, dn.creation desc) as rn\n  from `tabDelivery Note Item` dni join `tabDelivery Note` dn on dn.name = dni.parent\n  where dn.docstatus = 1 and dni.stock_qty > 0\n) ld on ld.item_code = i.name and ld.rn = 1\nwhere i.disabled = 0 and i.is_stock_item = 1\n  and (%(item)s = '' or i.item_code like concat('%%', %(item)s, '%%') or i.item_name like concat('%%', %(item)s, '%%'))\n  and (%(item_group)s = '' or i.item_group in (select g.name from `tabItem Group` g, `tabItem Group` pg where pg.name = %(item_group)s and g.lft between pg.lft and pg.rgt))\n  and (%(item)s <> '' or b.name is not null)\n  and (%(warehouse)s = '' or (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = b.warehouse and w.lft between pw.lft and pw.rgt)))\n  and (%(include_office)s = 1 or ifnull(b.warehouse, '') <> 'Kho văn phòng - M')\norder by ifnull(b.stock_value, 0) desc, i.item_code, b.warehouse",
+  "javascript": "(function(){\n  window.miyano_kho = window.miyano_kho || {};\n  const K = window.miyano_kho;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Kho - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__kho_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Kho - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__kho_patched = true;\n  }\n  K.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  K.period_filter = function(def){\n    return {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def || 'Tháng này',\n      options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','Tất cả','Tùy chọn'].join('\\n'),\n      on_change: function(){\n        const r = frappe.query_report; if (r.__kho_lock) return;\n        const rg = K.range(r.get_filter_value('period'));\n        r.__kho_lock = true;\n        if (rg) { r.set_filter_value('from_date', rg[0]); r.set_filter_value('to_date', rg[1]); }\n        r.__kho_lock = false; r.refresh();\n      }};\n  };\n  K.date_filters = function(def){\n    const rg = K.range(def || 'Tháng này') || ['',''];\n    const oc = function(){\n      const r = frappe.query_report; if (r.__kho_lock) return;\n      const p = r.get_filter_value('period'); const pr = K.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__kho_lock = true;\n      if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn');\n      r.__kho_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: oc},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: oc}\n    ];\n  };\n  K.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data', description:'Gõ một phần mã hoặc tên vật tư'}; };\n  K.patch = function(report){ /* giữ lại để tương thích */ };\n})();\n\nfrappe.query_reports[\"Kho - Tra cứu vật tư\"] = {\n  filters: [\n    miyano_kho.item_filter(),\n    {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'},\n    {fieldname:'warehouse', label:'Kho', fieldtype:'Link', options:'Warehouse'},\n    {fieldname:'include_office', label:'Gồm Kho văn phòng', fieldtype:'Check', default:0}\n  ],\n  onload: function(report){\n    miyano_kho.patch(report);\n    report.page.add_inner_button(__('Đối soát đặt hàng'), function(){\n      const f = report.get_filter_values();\n      frappe.route_options = {period:'Tất cả', item: f.item};\n      frappe.set_route('query-report', 'Kho - Đối soát đặt hàng theo vật tư');\n    });\n    report.page.add_inner_button(__('Biến động giá'), function(){\n      const f = report.get_filter_values();\n      frappe.route_options = {period:'Tất cả', item: f.item};\n      frappe.set_route('query-report', 'Kho - Biến động giá vật tư');\n    });\n    report.page.add_inner_button(__('Lịch sử giao dịch'), function(){\n      const f = report.get_filter_values();\n      frappe.route_options = {period:'Tất cả', item: f.item};\n      frappe.set_route('query-report', 'Kho - Lịch sử giao dịch vật tư');\n    });\n  },\n  formatter: function(value, row, column, data, default_formatter){\n    value = default_formatter(value, row, column, data);\n    if (data && (column.label === 'Tồn thực tế' || column.label === 'Dự kiến') && data[column.fieldname] < 0) value = '<span style=\"color:var(--red-600)\">' + value + '</span>';\n    return value;\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Stock Manager",
+   "Stock User",
+   "Purchase User",
+   "Sales User",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Kho - Nhập xuất theo tháng",
+  "report_type": "Query Report",
+  "ref_doctype": "Stock Ledger Entry",
+  "module": "Stock",
+  "add_total_row": 1,
+  "query": "select\n  m.thang as `Tháng:Data:90`,\n  ifnull(n.gt, 0) as `GT nhập mua:Currency:140`,\n  ifnull(x.gt, 0) as `GT xuất bán:Currency:140`,\n  ifnull(x.gt, 0) - ifnull(n.gt, 0) as `Chênh lệch:Currency:140`,\n  ifnull(n.sp, 0) as `Số phiếu nhập:Int:100`,\n  ifnull(x.sp, 0) as `Số phiếu xuất:Int:100`,\n  ifnull(n.sm, 0) as `Số mặt hàng nhập:Int:110`,\n  ifnull(x.sm, 0) as `Số mặt hàng xuất:Int:110`\nfrom (\n  select distinct date_format(sle.posting_date, '%%Y-%%m') as thang\n  from `tabStock Ledger Entry` sle, (select\n  date(case %(period)s\n    when 'Tháng này' then date_format(curdate(), '%%Y-%%m-01')\n    when 'Tháng trước' then date_format(curdate() - interval 1 month, '%%Y-%%m-01')\n    when 'Quý này' then makedate(year(curdate()), 1) + interval (quarter(curdate()) - 1) * 3 month\n    when 'Quý trước' then makedate(year(curdate() - interval 3 month), 1) + interval (quarter(curdate() - interval 3 month) - 1) * 3 month\n    when 'Năm nay' then makedate(year(curdate()), 1)\n    when 'Năm trước' then makedate(year(curdate()) - 1, 1)\n    when 'Tất cả' then '1900-01-01'\n    else %(from_date)s end) as f,\n  date(case %(period)s\n    when 'Tháng này' then last_day(curdate())\n    when 'Tháng trước' then last_day(curdate() - interval 1 month)\n    when 'Quý này' then last_day(makedate(year(curdate()), 1) + interval quarter(curdate()) * 3 - 1 month)\n    when 'Quý trước' then last_day(makedate(year(curdate() - interval 3 month), 1) + interval quarter(curdate() - interval 3 month) * 3 - 1 month)\n    when 'Năm nay' then makedate(year(curdate()) + 1, 1) - interval 1 day\n    when 'Năm trước' then makedate(year(curdate()), 1) - interval 1 day\n    when 'Tất cả' then '2999-12-31'\n    else %(to_date)s end) as t) p\n  where sle.is_cancelled = 0 and sle.posting_date between p.f and p.t\n) m\nleft join (\n  select date_format(pr.posting_date, '%%Y-%%m') as thang, sum(pri.base_net_amount) as gt, count(distinct pr.name) as sp, count(distinct pri.item_code) as sm\n  from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent\n  where pr.docstatus = 1 and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = pri.warehouse and w.lft between pw.lft and pw.rgt)) and (%(include_office)s = 1 or pri.warehouse <> 'Kho văn phòng - M')\n  group by 1\n) n on n.thang = m.thang\nleft join (\n  select date_format(dn.posting_date, '%%Y-%%m') as thang, sum(dni.base_net_amount) as gt, count(distinct dn.name) as sp, count(distinct dni.item_code) as sm\n  from `tabDelivery Note Item` dni join `tabDelivery Note` dn on dn.name = dni.parent\n  where dn.docstatus = 1 and (%(warehouse)s = '' or exists (select 1 from `tabWarehouse` w, `tabWarehouse` pw where pw.name = %(warehouse)s and w.name = dni.warehouse and w.lft between pw.lft and pw.rgt)) and (%(include_office)s = 1 or dni.warehouse <> 'Kho văn phòng - M')\n  group by 1\n) x on x.thang = m.thang\norder by 1",
+  "javascript": "(function(){\n  window.miyano_kho = window.miyano_kho || {};\n  const K = window.miyano_kho;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Kho - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__kho_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Kho - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__kho_patched = true;\n  }\n  K.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  K.period_filter = function(def){\n    return {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def || 'Tháng này',\n      options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','Tất cả','Tùy chọn'].join('\\n'),\n      on_change: function(){\n        const r = frappe.query_report; if (r.__kho_lock) return;\n        const rg = K.range(r.get_filter_value('period'));\n        r.__kho_lock = true;\n        if (rg) { r.set_filter_value('from_date', rg[0]); r.set_filter_value('to_date', rg[1]); }\n        r.__kho_lock = false; r.refresh();\n      }};\n  };\n  K.date_filters = function(def){\n    const rg = K.range(def || 'Tháng này') || ['',''];\n    const oc = function(){\n      const r = frappe.query_report; if (r.__kho_lock) return;\n      const p = r.get_filter_value('period'); const pr = K.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__kho_lock = true;\n      if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn');\n      r.__kho_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: oc},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: oc}\n    ];\n  };\n  K.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data', description:'Gõ một phần mã hoặc tên vật tư'}; };\n  K.patch = function(report){ /* giữ lại để tương thích */ };\n})();\n\nfrappe.query_reports[\"Kho - Nhập xuất theo tháng\"] = {\n  filters: [\n    miyano_kho.period_filter('Năm nay'),\n    ...miyano_kho.date_filters('Năm nay'),\n    {fieldname:'warehouse', label:'Kho', fieldtype:'Link', options:'Warehouse'},\n    {fieldname:'include_office', label:'Gồm Kho văn phòng', fieldtype:'Check', default:0}\n  ],\n  onload: function(report){ miyano_kho.patch(report); },\n  get_chart_data: function(columns, result){\n    const rows = result.filter(r => r['tháng']);\n    return { data: { labels: rows.map(r => r['tháng']), datasets: [{name:'GT nhập mua', values: rows.map(r => r['gt_nhập_mua'])}, {name:'GT xuất bán', values: rows.map(r => r['gt_xuất_bán'])}] }, type:'bar', colors:['#f59e0b','#2563eb'] };\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Stock Manager",
+   "Stock User",
+   "Purchase User",
+   "Sales User",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Mua hàng - Tuổi nợ phải trả",
+  "report_type": "Query Report",
+  "ref_doctype": "Purchase Invoice",
+  "module": "Buying",
+  "add_total_row": 1,
+  "query": "select b.nhom as `Nhóm tuổi nợ:Data:160`,\n  count(pi.name) as `Số HĐ:Int:80`,\n  ifnull(sum(pi.outstanding_amount), 0) as `Phải trả:Currency:150`,\n  count(distinct pi.supplier) as `Số NCC:Int:80`\nfrom (select 1 o, 'Chưa đến hạn' nhom union all select 2, 'Quá hạn 1-30 ngày' union all select 3, 'Quá hạn 31-60 ngày' union all select 4, 'Quá hạn 61-90 ngày' union all select 5, 'Quá hạn >90 ngày') b\nleft join `tabPurchase Invoice` pi on pi.docstatus = 1 and pi.outstanding_amount <> 0\n  and b.nhom = case when pi.due_date >= curdate() then 'Chưa đến hạn'\n                    when datediff(curdate(), pi.due_date) <= 30 then 'Quá hạn 1-30 ngày'\n                    when datediff(curdate(), pi.due_date) <= 60 then 'Quá hạn 31-60 ngày'\n                    when datediff(curdate(), pi.due_date) <= 90 then 'Quá hạn 61-90 ngày'\n                    else 'Quá hạn >90 ngày' end\ngroup by b.o, b.nhom\norder by b.o",
+  "javascript": "(function(){\n  window.miyano_mh = window.miyano_mh || {};\n  const M = window.miyano_mh;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Mua hàng - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__mh_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Mua hàng - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__mh_patched = true;\n  }\n  M.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === '12 tháng gần nhất') { s = m.clone().subtract(11,'month').startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  M.period_filters = function(def){\n    def = def || 'Tháng này';\n    const rg = M.range(def) || ['',''];\n    const onp = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const pr = M.range(r.get_filter_value('period')); if (!pr) { r.refresh(); return; }\n      r.__mh_lock = true; r.set_filter_value('from_date', pr[0]); r.set_filter_value('to_date', pr[1]); r.__mh_lock = false; r.refresh();\n    };\n    const ond = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const p = r.get_filter_value('period'); const pr = M.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__mh_lock = true; if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn'); r.__mh_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def,\n        options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','12 tháng gần nhất','Tất cả','Tùy chọn'].join('\\n'), on_change: onp},\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: ond},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: ond}\n    ];\n  };\n  M.supplier_filter = function(){ return {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}; };\n  M.supplier_group_filter = function(){ return {fieldname:'supplier_group', label:'Nhóm NCC', fieldtype:'Link', options:'Supplier Group'}; };\n  M.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data'}; };\n  M.item_group_filter = function(){ return {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}; };\n  M.goto = function(report, opts){ frappe.route_options = opts || {}; frappe.set_route('query-report', report); };\n})();\n\nfrappe.query_reports['Mua hàng - Tuổi nợ phải trả'] = { filters: [] };",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Purchase User",
+   "Purchase Manager",
+   "Accounts User",
+   "Accounts Manager",
+   "Stock Manager",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Mua hàng - Mua & thanh toán theo tháng",
+  "report_type": "Query Report",
+  "ref_doctype": "Purchase Invoice",
+  "module": "Buying",
+  "add_total_row": 1,
+  "query": "select m.thang as `Tháng:Data:80`,\n  ifnull(po.v, 0) as `Đặt mua PO:Currency:140`,\n  ifnull(pr.v, 0) as `Nhận hàng:Currency:140`,\n  ifnull(pi.v, 0) as `Hóa đơn mua:Currency:140`,\n  ifnull(pe.v, 0) as `Đã thanh toán:Currency:140`,\n  ifnull(pi.v, 0) - ifnull(pe.v, 0) as `Hóa đơn - đã chi:Currency:140`,\n  ifnull(po.n, 0) as `Số PO:Int:70`,\n  ifnull(pr.n, 0) as `Số lần nhận:Int:90`,\n  ifnull(pi.n, 0) as `Số HĐ:Int:70`,\n  ifnull(pe.n, 0) as `Số lần chi:Int:80`,\n  ifnull(po.ncc, 0) as `Số NCC đặt:Int:90`\nfrom (select distinct thang from (\n    select date_format(transaction_date, '%%Y-%%m') thang from `tabPurchase Order` where docstatus = 1\n    union select date_format(posting_date, '%%Y-%%m') from `tabPurchase Receipt` where docstatus = 1\n    union select date_format(posting_date, '%%Y-%%m') from `tabPurchase Invoice` where docstatus = 1\n    union select date_format(posting_date, '%%Y-%%m') from `tabPayment Entry` where docstatus = 1 and payment_type = 'Pay' and party_type = 'Supplier') u\n  where (%(from_date)s = '' or thang >= left(%(from_date)s, 7)) and (%(to_date)s = '' or thang <= left(%(to_date)s, 7))) m\nleft join (select date_format(transaction_date, '%%Y-%%m') thang, sum(base_net_total) v, count(*) n, count(distinct supplier) ncc from `tabPurchase Order` where docstatus = 1 and status <> 'Closed' and (%(supplier)s = '' or supplier = %(supplier)s) group by 1) po on po.thang = m.thang\nleft join (select date_format(posting_date, '%%Y-%%m') thang, sum(base_net_total) v, count(*) n from `tabPurchase Receipt` where docstatus = 1 and (%(supplier)s = '' or supplier = %(supplier)s) group by 1) pr on pr.thang = m.thang\nleft join (select date_format(posting_date, '%%Y-%%m') thang, sum(base_net_total) v, count(*) n from `tabPurchase Invoice` where docstatus = 1 and (%(supplier)s = '' or supplier = %(supplier)s) group by 1) pi on pi.thang = m.thang\nleft join (select date_format(posting_date, '%%Y-%%m') thang, sum(base_paid_amount) v, count(*) n from `tabPayment Entry` where docstatus = 1 and payment_type = 'Pay' and party_type = 'Supplier' and (%(supplier)s = '' or party = %(supplier)s) group by 1) pe on pe.thang = m.thang\norder by m.thang",
+  "javascript": "(function(){\n  window.miyano_mh = window.miyano_mh || {};\n  const M = window.miyano_mh;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Mua hàng - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__mh_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Mua hàng - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__mh_patched = true;\n  }\n  M.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === '12 tháng gần nhất') { s = m.clone().subtract(11,'month').startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  M.period_filters = function(def){\n    def = def || 'Tháng này';\n    const rg = M.range(def) || ['',''];\n    const onp = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const pr = M.range(r.get_filter_value('period')); if (!pr) { r.refresh(); return; }\n      r.__mh_lock = true; r.set_filter_value('from_date', pr[0]); r.set_filter_value('to_date', pr[1]); r.__mh_lock = false; r.refresh();\n    };\n    const ond = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const p = r.get_filter_value('period'); const pr = M.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__mh_lock = true; if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn'); r.__mh_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def,\n        options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','12 tháng gần nhất','Tất cả','Tùy chọn'].join('\\n'), on_change: onp},\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: ond},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: ond}\n    ];\n  };\n  M.supplier_filter = function(){ return {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}; };\n  M.supplier_group_filter = function(){ return {fieldname:'supplier_group', label:'Nhóm NCC', fieldtype:'Link', options:'Supplier Group'}; };\n  M.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data'}; };\n  M.item_group_filter = function(){ return {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}; };\n  M.goto = function(report, opts){ frappe.route_options = opts || {}; frappe.set_route('query-report', report); };\n})();\n\nfrappe.query_reports['Mua hàng - Mua & thanh toán theo tháng'] = {\n  filters: [ ...miyano_mh.period_filters('12 tháng gần nhất'), miyano_mh.supplier_filter() ]\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Purchase User",
+   "Purchase Manager",
+   "Accounts User",
+   "Accounts Manager",
+   "Stock Manager",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Mua hàng - Mua hàng theo nhà cung cấp",
+  "report_type": "Query Report",
+  "ref_doctype": "Supplier",
+  "module": "Buying",
+  "add_total_row": 1,
+  "query": "select s.name as `Nhà cung cấp:Link/Supplier:200`,\n  s.supplier_group as `Nhóm NCC:Link/Supplier Group:130`,\n  ifnull(po.so_po, 0) as `Số PO:Int:70`,\n  ifnull(po.gt, 0) as `Giá trị PO:Currency:140`,\n  po.last_po as `PO gần nhất:Date:100`,\n  ifnull(pr.so_pr, 0) as `Số lần nhận:Int:90`,\n  ifnull(pr.gt, 0) as `Giá trị nhận:Currency:140`,\n  ifnull(pi.so_pi, 0) as `Số HĐ:Int:70`,\n  ifnull(pi.gt, 0) as `Giá trị hóa đơn:Currency:140`,\n  ifnull(pe.paid, 0) as `Đã thanh toán:Currency:140`,\n  ifnull(od.outstanding, 0) as `Còn phải trả (hiện tại):Currency:150`,\n  ifnull(od.qua_han, 0) as `Quá hạn (hiện tại):Currency:140`,\n  lt.dung_han as `Giao đúng hạn %%:Percent:110`,\n  lt.lead as `Lead time TB (ngày):Float:120`\nfrom `tabSupplier` s\nleft join (select supplier, count(*) so_po, sum(base_net_total) gt, max(transaction_date) last_po from `tabPurchase Order` where docstatus = 1 and status <> 'Closed'\n  and (%(from_date)s = '' or transaction_date >= %(from_date)s) and (%(to_date)s = '' or transaction_date <= %(to_date)s) group by supplier) po on po.supplier = s.name\nleft join (select supplier, count(*) so_pr, sum(base_net_total) gt from `tabPurchase Receipt` where docstatus = 1\n  and (%(from_date)s = '' or posting_date >= %(from_date)s) and (%(to_date)s = '' or posting_date <= %(to_date)s) group by supplier) pr on pr.supplier = s.name\nleft join (select supplier, count(*) so_pi, sum(base_net_total) gt from `tabPurchase Invoice` where docstatus = 1\n  and (%(from_date)s = '' or posting_date >= %(from_date)s) and (%(to_date)s = '' or posting_date <= %(to_date)s) group by supplier) pi on pi.supplier = s.name\nleft join (select party, sum(base_paid_amount) paid from `tabPayment Entry` where docstatus = 1 and payment_type = 'Pay' and party_type = 'Supplier'\n  and (%(from_date)s = '' or posting_date >= %(from_date)s) and (%(to_date)s = '' or posting_date <= %(to_date)s) group by party) pe on pe.party = s.name\nleft join (select supplier, sum(outstanding_amount) outstanding, sum(case when due_date < curdate() then outstanding_amount else 0 end) qua_han from `tabPurchase Invoice` where docstatus = 1 and outstanding_amount <> 0 group by supplier) od on od.supplier = s.name\nleft join (select p.supplier,\n    round(100 * sum(case when x.first_receipt <= i.schedule_date then 1 else 0 end) / count(*), 1) dung_han,\n    round(avg(datediff(x.first_receipt, p.transaction_date)), 1) lead\n  from `tabPurchase Order Item` i join `tabPurchase Order` p on p.name = i.parent\n  join (select pri.purchase_order_item, min(pr.posting_date) first_receipt from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent\n        where pr.docstatus = 1 and pr.is_return = 0 and ifnull(pri.purchase_order_item,'') <> '' group by pri.purchase_order_item) x on x.purchase_order_item = i.name\n  where p.docstatus = 1 and (%(from_date)s = '' or p.transaction_date >= %(from_date)s) and (%(to_date)s = '' or p.transaction_date <= %(to_date)s)\n  group by p.supplier) lt on lt.supplier = s.name\nwhere (po.supplier is not null or pr.supplier is not null or pi.supplier is not null or pe.party is not null or od.supplier is not null)\n  and (%(supplier)s = '' or s.name = %(supplier)s)\n  and (%(supplier_group)s = '' or s.supplier_group = %(supplier_group)s)\norder by 4 desc, 9 desc",
+  "javascript": "(function(){\n  window.miyano_mh = window.miyano_mh || {};\n  const M = window.miyano_mh;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Mua hàng - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__mh_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Mua hàng - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__mh_patched = true;\n  }\n  M.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === '12 tháng gần nhất') { s = m.clone().subtract(11,'month').startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  M.period_filters = function(def){\n    def = def || 'Tháng này';\n    const rg = M.range(def) || ['',''];\n    const onp = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const pr = M.range(r.get_filter_value('period')); if (!pr) { r.refresh(); return; }\n      r.__mh_lock = true; r.set_filter_value('from_date', pr[0]); r.set_filter_value('to_date', pr[1]); r.__mh_lock = false; r.refresh();\n    };\n    const ond = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const p = r.get_filter_value('period'); const pr = M.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__mh_lock = true; if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn'); r.__mh_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def,\n        options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','12 tháng gần nhất','Tất cả','Tùy chọn'].join('\\n'), on_change: onp},\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: ond},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: ond}\n    ];\n  };\n  M.supplier_filter = function(){ return {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}; };\n  M.supplier_group_filter = function(){ return {fieldname:'supplier_group', label:'Nhóm NCC', fieldtype:'Link', options:'Supplier Group'}; };\n  M.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data'}; };\n  M.item_group_filter = function(){ return {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}; };\n  M.goto = function(report, opts){ frappe.route_options = opts || {}; frappe.set_route('query-report', report); };\n})();\n\nfrappe.query_reports['Mua hàng - Mua hàng theo nhà cung cấp'] = {\n  filters: [ ...miyano_mh.period_filters('Năm nay'), miyano_mh.supplier_filter(), miyano_mh.supplier_group_filter() ],\n  onload: function(report){\n    report.page.add_inner_button(__('Công nợ theo NCC'), function(){ const f = report.get_filter_values(); miyano_mh.goto('Mua hàng - Công nợ phải trả theo NCC', {supplier: f.supplier}); });\n    report.page.add_inner_button(__('So sánh giá mua'), function(){ const f = report.get_filter_values(); miyano_mh.goto('Mua hàng - So sánh giá mua giữa NCC', {period: f.period, from_date: f.from_date, to_date: f.to_date, supplier: f.supplier}); });\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Purchase User",
+   "Purchase Manager",
+   "Accounts User",
+   "Accounts Manager",
+   "Stock Manager",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Mua hàng - Giao hàng & lead time theo tháng",
+  "report_type": "Query Report",
+  "ref_doctype": "Purchase Order",
+  "module": "Buying",
+  "add_total_row": 0,
+  "query": "select date_format(p.transaction_date, '%%Y-%%m') as `Tháng:Data:80`,\n  count(distinct p.name) as `Số PO:Int:70`,\n  count(*) as `Dòng PO:Int:80`,\n  sum(case when x.first_receipt is not null then 1 else 0 end) as `Đã nhận:Int:80`,\n  sum(case when x.first_receipt is not null and x.first_receipt <= i.schedule_date then 1 else 0 end) as `Đúng hạn:Int:80`,\n  round(100 * sum(case when x.first_receipt is not null and x.first_receipt <= i.schedule_date then 1 else 0 end) / nullif(sum(case when x.first_receipt is not null then 1 else 0 end), 0), 1) as `Tỷ lệ đúng hạn %%:Percent:120`,\n  round(avg(datediff(x.first_receipt, p.transaction_date)), 1) as `Lead time TB (ngày):Float:130`,\n  round(avg(case when x.first_receipt > i.schedule_date then datediff(x.first_receipt, i.schedule_date) end), 1) as `Trễ TB (ngày):Float:110`,\n  sum(case when x.first_receipt is null and i.schedule_date < curdate() and p.status in ('To Receive', 'To Receive and Bill') then 1 else 0 end) as `Chưa nhận & quá hạn:Int:130`\nfrom `tabPurchase Order Item` i join `tabPurchase Order` p on p.name = i.parent\nleft join (select pri.purchase_order_item, min(pr.posting_date) first_receipt from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent\n  where pr.docstatus = 1 and pr.is_return = 0 and ifnull(pri.purchase_order_item,'') <> '' group by pri.purchase_order_item) x on x.purchase_order_item = i.name\nwhere p.docstatus = 1 and p.status <> 'Closed'\n  and (%(from_date)s = '' or p.transaction_date >= %(from_date)s) and (%(to_date)s = '' or p.transaction_date <= %(to_date)s)\n  and (%(supplier)s = '' or p.supplier = %(supplier)s)\ngroup by 1\norder by 1",
+  "javascript": "(function(){\n  window.miyano_mh = window.miyano_mh || {};\n  const M = window.miyano_mh;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Mua hàng - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__mh_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Mua hàng - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__mh_patched = true;\n  }\n  M.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === '12 tháng gần nhất') { s = m.clone().subtract(11,'month').startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  M.period_filters = function(def){\n    def = def || 'Tháng này';\n    const rg = M.range(def) || ['',''];\n    const onp = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const pr = M.range(r.get_filter_value('period')); if (!pr) { r.refresh(); return; }\n      r.__mh_lock = true; r.set_filter_value('from_date', pr[0]); r.set_filter_value('to_date', pr[1]); r.__mh_lock = false; r.refresh();\n    };\n    const ond = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const p = r.get_filter_value('period'); const pr = M.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__mh_lock = true; if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn'); r.__mh_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def,\n        options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','12 tháng gần nhất','Tất cả','Tùy chọn'].join('\\n'), on_change: onp},\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: ond},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: ond}\n    ];\n  };\n  M.supplier_filter = function(){ return {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}; };\n  M.supplier_group_filter = function(){ return {fieldname:'supplier_group', label:'Nhóm NCC', fieldtype:'Link', options:'Supplier Group'}; };\n  M.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data'}; };\n  M.item_group_filter = function(){ return {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}; };\n  M.goto = function(report, opts){ frappe.route_options = opts || {}; frappe.set_route('query-report', report); };\n})();\n\nfrappe.query_reports['Mua hàng - Giao hàng & lead time theo tháng'] = {\n  filters: [ ...miyano_mh.period_filters('12 tháng gần nhất'), miyano_mh.supplier_filter() ]\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Purchase User",
+   "Purchase Manager",
+   "Accounts User",
+   "Accounts Manager",
+   "Stock Manager",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Mua hàng - Yêu cầu mua chờ xử lý",
+  "report_type": "Query Report",
+  "ref_doctype": "Material Request",
+  "module": "Buying",
+  "add_total_row": 0,
+  "query": "select mr.name as `Yêu cầu:Link/Material Request:150`,\n  mr.transaction_date as `Ngày YC:Date:95`,\n  mr.schedule_date as `Cần có trước:Date:100`,\n  datediff(curdate(), mr.transaction_date) as `Chờ (ngày):Int:80`,\n  mr.status as `Trạng thái:Data:120`,\n  mri.item_code as `Mã VT:Link/Item:140`,\n  mri.item_name as `Tên vật tư:Data:220`,\n  mri.qty as `SL yêu cầu:Float:90`,\n  mri.uom as `ĐVT:Data:60`,\n  ifnull(mri.ordered_qty, 0) as `Đã đặt:Float:80`,\n  mri.qty - ifnull(mri.ordered_qty, 0) as `Còn phải đặt:Float:100`,\n  mri.warehouse as `Kho nhận:Link/Warehouse:150`,\n  ifnull(b.projected_qty, 0) as `Tồn dự kiến tại kho:Float:120`,\n  (select id.default_supplier from `tabItem Default` id where id.parent = mri.item_code and ifnull(id.default_supplier,'') <> '' limit 1) as `NCC mặc định:Link/Supplier:160`,\n  (select count(*) from `tabSupplier Quotation Item` sqi join `tabSupplier Quotation` sq on sq.name = sqi.parent where sq.docstatus = 1 and sq.status = 'Submitted' and sqi.item_code = mri.item_code) as `Báo giá còn HL:Int:100`,\n  (select round(pri.base_net_amount / nullif(pri.stock_qty, 0), 0) from `tabPurchase Receipt Item` pri join `tabPurchase Receipt` pr on pr.name = pri.parent\n     where pr.docstatus = 1 and pr.is_return = 0 and pri.item_code = mri.item_code and pri.stock_qty > 0 order by pr.posting_date desc, pr.creation desc limit 1) as `Giá mua cuối:Currency:110`,\n  mr.owner as `Người yêu cầu:Link/User:150`\nfrom `tabMaterial Request Item` mri join `tabMaterial Request` mr on mr.name = mri.parent\nleft join `tabBin` b on b.item_code = mri.item_code and b.warehouse = mri.warehouse\nwhere mr.docstatus = 1 and mr.material_request_type = 'Purchase' and mr.status in ('Pending', 'Partially Ordered')\n  and mri.qty > ifnull(mri.ordered_qty, 0)\n  and (%(item)s = '' or mri.item_code like concat('%%', %(item)s, '%%') or mri.item_name like concat('%%', %(item)s, '%%'))\n  and (%(warehouse)s = '' or mri.warehouse = %(warehouse)s)\norder by mr.schedule_date, mr.transaction_date, mr.name",
+  "javascript": "(function(){\n  window.miyano_mh = window.miyano_mh || {};\n  const M = window.miyano_mh;\n  // Vá chung: luôn gửi đủ mọi tham số lọc (kể cả rỗng) cho các báo cáo \"Mua hàng - ...\"\n  if (frappe.views && frappe.views.QueryReport && !frappe.views.QueryReport.prototype.__mh_patched) {\n    const orig = frappe.views.QueryReport.prototype.get_filter_values;\n    frappe.views.QueryReport.prototype.get_filter_values = function(raise){\n      const v = orig.call(this, raise);\n      if ((this.report_name || '').startsWith('Mua hàng - ')) (this.filters || []).forEach(f => { if (v[f.df.fieldname] === undefined) v[f.df.fieldname] = ''; });\n      return v;\n    };\n    frappe.views.QueryReport.prototype.__mh_patched = true;\n  }\n  M.range = function(p){\n    const m = moment(); let s, e;\n    if (p === 'Tháng này') { s = m.clone().startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tháng trước') { s = m.clone().subtract(1,'month').startOf('month'); e = s.clone().endOf('month'); }\n    else if (p === 'Quý này') { s = m.clone().startOf('quarter'); e = m.clone().endOf('quarter'); }\n    else if (p === 'Quý trước') { s = m.clone().subtract(1,'quarter').startOf('quarter'); e = s.clone().endOf('quarter'); }\n    else if (p === 'Năm nay') { s = m.clone().startOf('year'); e = m.clone().endOf('year'); }\n    else if (p === 'Năm trước') { s = m.clone().subtract(1,'year').startOf('year'); e = s.clone().endOf('year'); }\n    else if (p === '12 tháng gần nhất') { s = m.clone().subtract(11,'month').startOf('month'); e = m.clone().endOf('month'); }\n    else if (p === 'Tất cả') { return ['', '']; }\n    else return null;\n    return [s.format('YYYY-MM-DD'), e.format('YYYY-MM-DD')];\n  };\n  M.period_filters = function(def){\n    def = def || 'Tháng này';\n    const rg = M.range(def) || ['',''];\n    const onp = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const pr = M.range(r.get_filter_value('period')); if (!pr) { r.refresh(); return; }\n      r.__mh_lock = true; r.set_filter_value('from_date', pr[0]); r.set_filter_value('to_date', pr[1]); r.__mh_lock = false; r.refresh();\n    };\n    const ond = function(){\n      const r = frappe.query_report; if (r.__mh_lock) return;\n      const p = r.get_filter_value('period'); const pr = M.range(p);\n      if (p === 'Tất cả') { r.refresh(); return; }\n      if (pr && pr[0] === (r.get_filter_value('from_date') || '') && pr[1] === (r.get_filter_value('to_date') || '')) { r.refresh(); return; }\n      r.__mh_lock = true; if (p !== 'Tùy chọn') r.set_filter_value('period', 'Tùy chọn'); r.__mh_lock = false; r.refresh();\n    };\n    return [\n      {fieldname:'period', label:'Kỳ', fieldtype:'Select', reqd:1, default: def,\n        options:['Tháng này','Tháng trước','Quý này','Quý trước','Năm nay','Năm trước','12 tháng gần nhất','Tất cả','Tùy chọn'].join('\\n'), on_change: onp},\n      {fieldname:'from_date', label:'Từ ngày', fieldtype:'Date', default: rg[0], on_change: ond},\n      {fieldname:'to_date', label:'Đến ngày', fieldtype:'Date', default: rg[1], on_change: ond}\n    ];\n  };\n  M.supplier_filter = function(){ return {fieldname:'supplier', label:'Nhà cung cấp', fieldtype:'Link', options:'Supplier'}; };\n  M.supplier_group_filter = function(){ return {fieldname:'supplier_group', label:'Nhóm NCC', fieldtype:'Link', options:'Supplier Group'}; };\n  M.item_filter = function(){ return {fieldname:'item', label:'Mã / tên vật tư', fieldtype:'Data'}; };\n  M.item_group_filter = function(){ return {fieldname:'item_group', label:'Nhóm hàng', fieldtype:'Link', options:'Item Group'}; };\n  M.goto = function(report, opts){ frappe.route_options = opts || {}; frappe.set_route('query-report', report); };\n})();\n\nfrappe.query_reports['Mua hàng - Yêu cầu mua chờ xử lý'] = {\n  filters: [ miyano_mh.item_filter(), {fieldname:'warehouse', label:'Kho nhận', fieldtype:'Link', options:'Warehouse'} ],\n  formatter: function(value, row, column, data, default_formatter){\n    value = default_formatter(value, row, column, data);\n    if (data && column.fieldname === 'chờ_(ngày)' && data['chờ_(ngày)'] > 7) value = '<span style=\"color:#c0392b;font-weight:600\">' + value + '</span>';\n    if (data && column.fieldname === 'cần_có_trước' && data['cần_có_trước'] && frappe.datetime.get_diff(data['cần_có_trước'], frappe.datetime.get_today()) < 0) value = '<span style=\"color:#c0392b\">' + value + '</span>';\n    return value;\n  }\n};",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Purchase User",
+   "Purchase Manager",
+   "Accounts User",
+   "Accounts Manager",
+   "Stock Manager",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Khách hàng – lần mua cuối & nguy cơ rời bỏ",
+  "report_type": "Query Report",
+  "ref_doctype": "Customer",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select c.name as \"Khách hàng:Link/Customer:200\", c.customer_name as \"Tên khách hàng:Data:260\", c.customer_group as \"Nhóm KH:Link/Customer Group:140\", c.territory as \"Khu vực:Link/Territory:110\", min(si.posting_date) as \"Mua lần đầu:Date:110\", max(si.posting_date) as \"Mua lần cuối:Date:110\", datediff(curdate(), max(si.posting_date)) as \"Số ngày chưa mua:Int:120\", count(si.name) as \"Số HĐ (12 tháng):Int:110\", sum(si.base_net_total) as \"Doanh thu 12 tháng:Currency:150\", (select sum(x.outstanding_amount) from `tabSales Invoice` x where x.docstatus=1 and x.customer=c.name and x.outstanding_amount>0) as \"Công nợ:Currency:140\", case when max(si.posting_date) is null then 'Chưa mua' when datediff(curdate(), max(si.posting_date)) > 180 then 'Nguy cơ cao (>180 ngày)' when datediff(curdate(), max(si.posting_date)) > 90 then 'Cần theo dõi (>90 ngày)' else 'Đang hoạt động' end as \"Đánh giá:Data:180\" from `tabCustomer` c left join `tabSales Invoice` si on si.customer = c.name and si.docstatus = 1 and si.posting_date >= date_sub(curdate(), interval 12 month) where c.disabled = 0 and ifnull(c.customer_group,'') not in ('Student','Nhóm nhân viên Miyano') group by c.name, c.customer_name, c.customer_group, c.territory order by max(si.posting_date) is null, sum(si.base_net_total) desc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Giao hàng đúng hạn theo tháng",
+  "report_type": "Query Report",
+  "ref_doctype": "Sales Order",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select date_format(so.transaction_date,'%%Y-%%m') as \"Tháng:Data:90\", count(*) as \"Số đơn:Int:80\", sum(case when so.per_delivered >= 100 then 1 else 0 end) as \"Đã giao xong:Int:100\", sum(case when so.per_delivered >= 100 and dn.last_dn <= so.delivery_date then 1 else 0 end) as \"Đúng hạn:Int:90\", round(100 * sum(case when so.per_delivered >= 100 and dn.last_dn <= so.delivery_date then 1 else 0 end) / nullif(sum(case when so.per_delivered >= 100 then 1 else 0 end),0), 1) as \"Tỷ lệ đúng hạn (%%):Percent:120\", round(avg(case when so.per_delivered >= 100 then datediff(dn.first_dn, so.transaction_date) end),1) as \"Đặt → giao BQ (ngày):Float:140\", round(avg(case when so.per_delivered >= 100 and dn.last_dn > so.delivery_date then datediff(dn.last_dn, so.delivery_date) end),1) as \"Số ngày chậm BQ:Float:120\", sum(so.base_grand_total) as \"Giá trị đơn:Currency:150\" from `tabSales Order` so left join (select dni.against_sales_order as so, min(d.posting_date) as first_dn, max(d.posting_date) as last_dn from `tabDelivery Note` d join `tabDelivery Note Item` dni on dni.parent = d.name where d.docstatus = 1 group by dni.against_sales_order) dn on dn.so = so.name where so.docstatus = 1 and so.company = %(company)s and so.transaction_date between %(from_date)s and %(to_date)s group by date_format(so.transaction_date,'%%Y-%%m') order by 1",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "Miyano",
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Công ty",
+    "mandatory": 1,
+    "options": "Company",
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-01-01",
+    "fieldname": "from_date",
+    "fieldtype": "Date",
+    "label": "Từ ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-12-31",
+    "fieldname": "to_date",
+    "fieldtype": "Date",
+    "label": "Đến ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Chi tiết hóa đơn bán hàng",
+  "report_type": "Report Builder",
+  "ref_doctype": "Sales Invoice",
+  "module": "Selling",
+  "add_total_row": 0,
+  "json": "{\"fields\":[[\"name\",\"Sales Invoice\"],[\"posting_date\",\"Sales Invoice\"],[\"customer\",\"Sales Invoice\"],[\"customer_name\",\"Sales Invoice\"],[\"customer_group\",\"Sales Invoice\"],[\"base_net_total\",\"Sales Invoice\"],[\"base_total_taxes_and_charges\",\"Sales Invoice\"],[\"base_grand_total\",\"Sales Invoice\"],[\"outstanding_amount\",\"Sales Invoice\"],[\"due_date\",\"Sales Invoice\"],[\"status\",\"Sales Invoice\"],[\"owner\",\"Sales Invoice\"]],\"filters\":[[\"Sales Invoice\",\"docstatus\",\"=\",\"1\"]],\"order_by\":\"`tabSales Invoice`.`posting_date` desc\",\"page_length\":100}",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Chi tiết bán hàng theo mặt hàng",
+  "report_type": "Report Builder",
+  "ref_doctype": "Sales Invoice",
+  "module": "Selling",
+  "add_total_row": 0,
+  "json": "{\"fields\":[[\"name\",\"Sales Invoice\"],[\"posting_date\",\"Sales Invoice\"],[\"customer_name\",\"Sales Invoice\"],[\"item_code\",\"Sales Invoice Item\"],[\"item_name\",\"Sales Invoice Item\"],[\"item_group\",\"Sales Invoice Item\"],[\"qty\",\"Sales Invoice Item\"],[\"uom\",\"Sales Invoice Item\"],[\"rate\",\"Sales Invoice Item\"],[\"base_net_amount\",\"Sales Invoice Item\"],[\"warehouse\",\"Sales Invoice Item\"]],\"filters\":[[\"Sales Invoice\",\"docstatus\",\"=\",\"1\"]],\"order_by\":\"`tabSales Invoice`.`posting_date` desc\",\"page_length\":100}",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Chu kỳ đơn hàng & giao hàng đúng hạn",
+  "report_type": "Query Report",
+  "ref_doctype": "Sales Order",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select so.name as \"Đơn hàng:Link/Sales Order:140\", so.customer_name as \"Khách hàng:Data:220\", so.transaction_date as \"Ngày đặt:Date:100\", so.delivery_date as \"Hẹn giao:Date:100\", dn.first_dn as \"Giao lần đầu:Date:100\", dn.last_dn as \"Giao xong:Date:100\", so.per_delivered as \"Đã giao (%%):Percent:90\", case when so.per_delivered >= 100 and dn.last_dn <= so.delivery_date then 'Đúng hạn' when so.per_delivered >= 100 then 'Giao chậm' when so.per_delivered < 100 and so.delivery_date < curdate() and so.status not in ('Closed','Completed') then 'Quá hạn chưa giao' when so.status in ('Closed','Completed') then 'Đóng' else 'Đang xử lý' end as \"Kết quả giao:Data:150\", greatest(datediff(ifnull(dn.last_dn, curdate()), so.delivery_date),0) as \"Ngày chậm:Int:90\", datediff(dn.first_dn, so.transaction_date) as \"Đặt → giao (ngày):Int:120\", datediff(inv.first_si, dn.first_dn) as \"Giao → HĐ (ngày):Int:120\", so.base_grand_total as \"Giá trị:Currency:140\", so.status as \"Trạng thái:Data:120\", so.owner as \"Người tạo:Link/User:160\" from `tabSales Order` so left join (select dni.against_sales_order as so, min(d.posting_date) as first_dn, max(d.posting_date) as last_dn from `tabDelivery Note` d join `tabDelivery Note Item` dni on dni.parent = d.name where d.docstatus = 1 group by dni.against_sales_order) dn on dn.so = so.name left join (select sii.sales_order as so, min(s.posting_date) as first_si from `tabSales Invoice` s join `tabSales Invoice Item` sii on sii.parent = s.name where s.docstatus = 1 group by sii.sales_order) inv on inv.so = so.name where so.docstatus = 1 and so.company = %(company)s and so.transaction_date between %(from_date)s and %(to_date)s order by so.transaction_date desc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "filters": [
+   {
+    "default": "Miyano",
+    "fieldname": "company",
+    "fieldtype": "Link",
+    "label": "Công ty",
+    "mandatory": 1,
+    "options": "Company",
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-01-01",
+    "fieldname": "from_date",
+    "fieldtype": "Date",
+    "label": "Từ ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   },
+   {
+    "default": "2026-12-31",
+    "fieldname": "to_date",
+    "fieldtype": "Date",
+    "label": "Đến ngày",
+    "mandatory": 1,
+    "wildcard_filter": 0
+   }
+  ],
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Tồn kho & tốc độ bán hàng",
+  "report_type": "Query Report",
+  "ref_doctype": "Item",
+  "module": "Selling",
+  "add_total_row": 0,
+  "query": "select i.name as \"Mã hàng:Link/Item:160\", i.item_name as \"Tên hàng:Data:300\", i.item_group as \"Nhóm hàng:Link/Item Group:170\", ifnull(b.qty,0) as \"Tồn kho:Float:90\", i.stock_uom as \"ĐVT:Data:70\", ifnull(b.val,0) as \"Giá trị tồn:Currency:140\", ifnull(s90.qty,0) as \"Bán 90 ngày:Float:100\", ifnull(s365.qty,0) as \"Bán 12 tháng:Float:100\", ifnull(s365.rev,0) as \"Doanh thu 12 tháng:Currency:150\", case when ifnull(s90.qty,0) = 0 then null else round(ifnull(b.qty,0) / (s90.qty/90), 0) end as \"Ngày tồn còn lại:Int:120\", s365.last_sale as \"Bán lần cuối:Date:100\", case when ifnull(b.qty,0) > 0 and ifnull(s365.qty,0) = 0 then 'Tồn không bán (12 tháng)' when ifnull(b.qty,0) > 0 and ifnull(s90.qty,0) = 0 then 'Bán chậm (0 trong 90 ngày)' when ifnull(b.qty,0) = 0 and ifnull(s90.qty,0) > 0 then 'Hết hàng – có nhu cầu' when ifnull(s90.qty,0) > 0 and ifnull(b.qty,0) / (s90.qty/90) < 30 then 'Sắp hết (<30 ngày)' else 'Bình thường' end as \"Đánh giá:Data:200\" from `tabItem` i left join (select item_code, sum(actual_qty) as qty, sum(stock_value) as val from `tabBin` group by item_code) b on b.item_code = i.name left join (select sii.item_code, sum(sii.stock_qty) as qty from `tabSales Invoice` si join `tabSales Invoice Item` sii on sii.parent = si.name where si.docstatus = 1 and si.posting_date >= date_sub(curdate(), interval 90 day) group by sii.item_code) s90 on s90.item_code = i.name left join (select sii.item_code, sum(sii.stock_qty) as qty, sum(sii.base_net_amount) as rev, max(si.posting_date) as last_sale from `tabSales Invoice` si join `tabSales Invoice Item` sii on sii.parent = si.name where si.docstatus = 1 and si.posting_date >= date_sub(curdate(), interval 12 month) group by sii.item_code) s365 on s365.item_code = i.name where i.disabled = 0 and i.is_stock_item = 1 and (ifnull(b.qty,0) <> 0 or ifnull(s365.qty,0) <> 0) order by ifnull(b.val,0) desc",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "Sales Manager",
+   "Sales User",
+   "Accounts Manager",
+   "Accounts User",
+   "System Manager"
+  ]
+ },
+ {
+  "name": "Weekly Reminder Trigger Report",
+  "report_type": "Query Report",
+  "ref_doctype": "Employee",
+  "module": "HR",
+  "add_total_row": 0,
+  "query": "SELECT\r\n    emp.employee AS \"ID:Link/Employee:150\",\r\n    emp.employee_name AS \"Full Name:Data:200\",\r\n    emp.designation AS \"Designation:Data:200\"\r\nFROM `tabEmployee` emp\r\nLEFT JOIN `tabUser` u ON u.name = emp.user_id\r\nWHERE u.email IN (\r\n   'yen.pt@miyano.com.vn',\r\n'tientuyen.vu@gmail.com',\r\n'viet.bh@miyano.com.vn',\r\n'xuan.tt@miyano.com.vn',\r\n'hieu.cv2@miyano.com.vn',\r\n'hieu.cv1@miyano.com.vn'\r\n)\r\nORDER BY emp.employee_name;\r\n",
+  "prepared_report": 0,
+  "timeout": 0,
+  "roles": [
+   "HR Manager",
+   "Employee",
+   "HR User",
+   "Employee Self Service",
+   "System Manager"
+  ]
+ }
+]

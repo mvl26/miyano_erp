@@ -1,0 +1,89 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-10-27 11:14:37.607141",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "ten_hang",
+  "quy_cach",
+  "so_luong",
+  "don_vi",
+  "item_code",
+  "item_name",
+  "khop",
+  "khop_theo"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "ten_hang",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tên hàng trên đơn"
+  },
+  {
+   "fieldname": "quy_cach",
+   "fieldtype": "Data",
+   "label": "Quy cách"
+  },
+  {
+   "columns": 2,
+   "fieldname": "so_luong",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Số lượng"
+  },
+  {
+   "columns": 2,
+   "fieldname": "don_vi",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "ĐVT trên đơn"
+  },
+  {
+   "columns": 2,
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Mã hàng ERP",
+   "options": "Item"
+  },
+  {
+   "columns": 2,
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Tên hàng ERP"
+  },
+  {
+   "columns": 2,
+   "fieldname": "khop",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Kết quả khớp",
+   "options": "Khớp chính xác\nGần đúng – cần kiểm tra\nNhân viên chọn\nChưa khớp"
+  },
+  {
+   "fieldname": "khop_theo",
+   "fieldtype": "Data",
+   "label": "Khớp theo"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-08 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Miyano Telegram",
+ "name": "Telegram Tai Lieu Hang",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -8,7 +8,9 @@ from miyano_erp.access.permissions.site import SiteInfo
 from miyano_erp.access.permissions.validate import validate
 
 # DocTypes hooked by another access hook (not H8): H1 scopes Contract by party_type, not by [e]/[d].
-OTHER_HOOK_OWNERS = {"Contract"}
+# Daily Uniform 5S Check: Miyano Office limits staff to their own checks (was a Permission Query
+# Server Script on the source site).
+OTHER_HOOK_OWNERS = {"Contract", "Daily Uniform 5S Check"}
 
 
 class TestMatrixData(FrappeTestCase):
