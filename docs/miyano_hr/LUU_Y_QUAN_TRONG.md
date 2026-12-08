@@ -55,3 +55,29 @@ Mỗi hàm được so với chính script gốc chạy trong sandbox Server Scr
 
 Chưa kiểm: hai file JS và khối lịch tháng trên trình duyệt; mẫu in HĐLĐ mới kiểm nội dung được
 gieo đúng, chưa in thử.
+
+## Mẫu in trên chứng từ của hrms (bản xuất 04/12/2026)
+
+Bảy mẫu in tạo tay, gieo cái còn thiếu ở mọi lần migrate (hrms có thể được cài sau):
+
+| Mẫu in | Chứng từ | Trên site chính |
+|---|---|---|
+| Giấy đề nghị tạm ứng | Employee Advance | Mẫu in mặc định |
+| Giấy thanh toán tiền tạm ứng | Expense Claim | Mẫu in mặc định |
+| Giấy đề nghị đi công tác | Travel Request | Mẫu in mặc định nhưng đang **tắt** |
+| Giấy đề nghị đi công tác 2.0 | Travel Request | Đang bật |
+| Giấy đi đường ( quản lý tạo cho nhân viên) | Travel Request | Đang bật |
+| Quyết định của ban giám đốc | Travel Request | Đang bật |
+| Mẫu in lương | Salary Slip | Đang bật, không phải mặc định |
+
+- Mẫu vừa được gieo mà là mẫu in mặc định trên site chính thì được đặt làm mặc định, với điều kiện
+  DocType đó chưa có mẫu in mặc định nào. Mẫu đã có sẵn và lựa chọn của người dùng không bị đụng tới.
+- Thêm năm trường tuỳ biến của Travel Request mà các mẫu công tác đọc (`custom_department`,
+  `custom_designation`, `custom_fromdate_`, `custom_todate`, `custom_công_tác_tại_`).
+- Các mẫu công tác còn đọc những trường KHÔNG có trên site chính (`custom_cong_lenh_so`,
+  `custom_phuong_tien`, `custom_from_date`…): các ô đó in ra trống, trên site chính cũng vậy.
+- **"Mẫu in lương" lỗi khi in trên hrms gốc v15.56**: gọi `doc.get_component_totals()` thiếu tham số bắt
+  buộc (`PrintFormatError`). Chưa kiểm được trên site chính (bản hrms ở đó có thể khác).
+  Chép nguyên để giống site chính, không sửa.
+- Mẫu in mặc định của Salary Slip trên site chính là "Phiếu lương MVL"; mẫu này không nằm trong
+  bản xuất mẫu in tạo tay nên không có trong app.

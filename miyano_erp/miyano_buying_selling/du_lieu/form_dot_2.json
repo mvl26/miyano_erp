@@ -468,6 +468,20 @@
    "property": "sort_field",
    "value": "posting_date",
    "property_type": "Data"
+  },
+  {
+   "doc_type": "Purchase Order",
+   "field_name": null,
+   "property": "default_print_format",
+   "value": "Phiếu mua hàng Miyano",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Stock Reconciliation",
+   "field_name": null,
+   "property": "default_print_format",
+   "value": "Biên bản kiểm kê MVL",
+   "property_type": "Data"
   }
  ]
 }

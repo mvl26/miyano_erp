@@ -5,7 +5,10 @@
 - vai trò "HĐLĐ - Xem lương" (xem phần lương trên hợp đồng lao động, nhận nhắc hết hạn);
 - trường "Người duyệt" trên Attendance Request và "Trưởng bộ phận" trên Department — tạo khi
   còn thiếu; Attendance Request là DocType của app hrms nên chỉ tạo trên site có hrms;
-- khối HTML "Lịch tháng dạng lưới" và mẫu in "HĐLĐ Miyano" — chỉ gieo khi site chưa có.
+- khối HTML "Lịch tháng dạng lưới" và mẫu in "HĐLĐ Miyano" — chỉ gieo khi site chưa có;
+- bảy mẫu in trên chứng từ của hrms (tạm ứng, thanh toán tạm ứng, phiếu lương, bốn mẫu công tác)
+  — gieo cái còn thiếu ở mọi lần migrate, vì hrms có thể được cài sau. Mẫu vừa gieo mà là mẫu
+  in mặc định trên site chính thì đặt luôn làm mặc định; mẫu đã có sẵn thì không đụng tới.
 """
 
 import json
@@ -53,6 +56,7 @@ def after_install():
 
 def after_migrate():
 	dam_bao_cau_truc()
+	gieo_mau_in()
 
 
 def dam_bao_cau_truc():
@@ -80,3 +84,33 @@ def gieo_du_lieu():
 		doc = frappe.get_doc(dict(mau, doctype="Print Format", module=_module() or mau["module"]))
 		doc.flags.ignore_validate = True
 		doc.insert(ignore_permissions=True, set_name=mau["name"])
+	gieo_mau_in()
+
+
+def gieo_mau_in() -> list:
+	"""Mẫu in trên chứng từ của hrms. Trả về tên các mẫu vừa tạo."""
+	du_lieu = _du_lieu()
+	da_tao = []
+	for mau in du_lieu["print_formats"]:
+		if frappe.db.exists("Print Format", mau["name"]) or not frappe.db.exists("DocType", mau["doc_type"]):
+			continue
+		doc = frappe.get_doc(dict(mau, doctype="Print Format"))
+		if not frappe.db.exists("Module Def", doc.module):
+			doc.module = _module()
+		doc.flags.ignore_validate = True
+		doc.insert(ignore_permissions=True, set_name=mau["name"])
+		da_tao.append(mau["name"])
+	for doctype, ten in du_lieu["default_print_formats"].items():
+		if ten not in da_tao or frappe.get_meta(doctype).default_print_format:
+			continue
+		frappe.make_property_setter(
+			{
+				"doctype": doctype,
+				"doctype_or_field": "DocType",
+				"property": "default_print_format",
+				"value": ten,
+				"property_type": "Data",
+			},
+			is_system_generated=False,
+		)
+	return da_tao

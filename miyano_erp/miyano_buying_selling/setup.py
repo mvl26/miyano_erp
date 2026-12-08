@@ -12,7 +12,8 @@ Ba nguồn, đều lấy từ site gốc và bản erpnext đã sửa, không vi
   lệch 1 đồng giữa các chứng từ, nới tên hàng một nửa thì lỗi cắt chuỗi khi tạo chứng từ kế.
 - `du_lieu/form.json` — trường tuỳ biến và Property Setter còn lại của các form mua/bán
   (cột trên lưới, thứ tự sắp xếp danh sách, mẫu in mặc định).
-- `du_lieu/print_format.json` — 12 mẫu in tạo trên site gốc. Hai mẫu "Miyano - Xác nhận đơn
+- `du_lieu/print_format.json` — 16 mẫu in tạo trên site gốc (12 mẫu đợt đầu; đợt mẫu in thêm
+  "Phiếu mua hàng Miyano", "PHIẾU NHẬP KHO", "Biên bản kiểm kê MVL", "Print barcode"). Hai mẫu "Miyano - Xác nhận đơn
   hàng" và "Miyano - Yêu cầu báo giá" gọi hàm Jinja `la_dong_giu_cho` của miyano_portal nên
   thuộc về app đó, không nằm ở đây.
 
@@ -195,7 +196,10 @@ def gieo_du_lieu():
 
 
 def gieo_mau_in():
-	"""12 mẫu in của site gốc. Mẫu đã có thì giữ nguyên (người dùng có thể đã sửa)."""
+	"""Mẫu in của site gốc. Mẫu đã có thì giữ nguyên (người dùng có thể đã sửa).
+
+	Trả về tên các mẫu vừa tạo."""
+	da_tao = []
 	for row in _doc_json("print_format.json"):
 		if frappe.db.exists("Print Format", row["name"]):
 			continue
@@ -204,6 +208,8 @@ def gieo_mau_in():
 			doc.module = _module()
 		doc.flags.ignore_validate = True
 		doc.insert(ignore_permissions=True, set_name=row["name"])
+		da_tao.append(row["name"])
+	return da_tao
 
 
 def gieo_cau_hinh_lam_tron():

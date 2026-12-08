@@ -140,3 +140,28 @@ là đoạn JS gốc). Patch `chuyen_bao_cao` chuyển bản ghi trên site chí
   chế độ xem tiếng Anh và chế độ xuất file được chạy qua script gốc trong sandbox của Frappe và
   qua `execute` của module, so cột, dòng, bảng doanh thu, biểu đồ, thẻ tổng. Site thử không có
   trường `custom_nguon_don` nên giá trị "Nguồn đơn" của cổng khách hàng chưa được kiểm.
+
+## Đợt 5 — mẫu in còn thiếu (bản xuất 04/12/2026)
+
+Thêm bốn mẫu in tạo tay của site chính vào `du_lieu/print_format.json` (tổng 16 mẫu):
+
+| Mẫu in | Chứng từ | Ghi chú |
+|---|---|---|
+| Phiếu mua hàng Miyano | Purchase Order | Mẫu in mặc định của đơn mua trên site chính |
+| PHIẾU NHẬP KHO | Stock Entry | Dựng bằng Print Format Builder |
+| Biên bản kiểm kê MVL | Stock Reconciliation | Mẫu in mặc định của kiểm kê kho |
+| Print barcode | Warehouse | Đọc trường `barcode` của kho; kho không có trường đó thì chỉ in tên |
+
+- "Phiếu mua hàng MVL" nay gieo ở trạng thái **tắt** như site chính (đợt đầu lấy từ site thử nên còn bật).
+- Site cài mới: `gieo_du_lieu` tạo cả 16 mẫu và hai mẫu in mặc định mới.
+- Site đã cài module từ trước: patch `gieo_mau_in_dot_2` tạo cái còn thiếu, không ghi đè mẫu đã có.
+  Nếu chính patch vừa tạo "Phiếu mua hàng Miyano" thì tắt luôn "Phiếu mua hàng MVL".
+- Site chính: cả bốn mẫu và mẫu in mặc định đã có sẵn, patch không đổi gì.
+
+Chưa giải quyết: "Miyano - Phiếu xuất kho kiêm BBBG (V4)" trong app (lấy từ site thử ở đợt đầu, tiêu
+đề "PHIẾU XUẤT KHO KIÊM BIÊN BẢN BÀN GIAO", có dòng mẫu số 02-VT) khác bản site chính ngày 04/12
+(tiêu đề "PHIẾU GIAO HÀNG"). Cần người phụ trách xác nhận bản nào đúng. Site chính không bị ảnh
+hưởng vì mẫu đã có thì không ghi đè.
+
+Không chuyển: hai mẫu "BCTC TT99 - …" gắn với hai báo cáo TT99 cũ không có trong app (module Kế
+toán VN có báo cáo B01/B02 riêng); tám mẫu của cổng khách hàng (thuộc miyano_portal); "IRS 1099 Form".
