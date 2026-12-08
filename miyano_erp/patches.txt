@@ -6,9 +6,14 @@
 miyano_erp.patches.tach_app.chuyen_module_def_tbyt
 miyano_erp.patches.tach_app.chuyen_module_def_warehouse_operations
 miyano_erp.patches.tach_app.chuyen_module_def_supply_notification
+# Hợp đồng: hai DocType tạo tay trên site gốc trở thành DocType của app.
+miyano_erp.contract_management.patches.v1_0.chuyen_doctype_tuy_bien
 
 # Tách app: kế toán VN (TT99) chuyển từ module Regional của erpnext sang Vietnam Accounting.
 miyano_erp.vietnam_accounting.patches.chuyen_module_ke_toan_vn
+
+# RBAC (module Access): Single "MVL Approval Limits" từ module Setup của erpnext sang Access.
+miyano_erp.access.patches.chuyen_module_access
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
@@ -30,3 +35,11 @@ miyano_erp.patches.v1_0.seed_tbyt_document_types
 miyano_erp.patches.v1_0.gan_module_tuy_bien_mua_ban
 >>>>>>> Stashed changes
 miyano_erp.supply_notification.patches.v1_0.gieo_lan_dau
+# Thông báo: workspace "Thong Bao" lỗi, đã bỏ khỏi app; xoá bản ghi còn lại trên site.
+miyano_erp.supply_notification.patches.v1_0.xoa_workspace_thong_bao
+# Hợp đồng: tắt Server Script / Client Script cũ (logic đã vào code), gieo dữ liệu lần đầu.
+miyano_erp.contract_management.patches.v1_0.tat_script_cu
+miyano_erp.contract_management.patches.v1_0.gieo_lan_dau
+# Mua bán: tắt script cũ, gieo mẫu in và cấu hình làm tròn lần đầu.
+miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu
+miyano_erp.miyano_buying_selling.patches.v1_0.gieo_lan_dau
