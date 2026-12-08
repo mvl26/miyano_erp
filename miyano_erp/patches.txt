@@ -19,21 +19,8 @@ miyano_erp.access.patches.chuyen_module_access
 # Patches added in this section will be executed after doctypes are migrated
 miyano_erp.patches.v1_0.setup_debt_reconciliation
 miyano_erp.patches.v1_0.mark_default_item_supplier
-<<<<<<< Updated upstream
-=======
-# Mã vật tư V1.7: NCC mặc định chỉ khai ở bảng Supplier Items.
-miyano_erp.patches.v1_0.move_default_supplier_to_item_supplier
-# Đối chiếu công nợ: workspace đổi tên trùng tiêu đề, xoá bản ghi tên cũ.
-miyano_erp.patches.v1_0.doi_ten_workspace_doi_chieu_cong_no
-# Email: tắt hai Server Script chặn email (luật đã vào miyano_erp/miyano_erp/email_guard.py).
-miyano_erp.patches.v1_0.disable_email_guard_server_scripts
-# Nhận diện: tên ứng dụng "Miyano ERP", bỏ bốn mục Help trỏ ra ngoài của erpnext.
-miyano_erp.patches.v1_0.rebrand_app_name_to_miyano
-# TBYT: danh mục loại chứng từ và quy tắc theo phân loại (site cài mới nạp ở after_install).
-miyano_erp.patches.v1_0.seed_tbyt_document_types
 # Mua bán: gắn module cho Custom Field / Property Setter dựng khi còn thiếu Module Def.
 miyano_erp.patches.v1_0.gan_module_tuy_bien_mua_ban
->>>>>>> Stashed changes
 miyano_erp.supply_notification.patches.v1_0.gieo_lan_dau
 # Thông báo: workspace "Thong Bao" lỗi, đã bỏ khỏi app; xoá bản ghi còn lại trên site.
 miyano_erp.supply_notification.patches.v1_0.xoa_workspace_thong_bao
