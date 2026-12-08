@@ -32,6 +32,10 @@ app_include_js = [
 	# trước đây nhập trong `erpnext.bundle.js` của bản erpnext đã sửa.
 	"/assets/miyano_erp/js/supply_notification/toast.js",
 	"/assets/miyano_erp/js/supply_notification/manual.js",
+	# Miyano Core: bong bóng chat Raven ở góc Desk và bỏ liên kết trợ giúp docs.erpnext.com
+	# trên form — trước đây trong `erpnext.bundle.js` / `help_links.js` của bản đã sửa.
+	"/assets/miyano_erp/js/miyano_core/raven_widget.js",
+	"/assets/miyano_erp/js/miyano_core/help_links.js",
 ]
 
 # include js, css files in header of web template
@@ -144,6 +148,24 @@ doctype_tree_js = {
 # automatically create page for each record of this doctype
 # website_generators = ["Web Page"]
 
+# Nhận diện Miyano ERP (module Miyano Core, `miyano_erp/miyano_core/branding.py`)
+# ------------------
+# Bản erpnext đã sửa thay logo, favicon, chân email ngay trong `erpnext/hooks.py`.
+
+website_context = {
+	"favicon": "/assets/miyano_erp/images/miyano-favicon.png",
+	"splash_image": "/assets/miyano_erp/images/miyano-logo.png",
+}
+# Logo trang đăng nhập: chạy sau `get_context` của trang.
+update_website_context = ["miyano_erp.miyano_core.branding.set_login_logo"]
+# Frappe lấy ảnh của app cài sau cùng.
+email_brand_image = "assets/miyano_erp/images/miyano-logo.png"
+# Frappe ghép chân thư của mọi app; dòng "Sent via ERPNext" của erpnext bị bỏ trong
+# `templates/emails/email_footer.html` của app này.
+default_mail_footer = """
+	<span class="text-muted">Công ty TNHH Miyano Việt Nam</span>
+"""
+
 # Jinja
 # ----------
 
@@ -203,12 +225,18 @@ after_install = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
 	"miyano_erp.miyano_buying_selling.setup.after_install",
+	# Miyano Core: trường / Property Setter bản đã sửa ghi thẳng vào lõi, nhận diện Miyano ERP,
+	# bỏ workspace gốc thừa; tắt hai Server Script email cũ.
+	"miyano_erp.miyano_core.setup.after_install",
 ]
 
 # Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
 # Jira Settings / Jira Issue / Workspace Jira.
 before_migrate = [
 	"miyano_erp.miyano_jira.setup.ensure_roles",
+	# Miyano Core: Property Setter (Share Balance tiền tệ...) phải có trước khi đồng bộ
+	# DocType JSON của ERPNext gốc, nếu không cột decimal bị đổi về int.
+	"miyano_erp.miyano_core.setup.before_migrate",
 ]
 
 # after_migrate chỉ giữ CẤU TRÚC mà code cần, không chạy lại patch chuyển dữ liệu
@@ -231,6 +259,9 @@ after_migrate = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: chỉ tạo Property Setter / trường tuỳ biến còn thiếu.
 	"miyano_erp.miyano_buying_selling.setup.after_migrate",
+	# Miyano Core: trường / Property Setter còn thiếu, tên app, menu trợ giúp; xoá workspace
+	# "Selling", "ERPNext Settings", "ERPNext Integrations" migrate vừa tạo lại.
+	"miyano_erp.miyano_core.setup.after_migrate",
 	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (module Access; cờ `mvl_rbac_enabled`, tắt thì
 	# không làm gì). Ma trận là nguồn quyền duy nhất, nên sync chạy sau mọi hook tự cấp vai
 	# trò / quyền ở trên (R-19). Trên bản erpnext đã sửa, sync đứng cuối after_migrate của
@@ -630,6 +661,15 @@ doc_events = {
 		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_delivery_note_cancel",
 		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_delivery_note_cancel",
 	},
+	# Miyano Core: không gửi thư tới địa chỉ đã ngừng nhận, và thư trả về (bounce) đánh dấu
+	# địa chỉ đó ngừng nhận — chặn vòng lặp thư trả về. Trước đây là hai Server Script trên
+	# site, rồi `erpnext/utilities/email_guard.py` của bản đã sửa.
+	"Email Queue": {
+		"before_insert": "miyano_erp.miyano_core.email_guard.block_unsubscribed_recipients",
+	},
+	"Communication": {
+		"before_insert": "miyano_erp.miyano_core.email_guard.handle_bounce",
+	},
 }
 
 # Scheduled Tasks
@@ -692,6 +732,8 @@ extend_bootinfo = [
 	"miyano_erp.supply_notification.boot.bootinfo",
 	# Sinh mã vật tư: bật JS của module khi chính miyano_erp chạy quy tắc.
 	"miyano_erp.miyano_material_code.events.bootinfo",
+	# Miyano Core: logo navbar Desk. Phải ở đây: `boot_session` chạy trước chỗ Frappe gán logo.
+	"miyano_erp.miyano_core.branding.set_desk_logo",
 ]
 
 # scheduler_events = {
@@ -720,6 +762,8 @@ before_tests = [
 	"miyano_erp.testing.before_tests",
 	# RBAC: áp bản vá lõi trước khi nạp module test (test import thẳng tên hàm đã vá).
 	"miyano_erp.access.core_patches.apply",
+	# Miyano Core: bản vá địa chỉ chứng từ bán (test Lấy hàng PDA của Warehouse Operations cần).
+	"miyano_erp.miyano_core.core_patches.apply",
 ]
 
 # Overriding Methods
@@ -747,6 +791,9 @@ override_doctype_dashboards = {
 	"Batch": "miyano_erp.warehouse_operations.dashboards.batch",
 	"Purchase Receipt": "miyano_erp.warehouse_operations.dashboards.purchase_receipt",
 	"Delivery Note": "miyano_erp.warehouse_operations.dashboards.delivery_note",
+	# Miyano Core: nhóm "Hóa đơn điện tử" trên Connections của hóa đơn bán — trước đây sửa
+	# thẳng `sales_invoice_dashboard.py` của erpnext.
+	"Sales Invoice": "miyano_erp.miyano_core.dashboards.sales_invoice",
 }
 
 # exempt linked doctypes from being automatically cancelled
@@ -770,13 +817,21 @@ ignore_links_on_delete = ["Fast EInvoice Log"]
 # after_request = ["miyano_erp.utils.after_request"]
 # RBAC: áp các bản vá lõi (`miyano_erp/access/core_patches.py`) trước khi request / job chạy code
 # ERPNext — cờ bút toán hệ thống và kiểm giá H2 trong "Update Items". Chạy lại không sao.
-before_request = ["miyano_erp.access.core_patches.apply"]
+before_request = [
+	"miyano_erp.access.core_patches.apply",
+	# Miyano Core: giữ chuỗi địa chỉ chứng từ đang có khi lấy lại thông tin đối tác
+	# (`miyano_erp/miyano_core/core_patches.py`).
+	"miyano_erp.miyano_core.core_patches.apply",
+]
+# Miyano Core: chèn nút "Về ERP" vào trang Raven toàn trang (/raven/...). Trang Raven không
+# nạp JS của Desk; chèn ở đây thì không phải sửa / build lại app Raven.
+after_request = ["miyano_erp.miyano_core.raven.add_back_to_erp_button"]
 
 # Job Events
 # ----------
 # before_job = ["miyano_erp.utils.before_job"]
 # after_job = ["miyano_erp.utils.after_job"]
-before_job = ["miyano_erp.access.core_patches.apply"]
+before_job = ["miyano_erp.access.core_patches.apply", "miyano_erp.miyano_core.core_patches.apply"]
 
 # User Data Protection
 # --------------------

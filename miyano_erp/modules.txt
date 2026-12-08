@@ -10,3 +10,4 @@ Miyano Jira
 Contract Management
 Miyano Buying Selling
 Access
+Miyano Core

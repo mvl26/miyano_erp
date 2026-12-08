@@ -28,3 +28,5 @@ miyano_erp.contract_management.patches.v1_0.gieo_lan_dau
 # Mua bán: tắt script cũ, gieo mẫu in và cấu hình làm tròn lần đầu.
 miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu
 miyano_erp.miyano_buying_selling.patches.v1_0.gieo_lan_dau
+# Miyano Core: tắt hai Server Script email cũ (logic đã vào miyano_core/email_guard.py).
+miyano_erp.miyano_core.patches.v1_0.tat_script_email_cu
