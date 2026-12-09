@@ -277,6 +277,9 @@ after_install = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
 	"miyano_erp.miyano_buying_selling.setup.after_install",
+	# TBYT: danh mục 23 loại chứng từ và quy tắc theo phân loại (bản đã sửa nạp bằng patch); site
+	# đã có danh mục thì không đụng.
+	"miyano_erp.tbyt.setup.gieo_danh_muc_lan_dau",
 	# Miyano Core: trường / Property Setter bản đã sửa ghi thẳng vào lõi, nhận diện Miyano ERP;
 	# tắt hai Server Script email cũ. Đứng trước Nhân sự: HR đặt thuộc tính cho trường BHXH tạo ở đây.
 	"miyano_erp.miyano_core.setup.after_install",
