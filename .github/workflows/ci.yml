@@ -16,7 +16,12 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-    name: Server
+      matrix:
+        # cai-dat: cài lên DB giống production (Module Def cũ của erpnext), migrate, kiểm tra
+        #          Module Def. Nhanh, phải luôn xanh: dùng làm check bắt buộc trước khi merge.
+        # toan-bo: cài lên site trắng và chạy toàn bộ test của app.
+        kiem: [cai-dat, toan-bo]
+    name: Server (${{ matrix.kiem }})
 
     services:
       redis-cache:
@@ -38,11 +43,6 @@ jobs:
     steps:
       - name: Clone
         uses: actions/checkout@v3
-
-      - name: Find tests
-        run: |
-          echo "Finding tests"
-          grep -rn "def test" > /dev/null
 
       - name: Setup Python
         uses: actions/setup-python@v4
@@ -83,17 +83,54 @@ jobs:
           printf "[client]\nskip-ssl\n" > ~/.my.cnf
 
       - name: Setup
+        # Ghim version-15: không ghim thì `bench init` lấy Frappe develop (cần Python 3.14) và
+        # dừng ở `flit_core ... SyntaxError`. miyano_erp khai `required_apps = ["erpnext"]`.
         run: |
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+          bench init --skip-redis-config-generation --skip-assets --frappe-branch version-15 --python "$(which python)" ~/frappe-bench
           mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
           mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+          cd ~/frappe-bench
+          bench get-app --skip-assets --branch version-15 erpnext
+          bench get-app --skip-assets miyano_erp $GITHUB_WORKSPACE
+          bench setup requirements --dev
+        env:
+          CI: 'Yes'
 
-      - name: Install
+      - name: Cài lên DB giống production
+        if: matrix.kiem == 'cai-dat'
+        working-directory: /home/runner/frappe-bench
+        # Như DB cloud (kiểm kê 30/11/2026): Module Def của các module erpnext đã sửa vẫn ghi
+        # app erpnext dù ERPNext gốc không khai. 4 dòng đầu trùng tên module của miyano_erp:
+        # thiếu xử lý thì `install-app` dừng ở DuplicateEntryError.
+        run: |
+          set -euo pipefail
+          bench new-site --db-root-password root --admin-password admin --install-app erpnext cloud_sim
+          DB=$(python -c "import json; print(json.load(open('sites/cloud_sim/site_config.json'))['db_name'])")
+          sql() { mariadb --host 127.0.0.1 --port 3306 -u root -proot -N "$DB" -e "$1"; }
+          for m in "TBYT" "Warehouse Operations" "Supply Notification" "Contract Management" "Einvoice" "Debt Reconciliation" "Project CRMCore"; do
+            sql "INSERT INTO \`tabModule Def\` (name, module_name, app_name, custom, creation, modified, owner, modified_by) VALUES ('$m', '$m', 'erpnext', 0, NOW(), NOW(), 'Administrator', 'Administrator')"
+          done
+          bench --site cloud_sim install-app miyano_erp
+          sai=$(sql "SELECT GROUP_CONCAT(name) FROM \`tabModule Def\` WHERE name IN ('TBYT', 'Warehouse Operations', 'Supply Notification', 'Contract Management') AND app_name <> 'miyano_erp'")
+          if [ "$sai" != "NULL" ]; then echo "Module Def vẫn ghi app khác sau khi cài: $sai"; exit 1; fi
+          bench --site cloud_sim migrate
+          bench --site cloud_sim execute miyano_erp.module_defs.bao_cao
+        env:
+          CI: 'Yes'
+
+      - name: Test Module Def
+        if: matrix.kiem == 'cai-dat'
         working-directory: /home/runner/frappe-bench
         run: |
-          bench get-app miyano_erp $GITHUB_WORKSPACE
-          bench setup requirements --dev
+          bench --site cloud_sim set-config allow_tests true
+          bench --site cloud_sim run-tests --module miyano_erp.miyano_erp.tests.test_module_def_cai_dat
+          bench --site cloud_sim run-tests --module miyano_erp.miyano_erp.tests.test_module_defs
+
+      - name: Install
+        if: matrix.kiem == 'toan-bo'
+        working-directory: /home/runner/frappe-bench
+        run: |
           bench new-site --db-root-password root --admin-password admin test_site
           bench --site test_site install-app miyano_erp
           bench build
@@ -101,6 +138,7 @@ jobs:
           CI: 'Yes'
 
       - name: Run Tests
+        if: matrix.kiem == 'toan-bo'
         working-directory: /home/runner/frappe-bench
         run: |
           bench --site test_site set-config allow_tests true

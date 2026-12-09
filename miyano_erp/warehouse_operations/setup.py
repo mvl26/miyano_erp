@@ -18,13 +18,9 @@ Thay vào đó `after_migrate` (hooks.py) gọi hàm dưới đây ở mọi l�
   đụng tới Stock Settings.
 
 `bench install-app miyano_erp` không chạy patch và không gọi `after_migrate`, nên
-hai hook cài đặt dưới đây lo phần đó:
-
-- `before_install`: site đã từng chạy module trong erpnext thì Module Def
-  "Warehouse Operations" đang thuộc app erpnext, và Frappe sẽ báo trùng khi tạo
-  Module Def cho miyano_erp. Xoá đúng dòng Module Def đó để Frappe tạo lại;
-  DocType và dữ liệu không bị đụng tới.
-- `after_install`: dựng cấu trúc ngay, không phải chờ lần migrate đầu tiên.
+`after_install` dựng cấu trúc ngay, không phải chờ lần migrate đầu tiên. Module Def
+"Warehouse Operations" còn thuộc app erpnext (site từng chạy module trong erpnext) do
+`miyano_erp.module_defs` lo, chung cho mọi module của app.
 
 Cả lúc cài lẫn lúc migrate đều DỪNG nếu erpnext trên bench vẫn còn khai module
 này: hai app cùng khai thì mọi hook chạy hai lần, sổ vị trí bị ghi đôi.
@@ -33,7 +29,6 @@ này: hai app cùng khai thì mọi hook chạy hai lần, sổ vị trí bị g
 import frappe
 
 MODULE = "Warehouse Operations"
-APP = "miyano_erp"
 PATCHES = "miyano_erp.warehouse_operations.patches.v1_0"
 
 # (DocType, custom field đánh dấu, patch tạo ra nó) — theo đúng thứ tự patch gốc.
@@ -65,15 +60,6 @@ def kiem_erpnext_da_go_module():
 			"sổ vị trí bị ghi đôi.",
 			title="Chưa gỡ module kho khỏi erpnext",
 		)
-
-
-def before_install():
-	kiem_erpnext_da_go_module()
-
-	app_cu = frappe.db.get_value("Module Def", MODULE, "app_name")
-	if app_cu and app_cu != APP:
-		frappe.db.delete("Module Def", {"name": MODULE})
-		frappe.clear_cache()
 
 
 def after_install():
