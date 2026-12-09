@@ -37,7 +37,7 @@ class TestCorePatches(FrappeTestCase):
 			_module, owner, name = core_patches._resolve(p)
 			ham = getattr(owner, name)
 			goc = getattr(ham, "_miyano_original", ham)
-			self.assertEqual(core_patches.source_hash(goc), p.sha256, p.key)
+			self.assertIn(core_patches.source_hash(goc), p.sha256, p.key)
 
 	def test_chay_lai_khong_va_chong(self):
 		from erpnext.accounts import party
@@ -54,7 +54,7 @@ class TestCorePatches(FrappeTestCase):
 
 	def test_ma_bam_lech_thi_khong_va(self):
 		lech = core_patches.CorePatch(
-			key="thu", module="erpnext.accounts.party", attr="render_address", sha256="0" * 64, edits=()
+			key="thu", module="erpnext.accounts.party", attr="render_address", sha256=("0" * 64,), edits=()
 		)
 		with self.assertRaises(RuntimeError):
 			core_patches._prepare(lech)

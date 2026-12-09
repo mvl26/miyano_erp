@@ -42,7 +42,7 @@ Cùng nhánh, ngoài module này:
   bản trong database: site đang chạy giữ bản của mình, site mới nhận bản của Miyano.
   `tests/test_dong_bo.py` đỏ khi ERPNext gốc ra bản mới hơn — khi đó gộp thay đổi của bản gốc
   vào tệp trong app và đặt `modified` mới hơn.
-- Bản vá địa chỉ: so sha256 mã nguồn 3 hàm gốc (ERPNext v15.83.0). Khác mã băm thì KHÔNG vá
+- Bản vá địa chỉ: so sha256 mã nguồn 3 hàm gốc (đã xem lại trên ERPNext v15.83.0 và v15.127.0). Khác mã băm thì KHÔNG vá
   và in lỗi; `tests/test_core_patches.py` đỏ. Áp ở `before_request`, `before_job`,
   `before_tests`; lệnh chạy tay gọi `miyano_erp.miyano_core.core_patches.apply()` trước.
 

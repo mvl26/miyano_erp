@@ -16,8 +16,8 @@ giữa hàm, trước khi bất kỳ hook nào của chứng từ chạy, và b�
 lần gọi `render_address` bên trong. Vì vậy bản vá CHÈN đúng các dòng đó vào mã nguồn hàm gốc,
 cùng cách với `miyano_erp/access/core_patches.py`:
 
-1. lấy mã nguồn hàm gốc (`inspect.getsource`) và so sha256 với mã băm đã xem lại trên ERPNext
-   v15.83.0. Khác mã băm (nâng ERPNext, ai đó sửa lõi) thì KHÔNG vá và ghi lỗi: người nâng
+1. lấy mã nguồn hàm gốc (`inspect.getsource`) và so sha256 với các mã băm đã xem lại trên ERPNext
+   v15.83.0 (bản của công ty) và v15.127.0 (bench thử). Khác mã băm (nâng ERPNext, ai đó sửa lõi) thì KHÔNG vá và ghi lỗi: người nâng
    cấp phải đọc lại hàm gốc, sửa đoạn neo rồi cập nhật mã băm;
 2. thay từng đoạn neo — mỗi đoạn phải có đúng một lần trong hàm — bằng đoạn có thêm dòng;
 3. biên dịch lại trong không gian tên của module gốc rồi gắn đè lên module hoặc lớp.
@@ -49,7 +49,7 @@ class CorePatch:
 	key: str
 	module: str
 	attr: str  # "ham" hoặc "Lop.phuong_thuc"
-	sha256: str  # mã nguồn hàm gốc, ERPNext v15.83.0
+	sha256: tuple[str, ...]  # mã nguồn hàm gốc đã xem lại: ERPNext v15.83.0, v15.127.0
 	edits: tuple[tuple[str, str], ...]  # (đoạn neo, đoạn thay) — đoạn neo có đúng một lần
 
 
@@ -58,7 +58,11 @@ PATCHES = (
 		key="dia_chi_get_party_details",
 		module="erpnext.accounts.party",
 		attr="_get_party_details",
-		sha256="1642d7552c64411a5ebbc16c2f6c4eae4124b58b8325e5a408c2fe38ea11e2d7",
+		sha256=(
+			"1642d7552c64411a5ebbc16c2f6c4eae4124b58b8325e5a408c2fe38ea11e2d7",  # v15.83.0
+			# v15.127.0: chỉ thêm `doctype` cho set_price_list, không đụng đoạn neo.
+			"5ba37f39a003e966f26bdee89c439eece5af709aed8ffc1bbd372948c5599681",
+		),
 		edits=(
 			(
 				"\tpos_profile=None,\n):\n",
@@ -76,7 +80,7 @@ PATCHES = (
 		key="dia_chi_set_address_details",
 		module="erpnext.accounts.party",
 		attr="set_address_details",
-		sha256="35881c8dfec187433db05d329c32606af6fe46841156d57e32d23505e85a83d1",
+		sha256=("35881c8dfec187433db05d329c32606af6fe46841156d57e32d23505e85a83d1",),  # v15.83 = v15.127
 		edits=(
 			(
 				"\t*,\n\tignore_permissions=False,\n):\n",
@@ -112,7 +116,11 @@ PATCHES = (
 		key="dia_chi_selling_controller",
 		module="erpnext.controllers.selling_controller",
 		attr="SellingController.set_missing_lead_customer_details",
-		sha256="8d241ca68cf81d50454cf0085fa53a1d5f38742c4296a20c7c8437d4a67cc24c",
+		sha256=(
+			"8d241ca68cf81d50454cf0085fa53a1d5f38742c4296a20c7c8437d4a67cc24c",  # v15.83.0
+			# v15.127.0: thêm commission_rate / doctype / _get_taxes_and_charges, không đụng đoạn neo.
+			"95ed271d7973a5fa8c975f713f9a8be778e3cca4f829291f9ba9f1b601c15095",
+		),
 		edits=(
 			(
 				"\t\t\tfrom erpnext.accounts.party import _get_party_details\n\n",
@@ -187,7 +195,7 @@ def _prepare(patch: CorePatch):
 		return patch, owner, name, None
 
 	actual = source_hash(original)
-	if actual != patch.sha256:
+	if actual not in patch.sha256:
 		raise RuntimeError(
 			f"hàm gốc {patch.module}.{patch.attr} đã đổi (sha256 {actual}), bản vá chưa được xem lại"
 		)
