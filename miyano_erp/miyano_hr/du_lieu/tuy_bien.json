@@ -22,6 +22,60 @@
     "options": "Employee"
    }
   ],
+  "Employee": [
+   {
+    "description": "MVL-HR-xxxxx, tự cấp khi lưu nhân sự Active, loại hình không phải Part-time/KPI",
+    "fieldname": "custom_employee_code",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "insert_after": "employee_name",
+    "label": "Mã nhân viên",
+    "no_copy": 1,
+    "read_only": 1,
+    "search_index": 1,
+    "unique": 1
+   },
+   {
+    "default": "0",
+    "description": "Tick cho tài khoản phục vụ công việc, không chấm công: không xuất hiện trên Báo cáo chấm công tháng, file Excel và Bảng Công Tháng.",
+    "fieldname": "custom_exclude_from_attendance_sheet",
+    "fieldtype": "Check",
+    "in_standard_filter": 1,
+    "insert_after": "custom_exempt_from_checkin",
+    "label": "Không đưa vào bảng công"
+   }
+  ],
+  "Expense Claim": [
+   {
+    "fieldname": "custom_bank",
+    "fieldtype": "Link",
+    "insert_after": "approval_status",
+    "label": "Bank Account",
+    "options": "Bank Account"
+   },
+   {
+    "allow_on_submit": 1,
+    "default": "__user",
+    "fieldname": "custom_nguoi_yeu_cau",
+    "fieldtype": "Link",
+    "in_standard_filter": 1,
+    "insert_after": "employee_name",
+    "label": "Tài khoản yêu cầu",
+    "options": "User",
+    "read_only": 1
+   },
+   {
+    "allow_on_submit": 1,
+    "fetch_from": "custom_nguoi_yeu_cau.full_name",
+    "fieldname": "custom_ten_nguoi_yeu_cau",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "insert_after": "custom_nguoi_yeu_cau",
+    "label": "Tên người yêu cầu",
+    "read_only": 1
+   }
+  ],
   "Travel Request": [
    {
     "fieldname": "custom_công_tác_tại_",
@@ -287,5 +341,261 @@
   "Employee Advance": "Giấy đề nghị tạm ứng",
   "Expense Claim": "Giấy thanh toán tiền tạm ứng",
   "Travel Request": "Giấy đề nghị đi công tác"
- }
+ },
+ "property_setters": [
+  {
+   "doc_type": "Attendance",
+   "field_name": "employee_name",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Attendance",
+   "field_name": "working_hours",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Department",
+   "field_name": "leave_block_list",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Employee",
+   "field_name": "date_of_joining",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Employee",
+   "field_name": "department",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Employee",
+   "field_name": "designation",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "0"
+  },
+  {
+   "doc_type": "Employee",
+   "field_name": "employee_number",
+   "property": "hidden",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Employee",
+   "field_name": "luong_dong_bhxh",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "0"
+  },
+  {
+   "doc_type": "Employee",
+   "field_name": "ma_chinh_sach_bhxh",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Employee",
+   "field_name": "naming_series",
+   "property": "reqd",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Employee",
+   "field_name": "permanent_address",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Employee Checkin",
+   "field_name": "verification_image",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Expense Claim",
+   "field_name": "employee_name",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Expense Claim",
+   "field_name": null,
+   "property": "field_order",
+   "property_type": "Data",
+   "value": "[\"expenses_and_advances_tab\", \"naming_series\", \"employee\", \"employee_name\", \"department\", \"company\", \"column_break_5\", \"expense_approver\", \"approval_status\", \"custom_bank\", \"expense_details\", \"expenses\", \"taxes_and_charges_sb\", \"taxes\", \"advance_payments_sb\", \"advances\", \"transactions_section\", \"total_sanctioned_amount\", \"total_taxes_and_charges\", \"total_advance_amount\", \"column_break_17\", \"grand_total\", \"total_claimed_amount\", \"total_amount_reimbursed\", \"accounting_details_tab\", \"accounting_details\", \"posting_date\", \"is_paid\", \"mode_of_payment\", \"payable_account\", \"column_break_24\", \"clearance_date\", \"remark\", \"accounting_dimensions_section\", \"project\", \"dimension_col_break\", \"cost_center\", \"more_info_tab\", \"more_details\", \"status\", \"task\", \"amended_from\", \"column_break_xdzn\", \"delivery_trip\", \"vehicle_log\", \"dashboard_tab\"]"
+  },
+  {
+   "doc_type": "Expense Claim",
+   "field_name": "posting_date",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Expense Claim",
+   "field_name": "total_amount_reimbursed",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "0"
+  },
+  {
+   "doc_type": "Expense Claim",
+   "field_name": "total_claimed_amount",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "0"
+  },
+  {
+   "doc_type": "Leave Allocation",
+   "field_name": "from_date",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Leave Allocation",
+   "field_name": "to_date",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Leave Allocation",
+   "field_name": "total_leaves_allocated",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Salary Slip",
+   "field_name": "end_date",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Salary Slip",
+   "field_name": "start_date",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Salary Slip",
+   "field_name": "total_working_days",
+   "property": "in_list_view",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Shift Location",
+   "field_name": "fetch_geolocation",
+   "property": "hidden",
+   "property_type": "Check",
+   "value": "1"
+  },
+  {
+   "doc_type": "Travel Request",
+   "field_name": null,
+   "property": "field_order",
+   "property_type": "Data",
+   "value": "[\"travel_type\", \"travel_funding\", \"travel_proof\", \"custom_c\\u00f4ng_t\\u00e1c_t\\u1ea1i_\", \"column_break_2\", \"purpose_of_travel\", \"details_of_sponsor\", \"custom_fromdate_\", \"custom_todate\", \"employee_details\", \"employee\", \"employee_name\", \"cell_number\", \"prefered_email\", \"company\", \"custom_department\", \"custom_designation\", \"column_break_7\", \"date_of_birth\", \"personal_id_type\", \"personal_id_number\", \"passport_number\", \"section_break_4\", \"description\", \"travel_itinerary\", \"itinerary\", \"costing_details\", \"costings\", \"accounting_dimensions_section\", \"cost_center\", \"dimension_col_break\", \"event_details\", \"name_of_organizer\", \"address_of_organizer\", \"other_details\", \"amended_from\"]"
+  }
+ ],
+ "list_view_settings": [
+  {
+   "allow_edit": 0,
+   "disable_auto_refresh": 0,
+   "disable_automatic_recency_filters": 0,
+   "disable_comment_count": 0,
+   "disable_count": 0,
+   "disable_sidebar_stats": 0,
+   "fields": "[{\"label\":\"Employee Name\",\"fieldname\":\"employee_name\"},{\"type\":\"Status\",\"label\":\"Status\",\"fieldname\":\"status_field\"},{\"label\":\"Attendance Date\",\"fieldname\":\"attendance_date\"},{\"label\":\"Working Hours\",\"fieldname\":\"working_hours\"}]",
+   "name": "Attendance",
+   "total_fields": "5"
+  },
+  {
+   "allow_edit": 0,
+   "disable_auto_refresh": 0,
+   "disable_automatic_recency_filters": 0,
+   "disable_comment_count": 0,
+   "disable_count": 0,
+   "disable_sidebar_stats": 0,
+   "fields": "[{\"label\":\"ID\",\"fieldname\":\"name\"},{\"type\":\"Status\",\"label\":\"Status\",\"fieldname\":\"status_field\"},{\"label\":\"Department\",\"fieldname\":\"department_name\"},{\"label\":\"Is Group\",\"fieldname\":\"is_group\"},{\"label\":\"Leave Block List\",\"fieldname\":\"leave_block_list\"},{\"label\":\"Parent Department\",\"fieldname\":\"parent_department\"}]",
+   "name": "Department",
+   "total_fields": "6"
+  },
+  {
+   "allow_edit": 0,
+   "disable_auto_refresh": 0,
+   "disable_automatic_recency_filters": 0,
+   "disable_comment_count": 0,
+   "disable_count": 0,
+   "disable_sidebar_stats": 0,
+   "fields": "[{\"fieldname\":\"employee_name\",\"label\":\"Full Name\"},{\"fieldname\":\"status_field\",\"label\":\"Status\"},{\"fieldname\":\"department\",\"label\":\"Department\"},{\"fieldname\":\"date_of_joining\",\"label\":\"Date of Joining\"},{\"fieldname\":\"ma_chinh_sach_bhxh\",\"label\":\"Mã chính sách BHXH\"},{\"fieldname\":\"permanent_address\",\"label\":\"Permanent Address\"}]",
+   "name": "Employee",
+   "total_fields": "10"
+  },
+  {
+   "allow_edit": 0,
+   "disable_auto_refresh": 0,
+   "disable_automatic_recency_filters": 0,
+   "disable_comment_count": 0,
+   "disable_count": 0,
+   "disable_sidebar_stats": 0,
+   "fields": "[{\"label\":\"Employee Name\",\"fieldname\":\"employee_name\"},{\"type\":\"Status\",\"label\":\"Status\",\"fieldname\":\"status_field\"},{\"label\":\"Log Type\",\"fieldname\":\"log_type\"},{\"label\":\"Time\",\"fieldname\":\"time\"},{\"label\":\"Hình ảnh\",\"fieldname\":\"verification_image\"}]",
+   "name": "Employee Checkin",
+   "total_fields": "10"
+  },
+  {
+   "allow_edit": 0,
+   "disable_auto_refresh": 0,
+   "disable_automatic_recency_filters": 0,
+   "disable_comment_count": 0,
+   "disable_count": 0,
+   "disable_sidebar_stats": 0,
+   "fields": "[{\"fieldname\":\"name\",\"label\":\"ID\"},{\"fieldname\":\"status_field\",\"label\":\"Status\"},{\"fieldname\":\"custom_ten_nguoi_yeu_cau\",\"label\":\"Người yêu cầu\"},{\"fieldname\":\"employee_name\",\"label\":\"Thanh toán cho\"},{\"fieldname\":\"grand_total\",\"label\":\"Số tiền\"},{\"fieldname\":\"posting_date\",\"label\":\"Ngày lập\"}]",
+   "name": "Expense Claim",
+   "total_fields": "8"
+  },
+  {
+   "allow_edit": 0,
+   "disable_auto_refresh": 0,
+   "disable_automatic_recency_filters": 0,
+   "disable_comment_count": 0,
+   "disable_count": 0,
+   "disable_sidebar_stats": 0,
+   "fields": "[{\"fieldname\":\"employee_name\",\"label\":\"Employee Name\"},{\"fieldname\":\"status_field\",\"label\":\"Status\"},{\"fieldname\":\"employee\",\"label\":\"Employee\"},{\"fieldname\":\"leave_type\",\"label\":\"Leave Type\"},{\"fieldname\":\"from_date\",\"label\":\"From Date\"},{\"fieldname\":\"to_date\",\"label\":\"To Date\"},{\"fieldname\":\"total_leaves_allocated\",\"label\":\"Total Leaves Allocated\"}]",
+   "name": "Leave Allocation",
+   "total_fields": "8"
+  },
+  {
+   "allow_edit": 0,
+   "disable_auto_refresh": 0,
+   "disable_automatic_recency_filters": 0,
+   "disable_comment_count": 0,
+   "disable_count": 0,
+   "disable_sidebar_stats": 0,
+   "fields": "[{\"label\":\"Tên nhân viên\",\"fieldname\":\"employee_name\"},{\"type\":\"Status\",\"label\":\"Trạng thái\",\"fieldname\":\"status_field\"},{\"label\":\"Cấu trúc lương\",\"fieldname\":\"salary_structure\"},{\"label\":\"Công ty\",\"fieldname\":\"company\"},{\"label\":\"Ngày hạch toán\",\"fieldname\":\"posting_date\"},{\"label\":\"Nhân viên\",\"fieldname\":\"employee\"},{\"label\":\"Ngày bắt đầu\",\"fieldname\":\"start_date\"},{\"label\":\"Ngày kết thúc\",\"fieldname\":\"end_date\"},{\"label\":\"Ngày làm việc\",\"fieldname\":\"total_working_days\"}]",
+   "name": "Salary Slip",
+   "total_fields": "9"
+  }
+ ]
 }
