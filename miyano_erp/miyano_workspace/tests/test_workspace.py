@@ -170,7 +170,9 @@ class TestWorkspace(FrappeTestCase):
 
 	def test_xoa_lai_workspace_thua_khi_migrate_tao_lai(self):
 		"""Mỗi lần migrate, erpnext gốc nhập lại "ERPNext Settings" (chưa có trong database)."""
-		tep = frappe.get_app_path("erpnext", "setup", "workspace", "erpnext_settings", "erpnext_settings.json")
+		tep = frappe.get_app_path(
+			"erpnext", "setup", "workspace", "erpnext_settings", "erpnext_settings.json"
+		)
 		if not os.path.isfile(tep):
 			self.skipTest("erpnext đang cài không có workspace ERPNext Settings")
 		import_file_by_path(tep, force=True)
