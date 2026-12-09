@@ -22,6 +22,8 @@ KET_QUA_GOC = os.path.join(os.path.dirname(__file__), "goc", "ket_qua_goc.json")
 
 class TestDoiChieuSiteGoc(FrappeTestCase):
 	def test_moi_kich_ban_cho_ket_qua_nhu_site_goc(self):
+		if frappe.conf.get("mvl_rbac_enabled"):
+			self.skipTest("Kết quả gốc ghi khi RBAC tắt; RBAC bật thì quyền hợp đồng do ma trận quyết.")
 		if not frappe.db.get_value("Company", {"abbr": "M"}):
 			self.skipTest(
 				'Kịch bản cần công ty viết tắt "M" (kho "Kho văn phòng - M" viết cứng trong nghiệp vụ).'

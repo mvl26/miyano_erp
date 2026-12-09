@@ -10,7 +10,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.access import bank_account_guard
-from miyano_erp.access.tests.helpers import make_user
+from miyano_erp.access.tests.helpers import make_user, require_rbac_class
 
 ENABLED = "miyano_erp.access.bank_account_guard.is_enabled"
 WORKFLOWS_ON = "miyano_erp.access.bank_account_guard.workflows_on"
@@ -39,6 +39,7 @@ class TestBankAccountGuard(FrappeTestCase):
 
 	@classmethod
 	def setUpClass(cls):
+		require_rbac_class()
 		super().setUpClass()
 		bank = frappe.get_doc({"doctype": "Bank", "bank_name": f"BAG Bank {frappe.generate_hash(length=8)}"})
 		bank.insert(ignore_permissions=True)

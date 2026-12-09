@@ -29,7 +29,7 @@ from frappe.utils import add_days, nowdate
 from miyano_erp.access import workflow_guard
 from miyano_erp.access.permissions.matrix import load_matrix
 from miyano_erp.access.permissions.workflows import build_workflow, workflow_name
-from miyano_erp.access.tests.helpers import require_test_site
+from miyano_erp.access.tests.helpers import require_rbac_class, require_test_site
 
 LIMITS = "MVL Approval Limits"
 H1, H2, H3 = 50_000_000, 500_000_000, 20_000_000
@@ -102,6 +102,7 @@ class TestWorkflowGuard(FrappeTestCase):
 
 	@classmethod
 	def setUpClass(cls):
+		require_rbac_class()
 		super().setUpClass()
 		m = load_matrix()
 		cls.workflows = {dt: frappe.get_doc(build_workflow(m, code, dt)) for dt, code in WORKFLOWS.items()}

@@ -21,6 +21,8 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import add_days, getdate
 
+from miyano_erp.testing import nguoi_duyet_bat_buoc
+
 # Thứ Hai 07/12/2026 — sau ngày hiệu lực 02/11/2026 của quy định bắt buộc hợp đồng.
 HOM_NAY = datetime.datetime(2026, 12, 7, 9, 0, 0)
 KHO_VPP = "Kho văn phòng - M"
@@ -234,6 +236,7 @@ class KichBan:
 			self.nhan_vien = (
 				frappe.get_doc(
 					{
+						**nguoi_duyet_bat_buoc(),
 						"doctype": "Employee",
 						"first_name": "_HD Phụ trách",
 						"company": self.cong_ty,

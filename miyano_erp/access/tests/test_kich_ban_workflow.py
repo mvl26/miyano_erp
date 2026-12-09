@@ -141,6 +141,8 @@ class TestKichBanWorkflow(ScenarioCase):
 			pricing_guard.validate(doc)
 
 	def test_t22_au_dung_bank_account_chua_duyet(self):
+		# Workflow tắt (`rules.workflows_enabled`) thì không có WF-BA để duyệt, chốt chặn cũng tắt.
+		self.require_workflow("Bank Account")
 		bank = frappe.get_doc({"doctype": "Bank", "bank_name": f"KB Bank {frappe.generate_hash(length=8)}"})
 		bank.insert(ignore_permissions=True)
 		approved = bank_account(bank.name, bank_account_guard.APPROVED)

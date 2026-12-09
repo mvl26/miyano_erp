@@ -6,6 +6,7 @@ from frappe.tests.utils import FrappeTestCase
 from miyano_erp.supply_notification import resolver
 from miyano_erp.supply_notification.setup import default_company, root_department
 from miyano_erp.supply_notification.tests import fixtures
+from miyano_erp.testing import nguoi_duyet_bat_buoc
 
 
 def make_user(enabled=1) -> str:
@@ -34,6 +35,7 @@ def make_department(is_group=0, parent=None, disabled=0) -> str:
 def make_employee(department, user_id=None, status="Active") -> str:
 	gender = frappe.get_all("Gender", pluck="name", limit=1)
 	doc = frappe.new_doc("Employee")
+	doc.update(nguoi_duyet_bat_buoc())
 	doc.first_name = f"NV {frappe.generate_hash(length=5)}"
 	doc.company = default_company()
 	doc.status = status

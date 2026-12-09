@@ -17,7 +17,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, nowdate
 
 from miyano_erp.access import pricing_guard
-from miyano_erp.access.tests.helpers import make_user
+from miyano_erp.access.tests.helpers import make_user, require_rbac
 
 ENABLED = "miyano_erp.access.pricing_guard.is_enabled"
 TODAY = nowdate()
@@ -205,6 +205,7 @@ class TestPricingGuard(PricingFixtures):
 		self.assert_blocked(self.su, doc, "Dòng 1", self.item)
 
 	def test_sm_may_change_the_rate(self):
+		require_rbac(self)
 		bo = self.blanket_order(100)
 		for user in (self.sm, self.smm):
 			doc = self.selling_doc("Sales Order", self.row(rate=90, blanket_order=bo))
@@ -500,6 +501,7 @@ class TestPricingGuard(PricingFixtures):
 	# -- T37: mvl_dung_gia_hd ------------------------------------------------------------------
 
 	def test_t37_flag_set_when_every_row_is_at_blanket_price(self):
+		require_rbac(self)
 		bo = self.blanket_order(100)
 		doc = self.selling_doc(
 			"Sales Order", self.row(rate=100, blanket_order=bo), self.row(rate=100, blanket_order=bo, idx=2)
@@ -508,6 +510,7 @@ class TestPricingGuard(PricingFixtures):
 		self.assertEqual(doc.mvl_dung_gia_hd, 1)
 
 	def test_t37_flag_cleared_otherwise(self):
+		require_rbac(self)
 		bo = self.blanket_order(100)
 		cases = {
 			"row without blanket order": (self.row(rate=100, blanket_order=bo), self.row(rate=5, idx=2)),
@@ -521,6 +524,7 @@ class TestPricingGuard(PricingFixtures):
 				self.assertEqual(doc.mvl_dung_gia_hd, 0)
 
 	def test_t37_flag_needs_a_submitted_blanket_order_of_the_same_customer(self):
+		require_rbac(self)
 		draft = self.blanket_order(100, docstatus=0)
 		foreign = self.blanket_order(100, customer="PG Someone Else")
 		for bo in (draft, foreign):
@@ -529,6 +533,7 @@ class TestPricingGuard(PricingFixtures):
 			self.assertEqual(doc.mvl_dung_gia_hd, 0)
 
 	def test_blanket_rate_is_not_scaled_by_the_uom(self):
+		require_rbac(self)
 		# Blanket Order Item has no UOM; ERPNext copies blanket_order_rate straight into the row rate
 		bo = self.blanket_order(100)
 		at_bo = self.selling_doc(
@@ -563,8 +568,11 @@ class TestPricingGuard(PricingFixtures):
 
 		for doctype in ("Quotation", "Sales Order", "Sales Invoice", "Purchase Order", "Purchase Invoice"):
 			self.assertIn("miyano_erp.access.pricing_guard.validate", handlers(doctype, "validate"), doctype)
-			# Update Items is guarded inside update_child_qty_rate, not by a doc event (it would be dead code)
-			self.assertEqual(handlers(doctype, "before_update_after_submit"), [], doctype)
+			# Update Items is guarded inside update_child_qty_rate, not by a doc event (it would be dead code).
+			# Other modules may hook the event (Miyano Buying Selling on Purchase Order); the guard must not.
+			self.assertFalse(
+				[h for h in handlers(doctype, "before_update_after_submit") if "pricing_guard" in h], doctype
+			)
 
 	# -- fix round 1: Lead/Prospect quotations, nearest source, Update Items, ERPNext Item Price ---------
 

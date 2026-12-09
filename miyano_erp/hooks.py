@@ -211,10 +211,12 @@ jinja = {
 # after_install = "miyano_erp.install.after_install"
 # Dùng list: nhánh module khác cũng khai hook cài đặt, khi gộp chỉ việc thêm phần tử.
 before_install = [
-	# Warehouse Operations: site đã có module trong erpnext thì nhường Module Def
-	# cho miyano_erp; dừng nếu erpnext trên bench chưa gỡ module.
-	"miyano_erp.warehouse_operations.setup.before_install",
-	# Thông báo chuỗi cung ứng: như trên, và ghi nhớ module có mới với site hay không.
+	# PHẢI ĐỨNG ĐẦU. Site đã có Module Def trùng tên module của app (DB từng chạy bản erpnext
+	# đã sửa: TBYT, Warehouse Operations, Supply Notification, Contract Management) thì nhường
+	# cho miyano_erp, nếu không `install-app` dừng ở DuplicateEntryError. Dừng nếu app khác đã
+	# cài vẫn khai cùng module. Module thêm sau này tự được lo, không cần hook riêng.
+	"miyano_erp.module_defs.before_install",
+	# Thông báo chuỗi cung ứng: ghi nhớ module có mới với site hay không (đọc từ hook trên).
 	"miyano_erp.supply_notification.setup.before_install",
 	# Hợp đồng: ghi nhớ site đã có nghiệp vụ hợp đồng hay chưa (để gieo dữ liệu một lần).
 	"miyano_erp.contract_management.setup.before_install",
@@ -236,6 +238,9 @@ after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
 	# (install-app không chạy patch và không gọi after_migrate).
 	"miyano_erp.warehouse_operations.setup.after_install",
+	# TBYT: danh mục 23 loại chứng từ và quy tắc theo phân loại. Bản erpnext đã sửa gieo bằng patch
+	# `seed_tbyt_document_types`; thiếu thì site cài mới không lập được hồ sơ pháp lý nào.
+	"miyano_erp.tbyt.setup.setup_tbyt_masters",
 	# HĐĐT: dựng đủ một lần lúc cài (custom field, vai trò, hai mẫu email). Gọi lại
 	# không nhân đôi; mẫu email đã có thì giữ nguyên.
 	"miyano_erp.miyano_einvoice.setup.setup_einvoice",
@@ -276,9 +281,8 @@ after_install = [
 ]
 
 before_migrate = [
-	# Module Def cho module không có DocType (Miyano Material Code, Miyano Buying Selling):
-	# migrate không tự tạo, thiếu thì lưu báo cáo của module lỗi LinkValidationError và
-	# Custom Field / Property Setter không gắn được module.
+	# Module Def của mọi module trong modules.txt: tạo cái còn thiếu (module không có DocType thì
+	# migrate không tự tạo) và chuyển cái còn ghi app khác về miyano_erp. Chạy trước patch.
 	"miyano_erp.module_defs.ensure",
 	# Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
 	# Jira Settings / Jira Issue / Workspace Jira.

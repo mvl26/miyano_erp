@@ -248,7 +248,8 @@ class TestAssignShare(FrappeTestCase):
 
 	def test_assigner_with_rights_shares(self):
 		task = make_task()
-		assigner = make_user("Projects User")
+		# Quyền ghi Task: ERPNext gốc cho Projects User, ma trận RBAC chỉ cho Projects Manager.
+		assigner = make_user("Projects User", "Projects Manager")
 		self.assertTrue(frappe.has_permission("Task", "write", task.name, user=assigner))
 		frappe.set_user(assigner)
 		self.assign(task, self.user)

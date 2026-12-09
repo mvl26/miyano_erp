@@ -166,3 +166,45 @@ class TestSchemaPropertySetters(FrappeTestCase):
 		ensure_schema(m)
 		self.assertEqual(ps_value(PERIOD, "naming_series", "default"), "ZY-.#")
 		self.assertEqual(ps_count(), count)
+
+
+class TestSchemaMissingDocType(FrappeTestCase):
+	"""Lỗi thật: site không cài hrms thì `after_migrate` của RBAC hoàn tác cả lần đồng bộ vì
+	`DocType Leave Application not found`. Ma trận khai cả DocType của app chưa cài (hrms,
+	"Business Trip"); validate và bước Workflow đã bỏ qua chúng, bước schema thì chưa.
+
+	Chỉ có DocType vắng mặt nên không có DDL: rollback theo lớp xoá mọi dòng."""
+
+	SHOW_TRANSACTION_COMMIT_WARNINGS = True
+	VANG = "Khong Co DocType Nay"
+
+	def test_skips_every_entry_of_a_doctype_not_on_site(self):
+		m = small_matrix(
+			doctypes={
+				self.VANG: DocTypeEntry(
+					state="matrix",
+					perms={"AM": "R R1"},
+					permlevel={1: {"fields": ["luong"], "read": ["AM"], "write": []}},
+				)
+			},
+			workflows={"WF-VANG": {"doctypes": [self.VANG]}},
+			custom_fields={
+				"fields": {self.VANG: [{"fieldname": "ghi_chu_rbac", "fieldtype": "Data", "label": "X"}]},
+				"property_setters": [
+					{
+						"doc_type": self.VANG,
+						"field_name": "luong",
+						"property": "reqd",
+						"value": "1",
+						"property_type": "Check",
+					}
+				],
+			},
+		)
+		truoc = ps_count()
+		try:
+			ensure_schema(m)
+		except frappe.DoesNotExistError as e:
+			self.fail(f"đồng bộ RBAC dừng vì DocType vắng mặt: {e}")
+		self.assertEqual(ps_count(), truoc)
+		self.assertFalse(frappe.db.exists("Custom Field", {"dt": self.VANG}))

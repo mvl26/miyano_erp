@@ -13,6 +13,7 @@ from frappe.utils.safe_exec import safe_exec
 
 from miyano_erp.miyano_office.doctype.daily_uniform_5s_check.daily_uniform_5s_check import chi_xem_cua_minh
 from miyano_erp.miyano_office.patches.v1_0 import chuyen_doctype_tuy_bien, tat_script_cu
+from miyano_erp.testing import nguoi_duyet_bat_buoc
 
 GOC = os.path.join(os.path.dirname(__file__), "goc", "server_scripts.json")
 DOCTYPE = "Daily Uniform 5S Check"
@@ -46,6 +47,7 @@ class Test5SVaNoiDay(FrappeTestCase):
 		nhan_vien = _nguoi_dung("5s.nhanvien@example.com", "Employee")
 		frappe.get_doc(
 			{
+				**nguoi_duyet_bat_buoc(),
 				"doctype": "Employee",
 				"first_name": "5S O'Brien",
 				"company": cong_ty,

@@ -30,7 +30,8 @@ from frappe.utils import add_days, getdate
 
 from miyano_erp.access import audit_mail, temp_profiles, workflow_guard
 from miyano_erp.access.permissions import sync
-from miyano_erp.access.permissions.workflows import _differs, build_workflow, workflow_name
+from miyano_erp.access.permissions.workflows import _differs, build_workflow, workflow_name, workflows_enabled
+from miyano_erp.access.tests.fixtures import make_employee_for
 from miyano_erp.access.tests.helpers import require_test_site
 from miyano_erp.access.tests.scenarios import (
 	H3,
@@ -138,6 +139,9 @@ class TestKichBanHeThong(ScenarioCase):
 		temporary = f"{base}+TMP-{stamp(add_days(getdate(), -1))}"
 		make_profile(temporary, "Newsletter Manager")
 		user = make_user(temporary)
+		# Người dùng thật của RP-KT-NV là nhân viên: không có hồ sơ Employee thì ERPNext
+		# (`validate_employee_role`) gỡ vai trò Employee khi profile gốc được gán lại.
+		make_employee_for(user)
 		with patch.object(frappe, "log_error"):  # log_error writes a real Error Log row for orphan profiles
 			moved = temp_profiles.expire()
 		self.assertIn(user, moved)
@@ -175,6 +179,8 @@ class TestKichBanHeThong(ScenarioCase):
 		counters = sync._run_unguarded(m, site)["counters"]
 		for key in ("inserted", "deleted", "updated"):
 			self.assertEqual(counters.get(key, 0), 0, key)
+		if not workflows_enabled(m):
+			return  # `rules.workflows_enabled` tắt: không có Workflow nào để so (cleanup đã gỡ)
 		for code, wf in m.workflows.items():
 			for doctype in wf["doctypes"]:
 				if not frappe.db.exists("DocType", doctype):
@@ -248,6 +254,8 @@ class TestKichBanHeThong(ScenarioCase):
 		self.assertIn("Accounts User", frappe.get_all("Has Role", filters={"parent": email}, pluck="role"))
 
 	def test_t51_au_brt_thu_tien_chi_va_je(self):
+		# Chặn ghi sổ thẳng là chốt của Workflow duyệt: ma trận tắt Workflow thì chốt cũng tắt.
+		self.require_workflow("Payment Entry")
 		au = self.user("AU")
 		receive = make_doc("Payment Entry", "Nháp", au, payment_type="Receive", base_paid_amount=H3 * 10)
 		with as_user(au):

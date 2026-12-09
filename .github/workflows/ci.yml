@@ -16,7 +16,26 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
-    name: Server
+      matrix:
+        # cai-dat: cài lên DB giống production (Module Def cũ của erpnext), migrate, kiểm tra
+        #          Module Def. Nhanh, phải luôn xanh: dùng làm check bắt buộc trước khi merge.
+        # toan-bo: site trắng, RBAC tắt (production trước go-live), chạy toàn bộ test của app.
+        # rbac:    site trắng, RBAC bật và đã đồng bộ (production sau go-live, site test tách biệt),
+        #          chạy toàn bộ test của app. Mỗi bài tự bỏ qua cấu hình không áp dụng cho nó.
+        kiem: [cai-dat, toan-bo, rbac]
+    name: Server (${{ matrix.kiem }})
+    env:
+      # Đúng bản production sẽ chạy (kế hoạch nâng cấp v16, Phase 4): Frappe trên cloud, ERPNext
+      # gốc của fork. Bản vá lõi của app (`core_patches`) chỉ được áp khi mã băm hàm gốc khớp
+      # bản này; bản khác thì không tạo được công ty TT99 và các bản vá RBAC không được áp.
+      # v15.83.2 thay v15.83.0: v15.83.0 ghi trùng 11 trường trong field_order của Stock Settings,
+      # mọi lần tạo Custom Field trên Stock Settings (install-app miyano_erp) đều dừng ở
+      # UniqueFieldnameError. v15.83.2 chỉ thêm 8 commit sửa lỗi; 9 bản vá lõi vẫn khớp.
+      # hrms v15.51.0: bản fork hrms ghi, phát hành cùng ngày ERPNext v15.83.0. Ma trận RBAC và
+      # nhiều bài của module Access cần DocType và trường của hrms, như production.
+      FRAPPE_REF: v15.120.1
+      ERPNEXT_REF: v15.83.2
+      HRMS_REF: v15.51.0
 
     services:
       redis-cache:
@@ -39,15 +58,10 @@ jobs:
       - name: Clone
         uses: actions/checkout@v3
 
-      - name: Find tests
-        run: |
-          echo "Finding tests"
-          grep -rn "def test" > /dev/null
-
       - name: Setup Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.10'
+          python-version: '3.11'
 
       - name: Setup Node
         uses: actions/setup-node@v3
@@ -82,28 +96,88 @@ jobs:
           # MariaDB 10.6 server has no TLS, but newer clients require it by default
           printf "[client]\nskip-ssl\n" > ~/.my.cnf
 
+      - name: Install wkhtmltopdf
+        if: matrix.kiem != 'cai-dat'
+        # In PDF (biên bản đối chiếu công nợ gửi kèm PDF). Bản patched Qt như CI của Frappe.
+        run: |
+          wget -q https://github.com/wkhtmltopdf/packaging/releases/download/0.12.6.1-2/wkhtmltox_0.12.6.1-2.jammy_amd64.deb
+          sudo apt-get install -y ./wkhtmltox_0.12.6.1-2.jammy_amd64.deb
+
       - name: Setup
+        # Không ghim thì `bench init` lấy Frappe develop (cần Python 3.14) và dừng ở
+        # `flit_core ... SyntaxError`. miyano_erp khai `required_apps = ["erpnext"]`.
         run: |
           pip install frappe-bench
-          bench init --skip-redis-config-generation --skip-assets --python "$(which python)" ~/frappe-bench
+          bench init --skip-redis-config-generation --skip-assets --frappe-branch "$FRAPPE_REF" --python "$(which python)" ~/frappe-bench
           mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL character_set_server = 'utf8mb4'"
           mariadb --host 127.0.0.1 --port 3306 -u root -proot -e "SET GLOBAL collation_server = 'utf8mb4_unicode_ci'"
+          cd ~/frappe-bench
+          bench get-app --skip-assets --branch "$ERPNEXT_REF" erpnext
+          bench get-app --skip-assets --branch "$HRMS_REF" hrms
+          bench get-app --skip-assets miyano_erp $GITHUB_WORKSPACE
+          bench setup requirements --dev
+        env:
+          CI: 'Yes'
 
-      - name: Install
+      - name: Cài lên DB giống production
+        if: matrix.kiem == 'cai-dat'
+        working-directory: /home/runner/frappe-bench
+        # Như DB cloud (kiểm kê 30/11/2026): Module Def của các module erpnext đã sửa vẫn ghi
+        # app erpnext dù ERPNext gốc không khai. 4 dòng đầu trùng tên module của miyano_erp:
+        # thiếu xử lý thì `install-app` dừng ở DuplicateEntryError.
+        run: |
+          set -euo pipefail
+          bench new-site --db-root-password root --admin-password admin --install-app erpnext --install-app hrms cloud_sim
+          DB=$(python -c "import json; print(json.load(open('sites/cloud_sim/site_config.json'))['db_name'])")
+          sql() { mariadb --host 127.0.0.1 --port 3306 -u root -proot -N "$DB" -e "$1"; }
+          for m in "TBYT" "Warehouse Operations" "Supply Notification" "Contract Management" "Einvoice" "Debt Reconciliation" "Project CRMCore"; do
+            sql "INSERT INTO \`tabModule Def\` (name, module_name, app_name, custom, creation, modified, owner, modified_by) VALUES ('$m', '$m', 'erpnext', 0, NOW(), NOW(), 'Administrator', 'Administrator')"
+          done
+          bench --site cloud_sim install-app miyano_erp
+          sai=$(sql "SELECT GROUP_CONCAT(name) FROM \`tabModule Def\` WHERE name IN ('TBYT', 'Warehouse Operations', 'Supply Notification', 'Contract Management') AND app_name <> 'miyano_erp'")
+          if [ "$sai" != "NULL" ]; then echo "Module Def vẫn ghi app khác sau khi cài: $sai"; exit 1; fi
+          bench --site cloud_sim migrate
+          bench --site cloud_sim execute miyano_erp.module_defs.bao_cao
+        env:
+          CI: 'Yes'
+
+      - name: Test Module Def
+        if: matrix.kiem == 'cai-dat'
         working-directory: /home/runner/frappe-bench
         run: |
-          bench get-app miyano_erp $GITHUB_WORKSPACE
-          bench setup requirements --dev
-          bench new-site --db-root-password root --admin-password admin test_site
+          bench --site cloud_sim set-config allow_tests true
+          bench --site cloud_sim run-tests --module miyano_erp.miyano_erp.tests.test_module_def_cai_dat
+          bench --site cloud_sim run-tests --module miyano_erp.miyano_erp.tests.test_module_defs
+
+      - name: Install
+        if: matrix.kiem != 'cai-dat'
+        working-directory: /home/runner/frappe-bench
+        # Như production: frappe, erpnext, hrms rồi miyano_erp. Job rbac bật RBAC và đồng bộ ma trận
+        # phân quyền (`after_migrate`); `mvl_rbac_test_site`: site test tách biệt, cho các kịch bản
+        # RBAC kích hoạt Workflow thật (xem `access/tests/helpers.require_test_site`).
+        run: |
+          set -euo pipefail
+          bench new-site --db-root-password root --admin-password admin --install-app erpnext --install-app hrms test_site
           bench --site test_site install-app miyano_erp
+          if [ "${{ matrix.kiem }}" = "rbac" ]; then
+            bench --site test_site set-config --parse mvl_rbac_enabled 1
+            bench --site test_site set-config --parse mvl_rbac_test_site 1
+            bench --site test_site migrate | tee migrate.log
+            grep -q "RBAC sync xong" migrate.log
+          fi
           bench build
         env:
           CI: 'Yes'
 
       - name: Run Tests
+        if: matrix.kiem != 'cai-dat'
         working-directory: /home/runner/frappe-bench
+        # wkhtmltopdf tải tài nguyên của trang in qua URL của site (http://test_site:8000): tên site
+        # phải phân giải được và có web server chạy, như trên site thật.
         run: |
+          echo "127.0.0.1 test_site" | sudo tee -a /etc/hosts
           bench --site test_site set-config allow_tests true
+          bench serve --port 8000 &> serve.log &
           bench --site test_site run-tests --app miyano_erp
         env:
           TYPE: server

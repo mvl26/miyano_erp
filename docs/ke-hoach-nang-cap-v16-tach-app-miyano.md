@@ -394,9 +394,11 @@ Tuỳ biến tạo tay trên production xử lý ở mục 6.5. Mục này gồm
 
 ### 6.4 Ngăn tái phát
 
-- Production: không tạo Custom Field, Property Setter, Client/Server Script, DocType bằng tay. Mọi thay đổi đi qua app rồi `bench migrate`.
+- Production: không tạo Module Def, DocType, Report/Page/Workspace chuẩn, Custom Field, Property Setter, Client/Server Script bằng tay. Mọi thay đổi đi qua app rồi `bench migrate`.
+- Module Def trùng tên module của app (TBYT, Warehouse Operations, Supply Notification, Contract Management trên cloud) do `miyano_erp/module_defs.py` lo chung, ở cả `install-app` lẫn `migrate`. Quy tắc, cách đọc `bao_cao` và quy trình diễn tập: `docs/QUY_TAC_CAI_DAT_VA_MIGRATE.md`.
 - `erp_ai` (tài khoản `ai.agent`) hiện tạo tuỳ biến thẳng vào DB, cả trên cloud lẫn local. Trên local nó còn sửa file của `helpdesk`. Phải đổi: thay đổi do agent đề xuất đi vào app `miyano_erp`, qua review và commit như code thường.
 - Thêm kiểm tra định kỳ: chạy lại `scripts/upgrade_v16/kiem_ke_site.py` để liệt kê tuỳ biến trong DB không có trong code.
+- Thêm kiểm tra Module Def: `bench --site <site> execute miyano_erp.module_defs.bao_cao` liệt kê Module Def sai app, thừa, tạo tay, và DocType/Report/Page chuẩn mà migrate sẽ xoá vì không còn file.
 
 ### 6.5 Cách xử lý tuỳ biến của cloud
 
@@ -612,7 +614,7 @@ Sau G3 mới được xoá bench v15 cũ.
 
 ### 7.3 Kịch bản go-live
 
-Dùng cho cả hai lần go-live (sau G1 và sau G2). Trước khi chạy thật, phải diễn tập trọn kịch bản trên bản clone production mới nhất và đo thời gian.
+Dùng cho cả hai lần go-live (sau G1 và sau G2). Trước khi chạy thật, phải diễn tập trọn kịch bản trên bản clone production mới nhất và đo thời gian. Khi diễn tập, chạy `bench --site <site> execute miyano_erp.module_defs.bao_cao` trước và sau bước 5, so hai kết quả như `docs/QUY_TAC_CAI_DAT_VA_MIGRATE.md`.
 
 **Trước ngày go-live:**
 - Chốt khung bảo trì và báo người dùng.

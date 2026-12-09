@@ -56,6 +56,12 @@ EXPECTED_COUNTS = {
 }
 
 
+def tren_site(doctype) -> bool:
+	"""Ma trận có cả DocType không có trong hrms gốc ("Business Trip"): bài dựng Workflow bỏ qua
+	DocType vắng mặt, như bước đồng bộ."""
+	return bool(frappe.db.exists("DocType", doctype))
+
+
 def make_user(*roles):
 	email = f"wf-{frappe.generate_hash(length=8)}@example.com"
 	user = frappe.get_doc({"doctype": "User", "email": email, "first_name": "WF", "send_welcome_email": 0})
@@ -142,7 +148,8 @@ class TestWorkflowBuilder(FrappeTestCase):
 	def test_hr_g11_checks_employee_user(self):
 		self.assertIn(EMPLOYEE_CHECK, g11_condition("Leave Application"))
 		self.assertIn(OWNER_CHECK, g11_condition("Leave Application"))
-		self.assertNotIn(EMPLOYEE_CHECK, g11_condition("Business Trip"))  # no employee field
+		if tren_site("Business Trip"):
+			self.assertNotIn(EMPLOYEE_CHECK, g11_condition("Business Trip"))  # no employee field
 
 		leave = build_workflow(self.m, "WF-LA", "Leave Application")
 		for t in rows_from(leave, "Chờ TBP"):
@@ -200,6 +207,8 @@ class TestWorkflowBuilder(FrappeTestCase):
 
 	def test_list_indicator_not_overridden(self):
 		for code, doctype in EXPECTED_COUNTS:
+			if not tren_site(doctype):
+				continue
 			built = build_workflow(self.m, code, doctype)
 			self.assertEqual(built["override_status"], 1, code)
 			self.assertEqual(built["send_email_alert"], 1, code)
@@ -219,6 +228,8 @@ class TestWorkflowBuilder(FrappeTestCase):
 			sorted((code, dt) for code, wf in self.m.workflows.items() for dt in wf["doctypes"]),
 		)
 		for (code, doctype), (n_states, n_transitions) in EXPECTED_COUNTS.items():
+			if not tren_site(doctype):
+				continue
 			built = build_workflow(self.m, code, doctype)
 			self.assertEqual(
 				(len(built["states"]), len(built["transitions"])), (n_states, n_transitions), code
@@ -229,9 +240,10 @@ class TestWorkflowBuilder(FrappeTestCase):
 		self.assertEqual(workflow_name("WF-PO", "Purchase Order"), "WF-PO Purchase Order")
 		self.assertEqual(workflow_name("WF-LA", "Shift Request"), "WF-LA Shift Request")
 		self.assertEqual(workflow_name("WF-BT", "Business Trip"), "Cong Tac Approval")
-		self.assertEqual(
-			build_workflow(self.m, "WF-BT", "Business Trip")["workflow_name"], "Cong Tac Approval"
-		)
+		if tren_site("Business Trip"):
+			self.assertEqual(
+				build_workflow(self.m, "WF-BT", "Business Trip")["workflow_name"], "Cong Tac Approval"
+			)
 
 	def test_allow_edit_by_state_type(self):
 		edit = {
@@ -270,10 +282,13 @@ class TestWorkflowBuilder(FrappeTestCase):
 
 		self.assertEqual(reopen("WF-PO", "Purchase Order"), ["Purchase User"])
 		self.assertEqual(reopen("WF-SE", "Stock Entry"), ["MVL Kho PDA", "Stock User"])
-		self.assertEqual(reopen("WF-BT", "Business Trip"), ["HR User"])
+		if tren_site("Business Trip"):
+			self.assertEqual(reopen("WF-BT", "Business Trip"), ["HR User"])
 		self.assertEqual(reopen("WF-LA", "Leave Application"), [])  # Từ chối is doc_status 1 there
 
 	def test_business_trip_keeps_existing_states_and_drops_outside_roles(self):
+		if not tren_site("Business Trip"):
+			self.skipTest("site không có DocType Business Trip (không có trong hrms gốc)")
 		built = build_workflow(self.m, "WF-BT", "Business Trip")
 		self.assertEqual(
 			[s["state"] for s in built["states"]],

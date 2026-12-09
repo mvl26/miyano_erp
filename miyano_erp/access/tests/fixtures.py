@@ -4,6 +4,8 @@ import re
 
 import frappe
 
+from miyano_erp.testing import nguoi_duyet_bat_buoc
+
 
 def _slug(profile: str) -> str:
 	return re.sub(r"[^a-z0-9]+", "-", profile.lower()).strip("-") or "profile"
@@ -15,11 +17,7 @@ def make_employee_for(user: str | None, department: str | None = None, **fields)
 	On a synced site the matrix makes ``leave_approver`` and ``expense_approver`` mandatory (Property Setters);
 	they are filled with Administrator unless passed in ``fields``.
 	"""
-	meta = frappe.get_meta("Employee")
-	for approver in ("leave_approver", "expense_approver"):
-		field = meta.get_field(approver)
-		if field and field.reqd:
-			fields.setdefault(approver, "Administrator")
+	fields = {**nguoi_duyet_bat_buoc(), **fields}
 	gender = frappe.db.get_value("Gender", {}, "name")
 	if not gender:
 		frappe.throw("make_employee_for needs at least one Gender record on the site")
@@ -59,7 +57,12 @@ def make_profile_user(profile: str) -> str:
 		}
 	)
 	user.insert(ignore_permissions=True)
-	if "Employee" in {r.role for r in user.roles}:
+	# Hỏi vai trò của PROFILE, không phải của User vừa lưu: ERPNext (`validate_employee_role`) gỡ
+	# vai trò Employee khỏi User chưa có hồ sơ Employee, nên User vừa tạo không bao giờ còn nó.
+	# Tạo hồ sơ rồi lưu lại User để vai trò theo profile được gán lại, như người dùng thật.
+	if "Employee" in {r.role for r in frappe.get_doc("Role Profile", profile).roles}:
 		make_employee_for(email)
+		user.reload()
+		user.save(ignore_permissions=True)
 	frappe.clear_cache(user=email)
 	return email

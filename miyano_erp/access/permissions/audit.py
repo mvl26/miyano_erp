@@ -78,6 +78,9 @@ def approvers_without_tbp(m: Matrix, employees) -> list[str]:
 
 
 def business_trip_coo_without_ap(m: Matrix) -> list[str]:
+	# "Business Trip" is not a DocType of stock hrms: a site without it has nothing to check.
+	if not frappe.db.exists("DocType", "Business Trip"):
+		return []
 	ap = set(m.role_names("AP"))
 	coos = set(frappe.get_all("Business Trip", filters={"approver_coo": ("is", "set")}, pluck="approver_coo"))
 	bad = []
