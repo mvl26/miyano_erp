@@ -47,7 +47,8 @@ jobs:
         ports:
           - 11000:6379
       mariadb:
-        image: mariadb:10.6
+        # Như cloud (kế hoạch nâng cấp v16, mục 2.4): MariaDB 10.11, Python 3.12.
+        image: mariadb:10.11
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:
@@ -61,7 +62,9 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v4
         with:
-          python-version: '3.11'
+          # 3.12 như cloud. 3.11 khác hành vi: list comprehension trong mã chạy bằng `exec` (Server
+          # Script, sandbox của Frappe) không thấy biến cục bộ (PEP 709), script gốc báo NameError.
+          python-version: '3.12'
 
       - name: Setup Node
         uses: actions/setup-node@v3
@@ -164,6 +167,9 @@ jobs:
             bench --site test_site set-config --parse mvl_rbac_test_site 1
             bench --site test_site migrate | tee migrate.log
             grep -q "RBAC sync xong" migrate.log
+            # Lưu Role Profile xếp job nền kèm khoá tài liệu; CI không có worker chạy nền, nên chạy
+            # hết hàng đợi để nhả khoá. Không có thì test lưu lại Role Profile báo DocumentLockedError.
+            bench worker --burst
           fi
           bench build
         env:

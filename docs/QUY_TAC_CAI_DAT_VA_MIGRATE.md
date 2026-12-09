@@ -70,7 +70,7 @@ Mọi thay đổi đi vào app `miyano_erp`, qua review, rồi lên site bằng 
 
 ## CI và review
 
-- CI chạy đúng bản production sẽ dùng: Frappe v15.120.1 (bản trên cloud), ERPNext v15.83.2, hrms v15.51.0 (bản fork ghi). Bản vá lõi của app (`core_patches`) chỉ được áp khi mã băm hàm gốc khớp bản ERPNext này; ERPNext khác thì không tạo được công ty TT99 và các bản vá RBAC không được áp. ERPNext v15.83.0 ghi trùng 11 trường trong `field_order` của Stock Settings, mọi lần tạo Custom Field trên Stock Settings (kể cả `install-app miyano_erp`) dừng ở `UniqueFieldnameError`; v15.83.2 đã sửa và chỉ thêm 8 commit sửa lỗi.
+- CI chạy đúng bản production sẽ dùng: Frappe v15.120.1 (bản trên cloud), ERPNext v15.83.2, hrms v15.51.0 (bản fork ghi), Python 3.12 và MariaDB 10.11 như cloud. Bản vá lõi của app (`core_patches`) chỉ được áp khi mã băm hàm gốc khớp bản ERPNext này; ERPNext khác thì không tạo được công ty TT99 và các bản vá RBAC không được áp. ERPNext v15.83.0 ghi trùng 11 trường trong `field_order` của Stock Settings, mọi lần tạo Custom Field trên Stock Settings (kể cả `install-app miyano_erp`) dừng ở `UniqueFieldnameError`; v15.83.2 đã sửa và chỉ thêm 8 commit sửa lỗi.
 - CI có ba job:
   - `Server (cai-dat)`: cài lên DB giống production, migrate, `bao_cao`, test Module Def. Phải xanh.
   - `Server (toan-bo)`: site trắng, RBAC tắt (production trước go-live), toàn bộ test.
