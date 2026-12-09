@@ -17,6 +17,8 @@ class TestEInvoiceRoles(FrappeTestCase):
 		frappe.db.rollback()
 
 	def test_after_migrate_does_not_grant_permissions(self):
+		if not frappe.conf.get("mvl_rbac_enabled"):
+			self.skipTest("quyền HĐĐT do đồng bộ RBAC cấp (mvl_rbac_enabled)")
 		# Custom field đã có thì setup_einvoice không chạy DDL, test không commit giữa chừng.
 		self.assertTrue(
 			frappe.db.exists("Custom Field", {"dt": "Sales Invoice", "fieldname": "fast_invoice_no"})

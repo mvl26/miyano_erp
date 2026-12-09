@@ -11,6 +11,10 @@ from miyano_erp.miyano_debt_reconciliation.tests.utils import get_company, make_
 
 FROM, TO = "2026-03-01", "2026-03-31"
 
+# Frappe tự dựng dữ liệu mẫu chuẩn của ERPNext cho mọi DocType liên kết (Company, Item, User…),
+# kéo theo cả chuỗi "_Test … - _TC" vốn vỡ trên site chỉ cài app này. Bài tự dựng dữ liệu riêng.
+test_ignore = ["Company", "Email Queue"]
+
 
 class TestDebtReconciliationStatement(FrappeTestCase):
 	@classmethod

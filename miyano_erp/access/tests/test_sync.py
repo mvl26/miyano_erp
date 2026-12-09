@@ -10,7 +10,7 @@ from miyano_erp.access.permissions.matrix import DocTypeEntry, load_matrix
 from miyano_erp.access.permissions.site import DocTypeInfo, SiteInfo
 from miyano_erp.access.permissions.user_scope import sync_user_permissions, users_without_scope
 from miyano_erp.access.permissions.validate import Problems
-from miyano_erp.access.tests.helpers import small_matrix
+from miyano_erp.access.tests.helpers import require_rbac, small_matrix
 
 DT = "Supplier Scorecard Period"  # rarely used DocType, safe to give a Custom DocPerm in a test
 WAREHOUSE_RULE = {
@@ -263,6 +263,7 @@ class TestUserScope(FrappeTestCase):
 		self.assertEqual(audit_lines, [f"{user} — Warehouse {ghost} không tồn tại, bỏ qua"])
 
 	def test_fixed_values_rule_applies_to_holder_not_in_scope(self):
+		require_rbac(self)
 		user = make_user("MVL Kho PDA")
 		m = self.matrix({})
 		m.user_permission_rules = {
@@ -305,6 +306,13 @@ class TestAudit(FrappeTestCase):
 		lines = audit.run_audit(m, tiny_site())
 		self.assertTrue(all(isinstance(line, str) for line in lines))
 		self.assertEqual(before, {dt: count(dt) for dt in before})
+
+	def test_business_trip_check_skips_site_without_the_doctype(self):
+		"""Lỗi thật: "Business Trip" không có trong hrms gốc; site không có nó thì `after_migrate`
+		hoàn tác cả lần đồng bộ RBAC ở bước audit (TableMissingError)."""
+		if frappe.db.exists("DocType", "Business Trip"):
+			self.skipTest("site có DocType Business Trip")
+		self.assertEqual(audit.business_trip_coo_without_ap(load_matrix()), [])
 
 	def test_r22_single_root_is_accepted(self):
 		one = [frappe._dict(name="E1", reports_to=None), frappe._dict(name="E2", reports_to="E1")]

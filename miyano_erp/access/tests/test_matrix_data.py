@@ -1,5 +1,6 @@
 """Coverage gate — the real matrix fragments must validate with zero errors against the real site."""
 
+import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.access.permissions.cells import parse_cell
@@ -34,12 +35,12 @@ class TestMatrixData(FrappeTestCase):
 	def test_every_scoped_doctype_is_hooked(self):
 		"""hooks.py lists H8 by hand (it must not import miyano_erp.access) — keep it equal to the matrix."""
 		from miyano_erp import hooks
-		from miyano_erp.access.scope import ref_fields
+		from miyano_erp.access.scope import ref_field, scoped_doctypes
 
-		fields = ref_fields()
-		unresolved = sorted(dt for dt, field in fields.items() if field is None)
+		scoped = set(scoped_doctypes())
+		# Chỉ dò trường trên DocType có trên site ("Business Trip" không có trong hrms gốc).
+		unresolved = sorted(dt for dt in scoped if frappe.db.exists("DocType", dt) and ref_field(dt) is None)
 		self.assertEqual(unresolved, [], "DocType có [e]/[d] nhưng không có trường Employee/Department")
-		scoped = set(fields)
 		for name, method in (
 			("has_permission", "miyano_erp.access.scope.has_permission"),
 			("permission_query_conditions", "miyano_erp.access.scope.query_conditions"),

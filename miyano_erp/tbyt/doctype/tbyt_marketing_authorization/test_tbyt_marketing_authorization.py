@@ -14,6 +14,10 @@ from miyano_erp.tbyt import constants
 
 DOCTYPE = "TBYT Marketing Authorization"
 
+# Frappe tự dựng dữ liệu mẫu chuẩn của ERPNext cho mọi DocType liên kết (Company, Item, User…),
+# kéo theo cả chuỗi "_Test … - _TC" vốn vỡ trên site chỉ cài app này. Bài tự dựng dữ liệu riêng.
+test_ignore = ["Manufacturer"]
+
 
 def make_manufacturer(name="_Test TBYT Hang"):
 	"""Site có 0 bản ghi Manufacturer nên mọi suite phải tự dựng."""

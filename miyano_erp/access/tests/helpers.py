@@ -1,6 +1,7 @@
 """Shared test fixtures for the access package."""
 
 import json
+import unittest
 
 import frappe
 
@@ -57,6 +58,24 @@ def small_matrix(
 		custom_fields=custom_fields or {},
 		workflows=workflows or {},
 	)
+
+
+def rbac_da_dong_bo() -> bool:
+	"""Đồng bộ RBAC đã chạy trên site: vai trò MVL, cột `workflow_state`, Custom Field và DocPerm của
+	ma trận có mặt. `mvl_rbac_enabled` tắt (job CI `toan-bo`, site trước go-live) thì chưa từng chạy."""
+	return bool(frappe.conf.get("mvl_rbac_enabled"))
+
+
+def require_rbac(case) -> None:
+	"""Bỏ qua bài cần thứ mà đồng bộ RBAC ghi ra (xem `rbac_da_dong_bo`)."""
+	if not rbac_da_dong_bo():
+		case.skipTest("cần RBAC đã đồng bộ (mvl_rbac_enabled)")
+
+
+def require_rbac_class() -> None:
+	"""Như `require_rbac`, gọi ĐẦU `setUpClass` (trước `super()`) khi chính phần dựng lớp đã cần RBAC."""
+	if not rbac_da_dong_bo():
+		raise unittest.SkipTest("cần RBAC đã đồng bộ (mvl_rbac_enabled)")
 
 
 def require_test_site(case) -> None:

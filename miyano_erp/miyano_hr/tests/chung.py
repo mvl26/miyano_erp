@@ -9,6 +9,8 @@ from unittest.mock import patch
 import frappe
 from frappe.utils.safe_exec import safe_exec
 
+from miyano_erp.testing import nguoi_duyet_bat_buoc
+
 GOC = os.path.join(os.path.dirname(__file__), "goc", "server_scripts.json")
 
 
@@ -45,6 +47,7 @@ def nguoi_dung(email, ten=None, *vai_tro):
 def nhan_vien(ten, user=None, bo_phan=None, trang_thai="Active"):
 	d = frappe.get_doc(
 		{
+			**nguoi_duyet_bat_buoc(),
 			"doctype": "Employee",
 			"first_name": ten,
 			"company": frappe.db.get_value("Company", {"abbr": "M"}, "name"),

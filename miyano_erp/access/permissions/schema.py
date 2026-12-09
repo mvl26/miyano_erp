@@ -43,12 +43,20 @@ def _fields_to_write(custom_fields: dict[str, list[dict]]) -> dict[str, list[dic
 	return todo
 
 
+def _on_site(doctype: str) -> bool:
+	"""The matrix also lists DocTypes of apps a site may not have (hrms, "Business Trip"): skip them, as
+	validate and the workflow step do."""
+	return bool(frappe.db.exists("DocType", doctype))
+
+
 def _workflow_state_fields(m: Matrix) -> dict[str, list[dict]]:
 	"""A ``workflow_state`` Custom Field for each workflow DocType that has no such field in any form."""
 	out: dict[str, list[dict]] = {}
 	for workflow in m.workflows.values():
 		for doctype in workflow.get("doctypes", []):
-			if doctype not in out and not frappe.get_meta(doctype).get_field("workflow_state"):
+			if doctype in out or not _on_site(doctype):
+				continue
+			if not frappe.get_meta(doctype).get_field("workflow_state"):
 				out[doctype] = [dict(WORKFLOW_STATE_FIELD)]
 	return out
 
@@ -78,12 +86,13 @@ def _permlevel_targets(m: Matrix):
 		for level, spec in entry.permlevel.items():
 			for ref in spec.get("fields", []):
 				child, _, fieldname = ref.rpartition(".")
-				yield (child or name), fieldname, level
+				if _on_site(child or name):
+					yield (child or name), fieldname, level
 
 
 def ensure_schema(m: Matrix) -> None:
 	# DDL first, Property Setters after.
-	fields = {dt: list(defs) for dt, defs in (m.custom_fields.get("fields") or {}).items()}
+	fields = {dt: list(defs) for dt, defs in (m.custom_fields.get("fields") or {}).items() if _on_site(dt)}
 	for doctype, defs in _workflow_state_fields(m).items():
 		fields.setdefault(doctype, []).extend(defs)
 	todo = _fields_to_write(fields)
@@ -95,4 +104,5 @@ def ensure_schema(m: Matrix) -> None:
 	for doctype, fieldname, level in _permlevel_targets(m):
 		_set_property(doctype, fieldname, "permlevel", str(level), "Int")
 	for ps in m.custom_fields.get("property_setters") or []:
-		_set_property(ps["doc_type"], ps["field_name"], ps["property"], ps["value"], ps["property_type"])
+		if _on_site(ps["doc_type"]):
+			_set_property(ps["doc_type"], ps["field_name"], ps["property"], ps["value"], ps["property_type"])

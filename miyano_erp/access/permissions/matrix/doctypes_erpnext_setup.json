@@ -302,6 +302,15 @@
 		},
 		"Phan He ERP": {
 			"state": "keep_standard"
+		},
+		"Bot Miyano Log": {
+			"state": "keep_standard"
+		},
+		"Telegram Bot Settings": {
+			"state": "keep_standard"
+		},
+		"Telegram Tai Lieu": {
+			"state": "keep_standard"
 		}
 	}
 }

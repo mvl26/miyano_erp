@@ -74,6 +74,11 @@ class TestDocPermSync(FrappeTestCase):
 		for dt in TOUCHED:
 			self.addCleanup(frappe.clear_cache, doctype=dt)
 		self.addCleanup(frappe.db.rollback, save_point="docperm_sync")
+		# Site đã đồng bộ RBAC thật (CI, site test) thì hai DocType thử đã có Custom DocPerm của ma
+		# trận: xoá trong savepoint để bài bắt đầu từ trạng thái chưa đồng bộ; rollback trả lại sau bài.
+		for dt in TOUCHED:
+			frappe.db.delete("Custom DocPerm", {"parent": dt})
+			frappe.clear_cache(doctype=dt)
 		self.assertFalse(custom_rows(PERIOD), "site already has Custom DocPerm on the test DocType")
 
 	def matrix(self, entry=None, rules=None):

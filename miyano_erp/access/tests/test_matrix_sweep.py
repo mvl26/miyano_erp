@@ -130,12 +130,24 @@ class TestMatrixSweep(FrappeTestCase):
 				want = expected_perms(rows, held[profile], info.is_submittable)
 				for ptype in SWEEP_PTYPES:
 					checked += 1
-					got = bool(frappe.has_permission(dt, ptype, user=user))
+					got = _co_quyen(dt, ptype, user)
 					if got != want[ptype]:
 						mismatches.append(f"{profile} | {dt} | {ptype}: expected {want[ptype]}, got {got}")
 		self.assertGreater(checked, 0)
 		if mismatches:
 			self.fail("\n".join(mismatches[:500]) + f"\n… {len(mismatches)} mismatches of {checked} checks")
+
+
+def _co_quyen(doctype: str, ptype: str, user: str) -> bool:
+	"""Quyền trên DocType (không kèm tài liệu) mà ma trận quyết định.
+
+	Riêng User: Frappe chia sẻ bản ghi User của chính người dùng cho họ (`share_with_self`), nên
+	`has_permission` không kèm tài liệu luôn đúng với mọi người dùng nội bộ. Ma trận chỉ quản quyền
+	theo vai trò, nên với User chỉ hỏi quyền theo vai trò.
+	"""
+	if doctype == "User":
+		return bool(frappe.permissions.get_role_permissions(frappe.get_meta(doctype), user).get(ptype))
+	return bool(frappe.has_permission(doctype, ptype, user=user))
 
 
 class TestProfileUsers(FrappeTestCase):

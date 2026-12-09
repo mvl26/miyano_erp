@@ -2,11 +2,21 @@
 
 """Chuẩn bị site trống để chạy test của miyano_erp (`bench run-tests --app miyano_erp`).
 
-Test HĐĐT được viết cho site `miyano`: công ty "Miyano" (viết tắt "M", Việt Nam,
-VND, hệ thống tài khoản TT99 có tài khoản 33311), kho "Stores - M". Site mới tạo
-không có những thứ đó, và `before_tests` của erpnext lại dựng công ty Mỹ
-"Wind Power LLC" — nên app tự dựng công ty Miyano khi site chưa có công ty nào.
-Site đã có công ty thì để nguyên.
+Test được viết cho site dev cũ, nên giả định có sẵn hai công ty Việt Nam (VND, hệ thống
+tài khoản TT99):
+
+- "Miyano" (viết tắt "M", kho "Stores - M"): test HĐĐT và phần lớn các module khác;
+- "Miyano Việt Nam" (viết tắt "MYN"), kho "Kho Miyano - MYN" (có tồn, đã bật quản lý vị trí) và
+  "Hàng trả về - MYN" (chưa bật), khách hàng, nhà cung cấp và tài khoản khách cổng của site
+  cũ: test Warehouse Operations.
+
+Site mới tạo không có chúng. `before_tests` của erpnext lại dựng công ty Mỹ "Wind Power LLC"
+(nó chạy trước hook này khi gọi `run-tests --module` không kèm `--app`). Vì vậy hook này
+dựng cái còn thiếu: chạy setup wizard với công ty "Miyano" nếu site chưa qua setup, tạo
+thẳng công ty nếu site đã có công ty khác. Công ty, kho đã có thì để nguyên.
+
+Tạo công ty TT99 cần các bản vá lõi của `vietnam_accounting` được áp, tức ERPNext đúng bản
+mà mã băm trong `core_patches` nhắm tới (CI ghim bản đó, xem `.github/workflows/ci.yml`).
 """
 
 import frappe
@@ -14,6 +24,21 @@ from frappe.utils import now_datetime
 
 COMPANY = "Miyano"
 VN_CHART = "Vietnam - Chart of Accounts (Thông tư 99/2025/TT-BTC)"
+
+# Test Warehouse Operations: công ty, viết tắt và các kho (ngoài kho ERPNext tự tạo cùng công ty).
+CONG_TY_KHO = "Miyano Việt Nam"
+VIET_TAT_KHO = "MYN"
+KHO_CO_SAN = ("Kho Miyano", "Hàng trả về")
+# Kho đã bật quản lý vị trí khi còn tồn (site cũ: 103 dòng sổ). "Hàng trả về" để CHƯA bật: test
+# dùng nó làm "kho khác chưa bật vị trí".
+KHO_BAT_VI_TRI = "Kho Miyano"
+# Hàng tồn sẵn trước khi bật: bật xong nằm ở ô "Chưa xếp", như báo cáo hàng chưa xếp đòi.
+HANG_TON_SAN = "_Test Ton San Kho Miyano"
+# Đối tác và tài khoản khách cổng (`miyano_portal`) của site dev cũ mà test Warehouse Operations
+# dùng theo tên. Khách hàng KHÔNG có Address: `test_quyen_thu_kho` tự gắn địa chỉ khi cần.
+KHACH_HANG = "Bệnh viện DEMO Miyano E2E"
+NHA_CUNG_CAP = "hoang nam"
+KHACH_CONG = "bvminhduc@demo.miyano"
 
 
 def before_tests():
@@ -43,8 +68,10 @@ def before_tests():
 			}
 		)
 
-	if frappe.db.exists("Company", COMPANY):
-		_wire_company_defaults(COMPANY)
+	_dam_bao_cong_ty(COMPANY, "M")
+	_dam_bao_cong_ty(CONG_TY_KHO, VIET_TAT_KHO)
+	_dam_bao_kho(CONG_TY_KHO, VIET_TAT_KHO, KHO_CO_SAN)
+	_dam_bao_doi_tac()
 
 	# Như patch `erpnext.patches.v15_0.set_vnd_rounding_settings` của fork — patch không
 	# chạy trên site tạo mới, mà HĐĐT tính tiền theo đúng hai cấu hình này.
@@ -58,7 +85,108 @@ def before_tests():
 
 	_enable_all_roles_for_admin()
 	set_defaults_for_tests()
+	# Sau khi Administrator có Stock Manager: `bat_kho.bat` đòi vai trò đó.
+	_bat_quan_ly_vi_tri(CONG_TY_KHO, f"{KHO_BAT_VI_TRI} - {VIET_TAT_KHO}")
 	frappe.db.commit()
+
+
+def nguoi_duyet_bat_buoc() -> dict:
+	"""Người duyệt nghỉ phép / chi phí cho fixture Employee.
+
+	Trên site đã đồng bộ RBAC, ma trận đặt `leave_approver` và `expense_approver` của Employee là
+	bắt buộc (Property Setter). Fixture không chủ định kiểm người duyệt thì điền Administrator
+	(vốn bỏ qua mọi kiểm quyền). Trường không bắt buộc (RBAC tắt, site không có hrms) thì để trống.
+	"""
+	meta = frappe.get_meta("Employee")
+	return {
+		f: "Administrator"
+		for f in ("leave_approver", "expense_approver")
+		if (df := meta.get_field(f)) and df.reqd
+	}
+
+
+def _dam_bao_cong_ty(ten, viet_tat):
+	"""Công ty VN theo TT99; đã có thì chỉ điền tài khoản mặc định còn trống."""
+	if not frappe.db.exists("Company", ten):
+		frappe.get_doc(
+			{
+				"doctype": "Company",
+				"company_name": ten,
+				"abbr": viet_tat,
+				"default_currency": "VND",
+				"country": "Vietnam",
+				"create_chart_of_accounts_based_on": "Standard Template",
+				"chart_of_accounts": _chart_of_accounts(),
+			}
+		).insert(ignore_permissions=True)
+	_wire_company_defaults(ten)
+
+
+def _dam_bao_kho(cong_ty, viet_tat, ten_kho):
+	for ten in ten_kho:
+		if not frappe.db.exists("Warehouse", f"{ten} - {viet_tat}"):
+			frappe.get_doc(
+				{
+					"doctype": "Warehouse",
+					"warehouse_name": ten,
+					"company": cong_ty,
+					"parent_warehouse": f"All Warehouses - {viet_tat}",
+				}
+			).insert(ignore_permissions=True)
+
+
+def _dam_bao_doi_tac():
+	if not frappe.db.exists("Customer", KHACH_HANG):
+		frappe.get_doc(
+			{"doctype": "Customer", "customer_name": KHACH_HANG, "customer_type": "Company"}
+		).insert(ignore_permissions=True)
+	if not frappe.db.exists("Supplier", NHA_CUNG_CAP):
+		frappe.get_doc(
+			{"doctype": "Supplier", "supplier_name": NHA_CUNG_CAP, "supplier_type": "Company"}
+		).insert(ignore_permissions=True)
+	if not frappe.db.exists("User", KHACH_CONG):
+		user = frappe.get_doc(
+			{
+				"doctype": "User",
+				"email": KHACH_CONG,
+				"first_name": "BV Minh Đức",
+				"user_type": "Website User",
+				"send_welcome_email": 0,
+				"roles": [{"role": "Customer"}],
+			}
+		)
+		user.insert(ignore_permissions=True)
+
+
+def _bat_quan_ly_vi_tri(cong_ty, kho):
+	"""Nhập tồn rồi bật quản lý vị trí, qua đúng API của màn hình Warehouse Location Setup."""
+	from miyano_erp.warehouse_operations.vitri.bat_kho import bat
+
+	if frappe.db.get_value("Warehouse", kho, "custom_quan_ly_vi_tri"):
+		return
+	if not frappe.db.exists("Item", HANG_TON_SAN):
+		frappe.get_doc(
+			{
+				"doctype": "Item",
+				"item_code": HANG_TON_SAN,
+				"item_name": HANG_TON_SAN,
+				"item_group": "All Item Groups",
+				"stock_uom": "Nos",
+				"is_stock_item": 1,
+			}
+		).insert(ignore_permissions=True)
+	if not frappe.db.get_value("Bin", {"item_code": HANG_TON_SAN, "warehouse": kho}, "actual_qty"):
+		se = frappe.get_doc(
+			{
+				"doctype": "Stock Entry",
+				"stock_entry_type": "Material Receipt",
+				"company": cong_ty,
+				"items": [{"item_code": HANG_TON_SAN, "qty": 10, "t_warehouse": kho, "basic_rate": 1000}],
+			}
+		)
+		se.insert(ignore_permissions=True)
+		se.submit()
+	bat(kho)
 
 
 def _ensure_outgoing_email_account():

@@ -238,6 +238,9 @@ after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
 	# (install-app không chạy patch và không gọi after_migrate).
 	"miyano_erp.warehouse_operations.setup.after_install",
+	# TBYT: danh mục 23 loại chứng từ và quy tắc theo phân loại. Bản erpnext đã sửa gieo bằng patch
+	# `seed_tbyt_document_types`; thiếu thì site cài mới không lập được hồ sơ pháp lý nào.
+	"miyano_erp.tbyt.setup.setup_tbyt_masters",
 	# HĐĐT: dựng đủ một lần lúc cài (custom field, vai trò, hai mẫu email). Gọi lại
 	# không nhân đôi; mẫu email đã có thì giữ nguyên.
 	"miyano_erp.miyano_einvoice.setup.setup_einvoice",

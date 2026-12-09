@@ -8,6 +8,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import nowdate
 
+from miyano_erp.testing import nguoi_duyet_bat_buoc
 from miyano_erp.vietnam_accounting.report.quyet_toan_tncn.quyet_toan_tncn import execute
 
 CHART_NAME = "Vietnam - Chart of Accounts (Thông tư 99/2025/TT-BTC)"
@@ -79,6 +80,7 @@ class TestQuyetToanTNCNPerEmployee(FrappeTestCase):
 
 		employee = frappe.get_doc(
 			{
+				**nguoi_duyet_bat_buoc(),
 				"doctype": "Employee",
 				"first_name": "_Test NV TNCN",
 				"company": cls.company,

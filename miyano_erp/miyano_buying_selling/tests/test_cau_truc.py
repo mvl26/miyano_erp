@@ -32,7 +32,9 @@ THUOC_TINH = (
 	"allow_on_submit",
 )
 # Trường và thuộc tính do module / app khác quản: HĐĐT, RBAC, mã vật tư, Helpdesk.
-BO_QUA_TRUONG = ("fast_",)
+# `workflow_state`: của Workflow RBAC (module Access), không phải của module này. Site gốc chụp lúc
+# Workflow còn bật (cột trạng thái hiện ở danh sách); ma trận nay tắt Workflow (`workflows_enabled`).
+BO_QUA_TRUONG = ("fast_", "workflow_state")
 BO_QUA = {("Supplier", "naming_series")}
 BO_QUA_THUOC_TINH = {"permlevel"}
 

@@ -12,6 +12,8 @@ from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.access import scope
 from miyano_erp.access.scope import has_permission, query_conditions, unscoped_roles, visible_employees
+from miyano_erp.access.tests.helpers import require_rbac_class
+from miyano_erp.testing import nguoi_duyet_bat_buoc
 
 COMPANY = "Miyano"
 
@@ -42,6 +44,7 @@ def make_department(label, parent="All Departments", approver=None):
 
 
 def make_employee(label, department, **fields):
+	fields = {**nguoi_duyet_bat_buoc(), **fields}
 	doc = frappe.get_doc(
 		{
 			"doctype": "Employee",
@@ -72,6 +75,7 @@ class TestScope(FrappeTestCase):
 
 	@classmethod
 	def setUpClass(cls):
+		require_rbac_class()
 		super().setUpClass()
 		cls.emp_user = make_user()
 		cls.dh_user = make_user("MVL Department Head")
@@ -249,6 +253,8 @@ class TestScope(FrappeTestCase):
 		users = (self.emp_user, self.dh_user, self.ktnv_user, self.hunv_user, self.pj_user, "Administrator")
 		employees = (self.emp_a, self.emp_b, self.emp_c, self.emp_d, None)
 		for doctype in sorted(scope.scoped_doctypes()):
+			if not frappe.db.exists("DocType", doctype):  # "Business Trip" không có trong hrms gốc
+				continue
 			field = scope.ref_field(doctype)
 			for user in users:
 				for value in (*employees, self.dept_pc, self.dept_o):
@@ -263,11 +269,13 @@ class TestScope(FrappeTestCase):
 	# -- field resolution -------------------------------------------------------------------------
 
 	def test_every_scoped_doctype_resolves_a_field(self):
-		fields = scope.ref_fields()
-		self.assertEqual(set(fields), set(scope.scoped_doctypes()))
+		scoped = scope.scoped_doctypes()
+		self.assertEqual(len(scoped), 35)
+		# Chỉ DocType có trên site mới dò được trường ("Business Trip" không có trong hrms gốc).
+		fields = {dt: scope.ref_field(dt) for dt in scoped if frappe.db.exists("DocType", dt)}
 		self.assertEqual([dt for dt, f in fields.items() if f is None], [])
 		self.assertEqual(fields["Employee"], scope.RefField("name", scope.EMPLOYEE))
-		self.assertEqual(fields["Business Trip"], scope.RefField("registered_by", scope.EMPLOYEE))
+		if "Business Trip" in fields:
+			self.assertEqual(fields["Business Trip"], scope.RefField("registered_by", scope.EMPLOYEE))
 		self.assertEqual(fields["Expense Claim"], scope.RefField("employee", scope.EMPLOYEE))
 		self.assertEqual(fields["Job Requisition"], scope.RefField("department", scope.DEPARTMENT))
-		self.assertEqual(len(fields), 35)

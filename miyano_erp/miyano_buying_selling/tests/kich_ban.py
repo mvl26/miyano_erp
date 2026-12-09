@@ -181,6 +181,9 @@ def chay() -> dict:
 		with (
 			patch("frappe.utils.data.now_datetime", side_effect=kb.dong_ho),
 			patch("frappe.utils.now_datetime", side_effect=kb.dong_ho),
+			# `don_mua` import thẳng `now_datetime`: đã nạp trước (cả bộ test chạy chung) thì nó giữ
+			# hàm thật, nhắc NCC tính theo giờ thật và lệch site gốc. Vá luôn tên nó đang giữ.
+			patch("miyano_erp.miyano_buying_selling.don_mua.now_datetime", side_effect=kb.dong_ho),
 			patch("frappe.sendmail", side_effect=kb._ghi_thu),
 		):
 			return kb.chay()

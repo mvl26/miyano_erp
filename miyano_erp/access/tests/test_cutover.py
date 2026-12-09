@@ -9,7 +9,7 @@ from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.access.permissions import cutover
 from miyano_erp.access.permissions.matrix import load_matrix
-from miyano_erp.access.tests.helpers import require_test_site
+from miyano_erp.access.tests.helpers import require_rbac, require_test_site
 
 WRITE_SQL = re.compile(r"^\s*(update|delete|insert|replace|alter|create|drop)\b", re.I)
 SNAPSHOT_SQL = (
@@ -24,6 +24,19 @@ SNAPSHOT_SQL = (
 
 def snapshot():
 	return [frappe.db.sql(q) for q in SNAPSHOT_SQL]
+
+
+def dung_vai_tro_cu():
+	"""Vai trò cũ của production (`rules.retired_roles`, vd "COO") mà cutover lên kế hoạch tắt.
+
+	Site trắng không có chúng; bài "dữ liệu thật" dựng cái còn thiếu (trong giao dịch của lớp) để kế
+	hoạch có việc mà làm, như trên site test dựng từ dữ liệu production.
+	"""
+	for name in load_matrix().rules["retired_roles"]:
+		if not frappe.db.exists("Role", name):
+			frappe.get_doc({"doctype": "Role", "role_name": name, "desk_access": 1}).insert(
+				ignore_permissions=True
+			)
 
 
 def plain(lines):
@@ -59,6 +72,8 @@ class TestCutover(FrappeTestCase):
 	# -- dry run -----------------------------------------------------------------------------
 
 	def test_dry_run_on_real_data_writes_nothing(self):
+		require_rbac(self)
+		dung_vai_tro_cu()
 		before = snapshot()
 		real_sql = frappe.db.sql
 
@@ -148,6 +163,7 @@ class TestCutover(FrappeTestCase):
 		return doc.name
 
 	def test_remap_write_paths_and_idempotency(self):
+		require_rbac(self)
 		if frappe.db.count("Bank Account"):
 			self.skipTest("site có Bank Account thật — test này cần bảng rỗng")
 		tag = frappe.generate_hash(length=6)
@@ -188,6 +204,7 @@ class TestCutover(FrappeTestCase):
 		self.assertEqual(plain(cutover.remap_workflow_states(False, None, targets)), [])
 
 	def test_approved_bank_accounts(self):
+		require_rbac(self)
 		if frappe.db.count("Bank Account"):
 			self.skipTest("site có Bank Account thật")
 		name = self.make_bank_account(f"ok-{frappe.generate_hash(length=6)}")
@@ -272,6 +289,7 @@ class TestCutover(FrappeTestCase):
 
 	def test_real_cutover_t35(self):
 		require_test_site(self)
+		dung_vai_tro_cu()
 		lines = cutover.run(dry_run=0)
 		self.assertTrue(lines)
 		self.assertEqual(frappe.db.get_value("Role", "COO", "disabled"), 1)

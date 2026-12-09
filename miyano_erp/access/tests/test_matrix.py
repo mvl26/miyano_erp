@@ -2,6 +2,7 @@ import json
 import tempfile
 from pathlib import Path
 
+import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.access.permissions.cells import MatrixError
@@ -73,6 +74,7 @@ class TestSiteInfo(FrappeTestCase):
 	def test_from_db(self):
 		s = SiteInfo.from_db()
 		self.assertTrue(s.doctypes["Purchase Order"].is_submittable)
-		self.assertNotIn("Asset Repair", s.doctypes)
+		# DocType không có trên site thì không có trong SiteInfo (site gốc không có Asset Repair; ERPNext gốc có).
+		self.assertEqual("Asset Repair" in s.doctypes, bool(frappe.db.exists("DocType", "Asset Repair")))
 		self.assertFalse(s.doctypes["Purchase Order"].custom)
 		self.assertTrue(s.reports)

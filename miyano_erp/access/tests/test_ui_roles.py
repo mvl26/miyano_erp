@@ -151,8 +151,10 @@ class TestUiRoles(FrappeTestCase):
 		self.assertEqual(workspace_roles("Home"), ["Employee"])
 
 	def test_unlisted_page_untouched(self):
+		# So trước/sau: trên site đã đồng bộ ma trận thật, "team-updates" đã có vai trò khoá (LK).
+		truoc = custom_roles("page", "team-updates")
 		sync_page_roles(self.m)
-		self.assertEqual(custom_roles("page", "team-updates"), [])
+		self.assertEqual(custom_roles("page", "team-updates"), truoc)
 
 	def test_workspace_roles(self):
 		warnings = sync_workspace_roles(self.m)
