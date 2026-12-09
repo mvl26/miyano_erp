@@ -937,6 +937,8 @@ before_tests = [
 	"miyano_erp.access.core_patches.apply",
 	# Miyano Core: bản vá địa chỉ chứng từ bán (test Lấy hàng PDA của Warehouse Operations cần).
 	"miyano_erp.miyano_core.core_patches.apply",
+	# Mã vật tư V1.7: luồng mua hàng lõi đọc NCC mặc định ở Supplier Items.
+	"miyano_erp.miyano_material_code.core_patches.apply",
 ]
 
 # Overriding Methods
@@ -1003,6 +1005,9 @@ before_request = [
 	# Miyano Core: giữ chuỗi địa chỉ chứng từ đang có khi lấy lại thông tin đối tác
 	# (`miyano_erp/miyano_core/core_patches.py`).
 	"miyano_erp.miyano_core.core_patches.apply",
+	# Mã vật tư V1.7 (`miyano_erp/miyano_material_code/core_patches.py`): PO, Yêu cầu vật tư, Kế
+	# hoạch sản xuất, báo cáo so sánh báo giá đọc NCC mặc định ở dòng tích của Supplier Items.
+	"miyano_erp.miyano_material_code.core_patches.apply",
 ]
 # Miyano Core: chèn nút "Về ERP" vào trang Raven toàn trang (/raven/...). Trang Raven không
 # nạp JS của Desk; chèn ở đây thì không phải sửa / build lại app Raven.
@@ -1012,7 +1017,11 @@ after_request = ["miyano_erp.miyano_core.raven.add_back_to_erp_button"]
 # ----------
 # before_job = ["miyano_erp.utils.before_job"]
 # after_job = ["miyano_erp.utils.after_job"]
-before_job = ["miyano_erp.access.core_patches.apply", "miyano_erp.miyano_core.core_patches.apply"]
+before_job = [
+	"miyano_erp.access.core_patches.apply",
+	"miyano_erp.miyano_core.core_patches.apply",
+	"miyano_erp.miyano_material_code.core_patches.apply",
+]
 
 # User Data Protection
 # --------------------

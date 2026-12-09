@@ -18,6 +18,7 @@ Site còn chạy erpnext của fork thì erpnext đã tự chạy quy tắc: m�
 from frappe import _
 
 from miyano_erp.miyano_material_code import is_active, item_code_rule
+from miyano_erp.miyano_material_code.default_supplier import take_default_supplier_from_item_defaults
 
 
 def item_before_naming(doc, method=None):
@@ -27,6 +28,9 @@ def item_before_naming(doc, method=None):
 
 def item_validate(doc, method=None):
 	if is_active():
+		# NCC mặc định chỉ khai ở Supplier Items (V1.7): giá trị còn tới qua ô cũ của Item
+		# Defaults (Data Import, API, Nhóm hàng) được chuyển sang trước khi ghép mã.
+		take_default_supplier_from_item_defaults(doc)
 		item_code_rule.validate_item(doc)
 
 

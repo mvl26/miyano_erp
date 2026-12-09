@@ -31,6 +31,8 @@ miyano_erp.patches.v1_0.setup_debt_reconciliation
 # Đối chiếu công nợ: workspace đổi tên trùng tiêu đề như site chính, xoá bản ghi tên cũ.
 miyano_erp.patches.v1_0.doi_ten_workspace_doi_chieu_cong_no
 miyano_erp.patches.v1_0.mark_default_item_supplier
+# Mã vật tư V1.7: NCC mặc định chỉ khai ở bảng Supplier Items (sau mark_default_item_supplier).
+miyano_erp.patches.v1_0.move_default_supplier_to_item_supplier
 # Mua bán: gắn module cho Custom Field / Property Setter dựng khi còn thiếu Module Def.
 miyano_erp.patches.v1_0.gan_module_tuy_bien_mua_ban
 miyano_erp.supply_notification.patches.v1_0.gieo_lan_dau
