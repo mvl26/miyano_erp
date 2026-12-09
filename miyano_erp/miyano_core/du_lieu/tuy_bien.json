@@ -1,0 +1,323 @@
+{
+ "custom_fields": {
+  "Employee": [
+   {
+    "fieldname": "so_nguoi_phu_thuoc",
+    "fieldtype": "Int",
+    "label": "Số người phụ thuộc",
+    "insert_after": "salary_mode"
+   },
+   {
+    "fieldname": "luong_dong_bhxh",
+    "fieldtype": "Currency",
+    "label": "Lương đóng BHXH",
+    "precision": "0",
+    "insert_after": "so_nguoi_phu_thuoc"
+   },
+   {
+    "fieldname": "ma_chinh_sach_bhxh",
+    "fieldtype": "Select",
+    "label": "Mã chính sách BHXH",
+    "options": "vn-standard-gross\nvn-net-to-gross",
+    "insert_after": "luong_dong_bhxh"
+   },
+   {
+    "fieldname": "tax_id",
+    "fieldtype": "Data",
+    "label": "Tax ID",
+    "insert_after": "bank_name"
+   }
+  ],
+  "Batch": [
+   {
+    "fieldname": "batch_bar_code",
+    "fieldtype": "Barcode",
+    "label": "Batch Bar Code",
+    "insert_after": "sb_batch"
+   },
+   {
+    "fieldname": "item_bar_code",
+    "fieldtype": "Barcode",
+    "label": "Item Bar Code",
+    "insert_after": "batch_id"
+   }
+  ],
+  "Warehouse": [
+   {
+    "fieldname": "barcode_nxld",
+    "fieldtype": "Barcode",
+    "label": "Bar Code",
+    "insert_after": "warehouse_name"
+   }
+  ],
+  "Quality Feedback Template Parameter": [
+   {
+    "fieldname": "mô_tả",
+    "fieldtype": "Data",
+    "label": "Mô tả",
+    "insert_after": "parameter"
+   }
+  ]
+ },
+ "property_setters": [
+  {
+   "doc_type": "Employee",
+   "field_name": null,
+   "property": "autoname",
+   "value": "naming_series:employee_number",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": null,
+   "property": "max_attachments",
+   "value": "20",
+   "property_type": "Int"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": null,
+   "property": "track_changes",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Employee",
+   "field_name": "marital_status",
+   "property": "options",
+   "value": "\nSingle\nMarried",
+   "property_type": "Text"
+  },
+  {
+   "doc_type": "Lead",
+   "field_name": "status",
+   "property": "options",
+   "value": "\nLead\nOpen\nReplied\nOpportunity\nQuotation\nLost Quotation\nInterested\nConverted\nDo Not Contact",
+   "property_type": "Text"
+  },
+  {
+   "doc_type": "Lead",
+   "field_name": "type",
+   "property": "default",
+   "value": "Client",
+   "property_type": "Text"
+  },
+  {
+   "doc_type": "Lead",
+   "field_name": "request_type",
+   "property": "default",
+   "value": "Product Enquiry",
+   "property_type": "Text"
+  },
+  {
+   "doc_type": "Maintenance Schedule Detail",
+   "field_name": "sales_person",
+   "property": "label",
+   "value": "Employee",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Project",
+   "field_name": "is_active",
+   "property": "label",
+   "value": "Đang hoạt động",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Project",
+   "field_name": "expected_start_date",
+   "property": "label",
+   "value": "Ngày dự kiến bắt đầu",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Project",
+   "field_name": "expected_end_date",
+   "property": "label",
+   "value": "Ngày dự kiến kết thúc",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Project",
+   "field_name": "priority",
+   "property": "label",
+   "value": "Mức độ ưu tiên",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Project",
+   "field_name": "department",
+   "property": "label",
+   "value": "Khoa/phòng",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Project",
+   "field_name": "customer_details",
+   "property": "label",
+   "value": "Thông tin chi tiết về khách hàng",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Project",
+   "field_name": "users_section",
+   "property": "label",
+   "value": "Người dùng",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Project",
+   "field_name": "cost_center",
+   "property": "label",
+   "value": "Trung tâm chi phí mặc định",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Project",
+   "field_name": "users",
+   "property": "description",
+   "value": "Dự án sẽ hiển thị trên website cho những người dùng này\n",
+   "property_type": "Text"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "subject",
+   "property": "bold",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "subject",
+   "property": "length",
+   "value": "140",
+   "property_type": "Int"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "sb_timeline",
+   "property": "label",
+   "value": "Bảng công",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "exp_start_date",
+   "property": "label",
+   "value": "Ngày dự kiến bắt đầu",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "expected_time",
+   "property": "label",
+   "value": "Thời gian dự kiến (tính theo giờ)",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "exp_end_date",
+   "property": "label",
+   "value": "Ngày dự kiến kết thúc",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "description",
+   "property": "reqd",
+   "value": "1",
+   "property_type": "Check"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "depends_on",
+   "property": "depends_on",
+   "value": "eval:doc.is_group==1",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "depends_on",
+   "property": "label",
+   "value": "Các công việc phụ thuộc",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "completed_by",
+   "property": "mandatory_depends_on",
+   "value": "eval: doc.status == \"Completed\"",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Task",
+   "field_name": "is_template",
+   "property": "label",
+   "value": "Là mẫu",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Timesheet",
+   "field_name": "employee_detail",
+   "property": "label",
+   "value": "Chi tiết về nhân viên",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Timesheet",
+   "field_name": "time_logs",
+   "property": "label",
+   "value": "Bảng công",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Timesheet",
+   "field_name": "total_billed_hours",
+   "property": "label",
+   "value": "Tổng số giờ tính phí",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Timesheet",
+   "field_name": "total_billable_amount",
+   "property": "label",
+   "value": "Tổng số tiền tính phí (VND)",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Timesheet Detail",
+   "field_name": "is_billable",
+   "property": "label",
+   "value": "Có tính phí",
+   "property_type": "Data"
+  },
+  {
+   "doc_type": "Asset",
+   "field_name": "purchase_invoice_item",
+   "property": "fieldtype",
+   "value": "Link",
+   "property_type": "Select"
+  },
+  {
+   "doc_type": "Share Balance",
+   "field_name": "rate",
+   "property": "fieldtype",
+   "value": "Currency",
+   "property_type": "Select"
+  },
+  {
+   "doc_type": "Share Balance",
+   "field_name": "amount",
+   "property": "fieldtype",
+   "value": "Currency",
+   "property_type": "Select"
+  },
+  {
+   "doc_type": "Accounts Settings",
+   "field_name": "enable_common_party_accounting",
+   "property": "description",
+   "value": "Learn about Common Party",
+   "property_type": "Text"
+  }
+ ]
+}

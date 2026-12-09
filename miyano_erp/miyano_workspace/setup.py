@@ -20,6 +20,11 @@ Quy tắc gieo, chạy ở lúc cài và mọi lần migrate:
 Thẻ số, biểu đồ, bảng điều khiển, khối HTML: chỉ tạo cái còn thiếu; cái nào đọc DocType / báo cáo
 chưa có trên site thì bỏ qua cho tới khi có.
 
+Workspace chuẩn của erpnext mà site chính KHÔNG có ("ERPNext Settings", "ERPNext Integrations" — bản
+erpnext đã sửa bỏ tệp của chúng): erpnext gốc tạo lại ở mỗi lần migrate, nên xoá lại mỗi lần
+(`bo_workspace_thua`). Riêng "Selling" thì site chính CÓ và đang hiện ("Bán hàng" của bản đã sửa
+đang ẩn), nên được gieo như các workspace chuẩn khác.
+
 Vai trò trên workspace chép theo site chính (bỏ vai trò chưa có trên site). Khi bật RBAC, module
 Access đặt lại vai trò workspace theo ma trận phân quyền.
 """
@@ -42,6 +47,8 @@ COT_SO_SANH = {
 	"quick_lists": ("document_type", "label"),
 }
 TRUONG_CO_THE_TRONG = ("parent_page", "icon", "indicator_color", "restrict_to_domain")
+# Workspace chuẩn của erpnext không có trên site chính (bản xuất 04/12/2026): xoá sau mỗi lần migrate.
+WORKSPACE_BO = ("ERPNext Settings", "ERPNext Integrations")
 
 
 def du_lieu(ten) -> list:
@@ -78,6 +85,7 @@ def gieo() -> dict:
 			"dashboards": gieo_bang_dieu_khien(),
 		}
 		ket_qua.update(gieo_workspace())
+		ket_qua["workspaces_xoa"] = bo_workspace_thua()
 	finally:
 		frappe.flags.in_migrate = co_cu
 	if any(ket_qua.values()):
@@ -221,3 +229,21 @@ def gieo_workspace() -> dict:
 			_ghi(row, frappe.get_doc("Workspace", ten))
 			thay.append(ten)
 	return {"workspaces_tao": tao, "workspaces_thay": thay}
+
+
+def bo_workspace_thua() -> list:
+	"""Xoá workspace trong `WORKSPACE_BO` mà migrate vừa tạo lại từ tệp của erpnext gốc.
+
+	Chỉ chạy trong lúc cài / migrate / test (`gieo` bật cờ `in_migrate`): ngoài các lúc đó, ở chế độ
+	developer Frappe xoá luôn thư mục workspace trong app erpnext (`Workspace.after_delete`).
+	"""
+	from frappe.desk.doctype.workspace.workspace import disable_saving_as_public
+
+	if not disable_saving_as_public():
+		return []
+	da_xoa = []
+	for ten in WORKSPACE_BO:
+		if frappe.db.exists("Workspace", {"name": ten, "public": 1}):
+			frappe.delete_doc("Workspace", ten, ignore_permissions=True, force=True)
+			da_xoa.append(ten)
+	return da_xoa

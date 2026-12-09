@@ -53,7 +53,7 @@ class TestUiRoles(FrappeTestCase):
 		cls.m = small_matrix()
 		cls.m.reports = {"Accounts Receivable": ["SU"], "Stock Balance": ["AM", "PRU"]}
 		cls.m.pages = {"lay-hang-pda": ["STU", "STM", "PDA"], "no-such-page-zz": ["EMP"]}
-		cls.m.workspaces = {"Home": ["EMP"], "Doi Chieu Cong No": ["AU"], "No Such Workspace ZZ": ["EMP"]}
+		cls.m.workspaces = {"Home": ["EMP"], "Đối chiếu công nợ": ["AU"], "No Such Workspace ZZ": ["EMP"]}
 		cls.locked = sync_report_roles(cls.m, cls.site)
 
 	@classmethod
@@ -159,7 +159,7 @@ class TestUiRoles(FrappeTestCase):
 	def test_workspace_roles(self):
 		warnings = sync_workspace_roles(self.m)
 		self.assertEqual(workspace_roles("Home"), ["Employee"])
-		self.assertEqual(workspace_roles("Doi Chieu Cong No"), ["Accounts User"])
+		self.assertEqual(workspace_roles("Đối chiếu công nợ"), ["Accounts User"])
 		self.assertEqual(len(warnings), 1)
 		self.assertIn("No Such Workspace ZZ", warnings[0])
 

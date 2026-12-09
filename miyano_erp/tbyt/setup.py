@@ -239,6 +239,21 @@ def setup_tbyt_masters():
 		_upsert_document_type(spec)
 
 
+def gieo_danh_muc_lan_dau():
+	"""Nạp danh mục khi site CHƯA có loại chứng từ nào (site cài mới).
+
+	Bản erpnext đã sửa nạp danh mục bằng patch `seed_tbyt_document_types`; miyano_erp có hàm nạp
+	nhưng chưa gọi ở đâu, nên site cài mới không có danh mục. Site đã có danh mục (site chạy bản
+	đã sửa, kể cả khi cài miyano_erp lên đó) thì KHÔNG đụng: `setup_tbyt_masters` dựng lại toàn
+	bộ bảng quy tắc, sẽ xoá chỉnh sửa của người dùng. Cập nhật danh mục theo thông tư mới thì gọi
+	thẳng `setup_tbyt_masters`.
+	"""
+	if frappe.db.count(DOCTYPE):
+		return False
+	setup_tbyt_masters()
+	return True
+
+
 def _upsert_document_type(spec):
 	key = spec["document_key"]
 	if frappe.db.exists(DOCTYPE, key):

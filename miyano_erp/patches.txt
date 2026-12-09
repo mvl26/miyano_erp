@@ -28,7 +28,11 @@ miyano_erp.access.patches.chuyen_module_access
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
 miyano_erp.patches.v1_0.setup_debt_reconciliation
+# Đối chiếu công nợ: workspace đổi tên trùng tiêu đề như site chính, xoá bản ghi tên cũ.
+miyano_erp.patches.v1_0.doi_ten_workspace_doi_chieu_cong_no
 miyano_erp.patches.v1_0.mark_default_item_supplier
+# Mã vật tư V1.7: NCC mặc định chỉ khai ở bảng Supplier Items (sau mark_default_item_supplier).
+miyano_erp.patches.v1_0.move_default_supplier_to_item_supplier
 # Mua bán: gắn module cho Custom Field / Property Setter dựng khi còn thiếu Module Def.
 miyano_erp.patches.v1_0.gan_module_tuy_bien_mua_ban
 miyano_erp.supply_notification.patches.v1_0.gieo_lan_dau
@@ -61,3 +65,7 @@ miyano_erp.miyano_hr.patches.v1_0.tat_script_cu
 miyano_erp.miyano_hr.patches.v1_0.gieo_lan_dau
 # Đào tạo: tắt 8 Client Script cũ.
 miyano_erp.miyano_education.patches.v1_0.tat_script_cu
+# Miyano Core: tắt hai Server Script email cũ (logic đã vào miyano_core/email_guard.py).
+miyano_erp.miyano_core.patches.v1_0.tat_script_email_cu
+# TBYT: danh mục loại chứng từ cho site đã cài app trước khi after_install nạp (site có rồi thì bỏ qua).
+miyano_erp.patches.v1_0.seed_tbyt_document_types

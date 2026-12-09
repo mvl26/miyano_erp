@@ -3,10 +3,12 @@
 """Workspace của site chính: nội dung như bản xuất, quy tắc tạo / thay / không đụng, và mở được."""
 
 import json
+import os
 import re
 
 import frappe
 from frappe.desk.desktop import get_desktop_page
+from frappe.modules.import_file import import_file_by_path
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.miyano_workspace import setup
@@ -38,7 +40,7 @@ class TestWorkspace(FrappeTestCase):
 		self.addCleanup(frappe.db.rollback, save_point="ws_test")
 
 	def test_du_lieu_dung_pham_vi(self):
-		self.assertEqual(len(self.workspaces), 35)
+		self.assertEqual(len(self.workspaces), 36)
 		self.assertGreaterEqual(len(self.ap_dung), 21)  # site chỉ có erpnext
 		for w in self.workspaces:
 			self.assertEqual((w["public"], w.get("for_user")), (1, None), w["name"])
@@ -156,6 +158,40 @@ class TestWorkspace(FrappeTestCase):
 		for w in self.ap_dung:
 			trang = get_desktop_page(json.dumps({"name": w["name"], "title": w["title"], "public": 1}))
 			self.assertIn("cards", trang, w["name"])
+
+	def test_selling_hien_ban_hang_khong_gieo(self):
+		"""Site chính: "Selling" đang hiện, "Bán hàng" (bản erpnext đã sửa) ẩn; Support ẩn."""
+		ten = {w["name"]: w for w in self.workspaces}
+		self.assertEqual(ten["Selling"]["is_hidden"], 0)
+		self.assertEqual(ten["Support"]["is_hidden"], 1)
+		self.assertNotIn("Bán hàng", ten)
+		for bo in setup.WORKSPACE_BO:
+			self.assertNotIn(bo, ten)
+
+	def test_xoa_lai_workspace_thua_khi_migrate_tao_lai(self):
+		"""Mỗi lần migrate, erpnext gốc nhập lại "ERPNext Settings" (chưa có trong database)."""
+		tep = frappe.get_app_path(
+			"erpnext", "setup", "workspace", "erpnext_settings", "erpnext_settings.json"
+		)
+		if not os.path.isfile(tep):
+			self.skipTest("erpnext đang cài không có workspace ERPNext Settings")
+		import_file_by_path(tep, force=True)
+		self.assertTrue(frappe.db.exists("Workspace", "ERPNext Settings"))
+		self.assertIn("ERPNext Settings", setup.gieo()["workspaces_xoa"])
+		self.assertFalse(frappe.db.exists("Workspace", "ERPNext Settings"))
+		self.assertTrue(frappe.db.exists("Workspace", "Selling"))
+		# Không đụng tệp của app erpnext.
+		self.assertTrue(os.path.isfile(tep))
+
+	def test_khong_xoa_ngoai_luc_cai_hay_migrate(self):
+		"""Ngoài cài / migrate / test, xoá workspace công khai ở chế độ developer sẽ xoá cả thư mục
+		workspace trong app erpnext: `bo_workspace_thua` khi đó không làm gì."""
+		co_cu = frappe.flags.in_test
+		frappe.flags.in_test = False
+		try:
+			self.assertEqual(setup.bo_workspace_thua(), [])
+		finally:
+			frappe.flags.in_test = co_cu
 
 	def _du_lieu(self, ten):
 		return next(w for w in self.workspaces if w["name"] == ten)
