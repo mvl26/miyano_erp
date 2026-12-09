@@ -9,6 +9,8 @@ Mỗi phương thức gọi phương thức gốc rồi thêm đúng phần Miya
   khoản HR/lương 141, 334 (b341a73) — cuối phương thức như bản cũ.
 - `_set_default_account`: chọn theo số hiệu tài khoản để kết quả cố định (4a144fe).
 - `on_trash`: xoá dòng Asset Category Account của công ty bị xoá (0c56b01).
+- `create_default_departments`: bộ phòng ban chuẩn tiếng Việt thay bộ tiếng Anh (74c0e2f).
+  Không phải kế toán, nhưng Company chỉ có MỘT lớp override nên đặt ở đây.
 
 Nạp controller này cũng áp các bản vá lõi của app (tạo công ty theo TT99 cần chúng).
 """
@@ -95,6 +97,24 @@ class MiyanoCompany(Company):
 
 		if account:
 			self.db_set(fieldname, account)
+
+	def create_default_departments(self):
+		"""Thay hẳn phương thức gốc (bản đã sửa cũng thay danh sách bản ghi, giữ cách tạo):
+		cấu hình theo phòng ban (thông báo chuỗi cung ứng...) tra phòng theo danh mục chuẩn."""
+		from frappe.desk.page.setup_wizard.setup_wizard import make_records
+		from frappe.utils.nestedset import rebuild_tree
+
+		from miyano_erp.supply_notification.department_catalog import default_department_records
+
+		records = default_department_records(self.name)
+
+		# Như bản gốc: gốc cây trước, có cập nhật nested set; phần còn lại tắt rồi dựng lại cây.
+		make_records(records[:1])
+
+		frappe.local.flags.ignore_update_nsm = True
+		make_records(records)
+		frappe.local.flags.ignore_update_nsm = False
+		rebuild_tree("Department", "parent_department")
 
 	def on_trash(self):
 		super().on_trash()
