@@ -20,10 +20,7 @@ bản đã sửa và site dựng bằng ERPNext gốc 15.83 + miyano_erp (xem m�
 | 37 thuộc tính: nhãn tiếng Việt Project/Task/Timesheet, Task bắt buộc mô tả, 20 tệp đính kèm, theo dõi thay đổi; Lead; Employee; Asset; Share Balance tiền tệ... | DocType JSON | `du_lieu/tuy_bien.json` → Property Setter |
 | Task: Phòng ban ngay sau Dự án | DocType JSON | Property Setter `field_order` (`setup.dam_bao_thu_tu_task`) |
 | General Ledger không có dòng tổng tự động | `general_ledger.json` | `setup.tat_dong_tong_so_cai` |
-| 13 workspace đã chỉnh (Accounting, Buying, Stock, CRM, Home...), workspace "Bán hàng" thay "Selling" | `*/workspace/*.json` | `workspace/` (Frappe tự đồng bộ) |
-| Bỏ workspace "Selling", "ERPNext Settings", "ERPNext Integrations" | xoá tệp | `setup.bo_workspace_goc` (mỗi lần migrate) |
-| Ẩn workspace Support | `support.json` | `setup.an_workspace` (chỉ lúc cài app: Frappe giữ `is_hidden` trong database khi nhập tệp) |
-| Báo cáo "Today task", biểu đồ "Project Summary" | `projects/report`, `projects/dashboard_chart` | `report/`, `dashboard_chart/` |
+| Biểu đồ "Project Summary" | `projects/dashboard_chart` | `dashboard_chart/` |
 | Bản dịch tiếng Việt: 8.058 câu bản đã sửa thêm hoặc dịch khác ERPNext gốc | `translations/vi.csv` | `miyano_erp/translations/vi.csv` |
 
 Cùng nhánh, ngoài module này:
@@ -33,7 +30,6 @@ Cùng nhánh, ngoài module này:
   (DocType mồ côi); dữ liệu còn trong bảng nhưng không mở được.
 - Công ty mới nhận bộ phòng ban chuẩn tiếng Việt (`MiyanoCompany.create_default_departments`,
   danh mục ở `supply_notification/department_catalog.py`).
-- TBYT: `before_install` nhường Module Def "TBYT" (nhánh `fix/tbyt-cai-app-tren-site-cu`).
 
 ## Cách dựng
 
@@ -42,11 +38,10 @@ Cùng nhánh, ngoài module này:
   Setter có sẵn chỉ được gắn module Miyano Core khi **cùng giá trị** với bản đã sửa; khác giá trị
   là tuỳ biến của người dùng, gắn module app thì `uninstall-app miyano_erp` sẽ xoá nó. Tên app chỉ
   đổi khi đang là "ERPNext" hoặc trống.
-- Workspace, báo cáo, biểu đồ giữ nguyên `modified` của bản đã sửa (riêng "Today task" đổi
-  module sang Miyano Core nên đặt `modified` mới). Frappe chỉ nhập tệp mới hơn bản trong
-  database: site đang chạy giữ bản của mình (kể cả bản đã chỉnh trên giao diện), site mới
-  nhận bản của Miyano. `tests/test_dong_bo.py` đỏ khi ERPNext gốc ra bản mới hơn cho cùng
-  workspace — khi đó gộp thay đổi của bản gốc vào tệp trong app và đặt `modified` mới hơn.
+- Biểu đồ "Project Summary" giữ nguyên `modified` của bản đã sửa. Frappe chỉ nhập tệp mới hơn
+  bản trong database: site đang chạy giữ bản của mình, site mới nhận bản của Miyano.
+  `tests/test_dong_bo.py` đỏ khi ERPNext gốc ra bản mới hơn — khi đó gộp thay đổi của bản gốc
+  vào tệp trong app và đặt `modified` mới hơn.
 - Bản vá địa chỉ: so sha256 mã nguồn 3 hàm gốc (ERPNext v15.83.0). Khác mã băm thì KHÔNG vá
   và in lỗi; `tests/test_core_patches.py` đỏ. Áp ở `before_request`, `before_job`,
   `before_tests`; lệnh chạy tay gọi `miyano_erp.miyano_core.core_patches.apply()` trước.
@@ -73,17 +68,19 @@ Cùng nhánh, ngoài module này:
   defaults" của Customize Form (xoá mọi tuỳ biến của Task).
   Property Setter "Task-subject-length" của site gốc cùng giá trị với bản đã sửa.
 - Hai Server Script email cũ bị tắt (không xoá) ở patch `tat_script_email_cu`.
-- Workspace "Selling" / "ERPNext Settings" / "ERPNext Integrations" bị xoá ở mỗi lần migrate
-  (ERPNext gốc tạo lại chúng mỗi lần).
-- Workspace Home trỏ tới 4 khối HTML (chấm công, sinh nhật...) chỉ có trong database
-  production; bản đã sửa cũng không mang theo. Site mới: trang Home vẫn mở, khối thiếu không
-  hiện (đã thử với người dùng thường và Administrator).
 
 ## KHÔNG nằm trong module này
 
+- **Workspace** (13 workspace chuẩn đã chỉnh, Support ẩn, bỏ "ERPNext Settings" / "ERPNext
+  Integrations"): module **Miyano Workspace**, theo bản xuất site chính 04/12/2026 — mới hơn
+  bản đã sửa (ví dụ Buying ở site chính có 17 lối tắt, bản đã sửa có 7). Site chính dùng
+  "Selling" (đang hiện), "Bán hàng" của bản đã sửa đang ẩn, nên không gieo "Bán hàng" và không
+  xoá "Selling". Financial Reports trên site chính giống hệt bản gốc, không cần gieo.
+- **Báo cáo "Today task"**: module **Miyano Reports** gieo theo site chính (báo cáo không chuẩn,
+  `prepared_report = 1`, cùng câu truy vấn với bản đã sửa).
 - Workspace "Thong Bao": module Thông báo đã cố ý bỏ (patch `xoa_workspace_thong_bao`).
-- Báo cáo "Doi Chieu Mua Vao Ban Ra" và trang `doi-chieu-mua-ban`: chưa chuyển, chờ người phụ
-  trách quyết định.
+- Báo cáo "Doi Chieu Mua Vao Ban Ra" và trang `doi-chieu-mua-ban`: module **Miyano Debt
+  Reconciliation**.
 - Bộ chỉnh workspace "Đối chiếu công nợ", mẫu in BB DCCN: module Đối chiếu công nợ.
 - Không chuyển: `add_to_apps_screen` (tên, logo ô app ERPNext), chữ "ERPNext" trong
   onboarding / form tour, `ja.csv`, bỏ hook `get_site_info` (app khác không gỡ được hook của
@@ -93,7 +90,7 @@ Cùng nhánh, ngoài module này:
 
 - `tests/test_cau_truc.py`: trường, Property Setter có hiệu lực trên meta (trừ tuỳ biến của người
   dùng có từ trước, phải giữ giá trị và không bị gắn module app), cột Share Balance
-  là decimal, thứ tự Task, General Ledger, workspace bị xoá lại sau khi migrate tạo lại, tên
+  là decimal, thứ tự Task, General Ledger, tên
   app, menu trợ giúp, chân email, Connections hóa đơn bán, hook email; chạy lại không tạo thêm.
 - `tests/test_core_patches.py`, `tests/test_dong_bo.py`, `tests/test_branding.py`,
   `tests/test_raven.py`, `tests/test_email_guard.py` (ba tệp cuối chuyển từ bản đã sửa).

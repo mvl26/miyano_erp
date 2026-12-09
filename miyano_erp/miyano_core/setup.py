@@ -10,10 +10,13 @@ Nguồn đều lấy từ bản erpnext đã sửa (commit 95890ea), không vi�
   hrms đọc qua `fetch_from`; mã vạch Batch, Warehouse; mô tả tham số mẫu phản hồi chất
   lượng) và 37 Property Setter (nhãn tiếng Việt Project/Task/Timesheet, Task bắt buộc mô
   tả, Lead, Share Balance tiền tệ...).
-- Thư mục `workspace/`, `report/`, `dashboard_chart/` — Frappe tự đồng bộ khi migrate (so
-  `modified`): 13 workspace đã chỉnh, workspace "Bán hàng" thay "Selling", báo cáo
-  "Today task", biểu đồ "Project Summary". Các tệp giữ `modified` của bản đã sửa nên site
-  đang chạy không bị ghi đè; `tests/test_dong_bo.py` canh khi ERPNext gốc ra bản mới hơn.
+- Thư mục `dashboard_chart/` — biểu đồ "Project Summary", Frappe tự đồng bộ khi migrate (so
+  `modified`). Tệp giữ `modified` của bản đã sửa nên site đang chạy không bị ghi đè;
+  `tests/test_dong_bo.py` canh khi ERPNext gốc ra bản mới hơn.
+
+Workspace (kể cả bỏ "ERPNext Settings" / "ERPNext Integrations", Support ẩn) và báo cáo "Today
+task" KHÔNG ở đây: module Miyano Workspace / Miyano Reports gieo chúng theo bản xuất site chính
+04/12/2026, mới hơn bản đã sửa (site chính giữ "Selling" đang hiện, "Bán hàng" đang ẩn).
 
 `dam_bao_cau_truc` chạy khi cài app và mỗi lần migrate, CHỈ TẠO CÁI CÒN THIẾU; cái đã có
 (kể cả do người dùng chỉnh qua Customize Form) thì không ghi đè.
@@ -29,13 +32,6 @@ from miyano_erp.miyano_core import branding
 
 MODULE = "Miyano Core"
 THU_MUC = os.path.dirname(__file__)
-
-# Workspace ERPNext gốc tạo lại mỗi lần migrate mà bản đã sửa không có: "Selling" đổi thành
-# "Bán hàng" (commit 9502d9b), hai cái còn lại bản đã sửa bỏ từ đầu.
-WORKSPACE_BO = ("Selling", "ERPNext Settings", "ERPNext Integrations")
-# Workspace bản đã sửa ẩn. Frappe giữ `is_hidden` đang có trong database khi nhập tệp
-# workspace (`import_file.ignore_values`), nên tệp trong `workspace/` không ẩn được.
-WORKSPACE_AN = ("Support",)
 
 # Thuộc tính đổi kiểu / độ dài cột: tạo Property Setter xong phải cập nhật bảng.
 THUOC_TINH_DOI_COT = ("fieldtype", "length")
@@ -54,7 +50,6 @@ def after_install():
 	from miyano_erp.miyano_core.patches.v1_0 import tat_script_email_cu
 
 	dam_bao_cau_truc()
-	an_workspace()
 	tat_script_email_cu.execute()
 
 
@@ -78,7 +73,6 @@ def dam_bao_cau_truc():
 	dam_bao_thu_tu_task()
 	tat_dong_tong_so_cai()
 	branding.dam_bao_nhan_dien()
-	bo_workspace_goc()
 	frappe.clear_cache()
 
 
@@ -180,28 +174,3 @@ def tat_dong_tong_so_cai():
 	general_ledger.json). Báo cáo chuẩn không có Property Setter nên đặt thẳng giá trị."""
 	if frappe.db.get_value("Report", "General Ledger", "add_total_row"):
 		frappe.db.set_value("Report", "General Ledger", "add_total_row", 0, update_modified=False)
-
-
-# ---------------------------------------------------------------- workspace
-
-
-def an_workspace():
-	"""Ẩn workspace như bản đã sửa. Chỉ lúc cài app: về sau người quản trị hiện lại thì giữ."""
-	for ten in WORKSPACE_AN:
-		if frappe.db.get_value("Workspace", {"name": ten, "public": 1}, "is_hidden") == 0:
-			frappe.db.set_value("Workspace", ten, "is_hidden", 1, update_modified=False)
-
-
-def bo_workspace_goc():
-	"""Xoá workspace ERPNext gốc mà bản đã sửa không có (xem `WORKSPACE_BO`).
-
-	Chỉ chạy khi cài app / migrate / test: ngoài các lúc đó, ở chế độ developer Frappe xoá
-	luôn thư mục workspace trong app erpnext (`Workspace.after_delete`).
-	"""
-	from frappe.desk.doctype.workspace.workspace import disable_saving_as_public
-
-	if not disable_saving_as_public():
-		return
-	for ten in WORKSPACE_BO:
-		if frappe.db.exists("Workspace", {"name": ten, "public": 1}):
-			frappe.delete_doc("Workspace", ten, ignore_permissions=True, force=True)

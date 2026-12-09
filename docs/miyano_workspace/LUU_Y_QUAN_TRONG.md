@@ -7,7 +7,7 @@ dữ liệu (`du_lieu/*.json`) và code gieo (`setup.py`).
 
 | Loại | Số lượng | Ghi chú |
 |---|---|---|
-| Workspace | 35 | 27 workspace chuẩn của app khác đã chỉnh trên site chính, 6 tạo tay, 2 của app bên thứ ba |
+| Workspace | 36 | 28 workspace chuẩn của app khác đã chỉnh trên site chính, 6 tạo tay, 2 của app bên thứ ba |
 | Thẻ số (Number Card) | 41 | Thẻ mà các workspace và bảng điều khiển trên trỏ tới |
 | Biểu đồ (Dashboard Chart) | 37 | Như trên |
 | Bảng điều khiển (Dashboard) | 3 | Quản trị Kho, Quản trị Mua hàng, Quản trị bán hàng |
@@ -15,8 +15,8 @@ dữ liệu (`du_lieu/*.json`) và code gieo (`setup.py`).
 
 Workspace theo nhóm:
 
-- **Chuẩn của erpnext (12):** Accounting, Payables, Receivables, Assets, Buying, CRM, Manufacturing, Projects,
-  Quality, Selling, Home, Stock.
+- **Chuẩn của erpnext (13):** Accounting, Payables, Receivables, Assets, Buying, CRM, Manufacturing, Projects,
+  Quality, Selling, Home, Stock, Support (ẩn như site chính).
 - **Chuẩn của frappe (4):** Tools, Users, Integrations, Website.
 - **Chuẩn của hrms (10):** HR, Employee Lifecycle, Expense Claims, Leaves, Performance, Recruitment,
   Shift & Attendance, Payroll, Salary Payout, Tax & Benefits.
@@ -34,6 +34,17 @@ Workspace theo nhóm:
 4. Workspace thuộc module của app chưa cài → bỏ qua; lần migrate sau khi cài app đó sẽ gieo.
 5. Thẻ số, biểu đồ, bảng điều khiển, khối HTML: chỉ tạo cái còn thiếu. Thẻ / biểu đồ đọc DocType hay báo
    cáo chưa có trên site thì chờ; bảng điều khiển chờ đủ mọi biểu đồ và thẻ số của nó.
+6. Workspace chuẩn của erpnext mà site chính KHÔNG có ("ERPNext Settings", "ERPNext Integrations"; bản
+   erpnext đã sửa bỏ tệp của chúng) → xoá. erpnext gốc tạo lại chúng ở mỗi lần migrate, nên mỗi lần migrate
+   đều xoá lại (`setup.bo_workspace_thua`, chỉ chạy lúc cài / migrate / test để không xoá thư mục
+   workspace của erpnext ở chế độ developer).
+
+## Selling hay "Bán hàng"
+
+Bản erpnext đã sửa đổi workspace "Selling" thành "Bán hàng" (commit 9502d9b), nhưng bản xuất site chính
+ngày 04/12/2026 cho thấy người dùng đang dùng **"Selling" (hiện)**, còn **"Bán hàng" đang ẩn**. Module theo
+site chính: gieo "Selling" như các workspace chuẩn khác, không gieo "Bán hàng", không ẩn hay xoá "Selling".
+Site chính giữ nguyên bản ghi "Bán hàng" (đang ẩn) của mình.
 
 ## Điều cần biết
 
@@ -59,12 +70,13 @@ Workspace theo nhóm:
 - Workspace thuộc phần người khác đang chuyển: Đồ dùng văn phòng, Bếp ăn, Truyền thông nội bộ, Mạng nội bộ.
 - Workspace của app riêng: Kho khách hàng (miyano_portal), Máy quét PDA, Kho tài liệu.
 - Workspace chỉ khác bản gốc ở vai trò (Financial Reports, Build, Welcome Workspace): vai trò do RBAC quản.
-- 15 workspace đang ẩn trên site chính (trừ Project CRMCore) và 2 workspace riêng của cá nhân.
+- 14 workspace đang ẩn trên site chính (trừ Project CRMCore và Support), trong đó có "Bán hàng", và 2
+  workspace riêng của cá nhân.
 - Thẻ số, biểu đồ, khối HTML không được workspace nào ở trên dùng.
 
 ## Kiểm chứng
 
-- `miyano_workspace.tests.test_workspace` (10 test) trên site có hrms + helpdesk và site chỉ có erpnext:
+- `miyano_workspace.tests.test_workspace` (13 test) trên site có hrms + helpdesk và site chỉ có erpnext:
   nội dung từng workspace, từng dòng bảng con, thẻ số / biểu đồ / khối HTML so với bản xuất; gieo lại
   không đổi gì; workspace đã chỉnh không bị thay; workspace còn là bản gốc thì được thay; cái thiếu được
   tạo lại; mọi workspace đã gieo mở được qua API của trang desk.

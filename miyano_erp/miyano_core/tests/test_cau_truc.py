@@ -3,11 +3,9 @@
 """Phần bản erpnext đã sửa ghi thẳng vào lõi, dựng lại bằng `miyano_core.setup`."""
 
 import json
-import os
 
 import frappe
 from frappe.email.email_body import get_footer
-from frappe.modules.import_file import import_file_by_path
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.miyano_core import branding, setup
@@ -96,31 +94,6 @@ class TestCauTruc(FrappeTestCase):
 		truoc = dem()
 		setup.dam_bao_cau_truc()
 		self.assertEqual(dem(), truoc)
-
-	# ------------------------------------------------------------ workspace
-
-	def test_khong_con_workspace_goc_thua(self):
-		for ten in setup.WORKSPACE_BO:
-			self.assertFalse(frappe.db.exists("Workspace", {"name": ten, "public": 1}), ten)
-		self.assertTrue(frappe.db.exists("Workspace", "Bán hàng"))
-
-	def test_an_workspace_nhu_ban_da_sua(self):
-		setup.an_workspace()
-		for ten in setup.WORKSPACE_AN:
-			self.assertEqual(frappe.db.get_value("Workspace", ten, "is_hidden"), 1, ten)
-
-	def test_xoa_lai_khi_migrate_tao_lai(self):
-		"""Mỗi lần migrate, ERPNext gốc nhập lại "Selling" (chưa có trong DB)."""
-		import_file_by_path(
-			frappe.get_app_path("erpnext", "selling", "workspace", "selling", "selling.json"), force=True
-		)
-		self.assertTrue(frappe.db.exists("Workspace", "Selling"))
-		setup.bo_workspace_goc()
-		self.assertFalse(frappe.db.exists("Workspace", "Selling"))
-		# Không đụng tệp của app erpnext.
-		self.assertTrue(
-			os.path.isfile(frappe.get_app_path("erpnext", "selling", "workspace", "selling", "selling.json"))
-		)
 
 	# ------------------------------------------------------------ nhận diện
 

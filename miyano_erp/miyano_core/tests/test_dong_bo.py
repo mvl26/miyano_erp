@@ -1,10 +1,10 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Workspace / báo cáo / biểu đồ chép từ bản erpnext đã sửa vào `miyano_core/`.
+"""Biểu đồ chép từ bản erpnext đã sửa vào `miyano_core/`.
 
 Frappe chỉ nhập các tệp này khi `modified` trong tệp MỚI HƠN bản trong database (không so
-nội dung). Khi ERPNext gốc ra bản mới hơn cho cùng một workspace, migrate nhập bản gốc và
-bỏ qua bản của app — workspace Miyano mất mà không báo gì. Test này đỏ trước: người nâng
+nội dung). Khi ERPNext gốc ra bản mới hơn cho cùng một biểu đồ, migrate nhập bản gốc và
+bỏ qua bản của app — bản Miyano mất mà không báo gì. Test này đỏ trước: người nâng
 cấp gộp thay đổi của bản gốc vào tệp trong app rồi đặt `modified` mới hơn.
 """
 
@@ -16,7 +16,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import get_datetime
 
 THU_MUC = os.path.dirname(os.path.dirname(__file__))
-LOAI = {"workspace": "Workspace", "report": "Report", "dashboard_chart": "Dashboard Chart"}
+LOAI = {"dashboard_chart": "Dashboard Chart"}
 
 
 def tep_cua_app():
@@ -48,9 +48,7 @@ def tep_erpnext(loai, doc):
 class TestDongBo(FrappeTestCase):
 	def test_co_du_tep(self):
 		ten = {(doctype, doc["name"]) for _loai, doctype, _thu_muc, doc in tep_cua_app()}
-		self.assertEqual(len([t for t in ten if t[0] == "Workspace"]), 14)
-		self.assertIn(("Report", "Today task"), ten)
-		self.assertIn(("Dashboard Chart", "Project Summary"), ten)
+		self.assertEqual(ten, {("Dashboard Chart", "Project Summary")})
 
 	def test_thu_muc_dung_ten(self):
 		for _loai, doctype, thu_muc, doc in tep_cua_app():

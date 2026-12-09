@@ -277,8 +277,8 @@ after_install = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: làm tròn VND, tên hàng 500 ký tự, chỉnh form; site mới thì gieo mẫu in MỘT lần.
 	"miyano_erp.miyano_buying_selling.setup.after_install",
-	# Miyano Core: trường / Property Setter bản đã sửa ghi thẳng vào lõi, nhận diện Miyano ERP,
-	# bỏ workspace gốc thừa; tắt hai Server Script email cũ.
+	# Miyano Core: trường / Property Setter bản đã sửa ghi thẳng vào lõi, nhận diện Miyano ERP;
+	# tắt hai Server Script email cũ. Đứng trước Nhân sự: HR đặt thuộc tính cho trường BHXH tạo ở đây.
 	"miyano_erp.miyano_core.setup.after_install",
 	# Cảnh báo hạn dùng: trường "HSD tối thiểu khi xuất" trên Item / Item Group, thẻ số, tắt script cũ.
 	"miyano_erp.expiry_alert.setup.after_install",
@@ -338,8 +338,8 @@ after_migrate = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: chỉ tạo Property Setter / trường tuỳ biến còn thiếu.
 	"miyano_erp.miyano_buying_selling.setup.after_migrate",
-	# Miyano Core: trường / Property Setter còn thiếu, tên app, menu trợ giúp; xoá workspace
-	# "Selling", "ERPNext Settings", "ERPNext Integrations" migrate vừa tạo lại.
+	# Miyano Core: trường / Property Setter còn thiếu, tên app, menu trợ giúp. Đứng trước Nhân sự:
+	# HR đặt thuộc tính cho trường BHXH tạo ở đây.
 	"miyano_erp.miyano_core.setup.after_migrate",
 	# Cảnh báo hạn dùng: chỉ tạo trường tuỳ biến còn thiếu.
 	"miyano_erp.expiry_alert.setup.after_migrate",
@@ -351,7 +351,8 @@ after_migrate = [
 	"miyano_erp.miyano_hr.setup.after_migrate",
 	# Báo cáo: gieo báo cáo còn thiếu (kể cả báo cáo của app vừa được cài thêm).
 	"miyano_erp.miyano_reports.setup.after_migrate",
-	# Workspace: tạo cái còn thiếu; workspace còn là bản gốc của app thì thay bằng bản site chính.
+	# Workspace: tạo cái còn thiếu; workspace còn là bản gốc của app thì thay bằng bản site chính;
+	# xoá "ERPNext Settings", "ERPNext Integrations" migrate vừa tạo lại (site chính không có).
 	"miyano_erp.miyano_workspace.setup.after_migrate",
 	# PHẢI Ở CUỐI: đồng bộ phân quyền RBAC (module Access; cờ `mvl_rbac_enabled`, tắt thì
 	# không làm gì). Ma trận là nguồn quyền duy nhất, nên sync chạy sau mọi hook tự cấp vai
