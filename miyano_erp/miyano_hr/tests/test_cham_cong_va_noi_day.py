@@ -1,83 +1,20 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Người duyệt mặc định của yêu cầu chấm công (so với script gốc), cấu trúc, hook và patch của
-module nhân sự."""
+"""Cấu trúc, DocType và patch của module nhân sự.
 
-import os
+Người duyệt mặc định của yêu cầu chấm công, hợp đồng lao động, API lịch tháng và hai script Travel Request / Expense
+Claim đã chuyển sang app `miyano_hrm` cùng test của chúng (tách hrms, Task 16). Phần ở lại đây là cấu hình, chờ bản
+xuất cấu hình 04/12."""
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from miyano_erp.miyano_hr import cham_cong, setup
+from miyano_erp.miyano_hr import setup
 from miyano_erp.miyano_hr.patches.v1_0 import chuyen_doctype_tuy_bien, tat_script_cu
-from miyano_erp.miyano_hr.tests.chung import chay_goc, nguoi_dung, nhan_vien, script_goc
-
-NGUOI_DUYET = "Yêu cầu chấm công - Người duyệt mặc định Lan"
-HR = "miyano_erp.miyano_hr."
+from miyano_erp.miyano_hr.tests.chung import script_goc
 
 
 class TestChamCongVaNoiDay(FrappeTestCase):
-	def test_nguoi_duyet_mac_dinh_nhu_script_goc(self):
-		if not frappe.db.exists("DocType", "Attendance Request"):
-			self.skipTest("Attendance Request là DocType của app hrms.")
-		nguoi_duyet = nhan_vien("CC Người duyệt", nguoi_dung(cham_cong.APPROVER, "Người duyệt"))
-		thuong = nhan_vien("CC Nhân viên thường")
-
-		def yeu_cau(nv, creation=None, moi=True, san=None):
-			d = frappe.get_doc({"doctype": "Attendance Request", "employee": nv, "custom_approver": san})
-			# Lúc lưu thật, Frappe đánh dấu chứng từ chưa có trong database bằng `__islocal`.
-			d.set("__islocal", 1 if moi else 0)
-			if not moi:
-				d.creation = creation
-			return d
-
-		tinh_huong = {
-			"yêu cầu mới của nhân viên thường": dict(nv=thuong),
-			"yêu cầu mới của chính người duyệt": dict(nv=nguoi_duyet, san="Administrator"),
-			"yêu cầu mới, đã có người duyệt khác": dict(nv=thuong, san="Administrator"),
-			"yêu cầu cũ trước mốc": dict(
-				nv=thuong, moi=False, creation="2026-10-24 23:00:00", san="Administrator"
-			),
-			"yêu cầu cũ đúng mốc": dict(
-				nv=thuong, moi=False, creation="2026-10-25 05:51:06", san="Administrator"
-			),
-			"yêu cầu cũ sau mốc": dict(nv=thuong, moi=False, creation="2026-11-01 08:00:00"),
-			"chưa chọn nhân viên": dict(nv=None),
-		}
-		ket_qua = {}
-		for ten, gia_tri in tinh_huong.items():
-			goc, moi = yeu_cau(**gia_tri), yeu_cau(**gia_tri)
-			chay_goc(NGUOI_DUYET, {"doc": goc})
-			cham_cong.nguoi_duyet_mac_dinh(moi)
-			self.assertEqual(goc.custom_approver, moi.custom_approver, ten)
-			ket_qua[ten] = moi.custom_approver
-		self.assertEqual(
-			ket_qua,
-			{
-				"yêu cầu mới của nhân viên thường": cham_cong.APPROVER,
-				"yêu cầu mới của chính người duyệt": "Administrator",
-				"yêu cầu mới, đã có người duyệt khác": cham_cong.APPROVER,
-				"yêu cầu cũ trước mốc": "Administrator",
-				"yêu cầu cũ đúng mốc": cham_cong.APPROVER,
-				"yêu cầu cũ sau mốc": cham_cong.APPROVER,
-				"chưa chọn nhân viên": None,
-			},
-		)
-
-	def test_su_kien_va_api(self):
-		su_kien = frappe.get_hooks("doc_events")
-		self.assertEqual(su_kien["Attendance Request"]["validate"], [HR + "cham_cong.nguoi_duyet_mac_dinh"])
-		goc = script_goc()
-		self.assertEqual(goc[NGUOI_DUYET]["doctype_event"], "Before Save")
-		self.assertEqual(goc["HĐLĐ - Kiểm tra và trạng thái"]["doctype_event"], "Before Save")
-		self.assertEqual(goc["HĐLĐ - Cập nhật hồ sơ nhân viên"]["doctype_event"], "After Save")
-		self.assertEqual(goc["HĐLĐ - Trạng thái và nhắc hết hạn hằng ngày"]["cron_format"], "5 7 * * *")
-		api = goc["Lịch tháng - dữ liệu theo người"]["api_method"]
-		ham = frappe.get_attr(frappe.get_hooks("override_whitelisted_methods")[api][-1])
-		self.assertEqual(ham.__name__, "mg_lich_thang")
-		self.assertIn(ham, frappe.whitelisted)
-		self.assertNotIn(ham, frappe.guest_methods)
-
 	def test_cau_truc_nhu_site_chinh(self):
 		du_lieu = setup._du_lieu()
 		for doctype, fields in du_lieu["custom_fields"].items():
@@ -127,13 +64,6 @@ class TestChamCongVaNoiDay(FrappeTestCase):
 		chuyen_doctype_tuy_bien.execute()
 		self.assertEqual(frappe.db.get_value("DocType", dt, ["custom", "module"]), (0, "Miyano HR"))
 
-	def test_js_va_patch_tat_script_cu(self):
-		for hook, doctype, ten in (
-			("doctype_js", "Travel Request", "travel_request"),
-			("doctype_list_js", "Expense Claim", "expense_claim_list"),
-		):
-			duong_dan = f"public/js/miyano_hr/{ten}.js"
-			self.assertIn(duong_dan, frappe.get_hooks(hook)[doctype])
-			self.assertTrue(os.path.exists(frappe.get_app_path("miyano_erp", *duong_dan.split("/"))))
+	def test_patch_tat_script_cu(self):
 		self.assertEqual(sorted(tat_script_cu.SERVER_SCRIPTS), sorted(script_goc()))
 		self.assertEqual(len(tat_script_cu.CLIENT_SCRIPTS), 2)

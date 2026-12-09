@@ -2,15 +2,21 @@
 
 Lấy từ bản xuất site chính ngày 04/12/2026.
 
+**Tách hrms (10/12/2026, Task 16 của kế hoạch tách hrms trong repo `miyano_hrm`):** phần code của module (người duyệt
+mặc định, ba hàm hợp đồng lao động cùng cron, API lịch tháng, hai script Travel Request / Expense Claim) và test của
+chúng đã chuyển sang app `miyano_hrm`; hook tương ứng đã gỡ khỏi `hooks.py` của app này. Phần cấu hình (`setup.py`,
+`du_lieu/tuy_bien.json`, vai trò, DocType "Employment Contract", patch) ở lại tới khi bản xuất cấu hình 04/12 có trong
+`miyano_hrm`; khi đó gỡ nốt cả module. Cột "Nay ở đâu" dưới đây đã ghi theo hiện trạng.
+
 | Nội dung | Trên site chính | Nay ở đâu |
 |---|---|---|
-| Hợp đồng lao động | DocType tạo tay "Employment Contract" (module HR) | `doctype/employment_contract/` |
-| Kiểm tra và tính trạng thái khi lưu | HĐLĐ - Kiểm tra và trạng thái | `hop_dong_lao_dong.kiem_tra_va_trang_thai` |
-| Ngày hết hạn hợp đồng trên hồ sơ nhân viên | HĐLĐ - Cập nhật hồ sơ nhân viên | `hop_dong_lao_dong.cap_nhat_ho_so_nhan_vien` |
-| Cập nhật trạng thái và nhắc hết hạn, 07:05 hằng ngày | HĐLĐ - Trạng thái và nhắc hết hạn hằng ngày | `hop_dong_lao_dong.trang_thai_va_nhac_het_han` |
-| Người duyệt mặc định của yêu cầu chấm công | Yêu cầu chấm công - Người duyệt mặc định Lan | `cham_cong.nguoi_duyet_mac_dinh` |
-| Dữ liệu cho lưới "Lịch tháng dạng lưới" | API `mg_lich_thang` | `lich_thang.mg_lich_thang` (giữ nguyên tên gọi cũ) |
-| Nút tạo Employee Advance / Expense Claim trên Travel Request; độ rộng cột danh sách Expense Claim | 2 Client Script | `public/js/miyano_hr/` |
+| Hợp đồng lao động | DocType tạo tay "Employment Contract" (module HR) | `doctype/employment_contract/` (JSON; controller không có logic) |
+| Kiểm tra và tính trạng thái khi lưu | HĐLĐ - Kiểm tra và trạng thái | `miyano_hrm`: `miyano_hrm/hop_dong_lao_dong.kiem_tra_va_trang_thai` |
+| Ngày hết hạn hợp đồng trên hồ sơ nhân viên | HĐLĐ - Cập nhật hồ sơ nhân viên | `miyano_hrm`: `miyano_hrm/hop_dong_lao_dong.cap_nhat_ho_so_nhan_vien` |
+| Cập nhật trạng thái và nhắc hết hạn, 07:05 hằng ngày | HĐLĐ - Trạng thái và nhắc hết hạn hằng ngày | `miyano_hrm`: `miyano_hrm/hop_dong_lao_dong.trang_thai_va_nhac_het_han` |
+| Người duyệt mặc định của yêu cầu chấm công | Yêu cầu chấm công - Người duyệt mặc định ‹tên người› | `miyano_hrm`: `miyano_timekeeping/attendance_request_miyano.set_default_approver` (gộp với luật quản lý trực tiếp của hrms đã sửa) |
+| Dữ liệu cho lưới "Lịch tháng dạng lưới" | API `mg_lich_thang` | `miyano_hrm`: `miyano_hrm/lich_thang.mg_lich_thang` (giữ nguyên tên gọi cũ) |
+| Nút tạo Employee Advance / Expense Claim trên Travel Request; độ rộng cột danh sách Expense Claim | 2 Client Script | `miyano_hrm`: `public/js/travel_request.js`, `public/js/expense_claim_list.js` |
 | Vai trò "HĐLĐ - Xem lương"; trường "Người duyệt" (Attendance Request), "Trưởng bộ phận" (Department) | Role, Custom Field | `setup.dam_bao_cau_truc` (tạo khi thiếu) |
 | Khối HTML "Lịch tháng dạng lưới", mẫu in "HĐLĐ Miyano" | Custom HTML Block, Print Format | `du_lieu/tuy_bien.json` (gieo khi site chưa có) |
 
@@ -22,9 +28,9 @@ Mua bán, Helpdesk, Hành chính), nên cả năm đều được nối như sit
 1. **Phụ thuộc app hrms.** Attendance Request, Travel Request, Expense Claim, nghỉ phép, chấm
    công, ca làm là của hrms. Site không cài hrms thì "Employment Contract" vẫn dùng được; trường
    trên Attendance Request không được tạo và API lịch tháng không gọi được.
-2. **Giá trị viết cứng giữ nguyên như script gốc**: người duyệt chấm công mặc định (một địa chỉ
-   email) và mốc áp dụng 25/10/2026 trong `cham_cong.py`; bộ phận "Ban lãnh đạo - M" trong
-   `lich_thang.py`; vai trò nhận nhắc "HĐLĐ - Xem lương".
+2. **Giá trị viết cứng giữ nguyên như script gốc** (nay ở `miyano_hrm`): người duyệt chấm công mặc
+   định (một địa chỉ email) và mốc áp dụng 25/10/2026; bộ phận "Ban lãnh đạo - M" của lịch tháng;
+   vai trò nhận nhắc "HĐLĐ - Xem lương".
 3. **Phần lương trên hợp đồng ở mức quyền 1**: chỉ vai trò "HĐLĐ - Xem lương" có dòng quyền
    mức 1, như site chính. "Employment Contract" được khai `keep_standard` trong ma trận RBAC
    (`access/permissions/matrix/doctypes_hrms.json`) để giữ nguyên các dòng quyền đó.
@@ -43,21 +49,21 @@ Mua bán, Helpdesk, Hành chính), nên cả năm đều được nối như sit
 
 ## Kiểm chứng
 
-Mỗi hàm được so với chính script gốc chạy trong sandbox Server Script của Frappe, trên cùng dữ liệu:
+Test của phần code đã chuyển sang `miyano_hrm` (tách hrms, Task 16): kết quả của chính script gốc chạy trong sandbox
+Server Script trên đúng các tình huống dưới đây được chụp lại trong test của `miyano_hrm`, và hàm của `miyano_hrm` phải
+ra đúng bản chụp đó (`miyano_hrm/miyano_hrm/tests/test_hop_dong_lao_dong.py`: 17 tình huống lưu hợp đồng, 6 tình huống
+cập nhật hồ sơ nhân viên, job hằng ngày qua chuỗi 8 ngày và một lần vào ngày nghỉ; `test_lich_thang.py`: 37 tổ hợp
+người xem × phạm vi; `miyano_timekeeping/tests/test_attendance_request_miyano.py`: 7 tình huống người duyệt và ba ca
+lưu thật). Ở lại đây:
 
-- `tests/test_hop_dong_lao_dong.py`: 17 tình huống lưu hợp đồng (trạng thái hoặc thông báo lỗi);
-  6 tình huống cập nhật hồ sơ nhân viên; job hằng ngày qua chuỗi 8 ngày có cuối tuần và ngày
-  nghỉ bù (trạng thái, email, nhật ký nhắc), và riêng một lần chạy vào ngày nghỉ.
-- `tests/test_lich_thang.py`: 37 tổ hợp người xem × phạm vi (lãnh đạo, trưởng bộ phận, nhân viên,
-  người đã nghỉ, người không có hồ sơ). Bài này tự bỏ qua trên site không có hrms.
-- `tests/test_cham_cong_va_noi_day.py`: 7 tình huống người duyệt; cấu trúc, hook, API, patch.
+- `tests/test_cham_cong_va_noi_day.py`: cấu trúc, DocType, patch.
 - `tests/test_tuy_bien_con_lai.py` (đợt 2): Property Setter có hiệu lực trên meta; chỉ tạo cái
   còn thiếu, giữ Property Setter người dùng đã đổi giá trị, chạy lại không tạo thêm; bỏ qua trường
   không có trên site; List View Settings gieo cái thiếu, không đè cái đã có; dữ liệu không chứa
   phần do RBAC hay hrms quản lý.
 
-Chưa kiểm: hai file JS và khối lịch tháng trên trình duyệt; mẫu in HĐLĐ mới kiểm nội dung được
-gieo đúng, chưa in thử.
+Chưa kiểm: khối lịch tháng trên trình duyệt (hai file JS nay có test chạy trong node ở `miyano_hrm`); mẫu in HĐLĐ mới
+kiểm nội dung được gieo đúng, chưa in thử.
 
 ## Mẫu in trên chứng từ của hrms (bản xuất 04/12/2026)
 
