@@ -8,6 +8,13 @@ chúng đã chuyển sang app `miyano_hrm`; hook tương ứng đã gỡ khỏi 
 `du_lieu/tuy_bien.json`, vai trò, DocType "Employment Contract", patch) ở lại tới khi bản xuất cấu hình 04/12 có trong
 `miyano_hrm`; khi đó gỡ nốt cả module. Cột "Nay ở đâu" dưới đây đã ghi theo hiện trạng.
 
+**Ràng buộc nhánh (10/12/2026, review cuối của kế hoạch tách hrms):** thay đổi trên nằm ở nhánh `feature/split-hrms-v15`
+của repo này. Nhánh đó **không được merge vào `develop`** (nhánh mà luồng chuyển cấu hình 04/12 phát hành lên cloud)
+trước giai đoạn 2 của kế hoạch tách. Nó chỉ lên production trong **cùng một lần `migrate`** với nhánh tách
+`feature/split-hrms-v15` của `miyano_hrm` (spec tách hrms mục 5.5, 5.7). Lên trước thì mất luật: Server Script đã tắt mà
+code chưa có ở `miyano_hrm`. Lên sau thì code chạy ở cả hai app: doc event chạy hai lần, hai app cùng trỏ một Scheduled
+Job Type.
+
 | Nội dung | Trên site chính | Nay ở đâu |
 |---|---|---|
 | Hợp đồng lao động | DocType tạo tay "Employment Contract" (module HR) | `doctype/employment_contract/` (JSON; controller không có logic) |
