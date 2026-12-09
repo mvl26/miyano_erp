@@ -131,7 +131,7 @@ def gieo_list_view_settings() -> list:
 		ten = row["name"]
 		if frappe.db.exists("List View Settings", ten) or not frappe.db.exists("DocType", ten):
 			continue
-		frappe.get_doc(dict(row, doctype="List View Settings")).insert(ignore_permissions=True, set_name=ten)
+		frappe.get_doc({**row, "doctype": "List View Settings"}).insert(ignore_permissions=True, set_name=ten)
 		da_tao.append(ten)
 	return da_tao
 
