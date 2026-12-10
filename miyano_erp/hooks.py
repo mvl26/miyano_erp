@@ -249,8 +249,6 @@ before_install = [
 	"miyano_erp.miyano_helpdesk.setup.before_install",
 	# Hành chính: DocType "Daily Uniform 5S Check" của site chính nhường chỗ cho DocType của module.
 	"miyano_erp.miyano_office.setup.before_install",
-	# Nhân sự: vai trò "HĐLĐ - Xem lương" và DocType "Employment Contract" của site chính.
-	"miyano_erp.miyano_hr.setup.before_install",
 ]
 after_install = [
 	# Warehouse Operations: dựng custom field và unique index ngay khi cài
@@ -282,7 +280,7 @@ after_install = [
 	# đã có danh mục thì không đụng.
 	"miyano_erp.tbyt.setup.gieo_danh_muc_lan_dau",
 	# Miyano Core: trường / Property Setter bản đã sửa ghi thẳng vào lõi, nhận diện Miyano ERP;
-	# tắt hai Server Script email cũ. Đứng trước Nhân sự: HR đặt thuộc tính cho trường BHXH tạo ở đây.
+	# tắt hai Server Script email cũ.
 	"miyano_erp.miyano_core.setup.after_install",
 	# Cảnh báo hạn dùng: trường "HSD tối thiểu khi xuất" trên Item / Item Group, thẻ số, tắt script cũ.
 	"miyano_erp.expiry_alert.setup.after_install",
@@ -294,8 +292,6 @@ after_install = [
 	"miyano_erp.miyano_office.setup.after_install",
 	# HĐĐT: tắt script hàng khuyến mại cũ.
 	"miyano_erp.patches.v1_0.tat_script_hddt_khuyen_mai.execute",
-	# Nhân sự: trường tuỳ biến, khối HTML lịch tháng, mẫu in HĐLĐ, tắt script cũ.
-	"miyano_erp.miyano_hr.setup.after_install",
 	# Đào tạo: tắt 8 Client Script cũ.
 	"miyano_erp.miyano_education.patches.v1_0.tat_script_cu.execute",
 	# Báo cáo: gieo các báo cáo tạo tay của site chính mà site chưa có.
@@ -311,8 +307,6 @@ before_migrate = [
 	# Jira: như `before_install` — vai trò phải có trước khi migrate đồng bộ JSON của
 	# Jira Settings / Jira Issue / Workspace Jira.
 	"miyano_erp.miyano_jira.setup.ensure_roles",
-	# Nhân sự: vai trò "HĐLĐ - Xem lương" phải có trước khi đồng bộ DocType "Employment Contract".
-	"miyano_erp.miyano_hr.setup.dam_bao_vai_tro",
 	# Miyano Core: Property Setter (Share Balance tiền tệ...) phải có trước khi đồng bộ
 	# DocType JSON của ERPNext gốc, nếu không cột decimal bị đổi về int.
 	"miyano_erp.miyano_core.setup.before_migrate",
@@ -341,8 +335,7 @@ after_migrate = [
 	"miyano_erp.miyano_jira.setup.after_migrate",
 	# Mua bán: chỉ tạo Property Setter / trường tuỳ biến còn thiếu.
 	"miyano_erp.miyano_buying_selling.setup.after_migrate",
-	# Miyano Core: trường / Property Setter còn thiếu, tên app, menu trợ giúp. Đứng trước Nhân sự:
-	# HR đặt thuộc tính cho trường BHXH tạo ở đây.
+	# Miyano Core: trường / Property Setter còn thiếu, tên app, menu trợ giúp.
 	"miyano_erp.miyano_core.setup.after_migrate",
 	# Cảnh báo hạn dùng: chỉ tạo trường tuỳ biến còn thiếu.
 	"miyano_erp.expiry_alert.setup.after_migrate",
@@ -350,8 +343,6 @@ after_migrate = [
 	"miyano_erp.miyano_helpdesk.setup.after_migrate",
 	# CRM: chỉ tạo trường marketing còn thiếu trên Lead / Campaign.
 	"miyano_erp.miyano_crm.setup.after_migrate",
-	# Nhân sự: vai trò và trường tuỳ biến còn thiếu.
-	"miyano_erp.miyano_hr.setup.after_migrate",
 	# Báo cáo: gieo báo cáo còn thiếu (kể cả báo cáo của app vừa được cài thêm).
 	"miyano_erp.miyano_reports.setup.after_migrate",
 	# Workspace: tạo cái còn thiếu; workspace còn là bản gốc của app thì thay bằng bản site chính;
@@ -598,8 +589,8 @@ doc_events = {
 	},
 	# Nhân sự: người duyệt mặc định của Attendance Request, ba hàm hợp đồng lao động (cùng cron 07:05), API
 	# `mg_lich_thang` và hai script Travel Request / Expense Claim đã chuyển sang app `miyano_hrm` (tách hrms, Task 16).
-	# Phần cấu hình của module Nhân sự (`miyano_hr/setup.py`, `du_lieu/`, DocType Employment Contract) ở lại tới bản
-	# xuất cấu hình 04/12.
+	# Phần cấu hình (vai trò, trường tuỳ biến, mẫu in, DocType Employment Contract) và module `Miyano HR` đã chuyển hết
+	# sang `miyano_hrm`; `miyano_erp` không còn phần nhân sự.
 	# CRM: lead mới được gắn chiến dịch theo UTM, chuẩn hoá số điện thoại, đánh dấu trùng, chấm điểm.
 	"Lead": {
 		"before_insert": "miyano_erp.miyano_crm.lead.truoc_khi_tao",

@@ -3,26 +3,33 @@
 Nguồn: bản xuất cấu hình site chính ngày 04/12/2026. Module `miyano_workspace` không có DocType, chỉ có
 dữ liệu (`du_lieu/*.json`) và code gieo (`setup.py`).
 
+**Phần nhân sự đã chuyển sang `miyano_hrm`** (spec mục 5.9, 10/12/2026): 10 workspace chuẩn của hrms đã chỉnh
+(HR, Employee Lifecycle, Expense Claims, Leaves, Performance, Recruitment, Shift & Attendance, Payroll, Salary
+Payout, Tax & Benefits), workspace tạo tay "Tổng quan" và sáu khối HTML của chúng (Attendance, Biểu đồ chấm
+công của tôi, Chi phí (Tạm ứng + hoàn ứng), Chưa chấm công hôm nay + nghỉ hôm nay + công tác tuần + sinh nhật
+tháng, Phần dưới module nhân sự, Phần dưới module chi phí) nay do `miyano_hrm` gieo
+(`miyano_hrm.miyano_hrm.hr_workspaces`). Các số và nhóm dưới đây là số còn lại ở app này. "Home" và "Calendar"
+vẫn ở đây, dùng các khối HTML do `miyano_hrm` gieo.
+
 ## Module gồm những gì
 
 | Loại | Số lượng | Ghi chú |
 |---|---|---|
-| Workspace | 36 | 28 workspace chuẩn của app khác đã chỉnh trên site chính, 6 tạo tay, 2 của app bên thứ ba |
+| Workspace | 25 | 18 workspace chuẩn của app khác đã chỉnh trên site chính, 5 tạo tay, 2 của app bên thứ ba |
 | Thẻ số (Number Card) | 41 | Thẻ mà các workspace và bảng điều khiển trên trỏ tới |
 | Biểu đồ (Dashboard Chart) | 37 | Như trên |
 | Bảng điều khiển (Dashboard) | 3 | Quản trị Kho, Quản trị Mua hàng, Quản trị bán hàng |
-| Khối HTML (Custom HTML Block) | 14 | Như trên |
+| Khối HTML (Custom HTML Block) | 8 | Như trên |
 
 Workspace theo nhóm:
 
 - **Chuẩn của erpnext (13):** Accounting, Payables, Receivables, Assets, Buying, CRM, Manufacturing, Projects,
   Quality, Selling, Home, Stock, Support (ẩn như site chính).
 - **Chuẩn của frappe (4):** Tools, Users, Integrations, Website.
-- **Chuẩn của hrms (10):** HR, Employee Lifecycle, Expense Claims, Leaves, Performance, Recruitment,
-  Shift & Attendance, Payroll, Salary Payout, Tax & Benefits.
+- **Chuẩn của hrms (0):** 10 workspace đã chuyển sang `miyano_hrm`.
 - **Chuẩn của helpdesk (1):** Helpdesk.
-- **Tạo tay (6):** Calendar, Project CRMCore (ẩn, là trang cha), Công việc của tôi, Dự án và công việc,
-  Tổng quan, Quản trị Kho.
+- **Tạo tay (5):** Calendar, Project CRMCore (ẩn, là trang cha), Công việc của tôi, Dự án và công việc,
+  Quản trị Kho ("Tổng quan" đã chuyển sang `miyano_hrm`).
 - **App bên thứ ba (2):** Education, Raven — chỉ gieo khi site có app đó.
 
 ## Quy tắc gieo (lúc cài và mọi lần migrate)
@@ -62,7 +69,7 @@ Site chính giữ nguyên bản ghi "Bán hàng" (đang ẩn) của mình.
 - **Chế độ developer:** lưu workspace công khai sẽ ghi file JSON vào thư mục app sở hữu module (kể cả
   erpnext). `setup.gieo()` bật cờ `in_migrate` trong lúc ghi để chặn việc đó.
 - Hai thứ do module khác gieo, không chép lần hai ở đây: thẻ số "Lô hàng sắp hết hạn" (expiry_alert) và
-  khối HTML "Lịch tháng dạng lưới" (miyano_hr).
+  khối HTML "Lịch tháng dạng lưới" (`miyano_hrm`, `hr_customizations`).
 
 ## KHÔNG nằm trong module này
 

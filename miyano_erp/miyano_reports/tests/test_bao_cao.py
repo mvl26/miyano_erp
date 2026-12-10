@@ -21,11 +21,11 @@ class TestBaoCao(FrappeTestCase):
 	def _co_tren_site(self):
 		return [r for r in setup.bao_cao() if frappe.db.exists("DocType", r["ref_doctype"])]
 
-	def test_du_43_bao_cao_va_khong_co_script_report(self):
+	def test_du_42_bao_cao_va_khong_co_script_report(self):
 		ds = setup.bao_cao()
-		self.assertEqual(len(ds), 43)
-		self.assertEqual(len({r["name"] for r in ds}), 43)
-		self.assertEqual({r["report_type"] for r in ds}, {"Query Report", "Report Builder", "Custom Report"})
+		self.assertEqual(len(ds), 42)
+		self.assertEqual(len({r["name"] for r in ds}), 42)
+		self.assertEqual({r["report_type"] for r in ds}, {"Query Report", "Report Builder"})
 		for r in ds:
 			noi_dung = r.get("query") if r["report_type"] == "Query Report" else r.get("json")
 			self.assertTrue(noi_dung, r["name"])

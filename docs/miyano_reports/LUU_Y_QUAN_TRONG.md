@@ -2,7 +2,9 @@
 
 Lấy từ bản xuất site chính ngày 04/12/2026: 43 báo cáo người dùng tạo trên giao diện, lưu trong
 database (39 Query Report viết bằng SQL, 3 Report Builder, 1 Custom Report) — không có file
-trong bất kỳ app nào.
+trong bất kỳ app nào. Báo cáo "khoản tạm ứng" (Custom Report trên Employee Advance) nay do `miyano_hrm`
+gieo (`miyano_hrm.miyano_hrm.hr_reports`, spec mục 5.9); app này còn 42 báo cáo (39 Query Report, 3 Report
+Builder). Các số dưới đây tính cả báo cáo đã chuyển.
 
 | Nhóm | Số báo cáo |
 |---|---|

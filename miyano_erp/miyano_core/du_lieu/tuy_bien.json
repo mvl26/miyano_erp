@@ -1,33 +1,5 @@
 {
  "custom_fields": {
-  "Employee": [
-   {
-    "fieldname": "so_nguoi_phu_thuoc",
-    "fieldtype": "Int",
-    "label": "Số người phụ thuộc",
-    "insert_after": "salary_mode"
-   },
-   {
-    "fieldname": "luong_dong_bhxh",
-    "fieldtype": "Currency",
-    "label": "Lương đóng BHXH",
-    "precision": "0",
-    "insert_after": "so_nguoi_phu_thuoc"
-   },
-   {
-    "fieldname": "ma_chinh_sach_bhxh",
-    "fieldtype": "Select",
-    "label": "Mã chính sách BHXH",
-    "options": "vn-standard-gross\nvn-net-to-gross",
-    "insert_after": "luong_dong_bhxh"
-   },
-   {
-    "fieldname": "tax_id",
-    "fieldtype": "Data",
-    "label": "Tax ID",
-    "insert_after": "bank_name"
-   }
-  ],
   "Batch": [
    {
     "fieldname": "batch_bar_code",
@@ -61,13 +33,6 @@
  },
  "property_setters": [
   {
-   "doc_type": "Employee",
-   "field_name": null,
-   "property": "autoname",
-   "value": "naming_series:employee_number",
-   "property_type": "Data"
-  },
-  {
    "doc_type": "Task",
    "field_name": null,
    "property": "max_attachments",
@@ -80,13 +45,6 @@
    "property": "track_changes",
    "value": "1",
    "property_type": "Check"
-  },
-  {
-   "doc_type": "Employee",
-   "field_name": "marital_status",
-   "property": "options",
-   "value": "\nSingle\nMarried",
-   "property_type": "Text"
   },
   {
    "doc_type": "Lead",

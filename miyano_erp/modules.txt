@@ -13,7 +13,6 @@ Expiry Alert
 Miyano Helpdesk
 Miyano CRM
 Miyano Office
-Miyano HR
 Miyano Education
 Miyano Reports
 Miyano Workspace

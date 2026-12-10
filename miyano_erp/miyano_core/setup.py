@@ -6,10 +6,10 @@ nghiệp vụ nào.
 Nguồn đều lấy từ bản erpnext đã sửa (commit 95890ea), không viết tay:
 
 - `du_lieu/tuy_bien.json` — trường và thuộc tính bản đã sửa ghi thẳng vào DocType JSON:
-  8 trường (Employee: số người phụ thuộc, lương đóng BHXH, mã chính sách BHXH, mã số thuế —
-  hrms đọc qua `fetch_from`; mã vạch Batch, Warehouse; mô tả tham số mẫu phản hồi chất
-  lượng) và 37 Property Setter (nhãn tiếng Việt Project/Task/Timesheet, Task bắt buộc mô
-  tả, Lead, Share Balance tiền tệ...).
+  4 trường (mã vạch Batch, Warehouse; mô tả tham số mẫu phản hồi chất lượng) và 35 Property
+  Setter (nhãn tiếng Việt Project/Task/Timesheet, Task bắt buộc mô tả, Lead, Share Balance
+  tiền tệ...). Phần Employee (4 trường, 2 Property Setter) đã chuyển sang app `miyano_hrm`
+  (`seed_data/hr_customizations.json`)
 - Thư mục `dashboard_chart/` — biểu đồ "Project Summary", Frappe tự đồng bộ khi migrate (so
   `modified`). Tệp giữ `modified` của bản đã sửa nên site đang chạy không bị ghi đè;
   `tests/test_dong_bo.py` canh khi ERPNext gốc ra bản mới hơn.

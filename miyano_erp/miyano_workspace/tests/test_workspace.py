@@ -21,6 +21,17 @@ LOAI = {
 }
 
 
+# Khối HTML mà "Home" và "Calendar" dùng nhưng do `miyano_hrm` gieo (spec mục 5.9 của repo miyano_hrm): site không
+# cài `miyano_hrm` (CI của repo này) không có chúng.
+KHOI_CUA_MIYANO_HRM = (
+	"Attendance",
+	"Biểu đồ chấm công của tôi",
+	"Chưa chấm công hôm nay + nghỉ hôm nay + công tác tuần + sinh nhật tháng",
+	"Phần dưới module nhân sự",
+	"Lịch tháng dạng lưới",
+)
+
+
 def _ap_dung(row) -> bool:
 	"""Workspace này có được gieo trên site đang test không (app của nó đã cài chưa)."""
 	return not row.get("module") or bool(frappe.db.exists("Module Def", row["module"]))
@@ -40,7 +51,7 @@ class TestWorkspace(FrappeTestCase):
 		self.addCleanup(frappe.db.rollback, save_point="ws_test")
 
 	def test_du_lieu_dung_pham_vi(self):
-		self.assertEqual(len(self.workspaces), 36)
+		self.assertEqual(len(self.workspaces), 25)
 		self.assertGreaterEqual(len(self.ap_dung), 21)  # site chỉ có erpnext
 		for w in self.workspaces:
 			self.assertEqual((w["public"], w.get("for_user")), (1, None), w["name"])
@@ -75,6 +86,8 @@ class TestWorkspace(FrappeTestCase):
 				("custom_blocks", "custom_block_name", "Custom HTML Block"),
 			):
 				for r in w.get(bang) or []:
+					if r[cot] in KHOI_CUA_MIYANO_HRM and "miyano_hrm" not in frappe.get_installed_apps():
+						continue
 					self.assertTrue(frappe.db.exists(doctype, r[cot]), f"{w['name']}: {doctype} {r[cot]}")
 		for ten, doctype in LOAI.items():
 			for row in setup.du_lieu(ten):
