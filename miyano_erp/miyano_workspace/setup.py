@@ -8,6 +8,11 @@
   Selling, Stock, HR…): site cài mới đang mang bản gốc của app đó;
 - workspace tạo tay (Quản trị Kho, Tổng quan, Calendar, Công việc của tôi…).
 
+Workspace nhân sự (HR, Employee Lifecycle, Expense Claims, Leaves, Performance, Recruitment, Shift &
+Attendance, Payroll, Salary Payout, Tax & Benefits, Tổng quan) và sáu khối HTML của chúng do `miyano_hrm` gieo
+(`miyano_hrm.miyano_hrm.hr_workspaces`, spec mục 5.9), không còn ở `du_lieu/` của app này. "Home" và "Calendar"
+vẫn ở đây và dùng các khối đó.
+
 Quy tắc gieo, chạy ở lúc cài và mọi lần migrate:
 
 - workspace chưa có trên site → tạo;

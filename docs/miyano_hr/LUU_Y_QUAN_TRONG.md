@@ -2,18 +2,24 @@
 
 Lấy từ bản xuất site chính ngày 04/12/2026.
 
-**Tách hrms (10/12/2026, Task 16 của kế hoạch tách hrms trong repo `miyano_hrm`):** phần code của module (người duyệt
-mặc định, ba hàm hợp đồng lao động cùng cron, API lịch tháng, hai script Travel Request / Expense Claim) và test của
-chúng đã chuyển sang app `miyano_hrm`; hook tương ứng đã gỡ khỏi `hooks.py` của app này. Phần cấu hình (`setup.py`,
-`du_lieu/tuy_bien.json`, vai trò, DocType "Employment Contract", patch) ở lại tới khi bản xuất cấu hình 04/12 có trong
-`miyano_hrm`; khi đó gỡ nốt cả module. Cột "Nay ở đâu" dưới đây đã ghi theo hiện trạng.
+**Đã chuyển hết sang `miyano_hrm` (10/12/2026, spec tách hrms mục 5.9).** Module `Miyano HR` không còn ở `miyano_erp`:
+`modules.txt`, thư mục `miyano_hr/`, hai hook `setup.after_install` / `after_migrate`, hai patch `tat_script_cu`,
+`gieo_lan_dau` và các test của module đều đã gỡ. Mọi bản ghi mang module `Miyano HR` nay mang module `Miyano HRM`
+(`miyano_hrm/miyano_hrm/hr_module_move.py`, chạy ở `before_install` và `before_migrate`). Bốn trường Employee
+(số người phụ thuộc, lương đóng BHXH, mã chính sách BHXH, mã số thuế) và hai Property Setter Employee (`autoname`,
+tình trạng hôn nhân) của `miyano_core` cũng sang `miyano_hrm`. Tài liệu này giữ lại làm lịch sử; chỗ ghi `setup.py`,
+`du_lieu/tuy_bien.json`, `tests/` ở dưới nay là:
 
-**Ràng buộc nhánh (10/12/2026, review cuối của kế hoạch tách hrms):** thay đổi trên nằm ở nhánh `feature/split-hrms-v15`
-của repo này. Nhánh đó **không được merge vào `develop`** (nhánh mà luồng chuyển cấu hình 04/12 phát hành lên cloud)
-trước giai đoạn 2 của kế hoạch tách. Nó chỉ lên production trong **cùng một lần `migrate`** với nhánh tách
-`feature/split-hrms-v15` của `miyano_hrm` (spec tách hrms mục 5.5, 5.7). Lên trước thì mất luật: Server Script đã tắt mà
-code chưa có ở `miyano_hrm`. Lên sau thì code chạy ở cả hai app: doc event chạy hai lần, hai app cùng trỏ một Scheduled
-Job Type.
+- `setup.py` thành `miyano_hrm/miyano_hrm/hr_customizations.py`;
+- `du_lieu/tuy_bien.json` thành `miyano_hrm/miyano_hrm/seed_data/hr_customizations.json` (bỏ
+  `Attendance Request-custom_approver`, vì fixtures của `miyano_hrm` là chủ);
+- test thành `miyano_hrm/miyano_hrm/tests/test_hr_customizations.py`, `test_hr_print_formats.py`;
+- hàm `dam_bao_cau_truc`, `dam_bao_property_setter`, `gieo_list_view_settings`, `gieo_mau_in`, `gieo_du_lieu` thành
+  `ensure_structure`, `ensure_property_setters`, `seed_list_view_settings`, `seed_print_formats`, `seed_initial_data`.
+
+**Ràng buộc nhánh (10/12/2026):** `miyano_erp` và `miyano_hrm` phải lên production trong **cùng một lần `migrate`**
+(spec tách hrms mục 5.5, 5.7; `docs/cho-nguoi-dung.md` mục N15 của `miyano_hrm`). Lên trước thì mất luật: Server Script
+đã tắt mà code chưa có ở `miyano_hrm`. Lên sau thì code chạy ở cả hai app.
 
 | Nội dung | Trên site chính | Nay ở đâu |
 |---|---|---|
@@ -24,8 +30,8 @@ Job Type.
 | Người duyệt mặc định của yêu cầu chấm công | Yêu cầu chấm công - Người duyệt mặc định ‹tên người› | `miyano_hrm`: `miyano_timekeeping/attendance_request_miyano.set_default_approver` (gộp với luật quản lý trực tiếp của hrms đã sửa) |
 | Dữ liệu cho lưới "Lịch tháng dạng lưới" | API `mg_lich_thang` | `miyano_hrm`: `miyano_hrm/lich_thang.mg_lich_thang` (giữ nguyên tên gọi cũ) |
 | Nút tạo Employee Advance / Expense Claim trên Travel Request; độ rộng cột danh sách Expense Claim | 2 Client Script | `miyano_hrm`: `public/js/travel_request.js`, `public/js/expense_claim_list.js` |
-| Vai trò "HĐLĐ - Xem lương"; trường "Người duyệt" (Attendance Request), "Trưởng bộ phận" (Department) | Role, Custom Field | `setup.dam_bao_cau_truc` (tạo khi thiếu) |
-| Khối HTML "Lịch tháng dạng lưới", mẫu in "HĐLĐ Miyano" | Custom HTML Block, Print Format | `du_lieu/tuy_bien.json` (gieo khi site chưa có) |
+| Vai trò "HĐLĐ - Xem lương"; trường "Người duyệt" (Attendance Request), "Trưởng bộ phận" (Department) | Role, Custom Field | `miyano_hrm`: `hr_customizations.ensure_structure` (tạo khi thiếu) |
+| Khối HTML "Lịch tháng dạng lưới", mẫu in "HĐLĐ Miyano" | Custom HTML Block, Print Format | `miyano_hrm`: `seed_data/hr_customizations.json` (gieo khi site chưa có) |
 
 Cả năm Server Script này chạy được trong sandbox của Frappe (khác ba script hỏng ở các module
 Mua bán, Helpdesk, Hành chính), nên cả năm đều được nối như site chính.
@@ -33,8 +39,8 @@ Mua bán, Helpdesk, Hành chính), nên cả năm đều được nối như sit
 ## Điều cần biết
 
 1. **Phụ thuộc app hrms.** Attendance Request, Travel Request, Expense Claim, nghỉ phép, chấm
-   công, ca làm là của hrms. Site không cài hrms thì "Employment Contract" vẫn dùng được; trường
-   trên Attendance Request không được tạo và API lịch tháng không gọi được.
+   công, ca làm là của hrms. "Employment Contract" nay thuộc `miyano_hrm` (từ 10/12/2026) và cần
+   hrms: site không cài `miyano_hrm` thì không có DocType này.
 2. **Giá trị viết cứng giữ nguyên như script gốc** (nay ở `miyano_hrm`): người duyệt chấm công mặc
    định (một địa chỉ email) và mốc áp dụng 25/10/2026; bộ phận "Ban lãnh đạo - M" của lịch tháng;
    vai trò nhận nhắc "HĐLĐ - Xem lương".
@@ -61,10 +67,9 @@ Server Script trên đúng các tình huống dưới đây được chụp lạ
 ra đúng bản chụp đó (`miyano_hrm/miyano_hrm/tests/test_hop_dong_lao_dong.py`: 17 tình huống lưu hợp đồng, 6 tình huống
 cập nhật hồ sơ nhân viên, job hằng ngày qua chuỗi 8 ngày và một lần vào ngày nghỉ; `test_lich_thang.py`: 37 tổ hợp
 người xem × phạm vi; `miyano_timekeeping/tests/test_attendance_request_miyano.py`: 7 tình huống người duyệt và ba ca
-lưu thật). Ở lại đây:
+lưu thật). Phần cấu hình cũng đã chuyển:
 
-- `tests/test_cham_cong_va_noi_day.py`: cấu trúc, DocType, patch.
-- `tests/test_tuy_bien_con_lai.py` (đợt 2): Property Setter có hiệu lực trên meta; chỉ tạo cái
+- `miyano_hrm/miyano_hrm/tests/test_hr_customizations.py` (cấu trúc, và đợt 2): Property Setter có hiệu lực trên meta; chỉ tạo cái
   còn thiếu, giữ Property Setter người dùng đã đổi giá trị, chạy lại không tạo thêm; bỏ qua trường
   không có trên site; List View Settings gieo cái thiếu, không đè cái đã có; dữ liệu không chứa
   phần do RBAC hay hrms quản lý.

@@ -81,21 +81,6 @@
   ]
  },
  {
-  "name": "khoản tạm ứng",
-  "report_type": "Custom Report",
-  "ref_doctype": "Employee Advance",
-  "module": "HR",
-  "add_total_row": 0,
-  "json": "{\"columns\":[{\"fieldname\":\"employee_name\",\"fieldtype\":\"Read Only\",\"label\":\"Employee Name\",\"insert_after_index\":-1,\"link_field\":{\"fieldname\":\"title\",\"names\":{}},\"doctype\":\"Employee Advance\",\"width\":100,\"id\":\"employee_name\",\"name\":\"Employee Name\",\"editable\":false,\"compareValue\":null},{\"fieldname\":\"travel_request\",\"fieldtype\":\"Link\",\"label\":\"Travel Request\",\"insert_after_index\":-1,\"link_field\":{\"fieldname\":\"title\",\"names\":{}},\"doctype\":\"Employee Advance\",\"options\":\"Travel Request\",\"width\":100,\"id\":\"travel_request\",\"name\":\"Travel Request\",\"editable\":false,\"compareValue\":null},{\"fieldname\":\"purpose\",\"fieldtype\":\"Small Text\",\"label\":\"Purpose\",\"insert_after_index\":-1,\"link_field\":{\"fieldname\":\"title\",\"names\":{}},\"doctype\":\"Employee Advance\",\"width\":100,\"id\":\"purpose\",\"name\":\"Purpose\",\"editable\":false,\"compareValue\":null},{\"label\":\"Title\",\"fieldname\":\"title\",\"fieldtype\":\"Link\",\"options\":\"Employee Advance\",\"width\":120,\"id\":\"title\",\"name\":\"Title\",\"editable\":false,\"compareValue\":null},{\"label\":\"Employee\",\"fieldname\":\"employee\",\"fieldtype\":\"Link\",\"options\":\"Employee\",\"width\":120,\"id\":\"employee\",\"name\":\"Employee\",\"editable\":false,\"compareValue\":null},{\"label\":\"Company\",\"fieldname\":\"company\",\"fieldtype\":\"Link\",\"options\":\"Company\",\"width\":120,\"id\":\"company\",\"name\":\"Company\",\"editable\":false,\"compareValue\":null},{\"label\":\"Posting Date\",\"fieldname\":\"posting_date\",\"fieldtype\":\"Date\",\"width\":120,\"id\":\"posting_date\",\"name\":\"Posting Date\",\"editable\":false},{\"label\":\"Advance Amount\",\"fieldname\":\"advance_amount\",\"fieldtype\":\"Currency\",\"options\":\"currency\",\"width\":120,\"id\":\"advance_amount\",\"name\":\"Advance Amount\",\"editable\":false,\"compareValue\":null},{\"label\":\"Paid Amount\",\"fieldname\":\"paid_amount\",\"fieldtype\":\"Currency\",\"options\":\"currency\",\"width\":120,\"id\":\"paid_amount\",\"name\":\"Paid Amount\",\"editable\":false,\"compareValue\":null},{\"label\":\"Claimed Amount\",\"fieldname\":\"claimed_amount\",\"fieldtype\":\"Currency\",\"options\":\"currency\",\"width\":120,\"id\":\"claimed_amount\",\"name\":\"Claimed Amount\",\"editable\":false,\"compareValue\":null},{\"label\":\"Status\",\"fieldname\":\"status\",\"fieldtype\":\"Data\",\"width\":120,\"id\":\"status\",\"name\":\"Status\",\"editable\":false,\"compareValue\":null}],\"filters\":{\"from_date\":\"2026-01-01\",\"to_date\":\"2026-03-18\",\"company\":\"Miyano\"}}",
-  "prepared_report": 0,
-  "timeout": 0,
-  "roles": [
-   "Expense Approver",
-   "Employee",
-   "Employee Self Service"
-  ]
- },
- {
   "name": "Blanket Order - Supplier day du",
   "report_type": "Report Builder",
   "ref_doctype": "Blanket Order",
