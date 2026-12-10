@@ -127,8 +127,6 @@ doctype_js = {
 	"Course Enrollment": "public/js/miyano_education/course_enrollment.js",
 	"Course Schedule": "public/js/miyano_education/course_schedule.js",
 	"Monthly Training Plan": "public/js/miyano_education/monthly_training_plan.js",
-	# Nhân sự: nút tạo Employee Advance / Expense Claim trên Travel Request.
-	"Travel Request": "public/js/miyano_hr/travel_request.js",
 	# Hành chính: nút "Xác nhận hoàn thành" / "Mở lại sự kiện" trên Event.
 	"Event": "public/js/miyano_office/event.js",
 	# Sinh mã vật tư: khóa Mã thương hiệu / Mã nhóm đã lưu.
@@ -144,8 +142,6 @@ doctype_list_js = {
 	"Course Enrollment": "public/js/miyano_education/course_enrollment_list.js",
 	"Program": "public/js/miyano_education/program_list.js",
 	"Student Group": "public/js/miyano_education/student_group_list.js",
-	# Nhân sự: độ rộng cột trên danh sách Expense Claim.
-	"Expense Claim": "public/js/miyano_hr/expense_claim_list.js",
 	"Delivery Note": "public/js/miyano_buying_selling/delivery_note_list.js",
 	"Journal Entry": "public/js/miyano_buying_selling/journal_entry_list.js",
 	"Landed Cost Voucher": "public/js/miyano_buying_selling/landed_cost_voucher_list.js",
@@ -600,16 +596,10 @@ doc_events = {
 		"before_insert": "miyano_erp.miyano_helpdesk.ticket.mac_dinh_khach_hang",
 		"validate": "miyano_erp.miyano_helpdesk.ticket.dem_thoi_gian_khi_luu",
 	},
-	# Nhân sự: kiểm tra và tính trạng thái hợp đồng lao động; ngày hết hạn hợp đồng trên hồ sơ
-	# nhân viên đi theo hợp đồng đang hiệu lực.
-	"Employment Contract": {
-		"validate": "miyano_erp.miyano_hr.hop_dong_lao_dong.kiem_tra_va_trang_thai",
-		"on_update": "miyano_erp.miyano_hr.hop_dong_lao_dong.cap_nhat_ho_so_nhan_vien",
-	},
-	# Nhân sự: người duyệt mặc định của yêu cầu chấm công.
-	"Attendance Request": {
-		"validate": "miyano_erp.miyano_hr.cham_cong.nguoi_duyet_mac_dinh",
-	},
+	# Nhân sự: người duyệt mặc định của Attendance Request, ba hàm hợp đồng lao động (cùng cron 07:05), API
+	# `mg_lich_thang` và hai script Travel Request / Expense Claim đã chuyển sang app `miyano_hrm` (tách hrms, Task 16).
+	# Phần cấu hình của module Nhân sự (`miyano_hr/setup.py`, `du_lieu/`, DocType Employment Contract) ở lại tới bản
+	# xuất cấu hình 04/12.
 	# CRM: lead mới được gắn chiến dịch theo UTM, chuẩn hoá số điện thoại, đánh dấu trùng, chấm điểm.
 	"Lead": {
 		"before_insert": "miyano_erp.miyano_crm.lead.truoc_khi_tao",
@@ -871,8 +861,6 @@ scheduler_events = {
 		# Hợp đồng: đúng lịch của các Server Script gốc (giờ máy chủ).
 		"30 1 * * *": ["miyano_erp.contract_management.tai_chinh.tinh_lai_hang_dem"],
 		"0 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_het_han"],
-		# Nhân sự: cập nhật trạng thái hợp đồng lao động và nhắc hết hạn, 07:05 hằng ngày.
-		"5 7 * * *": ["miyano_erp.miyano_hr.hop_dong_lao_dong.trang_thai_va_nhac_het_han"],
 		"10 7 * * *": ["miyano_erp.contract_management.nhac_viec.canh_bao_khung"],
 		"15 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_ky_thanh_toan"],
 		# Mua bán: báo cáo đầu ngày các hóa đơn mua đến hạn, từ thứ Hai đến thứ Bảy.
@@ -962,8 +950,6 @@ override_whitelisted_methods = {
 	"miyano_mr_po_status": "miyano_erp.miyano_buying_selling.don_mua.miyano_mr_po_status",
 	# Cảnh báo hạn dùng: thẻ số "Lô hàng sắp hết hạn" gọi API này bằng tên trần.
 	"miyano_hsd_count_lo_sap_het_han": "miyano_erp.expiry_alert.lo_sap_het_han.miyano_hsd_count_lo_sap_het_han",
-	# Nhân sự: khối "Lịch tháng dạng lưới" gọi API này bằng tên trần.
-	"mg_lich_thang": "miyano_erp.miyano_hr.lich_thang.mg_lich_thang",
 }
 #
 # each overriding function accepts a `data` argument;
