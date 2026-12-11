@@ -39,6 +39,8 @@ miyano_erp.supply_notification.patches.v1_0.xoa_workspace_thong_bao
 # Hợp đồng: tắt Server Script / Client Script cũ (logic đã vào code), gieo dữ liệu lần đầu.
 miyano_erp.contract_management.patches.v1_0.tat_script_cu
 miyano_erp.contract_management.patches.v1_0.gieo_lan_dau
+# Hợp đồng: khối "Dashboard quản trị hợp đồng" bỏ sum(...) dạng chuỗi mà frappe v16 chặn (ERP-07).
+miyano_erp.contract_management.patches.v1_0.sua_khoi_html_v16
 # Mua bán: tắt script cũ, gieo mẫu in và cấu hình làm tròn lần đầu.
 miyano_erp.miyano_buying_selling.patches.v1_0.tat_script_cu
 miyano_erp.miyano_buying_selling.patches.v1_0.gieo_lan_dau
