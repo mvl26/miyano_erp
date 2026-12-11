@@ -119,11 +119,21 @@ class TestCauTruc(FrappeTestCase):
 		lam_tron = setup._doc_json("lam_tron.json")
 		self.assertEqual(sum(len(v) for v in lam_tron["precision"].values()), 530)
 		self.assertEqual(len(lam_tron["length"]), 58)
-		for doctype, truong in lam_tron["precision"].items():
+		# erpnext v16 bỏ vài DocType, trường (Advance Tax, party_balance...) và đổi tên hai DocType
+		# (`setup.DOCTYPE_DOI_TEN`): chỉ kiểm cái site có, sau khi đổi tên.
+		for doctype_json, truong in lam_tron["precision"].items():
+			doctype = setup._ten_tren_site(doctype_json)
+			if not frappe.db.exists("DocType", doctype):
+				continue
 			meta = frappe.get_meta(doctype)
-			for fn in truong:
-				self.assertEqual(str(meta.get_field(fn).precision), "0", f"{doctype}.{fn}")
+			for fn_json in truong:
+				fn = setup._truong_tren_site(doctype_json, fn_json, meta.has_field)
+				if meta.get_field(fn):
+					self.assertEqual(str(meta.get_field(fn).precision), "0", f"{doctype}.{fn}")
 		for doctype in lam_tron["length"]:
+			doctype = setup._ten_tren_site(doctype)
+			if not frappe.db.exists("DocType", doctype):
+				continue
 			self.assertEqual(frappe.get_meta(doctype).get_field("item_name").length, 500, doctype)
 			if frappe.get_meta(doctype).issingle:
 				continue  # DocType đơn (Quick Stock Balance) không có bảng riêng
