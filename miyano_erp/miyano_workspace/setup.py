@@ -25,6 +25,13 @@ Quy tắc gieo, chạy ở lúc cài và mọi lần migrate:
 Thẻ số, biểu đồ, bảng điều khiển, khối HTML: chỉ tạo cái còn thiếu; cái nào đọc DocType / báo cáo
 chưa có trên site thì bỏ qua cho tới khi có.
 
+Liên kết, lối tắt, danh sách nhanh trỏ tới DocType / Report / Page mà site không có (frappe, erpnext v16
+bỏ Lead Source, Newsletter, Blog Post, BOM Stock Report, trang user-profile…; app education chưa cài):
+không gieo, và gỡ khỏi workspace đã có trên site (`bo_link_chet`), chỉ gỡ dòng do app gieo. Bản xuất site
+chính là v15, nơi các đích đó còn, nên dữ liệu giữ nguyên các dòng này. Trên v16, Administrator mở
+workspace còn dòng trỏ tới DocType không có thì mất cả phần liên kết (`get_links` gặp
+DoesNotExistError, trả danh sách rỗng).
+
 Workspace chuẩn của erpnext mà site chính KHÔNG có ("ERPNext Settings", "ERPNext Integrations" — bản
 erpnext đã sửa bỏ tệp của chúng): erpnext gốc tạo lại ở mỗi lần migrate, nên xoá lại mỗi lần
 (`bo_workspace_thua`). Riêng "Selling" thì site chính CÓ và đang hiện ("Bán hàng" của bản đã sửa
@@ -90,6 +97,7 @@ def gieo() -> dict:
 			"dashboards": gieo_bang_dieu_khien(),
 		}
 		ket_qua.update(gieo_workspace())
+		ket_qua["workspaces_bo_link_chet"] = bo_link_chet()
 		ket_qua["workspaces_xoa"] = bo_workspace_thua()
 	finally:
 		frappe.flags.in_migrate = co_cu
@@ -169,6 +177,32 @@ def gieo_bang_dieu_khien() -> list:
 # ---------------------------------------------------------------- workspace
 
 
+# Loại đích của dòng bảng con -> DocType chứa đích đó. Loại khác (URL, Dashboard, Workspace…) giữ nguyên.
+LOAI_DICH = {"doctype": "DocType", "report": "Report", "page": "Page"}
+
+
+def _dich_co(loai, ten) -> bool:
+	doctype = LOAI_DICH.get((loai or "").lower())
+	return not doctype or not ten or bool(frappe.db.exists(doctype, ten))
+
+
+def _dich_cua(bang, dong) -> tuple | None:
+	"""(loại, tên) của đích một dòng bảng con, None nếu dòng không trỏ tới DocType / Report / Page."""
+	if bang == "links":
+		return (dong.get("link_type"), dong.get("link_to")) if dong.get("type") == "Link" else None
+	if bang == "shortcuts":
+		return dong.get("type"), dong.get("link_to")
+	if bang == "quick_lists":
+		return "DocType", dong.get("document_type")
+	return None
+
+
+def dong_song(bang, dong) -> bool:
+	"""Dòng bảng con không trỏ tới DocType / Report / Page mà site không có."""
+	dich = _dich_cua(bang, dong)
+	return dich is None or _dich_co(*dich)
+
+
 def _dau_van_tay(ws: dict) -> dict:
 	"""Phần nội dung của workspace dùng để so với bản gốc của app (không tính vai trò)."""
 	dau = {"content": json.loads(ws.get("content") or "[]")}
@@ -210,7 +244,7 @@ def _ghi(row, doc=None):
 		doc = frappe.new_doc("Workspace")
 	doc.update(gia_tri)
 	for bang in BANG_CON:
-		doc.set(bang, row.get(bang) or [])
+		doc.set(bang, [r for r in row.get(bang) or [] if dong_song(bang, r)])
 	doc.set("roles", _vai_tro(row.get("roles")))
 	doc.flags.ignore_validate = True
 	doc.flags.ignore_links = True
@@ -234,6 +268,38 @@ def gieo_workspace() -> dict:
 			_ghi(row, frappe.get_doc("Workspace", ten))
 			thay.append(ten)
 	return {"workspaces_tao": tao, "workspaces_thay": thay}
+
+
+def bo_link_chet() -> list:
+	"""Gỡ khỏi workspace đã có trên site các dòng do app gieo mà đích không còn trên site.
+
+	Chỉ gỡ dòng có đích (loại, tên) nằm trong `du_lieu/workspaces.json` của chính workspace đó: dòng
+	người dùng tự thêm thì không đụng. Trả về tên các workspace đã sửa; chạy lại không làm gì.
+	"""
+	da_sua = []
+	for row in du_lieu("workspaces"):
+		if not frappe.db.exists("Workspace", row["name"]):
+			continue
+		cua_app = {
+			bang: {_dich_cua(bang, r) for r in row.get(bang) or [] if not dong_song(bang, r)}
+			for bang in ("links", "shortcuts", "quick_lists")
+		}
+		if not any(cua_app.values()):
+			continue
+		doc = frappe.get_doc("Workspace", row["name"])
+		sua = False
+		for bang, chet in cua_app.items():
+			giu = [d for d in doc.get(bang) if _dich_cua(bang, d) not in chet]
+			if len(giu) != len(doc.get(bang)):
+				doc.set(bang, giu)
+				sua = True
+		if sua:
+			doc.flags.ignore_validate = True
+			doc.flags.ignore_links = True
+			doc.flags.ignore_mandatory = True
+			doc.save(ignore_permissions=True)
+			da_sua.append(row["name"])
+	return da_sua
 
 
 def bo_workspace_thua() -> list:
