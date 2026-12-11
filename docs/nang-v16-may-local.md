@@ -1,10 +1,11 @@
 # Nâng bench trên máy dev lên v16
 
-> Ngày 10/12/2026. Áp cho máy dev (`/home/miyano`), không áp cho production. Production đi theo [chuẩn bị nâng cấp v16](chuan-bi-nang-cap-v16.md): dựng máy mới, không nâng tại chỗ.
+> Ngày 10/12/2026. Áp cho máy dev (`/home/miyano`), không áp cho production. Production nâng tại chỗ theo [runbook cloud](nang-v16-cloud.md), lên v16 ngày 11/12/2026.
 >
 > - **Phần A**: `frappe-bench2` (site `miyano2`) đã nâng xong. Ghi lại các bước, lỗi gặp phải và kết quả.
 > - **Phần B**: nâng `frappe-bench` (site `miyano`, bench cũ chạy fork): từ fork lên v15 gốc rồi lên v16. Đã làm xong ngày 10/12/2026; các lỗi gặp phải ghi ngay trong từng bước.
-> - **Phần C**: dọn những gì còn lại của v15: Node cũ, env Python 3.12, cache, stash.
+> - **Phần C**: dọn những gì còn lại của v15: Node cũ, env Python 3.12, cache, stash. Đã làm ngày 11/12/2026, trừ bước `apt-mark` cần sudo (C.5).
+> - **Sau Phần C** (11/12/2026): xoá hẳn `frappe-bench2`. Site `miyano2` dời nguyên sang `frappe-bench` (cùng commit frappe, erpnext, hrms). `miyano_erp`, `miyano_hrm` ở `frappe-bench` chuyển sang `fix/loi-v16` (bỏ shallow clone), migrate cả hai site. Máy nay chỉ còn một bench: xem `CLAUDE.md`. Các chỗ dưới đây nhắc tới `frappe-bench2` là ghi lại lúc làm.
 
 ## Trạng thái chung của máy
 
@@ -13,7 +14,7 @@ Hai bench dùng chung MariaDB, Redis hệ thống và nvm, nên phần này đ�
 | Thành phần           | Trước  | Sau                                                                   |
 | ---------------------- | -------- | --------------------------------------------------------------------- |
 | MariaDB                | 10.11.14 | 11.8.10, từ kho của MariaDB                                         |
-| Node mặc định (nvm) | 22       | 24. Bench còn ở v15 thì gõ `nvm use 22` trước khi làm việc  |
+| Node mặc định (nvm) | 22       | 24. Node 20, 22 đã gỡ ngày 11/12/2026 (Phần C)                |
 | Python của bench v16  | 3.12     | 3.14.3, cài bằng `uv`                                             |
 | Gói hệ thống thêm  |          | `libmariadb-dev` (để biên dịch `mysqlclient` của frappe v16) |
 | bench CLI              | 5.31.1   | 5.31.1, cài bằng pipx. Một bản dùng cho cả v15 và v16          |
@@ -142,6 +143,8 @@ bench --site miyano2 execute miyano_erp.module_defs.bao_cao
 Cách báo lỗi khác nhau giữa hai app. Bản vá của `miyano_erp` chỉ in `KHÔNG vá …` ra stderr: xem log migrate và `logs/*.error.log`. `miyano_hrm` ghi thêm Error Log "miyano_hrm: bản vá lõi không áp được trên hrms đang cài". Mục 7.4 của tài liệu chuẩn bị ghi "Error Log không có lỗi 'không vá'", chưa đủ.
 
 ### A.5 Quay về v15
+
+> Từ 11/12/2026 (Phần C) máy không còn `env-py312` và Node 22. Hai dòng `mv env-py312 env` và `nvm use 22` dưới đây đổi theo C.4.
 
 MariaDB giữ 11.8: v15 chạy được trên đó (đã thử ở bước 1).
 
@@ -378,6 +381,8 @@ bench --site miyano remove-from-installed-apps <app>
 
 ### B.6 Quay về
 
+> Từ 11/12/2026 (Phần C) máy không còn `env-py312`, Node 22 và stash của `hrms`. Các dòng dùng chúng dưới đây đổi theo C.4.
+
 - **Về mốc v15 gốc** (sau khi B.4 hỏng):
   - checkout lại tag và nhánh v15 như B.2;
   - `rm -rf env && mv env-py312 env`;
@@ -396,9 +401,11 @@ Lệnh `restore` đầy đủ có `--with-public-files` và `--with-private-file
 
 ---
 
-## Phần C — Dọn những gì còn lại của v15
+## Phần C — Dọn những gì còn lại của v15 (đã làm)
 
 > Đo ngày 10/12/2026, khi cả `frappe-bench2` lẫn `frappe-bench` đã chạy v16. Máy không còn bench nào chạy v15. Đĩa `/home` còn trống 112 GB trên 468 GB.
+>
+> Đã dọn ngày 11/12/2026, kết quả ở C.5.
 
 ### C.1 Kiểm kê: xoá gì, giữ gì
 
@@ -422,9 +429,9 @@ Lệnh `restore` đầy đủ có `--with-public-files` và `--with-private-file
 | `mariadb-plugin-provider-*` (bzip2, lz4, lzma, lzo, snappy) | `apt autoremove` coi năm gói này là thừa và sẽ gỡ. Nhưng `/etc/mysql/mariadb.conf.d/provider_*.cnf` vẫn nạp chúng: gỡ đi thì MariaDB nạp plugin lỗi lúc khởi động. Đánh dấu là cài tay (C.2), và đừng chạy `apt autoremove` khi chưa đọc danh sách |
 | `galera-4`, `libmysqlclient21` | `mariadb-server` cần `galera-4`. `libmysqlclient21` do `libdbd-mysql-perl` dùng, nhỏ |
 | Kho apt của MariaDB | Để nhận bản vá của 11.8 |
-| `nodejs` 18.19.1 của Ubuntu (`/usr/bin/node`) | Socketio của bench cũ chạy bằng bản này: supervisor gọi `bench socketio`, lệnh đó lấy `node` theo `PATH` của supervisor, không theo nvm. Frappe v16 ghi `engines.node >=24`. Muốn đúng yêu cầu thì thay bằng Node 24 cho cả hệ thống (NodeSource, như mục 6.1 của [tài liệu cloud](nang-v16-cloud.md)), rồi `sudo supervisorctl restart all`. Đừng gỡ khi chưa có bản thay |
+| `nodejs` 18.19.1 của Ubuntu (`/usr/bin/node`) | Socketio của bench cũ chạy bằng bản này: supervisor gọi `bench socketio`, lệnh đó lấy `node` theo `PATH` của supervisor, không theo nvm. Frappe v16 ghi `engines.node >=24`. Muốn đúng yêu cầu thì thay bằng Node 24 cho cả hệ thống (NodeSource, như mục 7.1 của [tài liệu cloud](nang-v16-cloud.md)), rồi `sudo supervisorctl restart all`. Đừng gỡ khi chưa có bản thay |
 | `/home/miyano/frappe-ref/erpnext-fork`, `hrms-fork`, và nhánh fork trong `apps/erpnext`, `apps/hrms` của bench cũ | Là bản đọc code fork (B.1). Hai worktree cần object của nhánh fork: không xoá nhánh fork |
-| `~/v15_truoc_nang` (254 MB), `~/bench_cu_truoc_nang` (279 MB) | Là các bản v15 duy nhất còn lại: dump toàn bộ MariaDB 10.11, DB lúc còn fork (`backup_fork`), mốc v15 gốc (`backup_v15_goc`). Có dữ liệu thật và email nhân viên (`kiem_ke_cloud_hrms`): không commit, không chép lên mạng. Chỉ xoá khi chắc không còn cần quay về v15 |
+| `~/v15_truoc_nang` (254 MB), `~/bench_cu_truoc_nang` (279 MB) | Là các bản v15 duy nhất còn lại: dump toàn bộ MariaDB 10.11, DB lúc còn fork (`backup_fork`), mốc v15 gốc (`backup_v15_goc`). Có dữ liệu thật và email nhân viên (`kiem_ke_cloud_hrms`): không commit, không chép lên mạng. Chỉ xoá khi chắc không còn cần quay về v15: giữ ít nhất tới hết 2 tuần theo dõi production (lên v16 ngày 11/12/2026, tức tới khoảng 25/12/2026), rồi dọn cùng đợt với production (mục 10 [tài liệu cloud](nang-v16-cloud.md)) |
 
 ### C.2 Lệnh
 
@@ -477,6 +484,32 @@ Rồi mở lại hai site:
 ### C.4 Quay về v15 sau khi dọn
 
 Vẫn quay về được, chỉ lâu hơn:
-- **Node:** `nvm install 22`.
+- **Node:** `nvm install 22`, rồi mới `nvm use 22` như A.5 và B.6.
 - **Python:** `bench setup env --python /usr/bin/python3.12`, thay cho `mv env-py312 env` ở A.5 và B.6.
+- **Stash `hrms`** (B.6, về fork): đã xoá, bỏ bước `git stash pop`. Dòng che `docs/kiem_ke_cloud` đã nằm trong `apps/hrms/.git/info/exclude`.
 - **Dữ liệu:** dùng các bản backup ở C.1. Đó là lý do chưa xoá chúng.
+
+### C.5 Kết quả lần dọn 11/12/2026
+
+Trước khi xoá đã kiểm: không tiến trình nào chạy Node 20, 22 (`bench start` của bench2 đã chạy bằng Node 24), không tiến trình nào dùng `env-py312` (supervisor của bench cũ gọi `env/bin/gunicorn`), ba stash đúng như C.1 ghi.
+
+| Việc | Kết quả |
+| --- | --- |
+| Node 20, 22 (nvm) | Đã gỡ. `nvm ls` chỉ còn `v24.24.0` và `system` |
+| `env-py312` của hai bench | Đã xoá. Đo lúc xoá: 779 MB (bench2), 1,2 GB (bench cũ) |
+| Cache yarn, uv, npm, pip | Đã xoá (riêng uv 2,4 GiB). `~/.npm/_npx` (719 MB) để nguyên: đó là các gói `npx` tải về để chạy công cụ dòng lệnh, không phải cache của bench, và `npm cache clean` không đụng tới |
+| Stash `frappe`, `helpdesk`, `hrms` ở bench cũ | Đã xoá. `git status` của `hrms` sạch: `docs/kiem_ke_cloud` được che bằng `.git/info/exclude` |
+| `apt-mark manual` plugin nén MariaDB | **Chưa làm**: cần sudo có mật khẩu. `apt-get -s autoremove` vẫn liệt kê 5 gói `mariadb-plugin-provider-*`. Chạy tay lệnh `sudo apt-mark` ở C.2; tới lúc đó không chạy `apt autoremove` |
+| `frappe-bench2/chromium/` | Giữ (tuỳ chọn) |
+
+Kiểm theo C.3:
+
+- `node -v` ra `v24.24.0`. Cả hai bench: `env/bin/python` là 3.14.3, `bench version` ra erpnext 16.63.0.
+- `/desk` của cả hai site chuyển về trang đăng nhập, `/api/method/ping` trả 200.
+- Đĩa `/home` trống từ 119 GB lên 131 GB (thêm khoảng 12 GB).
+
+Còn lại sau lần dọn:
+
+- Bước `apt-mark` ở trên.
+- `~/v15_truoc_nang`, `~/bench_cu_truoc_nang`: giữ theo C.1, tới khi production qua 2 tuần theo dõi.
+- Socketio của bench cũ vẫn chạy bằng `/usr/bin/node` 18 (C.1, mục giữ lại).
