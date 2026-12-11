@@ -63,7 +63,7 @@ bench --site <site-test> run-tests --doctype "<Tên DocType>"
 - `before_tests` (`miyano_erp/testing.py`) **ghi dữ liệu vào site**: hai công ty VN "Miyano"/M và "Miyano Việt Nam"/MYN, kho, đối tác, tài khoản cổng, và áp bản vá lõi. Không chạy test trên `miyano2` khi user chưa đồng ý; dùng site test riêng.
 - Dựng site test như CI (`.github/workflows/ci.yml`): `bench new-site <ten> --install-app erpnext --install-app hrms`, rồi `install-app miyano_erp`. Cấu hình RBAC bật: `set-config --parse mvl_rbac_enabled 1`, `set-config --parse mvl_rbac_test_site 1`, `migrate` (log phải có "RBAC sync xong"), rồi `bench worker --burst`. `new-site` cần mật khẩu root MariaDB: hỏi user.
 - Bài chỉ đúng ở một cấu hình tự bỏ qua ở cấu hình kia (cần ma trận đã sync thì bỏ qua khi RBAC tắt; so với kết quả ghi trên site gốc thì bỏ qua khi RBAC bật). Bài in PDF cần wkhtmltopdf và web server đang chạy cho site.
-- CI có ba job: `Server (cai-dat)` (cài lên DB giả lập Module Def cũ của cloud, migrate, `bao_cao`, test Module Def; bắt buộc xanh), `Server (toan-bo)` (site trắng, RBAC tắt), `Server (rbac)` (RBAC bật).
+- CI có ba job cho mỗi bản (v15 như production, v16 như máy dev): `Server (cai-dat)` (cài lên DB giả lập Module Def cũ của cloud, migrate, `bao_cao`, test Module Def; bản v15 bắt buộc xanh), `Server (toan-bo)` (site trắng, RBAC tắt), `Server (rbac)` (RBAC bật). Job v16 mang tên `Server v16 (...)`, chưa chặn merge (`continue-on-error`). Đổi tên job v15 là làm hỏng check bắt buộc của branch protection.
 
 ## Kiến trúc
 
