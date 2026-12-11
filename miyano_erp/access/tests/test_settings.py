@@ -35,6 +35,33 @@ class TestSettings(FrappeTestCase):
 			sync_settings(m)
 			w.assert_not_called()
 
+	def test_field_missing_on_site_is_skipped_and_audited(self):
+		m = self.matrix()
+		m.settings["MVL Approval Limits"]["khong_co_truong_nay"] = 1
+		with patch.object(frappe.db, "set_single_value") as w:
+			audit = sync_settings(m)
+		self.assertNotIn("khong_co_truong_nay", [c.args[1] for c in w.call_args_list])
+		self.assertIn("MVL Approval Limits.khong_co_truong_nay: field not on this site, skipped", audit)
+
+	def test_frozen_accounts_modifier_goes_to_every_company_on_v16(self):
+		"""erpnext v16 chuyển `frozen_accounts_modifier` của Accounts Settings sang từng Company."""
+		if frappe.get_meta("Accounts Settings").has_field("frozen_accounts_modifier"):
+			self.skipTest("erpnext v15: trường còn ở Accounts Settings")
+		companies = frappe.get_all("Company", pluck="name")
+		if not companies:
+			self.skipTest("site chưa có công ty")
+		m = small_matrix()
+		m.settings = {"Accounts Settings": {"frozen_accounts_modifier": "Accounts Manager"}}
+		frappe.db.set_value("Company", companies[0], "role_allowed_for_frozen_entries", "")
+		audit = sync_settings(m)
+		for company in companies:
+			with self.subTest(company):
+				self.assertEqual(
+					frappe.db.get_value("Company", company, "role_allowed_for_frozen_entries"),
+					"Accounts Manager",
+				)
+		self.assertFalse([a for a in audit if "frozen_accounts_modifier" in a])
+
 	def test_guarded_blocked_keeps_value_and_audits(self):
 		m = self.matrix(h2=7)
 		before = limit("h2")

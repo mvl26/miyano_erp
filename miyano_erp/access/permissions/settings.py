@@ -63,6 +63,25 @@ def _same(current, wanted) -> bool:
 	return float(current) == float(wanted)
 
 
+# Trường Settings mà erpnext v16 chuyển sang từng Company (patch
+# `v16_0/migrate_account_freezing_settings_to_company`): {(Settings, trường cũ): trường mới của Company}.
+# Site không còn trường cũ thì ghi cùng giá trị vào trường mới của mọi công ty; v15 ghi như trước.
+CHUYEN_SANG_CONG_TY = {
+	("Accounts Settings", "frozen_accounts_modifier"): "role_allowed_for_frozen_entries",
+}
+
+
+def _apply_moved_to_company(doctype: str, field: str, wanted, audit: list[str]) -> None:
+	"""A Settings field this site no longer has: write its Company replacement, else audit the skip."""
+	new = CHUYEN_SANG_CONG_TY.get((doctype, field))
+	if not new or not frappe.get_meta("Company").has_field(new):
+		audit.append(f"{doctype}.{field}: field not on this site, skipped")
+		return
+	for company in frappe.get_all("Company", pluck="name"):
+		if not _same(frappe.db.get_value("Company", company, new), wanted):
+			frappe.db.set_value("Company", company, new, wanted)
+
+
 def _apply_single(doctype: str, field: str, wanted) -> bool:
 	if _same(frappe.db.get_single_value(doctype, field), wanted):
 		return False
@@ -99,7 +118,14 @@ def sync_settings(m: Matrix) -> list[str]:
 				if not _same(frappe.db.get_value(doctype, name, field), wanted):
 					frappe.db.set_value(doctype, name, field, wanted)
 			continue
+		if not frappe.db.exists("DocType", target):
+			audit.append(f"{target}: DocType not on this site, skipped")
+			continue
+		meta = frappe.get_meta(target)
 		for field, wanted in values.items():
+			if not meta.has_field(field):
+				_apply_moved_to_company(target, field, wanted, audit)
+				continue
 			check = guarded.get(f"{target}.{field}")
 			if check and not _same(frappe.db.get_single_value(target, field), wanted):
 				fn = CHECKS.get(check)
