@@ -26,18 +26,18 @@ Một nhánh, code chạy được cả v15 lẫn v16 (`CLAUDE.md`, mục Phiên
 | ERP-04 | Đã sửa | `8af8afe` | `scope.KHONG_Y_KIEN`: `None` trên v15, `True` trên v16 |
 | ERP-05 | Đã sửa | `c0cb5f9` | v16 gán `utm_campaign` (UTM Campaign gương của Campaign). Chờ chủ CRM chọn giữ `custom_utm_*` hay dùng trường UTM chuẩn |
 | ERP-07 | Đã sửa | `771e2b3` | JS rẽ theo `frappe.boot.versions.frappe`; Python dùng `frappe.qb`; khối HTML hợp đồng sửa bằng patch `sua_khoi_html_v16` |
-| ERP-08 | Đã sửa | `59aa648` | `frm.dashboard.wrapper` cũng không có trên frappe v15: production v15 nhiều khả năng cũng mất nút |
-| ERP-09 | **Chờ quyết định** | | Chọn một trong ba cách ở mục ERP-09 |
+| ERP-08 | Đã sửa | `59aa648` | **Đang xảy ra trên production v15** (xác nhận 11/12 bằng cách chỉ đọc: frappe v15.120 không có `frm.dashboard.wrapper`, site chính đang chạy đúng file JS này). Chứng từ có dòng cảnh báo/chặn ở phần kiểm tra dữ liệu mất toàn bộ nút, kể cả "Tải lại"; khoảng 96 chứng từ. Nên đưa bản sửa lên production sớm, không chờ v16 |
+| ERP-09 | Đã sửa | `a42e4ac` | Script Report chuẩn, cột "Bước duyệt" chỉ khi Quotation có `workflow_state`. Workflow "Quotation - Client Portal" nên vào `miyano_portal` (việc riêng) |
 | ERP-10 | Đã sửa | `f222b53` | Kèm `rebuild_tree("Storage Location")` của vị trí kho (cùng lỗi, try/except nuốt mất) |
 | ERP-11 | Đã sửa | `04e8072` | Ánh xạ DocType, trường đổi tên theo đúng patch erpnext. Property Setter mồ côi trên site đã nâng chưa xoá |
-| ERP-12 | Sửa một phần | `9ac4282` | DocType/Report/Page v16 bỏ: sync vốn đã bỏ qua. Đã sửa `frozen_accounts_modifier` (v16 chuyển sang Company). **Còn:** validate trên v16 báo 49 lỗi (29 DocType mới của erpnext/hrms v16 chưa có trong ma trận, 20 trường v16 mới đặt permlevel > 0) nên sync dừng khi bật RBAC. Cần quyết định phân quyền |
+| ERP-12 | Đã sửa | `9ac4282`, `303c8cf` | `frozen_accounts_modifier` chuyển sang Company. Ma trận thêm 29 DocType mới, khai trường mức quyền cao theo quyết định ở mục ERP-12; validate: v16 (`miyano2`) 0 lỗi, v15 (kiểm tĩnh mã nguồn v15.120.1/v15.128.0/v15.64.12) 0 lỗi. Bước schema bỏ qua trường site không có. **Cần thử khi bật RBAC** (mục 7) |
 | ERP-13 | Đã sửa | `7a7d936` | Không gieo, và gỡ dòng app đã gieo mà đích không còn; dòng người dùng tự thêm giữ nguyên |
 | ERP-14 | Đã sửa | `70f590a` | Nhóm mới `cua_frappe`, không đếm là lỗi |
 | ERP-15 | Chưa làm | | Cần site thử có education v16 |
 | ERP-16 | Đã rà | `02fc1df` | Chỉ một chỗ cần sửa (thứ tự Item Tax). Mẫu in chưa in thử trên v16 |
 | ERP-17 | Đã sửa, khác đề xuất | `9382461` | CI chạy cả v15 lẫn v16 (job v16 chưa chặn merge); `requires-python` giữ `>=3.10` vì còn v15 |
 
-Chưa chạy: `run-tests` (cần site thử), `migrate` trên `miyano2`, kiểm v15 lúc chạy (chỉ CI kiểm). Những gì ghi "đã sửa" mới được kiểm tĩnh và chạy thử chỉ đọc trên `miyano2`.
+Chưa chạy: `run-tests` (cần site thử), `migrate` trên `miyano2`, kiểm v15 lúc chạy (chỉ CI kiểm; ma trận RBAC đã kiểm tĩnh với mã nguồn v15). Những gì ghi "đã sửa" mới được kiểm tĩnh và chạy thử chỉ đọc trên `miyano2`.
 
 ## Tóm tắt
 
@@ -50,7 +50,7 @@ Chưa chạy: `run-tests` (cần site thử), `migrate` trên `miyano2`, kiểm 
 | ERP-05 | Không tạo được Lead                                                             | **Nghiêm trọng, chặn v16** | Không                 | Web A-04, Rà D2  |
 | ERP-06 | Bản vá lõi trên v16: 12 bản không áp                                            | **Chặn v16**            | (xem ERP-01, ERP-02)     | Rà B2            |
 | ERP-07 | 6 chỗ dùng hàm SQL dạng chuỗi                                                   | Cao                     | Không                    | Web A-05         |
-| ERP-08 | Form Fast EInvoice Document không hiện nút                                      | Cao                     | Không                    | Web A-06         |
+| ERP-08 | Form Fast EInvoice Document không hiện nút                                      | Cao                     | **Có** (xác nhận 11/12)  | Web A-06         |
 | ERP-09 | Report "Báo giá chưa chốt" lỗi `q.workflow_state`                               | Trung bình              | Không (site chính có Workflow) | Web A-08   |
 | ERP-10 | `MiyanoCompany.create_default_departments` chép hàm gốc đã đổi                  | Trung bình              | Không                    | Rà B3            |
 | ERP-11 | `lam_tron.json` trỏ tới DocType, trường v16 đã bỏ                               | Trung bình              | Không                    | Rà D1            |
@@ -261,6 +261,7 @@ Thông báo: `SQL functions are not allowed as strings in SELECT: ... Use dict s
   - Đóng gói Workflow Báo giá vào app.
   - Bỏ cột "Bước duyệt".
   - Chuyển sang Script Report, chỉ lấy cột này khi Quotation có `workflow_state`.
+- **Đã chọn (11/12/2026): Script Report.** Workflow của Báo giá trên site chính là "Quotation - Client Portal" của cổng khách hàng, tạo tay, không có trong app này, trong bản fork hay trong `miyano_portal`: đóng gói vào app này là áp quy trình cổng lên mọi site. Không bỏ cột vì cả 5 báo giá đang mở trên site chính đều có bước của cổng. Workflow nên vào `miyano_portal`, cạnh `setup/install_workflow.py` (kế hoạch nâng cấp mục 6.5). Chi tiết: `docs/miyano_reports/LUU_Y_QUAN_TRONG.md`.
 
 ### ERP-10. `MiyanoCompany` chép một hàm gốc đã đổi
 
@@ -297,6 +298,42 @@ Hàm `dam_bao_*` đọc file này phải bỏ qua DocType, trường không có,
 | `reports_ui.json`               | Report: Employee Billing Summary, Professional Tax Deductions, Project Billing Summary, Provident Fund Deductions, Supplier-Wise Sales Analytics, Transaction Log Report. Page: team-updates |
 
 Bỏ các dòng đó trên nhánh v16, hoặc cho sync bỏ qua DocType không có. Chạy job `rbac` của CI trên v16 để xác nhận.
+
+**Đo lại 11/12/2026:** DocType, Report, Page v16 bỏ thì validate và sync vốn đã bỏ qua (chỉ cảnh báo). Lỗi thật trên v16 là 49 lỗi validate: 29 DocType mới của erpnext/hrms v16 chưa có trong ma trận, 20 trường v16 đặt permlevel > 0 chưa khai. Còn lỗi thì sync dừng.
+
+**Quyết định (11/12/2026).** Nguyên tắc: DocType đổi tên thì chép quyền cũ; code v16 tự tạo bản ghi theo quyền người dùng (không bỏ qua kiểm tra quyền) thì cấp quyền, nếu không chức năng đang dùng hỏng; còn lại `g1_only`, có quy trình thì mở thêm.
+
+| DocType | Lý do | Quyền |
+| --- | --- | --- |
+| Stock Closing Entry | Tên mới của Closing Stock Balance | AM: CRWSXA |
+| Stock Closing Balance | Stock Closing Entry sinh ra, không kiểm quyền | AM: R |
+| Employee Document Type | Tên mới của Identification Document Type | `ref_master`, HU: CRW, HM: CRWD |
+| Process Period Closing Voucher | Submit Period Closing Voucher tạo và submit bản ghi này theo quyền người dùng | AU: R, AM: CRWSXA |
+| Bank Account Balance | Cập nhật số dư theo sao kê tạo bản ghi này theo quyền người dùng | AU: CRW, AM: CRW |
+| Bank Statement Import Log | Người dùng tạo khi nhập sao kê | AU: CRW, AM: CRW |
+| Employee Benefit Ledger | Submit Salary Slip có khoản phúc lợi ghi bản ghi này | HM: CR, AM: R; thêm vào `salary_doctypes` |
+| Holiday List Assignment | v16 lấy lịch nghỉ của nhân viên từ đây | `ref_master`, HU: CRW, HM: CRWSXA |
+| Delivery Schedule Item | Sales Order sinh ra, người dùng chỉ xem | R cho SU, SM, STU, STM, AU, AM, PU |
+| Financial Report Template, Account Category, Tax Withholding Group, Bank Transaction Rule | Cấu hình kế toán mới của v16 | AU: R, AM: CRW |
+
+`g1_only` (16): Proforma Invoice, Item Lead Time, Item Standard Cost, Master Production Schedule, Sales Forecast, Workstation Operating Component, Subcontracting Inward Order, Overtime Type, Overtime Slip, Leave Adjustment, Arrear, Payroll Correction, Asset Request, Bank Details Change Request, Job Opening Template, HR Telemetry Milestone. Tăng ca (Overtime) để `g1_only` là cố ý, để không chạy song song với cách tính OT riêng của Miyano.
+
+Trường mức quyền cao:
+
+- User `role_profiles`; Customer, Item `allowed_companies`, `company_restrictions_section`, `restrict_to_companies`: thêm vào mức 1 đang có, quyền thực tế không đổi.
+- Supplier, 3 trường giới hạn theo công ty: mức 1 cho PM đọc và ghi (ô PM thêm W1), như mặc định ERPNext.
+- Project `users`, `copied_from`: mức 1, PJU và AM đọc, PJM ghi (PJU: R R1, PJM: CRW O W1, AM: R R1).
+- Address `is_your_company_address`: mức 1, chỉ AM đọc và ghi (thêm ô AM: R W1), như mặc định ERPNext v16. Trên v16 người không có quyền ghi mức 1 này không gắn được địa chỉ vào Company.
+- Cheque Print Template (2 trường), Appointment Booking Settings (4), CRM Settings (2): mức 1 chỉ System Manager (thêm ô SYS: W1).
+
+**Khác với quyết định, có lý do:**
+
+- **Chưa xoá** Closing Stock Balance và Identification Document Type khỏi ma trận: hai DocType này còn trên erpnext v15.128.0 và hrms v15.64.12 (production, CI). Xoá thì validate trên v15 báo "DocType trên site chưa có trong ma trận" và sync dừng. Trên v16 chúng chỉ là cảnh báo. Xoá sau khi production lên v16. `access/tests/test_matrix_data.py::test_doctype_doi_ten_o_v16_mang_quyen_cua_ten_cu` giữ quyền tên mới khớp tên cũ.
+- Employee `custom_ghi_chu_noi_bo`: không có trên `miyano2` (không có Custom Field này, Employee không có trường permlevel > 0), nên không khai, không xoá gì.
+
+**Sửa thêm cho v15.** Các trường chỉ v16 có (`allowed_companies`… của Customer, Item, Supplier; `role_profiles` của User) mà bước schema của sync gặp trên v15 thì `frappe.throw` và cả lần sync dừng. Nay bước schema bỏ qua trường site không có, validate báo cảnh báo "khai trong permlevel nhưng không có trên site". Process Period Closing Voucher và Job Opening Template có cả trên erpnext v15.128.0 / hrms v15.64.12: thiếu trong ma trận thì job `rbac` v15 của CI (đã ghim v15.128.0 ở ERP-03) cũng lỗi; nay đã có.
+
+**Lưu ý v15:** khi bật RBAC trên v15, bước schema đặt permlevel 1 cho Project `users`, `copied_from`, Address `is_your_company_address`, Cheque Print Template, Appointment Booking Settings, CRM Settings (v15 để mức 0), tức là theo mặc định của v16.
 
 ---
 
@@ -426,3 +463,11 @@ Sau khi ERP-01, ERP-02 lên production, lệnh này không được ra dòng m�
 - [ ] Tạo công ty VN mới theo TT99 trên site thử (ERP-02, ERP-10)
 - [ ] Mở các workspace ở ERP-13: không còn link "Not found"
 - [ ] `bao_cao` sau migrate không còn `Custom Workspaces`, `Social` (ERP-14)
+
+**Sau khi bật RBAC trên v16 (ERP-12).** v16 có bản vá tự thêm quyền mới vào Custom DocPerm (ví dụ quyền "select" để chọn được ô liên kết); bước sync xoá các dòng đó của role được quản lý. Đăng nhập bằng đúng vai trò:
+
+- [ ] SU, PU, STU: chọn được các ô liên kết Bank Account, Batch, Account
+- [ ] AM: submit Period Closing Voucher
+- [ ] AU: cập nhật số dư ngân hàng theo sao kê
+- [ ] HM: submit Salary Slip có khoản phúc lợi
+- [ ] AM: tạo Stock Closing Entry
