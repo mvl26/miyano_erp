@@ -25,17 +25,16 @@ jobs:
         kiem: [cai-dat, toan-bo, rbac]
     name: Server (${{ matrix.kiem }})
     env:
-      # Đúng bản production sẽ chạy (kế hoạch nâng cấp v16, Phase 4): Frappe trên cloud, ERPNext
-      # gốc của fork. Bản vá lõi của app (`core_patches`) chỉ được áp khi mã băm hàm gốc khớp
-      # bản này; bản khác thì không tạo được công ty TT99 và các bản vá RBAC không được áp.
-      # v15.83.2 thay v15.83.0: v15.83.0 ghi trùng 11 trường trong field_order của Stock Settings,
-      # mọi lần tạo Custom Field trên Stock Settings (install-app miyano_erp) đều dừng ở
-      # UniqueFieldnameError. v15.83.2 chỉ thêm 8 commit sửa lỗi; 9 bản vá lõi vẫn khớp.
-      # hrms v15.51.0: bản fork hrms ghi, phát hành cùng ngày ERPNext v15.83.0. Ma trận RBAC và
-      # nhiều bài của module Access cần DocType và trường của hrms, như production.
+      # Đúng bản production đang chạy từ 10/12/2026 (v15 gốc, `docs/nang-v16-cloud.md` mục 6.5):
+      # frappe nhánh version-15 commit 9f8ae9c (= tag v15.120.1), erpnext v15.128.0, hrms v15.64.12.
+      # Bản vá lõi của app (`core_patches`) chỉ được áp khi mã băm hàm gốc khớp một bản đã xem lại;
+      # bản khác thì không tạo được công ty TT99 và các bản vá RBAC không được áp.
+      # hrms >= v15.64.11 import `get_mode_of_payment_account` mà erpnext chỉ có từ v15.128.0:
+      # không ghép hrms mới với erpnext cũ hơn. Ma trận RBAC và nhiều bài của module Access cần
+      # DocType và trường của hrms, như production.
       FRAPPE_REF: v15.120.1
-      ERPNEXT_REF: v15.83.2
-      HRMS_REF: v15.51.0
+      ERPNEXT_REF: v15.128.0
+      HRMS_REF: v15.64.12
 
     services:
       redis-cache:
@@ -47,8 +46,8 @@ jobs:
         ports:
           - 11000:6379
       mariadb:
-        # Như cloud (kế hoạch nâng cấp v16, mục 2.4): MariaDB 10.11, Python 3.12.
-        image: mariadb:10.11
+        # Như cloud: MariaDB 11.8 (nâng ngày 10/12/2026, `docs/nang-v16-cloud.md` mục 5.4), Python 3.12.
+        image: mariadb:11.8
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:

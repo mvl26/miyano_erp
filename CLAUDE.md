@@ -30,7 +30,7 @@ Trên máy này có hai bench, và production trùng tên với bench cũ. Nhầ
 
 ### Phiên bản: máy dev v16, production và CI v15
 
-- Production chạy v15 gốc (bảng trên). CI ghim **Frappe v15.120.1, ERPNext v15.83.2, hrms v15.51.0, Python 3.12, MariaDB 10.11**: lệch production (ERP-03 trong `docs/loi-v16-miyano-erp.md`).
+- Production chạy v15 gốc (bảng trên). CI ghim đúng bộ đó: **Frappe v15.120.1** (= commit `9f8ae9c` của production), **ERPNext v15.128.0, hrms v15.64.12, Python 3.12, MariaDB 11.8**. hrms ≥ v15.64.11 cần erpnext ≥ v15.128.0: đừng ghép hrms mới với erpnext cũ.
 - Hai bench trên máy dev đều là v16, nên **không bench local nào giống production**. Hành vi v15 chỉ còn CI kiểm.
 - Cho tới khi production lên v16, code trên `develop` phải chạy được **cả v15 lẫn v16**: production lấy `develop` cho cả hai bước (`docs/nang-v16-cloud.md` mục 7.2). Chỗ hai bản khác nhau thì chọn cách chạy được cả hai, hoặc rẽ theo phiên bản (`frappe.__version__` ở Python, `frappe.boot.versions.frappe` ở JS). Không bỏ phần v15 đang dùng chỉ vì v16 không cần.
 - Bản vá lõi (`core_patches.py`) so mã băm mã nguồn hàm gốc. Khác mã băm thì bản vá **không được áp** (ghi "KHÔNG vá" ra stderr, không dừng), nên mỗi bản erpnext cần mã băm riêng. Đừng "sửa" bằng cách thêm mã băm mới khi chưa đọc lại hàm gốc của bản mới và sửa đoạn neo.
