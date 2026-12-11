@@ -36,7 +36,11 @@ window.mvlListTotal =
 					frappe.datetime.str_to_user(f[3][1]);
 		});
 		const seq = (listview.__mvl_seq = (listview.__mvl_seq || 0) + 1);
-		const fields = [`sum(${cfg.amount}) as total`, "count(name) as cnt", "docstatus"];
+		// frappe v16 chặn hàm SQL viết dạng chuỗi trong `fields`, chỉ nhận dạng dict; v15 chưa có dạng dict.
+		const v16 = parseInt(((frappe.boot.versions || {}).frappe || "15").split(".")[0]) >= 16;
+		const fields = v16
+			? [{ SUM: cfg.amount, as: "total" }, { COUNT: "name", as: "cnt" }, "docstatus"]
+			: [`sum(${cfg.amount}) as total`, "count(name) as cnt", "docstatus"];
 		let group_by = "docstatus";
 		if (cfg.type) {
 			fields.push(cfg.type);

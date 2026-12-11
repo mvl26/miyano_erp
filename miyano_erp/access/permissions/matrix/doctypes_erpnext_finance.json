@@ -94,6 +94,13 @@
 				"AM": "CRWSXA"
 			}
 		},
+		"Process Period Closing Voucher": {
+			"state": "matrix",
+			"perms": {
+				"AU": "R",
+				"AM": "CRWSXA"
+			}
+		},
 		"Fiscal Year": {
 			"state": "ref_master",
 			"perms": {
@@ -172,6 +179,13 @@
 				"AM": "CRW"
 			}
 		},
+		"Tax Withholding Group": {
+			"state": "matrix",
+			"perms": {
+				"AU": "R",
+				"AM": "CRW"
+			}
+		},
 		"Tax Rule": {
 			"state": "matrix",
 			"perms": {
@@ -238,6 +252,20 @@
 				"AM": "CRW"
 			}
 		},
+		"Bank Account Balance": {
+			"state": "matrix",
+			"perms": {
+				"AU": "CRW",
+				"AM": "CRW"
+			}
+		},
+		"Bank Statement Import Log": {
+			"state": "matrix",
+			"perms": {
+				"AU": "CRW",
+				"AM": "CRW"
+			}
+		},
 		"Bank Reconciliation Tool": {
 			"state": "matrix",
 			"perms": {
@@ -297,7 +325,20 @@
 			"state": "matrix",
 			"perms": {
 				"AU": "R",
-				"AM": "CRW"
+				"AM": "CRW",
+				"SYS": "W1"
+			},
+			"permlevel": {
+				"1": {
+					"fields": [
+						"has_print_format",
+						"print_format_creation"
+					],
+					"read": [],
+					"write": [
+						"SYS"
+					]
+				}
 			}
 		},
 		"Party Link": {
@@ -637,21 +678,64 @@
 		"CRM Settings": {
 			"state": "matrix",
 			"perms": {
-				"SM": "RW"
+				"SM": "RW",
+				"SYS": "W1"
+			},
+			"permlevel": {
+				"1": {
+					"fields": [
+						"enable_frappe_crm_data_synchronization",
+						"allowed_users"
+					],
+					"read": [],
+					"write": [
+						"SYS"
+					]
+				}
 			}
 		},
 		"Appointment Booking Settings": {
 			"state": "matrix",
 			"perms": {
-				"SM": "RW"
+				"SM": "RW",
+				"SYS": "W1"
+			},
+			"permlevel": {
+				"1": {
+					"fields": [
+						"enable_appointment_portal",
+						"verification_link_expiry_duration",
+						"success_redirect_url",
+						"action_for_expired_unverified_appointments"
+					],
+					"read": [],
+					"write": [
+						"SYS"
+					]
+				}
 			}
 		},
 		"Project": {
 			"state": "matrix",
 			"perms": {
-				"PJU": "R",
-				"PJM": "CRW O",
-				"AM": "R"
+				"PJU": "R R1",
+				"PJM": "CRW O W1",
+				"AM": "R R1"
+			},
+			"permlevel": {
+				"1": {
+					"fields": [
+						"users",
+						"copied_from"
+					],
+					"read": [
+						"PJU",
+						"AM"
+					],
+					"write": [
+						"PJM"
+					]
+				}
 			}
 		},
 		"Task": {
@@ -895,6 +979,27 @@
 			"state": "matrix",
 			"perms": {
 				"SNA": "R"
+			}
+		},
+		"Financial Report Template": {
+			"state": "matrix",
+			"perms": {
+				"AU": "R",
+				"AM": "CRW"
+			}
+		},
+		"Account Category": {
+			"state": "matrix",
+			"perms": {
+				"AU": "R",
+				"AM": "CRW"
+			}
+		},
+		"Bank Transaction Rule": {
+			"state": "matrix",
+			"perms": {
+				"AU": "R",
+				"AM": "CRW"
 			}
 		}
 	}

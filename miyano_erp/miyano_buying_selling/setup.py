@@ -134,8 +134,46 @@ def _them(doc_type, field_name, prop, value, property_type):
 	).insert(ignore_permissions=True)
 
 
+# DocType, trường erpnext v16 đổi tên: lấy đúng từ patch của erpnext (`v16_0/co_by_product_patch`,
+# `v15_0/rename_gross_purchase_amount_to_net_purchase_amount`, chỉ có từ v16). Site không còn tên cũ
+# thì áp thuộc tính của `lam_tron.json` cho tên mới. Trường không còn và không có tên mới (v16 bỏ
+# `Advance Tax`, `party_balance`...) thì bỏ qua như mọi trường không có trên site.
+DOCTYPE_DOI_TEN = {
+	"BOM Scrap Item": "BOM Secondary Item",
+	"Job Card Scrap Item": "Job Card Secondary Item",
+}
+TRUONG_DOI_TEN = {
+	("BOM", "scrap_material_cost"): "secondary_items_cost",
+	("BOM", "base_scrap_material_cost"): "base_secondary_items_cost",
+	("BOM Scrap Item", "amount"): "cost",
+	("BOM Scrap Item", "base_amount"): "base_cost",
+	("Asset", "gross_purchase_amount"): "net_purchase_amount",
+	("Asset Depreciation Schedule", "gross_purchase_amount"): "net_purchase_amount",
+}
+
+
+def _ten_tren_site(doctype: str) -> str:
+	moi = DOCTYPE_DOI_TEN.get(doctype)
+	if moi and not frappe.db.exists("DocType", doctype) and frappe.db.exists("DocType", moi):
+		return moi
+	return doctype
+
+
+def _truong_tren_site(doctype: str, fieldname: str, co_tren_site) -> str:
+	"""Tên trường trên site: tên trong `lam_tron.json`, hoặc tên mới nếu site chỉ có tên mới.
+
+	`doctype` là tên trong `lam_tron.json` (trước khi đổi tên DocType); `co_tren_site` nhận tên trường."""
+	moi = TRUONG_DOI_TEN.get((doctype, fieldname))
+	if moi and not co_tren_site(fieldname) and co_tren_site(moi):
+		return moi
+	return fieldname
+
+
 def _dam_bao_thuoc_tinh_truong(lam_tron: dict) -> list:
-	"""`precision` và `length` hàng loạt. Trả về các DocType vừa đổi `length`."""
+	"""`precision` và `length` hàng loạt. Trả về các DocType vừa đổi `length`.
+
+	DocType, trường mà erpnext trên site không có (v16 bỏ `Advance Tax`, `party_balance`...) thì bỏ
+	qua, không báo lỗi: `lam_tron.json` là bản xuất site chính v15, dùng chung cho cả hai bản."""
 	da_co = set(
 		frappe.get_all(
 			"Property Setter",
@@ -146,12 +184,14 @@ def _dam_bao_thuoc_tinh_truong(lam_tron: dict) -> list:
 	)
 	doi_cot = []
 	for prop, kieu in (("precision", "Select"), ("length", "Int")):
-		for doctype, truong in lam_tron[prop].items():
+		for doctype_json, truong in lam_tron[prop].items():
+			doctype = _ten_tren_site(doctype_json)
 			chuan = {
 				r.fieldname: r.get(prop)
 				for r in frappe.get_all("DocField", filters={"parent": doctype}, fields=["fieldname", prop])
 			}
-			for fieldname, gia_tri in truong.items():
+			for fieldname_json, gia_tri in truong.items():
+				fieldname = _truong_tren_site(doctype_json, fieldname_json, chuan.__contains__)
 				if (doctype, fieldname, prop) in da_co or fieldname not in chuan:
 					continue
 				if str(chuan[fieldname] or "") == str(gia_tri):

@@ -11,6 +11,12 @@ dependencies = [
     # "frappe~=15.0.0" # Installed and managed by bench.
 ]
 
+# Chạy được cả v15 (production tới khi nâng) lẫn v16 (máy dev). Bản thấp nhất là bộ production và CI
+# đang ghim. Không đổi `requires-python` lên 3.14 khi còn phải chạy v15 (Python 3.12).
+[tool.bench.frappe-dependencies]
+frappe = ">=15.120.1,<17.0.0"
+erpnext = ">=15.128.0,<17.0.0"
+
 [build-system]
 requires = ["flit_core >=3.4,<4"]
 build-backend = "flit_core.buildapi"

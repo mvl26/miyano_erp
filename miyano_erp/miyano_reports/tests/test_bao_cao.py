@@ -1,7 +1,7 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
 """Báo cáo tạo tay của site chính được gieo đúng như bản xuất, chạy được trên site, và việc gieo
-không đụng tới báo cáo đã có."""
+không đụng tới báo cáo đã có. "Báo giá chưa chốt" không gieo nữa: xem `test_bao_gia_chua_chot.py`."""
 
 import re
 
@@ -11,20 +11,16 @@ from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.miyano_reports import setup
 
-# Báo cáo cần trường của app / cấu hình khác mới chạy được (trên site chính thì có).
-CAN_THEM = {
-	"Báo giá chưa chốt": ("Quotation", "workflow_state"),  # trường do Workflow của Quotation tạo ra
-}
-
 
 class TestBaoCao(FrappeTestCase):
 	def _co_tren_site(self):
 		return [r for r in setup.bao_cao() if frappe.db.exists("DocType", r["ref_doctype"])]
 
-	def test_du_42_bao_cao_va_khong_co_script_report(self):
+	def test_du_41_bao_cao_va_khong_co_script_report(self):
 		ds = setup.bao_cao()
-		self.assertEqual(len(ds), 42)
-		self.assertEqual(len({r["name"] for r in ds}), 42)
+		self.assertEqual(len(ds), 41)
+		self.assertEqual(len({r["name"] for r in ds}), 41)
+		self.assertNotIn("Báo giá chưa chốt", {r["name"] for r in ds})
 		self.assertEqual({r["report_type"] for r in ds}, {"Query Report", "Report Builder"})
 		for r in ds:
 			noi_dung = r.get("query") if r["report_type"] == "Query Report" else r.get("json")
@@ -58,9 +54,6 @@ class TestBaoCao(FrappeTestCase):
 		da_chay = 0
 		for r in self._co_tren_site():
 			if r["report_type"] != "Query Report":
-				continue
-			can = CAN_THEM.get(r["name"])
-			if can and not frappe.get_meta(can[0]).has_field(can[1]):
 				continue
 			# Bộ lọc khai trong JS của báo cáo luôn gửi đủ mọi tham số, để trống thì là chuỗi rỗng.
 			loc = {k: gia_tri.get(k, "") for k in set(re.findall(r"%\((\w+)\)s", r["query"]))}

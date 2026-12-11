@@ -158,6 +158,20 @@ class TestKiemTraModuleDef(_Khung):
 		).db_insert()
 		self.assertIn("Tao Tay Thu", self._modules("tao_tay"))
 
+	def test_module_def_frappe_v16_tao_hoac_bo_lai_khong_tinh_la_loi(self):
+		"""Sau khi nâng v16: "Custom Workspaces" (custom) do frappe tạo, "Social" frappe bỏ mà còn dòng."""
+		for ten, app, custom in (("Custom Workspaces", None, 1), ("Social", "frappe", 0)):
+			if ten in frappe.get_module_list("frappe"):
+				continue  # frappe v15 còn khai "Social"
+			if not frappe.db.exists("Module Def", ten):
+				frappe.get_doc(
+					{"doctype": "Module Def", "module_name": ten, "app_name": app, "custom": custom}
+				).db_insert()
+			with self.subTest(ten):
+				self.assertIn(ten, self._modules("cua_frappe"))
+				self.assertNotIn(ten, self._modules("tao_tay"))
+				self.assertNotIn(ten, self._modules("mo_coi"))
+
 	def test_bao_trung_khi_hai_app_cung_khai(self):
 		with _erpnext_van_khai("TBYT"):
 			self.assertIn("TBYT", self._modules("trung"))

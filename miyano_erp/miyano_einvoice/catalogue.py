@@ -70,8 +70,10 @@ def _tax_rate(item_code):
 	mã nào, và thuế suất lạ (7%) thì Fast không có mã — cả hai để kế toán tự chọn
 	thay vì đoán.
 	"""
+	# Dòng đầu bảng thuế của item. Ghi rõ thứ tự: mặc định của frappe đổi từ `modified` (v15, các dòng
+	# con cùng `modified` nên thứ tự không xác định) sang `creation` (v16, dòng tạo sau cùng).
 	template = frappe.db.get_value(
-		"Item Tax", {"parent": item_code, "parenttype": "Item"}, "item_tax_template"
+		"Item Tax", {"parent": item_code, "parenttype": "Item"}, "item_tax_template", order_by="idx asc"
 	)
 	if not template:
 		return None

@@ -12,6 +12,10 @@ cáo chuẩn của app), đúng như chúng đang tồn tại trên site chính:
 - vai trò và module không có trên site thì bỏ dòng vai trò đó / dùng module của app.
 
 Gieo ở mọi lần migrate (chỉ cái còn thiếu), nên cài thêm app sau này không phải làm gì thêm.
+
+Riêng "Báo giá chưa chốt" là Script Report chuẩn của module (`report/báo_giá_chưa_chốt/`), không
+gieo: cột "Bước duyệt" chỉ lấy khi Quotation có `workflow_state`. Patch `chuyen_bao_cao` chuyển
+bản Query Report đã có trên site thành báo cáo của module.
 """
 
 import json
@@ -33,6 +37,13 @@ def _module(ten):
 		if frappe.db.exists("Module Def", m):
 			return m
 	return "Core"
+
+
+def before_install():
+	"""`install-app` không chạy patch: Query Report của site chính nhường chỗ cho báo cáo của module."""
+	from miyano_erp.miyano_reports.patches.v1_0 import chuyen_bao_cao
+
+	chuyen_bao_cao.execute()
 
 
 def after_install():

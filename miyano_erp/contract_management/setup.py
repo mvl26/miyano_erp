@@ -231,6 +231,39 @@ def gieo_phan_quyen():
 			).insert(ignore_permissions=True)
 
 
+# Khối "Dashboard quản trị hợp đồng" (`du_lieu/custom_html_block.json`) cộng tiền hoá đơn theo hợp đồng
+# bằng `sum(...)` dạng chuỗi trong `fields`: frappe v16 chặn, workspace "Hợp đồng" hiện popup lỗi. Bản sửa
+# chọn cú pháp theo bản frappe. `sua_script_khoi_html_v16` áp đúng các thay đổi này lên script đang có
+# (patch `v1_0.sua_khoi_html_v16` cho site đã có khối); JSON trong `du_lieu/` đã mang sẵn bản sửa.
+KHOI_HTML_TONG_HOA_DON = "Dashboard quản trị hợp đồng"
+_SUA_KHOI_HTML_V16 = (
+	(
+		"  const call = (doctype, fields, filters, extra) =>\n",
+		"  // frappe v16 chặn hàm SQL dạng chuỗi trong fields, chỉ nhận dạng dict; v15 chưa có dạng dict.\n"
+		'  const v16 = parseInt(((frappe.boot.versions || {}).frappe || "15").split(".")[0]) >= 16;\n'
+		"  const tongHoaDon = v16\n"
+		'    ? [{ SUM: "base_grand_total", as: "g" }, { SUM: "outstanding_amount", as: "o" }]\n'
+		'    : ["sum(base_grand_total) as g", "sum(outstanding_amount) as o"];\n'
+		"  const call = (doctype, fields, filters, extra) =>\n",
+		1,
+	),
+	(
+		'["contract", "sum(base_grand_total) as g", "sum(outstanding_amount) as o"]',
+		'["contract", ...tongHoaDon]',
+		2,  # Purchase Invoice và Sales Invoice
+	),
+)
+
+
+def sua_script_khoi_html_v16(script: str) -> str | None:
+	"""Script sau khi sửa; None nếu script không còn đúng các đoạn gốc (đã sửa, hoặc ai đó đã đổi)."""
+	for cu, moi, so_lan in _SUA_KHOI_HTML_V16:
+		if script.count(cu) != so_lan:
+			return None
+		script = script.replace(cu, moi)
+	return script
+
+
 def gieo_khoi_html():
 	"""Hai khối HTML mà workspace "Hợp đồng" hiển thị. Khối đã có thì giữ nguyên."""
 	for block in _doc_json("du_lieu", "custom_html_block.json"):

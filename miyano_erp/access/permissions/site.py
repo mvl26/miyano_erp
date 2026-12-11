@@ -19,6 +19,8 @@ class DocTypeInfo:
 	issingle: bool
 	high_permlevel_fields: frozenset[str] = frozenset()
 	custom: bool = False  # made in the desk on this site (``tabDocType.custom``), not shipped by an app
+	# mọi trường của DocType trên site; None = không biết (dữ liệu dựng tay trong test), không kiểm
+	fieldnames: frozenset[str] | None = None
 
 
 @dataclass
@@ -51,6 +53,7 @@ class SiteInfo:
 					df.fieldname for df in meta.get_high_permlevel_fields() if getattr(df, "fieldname", None)
 				),
 				custom=bool(row.custom),
+				fieldnames=frozenset(df.fieldname for df in meta.fields if getattr(df, "fieldname", None)),
 			)
 		report_rows = frappe.db.sql(
 			"""

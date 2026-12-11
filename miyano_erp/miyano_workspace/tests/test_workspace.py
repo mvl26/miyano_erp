@@ -5,6 +5,7 @@
 import json
 import os
 import re
+from unittest.mock import patch
 
 import frappe
 from frappe.desk.desktop import get_desktop_page
@@ -63,12 +64,14 @@ class TestWorkspace(FrappeTestCase):
 	def test_workspace_tren_site_nhu_site_chinh(self):
 		for w in self.ap_dung:
 			doc = frappe.get_doc("Workspace", w["name"])
+			w = {**w, **{b: [r for r in w.get(b) or [] if setup.dong_song(b, r)] for b in setup.BANG_CON}}
 			self.assertEqual(setup._dau_van_tay(doc.as_dict()), setup._dau_van_tay(w), w["name"])
 			for k in ("title", "label", "icon", "parent_page", "is_hidden", "public", "sequence_id"):
 				self.assertEqual(doc.get(k) or None, w.get(k) or None, f"{w['name']}.{k}")
-			# Đủ từng dòng của mọi bảng con, kể cả các cột không nằm trong dấu vân tay.
+			# Đủ từng dòng của mọi bảng con, kể cả các cột không nằm trong dấu vân tay; trừ dòng trỏ tới
+			# DocType / Report / Page site không có (frappe, erpnext v16 bỏ, app chưa cài).
 			for bang in setup.BANG_CON:
-				goc = w.get(bang) or []
+				goc = [r for r in w.get(bang) or [] if setup.dong_song(bang, r)]
 				self.assertEqual(len(doc.get(bang)), len(goc), f"{w['name']}.{bang}")
 				for dong, dong_goc in zip(doc.get(bang), goc, strict=True):
 					for k, v in dong_goc.items():
@@ -167,10 +170,51 @@ class TestWorkspace(FrappeTestCase):
 			if not _ap_dung(w):
 				self.assertFalse(frappe.db.exists("Workspace", w["name"]), w["name"])
 
+	def test_khong_con_dong_tro_toi_thu_site_khong_co(self):
+		"""v16 bỏ Lead Source, Blog Post, BOM Stock Report…: workspace đã gieo không còn dòng trỏ tới chúng."""
+		for w in self.ap_dung:
+			doc = frappe.get_doc("Workspace", w["name"])
+			for bang in ("links", "shortcuts", "quick_lists"):
+				chet = [setup._dich_cua(bang, d) for d in doc.get(bang) if not setup.dong_song(bang, d)]
+				self.assertFalse(chet, f"{w['name']}.{bang}")
+
+	def test_go_dong_app_gieo_khi_dich_mat_giu_dong_nguoi_dung_them(self):
+		"""Site đã có workspace (nâng v15 lên v16): dòng app gieo mà đích mất thì gỡ, dòng tự thêm thì giữ."""
+		w = next(w for w in self.ap_dung if w["name"] == "Buying")
+		mat = next(
+			r["link_to"] for r in w["links"] if r.get("type") == "Link" and r["link_type"] == "DocType"
+		)
+		doc = frappe.get_doc("Workspace", "Buying")
+		doc.append("links", {"type": "Link", "label": "Tự thêm", "link_type": "DocType", "link_to": "ToDo"})
+		doc.flags.ignore_validate = True
+		doc.save(ignore_permissions=True)
+		truoc = len(doc.links)
+		so_dong_mat = len([d for d in doc.links if d.link_to == mat])
+		self.assertTrue(so_dong_mat)
+
+		that = setup._dich_co
+		with patch.object(
+			setup, "_dich_co", side_effect=lambda loai, ten: ten not in (mat, "ToDo") and that(loai, ten)
+		):
+			self.assertIn(
+				"Buying", setup.bo_link_chet()
+			)  # workspace khác cũng trỏ tới `mat` thì cũng được sửa
+			self.assertEqual(setup.bo_link_chet(), [])  # chạy lại không làm gì
+		doc.reload()
+		self.assertEqual(len(doc.links), truoc - so_dong_mat)
+		self.assertFalse([d for d in doc.links if d.link_to == mat])
+		self.assertTrue([d for d in doc.links if d.link_to == "ToDo"])  # không do app gieo: giữ
+
 	def test_moi_workspace_da_gieo_mo_duoc(self):
 		for w in self.ap_dung:
 			trang = get_desktop_page(json.dumps({"name": w["name"], "title": w["title"], "public": 1}))
 			self.assertIn("cards", trang, w["name"])
+			# Một dòng trỏ tới DocType không có làm `get_links` trả rỗng cả phần liên kết (v16).
+			if any(
+				r.get("type") == "Link" and not r.get("country") and setup.dong_song("links", r)
+				for r in w.get("links") or []
+			):
+				self.assertTrue(trang["cards"]["items"], w["name"])
 
 	def test_selling_hien_ban_hang_khong_gieo(self):
 		"""Site chính: "Selling" đang hiện, "Bán hàng" (bản erpnext đã sửa) ẩn; Support ẩn."""

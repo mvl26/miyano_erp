@@ -11,7 +11,13 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.access import scope
-from miyano_erp.access.scope import has_permission, query_conditions, unscoped_roles, visible_employees
+from miyano_erp.access.scope import (
+	KHONG_Y_KIEN,
+	has_permission,
+	query_conditions,
+	unscoped_roles,
+	visible_employees,
+)
 from miyano_erp.access.tests.helpers import require_rbac_class
 from miyano_erp.testing import nguoi_duyet_bat_buoc
 
@@ -119,12 +125,13 @@ class TestScope(FrappeTestCase):
 	def test_gate_off_returns_none(self):
 		self.enabled.return_value = False
 		other = memdoc("Expense Claim", employee=self.emp_b)
-		self.assertIsNone(has_permission(other, "read", self.emp_user))
+		self.assertIs(has_permission(other, "read", self.emp_user), KHONG_Y_KIEN)
 		self.assertEqual(query_conditions(self.emp_user, "Employee"), "")
 
 	def test_administrator_is_unlimited(self):
-		self.assertIsNone(
-			has_permission(memdoc("Expense Claim", employee=self.emp_b), "read", "Administrator")
+		self.assertIs(
+			has_permission(memdoc("Expense Claim", employee=self.emp_b), "read", "Administrator"),
+			KHONG_Y_KIEN,
 		)
 		self.assertEqual(query_conditions("Administrator", "Expense Claim"), "")
 
@@ -144,7 +151,9 @@ class TestScope(FrappeTestCase):
 			f"`tabEmployee`.`name` in ({frappe.db.escape(self.emp_c, percent=False)})",
 		)
 		self.assertEqual(self.get_list_as(self.emp_user, "Employee"), {self.emp_c})
-		self.assertIsNone(has_permission(memdoc("Employee", name=self.emp_c), "read", self.emp_user))
+		self.assertIs(
+			has_permission(memdoc("Employee", name=self.emp_c), "read", self.emp_user), KHONG_Y_KIEN
+		)
 		self.assertIs(has_permission(memdoc("Employee", name=self.emp_b), "read", self.emp_user), False)
 		self.assertIs(
 			has_permission(memdoc("Leave Application", employee=self.emp_b), "create", self.emp_user), False
@@ -156,11 +165,13 @@ class TestScope(FrappeTestCase):
 		expected = {self.emp_d, self.emp_a, self.emp_r, self.emp_l, self.emp_x}
 		self.assertEqual(set(visible_employees(self.dh_user)), expected)
 		self.assertEqual(self.get_list_as(self.dh_user, "Employee"), expected)
-		self.assertIsNone(
-			has_permission(memdoc("Leave Application", employee=self.emp_a), "read", self.dh_user)
+		self.assertIs(
+			has_permission(memdoc("Leave Application", employee=self.emp_a), "read", self.dh_user),
+			KHONG_Y_KIEN,
 		)
-		self.assertIsNone(
-			has_permission(memdoc("Leave Application", employee=self.emp_r), "submit", self.dh_user)
+		self.assertIs(
+			has_permission(memdoc("Leave Application", employee=self.emp_r), "submit", self.dh_user),
+			KHONG_Y_KIEN,
 		)
 		self.assertIs(
 			has_permission(memdoc("Leave Application", employee=self.emp_b), "read", self.dh_user), False
@@ -170,12 +181,15 @@ class TestScope(FrappeTestCase):
 	def test_dh_cannot_open_salary_slip_of_department(self):  # T01
 		slip = memdoc("Salary Slip", employee=self.emp_a)
 		self.assertIs(has_permission(slip, "read", self.dh_user), False)
-		self.assertIsNone(has_permission(memdoc("Salary Slip", employee=self.emp_d), "read", self.dh_user))
+		self.assertIs(
+			has_permission(memdoc("Salary Slip", employee=self.emp_d), "read", self.dh_user), KHONG_Y_KIEN
+		)
 
 	def test_department_mode_doctype(self):
 		self.assertEqual(scope.ref_field("Staffing Plan"), scope.RefField("department", scope.DEPARTMENT))
-		self.assertIsNone(
-			has_permission(memdoc("Staffing Plan", department=self.dept_pc), "read", self.dh_user)
+		self.assertIs(
+			has_permission(memdoc("Staffing Plan", department=self.dept_pc), "read", self.dh_user),
+			KHONG_Y_KIEN,
 		)
 		self.assertIs(
 			has_permission(memdoc("Staffing Plan", department=self.dept_o), "read", self.dh_user), False
@@ -190,11 +204,12 @@ class TestScope(FrappeTestCase):
 	def test_ktnv_reads_all_expense_claims_but_creates_only_own(self):  # T10 + RF2
 		other = memdoc("Expense Claim", employee=self.emp_b)
 		self.assertEqual(query_conditions(self.ktnv_user, "Expense Claim"), "")
-		self.assertIsNone(has_permission(other, "read", self.ktnv_user))
+		self.assertIs(has_permission(other, "read", self.ktnv_user), KHONG_Y_KIEN)
 		self.assertIs(has_permission(other, "create", self.ktnv_user), False)
 		self.assertIs(has_permission(other, "write", self.ktnv_user), False)
-		self.assertIsNone(
-			has_permission(memdoc("Expense Claim", employee=self.emp_k), "create", self.ktnv_user)
+		self.assertIs(
+			has_permission(memdoc("Expense Claim", employee=self.emp_k), "create", self.ktnv_user),
+			KHONG_Y_KIEN,
 		)
 		self.assertIs(
 			has_permission(memdoc("Leave Application", employee=self.emp_b), "create", self.ktnv_user), False
@@ -204,12 +219,13 @@ class TestScope(FrappeTestCase):
 		self.assertIs(
 			has_permission(memdoc("Expense Claim", employee=self.emp_b), "read", self.hunv_user), False
 		)
-		self.assertIsNone(
-			has_permission(memdoc("Expense Claim", employee=self.emp_h), "read", self.hunv_user)
+		self.assertIs(
+			has_permission(memdoc("Expense Claim", employee=self.emp_h), "read", self.hunv_user), KHONG_Y_KIEN
 		)
 		# HU's own Leave Application cells carry no scope (D6 — HU enters leave on behalf of others)
-		self.assertIsNone(
-			has_permission(memdoc("Leave Application", employee=self.emp_b), "read", self.hunv_user)
+		self.assertIs(
+			has_permission(memdoc("Leave Application", employee=self.emp_b), "read", self.hunv_user),
+			KHONG_Y_KIEN,
 		)
 
 	# -- T13, ·o, empty sets ------------------------------------------------------------------
@@ -220,15 +236,17 @@ class TestScope(FrappeTestCase):
 		for doctype in ("Company", "Warehouse", "Currency", "Cost Center"):
 			self.assertNotIn(doctype, hooks.has_permission)
 			self.assertNotIn(doctype, hooks.permission_query_conditions)
-			self.assertIsNone(has_permission(memdoc(doctype), "read", self.emp_user))
-		self.assertIsNone(has_permission(memdoc("Expense Claim", employee=self.emp_c), "read", self.emp_user))
+			self.assertIs(has_permission(memdoc(doctype), "read", self.emp_user), KHONG_Y_KIEN)
+		self.assertIs(
+			has_permission(memdoc("Expense Claim", employee=self.emp_c), "read", self.emp_user), KHONG_Y_KIEN
+		)
 
 	def test_owner_scope_keeps_own_records(self):
 		# Timesheet: PJU ·o + DH [d]; pj_user approves no Department and has no Employee
 		self.assertEqual(visible_employees(self.pj_user), ())
 		mine = memdoc("Timesheet", employee=self.emp_b, owner=self.pj_user)
 		theirs = memdoc("Timesheet", employee=self.emp_b, owner=self.dh_user)
-		self.assertIsNone(has_permission(mine, "read", self.pj_user))
+		self.assertIs(has_permission(mine, "read", self.pj_user), KHONG_Y_KIEN)
 		self.assertIs(has_permission(theirs, "read", self.pj_user), False)
 		self.assertEqual(
 			query_conditions(self.pj_user, "Timesheet"),
@@ -238,7 +256,7 @@ class TestScope(FrappeTestCase):
 	def test_projects_user_alone_is_left_to_frappe(self):
 		user = make_user("Projects User")
 		self.assertEqual(query_conditions(user, "Timesheet"), "")
-		self.assertIsNone(has_permission(memdoc("Timesheet", employee=self.emp_b), "read", user))
+		self.assertIs(has_permission(memdoc("Timesheet", employee=self.emp_b), "read", user), KHONG_Y_KIEN)
 
 	def test_user_without_employee_matches_nothing(self):
 		# erpnext strips the Employee role from a user with no Employee, so use a lone DH (approves nothing)
@@ -247,9 +265,11 @@ class TestScope(FrappeTestCase):
 		self.assertIs(has_permission(memdoc("Expense Claim", employee=self.emp_b), "read", user), False)
 		self.assertIs(has_permission(memdoc("Expense Claim"), "read", user), False)
 
-	def test_hook_never_returns_true(self):  # R-2
+	def test_hook_returns_only_false_or_no_opinion(
+		self,
+	):  # R-2: v15 không bao giờ True, v16 không bao giờ None
 		own_doc = memdoc("Expense Claim", employee=self.emp_c)
-		self.assertIsNone(has_permission(own_doc, "read", self.emp_user))
+		self.assertIs(has_permission(own_doc, "read", self.emp_user), KHONG_Y_KIEN)
 		users = (self.emp_user, self.dh_user, self.ktnv_user, self.hunv_user, self.pj_user, "Administrator")
 		employees = (self.emp_a, self.emp_b, self.emp_c, self.emp_d, None)
 		for doctype in sorted(scope.scoped_doctypes()):
@@ -263,8 +283,11 @@ class TestScope(FrappeTestCase):
 						doc.name = value
 					for ptype in ("read", "write", "create", "submit", "cancel", "delete", None):
 						result = has_permission(doc, ptype, user)
-						self.assertIn(result, (None, False), (doctype, user, value, ptype))
-						self.assertIsNot(result, True)
+						# assertIn so bằng ==: kiểm thêm đúng đối tượng (v15: None, không phải True).
+						self.assertIn(result, (KHONG_Y_KIEN, False), (doctype, user, value, ptype))
+						self.assertTrue(
+							result is KHONG_Y_KIEN or result is False, (doctype, user, value, ptype)
+						)
 
 	# -- field resolution -------------------------------------------------------------------------
 

@@ -135,14 +135,33 @@ def _dam_bao_kho(cong_ty, viet_tat, ten_kho):
 			).insert(ignore_permissions=True)
 
 
+def _nhom_la(doctype):
+	"""Nhóm lá đầu tiên của cây `doctype`, None nếu chưa có.
+
+	erpnext từ v15.128 chặn gắn Customer/Supplier vào nhóm cha, mà `set_defaults_for_tests` của
+	erpnext (chạy trước hook này khi gọi `run-tests --module`) đặt nhóm khách mặc định là gốc cây.
+	"""
+	return frappe.db.get_value(doctype, {"is_group": 0}, "name", order_by="lft asc")
+
+
 def _dam_bao_doi_tac():
 	if not frappe.db.exists("Customer", KHACH_HANG):
 		frappe.get_doc(
-			{"doctype": "Customer", "customer_name": KHACH_HANG, "customer_type": "Company"}
+			{
+				"doctype": "Customer",
+				"customer_name": KHACH_HANG,
+				"customer_type": "Company",
+				"customer_group": _nhom_la("Customer Group"),
+			}
 		).insert(ignore_permissions=True)
 	if not frappe.db.exists("Supplier", NHA_CUNG_CAP):
 		frappe.get_doc(
-			{"doctype": "Supplier", "supplier_name": NHA_CUNG_CAP, "supplier_type": "Company"}
+			{
+				"doctype": "Supplier",
+				"supplier_name": NHA_CUNG_CAP,
+				"supplier_type": "Company",
+				"supplier_group": _nhom_la("Supplier Group"),
+			}
 		).insert(ignore_permissions=True)
 	if not frappe.db.exists("User", KHACH_CONG):
 		user = frappe.get_doc(

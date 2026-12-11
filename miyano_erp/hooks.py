@@ -245,6 +245,8 @@ before_install = [
 	"miyano_erp.miyano_buying_selling.setup.before_install",
 	# Cảnh báo hạn dùng: Script Report của site chính nhường chỗ cho báo cáo của module.
 	"miyano_erp.expiry_alert.setup.before_install",
+	# Báo cáo: Query Report "Báo giá chưa chốt" của site chính nhường chỗ cho Script Report của module.
+	"miyano_erp.miyano_reports.setup.before_install",
 	# Helpdesk: DocType "Phan He ERP" của site chính nhường chỗ cho DocType của module.
 	"miyano_erp.miyano_helpdesk.setup.before_install",
 	# Hành chính: DocType "Daily Uniform 5S Check" của site chính nhường chỗ cho DocType của module.
@@ -414,8 +416,8 @@ after_migrate = [
 # Phạm vi hồ sơ nhân sự [e]/[d] của RBAC (H8 — `miyano_erp/access/scope.py`; cờ `mvl_rbac_enabled`,
 # tắt thì không làm gì). Ghi cứng từng DocType có ô [e]/[d] trong ma trận vì hooks.py không được
 # import `miyano_erp.access`; `miyano_erp.access.tests.test_matrix_data.test_every_scoped_doctype_is_hooked`
-# giữ hai danh sách khớp nhau. Hook `has_permission` chỉ trả False hoặc None, không bao giờ True (R-2)
-# để không che hook của app khác.
+# giữ hai danh sách khớp nhau. Hook `has_permission` chỉ trả False hoặc `scope.KHONG_Y_KIEN` (R-2): None trên
+# frappe v15 để không che hook của app khác, True trên v16 vì v16 coi None là từ chối.
 permission_query_conditions = {
 	"Appraisal": "miyano_erp.access.scope.query_conditions",
 	"Attendance": "miyano_erp.access.scope.query_conditions",

@@ -11,6 +11,7 @@ from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.access import contract_scope
 from miyano_erp.access.contract_scope import allowed_party_types, has_permission, query_conditions
+from miyano_erp.access.scope import KHONG_Y_KIEN
 
 ENABLED = "miyano_erp.access.contract_scope.is_enabled"
 
@@ -65,13 +66,13 @@ class TestContractScope(FrappeTestCase):
 		self.assertIsNone(allowed_party_types("Administrator"))
 
 	def test_has_permission_false_or_none_only(self):
-		self.assertIsNone(has_permission(contract("Customer"), "read", self.sales))
+		self.assertIs(has_permission(contract("Customer"), "read", self.sales), KHONG_Y_KIEN)
 		self.assertIs(has_permission(contract("Supplier"), "read", self.sales), False)
 		self.assertIs(has_permission(contract("Employee"), "write", self.sales), False)
-		self.assertIsNone(has_permission(contract("Employee"), "read", self.sales_hr))
+		self.assertIs(has_permission(contract("Employee"), "read", self.sales_hr), KHONG_Y_KIEN)
 		self.assertIs(has_permission(contract("Customer"), "read", self.other), False)
-		self.assertIsNone(has_permission(contract("Supplier"), "read", self.admin_role))
-		self.assertIsNone(has_permission(contract("Supplier"), "read", "Administrator"))
+		self.assertIs(has_permission(contract("Supplier"), "read", self.admin_role), KHONG_Y_KIEN)
+		self.assertIs(has_permission(contract("Supplier"), "read", "Administrator"), KHONG_Y_KIEN)
 
 	def test_query_conditions(self):
 		self.assertEqual(query_conditions("Administrator", "Contract"), "")
@@ -89,7 +90,7 @@ class TestContractScope(FrappeTestCase):
 	def test_gate_off_returns_nothing(self):
 		with patch(ENABLED, return_value=False):
 			self.assertEqual(query_conditions(self.other, "Contract"), "")
-			self.assertIsNone(has_permission(contract("Supplier"), "read", self.other))
+			self.assertIs(has_permission(contract("Supplier"), "read", self.other), KHONG_Y_KIEN)
 
 	def test_get_list_filters_by_party_type(self):
 		customer = frappe.db.get_value("Customer", {}, "name")

@@ -100,7 +100,11 @@ class MiyanoCompany(Company):
 
 	def create_default_departments(self):
 		"""Thay hẳn phương thức gốc (bản đã sửa cũng thay danh sách bản ghi, giữ cách tạo):
-		cấu hình theo phòng ban (thông báo chuỗi cung ứng...) tra phòng theo danh mục chuẩn."""
+		cấu hình theo phòng ban (thông báo chuỗi cung ứng...) tra phòng theo danh mục chuẩn.
+
+		Đã so với hàm gốc erpnext v15.128.0 và v16.63.0: gốc cây lấy theo `get_root_of` (trong
+		`default_department_records`), `rebuild_tree` chỉ truyền doctype (frappe v16 bỏ tham số
+		`parent_field`, v15 bỏ qua nó)."""
 		from frappe.desk.page.setup_wizard.setup_wizard import make_records
 		from frappe.utils.nestedset import rebuild_tree
 
@@ -114,7 +118,7 @@ class MiyanoCompany(Company):
 		frappe.local.flags.ignore_update_nsm = True
 		make_records(records)
 		frappe.local.flags.ignore_update_nsm = False
-		rebuild_tree("Department", "parent_department")
+		rebuild_tree("Department")
 
 	def on_trash(self):
 		super().on_trash()

@@ -23,7 +23,8 @@
 			"Retention Bonus",
 			"Gratuity",
 			"Full and Final Statement",
-			"Employee Promotion"
+			"Employee Promotion",
+			"Employee Benefit Ledger"
 		],
 		"vw_r1_extra": ["Stock Ledger Entry", "Bin"],
 		"g1_exceptions": ["Employee Grievance"],

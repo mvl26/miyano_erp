@@ -41,7 +41,15 @@ MO_TA = {
 	"doctype_mat_file": "DocType chuẩn không có file trong app: migrate xoá định nghĩa (bảng dữ liệu còn)",
 	"report_mat_file": "Report chuẩn không có file trong app: migrate v16 xoá",
 	"page_mat_file": "Page chuẩn không có file trong app: migrate v16 xoá",
+	"cua_frappe": "Module Def do frappe v16 tạo hoặc bỏ lại khi nâng: không phải lỗi, không cần xử lý",
 }
+
+# Module Def không app nào khai mà KHÔNG phải tạo tay hay dòng thừa cần dọn (`cua_frappe`):
+# - "Custom Workspaces", "Private" (custom = 1): frappe v16 tự tạo để chứa Workspace không có module
+#   (`frappe/desk/doctype/workspace/workspace.py`, `ensure_module`; patch
+#   `v16_0/backfill_workspace_module`). Workspace của site nằm trong đó, đừng xoá.
+# - "Social": frappe v15 khai, v16 bỏ khỏi `modules.txt` nhưng migrate không xoá dòng Module Def.
+MODULE_CUA_FRAPPE = {"Custom Workspaces", "Private", "Social"}
 
 
 def app_cung_khai() -> dict[str, list[str]]:
@@ -131,8 +139,13 @@ def _kiem_module_def(khai, defs, ket_qua):
 		elif d.app_name not in apps:
 			ket_qua["sai_app"].append({"module": module, "app_name": d.app_name, "app_khai": apps[0]})
 	for d in defs.values():
-		if d.name not in khai:
-			ket_qua["tao_tay" if d.custom else "mo_coi"].append({"module": d.name, "app_name": d.app_name})
+		if d.name in khai:
+			continue
+		if d.name in MODULE_CUA_FRAPPE:
+			loai = "cua_frappe"
+		else:
+			loai = "tao_tay" if d.custom else "mo_coi"
+		ket_qua[loai].append({"module": d.name, "app_name": d.app_name})
 
 
 def _kiem_file(khai, defs, da_cai, ket_qua):
@@ -180,8 +193,8 @@ def _ten_co_file(thu_muc: str, da_cai) -> set[str]:
 def bao_cao():
 	"""In `kiem_tra` cho người đọc: `bench --site <site> execute miyano_erp.module_defs.bao_cao`."""
 	ket_qua = kiem_tra()
-	tong = sum(len(v) for v in ket_qua.values())
-	print(f"Kiểm tra Module Def trên site {frappe.local.site}: {tong} mục")
+	tong = sum(len(v) for loai, v in ket_qua.items() if loai != "cua_frappe")
+	print(f"Kiểm tra Module Def trên site {frappe.local.site}: {tong} mục cần xem")
 	for loai, mo_ta in MO_TA.items():
 		if not ket_qua[loai]:
 			continue

@@ -15,16 +15,17 @@ JE được tạo bên trong hàm, trước lần kiểm quyền đầu tiên c�
 kiểm giá phải chạy giữa vòng lặp. Bọc hàm từ ngoài cũng không làm được. Vì vậy bản vá CHÈN
 đúng các dòng đó vào mã nguồn hàm gốc:
 
-1. lấy mã nguồn hàm gốc (``inspect.getsource``) và so sha256 với mã băm đã xem lại trên ERPNext
-   v15.83.0 (bản erpnext của công ty sau khi gỡ RBAC giống hệt). Khác mã băm (nâng ERPNext, ai
-   đó sửa lõi) thì KHÔNG vá và ghi lỗi: người nâng cấp phải đọc lại hàm gốc, sửa đoạn neo rồi
-   cập nhật mã băm;
+1. lấy mã nguồn hàm gốc (``inspect.getsource``) và so sha256 với các mã băm đã xem lại: ERPNext
+   v15.83.0 (bản erpnext của công ty sau khi gỡ RBAC giống hệt), v15.128.0 (production từ
+   10/12/2026), v16.63.0. Khác mã băm (nâng ERPNext, ai đó sửa lõi) thì KHÔNG vá và ghi lỗi:
+   người nâng cấp phải đọc lại hàm gốc, sửa đoạn neo rồi thêm mã băm. Đoạn neo chọn sao cho
+   khớp mọi bản đã xem lại;
 2. thay từng đoạn neo — mỗi đoạn phải có đúng một lần trong hàm — bằng đoạn có thêm dòng RBAC;
 3. biên dịch lại trong không gian tên của module gốc (cùng import, cùng hằng) rồi gắn đè lên
    module hoặc lớp, và lên các module đã import thẳng tên hàm (``also_bound_in``).
 
-Hàm thu được giống từng ký tự với hàm trong bản erpnext đã sửa, chỉ khác đường dẫn
-``miyano_erp.access`` (``tests/test_core_patches.py`` khoá bằng mã băm). Bản vá có hiệu lực cho
+Trên v15.83.0, hàm thu được giống từng ký tự với hàm trong bản erpnext đã sửa, chỉ khác đường
+dẫn ``miyano_erp.access``. ``tests/test_core_patches.py`` khoá kết quả vá của từng bản bằng mã băm. Bản vá có hiệu lực cho
 cả tiến trình (mọi site tiến trình đó phục vụ), như code của bản erpnext đã sửa.
 
 ``apply()`` chạy lại nhiều lần không sao. Hook ``before_request`` và ``before_job`` của app gọi
@@ -48,7 +49,7 @@ class CorePatch:
 	key: str
 	module: str
 	attr: str  # "ham" hoặc "Lop.phuong_thuc"
-	sha256: str  # mã nguồn hàm gốc, ERPNext v15.83.0
+	sha256: tuple[str, ...]  # mã nguồn hàm gốc đã xem lại
 	edits: tuple[tuple[str, str], ...]  # (đoạn neo, đoạn thay) — đoạn neo có đúng một lần
 	reason: str
 	also_bound_in: tuple[str, ...] = field(default_factory=tuple)
@@ -59,7 +60,11 @@ PATCHES = (
 		key="je_he_thong_doanh_thu_phan_bo",
 		module="erpnext.accounts.deferred_revenue",
 		attr="book_revenue_via_journal_entry",
-		sha256="c66da74eabaab4f3492869691b1e127292c24e28003056691556dcee12677e83",
+		sha256=(
+			"c66da74eabaab4f3492869691b1e127292c24e28003056691556dcee12677e83",  # v15.83.0 = v15.128.0
+			# v16.63.0: chỉ đổi `frappe.db.commit()` thành `if not frappe.in_test`, ngoài đoạn neo.
+			"da11297ed40f73e713f6e0ab16245a943c34699262054089b5ef77919e0ccb9d",
+		),
 		edits=(
 			(
 				"\ttry:\n\t\tjournal_entry.save()\n",
@@ -73,7 +78,12 @@ PATCHES = (
 		key="je_he_thong_doi_tru_cong_no",
 		module="erpnext.accounts.doctype.payment_reconciliation.payment_reconciliation",
 		attr="reconcile_dr_cr_note",
-		sha256="a8dc5bc49a965fef0608e046e245dc4eb5fb8c192ab7a4b403bcac780a9bb72b",
+		sha256=(
+			"a8dc5bc49a965fef0608e046e245dc4eb5fb8c192ab7a4b403bcac780a9bb72b",  # v15.83.0
+			# v15.128.0 = v16.63.0: thêm kiểm `outstanding_amount` đầu vòng lặp, tham chiếu của JE
+			# chênh lệch tỷ giá đổi sang `jv.doctype, jv.name`. Không đụng đoạn neo.
+			"c86d15615aa8af0aa3f6fbb811bc981a4cd932f62d5bee96e0a03e6dddff3bfc",
+		),
 		edits=(
 			(
 				"\t\tjv.is_system_generated = True\n\t\tjv.submit()\n",
@@ -87,7 +97,11 @@ PATCHES = (
 		key="je_he_thong_chenh_lech_ty_gia",
 		module="erpnext.accounts.utils",
 		attr="create_gain_loss_journal",
-		sha256="b795a325655128d3f1c16679953270abf51a0bb6d2144c89cf0b7447f6df3d75",
+		sha256=(
+			"b795a325655128d3f1c16679953270abf51a0bb6d2144c89cf0b7447f6df3d75",  # v15.83.0
+			# v15.128.0 = v16.63.0: thêm tham số `project`, ghi vào hai dòng JE. Không đụng đoạn neo.
+			"9d6d5f60235d3f495f9b1d1d7b18d29337f30d5c1fc46a717a5cafe8db23ac7e",
+		),
 		edits=(
 			(
 				'\tjournal_entry.append("accounts", journal_account)\n\n\tjournal_entry.save()\n',
@@ -107,7 +121,11 @@ PATCHES = (
 		key="je_he_thong_phan_bo_tam_ung",
 		module="erpnext.controllers.accounts_controller",
 		attr="AccountsController.create_advance_and_reconcile",
-		sha256="5062b084cd2b89d06210d3d563440c1dc768b07c719e38d6c2406938f19659d3",
+		sha256=(
+			"5062b084cd2b89d06210d3d563440c1dc768b07c719e38d6c2406938f19659d3",  # v15.83.0 = v15.128.0
+			# v16.63.0: tính bút toán cho cả hoá đơn trả hàng (`_set_je_amounts`). Không đụng đoạn neo.
+			"fa1c55dc0bcfb4c3acc78c8ed60c96537f49a9fc8acf12b16f20f64bca3ef437",
+		),
 		edits=(
 			(
 				'\t\tjv.append("accounts", advance_entry)\n\n\t\tjv.save()\n',
@@ -121,14 +139,23 @@ PATCHES = (
 		key="h2_kiem_gia_update_items",
 		module="erpnext.controllers.accounts_controller",
 		attr="update_child_qty_rate",
-		sha256="44ed404b6c5dd6305c9f672dd289dc098db9af88f0eadffdc138158cd03f1b64",
+		sha256=(
+			"44ed404b6c5dd6305c9f672dd289dc098db9af88f0eadffdc138158cd03f1b64",  # v15.83.0
+			# v15.128.0, v16.63.0: thêm kiểm trạng thái, mô tả dòng, `had_mapped_discount` ngay sau
+			# `parent = ...`; giảm giá tính lại theo `rate_with_margin`. Vòng lặp vẫn lấy dòng cũ rồi
+			# tính giá, đặt `ignore_validate_update_after_submit`, ghi dòng: ba đoạn neo sau còn đúng
+			# chỗ. `check_update_item` không so giảm giá nên cách tính giảm giá mới không ảnh hưởng.
+			"e04987d10c87be79771865f943b8d76f9f7c1ef34ea9aa037793ab64760727f0",  # v15.128.0
+			"3b8acf416730669235f95cec7c524313b6bc7ac5e4b6f18c19bb1b205d606d84",  # v16.63.0
+		),
 		edits=(
 			(
-				"\tparent = frappe.get_doc(parent_doctype, parent_doctype_name)\n\n",
+				# Không kèm dòng trống sau: từ v15.128 dòng sau là `had_mapped_discount = ...`.
+				"\tparent = frappe.get_doc(parent_doctype, parent_doctype_name)\n",
 				"\tparent = frappe.get_doc(parent_doctype, parent_doctype_name)\n\n"
 				"\t# Miyano RBAC H2 — xem miyano_erp/access/pricing_guard.py: giá dòng sửa/thêm ở đây phải được kiểm TRƯỚC khi\n"
 				"\t# dòng được ghi, vì `parent.save()` ở cuối đọc lại các dòng đã ghi nên không còn thấy giá cũ.\n"
-				"\tfrom miyano_erp.access.pricing_guard import REPRICE_FIELDS, check_update_item\n\n",
+				"\tfrom miyano_erp.access.pricing_guard import REPRICE_FIELDS, check_update_item\n",
 			),
 			(
 				"\t\t\tchild_item = get_new_child_item(d)\n",
@@ -197,7 +224,7 @@ def _apply(patch: CorePatch):
 		return
 
 	actual = source_hash(original)
-	if actual != patch.sha256:
+	if actual not in patch.sha256:
 		_fail(
 			patch, f"hàm gốc {patch.module}.{patch.attr} đã đổi (sha256 {actual}), bản vá chưa được xem lại"
 		)

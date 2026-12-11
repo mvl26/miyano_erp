@@ -13,6 +13,13 @@ from miyano_erp.access.permissions.validate import validate
 # Server Script on the source site).
 OTHER_HOOK_OWNERS = {"Contract", "Daily Uniform 5S Check"}
 
+# DocType v16 đổi tên (tên cũ -> tên mới). Ma trận giữ cả hai cho tới khi production lên v16: tên cũ
+# vẫn có trên v15, thiếu trong ma trận thì validate báo lỗi và đồng bộ dừng.
+DOI_TEN_V16 = {
+	"Closing Stock Balance": "Stock Closing Entry",  # erpnext v16
+	"Identification Document Type": "Employee Document Type",  # hrms v16
+}
+
 
 class TestMatrixData(FrappeTestCase):
 	SHOW_TRANSACTION_COMMIT_WARNINGS = True
@@ -54,3 +61,12 @@ class TestMatrixData(FrappeTestCase):
 			)
 			self.assertEqual(sorted(scoped - hooked), [], f"{name}: thiếu DocType")
 			self.assertEqual(sorted(hooked - scoped), [], f"{name}: thừa DocType")
+
+	def test_doctype_doi_ten_o_v16_mang_quyen_cua_ten_cu(self):
+		m = load_matrix()
+		for cu, moi in DOI_TEN_V16.items():
+			self.assertEqual(
+				(m.doctypes[moi].state, m.doctypes[moi].perms),
+				(m.doctypes[cu].state, m.doctypes[cu].perms),
+				f"{moi} (tên mới của {cu})",
+			)

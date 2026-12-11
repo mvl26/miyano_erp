@@ -23,19 +23,25 @@ jobs:
         # rbac:    site trắng, RBAC bật và đã đồng bộ (production sau go-live, site test tách biệt),
         #          chạy toàn bộ test của app. Mỗi bài tự bỏ qua cấu hình không áp dụng cho nó.
         kiem: [cai-dat, toan-bo, rbac]
-    name: Server (${{ matrix.kiem }})
+        # v15: bản production đang chạy. v16: bản máy dev, production lên theo `docs/nang-v16-cloud.md`.
+        # Tới khi production lên v16, `develop` phải chạy được cả hai (CLAUDE.md, mục Phiên bản).
+        ban: [v15, v16]
+    # Job v15 giữ đúng tên cũ: "Server (cai-dat)" là check bắt buộc của branch protection.
+    name: ${{ matrix.ban == 'v16' && format('Server v16 ({0})', matrix.kiem) || format('Server ({0})', matrix.kiem) }}
+    # Job v16 chưa chặn merge: còn lỗi đã biết (ma trận RBAC chưa khai DocType mới của v16, ERP-12).
+    continue-on-error: ${{ matrix.ban == 'v16' }}
     env:
-      # Đúng bản production sẽ chạy (kế hoạch nâng cấp v16, Phase 4): Frappe trên cloud, ERPNext
-      # gốc của fork. Bản vá lõi của app (`core_patches`) chỉ được áp khi mã băm hàm gốc khớp
-      # bản này; bản khác thì không tạo được công ty TT99 và các bản vá RBAC không được áp.
-      # v15.83.2 thay v15.83.0: v15.83.0 ghi trùng 11 trường trong field_order của Stock Settings,
-      # mọi lần tạo Custom Field trên Stock Settings (install-app miyano_erp) đều dừng ở
-      # UniqueFieldnameError. v15.83.2 chỉ thêm 8 commit sửa lỗi; 9 bản vá lõi vẫn khớp.
-      # hrms v15.51.0: bản fork hrms ghi, phát hành cùng ngày ERPNext v15.83.0. Ma trận RBAC và
-      # nhiều bài của module Access cần DocType và trường của hrms, như production.
-      FRAPPE_REF: v15.120.1
-      ERPNEXT_REF: v15.83.2
-      HRMS_REF: v15.51.0
+      # Đúng bản production đang chạy từ 10/12/2026 (v15 gốc, `docs/nang-v16-cloud.md` mục 6.5):
+      # frappe nhánh version-15 commit 9f8ae9c (= tag v15.120.1), erpnext v15.128.0, hrms v15.64.12.
+      # Bản vá lõi của app (`core_patches`) chỉ được áp khi mã băm hàm gốc khớp một bản đã xem lại;
+      # bản khác thì không tạo được công ty TT99 và các bản vá RBAC không được áp.
+      # hrms >= v15.64.11 import `get_mode_of_payment_account` mà erpnext chỉ có từ v15.128.0:
+      # không ghép hrms mới với erpnext cũ hơn. Ma trận RBAC và nhiều bài của module Access cần
+      # DocType và trường của hrms, như production.
+      # v16: đúng bộ của bench máy dev (frappe 16.65.0, erpnext 16.63.0, hrms 16.60.3).
+      FRAPPE_REF: ${{ matrix.ban == 'v16' && 'v16.65.0' || 'v15.120.1' }}
+      ERPNEXT_REF: ${{ matrix.ban == 'v16' && 'v16.63.0' || 'v15.128.0' }}
+      HRMS_REF: ${{ matrix.ban == 'v16' && 'v16.60.3' || 'v15.64.12' }}
 
     services:
       redis-cache:
@@ -47,8 +53,8 @@ jobs:
         ports:
           - 11000:6379
       mariadb:
-        # Như cloud (kế hoạch nâng cấp v16, mục 2.4): MariaDB 10.11, Python 3.12.
-        image: mariadb:10.11
+        # Như cloud: MariaDB 11.8 (nâng ngày 10/12/2026, `docs/nang-v16-cloud.md` mục 5.4), cho cả v15 lẫn v16.
+        image: mariadb:11.8
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:
@@ -62,14 +68,16 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@v4
         with:
-          # 3.12 như cloud. 3.11 khác hành vi: list comprehension trong mã chạy bằng `exec` (Server
-          # Script, sandbox của Frappe) không thấy biến cục bộ (PEP 709), script gốc báo NameError.
-          python-version: '3.12'
+          # v15: 3.12 như cloud. 3.11 khác hành vi: list comprehension trong mã chạy bằng `exec`
+          # (Server Script, sandbox của Frappe) không thấy biến cục bộ (PEP 709), script gốc báo
+          # NameError. v16: frappe đòi Python >=3.14,<3.15.
+          python-version: ${{ matrix.ban == 'v16' && '3.14' || '3.12' }}
 
       - name: Setup Node
         uses: actions/setup-node@v3
         with:
-          node-version: 18
+          # frappe v16 đòi Node >= 24.
+          node-version: ${{ matrix.ban == 'v16' && 24 || 18 }}
           check-latest: true
 
       - name: Cache pip

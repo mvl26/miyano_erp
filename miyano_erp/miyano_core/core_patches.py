@@ -17,8 +17,9 @@ lần gọi `render_address` bên trong. Vì vậy bản vá CHÈN đúng các d
 cùng cách với `miyano_erp/access/core_patches.py`:
 
 1. lấy mã nguồn hàm gốc (`inspect.getsource`) và so sha256 với các mã băm đã xem lại trên ERPNext
-   v15.83.0 (bản của công ty) và v15.127.0 (bench thử). Khác mã băm (nâng ERPNext, ai đó sửa lõi) thì KHÔNG vá và ghi lỗi: người nâng
-   cấp phải đọc lại hàm gốc, sửa đoạn neo rồi cập nhật mã băm;
+   v15.83.0 (bản của công ty), v15.127.0, v15.128.0 (production từ 10/12/2026), v16.63.0. Khác mã
+   băm (nâng ERPNext, ai đó sửa lõi) thì KHÔNG vá và ghi lỗi: người nâng cấp phải đọc lại hàm gốc,
+   sửa đoạn neo rồi thêm mã băm. Đoạn neo chọn sao cho khớp mọi bản đã xem lại;
 2. thay từng đoạn neo — mỗi đoạn phải có đúng một lần trong hàm — bằng đoạn có thêm dòng;
 3. biên dịch lại trong không gian tên của module gốc rồi gắn đè lên module hoặc lớp.
 
@@ -49,7 +50,7 @@ class CorePatch:
 	key: str
 	module: str
 	attr: str  # "ham" hoặc "Lop.phuong_thuc"
-	sha256: tuple[str, ...]  # mã nguồn hàm gốc đã xem lại: ERPNext v15.83.0, v15.127.0
+	sha256: tuple[str, ...]  # mã nguồn hàm gốc đã xem lại
 	edits: tuple[tuple[str, str], ...]  # (đoạn neo, đoạn thay) — đoạn neo có đúng một lần
 
 
@@ -60,13 +61,18 @@ PATCHES = (
 		attr="_get_party_details",
 		sha256=(
 			"1642d7552c64411a5ebbc16c2f6c4eae4124b58b8325e5a408c2fe38ea11e2d7",  # v15.83.0
-			# v15.127.0: chỉ thêm `doctype` cho set_price_list, không đụng đoạn neo.
+			# v15.127.0 = v15.128.0: chỉ thêm `doctype` cho set_price_list, không đụng đoạn neo.
 			"5ba37f39a003e966f26bdee89c439eece5af709aed8ffc1bbd372948c5599681",
+			# v16.63.0: thêm tham số cuối `contact_person`, `validate_party_company`, bỏ `supplier_tds`.
+			# Lời gọi set_address_details không đổi.
+			"eaac3af06d2d5dc5c2bd50ad5a0ab89a6f53188a5be05a4020fe60ed76d343ab",
 		),
 		edits=(
 			(
-				"\tpos_profile=None,\n):\n",
-				"\tpos_profile=None,\n\t*,\n\tchuoi_dia_chi_co_san=None,\n):\n",
+				# Cuối danh sách tham số (v15 là `pos_profile`, v16 là `contact_person`): dòng `):` ở cột 0
+				# chỉ có một lần trong hàm.
+				"\n):\n",
+				"\n\t*,\n\tchuoi_dia_chi_co_san=None,\n):\n",
 			),
 			(
 				"\t\tignore_permissions=ignore_permissions,\n\t)\n\tset_contact_details(",
@@ -80,7 +86,13 @@ PATCHES = (
 		key="dia_chi_set_address_details",
 		module="erpnext.accounts.party",
 		attr="set_address_details",
-		sha256=("35881c8dfec187433db05d329c32606af6fe46841156d57e32d23505e85a83d1",),  # v15.83 = v15.127
+		sha256=(
+			"35881c8dfec187433db05d329c32606af6fe46841156d57e32d23505e85a83d1",  # v15.83 = v15.127
+			# v15.128.0 = v16.63.0: dòng dựng `company_address_display` kiểm quyền theo
+			# `is_company_address`. Dòng đó nằm ngoài ba đoạn neo; bản vá chỉ thay hai chuỗi địa chỉ
+			# của đối tác.
+			"a6bb41bd174daaebfca45e06504cb315a689c189b7b9d7fdf1cad3137501ba33",
+		),
 		edits=(
 			(
 				"\t*,\n\tignore_permissions=False,\n):\n",
@@ -118,8 +130,11 @@ PATCHES = (
 		attr="SellingController.set_missing_lead_customer_details",
 		sha256=(
 			"8d241ca68cf81d50454cf0085fa53a1d5f38742c4296a20c7c8437d4a67cc24c",  # v15.83.0
-			# v15.127.0: thêm commission_rate / doctype / _get_taxes_and_charges, không đụng đoạn neo.
+			# v15.127.0 = v15.128.0: thêm commission_rate / doctype / _get_taxes_and_charges, không đụng đoạn neo.
 			"95ed271d7973a5fa8c975f713f9a8be778e3cca4f829291f9ba9f1b601c15095",
+			# v16.63.0: lời gọi _get_party_details thêm `contact_person=...` sau `company_address=...`,
+			# rồi gọi `self.set_contact_details()`.
+			"410414f0c1e94f271a8ff17edcd418232b86be0a48c14a1d9651b7286612dccb",
 		),
 		edits=(
 			(
@@ -138,10 +153,10 @@ PATCHES = (
 				"\t\t\t}\n\n",
 			),
 			(
-				'\t\t\t\tcompany_address=self.get("company_address"),\n\t\t\t)\n',
+				# Không kèm `)` sau: từ v16 dòng sau là `contact_person=...`.
+				'\t\t\t\tcompany_address=self.get("company_address"),\n',
 				'\t\t\t\tcompany_address=self.get("company_address"),\n'
-				"\t\t\t\tchuoi_dia_chi_co_san=chuoi_dia_chi_co_san,\n"
-				"\t\t\t)\n",
+				"\t\t\t\tchuoi_dia_chi_co_san=chuoi_dia_chi_co_san,\n",
 			),
 		),
 	),
