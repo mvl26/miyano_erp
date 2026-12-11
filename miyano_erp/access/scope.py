@@ -13,8 +13,9 @@ H8 therefore decides per DocType *and per ptype*, from the matrix, for user U:
 check, and one who also holds an ``[e]``/``[d]`` role keeps the records they own (Timesheet: PJU ·o + DH [d];
 Employee Performance Feedback: PJM ·o + DH [d]).
 
-R-2: :func:`has_permission` returns only ``False`` or ``None`` — frappe stops at the first non-``None`` hook
-(frappe/permissions.py:450-457), so ``True`` would silence the hooks of hrms and other apps on the same DocType.
+R-2: :func:`has_permission` returns only ``False`` or :data:`KHONG_Y_KIEN` (``None`` on frappe v15, ``True`` on
+v16). frappe v15 stops at the first non-``None`` hook, so ``True`` would silence the hooks of hrms and other apps on
+the same DocType; frappe v16 reads every falsy value as a denial, so ``None`` would lock users out.
 R-GATE: both hooks return at once while ``mvl_rbac_enabled`` is off; they run on every list and form request.
 The lookups below use ``frappe.get_all`` / SQL on purpose: a permission hook must not re-enter permission checks.
 """
@@ -25,6 +26,13 @@ from typing import NamedTuple
 import frappe
 
 from miyano_erp.access.permissions.sync import is_enabled
+
+# R-2 — giá trị hook `has_permission` trả khi không chặn ("không có ý kiến"), theo `has_controller_permissions`
+# (frappe/permissions.py) của từng bản:
+# - v15: hook trả khác `None` thì frappe dừng, không xét hook sau (kể cả của hrms) → phải là `None`;
+# - v16: hook trả giá trị falsy là từ chối (`if not controller_permission`) → phải là `True`. Hook v16 chỉ
+#   từ chối được, không cấp thêm quyền ngoài DocPerm.
+KHONG_Y_KIEN: bool | None = True if int(frappe.__version__.split(".")[0]) >= 16 else None
 
 EMPLOYEE = "employee"
 DEPARTMENT = "department"
@@ -277,19 +285,20 @@ def _limit(doctype: str, ptype: str | None, user: str) -> Limit | None:
 def has_permission(
 	doc, ptype: str | None = None, user: str | None = None, debug: bool = False
 ) -> bool | None:
-	"""``has_permission`` hook: ``False`` when the record is outside the user's scope, otherwise ``None`` (R-2)."""
+	"""``has_permission`` hook: ``False`` when the record is outside the user's scope, otherwise
+	:data:`KHONG_Y_KIEN` (R-2)."""
 	if not is_enabled():
-		return None
+		return KHONG_Y_KIEN
 	user = user or frappe.session.user
 	if user == "Administrator":
-		return None
+		return KHONG_Y_KIEN
 	limit = _limit(doc.doctype, ptype, user)
 	if limit is None:
-		return None
+		return KHONG_Y_KIEN
 	if limit.owner and (doc.get("owner") or "").lower() == limit.owner.lower():
-		return None
+		return KHONG_Y_KIEN
 	if limit.field and doc.get(limit.field.fieldname) in limit.values:
-		return None
+		return KHONG_Y_KIEN
 	return False
 
 

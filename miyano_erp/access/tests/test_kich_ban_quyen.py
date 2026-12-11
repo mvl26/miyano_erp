@@ -25,6 +25,7 @@ T15  test_t15_au_phieu_luong_va_make_bank_entry   -> frappe.has_permission (Make
 import frappe
 
 from miyano_erp.access import contract_scope
+from miyano_erp.access.scope import KHONG_Y_KIEN
 from miyano_erp.access.tests.helpers import require_test_site
 from miyano_erp.access.tests.scenarios import (
 	ScenarioCase,
@@ -125,8 +126,8 @@ class TestKichBanQuyen(ScenarioCase):
 		contract = memdoc("Contract", party_type="Employee")
 		self.assertIs(contract_scope.has_permission(contract, "read", su), False)
 		self.assertFalse(can(su, "Contract", "read", contract))
-		self.assertIsNone(
-			contract_scope.has_permission(memdoc("Contract", party_type="Customer"), "read", su)
+		self.assertIs(
+			contract_scope.has_permission(memdoc("Contract", party_type="Customer"), "read", su), KHONG_Y_KIEN
 		)
 
 	def test_t10_ktnv_khong_tao_cho_nguoi_khac(self):

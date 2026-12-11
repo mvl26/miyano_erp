@@ -4,7 +4,8 @@ SU/SM see Customer contracts, PU/PM Supplier, HU/HM Employee; AM, VW, AP and SYS
 these roles gets the union. A user who holds none of them but still reaches Contract through some other role
 sees nothing (fail closed).
 
-R-2: :func:`has_permission` returns only ``False`` or ``None`` — frappe stops at the first non-``None`` hook.
+R-2: :func:`has_permission` returns only ``False`` or :data:`~miyano_erp.access.scope.KHONG_Y_KIEN` (``None`` on
+frappe v15, ``True`` on v16).
 R-GATE: both hooks return at once while ``mvl_rbac_enabled`` is off.
 Role codes are resolved to frappe role names through the matrix (cached per process); the user's roles are read
 with ``frappe.get_roles`` (cached by frappe).
@@ -15,6 +16,7 @@ from functools import lru_cache
 import frappe
 
 from miyano_erp.access.permissions.sync import is_enabled
+from miyano_erp.access.scope import KHONG_Y_KIEN
 
 DOCTYPE = "Contract"
 PARTY_TYPE_BY_CODE = {
@@ -56,15 +58,16 @@ def allowed_party_types(user: str) -> tuple[str, ...] | None:
 def has_permission(
 	doc, ptype: str | None = None, user: str | None = None, debug: bool = False
 ) -> bool | None:
-	"""``has_permission`` hook: ``False`` when ``doc.party_type`` is outside the user's scope, else ``None`` (R-2)."""
+	"""``has_permission`` hook: ``False`` when ``doc.party_type`` is outside the user's scope, else
+	:data:`KHONG_Y_KIEN` (R-2)."""
 	if not is_enabled():
-		return None
+		return KHONG_Y_KIEN
 	user = user or frappe.session.user
 	allowed = allowed_party_types(user)
 	if allowed is None:
-		return None
+		return KHONG_Y_KIEN
 	if doc.get("party_type") in allowed:
-		return None
+		return KHONG_Y_KIEN
 	return False
 
 

@@ -90,7 +90,7 @@ Code chuyển phải giữ đúng hành vi gốc, và test khoá việc đó (v�
 - `doc_events`, `doctype_js`, `doctype_list_js`: **mỗi DocType một khoá**. Khoá trùng thì khoá sau nuốt khoá trước trong im lặng. Thêm hook vào khoá có sẵn (dùng list).
 - `before_install`: `miyano_erp.module_defs.before_install` **phải đứng đầu**. `after_migrate`: `miyano_erp.access.permissions.sync.after_migrate` **phải đứng cuối**.
 - `after_migrate` chỉ dựng **cấu trúc** code cần (trường, Property Setter, vai trò còn thiếu). Không chạy lại patch chuyển dữ liệu, không gieo bù dữ liệu nghiệp vụ.
-- `hooks.py` không được import `miyano_erp.access`. Danh sách DocType trong `permission_query_conditions` / `has_permission` ghi cứng, giữ khớp với ma trận bằng `access/tests/test_matrix_data.py::test_every_scoped_doctype_is_hooked`. Hook `has_permission` chỉ trả `False` hoặc `None`, không bao giờ `True`.
+- `hooks.py` không được import `miyano_erp.access`. Danh sách DocType trong `permission_query_conditions` / `has_permission` ghi cứng, giữ khớp với ma trận bằng `access/tests/test_matrix_data.py::test_every_scoped_doctype_is_hooked`. Hook `has_permission` chỉ trả `False` hoặc `scope.KHONG_Y_KIEN`: `None` trên frappe v15 (trả `True` thì frappe không xét hook của `hrms` và app khác), `True` trên v16 (v16 coi `None` là từ chối, khoá mọi người trừ Administrator). Không trả thẳng `None` hay `True`.
 - `jinja.methods`: Frappe đăng ký theo tên hàm, hàm cùng tên khai sau đè hàm trước. Chỉ khai một `so_thanh_chu`.
 - `override_whitelisted_methods` giữ các tên trần (`get_item_buying_rate`, `miyano_mr_po_status`, `mg_lich_thang`…) vì form và workspace gọi đúng tên đó. Không đổi tên.
 
