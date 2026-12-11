@@ -2,7 +2,13 @@
 
 """Lead mới: gắn chiến dịch theo UTM, suy ra kênh, chuẩn hoá số điện thoại, đánh dấu khả năng
 trùng và chấm điểm — trước đây là Server Script "CRM - Lead: gắn chiến dịch, chống trùng, chấm
-điểm" (Lead, Before Insert) của site chính. Logic chép nguyên từ script gốc."""
+điểm" (Lead, Before Insert) của site chính. Logic chép nguyên từ script gốc.
+
+erpnext v16 bỏ trường `Lead.campaign_name` (Link Campaign), thay bằng `utm_campaign` (Link UTM
+Campaign). Mỗi Campaign có một UTM Campaign "gương" trỏ ngược qua `crm_campaign` (patch
+`migrate_to_utm_analytics` tạo cho Campaign đã có, `Campaign.sync_utm_campaign` cho Campaign mới).
+`_gan_chien_dich`, `_chien_dich_cua` đọc, ghi chiến dịch theo trường Lead đang có, nên hàm chạy
+đúng trên cả v15 lẫn v16."""
 
 import frappe
 
@@ -24,7 +30,7 @@ def truoc_khi_tao(doc, method=None):
 			"Campaign", {"custom_utm_campaign": utm_c}, ["name", "custom_channel"], as_dict=True
 		)
 		if c:
-			doc.campaign_name = c.name
+			_gan_chien_dich(doc, c.name)
 			if not doc.custom_channel and c.custom_channel and c.custom_channel != "Đa kênh":
 				doc.custom_channel = c.custom_channel
 
@@ -39,8 +45,9 @@ def truoc_khi_tao(doc, method=None):
 		else:
 			doc.custom_channel = "Website"
 
-	if doc.campaign_name and not doc.custom_channel:
-		camp_ch = frappe.db.get_value("Campaign", doc.campaign_name, "custom_channel")
+	chien_dich = _chien_dich_cua(doc)
+	if chien_dich and not doc.custom_channel:
+		camp_ch = frappe.db.get_value("Campaign", chien_dich, "custom_channel")
 		if camp_ch and camp_ch != "Đa kênh":
 			doc.custom_channel = camp_ch
 
@@ -79,3 +86,22 @@ def truoc_khi_tao(doc, method=None):
 		if doc.custom_channel in ("Facebook", "Google", "Zalo", "Website"):
 			score += 10
 		doc.custom_lead_score = score
+
+
+def _gan_chien_dich(doc, campaign):
+	"""Gắn Campaign `campaign` vào Lead: v15 ghi `campaign_name`, v16 ghi UTM Campaign gương của nó."""
+	if doc.meta.has_field("campaign_name"):
+		doc.campaign_name = campaign
+		return
+	utm = frappe.db.get_value("UTM Campaign", {"crm_campaign": campaign}, "name")
+	if utm:
+		doc.utm_campaign = utm
+
+
+def _chien_dich_cua(doc):
+	"""Campaign đang gắn trên Lead (None nếu chưa có): v15 đọc `campaign_name`, v16 đọc qua UTM Campaign."""
+	if doc.meta.has_field("campaign_name"):
+		return doc.campaign_name
+	if doc.get("utm_campaign"):
+		return frappe.db.get_value("UTM Campaign", doc.utm_campaign, "crm_campaign")
+	return None

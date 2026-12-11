@@ -2,7 +2,11 @@
 
 """`lead.truoc_khi_tao` phải cho kết quả GIỐNG HỆT Server Script gốc của site chính
 (`goc/server_scripts.json`): cùng một Lead đưa qua script gốc (chạy trong sandbox của Frappe) và
-qua hàm của module, rồi so mọi trường mà script đụng tới."""
+qua hàm của module, rồi so mọi trường mà script đụng tới.
+
+Script gốc viết cho erpnext v15 (đọc, ghi `Lead.campaign_name`). erpnext v16 bỏ trường đó nên script
+gốc không chạy được: trên v16 bài so với script gốc bỏ qua, các bài `test_v16_*` kiểm phần chiến
+dịch đi qua UTM Campaign gương."""
 
 import json
 import os
@@ -59,6 +63,14 @@ TINH_HUONG = {
 	"đã có điểm thì giữ": {"custom_lead_score": 77, "custom_buying_role": "Ban Giám đốc"},
 	"không có gì": {},
 }
+
+
+def _co_campaign_name():
+	return frappe.get_meta("Lead").has_field("campaign_name")
+
+
+def _guong(campaign):
+	return frappe.db.get_value("UTM Campaign", {"crm_campaign": campaign}, "name")
 
 
 def _script_goc():
@@ -119,6 +131,8 @@ class TestLead(FrappeTestCase):
 		return kq
 
 	def test_moi_tinh_huong_nhu_script_goc(self):
+		if not _co_campaign_name():
+			self.skipTest("erpnext v16 bỏ Lead.campaign_name: script gốc không chạy được")
 		script = _script_goc()["script"]
 		khac_nhau = set()
 		for ten, gia_tri in TINH_HUONG.items():
@@ -135,7 +149,8 @@ class TestLead(FrappeTestCase):
 		d = self._lead(TINH_HUONG["UTM khớp chiến dịch có kênh"])
 		lead.truoc_khi_tao(d)
 		self.assertEqual(
-			(d.custom_utm_campaign, d.campaign_name, d.custom_channel), ("tet-2027", "CRM Tết 2027", "Zalo")
+			(d.custom_utm_campaign, lead._chien_dich_cua(d), d.custom_channel),
+			("tet-2027", "CRM Tết 2027", "Zalo"),
 		)
 		d = self._lead(TINH_HUONG["số +84"])
 		lead.truoc_khi_tao(d)
@@ -146,6 +161,31 @@ class TestLead(FrappeTestCase):
 		d = self._lead(TINH_HUONG["trùng số điện thoại"])
 		lead.truoc_khi_tao(d)
 		self.assertEqual(self.trung[d.custom_possible_duplicate], "CRM Trùng số")
+
+	def test_v16_utm_khop_chien_dich_thi_gan_utm_campaign_guong(self):
+		if _co_campaign_name():
+			self.skipTest("erpnext v15: chiến dịch ghi vào Lead.campaign_name")
+		d = self._lead(TINH_HUONG["UTM khớp chiến dịch có kênh"])
+		lead.truoc_khi_tao(d)
+		self.assertTrue(_guong("CRM Tết 2027"))
+		self.assertEqual((d.utm_campaign, d.custom_channel), (_guong("CRM Tết 2027"), "Zalo"))
+		d = self._lead(TINH_HUONG["UTM không khớp chiến dịch nào"])
+		lead.truoc_khi_tao(d)
+		self.assertEqual((d.get("utm_campaign"), d.custom_channel), (None, "Zalo"))
+
+	def test_v16_chon_chien_dich_tay_lay_kenh_cua_chien_dich(self):
+		if _co_campaign_name():
+			self.skipTest("erpnext v15: có trong test_moi_tinh_huong_nhu_script_goc")
+		d = self._lead({"utm_campaign": _guong("CRM Tết 2027")})
+		lead.truoc_khi_tao(d)
+		self.assertEqual(d.custom_channel, "Zalo")
+		d = self._lead({"utm_campaign": _guong("CRM Đa kênh")})
+		lead.truoc_khi_tao(d)
+		self.assertFalse(d.custom_channel)
+
+	def test_nhom_marketing_dung_sau_o_chien_dich(self):
+		neo = frappe.get_meta("Lead").get_field("custom_sec_mkt").insert_after
+		self.assertEqual(neo, "campaign_name" if _co_campaign_name() else "utm_content")
 
 	def test_noi_vao_luc_tao_lead(self):
 		self.assertEqual(
