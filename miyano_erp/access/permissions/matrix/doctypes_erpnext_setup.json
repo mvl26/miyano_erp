@@ -311,6 +311,18 @@
 		},
 		"Telegram Tai Lieu": {
 			"state": "keep_standard"
+		},
+		"Master Production Schedule": {
+			"state": "g1_only"
+		},
+		"Sales Forecast": {
+			"state": "g1_only"
+		},
+		"Workstation Operating Component": {
+			"state": "g1_only"
+		},
+		"Subcontracting Inward Order": {
+			"state": "g1_only"
 		}
 	}
 }

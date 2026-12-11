@@ -119,6 +119,24 @@ class TestSchemaPropertySetters(FrappeTestCase):
 		ensure_schema(m)
 		self.assertEqual(ps_count(), count)
 
+	def test_permlevel_skips_field_not_on_site(self):
+		"""Ma trận khai cả trường chỉ có ở frappe/erpnext v16 (`allowed_companies`…): trên site v15
+		bước schema bỏ qua trường đó thay vì dừng cả lần đồng bộ."""
+		m = small_matrix(
+			doctypes={
+				PERIOD: DocTypeEntry(
+					state="matrix",
+					perms={"AM": "R R1"},
+					permlevel={
+						1: {"fields": ["khong_co_truong_nay", "total_score"], "read": ["AM"], "write": []}
+					},
+				)
+			}
+		)
+		ensure_schema(m)
+		self.assertEqual(ps_value(PERIOD, "total_score", "permlevel"), "1")
+		self.assertIsNone(ps_value(PERIOD, "khong_co_truong_nay", "permlevel"))
+
 	def test_permlevel_child_doctype(self):
 		m = small_matrix(
 			doctypes={

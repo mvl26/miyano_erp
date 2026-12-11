@@ -4,7 +4,7 @@
 			"state": "matrix",
 			"perms": {
 				"PU": "CRW",
-				"PM": "CRW O I H R2",
+				"PM": "CRW O I H W1 R2",
 				"STU": "R",
 				"STM": "R",
 				"AU": "R W2",
@@ -17,6 +17,17 @@
 				"SUP": "s"
 			},
 			"permlevel": {
+				"1": {
+					"fields": [
+						"allowed_companies",
+						"company_restrictions_section",
+						"restrict_to_companies"
+					],
+					"read": [],
+					"write": [
+						"PM"
+					]
+				},
 				"2": {
 					"fields": [
 						"accounts",
@@ -239,7 +250,10 @@
 			"permlevel": {
 				"1": {
 					"fields": [
-						"credit_limits"
+						"credit_limits",
+						"allowed_companies",
+						"company_restrictions_section",
+						"restrict_to_companies"
 					],
 					"read": [
 						"SM",
@@ -496,7 +510,10 @@
 			"permlevel": {
 				"1": {
 					"fields": [
-						"valuation_rate"
+						"valuation_rate",
+						"allowed_companies",
+						"company_restrictions_section",
+						"restrict_to_companies"
 					],
 					"read": [
 						"AM"
@@ -858,6 +875,18 @@
 				"AM": "CRWSXA"
 			}
 		},
+		"Stock Closing Entry": {
+			"state": "matrix",
+			"perms": {
+				"AM": "CRWSXA"
+			}
+		},
+		"Stock Closing Balance": {
+			"state": "matrix",
+			"perms": {
+				"AM": "R"
+			}
+		},
 		"Stock Ledger Entry": {
 			"state": "matrix",
 			"perms": {
@@ -1052,6 +1081,27 @@
 			"perms": {
 				"SM": "RW"
 			}
+		},
+		"Delivery Schedule Item": {
+			"state": "matrix",
+			"perms": {
+				"SU": "R",
+				"SM": "R",
+				"STU": "R",
+				"STM": "R",
+				"AU": "R",
+				"AM": "R",
+				"PU": "R"
+			}
+		},
+		"Proforma Invoice": {
+			"state": "g1_only"
+		},
+		"Item Lead Time": {
+			"state": "g1_only"
+		},
+		"Item Standard Cost": {
+			"state": "g1_only"
 		}
 	}
 }

@@ -299,6 +299,13 @@
 				"HM": "CRWD"
 			}
 		},
+		"Employee Document Type": {
+			"state": "ref_master",
+			"perms": {
+				"HU": "CRW",
+				"HM": "CRWD"
+			}
+		},
 		"Skill": {
 			"state": "ref_master",
 			"perms": {
@@ -438,6 +445,13 @@
 			"perms": {
 				"HU": "CRW",
 				"HM": "CRWD"
+			}
+		},
+		"Holiday List Assignment": {
+			"state": "ref_master",
+			"perms": {
+				"HU": "CRW",
+				"HM": "CRWSXA"
 			}
 		},
 		"Leave Type": {
@@ -693,6 +707,9 @@
 				"HU": "CRW",
 				"HM": "CRWD"
 			}
+		},
+		"Job Opening Template": {
+			"state": "g1_only"
 		},
 		"Job Applicant": {
 			"state": "matrix",
@@ -1187,6 +1204,13 @@
 				}
 			}
 		},
+		"Employee Benefit Ledger": {
+			"state": "matrix",
+			"perms": {
+				"HM": "CR",
+				"AM": "R"
+			}
+		},
 		"Employee Tax Exemption Declaration": {
 			"state": "matrix",
 			"perms": {
@@ -1275,6 +1299,30 @@
 			"state": "g1_only"
 		},
 		"Vehicle Service Item": {
+			"state": "g1_only"
+		},
+		"Overtime Type": {
+			"state": "g1_only"
+		},
+		"Overtime Slip": {
+			"state": "g1_only"
+		},
+		"Leave Adjustment": {
+			"state": "g1_only"
+		},
+		"Arrear": {
+			"state": "g1_only"
+		},
+		"Payroll Correction": {
+			"state": "g1_only"
+		},
+		"Asset Request": {
+			"state": "g1_only"
+		},
+		"Bank Details Change Request": {
+			"state": "g1_only"
+		},
+		"HR Telemetry Milestone": {
 			"state": "g1_only"
 		}
 	}

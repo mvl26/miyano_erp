@@ -81,13 +81,18 @@ def _set_property(doctype: str, fieldname: str, prop: str, value: str, property_
 
 
 def _permlevel_targets(m: Matrix):
-	"""Yield (doctype, fieldname, level) for every field the matrix puts on a permlevel above 0."""
+	"""Yield (doctype, fieldname, level) for every field the matrix puts on a permlevel above 0.
+
+	Bỏ qua trường site không có: ma trận khai cho cả frappe/erpnext/hrms v15 lẫn v16, và có trường
+	chỉ một bản có (`allowed_companies` của Customer, `role_profiles` của User chỉ có từ v16).
+	validate báo cảnh báo cho trường đó."""
 	for name, entry in m.doctypes.items():
 		for level, spec in entry.permlevel.items():
 			for ref in spec.get("fields", []):
 				child, _, fieldname = ref.rpartition(".")
-				if _on_site(child or name):
-					yield (child or name), fieldname, level
+				doctype = child or name
+				if _on_site(doctype) and frappe.get_meta(doctype).get_field(fieldname):
+					yield doctype, fieldname, level
 
 
 def ensure_schema(m: Matrix) -> None:

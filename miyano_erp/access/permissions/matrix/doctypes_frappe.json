@@ -10,6 +10,7 @@
 					"fields": [
 						"roles",
 						"role_profile_name",
+						"role_profiles",
 						"block_modules",
 						"sb_allow_modules",
 						"modules_html",
@@ -915,11 +916,23 @@
 				"STU": "R",
 				"STM": "R",
 				"CUS": "RW",
-				"SUP": "RW"
+				"SUP": "RW",
+				"AM": "R W1"
 			},
 			"scope": {
 				"CUS": "o",
 				"SUP": "o"
+			},
+			"permlevel": {
+				"1": {
+					"fields": [
+						"is_your_company_address"
+					],
+					"read": [],
+					"write": [
+						"AM"
+					]
+				}
 			}
 		},
 		"ToDo": {

@@ -124,6 +124,25 @@ class TestValidate(FrappeTestCase):
 		p = validate(m, site_with(dt("Item", high=["valuation_rate"])))
 		self.assertTrue(has(p.errors, "Item", "G9", "valuation_rate"))
 
+	def test_declared_field_missing_on_site_is_warning(self):
+		"""Ma trận khai cho cả v15 lẫn v16: `allowed_companies` chỉ có từ v16, nên trên v15 chỉ là
+		cảnh báo (bước schema bỏ qua trường đó), không chặn đồng bộ."""
+		spec = {1: {"fields": ["valuation_rate", "allowed_companies"], "read": ["AM"], "write": ["AM"]}}
+		entry = DocTypeEntry(state="matrix", perms={"IM": "CRW", "AM": "R W1"}, permlevel=spec)
+		info = dt("Item", high=["valuation_rate"])
+		info.fieldnames = frozenset({"item_code", "valuation_rate"})
+		p = validate(matrix_with({"Item": entry}), site_with(info))
+		self.assertEqual(p.errors, [])
+		self.assertTrue(has(p.warnings, "Item", "G9", "allowed_companies", "không có trên site"))
+		self.assertFalse(has(p.warnings, "valuation_rate"))
+
+	def test_unknown_fieldnames_skip_missing_field_check(self):
+		spec = {1: {"fields": ["allowed_companies"], "read": ["AM"], "write": ["AM"]}}
+		entry = DocTypeEntry(state="matrix", perms={"IM": "CRW", "AM": "R W1"}, permlevel=spec)
+		p = validate(matrix_with({"Item": entry}), site_with(dt("Item")))
+		self.assertEqual(p.errors, [])
+		self.assertFalse(has(p.warnings, "allowed_companies"))
+
 	def test_keep_standard_skips_g9(self):
 		m = matrix_with({"Item": DocTypeEntry(state="keep_standard")})
 		p = validate(m, site_with(dt("Item", high=["valuation_rate"])))

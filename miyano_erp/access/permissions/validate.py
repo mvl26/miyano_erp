@@ -177,6 +177,12 @@ class _Checker:
 			self.err(
 				name, "G9", f"trường {fieldname} có permlevel > 0 trên site nhưng chưa khai trong permlevel"
 			)
+		if info.fieldnames is not None:
+			# ma trận khai cho cả v15 lẫn v16: trường chỉ một bản có thì bước schema bỏ qua
+			for fieldname in sorted(f for f in declared - info.fieldnames if "." not in f):
+				self.warn(
+					name, "G9", f"trường {fieldname} khai trong permlevel nhưng không có trên site, bỏ qua"
+				)
 
 		levels = {lv for lv in entry.permlevel} | {
 			lv for cl in levels_by_code.values() for lv in cl if lv > 0
