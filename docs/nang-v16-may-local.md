@@ -5,6 +5,7 @@
 > - **Phần A**: `frappe-bench2` (site `miyano2`) đã nâng xong. Ghi lại các bước, lỗi gặp phải và kết quả.
 > - **Phần B**: nâng `frappe-bench` (site `miyano`, bench cũ chạy fork): từ fork lên v15 gốc rồi lên v16. Đã làm xong ngày 10/12/2026; các lỗi gặp phải ghi ngay trong từng bước.
 > - **Phần C**: dọn những gì còn lại của v15: Node cũ, env Python 3.12, cache, stash. Đã làm ngày 11/12/2026, trừ bước `apt-mark` cần sudo (C.5).
+> - **Sau Phần C** (11/12/2026): xoá hẳn `frappe-bench2`. Site `miyano2` dời nguyên sang `frappe-bench` (cùng commit frappe, erpnext, hrms). `miyano_erp`, `miyano_hrm` ở `frappe-bench` chuyển sang `fix/loi-v16` (bỏ shallow clone), migrate cả hai site. Máy nay chỉ còn một bench: xem `CLAUDE.md`. Các chỗ dưới đây nhắc tới `frappe-bench2` là ghi lại lúc làm.
 
 ## Trạng thái chung của máy
 
