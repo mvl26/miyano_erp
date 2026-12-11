@@ -39,7 +39,7 @@ class TestCorePatches(FrappeTestCase):
 	def test_original_source_still_matches_the_reviewed_hash(self):
 		for patch in core_patches.PATCHES:
 			original = _current(patch)._miyano_original
-			self.assertEqual(core_patches.source_hash(original), patch.sha256, patch.key)
+			self.assertIn(core_patches.source_hash(original), patch.sha256, patch.key)
 
 	def test_apply_twice_does_not_wrap_twice(self):
 		before = {p.key: _current(p) for p in core_patches.PATCHES}
@@ -81,7 +81,7 @@ class TestCorePatches(FrappeTestCase):
 			key="_test_changed_original",
 			module=__name__,
 			attr="sample_function",
-			sha256="0" * 64,
+			sha256=("0" * 64,),
 			factory="_wrap_get_chart",
 			reason="test",
 		)

@@ -46,7 +46,19 @@ class TestCorePatches(FrappeTestCase):
 		core_patches.apply()
 
 		self.assertEqual(core_patches.FAILED, {})
-		self.assertEqual(set(core_patches.APPLIED), {p.key for p in core_patches.PATCHES})
+		self.assertEqual(
+			set(core_patches.APPLIED) | set(core_patches.BO_QUA), {p.key for p in core_patches.PATCHES}
+		)
+		self.assertFalse(set(core_patches.APPLIED) & set(core_patches.BO_QUA))
+
+	def test_only_patches_of_removed_functions_are_skipped(self):
+		core_patches.apply()
+
+		import erpnext
+
+		major = int(erpnext.__version__.split(".")[0])
+		expected = {p.key for p in core_patches.PATCHES if p.bo_tu_erpnext and major >= p.bo_tu_erpnext}
+		self.assertEqual(set(core_patches.BO_QUA), expected)
 
 	def test_modules_that_imported_get_item_defaults_see_the_patched_one(self):
 		core_patches.apply()
@@ -272,9 +284,25 @@ class TestFlowsReadTheTickedRow(DefaultSupplierCase):
 		self.assertIn(self.stock_item.name, get_items_based_on_default_supplier(self.second))
 		self.assertNotIn(self.stock_item.name, get_items_based_on_default_supplier(self.first))
 
+	def test_material_request_groups_pending_items_by_their_default_supplier(self):
+		"""erpnext v16: nút tạo PO chia vật tư theo NCC mặc định, đọc qua `get_item_defaults`."""
+		from erpnext.stock.doctype.material_request import material_request
+
+		if not hasattr(material_request, "get_default_supplier_for_item"):
+			self.skipTest("erpnext v15: hộp chọn NCC dùng get_default_supplier_query")
+		none = self.item([(self.first, "A1"), (self.second, "B2")], label="B")
+		self.plant_old_value(none.name, self.first)
+
+		self.assertEqual(
+			material_request.get_default_supplier_for_item(self.stock_item.name, self.company), self.second
+		)
+		self.assertIsNone(material_request.get_default_supplier_for_item(none.name, self.company))
+
 	def test_material_request_offers_the_default_suppliers_of_its_items(self):
 		from erpnext.stock.doctype.material_request import material_request
 
+		if not hasattr(material_request, "get_default_supplier_query"):
+			self.skipTest("erpnext v16 bỏ hộp chọn NCC này")
 		request = SimpleNamespace(
 			company=self.company, items=[SimpleNamespace(item_code=self.stock_item.name)]
 		)
@@ -288,6 +316,8 @@ class TestFlowsReadTheTickedRow(DefaultSupplierCase):
 	def test_material_request_offers_nothing_when_no_item_has_a_default_supplier(self):
 		from erpnext.stock.doctype.material_request import material_request
 
+		if not hasattr(material_request, "get_default_supplier_query"):
+			self.skipTest("erpnext v16 bỏ hộp chọn NCC này")
 		none = self.item([(self.first, "A1"), (self.second, "B2")], label="B")
 		request = SimpleNamespace(company=self.company, items=[SimpleNamespace(item_code=none.name)])
 		with patch.object(material_request.frappe, "get_doc", return_value=request):
