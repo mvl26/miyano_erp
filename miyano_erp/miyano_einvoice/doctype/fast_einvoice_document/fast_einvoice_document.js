@@ -227,8 +227,10 @@ function render_validation(frm, state) {
 			</table>
 		</div>`;
 
-	frm.dashboard.add_section(html, __("Kiểm tra dữ liệu trước khi gửi Fast"));
-	frm.dashboard.wrapper.find("[data-fei-field]").on("click", function (event) {
+	// `frm.dashboard` không có `wrapper` (v15 lẫn v16): lỗi ở đây làm `render_buttons` không chạy, form
+	// mất hết nút. `add_section` trả về thân của section vừa thêm.
+	const $section = $(frm.dashboard.add_section(html, __("Kiểm tra dữ liệu trước khi gửi Fast")));
+	$section.find("[data-fei-field]").on("click", function (event) {
 		event.preventDefault();
 		const field = $(this).data("fei-field");
 		if (field && frm.fields_dict[field])
