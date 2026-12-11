@@ -15,6 +15,30 @@ Không đưa vào file này: lỗi của chính Frappe/ERPNext/HRMS (Web, nhóm 
 - v16: frappe 16.65.0, erpnext 16.63.0, hrms 16.60.3.
 - Production hiện nay: frappe nhánh `version-15` (`9f8ae9c`), erpnext v15.128.0, hrms v15.64.12. Bảng môi trường trong báo cáo web còn ghi site chính là ERPNext 15.83 bản fork: đó là trạng thái trước tối 10/12.
 
+## Tiến độ sửa (nhánh `fix/loi-v16`, 11/12/2026)
+
+Một nhánh, code chạy được cả v15 lẫn v16 (`CLAUDE.md`, mục Phiên bản): bản vá lõi nhận nhiều mã băm, `has_permission` trả hằng theo phiên bản, các chỗ khác rẽ theo việc site có DocType/trường hay không.
+
+| Mã     | Trạng thái | Commit | Ghi chú |
+| ------ | ---------- | ------ | ------- |
+| ERP-01, 02, 06 | Đã sửa | `729f2c3` | Mỗi bản vá nhận mã băm v15.83.2, v15.128.0, v16.63.0. `ncc_mr_supplier_query` bỏ qua từ erpnext 16 (hàm gốc không còn, luồng mới đã qua `ncc_get_item_defaults`) |
+| ERP-03 | Đã sửa | `7d56d1b` | frappe `9f8ae9c` của production chính là tag v15.120.1 |
+| ERP-04 | Đã sửa | `8af8afe` | `scope.KHONG_Y_KIEN`: `None` trên v15, `True` trên v16 |
+| ERP-05 | Đã sửa | `c0cb5f9` | v16 gán `utm_campaign` (UTM Campaign gương của Campaign). Chờ chủ CRM chọn giữ `custom_utm_*` hay dùng trường UTM chuẩn |
+| ERP-07 | Đã sửa | `771e2b3` | JS rẽ theo `frappe.boot.versions.frappe`; Python dùng `frappe.qb`; khối HTML hợp đồng sửa bằng patch `sua_khoi_html_v16` |
+| ERP-08 | Đã sửa | `59aa648` | `frm.dashboard.wrapper` cũng không có trên frappe v15: production v15 nhiều khả năng cũng mất nút |
+| ERP-09 | **Chờ quyết định** | | Chọn một trong ba cách ở mục ERP-09 |
+| ERP-10 | Đã sửa | `f222b53` | Kèm `rebuild_tree("Storage Location")` của vị trí kho (cùng lỗi, try/except nuốt mất) |
+| ERP-11 | Đã sửa | `04e8072` | Ánh xạ DocType, trường đổi tên theo đúng patch erpnext. Property Setter mồ côi trên site đã nâng chưa xoá |
+| ERP-12 | Sửa một phần | `9ac4282` | DocType/Report/Page v16 bỏ: sync vốn đã bỏ qua. Đã sửa `frozen_accounts_modifier` (v16 chuyển sang Company). **Còn:** validate trên v16 báo 49 lỗi (29 DocType mới của erpnext/hrms v16 chưa có trong ma trận, 20 trường v16 mới đặt permlevel > 0) nên sync dừng khi bật RBAC. Cần quyết định phân quyền |
+| ERP-13 | Đã sửa | `7a7d936` | Không gieo, và gỡ dòng app đã gieo mà đích không còn; dòng người dùng tự thêm giữ nguyên |
+| ERP-14 | Đã sửa | `70f590a` | Nhóm mới `cua_frappe`, không đếm là lỗi |
+| ERP-15 | Chưa làm | | Cần site thử có education v16 |
+| ERP-16 | Đã rà | `02fc1df` | Chỉ một chỗ cần sửa (thứ tự Item Tax). Mẫu in chưa in thử trên v16 |
+| ERP-17 | Đã sửa, khác đề xuất | `9382461` | CI chạy cả v15 lẫn v16 (job v16 chưa chặn merge); `requires-python` giữ `>=3.10` vì còn v15 |
+
+Chưa chạy: `run-tests` (cần site thử), `migrate` trên `miyano2`, kiểm v15 lúc chạy (chỉ CI kiểm). Những gì ghi "đã sửa" mới được kiểm tĩnh và chạy thử chỉ đọc trên `miyano2`.
+
 ## Tóm tắt
 
 | Mã     | Lỗi                                                                            | Mức                     | Production v15 hiện nay  | Nguồn            |
