@@ -196,7 +196,9 @@ class TestWorkspace(FrappeTestCase):
 		with patch.object(
 			setup, "_dich_co", side_effect=lambda loai, ten: ten not in (mat, "ToDo") and that(loai, ten)
 		):
-			self.assertEqual(setup.bo_link_chet(), ["Buying"])
+			self.assertIn(
+				"Buying", setup.bo_link_chet()
+			)  # workspace khác cũng trỏ tới `mat` thì cũng được sửa
 			self.assertEqual(setup.bo_link_chet(), [])  # chạy lại không làm gì
 		doc.reload()
 		self.assertEqual(len(doc.links), truoc - so_dong_mat)
