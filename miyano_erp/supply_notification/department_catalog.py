@@ -16,6 +16,7 @@ import re
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Count
+from frappe.utils.nestedset import get_root_of
 from unidecode import unidecode
 
 STOCK = "stock"
@@ -229,8 +230,11 @@ def _root_department() -> str | None:
 
 
 def default_department_records(company: str) -> list[dict]:
-	"""Bản ghi cho `make_records` khi dựng công ty mới (thay bộ tiếng Anh của bản gốc)."""
-	root = _("All Departments")
+	"""Bản ghi cho `make_records` khi dựng công ty mới (thay bộ tiếng Anh của bản gốc).
+
+	Gốc cây như erpnext từ v15.128: dùng gốc đang có của site (tên có thể khác "All Departments"),
+	chưa có thì tạo."""
+	root = get_root_of("Department") or _("All Departments")
 	records = [
 		{
 			"doctype": "Department",
