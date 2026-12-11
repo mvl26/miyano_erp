@@ -34,15 +34,15 @@ Chưa qua G1b thì vẫn làm được mục 3 đến 6, vì các mục này kh�
 
 ### 3.1 Yêu cầu
 
-| Thành phần | v15 hiện tại | v16 | Ghi chú |
-|---|---|---|---|
-| Hệ điều hành | | Ubuntu 24.04+ hoặc Debian 13+ | Máy dev (bench2) đang chạy Ubuntu 24.04. **Chưa biết** hệ điều hành của VPS production |
-| Python | 3.12 | 3.14 (`>=3.14,<3.15`) | Dùng bản khác 3.14 thì cài frappe báo `requires a different Python`, hoặc gặp `SyntaxError` ở cú pháp `type X = ...` |
-| Node | 22 | 24 | Kèm yarn 1.22+, pip 25.3+ |
-| MariaDB | 10.11 | 11.8 | Tài liệu chỉ ghi 11.8, không nói 10.11 còn chạy được. Coi 11.8 là bắt buộc |
-| Redis | | 6+ (hoặc valkey) | |
-| In PDF | wkhtmltopdf | Chromium | `bench setup-chrome`, hoặc đặt `chromium_path` trong `common_site_config.json` |
-| bench CLI | | bản mới nhất | `uv tool install frappe-bench` |
+| Thành phần     | v15 hiện tại | v16                            | Ghi chú                                                                                                                              |
+| ---------------- | -------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Hệ điều hành |                | Ubuntu 24.04+ hoặc Debian 13+ | Máy dev (bench2) đang chạy Ubuntu 24.04. **Chưa biết** hệ điều hành của VPS production                                |
+| Python           | 3.12           | 3.14 (`>=3.14,<3.15`)        | Dùng bản khác 3.14 thì cài frappe báo `requires a different Python`, hoặc gặp `SyntaxError` ở cú pháp `type X = ...` |
+| Node             | 22             | 24                             | Kèm yarn 1.22+, pip 25.3+                                                                                                            |
+| MariaDB          | 10.11          | 11.8                           | Tài liệu chỉ ghi 11.8, không nói 10.11 còn chạy được. Coi 11.8 là bắt buộc                                               |
+| Redis            |                | 6+ (hoặc valkey)              |                                                                                                                                       |
+| In PDF           | wkhtmltopdf    | Chromium                       | `bench setup-chrome`, hoặc đặt `chromium_path` trong `common_site_config.json`                                               |
+| bench CLI        |                | bản mới nhất                | `uv tool install frappe-bench`                                                                                                      |
 
 Ràng buộc phiên bản giữa các app: `erpnext` v16 cần `frappe >= 16.60`, `hrms` v16 cần `erpnext >= 16.50`.
 
@@ -69,17 +69,17 @@ Chạy được rồi thì **ghim tag** cho từng app và ghi vào bảng ở m
 
 ### 4.1 Từng app trên production
 
-| App | v15 trên production | Lên v16 | Việc |
-|---|---|---|---|
-| frappe, erpnext, hrms | tag upstream v15 (sau G1b) | nhánh `version-16`, ghim tag | |
-| miyano_erp, miyano_hrm | nhánh `version-15` | nhánh `version-16` | Mục 5, 6 |
-| helpdesk | nhánh `main` (v1.30.1) | nhánh `version-16` | Đổi nhánh. Kiểm phần tuỳ biến trên HD Ticket |
-| raven | 3.2.0 | nhánh `main` (một nhánh cho cả v15 và v16) | |
-| telephony | `develop` | **chưa rõ** có chạy trên v16 không | Diễn đàn có người gặp lỗi `No module named 'telephony'` khi lên v16. Thử riêng; không dùng thì gỡ |
-| education | `version-15.2` | chưa kiểm | Q14 |
-| payments | | chưa kiểm | Q14 |
-| chat | commit cuối 11/2023 | gần như chắc chắn không có bản v16 | Q10: thay bằng Raven hoặc bỏ |
-| erp_ai, miyano_portal, miyano_pda, miyano_kho_tep | app nội bộ, đang ghi `frappe <16` | phải port | Cần người phụ trách từng app. `miyano_kho_tep` phải lên GitHub trước (Q11) |
+| App                                               | v15 trên production                   | Lên v16                                          | Việc                                                                                                              |
+| ------------------------------------------------- | -------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| frappe, erpnext, hrms                             | tag upstream v15 (sau G1b)             | nhánh `version-16`, ghim tag                   |                                                                                                                    |
+| miyano_erp, miyano_hrm                            | nhánh `version-15`                  | nhánh `version-16`                             | Mục 5, 6                                                                                                          |
+| helpdesk                                          | nhánh `main` (v1.30.1)              | nhánh `version-16`                             | Đổi nhánh. Kiểm phần tuỳ biến trên HD Ticket                                                               |
+| raven                                             | 3.2.0                                  | nhánh `main` (một nhánh cho cả v15 và v16) |                                                                                                                    |
+| telephony                                         | `develop`                            | **chưa rõ** có chạy trên v16 không    | Diễn đàn có người gặp lỗi `No module named 'telephony'` khi lên v16. Thử riêng; không dùng thì gỡ |
+| education                                         | `version-15.2`                       | chưa kiểm                                       | Q14                                                                                                                |
+| payments                                          |                                        | chưa kiểm                                       | Q14                                                                                                                |
+| chat                                              | commit cuối 11/2023                   | gần như chắc chắn không có bản v16         | Q10: thay bằng Raven hoặc bỏ                                                                                    |
+| erp_ai, miyano_portal, miyano_pda, miyano_kho_tep | app nội bộ, đang ghi `frappe <16` | phải port                                        | Cần người phụ trách từng app. `miyano_kho_tep` phải lên GitHub trước (Q11)                             |
 
 ### 4.2 Bẫy: site còn cài một app mà bench v16 không có
 
@@ -103,23 +103,23 @@ Cách tránh:
 
 Số đếm đo trên `miyano_erp` (`cc94c4f`). Không tính thư mục `tests/`, trừ chỗ có ghi "kể cả test".
 
-| # | Thay đổi ở v16 | Đo được | Việc | Mức |
-|---|---|---|---|---|
-| 1 | Hook `has_permission`: wiki v16 ghi hook phải **trả `True` rõ ràng** | 37 DocType khai `has_permission` trong `hooks.py`. Nhánh "không ý kiến" đang trả `None` | Trên v15, `has_controller_permissions` (`frappe/permissions.py`) bỏ qua hook trả `None` và cuối cùng cho phép. Đọc lại hàm này trên v16. Nếu `None` bị coi là từ chối, mọi người dùng mất quyền trên 37 DocType. Phải sửa hook, đổi quy tắc "chỉ trả False hoặc None" trong `CLAUDE.md` của nhánh v16, và chạy lại test ma trận RBAC | **Cao** |
-| 2 | Cấm `frappe.db.commit()` trong doc hook | 6 chỗ: `miyano_einvoice/gateway.py:157`, `miyano_jira/jira_issue.py:161`, `miyano_jira/doctype/jira_settings/jira_settings.py:119`, `miyano_material_code/item_code_rule.py:700`, `access/permissions/sync.py:141`, `testing.py:90` | Xác định chỗ nào chạy trong doc hook. Chuyển sang `frappe.enqueue(..., enqueue_after_commit=True)` hoặc bỏ commit. `testing.py` chạy ở `before_tests`, không phải doc hook | **Cao** |
-| 3 | Thứ tự mặc định đổi từ `modified` sang `creation` (list view, `get_all`, `get_list`, `db.get_value`, `get_values`). `get_list` chạy trên query builder | 272 lệnh `get_all` / `get_list` | Chỗ nào lấy "bản ghi mới nhất" hoặc dựa vào thứ tự thì ghi rõ `order_by`. Kiểm filter và field viết bằng SQL thô | **Cao**: sai mà không báo lỗi |
-| 4 | Bản vá lõi kiểm mã băm | 4 file `core_patches.py`: `access`, `miyano_core`, `miyano_material_code`, `vietnam_accounting` | Đọc lại từng hàm gốc trên v16, sửa đoạn neo, rồi mới thêm mã băm. Bỏ bản vá nếu v16 đã sửa lỗi đó hoặc đã có hook thay thế (`extend_doctype_class`) | **Cao** |
-| 5 | Desk chuyển từ `/app` sang `/desk`. Sidebar và màn hình desktop mới. Workspace chuẩn bị ghi đè khi migrate | 47 chỗ ghi cứng `/app/` (js, py, html, json). 9 workspace | Dùng `frappe.set_route` hoặc `frappe.utils.get_url_to_form` thay cho URL cứng. Khai `add_to_apps_screen`. Kiểm từng workspace trên sidebar mới | Trung bình |
-| 6 | Mẫu in kiểu cũ (classic) bị khai tử. Class CSS đổi. PDF in bằng Chromium | 6 mẫu đã kiểm (4 phiếu VN, 2 biên bản đối chiếu công nợ) đều là Jinja, không phải kiểu cũ. Chưa kiểm mẫu in của `miyano_buying_selling` và `miyano_hrm`. 2 chỗ gọi `get_pdf` | Đổi `.print-format` → `.print-format-doc`, `.section-break` → `.section`. In thử **mọi** mẫu ra PDF: Chromium ngắt trang và dựng header/footer khác wkhtmltopdf | Trung bình |
-| 7 | ERPNext tái cấu trúc khấu trừ thuế (bảng con `Tax Withholding Entry`), bỏ Advance Tax, Tax Withheld Vouchers | 27 chỗ nhắc tới, nằm trong `miyano_buying_selling/du_lieu/lam_tron.json` (Property Setter làm tròn) và ma trận RBAC `doctypes_erpnext_scm.json` | Bỏ phần trỏ tới DocType hay trường không còn. Các hàm `dam_bao_*` gặp DocType hay trường không có thì phải bỏ qua, không được lỗi. Rà cả 26 file Miyano từng sửa mà v16 không còn (kế hoạch, Phụ lục B) | Trung bình |
-| 8 | `override_doctype_class` phải kế thừa lớp gốc. v16 có thêm `extend_doctype_class` | 2 DocType | Kiểm lớp kế thừa. Cân nhắc chuyển sang `extend_doctype_class` để nhiều app cùng mở rộng được một DocType | Thấp |
-| 9 | `item_wise_tax_detail` (JSON) thành bảng con `Item Wise Tax Detail` | 1 chỗ, chỉ là chú thích | Đối chiếu thuế theo dòng ở HĐĐT và report VN trên số liệu thật (mục 7) | Thấp, nhưng phải đối chiếu |
-| 10 | `default_warehouse` chuyển từ Stock Settings sang Company (kế hoạch, mục 3.2) | 3 chỗ | Rà ở Warehouse Operations và mã vật tư | Thấp |
-| 11 | `frappe.flags.in_test` thành `frappe.in_test` | 25 chỗ (kể cả test) | Đổi | Thấp |
-| 12 | `FrappeTestCase` bị khai tử: còn chạy ở v16, bị bỏ ở v17. `setUpClass` ghi đè phải gọi `super()`. `test_dependencies` đổi tên | 681 chỗ (kể cả test) | Đổi dần sang `IntegrationTestCase` / `UnitTestCase`. Không chặn go-live | Thấp |
-| 13 | Bản dịch dùng `.po` thay cho `.csv` | 1 file `.csv` | `bench migrate-csv-to-po --app miyano_erp --locale vi` | Thấp |
-| 14 | Thay đổi nhỏ khác | chưa đo | - JS của Report, Dashboard Chart, Page chạy trong IIFE: biến global không còn lộ ra ngoài.<br>- `db.get_value` trên DocType Single trả đúng kiểu: so `== 1`, không so `== "1"`.<br>- `get_doc(doctype, name, field=value)` không còn cập nhật giá trị.<br>- `frappe.sendmail(now=True)` không còn commit.<br>- `bleach` thay bằng `nh3`.<br>- `site_cache` không nhận tham số kiểu dict.<br>- Mã quốc gia phải theo ISO alpha-2.<br>- `!= None` trong filter thành `IS NOT NULL`.<br>- Vài API phải gọi bằng POST (`logout`, `upload_file`). | Thấp |
-| 15 | ERPNext bỏ `make_pricing_rule`, `make_bank_account`. Sales Invoice tạo qua API không còn tự lấy Timesheet | chưa đo | grep trong JS và Python | Thấp |
+| #  | Thay đổi ở v16                                                                                                                                                              | Đo được                                                                                                                                                                                                                                      | Việc                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Mức                                    |
+| -- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------- |
+| 1  | Hook `has_permission`: wiki v16 ghi hook phải **trả `True` rõ ràng**                                                                                             | 37 DocType khai `has_permission` trong `hooks.py`. Nhánh "không ý kiến" đang trả `None`                                                                                                                                              | Trên v15, `has_controller_permissions` (`frappe/permissions.py`) bỏ qua hook trả `None` và cuối cùng cho phép. Đọc lại hàm này trên v16. Nếu `None` bị coi là từ chối, mọi người dùng mất quyền trên 37 DocType. Phải sửa hook, đổi quy tắc "chỉ trả False hoặc None" trong `CLAUDE.md` của nhánh v16, và chạy lại test ma trận RBAC                                                                                                                                                                                  | **Cao**                           |
+| 2  | Cấm `frappe.db.commit()` trong doc hook                                                                                                                                     | 6 chỗ: `miyano_einvoice/gateway.py:157`, `miyano_jira/jira_issue.py:161`, `miyano_jira/doctype/jira_settings/jira_settings.py:119`, `miyano_material_code/item_code_rule.py:700`, `access/permissions/sync.py:141`, `testing.py:90` | Xác định chỗ nào chạy trong doc hook. Chuyển sang `frappe.enqueue(..., enqueue_after_commit=True)` hoặc bỏ commit. `testing.py` chạy ở `before_tests`, không phải doc hook                                                                                                                                                                                                                                                                                                                                                                          | **Cao**                           |
+| 3  | Thứ tự mặc định đổi từ `modified` sang `creation` (list view, `get_all`, `get_list`, `db.get_value`, `get_values`). `get_list` chạy trên query builder | 272 lệnh `get_all` / `get_list`                                                                                                                                                                                                             | Chỗ nào lấy "bản ghi mới nhất" hoặc dựa vào thứ tự thì ghi rõ `order_by`. Kiểm filter và field viết bằng SQL thô                                                                                                                                                                                                                                                                                                                                                                                                                                   | **Cao**: sai mà không báo lỗi |
+| 4  | Bản vá lõi kiểm mã băm                                                                                                                                                   | 4 file `core_patches.py`: `access`, `miyano_core`, `miyano_material_code`, `vietnam_accounting`                                                                                                                                        | Đọc lại từng hàm gốc trên v16, sửa đoạn neo, rồi mới thêm mã băm. Bỏ bản vá nếu v16 đã sửa lỗi đó hoặc đã có hook thay thế (`extend_doctype_class`)                                                                                                                                                                                                                                                                                                                                                                                    | **Cao**                           |
+| 5  | Desk chuyển từ `/app` sang `/desk`. Sidebar và màn hình desktop mới. Workspace chuẩn bị ghi đè khi migrate                                                       | 47 chỗ ghi cứng `/app/` (js, py, html, json). 9 workspace                                                                                                                                                                                    | Dùng `frappe.set_route` hoặc `frappe.utils.get_url_to_form` thay cho URL cứng. Khai `add_to_apps_screen`. Kiểm từng workspace trên sidebar mới                                                                                                                                                                                                                                                                                                                                                                                                            | Trung bình                             |
+| 6  | Mẫu in kiểu cũ (classic) bị khai tử. Class CSS đổi. PDF in bằng Chromium                                                                                               | 6 mẫu đã kiểm (4 phiếu VN, 2 biên bản đối chiếu công nợ) đều là Jinja, không phải kiểu cũ. Chưa kiểm mẫu in của `miyano_buying_selling` và `miyano_hrm`. 2 chỗ gọi `get_pdf`                                     | Đổi `.print-format` → `.print-format-doc`, `.section-break` → `.section`. In thử **mọi** mẫu ra PDF: Chromium ngắt trang và dựng header/footer khác wkhtmltopdf                                                                                                                                                                                                                                                                                                                                                                               | Trung bình                             |
+| 7  | ERPNext tái cấu trúc khấu trừ thuế (bảng con `Tax Withholding Entry`), bỏ Advance Tax, Tax Withheld Vouchers                                                         | 27 chỗ nhắc tới, nằm trong `miyano_buying_selling/du_lieu/lam_tron.json` (Property Setter làm tròn) và ma trận RBAC `doctypes_erpnext_scm.json`                                                                                      | Bỏ phần trỏ tới DocType hay trường không còn. Các hàm `dam_bao_*` gặp DocType hay trường không có thì phải bỏ qua, không được lỗi. Rà cả 26 file Miyano từng sửa mà v16 không còn (kế hoạch, Phụ lục B)                                                                                                                                                                                                                                                                                                                            | Trung bình                             |
+| 8  | `override_doctype_class` phải kế thừa lớp gốc. v16 có thêm `extend_doctype_class`                                                                                   | 2 DocType                                                                                                                                                                                                                                        | Kiểm lớp kế thừa. Cân nhắc chuyển sang `extend_doctype_class` để nhiều app cùng mở rộng được một DocType                                                                                                                                                                                                                                                                                                                                                                                                                                            | Thấp                                   |
+| 9  | `item_wise_tax_detail` (JSON) thành bảng con `Item Wise Tax Detail`                                                                                                      | 1 chỗ, chỉ là chú thích                                                                                                                                                                                                                     | Đối chiếu thuế theo dòng ở HĐĐT và report VN trên số liệu thật (mục 7)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | Thấp, nhưng phải đối chiếu        |
+| 10 | `default_warehouse` chuyển từ Stock Settings sang Company (kế hoạch, mục 3.2)                                                                                           | 3 chỗ                                                                                                                                                                                                                                           | Rà ở Warehouse Operations và mã vật tư                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Thấp                                   |
+| 11 | `frappe.flags.in_test` thành `frappe.in_test`                                                                                                                             | 25 chỗ (kể cả test)                                                                                                                                                                                                                           | Đổi                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Thấp                                   |
+| 12 | `FrappeTestCase` bị khai tử: còn chạy ở v16, bị bỏ ở v17. `setUpClass` ghi đè phải gọi `super()`. `test_dependencies` đổi tên                           | 681 chỗ (kể cả test)                                                                                                                                                                                                                          | Đổi dần sang `IntegrationTestCase` / `UnitTestCase`. Không chặn go-live                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Thấp                                   |
+| 13 | Bản dịch dùng `.po` thay cho `.csv`                                                                                                                                     | 1 file `.csv`                                                                                                                                                                                                                                  | `bench migrate-csv-to-po --app miyano_erp --locale vi`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Thấp                                   |
+| 14 | Thay đổi nhỏ khác                                                                                                                                                          | chưa đo                                                                                                                                                                                                                                        | - JS của Report, Dashboard Chart, Page chạy trong IIFE: biến global không còn lộ ra ngoài.- `db.get_value` trên DocType Single trả đúng kiểu: so `== 1`, không so `== "1"`.- `get_doc(doctype, name, field=value)` không còn cập nhật giá trị.- `frappe.sendmail(now=True)` không còn commit.- `bleach` thay bằng `nh3`.- `site_cache` không nhận tham số kiểu dict.- Mã quốc gia phải theo ISO alpha-2.- `!= None` trong filter thành `IS NOT NULL`.- Vài API phải gọi bằng POST (`logout`, `upload_file`). | Thấp                                   |
+| 15 | ERPNext bỏ `make_pricing_rule`, `make_bank_account`. Sales Invoice tạo qua API không còn tự lấy Timesheet                                                            | chưa đo                                                                                                                                                                                                                                        | grep trong JS và Python                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Thấp                                   |
 
 ### 5.3 Nhánh và CI
 
@@ -157,6 +157,7 @@ Các việc dưới đây chạy được trên v15. Làm sớm và lên product
 
 1. Người có quyền trên production chạy `bench --site miyano backup --with-files`. Claude không chạy lệnh trên production.
 2. Chép bộ backup sang máy v16, kèm `encryption_key` trong `site_config.json` của production.
+
    - Thiếu khoá này thì mọi trường Password không giải mã được: thông tin đăng nhập HĐĐT Fast, token Jira, Telegram, email.
    - Khoá là bí mật: không commit, không dán vào chat hay tài liệu.
 3. Restore rồi đặt khoá:
@@ -166,7 +167,6 @@ Các việc dưới đây chạy được trên v15. Làm sớm và lên product
      --with-public-files <files.tar> --with-private-files <private-files.tar>
    bench --site <site-thu> set-config encryption_key '<khoá của production>'
    ```
-
 4. **Cắt mọi đường ra ngoài trước khi chạy worker hay scheduler.** Bản sao gọi ra hệ thống thật thì có thể phát hành hoá đơn thật hoặc gửi tin cho khách.
 
    ```bash
@@ -175,6 +175,7 @@ Các việc dưới đây chạy được trên v15. Làm sớm và lên product
    ```
 
    Ngoài ra:
+
    - đổi cấu hình HĐĐT Fast sang môi trường thử, hoặc xoá thông tin đăng nhập;
    - tắt đồng bộ Jira;
    - tắt bot Telegram và đẩy thông báo Raven.
@@ -263,26 +264,26 @@ Theo kịch bản ở mục 7.3 của kế hoạch. Khác biệt khi chuyển sa
 
 ## 10. Quyết định cần chốt
 
-| # | Câu hỏi | Đề xuất | Cần trước mục |
-|---|---|---|---|
-| Q6 | Máy mới hay nâng tại chỗ? | Máy mới (mục 2) | 3 |
-| — | Hệ điều hành của VPS production? | Máy v16 chạy Ubuntu 24.04+ hoặc Debian 13+ | 3 |
-| Q10 | App `chat` | Thay bằng Raven, hoặc bỏ | 4 |
-| — | App `telephony` | Thử trên v16; không dùng thì gỡ | 4 |
-| Q14 | App `education`, `payments` | | 4 |
-| — | Ai port `erp_ai`, `miyano_portal`, `miyano_pda`, `miyano_kho_tep`? | | 4 |
-| Q11 | Đưa `miyano_kho_tep` lên GitHub | | 4 |
-| Q12 | Bản báo cáo TT99 chuẩn | | 7.2 |
+| #   | Câu hỏi                                                                  | Đề xuất                                    | Cần trước mục |
+| --- | -------------------------------------------------------------------------- | --------------------------------------------- | ----------------- |
+| Q6  | Máy mới hay nâng tại chỗ?                                             | Máy mới (mục 2)                            | 3                 |
+| —  | Hệ điều hành của VPS production?                                      | Máy v16 chạy Ubuntu 24.04+ hoặc Debian 13+ | 3                 |
+| Q10 | App `chat`                                                               | Thay bằng Raven, hoặc bỏ                   | 4                 |
+| —  | App `telephony`                                                          | Thử trên v16; không dùng thì gỡ         | 4                 |
+| Q14 | App `education`, `payments`                                            |                                               | 4                 |
+| —  | Ai port `erp_ai`, `miyano_portal`, `miyano_pda`, `miyano_kho_tep`? |                                               | 4                 |
+| Q11 | Đưa `miyano_kho_tep` lên GitHub                                       |                                               | 4                 |
+| Q12 | Bản báo cáo TT99 chuẩn                                                 |                                               | 7.2               |
 
 **Bộ tag v16 đã ghim** (điền khi chốt, ở mục 3.2):
 
-| App | Tag | Ngày chốt |
-|---|---|---|
-| frappe | | |
-| erpnext | | |
-| hrms | | |
-| helpdesk | | |
-| raven | | |
+| App      | Tag | Ngày chốt |
+| -------- | --- | ----------- |
+| frappe   |     |             |
+| erpnext  |     |             |
+| hrms     |     |             |
+| helpdesk |     |             |
+| raven    |     |             |
 
 ---
 
