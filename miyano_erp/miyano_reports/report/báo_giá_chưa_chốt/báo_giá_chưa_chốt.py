@@ -37,6 +37,7 @@ def co_buoc_duyet() -> bool:
 def execute(filters=None):
 	filters = filters or {}
 	cot = [c for c in COT if c[0] != BUOC_DUYET or co_buoc_duyet()]
+	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-sql-format-injection -- chỉ ghép biểu thức cột là hằng `COT` trong code; bộ lọc đi qua tham số
 	du_lieu = frappe.db.sql(
 		f"""select {", ".join(bt for bt, _ in cot)}
 		from `tabQuotation` q
