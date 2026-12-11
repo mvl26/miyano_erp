@@ -245,6 +245,8 @@ before_install = [
 	"miyano_erp.miyano_buying_selling.setup.before_install",
 	# Cảnh báo hạn dùng: Script Report của site chính nhường chỗ cho báo cáo của module.
 	"miyano_erp.expiry_alert.setup.before_install",
+	# Báo cáo: Query Report "Báo giá chưa chốt" của site chính nhường chỗ cho Script Report của module.
+	"miyano_erp.miyano_reports.setup.before_install",
 	# Helpdesk: DocType "Phan He ERP" của site chính nhường chỗ cho DocType của module.
 	"miyano_erp.miyano_helpdesk.setup.before_install",
 	# Hành chính: DocType "Daily Uniform 5S Check" của site chính nhường chỗ cho DocType của module.

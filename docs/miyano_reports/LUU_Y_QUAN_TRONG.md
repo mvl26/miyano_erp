@@ -3,8 +3,9 @@
 Lấy từ bản xuất site chính ngày 04/12/2026: 43 báo cáo người dùng tạo trên giao diện, lưu trong
 database (39 Query Report viết bằng SQL, 3 Report Builder, 1 Custom Report) — không có file
 trong bất kỳ app nào. Báo cáo "khoản tạm ứng" (Custom Report trên Employee Advance) nay do `miyano_hrm`
-gieo (`miyano_hrm.miyano_hrm.hr_reports`, spec mục 5.9); app này còn 42 báo cáo (39 Query Report, 3 Report
-Builder). Các số dưới đây tính cả báo cáo đã chuyển.
+gieo (`miyano_hrm.miyano_hrm.hr_reports`, spec mục 5.9). "Báo giá chưa chốt" nay là Script Report
+chuẩn của module (mục "Báo giá chưa chốt" bên dưới). `du_lieu/reports.json` còn 41 báo cáo (38 Query
+Report, 3 Report Builder). Các số dưới đây tính cả báo cáo đã chuyển.
 
 | Nhóm | Số báo cáo |
 |---|---|
@@ -34,12 +35,30 @@ cáo chuẩn — đó là việc khác.
 
 ## Điều cần biết
 
-- "Báo giá chưa chốt" đọc `Quotation.workflow_state`, trường do Workflow của Quotation tạo ra;
-  site chưa có workflow đó thì báo cáo báo lỗi SQL.
+- "Báo giá chưa chốt": xem mục riêng bên dưới.
 - Các báo cáo "Kho - …" lọc kho văn phòng theo tên viết cứng "Kho văn phòng - M".
 - Một báo cáo Script Report đang bật, "Bảng theo dõi chứng từ Mua hàng - Bán hàng", không gieo
   theo cách này mà được chuyển thành báo cáo chuẩn có code trong module Miyano Buying Selling
   (Script Report không chuẩn chỉ chạy khi bật Server Script).
+
+## "Báo giá chưa chốt": Script Report chuẩn (ERP-09, 11/12/2026)
+
+Query Report gốc đọc `Quotation.workflow_state`, trường chỉ có khi site có Workflow cho Quotation.
+Trên site chính đó là Workflow "Quotation - Client Portal" của cổng khách hàng, tạo tay: không có
+trong app này, trong bản fork, hay trong repo `miyano_portal` (repo đó chỉ tạo "Sales Order - Client
+Portal"). Site không có workflow (site trắng, `miyano2` trên v16) thì báo cáo lỗi
+`Unknown column 'q.workflow_state'`.
+
+- Báo cáo nay là Script Report chuẩn: `report/báo_giá_chưa_chốt/`. Câu SQL, cột (nhãn, kiểu, độ
+  rộng, thứ tự), bộ lọc, vai trò giữ nguyên; cột "Bước duyệt" chỉ có khi Quotation có
+  `workflow_state`. Cột vẫn trả dạng chuỗi như Query Report nên `fieldname` không đổi.
+- Patch `patches/v1_0/chuyen_bao_cao` (pre_model_sync, gọi cả trong `before_install`) chuyển bản ghi
+  Query Report đã có trên site thành báo cáo của module. **Bản SQL người dùng tự sửa trên site
+  chính (nếu có) bị thay** bằng bản trong app.
+- Không đóng gói Workflow vào app này: làm vậy là áp quy trình cổng khách hàng lên mọi site. Không
+  bỏ cột: trên site chính cả 5 báo giá đang mở đều có bước của cổng (11/12/2026). Việc còn lại
+  (kế hoạch nâng cấp mục 6.5, workflow tạo tay phải vào code): đưa Workflow "Quotation - Client
+  Portal" vào `miyano_portal`, cạnh `setup/install_workflow.py`.
 
 ## KHÔNG nằm trong module này
 
@@ -55,6 +74,7 @@ cáo chuẩn — đó là việc khác.
 
 `tests/test_bao_cao.py`: bản ghi được gieo giống bản xuất (SQL, JS, cấu hình, bộ lọc, vai trò);
 mọi Query Report có DocType trên site đều chạy được với bộ lọc trống (37 báo cáo trên site thử
-có helpdesk và hrms; "Báo giá chưa chốt" và báo cáo đào tạo không chạy được ở đó); gieo lại không tạo thêm, không ghi đè bản đã sửa; báo cáo bị xoá được gieo
-lại. Site thử không có dữ liệu nghiệp vụ nên bài này chứng minh SQL hợp lệ với cấu trúc bảng,
+có helpdesk và hrms; báo cáo đào tạo không chạy được ở đó); gieo lại không tạo thêm, không ghi đè bản đã sửa; báo cáo bị xoá được gieo
+lại. `tests/test_bao_gia_chua_chot.py`: "Báo giá chưa chốt" cho đúng kết quả câu SQL gốc trên site
+có workflow, chạy được khi không có (chỉ thiếu cột "Bước duyệt"), patch chuyển đúng bản ghi cũ. Site thử không có dữ liệu nghiệp vụ nên bài này chứng minh SQL hợp lệ với cấu trúc bảng,
 **không** chứng minh số liệu đúng — số liệu là của chính câu SQL gốc.

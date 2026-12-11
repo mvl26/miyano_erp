@@ -626,34 +626,6 @@
   ]
  },
  {
-  "name": "Báo giá chưa chốt",
-  "report_type": "Query Report",
-  "ref_doctype": "Quotation",
-  "module": "Selling",
-  "add_total_row": 0,
-  "query": "select q.name as \"Báo giá:Link/Quotation:140\", q.customer_name as \"Khách hàng:Data:220\", q.quotation_to as \"Đối tượng:Data:90\", q.transaction_date as \"Ngày báo giá:Date:100\", q.valid_till as \"Hiệu lực đến:Date:100\", datediff(curdate(), q.transaction_date) as \"Số ngày chờ:Int:90\", q.status as \"Trạng thái:Data:110\", q.workflow_state as \"Bước duyệt:Data:140\", q.base_grand_total as \"Giá trị:Currency:140\", q.owner as \"Người lập:Link/User:160\" from `tabQuotation` q where q.docstatus in (0,1) and q.company = %(company)s and q.status not in ('Ordered','Lost','Cancelled','Expired') order by q.transaction_date desc",
-  "prepared_report": 0,
-  "timeout": 0,
-  "filters": [
-   {
-    "default": "Miyano",
-    "fieldname": "company",
-    "fieldtype": "Link",
-    "label": "Công ty",
-    "mandatory": 1,
-    "options": "Company",
-    "wildcard_filter": 0
-   }
-  ],
-  "roles": [
-   "Sales Manager",
-   "Sales User",
-   "Accounts Manager",
-   "Accounts User",
-   "System Manager"
-  ]
- },
- {
   "name": "Kho - Lịch sử giao dịch vật tư",
   "report_type": "Query Report",
   "ref_doctype": "Item",
