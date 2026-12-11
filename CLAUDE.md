@@ -6,6 +6,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 `miyano_erp` là app Frappe gom **mọi phần riêng của Miyano** ra khỏi bản `erpnext`/`hrms` đã sửa (fork `mvl26/erpnext`, `mvl26/hrms`) và ra khỏi DB production (Server/Client Script, Custom Field, Property Setter, DocType tạo tay, Report, Print Format, Workspace). Đích: `erpnext`, `hrms` trở về **đúng bản upstream**, rồi nâng lên v16. Kế hoạch: `docs/ke-hoach-nang-cap-v16-tach-app-miyano.md`. Hiện trạng đã tách gì, còn gì: `docs/TONG_QUAN_SO_VOI_ERPNEXT.md`.
 
+Bước về upstream đã xong trên production ngày 10/12/2026 (v15 gốc, đã cài `miyano_erp`, `miyano_hrm`). Việc đang làm: sửa app để chạy được trên v16. Danh sách lỗi: `docs/loi-v16-miyano-erp.md`. Runbook nâng production: `docs/nang-v16-cloud.md`.
+
 Nguyên tắc **ngược** với `CLAUDE.md` cũ trong fork erpnext ("sửa thẳng core để thành sản phẩm Miyano"). Ở repo này:
 
 - **Không sửa** `apps/frappe`, `apps/erpnext`, `apps/hrms`. Mọi thứ nằm trong app này.
@@ -17,18 +19,21 @@ Trên máy này có hai bench, và production trùng tên với bench cũ. Nhầ
 
 | Nơi | Là gì | Dùng cho repo này? |
 | --- | --- | --- |
-| `/home/miyano/frappe-bench2`, site **`miyano2`** (cổng 8001) | Bench của app này: frappe 15.129.0, erpnext 15.127.0, hrms 15.64.10 (đều upstream), `miyano_erp`, `miyano_hrm` | **Có.** Mọi lệnh `bench` cho app này chạy ở đây |
-| `/home/miyano/frappe-bench`, site `miyano` (cổng 8000) | Bench **cũ**: fork `mvl26/erpnext`, `mvl26/hrms`, `erp_ai`, `assetcore`… Không cài `miyano_erp` | Không. Chỉ đọc khi cần đối chiếu code fork. `apps/erpnext/CLAUDE.md` ở đó không áp dụng cho repo này |
-| Production: VPS cloud, site `miyano`, bench `/home/miyano/frappe-bench` **trên VPS** | Dữ liệu thật từ 12/2025 | **Không bao giờ** chạy lệnh, ssh, hay ghi qua API lên production |
+| `/home/miyano/frappe-bench2`, site **`miyano2`** (cổng 8001) | Bench của app này, **v16** từ 10/12/2026: frappe 16.65.0, erpnext 16.63.0, hrms 16.60.3 (upstream, nhánh `version-16`), Python 3.14, MariaDB 11.8, `miyano_erp`, `miyano_hrm`. Chạy kiểu dev: `migrate`, `console`, test cần `bench start` đang chạy (redis cổng 13001, 11001) | **Có.** Mọi lệnh `bench` cho app này chạy ở đây |
+| `/home/miyano/frappe-bench`, site `miyano` (cổng 8000) | Bench **cũ**, cũng đã lên **v16** (cùng bộ phiên bản), có dữ liệu. Cài `miyano_erp`, `miyano_hrm` (nhánh `develop`) cùng `erp_ai`, `assetcore`, `telephony`, `helpdesk`, `raven`. Chạy kiểu production (nginx cổng 80, supervisor): không `bench start`; sửa code xong thì `bench build` rồi `sudo supervisorctl restart all` | Không sửa code ở đây. Chỉ dùng để thử trên dữ liệu khi user yêu cầu. Code fork để đối chiếu (chỉ đọc): `/home/miyano/frappe-ref/erpnext-fork`, `/home/miyano/frappe-ref/hrms-fork` |
+| Production: VPS cloud, user `mvl`, bench `/home/mvl/frappe-bench`, site `miyano` | Dữ liệu thật từ 12/2025. Từ 10/12/2026 chạy **v15 gốc**: frappe nhánh `version-15` (`9f8ae9c`), erpnext v15.128.0, hrms v15.64.12, Python 3.12, MariaDB 11.8, `miyano_erp` và `miyano_hrm` nhánh `develop`. Lên v16 tại chỗ theo `docs/nang-v16-cloud.md`, đang dừng ở v15 (mục 6.5) chờ bản sửa | **Không bao giờ** chạy lệnh, ssh, hay ghi qua API lên production. User tự chạy runbook |
 
-- `miyano2` **không phải** bản sao production (0 Server/Client Script, RBAC tắt, không bật `developer_mode`, `allow_tests`). Muốn biết "cái gì còn chỉ nằm trong DB production", dùng bản xuất `docs/kiem_ke_cloud/miyano_20261204_1708/` (gitignored), không tra DB local.
+- `miyano2` **không phải** bản sao production (0 Server/Client Script, RBAC tắt, không bật `developer_mode`). `allow_tests` đang bật, nhưng vẫn không chạy test trên `miyano2` khi user chưa đồng ý (mục Test). Muốn biết "cái gì còn chỉ nằm trong DB production", dùng bản xuất `docs/kiem_ke_cloud/miyano_20261204_1708/` (gitignored), không tra DB local.
 - `docs/kiem_ke_cloud/` và `docs/upgrade_v16/` bị gitignore vì chứa mã script và email nhân viên: không commit, không chép sang chỗ git theo dõi, không đăng lên đâu.
 - `bench` tự tìm bench root khi chạy từ trong `apps/miyano_erp`, kể cả từ `.worktrees/*`. Nhưng site luôn nạp code của `apps/miyano_erp` (bản checkout chính), **không** nạp code trong worktree: sửa ở worktree rồi chạy migrate/test là đang chạy code khác.
 - Không chạy `bench update` (README: cập nhật bằng `git pull`), `uninstall-app` (xoá luôn bảng dữ liệu của mọi DocType trong module), `drop-site`, `reinstall`, `restore` đè site, trừ khi user yêu cầu rõ.
 
-### Phiên bản: local khác CI/production
+### Phiên bản: máy dev v16, production và CI v15
 
-CI và production chạy **Frappe v15.120.1, ERPNext v15.83.2, hrms v15.51.0, Python 3.12, MariaDB 10.11**. Bench2 chạy ERPNext 15.127.0. Các bản vá lõi (`core_patches.py`) so mã băm mã nguồn hàm gốc: bản vá của `access` và `vietnam_accounting` chỉ có mã băm v15.83, nên trên bench2 chúng **không được áp** (ghi lỗi, không vá). Hệ quả: không tạo được công ty TT99, chốt RBAC trong "Update Items" không chạy, nhiều test đỏ trên bench2 vì môi trường chứ không vì code. Đừng "sửa" bằng cách thêm mã băm mới khi chưa đọc lại hàm gốc của bản mới và sửa đoạn neo.
+- Production chạy v15 gốc (bảng trên). CI ghim **Frappe v15.120.1, ERPNext v15.83.2, hrms v15.51.0, Python 3.12, MariaDB 10.11**: lệch production (ERP-03 trong `docs/loi-v16-miyano-erp.md`).
+- Hai bench trên máy dev đều là v16, nên **không bench local nào giống production**. Hành vi v15 chỉ còn CI kiểm.
+- Cho tới khi production lên v16, code trên `develop` phải chạy được **cả v15 lẫn v16**: production lấy `develop` cho cả hai bước (`docs/nang-v16-cloud.md` mục 7.2). Chỗ hai bản khác nhau thì chọn cách chạy được cả hai, hoặc rẽ theo phiên bản (`frappe.__version__` ở Python, `frappe.boot.versions.frappe` ở JS). Không bỏ phần v15 đang dùng chỉ vì v16 không cần.
+- Bản vá lõi (`core_patches.py`) so mã băm mã nguồn hàm gốc. Khác mã băm thì bản vá **không được áp** (ghi "KHÔNG vá" ra stderr, không dừng), nên mỗi bản erpnext cần mã băm riêng. Đừng "sửa" bằng cách thêm mã băm mới khi chưa đọc lại hàm gốc của bản mới và sửa đoạn neo.
 
 ## Lệnh thường dùng
 
