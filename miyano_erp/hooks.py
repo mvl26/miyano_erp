@@ -243,6 +243,101 @@ after_migrate = [
 # has_permission = {
 # 	"Event": "frappe.desk.doctype.event.event.has_permission",
 # }
+<<<<<<< Updated upstream
+=======
+# Phạm vi hồ sơ nhân sự [e]/[d] của RBAC (H8 — `miyano_erp/access/scope.py`; cờ `mvl_rbac_enabled`,
+# tắt thì không làm gì). Ghi cứng từng DocType có ô [e]/[d] trong ma trận vì hooks.py không được
+# import `miyano_erp.access`; `miyano_erp.access.tests.test_matrix_data.test_every_scoped_doctype_is_hooked`
+# giữ hai danh sách khớp nhau. Hook `has_permission` chỉ trả False hoặc None, không bao giờ True (R-2)
+# để không che hook của app khác.
+permission_query_conditions = {
+	"Appraisal": "miyano_erp.access.scope.query_conditions",
+	"Attendance": "miyano_erp.access.scope.query_conditions",
+	"Attendance Request": "miyano_erp.access.scope.query_conditions",
+	"Business Trip": "miyano_erp.access.scope.query_conditions",
+	"Compensatory Leave Request": "miyano_erp.access.scope.query_conditions",
+	"Employee": "miyano_erp.access.scope.query_conditions",
+	"Employee Advance": "miyano_erp.access.scope.query_conditions",
+	"Employee Benefit Application": "miyano_erp.access.scope.query_conditions",
+	"Employee Benefit Claim": "miyano_erp.access.scope.query_conditions",
+	"Employee Checkin": "miyano_erp.access.scope.query_conditions",
+	"Employee Onboarding": "miyano_erp.access.scope.query_conditions",
+	"Employee Other Income": "miyano_erp.access.scope.query_conditions",
+	"Employee Performance Feedback": "miyano_erp.access.scope.query_conditions",
+	"Employee Promotion": "miyano_erp.access.scope.query_conditions",
+	"Employee Separation": "miyano_erp.access.scope.query_conditions",
+	"Employee Skill Map": "miyano_erp.access.scope.query_conditions",
+	"Employee Tax Exemption Declaration": "miyano_erp.access.scope.query_conditions",
+	"Employee Tax Exemption Proof Submission": "miyano_erp.access.scope.query_conditions",
+	"Employee Transfer": "miyano_erp.access.scope.query_conditions",
+	"Exit Interview": "miyano_erp.access.scope.query_conditions",
+	"Expense Claim": "miyano_erp.access.scope.query_conditions",
+	"Goal": "miyano_erp.access.scope.query_conditions",
+	"Job Requisition": "miyano_erp.access.scope.query_conditions",
+	"Leave Allocation": "miyano_erp.access.scope.query_conditions",
+	"Leave Application": "miyano_erp.access.scope.query_conditions",
+	"Leave Encashment": "miyano_erp.access.scope.query_conditions",
+	"Leave Ledger Entry": "miyano_erp.access.scope.query_conditions",
+	"Leave Policy Assignment": "miyano_erp.access.scope.query_conditions",
+	"Monthly Attendance Sheet": "miyano_erp.access.scope.query_conditions",
+	"Salary Slip": "miyano_erp.access.scope.query_conditions",
+	"Shift Assignment": "miyano_erp.access.scope.query_conditions",
+	"Shift Request": "miyano_erp.access.scope.query_conditions",
+	"Shift Schedule Assignment": "miyano_erp.access.scope.query_conditions",
+	"Staffing Plan": "miyano_erp.access.scope.query_conditions",
+	"Timesheet": "miyano_erp.access.scope.query_conditions",
+	# Contract có hai bộ lọc, Frappe nối bằng AND (trên site gốc cũng vậy: hook RBAC của erpnext
+	# AND Server Script "Permission Query"):
+	"Contract": [
+		# H1 — Contract theo `party_type` (`miyano_erp/access/contract_scope.py`), không phải [e]/[d]
+		"miyano_erp.access.contract_scope.query_conditions",
+		# Hợp đồng: lọc theo nhóm hợp đồng và vai trò (mục 3.10 đặc tả).
+		"miyano_erp.contract_management.hop_dong.loc_theo_nhom_va_vai_tro",
+	],
+	# Jira: tài khoản Jira cá nhân — mỗi người chỉ thấy bản ghi của chính mình.
+	"Jira Account": "miyano_erp.miyano_jira.doctype.jira_account.jira_account.query_conditions",
+}
+
+has_permission = {
+	"Appraisal": "miyano_erp.access.scope.has_permission",
+	"Attendance": "miyano_erp.access.scope.has_permission",
+	"Attendance Request": "miyano_erp.access.scope.has_permission",
+	"Business Trip": "miyano_erp.access.scope.has_permission",
+	"Compensatory Leave Request": "miyano_erp.access.scope.has_permission",
+	"Employee": "miyano_erp.access.scope.has_permission",
+	"Employee Advance": "miyano_erp.access.scope.has_permission",
+	"Employee Benefit Application": "miyano_erp.access.scope.has_permission",
+	"Employee Benefit Claim": "miyano_erp.access.scope.has_permission",
+	"Employee Checkin": "miyano_erp.access.scope.has_permission",
+	"Employee Onboarding": "miyano_erp.access.scope.has_permission",
+	"Employee Other Income": "miyano_erp.access.scope.has_permission",
+	"Employee Performance Feedback": "miyano_erp.access.scope.has_permission",
+	"Employee Promotion": "miyano_erp.access.scope.has_permission",
+	"Employee Separation": "miyano_erp.access.scope.has_permission",
+	"Employee Skill Map": "miyano_erp.access.scope.has_permission",
+	"Employee Tax Exemption Declaration": "miyano_erp.access.scope.has_permission",
+	"Employee Tax Exemption Proof Submission": "miyano_erp.access.scope.has_permission",
+	"Employee Transfer": "miyano_erp.access.scope.has_permission",
+	"Exit Interview": "miyano_erp.access.scope.has_permission",
+	"Expense Claim": "miyano_erp.access.scope.has_permission",
+	"Goal": "miyano_erp.access.scope.has_permission",
+	"Job Requisition": "miyano_erp.access.scope.has_permission",
+	"Leave Allocation": "miyano_erp.access.scope.has_permission",
+	"Leave Application": "miyano_erp.access.scope.has_permission",
+	"Leave Encashment": "miyano_erp.access.scope.has_permission",
+	"Leave Ledger Entry": "miyano_erp.access.scope.has_permission",
+	"Leave Policy Assignment": "miyano_erp.access.scope.has_permission",
+	"Monthly Attendance Sheet": "miyano_erp.access.scope.has_permission",
+	"Salary Slip": "miyano_erp.access.scope.has_permission",
+	"Shift Assignment": "miyano_erp.access.scope.has_permission",
+	"Shift Request": "miyano_erp.access.scope.has_permission",
+	"Shift Schedule Assignment": "miyano_erp.access.scope.has_permission",
+	"Staffing Plan": "miyano_erp.access.scope.has_permission",
+	"Timesheet": "miyano_erp.access.scope.has_permission",
+	"Contract": "miyano_erp.access.contract_scope.has_permission",
+	"Jira Account": "miyano_erp.miyano_jira.doctype.jira_account.jira_account.has_permission",
+}
+>>>>>>> Stashed changes
 
 # DocType Class
 # ---------------

@@ -3,6 +3,10 @@
 
 """Tạo issue Jira từ chứng từ ERP và kéo trạng thái issue về (một chiều ERP → Jira).
 
+Người bấm nút đã khai Jira Account thì gọi Jira bằng tài khoản của chính họ (người tạo
+trên Jira là họ); chưa khai thì dùng tài khoản chung trong Jira Settings, trừ khi ở đó
+bật "Require Personal Account". Job định kỳ luôn dùng tài khoản chung.
+
 Chứng từ hỗ trợ khai trong SOURCES. Mỗi chứng từ cần các field:
 jira_project_key, jira_issue_key, jira_issue_url, jira_status, jira_last_synced.
 
@@ -20,6 +24,7 @@ import frappe
 from frappe import _
 from frappe.utils import cstr, getdate, now_datetime
 
+from miyano_erp.miyano_jira.doctype.jira_account.jira_account import get_user_settings, has_account
 from miyano_erp.miyano_jira.doctype.jira_settings.jira_settings import (
 	JiraError,
 	get_settings,
@@ -70,6 +75,10 @@ def get_jira_defaults():
 		"enabled": bool(frappe.db.get_single_value("Jira Settings", "enabled")),
 		"can_use": can_use_jira(),
 		"default_project_key": frappe.db.get_single_value("Jira Settings", "default_project_key"),
+		"personal_account": has_account(),
+		"require_personal_account": bool(
+			frappe.db.get_single_value("Jira Settings", "require_personal_account")
+		),
 	}
 
 
@@ -83,7 +92,7 @@ def create_jira_issue(doctype: str, name: str, project_key: str | None = None):
 	_check_source(doctype)
 	doc = frappe.get_doc(doctype, name)
 	doc.check_permission("write")
-	settings = get_settings()
+	settings = get_user_settings()
 
 	# khóa dòng để hai lần bấm cùng lúc không cùng tạo issue
 	existing_key = frappe.db.get_value(doctype, name, "jira_issue_key", for_update=True)
@@ -119,7 +128,7 @@ def refresh_jira_status(doctype: str, name: str):
 	if not doc.get("jira_issue_key"):
 		frappe.throw(_("Chứng từ chưa có issue Jira."))
 
-	settings = get_settings()
+	settings = get_user_settings()
 	data = jira_request("GET", f"/rest/api/3/issue/{doc.jira_issue_key}?fields=status", settings=settings)
 	status = _status_name(data)
 	doc.db_set({"jira_status": status, "jira_last_synced": now_datetime()}, update_modified=False)
@@ -285,4 +294,5 @@ def _link(doc, key: str, status: str, settings, project_key: str, created: bool)
 		update_modified=False,
 	)
 	action = _("Đã tạo issue Jira") if created else _("Đã gắn lại issue Jira có sẵn")
-	doc.add_comment("Info", f"{action} {key} ({frappe.session.user})")
+	account = settings.auth_email if getattr(settings, "personal", False) else _("tài khoản chung")
+	doc.add_comment("Info", f"{action} {key} ({frappe.session.user}, Jira: {account})")

@@ -1,0 +1,120 @@
+{
+ "actions": [],
+ "autoname": "field:user",
+ "creation": "2026-12-14 10:00:00.000000",
+ "description": "Tài khoản Jira cá nhân: issue tạo từ ERP được ghi dưới tên người dùng này trên Jira",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "enabled",
+  "user",
+  "section_break_auth",
+  "auth_email",
+  "api_token",
+  "token_expiry",
+  "column_break_status",
+  "connection_status",
+  "connected_as",
+  "last_tested"
+ ],
+ "fields": [
+  {
+   "default": "1",
+   "fieldname": "enabled",
+   "fieldtype": "Check",
+   "label": "Enabled"
+  },
+  {
+   "default": "__user",
+   "fieldname": "user",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "User",
+   "options": "User",
+   "reqd": 1,
+   "set_only_once": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "section_break_auth",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "description": "Email tài khoản Atlassian của bạn",
+   "fieldname": "auth_email",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Account Email",
+   "options": "Email",
+   "reqd": 1
+  },
+  {
+   "description": "Tạo tại id.atlassian.com → Bảo mật → Token API. Chỉ bạn dùng được token này.",
+   "fieldname": "api_token",
+   "fieldtype": "Password",
+   "label": "API Token",
+   "length": 512,
+   "reqd": 1
+  },
+  {
+   "fieldname": "token_expiry",
+   "fieldtype": "Date",
+   "label": "Token Expiry"
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "connection_status",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Connection Status",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "connected_as",
+   "fieldtype": "Data",
+   "label": "Connected As",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "last_tested",
+   "fieldtype": "Datetime",
+   "label": "Last Tested",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "links": [],
+ "modified": "2026-12-14 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Miyano Jira",
+ "name": "Jira Account",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Jira Manager",
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "read": 1,
+   "role": "Jira User",
+   "write": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "auth_email",
+ "track_changes": 1
+}

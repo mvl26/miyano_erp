@@ -68,7 +68,17 @@ miyano_erp.jira.setup_buttons = function (frm) {
 							fieldtype: "HTML",
 							options: `<p class="text-muted small">${__(
 								"Chỉ gửi sang Jira: tiêu đề, mô tả, hạn kết thúc dự kiến và mức ưu tiên."
-							)}</p>`,
+							)}</p><p class="text-muted small">${
+								defaults.personal_account
+									? __("Issue được tạo bằng tài khoản Jira của bạn.")
+									: defaults.require_personal_account
+									? __(
+											'Bạn chưa khai tài khoản Jira cá nhân. <a href="/app/jira-account/new">Khai tại đây</a> rồi tạo lại.'
+									  )
+									: __(
+											'Bạn chưa khai tài khoản Jira cá nhân nên issue sẽ ghi dưới tài khoản chung. <a href="/app/jira-account/new">Khai tài khoản của bạn</a>.'
+									  )
+							}</p>`,
 						},
 					],
 					primary_action_label: __("Tạo"),
