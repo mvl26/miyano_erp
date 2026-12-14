@@ -5,7 +5,7 @@ Module `miyano_erp/warehouse_operations` chỉ chứa **phần kho của nhánh 
 | # | Việc | Ảnh hưởng | Trạng thái |
 |---|---|---|---|
 | A | Bản sửa quyền đọc Address nằm trong `erpnext/accounts/party.py` và `erpnext/controllers/selling_controller.py` của fork, không nằm trong miyano_erp | Khi erpnext về core, thủ kho không lưu được phiếu giao trên trang Lấy hàng PDA (`PermissionError`) | **Chưa xử lý**, phải chọn cách ở mục A |
-| B | Phần hivx thêm vào module kho ngày 26/10/2026 (phân quyền theo ma trận RBAC) | Đã gỡ khỏi module. Module không còn gọi `erpnext.access` và không cần vai trò `MVL Kho PDA` | Đã gỡ, lưu lại thành patch ở mục B |
+| B | Phần hivx thêm vào module kho ngày 26/10/2026 (phân quyền theo ma trận RBAC) | Đã gỡ khỏi module lúc tách kho. Áp lại khi RBAC chuyển sang miyano_erp (module Access): `vai_tro.py` gọi `miyano_erp.access` | Đã áp lại trên nhánh `feat/rbac-phan-quyen-miyano`, xem mục B |
 
 Sau khi gỡ mục B, theo đối chiếu code với ERPNext v15.83.0 gốc, module không còn dùng module, field, doctype hay hàm JS nào riêng của fork. Chỗ duy nhất còn dựa vào fork là mục A.
 
@@ -54,7 +54,9 @@ Bản sửa đầy đủ nằm ở `docs/warehouse_operations/core-patches/dia-c
 
 ---
 
-## B. Phần hivx thêm vào module kho (đã gỡ khỏi app)
+## B. Phần hivx thêm vào module kho (gỡ lúc tách kho, áp lại cùng RBAC)
+
+Nhánh `feat/rbac-phan-quyen-miyano` chuyển RBAC sang `miyano_erp/access` và áp lại bản patch dưới đây, chỉ đổi dòng import trong `vai_tro.py` thành `from miyano_erp.access.permissions.sync import is_enabled`. Hành vi của module kho trở lại giống bản erpnext công ty tại `95890ea`. Các đoạn "Vì sao gỡ" và "Hành vi sau khi gỡ" bên dưới mô tả giai đoạn trước nhánh đó.
 
 Sau commit cuối của nhánh mình, hivx có 3 commit sửa thẳng vào `warehouse_operations`, cùng ngày 26/10/2026:
 
@@ -105,7 +107,7 @@ Các file dưới đây nằm trong `erpnext/access/` của fork và gọi docty
 | `tests/test_kich_ban_he_thong.py` | import `GUARDS` từ `tests/test_vai_tro_pda.py` của module kho |
 | `tests/test_ui_roles.py`, `tests/test_settings.py` | trang `lay-hang-pda`, module "Warehouse Operations" |
 
-Lưu ý: `test_vai_tro_pda.py` thuộc commit đã gỡ, nên `erpnext/access/tests/test_kich_ban_he_thong.py` sẽ lỗi ở dòng import cho tới khi áp lại patch của hivx vào miyano_erp.
+Lưu ý: `test_vai_tro_pda.py` thuộc commit đã gỡ, nên `erpnext/access/tests/test_kich_ban_he_thong.py` sẽ lỗi ở dòng import cho tới khi áp lại patch của hivx vào miyano_erp. Nhánh `feat/rbac-phan-quyen-miyano` đã chuyển toàn bộ `erpnext/access/` sang `miyano_erp/access/` và áp lại patch, nên `miyano_erp/access/tests/test_kich_ban_he_thong.py` lấy `GUARDS` từ `miyano_erp.warehouse_operations.tests.test_vai_tro_pda`.
 
 ---
 

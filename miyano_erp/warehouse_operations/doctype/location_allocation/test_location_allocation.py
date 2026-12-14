@@ -10,6 +10,10 @@ from frappe.tests.utils import FrappeTestCase
 
 TEN_BANG_PHAN_BO = "custom_phan_bo_vi_tri"
 
+# Frappe tự dựng dữ liệu mẫu chuẩn của ERPNext cho mọi DocType liên kết (Company, Item, User…),
+# kéo theo cả chuỗi "_Test … - _TC" vốn vỡ trên site chỉ cài app này. Bài tự dựng dữ liệu riêng.
+test_ignore = ["Batch", "Item", "Storage Location", "UOM", "User"]
+
 
 class TestBangPhanBo(FrappeTestCase):
 	def test_doctype_ton_tai_va_la_bang_con(self):

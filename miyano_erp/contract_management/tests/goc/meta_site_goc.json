@@ -1,0 +1,1419 @@
+{
+ "Contract": {
+  "props": {
+   "autoname": "category_prefix.-.YYYY.-.###",
+   "naming_rule": "Expression (old style)",
+   "is_tree": 1,
+   "nsm_parent_field": "parent_contract",
+   "title_field": "party_name",
+   "search_fields": "party_type, party_name, contract_template",
+   "default_view": "List",
+   "sort_field": "modified",
+   "sort_order": "DESC",
+   "track_changes": 1,
+   "allow_rename": 1,
+   "quick_entry": 0,
+   "show_title_field_in_link": 0,
+   "image_field": null,
+   "is_submittable": 1,
+   "allow_import": 1,
+   "show_name_in_global_search": 1,
+   "document_type": null,
+   "icon": null,
+   "default_print_format": null,
+   "translated_doctype": 0,
+   "force_re_route_to_default_view": 0,
+   "make_attachments_public": 0,
+   "max_attachments": 0,
+   "track_views": 0,
+   "email_append_to": 0,
+   "allow_copy": 0,
+   "queue_in_background": 0
+  },
+  "fields": [
+   {
+    "fieldname": "party_type",
+    "label": "Loại đối tác",
+    "fieldtype": "Select",
+    "options": "Customer\nSupplier",
+    "reqd": 1,
+    "default": "Customer",
+    "_custom": 0
+   },
+   {
+    "fieldname": "contract_category",
+    "label": "Loại hợp đồng",
+    "fieldtype": "Link",
+    "options": "Contract Category",
+    "reqd": 1,
+    "bold": 1,
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "_custom": 1
+   },
+   {
+    "fieldname": "contract_group",
+    "label": "Nhóm hợp đồng",
+    "fieldtype": "Data",
+    "in_standard_filter": 1,
+    "read_only": 1,
+    "fetch_from": "contract_category.contract_group",
+    "_custom": 1
+   },
+   {
+    "fieldname": "document_kind",
+    "label": "Loại văn bản",
+    "fieldtype": "Select",
+    "options": "Hợp đồng\nPhụ lục\nBiên bản nghiệm thu\nBiên bản thanh lý\nVăn bản khác",
+    "default": "Hợp đồng",
+    "in_standard_filter": 1,
+    "_custom": 1
+   },
+   {
+    "fieldname": "category_prefix",
+    "label": "Tiền tố",
+    "fieldtype": "Data",
+    "hidden": 1,
+    "read_only": 1,
+    "fetch_from": "contract_category.prefix",
+    "_custom": 1
+   },
+   {
+    "fieldname": "is_signed",
+    "label": "Signed",
+    "fieldtype": "Check",
+    "no_copy": 1,
+    "allow_on_submit": 1,
+    "default": "0",
+    "_custom": 0
+   },
+   {
+    "fieldname": "contract_manager",
+    "label": "Người phụ trách",
+    "fieldtype": "Link",
+    "options": "Employee",
+    "_custom": 0
+   },
+   {
+    "fieldname": "contract_manager_name",
+    "label": "Contract manager name",
+    "fieldtype": "Data",
+    "read_only": 1,
+    "fetch_from": "contract_manager.employee_name",
+    "_custom": 0
+   },
+   {
+    "fieldname": "department",
+    "label": "Bộ phận phụ trách",
+    "fieldtype": "Link",
+    "options": "Department",
+    "_custom": 1
+   },
+   {
+    "fieldname": "reminder_10d_sent_on",
+    "label": "Reminder 10D Sent On",
+    "fieldtype": "Datetime",
+    "hidden": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "contract_type",
+    "label": "Hướng (tự tính theo đối tác)",
+    "fieldtype": "Select",
+    "options": "\nMua vào\nBán ra\nNội bộ",
+    "in_standard_filter": 1,
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "blanket_order",
+    "label": "Thỏa thuận khung (Blanket Order)",
+    "fieldtype": "Link",
+    "options": "Blanket Order",
+    "description": "Tự liên kết khi Thỏa thuận khung có chọn hợp đồng này được duyệt",
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "framework_progress",
+    "label": "Tiến độ thực hiện hợp đồng khung",
+    "fieldtype": "HTML",
+    "_custom": 1
+   },
+   {
+    "fieldname": "cb_party",
+    "fieldtype": "Column Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "party_name",
+    "label": "Đối tác",
+    "fieldtype": "Dynamic Link",
+    "options": "party_type",
+    "reqd": 1,
+    "in_list_view": 1,
+    "in_standard_filter": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "party_full_name",
+    "label": "Party Full Name",
+    "fieldtype": "Data",
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "custom_party_tax_code",
+    "label": "Party TaxID",
+    "fieldtype": "Data",
+    "_custom": 0
+   },
+   {
+    "fieldname": "party_user",
+    "label": "Party User",
+    "fieldtype": "Link",
+    "options": "User",
+    "hidden": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "contact_person",
+    "label": "Contact person",
+    "fieldtype": "Data",
+    "_custom": 0
+   },
+   {
+    "fieldname": "phone_number",
+    "label": "Phone number",
+    "fieldtype": "Data",
+    "_custom": 0
+   },
+   {
+    "fieldname": "email",
+    "label": "Email",
+    "fieldtype": "Data",
+    "_custom": 0
+   },
+   {
+    "fieldname": "party_address",
+    "label": "Địa chỉ đối tác",
+    "fieldtype": "Small Text",
+    "_custom": 1
+   },
+   {
+    "fieldname": "party_contacts_html",
+    "label": "Danh sách liên hệ của đối tác",
+    "fieldtype": "HTML",
+    "_custom": 1
+   },
+   {
+    "fieldname": "status",
+    "label": "Status",
+    "fieldtype": "Select",
+    "options": "Unsigned\nActive\nInactive",
+    "hidden": 1,
+    "no_copy": 1,
+    "allow_on_submit": 1,
+    "in_standard_filter": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "fulfilment_status",
+    "label": "Fulfilment Status",
+    "fieldtype": "Select",
+    "options": "N/A\nUnfulfilled\nPartially Fulfilled\nFulfilled\nLapsed",
+    "hidden": 1,
+    "no_copy": 1,
+    "allow_on_submit": 1,
+    "in_standard_filter": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "sb_signee",
+    "label": "Signee Details",
+    "fieldtype": "Section Break",
+    "depends_on": "eval:doc.is_signed==1",
+    "_custom": 0
+   },
+   {
+    "fieldname": "signee",
+    "label": "Signee",
+    "fieldtype": "Data",
+    "in_global_search": 1,
+    "no_copy": 1,
+    "allow_on_submit": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "signed_on",
+    "label": "Signed On",
+    "fieldtype": "Datetime",
+    "no_copy": 1,
+    "allow_on_submit": 1,
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "signed_file",
+    "label": "Bản scan đã ký",
+    "fieldtype": "Attach",
+    "description": "Bắt buộc đính kèm trước khi tick Đã ký",
+    "_custom": 1
+   },
+   {
+    "fieldname": "legacy_import",
+    "label": "Nhập từ dữ liệu cũ (không có bản scan)",
+    "fieldtype": "Check",
+    "description": "Đánh dấu bởi bước chuyển đổi dữ liệu; hợp đồng mới không dùng",
+    "read_only": 1,
+    "_custom": 1
+   },
+   {
+    "fieldname": "cb_user",
+    "fieldtype": "Column Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "ip_address",
+    "label": "IP Address",
+    "fieldtype": "Data",
+    "no_copy": 1,
+    "allow_on_submit": 1,
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "sb_terms",
+    "label": "Contract Period",
+    "fieldtype": "Section Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "start_date",
+    "label": "Start Date",
+    "fieldtype": "Date",
+    "_custom": 0
+   },
+   {
+    "fieldname": "cb_date",
+    "fieldtype": "Column Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "end_date",
+    "label": "End Date",
+    "fieldtype": "Date",
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "reminder_days",
+    "label": "Nhắc trước khi hết hạn (ngày)",
+    "fieldtype": "Int",
+    "fetch_if_empty": 1,
+    "fetch_from": "contract_category.reminder_days",
+    "_custom": 1
+   },
+   {
+    "fieldname": "termination_date",
+    "label": "Ngày thanh lý / chấm dứt",
+    "fieldtype": "Date",
+    "_custom": 1
+   },
+   {
+    "fieldname": "termination_reason",
+    "label": "Lý do thanh lý / chấm dứt",
+    "fieldtype": "Small Text",
+    "depends_on": "termination_date",
+    "_custom": 1
+   },
+   {
+    "fieldname": "sb_contract",
+    "label": "Contract Details",
+    "fieldtype": "Section Break",
+    "collapsible": 1,
+    "collapsible_depends_on": "eval:doc.docstatus==0",
+    "_custom": 0
+   },
+   {
+    "fieldname": "custom_contract_type",
+    "label": "Loại hợp đồng (cũ)",
+    "fieldtype": "Select",
+    "options": "Hợp đồng dịch vụ\nHợp đồng mua bán\nPhụ lục hợp đồng\nBiên bản\nHợp đồng nguyên tắc\nKhác",
+    "hidden": 1,
+    "default": "Hợp đồng dịch vụ",
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "depend_on_contract",
+    "label": "Depend On Contract",
+    "fieldtype": "Link",
+    "options": "Contract",
+    "hidden": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "contract_number",
+    "label": "Số hợp đồng (trên giấy)",
+    "fieldtype": "Data",
+    "_custom": 0
+   },
+   {
+    "fieldname": "contract_title",
+    "label": "Tiêu đề / nội dung chính",
+    "fieldtype": "Data",
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "contract_template",
+    "label": "Contract Template",
+    "fieldtype": "Link",
+    "options": "Contract Template",
+    "_custom": 0
+   },
+   {
+    "fieldname": "contract_terms",
+    "label": "Contract Terms",
+    "fieldtype": "Text Editor",
+    "_custom": 0
+   },
+   {
+    "fieldname": "currency",
+    "label": "Tiền tệ",
+    "fieldtype": "Link",
+    "options": "Currency",
+    "default": "VND",
+    "_custom": 1
+   },
+   {
+    "fieldname": "contract_value",
+    "label": "Giá trị hợp đồng (gồm VAT)",
+    "fieldtype": "Currency",
+    "options": "currency",
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "vat_rate",
+    "label": "Thuế suất VAT (%)",
+    "fieldtype": "Percent",
+    "_custom": 1
+   },
+   {
+    "fieldname": "financial_cb",
+    "fieldtype": "Column Break",
+    "_custom": 1
+   },
+   {
+    "fieldname": "billed_amount",
+    "label": "Đã xuất hóa đơn",
+    "fieldtype": "Currency",
+    "options": "currency",
+    "read_only": 1,
+    "_custom": 1
+   },
+   {
+    "fieldname": "paid_amount",
+    "label": "Đã thanh toán",
+    "fieldtype": "Currency",
+    "options": "currency",
+    "read_only": 1,
+    "_custom": 1
+   },
+   {
+    "fieldname": "outstanding_amount",
+    "label": "Còn phải thanh toán",
+    "fieldtype": "Currency",
+    "options": "currency",
+    "read_only": 1,
+    "_custom": 1
+   },
+   {
+    "fieldname": "remaining_value",
+    "label": "Giá trị chưa xuất hóa đơn",
+    "fieldtype": "Currency",
+    "options": "currency",
+    "read_only": 1,
+    "_custom": 1
+   },
+   {
+    "fieldname": "recurring_sb",
+    "label": "Thanh toán định kỳ",
+    "fieldtype": "Section Break",
+    "collapsible": 1,
+    "_custom": 1
+   },
+   {
+    "fieldname": "is_recurring",
+    "label": "Hợp đồng thanh toán định kỳ",
+    "fieldtype": "Check",
+    "fetch_if_empty": 1,
+    "fetch_from": "contract_category.is_recurring",
+    "_custom": 1
+   },
+   {
+    "fieldname": "billing_frequency",
+    "label": "Kỳ thanh toán",
+    "fieldtype": "Select",
+    "options": "\nHàng tháng\nHàng quý\n6 tháng\nHàng năm",
+    "mandatory_depends_on": "is_recurring",
+    "depends_on": "is_recurring",
+    "_custom": 1
+   },
+   {
+    "fieldname": "amount_type",
+    "label": "Số tiền mỗi kỳ",
+    "fieldtype": "Select",
+    "options": "Cố định\nBiến động",
+    "depends_on": "is_recurring",
+    "default": "Cố định",
+    "_custom": 1
+   },
+   {
+    "fieldname": "recurring_amount",
+    "label": "Số tiền mỗi kỳ (gồm VAT)",
+    "fieldtype": "Currency",
+    "options": "currency",
+    "depends_on": "eval:doc.is_recurring && doc.amount_type==\"Cố định\"",
+    "_custom": 1
+   },
+   {
+    "fieldname": "recurring_cb",
+    "fieldtype": "Column Break",
+    "_custom": 1
+   },
+   {
+    "fieldname": "due_day",
+    "label": "Ngày đến hạn trong kỳ (1–31)",
+    "fieldtype": "Int",
+    "depends_on": "is_recurring",
+    "_custom": 1
+   },
+   {
+    "fieldname": "payment_reminder_days",
+    "label": "Nhắc trước ngày đến hạn (ngày)",
+    "fieldtype": "Int",
+    "depends_on": "is_recurring",
+    "default": "5",
+    "_custom": 1
+   },
+   {
+    "fieldname": "auto_renew",
+    "label": "Tự động gia hạn khi hết hạn",
+    "fieldtype": "Check",
+    "_custom": 1
+   },
+   {
+    "fieldname": "renewal_term",
+    "label": "Thời hạn mỗi lần gia hạn",
+    "fieldtype": "Select",
+    "options": "\n1 năm\n2 năm\n3 năm\n6 tháng\nHàng quý\nHàng tháng",
+    "mandatory_depends_on": "auto_renew",
+    "depends_on": "auto_renew",
+    "_custom": 1
+   },
+   {
+    "fieldname": "vat_included",
+    "label": "Vat Included",
+    "fieldtype": "Float",
+    "hidden": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "is_paid",
+    "label": "Is paid",
+    "fieldtype": "Check",
+    "hidden": 1,
+    "default": "0",
+    "_custom": 0
+   },
+   {
+    "fieldname": "period",
+    "label": "Period",
+    "fieldtype": "Small Text",
+    "_custom": 0
+   },
+   {
+    "fieldname": "note",
+    "label": "Note",
+    "fieldtype": "Small Text",
+    "_custom": 0
+   },
+   {
+    "fieldname": "sb_fulfilment",
+    "label": "Fulfilment Details",
+    "fieldtype": "Section Break",
+    "hidden": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "requires_fulfilment",
+    "label": "Requires Fulfilment",
+    "fieldtype": "Check",
+    "default": "0",
+    "_custom": 0
+   },
+   {
+    "fieldname": "fulfilment_deadline",
+    "label": "Fulfilment Deadline",
+    "fieldtype": "Date",
+    "depends_on": "eval:doc.requires_fulfilment==1",
+    "_custom": 0
+   },
+   {
+    "fieldname": "fulfilment_terms",
+    "label": "Fulfilment Terms",
+    "fieldtype": "Table",
+    "options": "Contract Fulfilment Checklist",
+    "allow_on_submit": 1,
+    "depends_on": "eval:doc.requires_fulfilment==1",
+    "_custom": 0
+   },
+   {
+    "fieldname": "authorised_by_section",
+    "label": "Authorised By",
+    "fieldtype": "Section Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "signee_company",
+    "label": "Signee (Company)",
+    "fieldtype": "Signature",
+    "_custom": 0
+   },
+   {
+    "fieldname": "signed_by_company",
+    "label": "Signed By (Company)",
+    "fieldtype": "Link",
+    "options": "User",
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "sb_references",
+    "label": "References",
+    "fieldtype": "Section Break",
+    "collapsible": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "document_type",
+    "label": "Document Type",
+    "fieldtype": "Select",
+    "options": "\nQuotation\nProject\nSales Order\nPurchase Order\nSales Invoice\nPurchase Invoice",
+    "_custom": 0
+   },
+   {
+    "fieldname": "cb_links",
+    "fieldtype": "Column Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "document_name",
+    "label": "Document Name",
+    "fieldtype": "Dynamic Link",
+    "options": "document_type",
+    "in_global_search": 1,
+    "in_standard_filter": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "amended_from",
+    "label": "Amended From",
+    "fieldtype": "Link",
+    "options": "Contract",
+    "print_hide": 1,
+    "no_copy": 1,
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "lft",
+    "label": "Left",
+    "fieldtype": "Int",
+    "hidden": 1,
+    "no_copy": 1,
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "rgt",
+    "label": "Right",
+    "fieldtype": "Int",
+    "hidden": 1,
+    "no_copy": 1,
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "is_group",
+    "label": "Is Group",
+    "fieldtype": "Check",
+    "default": "0",
+    "_custom": 0
+   },
+   {
+    "fieldname": "old_parent",
+    "label": "Old Parent",
+    "fieldtype": "Link",
+    "options": "Contract",
+    "_custom": 0
+   },
+   {
+    "fieldname": "parent_contract",
+    "label": "Hợp đồng cha / hợp đồng gốc",
+    "fieldtype": "Link",
+    "options": "Contract",
+    "ignore_user_permissions": 1,
+    "description": "Phụ lục, biên bản, hợp đồng con theo hợp đồng khung chọn hợp đồng gốc ở đây",
+    "_custom": 0
+   }
+  ],
+  "links": [
+   {
+    "group": "Blanket Order",
+    "link_doctype": "Blanket Order",
+    "link_fieldname": "contract",
+    "parent_doctype": null,
+    "table_fieldname": null,
+    "hidden": 0,
+    "is_child_table": 0,
+    "custom": 0
+   }
+  ],
+  "perms": [
+   {
+    "role": "Sales Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "HR Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "System Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 0,
+    "create": 0,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Purchase Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "HR User",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Accounts Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 0,
+    "create": 0,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Purchase User",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Sales User",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "MVL Viewer",
+    "permlevel": 0,
+    "read": 1,
+    "write": 0,
+    "create": 0,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 1,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Purchase Master Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Sales Master Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   }
+  ],
+  "states": []
+ },
+ "Blanket Order": {
+  "props": {
+   "autoname": "naming_series:",
+   "naming_rule": "By \"Naming Series\" field",
+   "is_tree": 0,
+   "nsm_parent_field": null,
+   "title_field": null,
+   "search_fields": "blanket_order_type, to_date",
+   "default_view": null,
+   "sort_field": "modified",
+   "sort_order": "DESC",
+   "track_changes": 1,
+   "allow_rename": 0,
+   "quick_entry": 1,
+   "show_title_field_in_link": 0,
+   "image_field": null,
+   "is_submittable": 1,
+   "allow_import": 0,
+   "show_name_in_global_search": 0,
+   "document_type": null,
+   "icon": null,
+   "default_print_format": null,
+   "translated_doctype": 0,
+   "force_re_route_to_default_view": 0,
+   "make_attachments_public": 0,
+   "max_attachments": 0,
+   "track_views": 0,
+   "email_append_to": 0,
+   "allow_copy": 0,
+   "queue_in_background": 0
+  },
+  "fields": [
+   {
+    "fieldname": "naming_series",
+    "label": "Series",
+    "fieldtype": "Select",
+    "options": "MFG-BLR-.YYYY.-",
+    "reqd": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "blanket_order_type",
+    "label": "Order Type",
+    "fieldtype": "Select",
+    "options": "\nSelling\nPurchasing",
+    "reqd": 1,
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "customer",
+    "label": "Customer",
+    "fieldtype": "Link",
+    "options": "Customer",
+    "depends_on": "eval:doc.blanket_order_type == \"Selling\"",
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "customer_name",
+    "label": "Customer Name",
+    "fieldtype": "Data",
+    "depends_on": "eval:doc.blanket_order_type == \"Selling\"",
+    "read_only": 1,
+    "fetch_from": "customer.customer_name",
+    "_custom": 0
+   },
+   {
+    "fieldname": "supplier",
+    "label": "Supplier",
+    "fieldtype": "Link",
+    "options": "Supplier",
+    "depends_on": "eval:doc.blanket_order_type == \"Purchasing\"",
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "supplier_name",
+    "label": "Supplier Name",
+    "fieldtype": "Data",
+    "depends_on": "eval:doc.blanket_order_type == \"Purchasing\"",
+    "read_only": 1,
+    "fetch_from": "supplier.supplier_name",
+    "_custom": 0
+   },
+   {
+    "fieldname": "column_break_8",
+    "fieldtype": "Column Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "order_no",
+    "label": "Order No",
+    "fieldtype": "Data",
+    "_custom": 0
+   },
+   {
+    "fieldname": "order_date",
+    "label": "Order Date",
+    "fieldtype": "Date",
+    "depends_on": "eval:doc.order_no",
+    "_custom": 0
+   },
+   {
+    "fieldname": "from_date",
+    "label": "From Date",
+    "fieldtype": "Date",
+    "reqd": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "to_date",
+    "label": "To Date",
+    "fieldtype": "Date",
+    "reqd": 1,
+    "allow_on_submit": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "company",
+    "label": "Company",
+    "fieldtype": "Link",
+    "options": "Company",
+    "search_index": 1,
+    "reqd": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "contract",
+    "label": "Contract",
+    "fieldtype": "Link",
+    "options": "Contract",
+    "_custom": 0
+   },
+   {
+    "fieldname": "ly_do_dieu_chinh",
+    "label": "Lý do điều chỉnh",
+    "fieldtype": "Small Text",
+    "no_copy": 1,
+    "allow_on_submit": 1,
+    "description": "Bắt buộc nhập khi điều chỉnh hợp đồng khung đã duyệt (thêm/bớt mặt hàng, đổi giá, số lượng, ngày hết hạn). Nội dung được lưu vào nhật ký bình luận sau khi lưu.",
+    "_custom": 1
+   },
+   {
+    "fieldname": "section_break_12",
+    "fieldtype": "Section Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "items",
+    "label": "Item",
+    "fieldtype": "Table",
+    "options": "Blanket Order Item",
+    "reqd": 1,
+    "allow_on_submit": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "amended_from",
+    "label": "Amended From",
+    "fieldtype": "Link",
+    "options": "Blanket Order",
+    "print_hide": 1,
+    "no_copy": 1,
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "terms_and_conditions_section",
+    "label": "Terms and Conditions",
+    "fieldtype": "Section Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "tc_name",
+    "label": "Terms",
+    "fieldtype": "Link",
+    "options": "Terms and Conditions",
+    "_custom": 0
+   },
+   {
+    "fieldname": "terms",
+    "label": "Terms and Conditions Details",
+    "fieldtype": "Text Editor",
+    "_custom": 0
+   }
+  ],
+  "links": [
+   {
+    "group": " Contract",
+    "link_doctype": "Contract",
+    "link_fieldname": "blanket_order",
+    "parent_doctype": null,
+    "table_fieldname": null,
+    "hidden": 0,
+    "is_child_table": 0,
+    "custom": 0
+   }
+  ],
+  "perms": [
+   {
+    "role": "Duyệt hợp đồng khung",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 1,
+    "import": 0,
+    "share": 1,
+    "print": 1,
+    "email": 1,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "System Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 0,
+    "create": 0,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Purchase User",
+    "permlevel": 0,
+    "read": 1,
+    "write": 0,
+    "create": 0,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Sales User",
+    "permlevel": 0,
+    "read": 1,
+    "write": 0,
+    "create": 0,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Accounts Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 0,
+    "create": 0,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Accounts User",
+    "permlevel": 0,
+    "read": 1,
+    "write": 0,
+    "create": 0,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "MVL Viewer",
+    "permlevel": 0,
+    "read": 1,
+    "write": 0,
+    "create": 0,
+    "delete": 0,
+    "submit": 0,
+    "cancel": 0,
+    "amend": 0,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 1,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Purchase Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Purchase Master Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Sales Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   },
+   {
+    "role": "Sales Master Manager",
+    "permlevel": 0,
+    "read": 1,
+    "write": 1,
+    "create": 1,
+    "delete": 0,
+    "submit": 1,
+    "cancel": 1,
+    "amend": 1,
+    "report": 1,
+    "export": 0,
+    "import": 0,
+    "share": 0,
+    "print": 0,
+    "email": 0,
+    "if_owner": 0,
+    "select": 0
+   }
+  ],
+  "states": []
+ },
+ "Blanket Order Item": {
+  "props": {
+   "autoname": null,
+   "naming_rule": null,
+   "is_tree": 0,
+   "nsm_parent_field": null,
+   "title_field": null,
+   "search_fields": null,
+   "default_view": null,
+   "sort_field": "modified",
+   "sort_order": "DESC",
+   "track_changes": 1,
+   "allow_rename": 0,
+   "quick_entry": 1,
+   "show_title_field_in_link": 0,
+   "image_field": null,
+   "is_submittable": 0,
+   "allow_import": 0,
+   "show_name_in_global_search": 0,
+   "document_type": null,
+   "icon": null,
+   "default_print_format": null,
+   "translated_doctype": 0,
+   "force_re_route_to_default_view": 0,
+   "make_attachments_public": 0,
+   "max_attachments": 0,
+   "track_views": 0,
+   "email_append_to": 0,
+   "allow_copy": 0,
+   "queue_in_background": 0
+  },
+  "fields": [
+   {
+    "fieldname": "item_code",
+    "label": "Item Code",
+    "fieldtype": "Link",
+    "options": "Item",
+    "search_index": 1,
+    "reqd": 1,
+    "allow_on_submit": 1,
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "item_name",
+    "label": "Item Name",
+    "fieldtype": "Data",
+    "allow_on_submit": 1,
+    "length": 500,
+    "fetch_from": "item_code.item_name",
+    "_custom": 0
+   },
+   {
+    "fieldname": "party_item_code",
+    "label": "Party Item Code",
+    "fieldtype": "Data",
+    "allow_on_submit": 1,
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "column_break_3",
+    "fieldtype": "Column Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "qty",
+    "label": "Quantity",
+    "fieldtype": "Float",
+    "allow_on_submit": 1,
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "rate",
+    "label": "Rate",
+    "fieldtype": "Currency",
+    "reqd": 1,
+    "allow_on_submit": 1,
+    "in_list_view": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "ordered_qty",
+    "label": "Ordered Quantity",
+    "fieldtype": "Float",
+    "no_copy": 1,
+    "in_list_view": 1,
+    "read_only": 1,
+    "_custom": 0
+   },
+   {
+    "fieldname": "section_break_7",
+    "fieldtype": "Section Break",
+    "_custom": 0
+   },
+   {
+    "fieldname": "terms_and_conditions",
+    "label": "Terms and Conditions",
+    "fieldtype": "Text",
+    "allow_on_submit": 1,
+    "_custom": 0
+   }
+  ],
+  "links": [],
+  "perms": [],
+  "states": []
+ }
+}

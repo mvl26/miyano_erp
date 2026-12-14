@@ -12,7 +12,17 @@
 > | Báo cáo "Vat Tu Chua Co NCC Mac Dinh" | `miyano_erp/miyano_material_code/report/vat_tu_chua_co_ncc_mac_dinh/` |
 > | Test | `miyano_erp/miyano_material_code/tests/test_item_code_rule.py` |
 >
-> Không chuyển: `seed_item_group_taxonomy` (bộ cây nhóm khung của fork, không có trong erpnext gốc) và tính năng "NCC mặc định chỉ khai ở bảng Supplier Items" (PR #30 của fork, sửa luồng mua hàng core). Vì vậy ở bản miyano_erp, NCC mặc định vẫn được chép sang cột Default Supplier của Item Defaults (`sync_default_supplier`) như bản PR #29.
+> Không chuyển: `seed_item_group_taxonomy` (bộ cây nhóm khung của fork, không có trong erpnext gốc).
+>
+> **Cập nhật (nhánh gộp miyano-core + missing-funtional):** đã chuyển tính năng "NCC mặc định chỉ khai ở bảng Supplier Items" (PR #30 của fork, V1.7). Lý do: `patch_log` của site chính (kiểm kê 30/11/2026) có `erpnext.patches.v15_0.move_default_supplier_to_item_supplier`, tức cột Default Supplier của Item Defaults trên site chính đã bị để trống từ 13/10/2026. Cách đồng bộ của bản PR #29 (`sync_default_supplier`, mục 5.5) chỉ ghi lại cột đó khi vật tư được lưu, nên sau khi lên erpnext gốc PO / Yêu cầu vật tư không tự điền NCC cho tới khi từng vật tư được lưu lại. Nay:
+>
+> | Phần | Ở đâu |
+> |---|---|
+> | Đọc / ghi NCC mặc định (dòng tích `is_default` của Supplier Items) | `miyano_erp/miyano_material_code/default_supplier.py` |
+> | Vá 6 hàm lõi đọc `Item Default.default_supplier` (get_item_defaults, BuyingController, Kế hoạch sản xuất, 2 hàm Yêu cầu vật tư, báo cáo so sánh báo giá); so sha256 với v15.83.0 / v15.127.0, khác thì không vá | `miyano_erp/miyano_material_code/core_patches.py` (hook `before_request`, `before_job`, `before_tests`) |
+> | Patch chuyển dữ liệu cũ rồi để trống cột | `miyano_erp/patches/v1_0/move_default_supplier_to_item_supplier.py` |
+>
+> Mục 5.5 dưới đây là thiết kế cũ (PR #29), giữ lại để tham khảo.
 >
 > Site còn chạy erpnext của fork (đã có quy tắc này trong core) thì phần của miyano_erp tự đứng ngoài: không dựng field, không móc sự kiện, không chạy JS.
 
@@ -280,7 +290,7 @@ Mã vật tư **luôn bằng** `{mã nhóm}-{mã thương hiệu}-{phần ghép 
 
 **Đồng bộ NCC mặc định.** Cho phép đổi dòng `is_default` sang NCC khác; hệ thống đồng bộ `default_supplier` trong Item Defaults theo dòng này (5.5), và mã đổi theo mã hàng của NCC mới.
 
-### 5.5 Đồng bộ `default_supplier`
+### 5.5 Đồng bộ `default_supplier` (thiết kế cũ, đã thay bằng V1.7, xem đầu tài liệu)
 
 Khi lưu Item: với mỗi dòng trong Item Defaults, đặt `default_supplier` = NCC của dòng `is_default`. Cách này giữ nguyên các luồng core (Material Request → PO, drop ship, đặt hàng lại tự động, `get_item_details`) mà không phải sửa từng luồng.
 

@@ -181,6 +181,10 @@ def _phieu_giao_co_dia_chi(so_luong: float, dia_chi: str):
 
 class TestThuKhoGhiDuocLuotLay(FrappeTestCase):
 	def setUp(self):
+		if frappe.conf.get("mvl_rbac_enabled"):
+			# Ma trận RBAC cho vai trò kho đọc Address, nên lối đi lỗi mà module này đo không còn
+			# (đúng điều `test_khong_doc_duoc_dia_chi_khach` canh gác).
+			self.skipTest("RBAC bật: vai trò kho đọc được Address theo ma trận")
 		# Bài về QUYỀN, không về luật bắt buộc lấy hàng + tem kiện (luật đó có
 		# bộ riêng: `test_lay_hang_don_vi.TestChanDuyet`) — `hoan_tat` ở đây
 		# phải đi lọt tới `doc.submit()` mới chạm được đường lỗi cần đo.

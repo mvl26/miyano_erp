@@ -1,0 +1,61 @@
+[
+ {
+  "name": "Lịch hết hạn và thanh toán hợp đồng",
+  "ref_doctype": "Contract",
+  "report_script": "columns = [\n    {\"label\": \"Ngày\", \"fieldname\": \"date\", \"fieldtype\": \"Date\", \"width\": 100},\n    {\"label\": \"Loại sự kiện\", \"fieldname\": \"kind\", \"fieldtype\": \"Data\", \"width\": 150},\n    {\"label\": \"Hợp đồng\", \"fieldname\": \"contract\", \"fieldtype\": \"Dynamic Link\", \"options\": \"doctype\", \"width\": 150},\n    {\"label\": \"Doctype\", \"fieldname\": \"doctype\", \"fieldtype\": \"Data\", \"width\": 1, \"hidden\": 1},\n    {\"label\": \"Tiêu đề\", \"fieldname\": \"title\", \"fieldtype\": \"Data\", \"width\": 240},\n    {\"label\": \"Đối tác / Nhân viên\", \"fieldname\": \"party\", \"fieldtype\": \"Data\", \"width\": 200},\n    {\"label\": \"Loại hợp đồng\", \"fieldname\": \"category\", \"fieldtype\": \"Data\", \"width\": 160},\n    {\"label\": \"Số tiền\", \"fieldname\": \"amount\", \"fieldtype\": \"Currency\", \"width\": 130},\n    {\"label\": \"Phụ trách\", \"fieldname\": \"manager\", \"fieldtype\": \"Data\", \"width\": 150},\n    {\"label\": \"Còn (ngày)\", \"fieldname\": \"days\", \"fieldtype\": \"Int\", \"width\": 90},\n]\ndays = int(filters.get(\"days\") or 90)\ntoday = frappe.utils.getdate(frappe.utils.today())\nuntil = frappe.utils.add_days(today, days)\nresult = []\nSTEP = {\"Hàng tháng\": 1, \"Hàng quý\": 3, \"6 tháng\": 6, \"Hàng năm\": 12}\nfor c in frappe.get_all(\"Contract\", filters={\"docstatus\": [\"!=\", 2], \"termination_date\": [\"is\", \"not set\"], \"party_type\": [\"!=\", \"Employee\"]},\n        fields=[\"name\", \"contract_title\", \"party_full_name\", \"party_name\", \"contract_category\", \"end_date\", \"contract_manager_name\", \"is_recurring\", \"billing_frequency\", \"amount_type\", \"recurring_amount\", \"due_day\", \"start_date\", \"status\", \"auto_renew\"]):\n    if c.end_date and today <= frappe.utils.getdate(c.end_date) <= until:\n        result.append({\"date\": c.end_date, \"kind\": \"Hết hạn hợp đồng\" + (\" (tự gia hạn)\" if c.auto_renew else \"\"), \"contract\": c.name, \"doctype\": \"Contract\", \"title\": c.contract_title, \"party\": c.party_full_name or c.party_name, \"category\": c.contract_category, \"amount\": None, \"manager\": c.contract_manager_name, \"days\": frappe.utils.date_diff(c.end_date, today)})\n    if c.is_recurring and c.status == \"Active\":\n        step = STEP.get(c.billing_frequency) or 1\n        start = frappe.utils.getdate(c.start_date) if c.start_date else today\n        k = 0\n        while k < 14:\n            m = frappe.utils.add_months(frappe.utils.get_first_day(today), k)\n            mfs = (m.year - start.year) * 12 + (m.month - start.month)\n            if mfs >= 0 and mfs % step == 0:\n                last = frappe.utils.get_last_day(m)\n                due = frappe.utils.getdate(str(m.year) + \"-\" + str(m.month).rjust(2, \"0\") + \"-\" + str(min(c.due_day or 1, last.day)).rjust(2, \"0\"))\n                if today <= due <= until and (not c.end_date or due <= frappe.utils.getdate(c.end_date)):\n                    result.append({\"date\": due, \"kind\": \"Kỳ thanh toán \" + (c.billing_frequency or \"\"), \"contract\": c.name, \"doctype\": \"Contract\", \"title\": c.contract_title, \"party\": c.party_full_name or c.party_name, \"category\": c.contract_category, \"amount\": c.recurring_amount if c.amount_type == \"Cố định\" else None, \"manager\": c.contract_manager_name, \"days\": frappe.utils.date_diff(due, today)})\n            k = k + 1\nif not filters.get(\"hide_hr\"):\n    for e in frappe.get_all(\"Employment Contract\", filters={\"docstatus\": 0, \"termination_date\": [\"is\", \"not set\"], \"end_date\": [\"is\", \"set\"], \"document_kind\": \"Hợp đồng\"}, fields=[\"name\", \"employee_name\", \"contract_kind\", \"end_date\", \"contract_number\"]):\n        if today <= frappe.utils.getdate(e.end_date) <= until:\n            result.append({\"date\": e.end_date, \"kind\": \"Hết hạn HĐLĐ\", \"contract\": e.name, \"doctype\": \"Employment Contract\", \"title\": e.contract_number, \"party\": e.employee_name, \"category\": e.contract_kind, \"amount\": None, \"manager\": \"HR\", \"days\": frappe.utils.date_diff(e.end_date, today)})\nresult = sorted(result, key=lambda r: str(r[\"date\"]))\ndata = columns, result\n",
+  "filters": [
+   {
+    "fieldname": "days",
+    "label": "Số ngày tới",
+    "fieldtype": "Int",
+    "options": null,
+    "default": "90"
+   },
+   {
+    "fieldname": "hide_hr",
+    "label": "Ẩn HĐLĐ",
+    "fieldtype": "Check",
+    "options": null,
+    "default": null
+   }
+  ],
+  "roles": [
+   "System Manager",
+   "Accounts Manager",
+   "Accounts User",
+   "Purchase Manager",
+   "Sales Manager",
+   "HR Manager",
+   "HR User"
+  ]
+ },
+ {
+  "name": "Tiến độ hợp đồng khung",
+  "ref_doctype": "Contract",
+  "report_script": "columns = [\n    {\"label\": \"Hợp đồng\", \"fieldname\": \"contract\", \"fieldtype\": \"Link\", \"options\": \"Contract\", \"width\": 160},\n    {\"label\": \"Tiêu đề\", \"fieldname\": \"title\", \"fieldtype\": \"Data\", \"width\": 220},\n    {\"label\": \"Đối tác\", \"fieldname\": \"party\", \"fieldtype\": \"Data\", \"width\": 200},\n    {\"label\": \"Thỏa thuận khung\", \"fieldname\": \"bo\", \"fieldtype\": \"Link\", \"options\": \"Blanket Order\", \"width\": 150},\n    {\"label\": \"Hết hạn khung\", \"fieldname\": \"to_date\", \"fieldtype\": \"Date\", \"width\": 100},\n    {\"label\": \"Mặt hàng\", \"fieldname\": \"item\", \"fieldtype\": \"Link\", \"options\": \"Item\", \"width\": 140},\n    {\"label\": \"Tên hàng\", \"fieldname\": \"item_name\", \"fieldtype\": \"Data\", \"width\": 200},\n    {\"label\": \"SL khung\", \"fieldname\": \"qty\", \"fieldtype\": \"Float\", \"width\": 90},\n    {\"label\": \"Đơn giá\", \"fieldname\": \"rate\", \"fieldtype\": \"Currency\", \"width\": 110},\n    {\"label\": \"Đã đặt\", \"fieldname\": \"ordered\", \"fieldtype\": \"Float\", \"width\": 90},\n    {\"label\": \"Còn lại\", \"fieldname\": \"remaining\", \"fieldtype\": \"Float\", \"width\": 90},\n    {\"label\": \"% SL\", \"fieldname\": \"pct\", \"fieldtype\": \"Percent\", \"width\": 80},\n    {\"label\": \"Giá trị khung\", \"fieldname\": \"value\", \"fieldtype\": \"Currency\", \"width\": 130},\n    {\"label\": \"Giá trị đã đặt\", \"fieldname\": \"used_value\", \"fieldtype\": \"Currency\", \"width\": 130},\n]\nf = {\"docstatus\": 1, \"contract\": [\"is\", \"set\"]}\nif filters.get(\"contract\"):\n    f[\"contract\"] = filters.get(\"contract\")\nif filters.get(\"blanket_order_type\"):\n    f[\"blanket_order_type\"] = filters.get(\"blanket_order_type\")\nresult = []\nfor bo in frappe.get_all(\"Blanket Order\", filters=f, fields=[\"name\", \"contract\", \"supplier_name\", \"customer_name\", \"to_date\"]):\n    c = frappe.db.get_value(\"Contract\", bo.contract, [\"contract_title\", \"party_full_name\", \"party_name\"], as_dict=True) or {}\n    for it in frappe.get_all(\"Blanket Order Item\", filters={\"parent\": bo.name, \"parenttype\": \"Blanket Order\"}, fields=[\"item_code\", \"item_name\", \"qty\", \"rate\", \"ordered_qty\"]):\n        q = it.qty or 0\n        o = it.ordered_qty or 0\n        r = it.rate or 0\n        result.append({\"contract\": bo.contract, \"title\": c.get(\"contract_title\"), \"party\": c.get(\"party_full_name\") or c.get(\"party_name\") or bo.supplier_name or bo.customer_name, \"bo\": bo.name, \"to_date\": bo.to_date, \"item\": it.item_code, \"item_name\": it.item_name, \"qty\": q, \"rate\": r, \"ordered\": o, \"remaining\": q - o, \"pct\": (o / q * 100) if q else 0, \"value\": q * r, \"used_value\": o * r})\ndata = columns, result\n",
+  "filters": [
+   {
+    "fieldname": "contract",
+    "label": "Hợp đồng",
+    "fieldtype": "Link",
+    "options": "Contract",
+    "default": null
+   },
+   {
+    "fieldname": "blanket_order_type",
+    "label": "Loại",
+    "fieldtype": "Select",
+    "options": "\nPurchasing\nSelling",
+    "default": null
+   }
+  ],
+  "roles": [
+   "System Manager",
+   "Accounts Manager",
+   "Purchase Manager",
+   "Purchase User",
+   "Sales Manager",
+   "Sales User"
+  ]
+ }
+]

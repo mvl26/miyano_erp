@@ -15,6 +15,8 @@ import re
 
 import frappe
 from frappe import _
+from frappe.query_builder.functions import Count
+from frappe.utils.nestedset import get_root_of
 from unidecode import unidecode
 
 STOCK = "stock"
@@ -144,12 +146,14 @@ def _active_employee_counts(departments: list[str]) -> dict[str, int]:
 	if len(departments) < 2 or not frappe.db.exists("DocType", "Employee"):
 		return {}
 
-	rows = frappe.get_all(
-		"Employee",
-		filters={"department": ("in", departments), "status": "Active"},
-		fields=["department", "count(name) as total"],
-		group_by="department",
-	)
+	# frappe.qb thay cho `fields=["count(name) as total"]`: frappe v16 chặn hàm SQL dạng chuỗi.
+	employee = frappe.qb.DocType("Employee")
+	rows = (
+		frappe.qb.from_(employee)
+		.select(employee.department, Count(employee.name).as_("total"))
+		.where(employee.department.isin(departments) & (employee.status == "Active"))
+		.groupby(employee.department)
+	).run(as_dict=True)
 	return {r.department: r.total for r in rows}
 
 
@@ -226,8 +230,11 @@ def _root_department() -> str | None:
 
 
 def default_department_records(company: str) -> list[dict]:
-	"""Bản ghi cho `make_records` khi dựng công ty mới (thay bộ tiếng Anh của bản gốc)."""
-	root = _("All Departments")
+	"""Bản ghi cho `make_records` khi dựng công ty mới (thay bộ tiếng Anh của bản gốc).
+
+	Gốc cây như erpnext từ v15.128: dùng gốc đang có của site (tên có thể khác "All Departments"),
+	chưa có thì tạo."""
+	root = get_root_of("Department") or _("All Departments")
 	records = [
 		{
 			"doctype": "Department",

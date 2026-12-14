@@ -14,6 +14,7 @@ import json
 import frappe
 from frappe import _
 from frappe.model.workflow import get_workflow_name
+from frappe.query_builder.functions import Count
 from frappe.utils import add_days, cint, getdate
 
 from miyano_erp.supply_notification import constants, content, context, dispatch, resolver
@@ -244,12 +245,14 @@ def point_stats(name: str, days: int = 30) -> dict:
 
 	since = add_days(getdate(), -int(days))
 	# H6: đã kiểm quyền đọc điểm thông báo ở trên; chỉ trả số đếm gộp, không trả bản ghi.
-	rows = frappe.get_all(
-		dispatch.LOG_DOCTYPE,
-		filters={"point": name, "creation": (">=", since)},
-		fields=["status", "count(name) as total"],
-		group_by="status",
-	)
+	# frappe.qb thay cho `fields=["count(name) as total"]`: frappe v16 chặn hàm SQL dạng chuỗi.
+	log = frappe.qb.DocType(dispatch.LOG_DOCTYPE)
+	rows = (
+		frappe.qb.from_(log)
+		.select(log.status, Count(log.name).as_("total"))
+		.where((log.point == name) & (log.creation >= since))
+		.groupby(log.status)
+	).run(as_dict=True)
 
 	totals = {row.status: row.total for row in rows}
 	total = sum(totals.values())

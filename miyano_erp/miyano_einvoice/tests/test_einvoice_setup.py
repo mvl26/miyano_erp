@@ -121,6 +121,8 @@ class TestEInvoiceSetup(FrappeTestCase):
 		self.assertTrue(frappe.db.exists("Role", ROLE_CHIEF))
 
 	def test_staff_can_prepare_invoices_but_not_delete_them(self):
+		if not frappe.conf.get("mvl_rbac_enabled"):
+			self.skipTest("quyền HĐĐT do đồng bộ RBAC cấp (mvl_rbac_enabled)")
 		perms = frappe.permissions.get_all_perms(ROLE_STAFF)
 		fei = [p for p in perms if p.parent == FEI]
 		self.assertTrue(fei, "Kế toán HĐĐT chưa có quyền nào trên chứng từ HĐĐT")
@@ -129,12 +131,16 @@ class TestEInvoiceSetup(FrappeTestCase):
 		self.assertEqual(fei[0].delete, 0)
 
 	def test_chief_accountant_may_delete(self):
+		if not frappe.conf.get("mvl_rbac_enabled"):
+			self.skipTest("quyền HĐĐT do đồng bộ RBAC cấp (mvl_rbac_enabled)")
 		perms = frappe.permissions.get_all_perms(ROLE_CHIEF)
 		fei = [p for p in perms if p.parent == FEI]
 		self.assertTrue(fei, "Kế toán trưởng HĐĐT chưa có quyền nào trên chứng từ HĐĐT")
 		self.assertEqual(fei[0].delete, 1)
 
 	def test_logs_are_readable_but_not_writable_by_either_role(self):
+		if not frappe.conf.get("mvl_rbac_enabled"):
+			self.skipTest("quyền HĐĐT do đồng bộ RBAC cấp (mvl_rbac_enabled)")
 		for role in (ROLE_STAFF, ROLE_CHIEF):
 			log_perms = [p for p in frappe.permissions.get_all_perms(role) if p.parent == "Fast EInvoice Log"]
 			self.assertTrue(log_perms, role)

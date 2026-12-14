@@ -10,7 +10,12 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.tbyt import constants
-from miyano_erp.tbyt.setup import CONDITIONS, DOCUMENT_TYPES, setup_tbyt_masters
+from miyano_erp.tbyt.setup import (
+	CONDITIONS,
+	DOCUMENT_TYPES,
+	gieo_danh_muc_lan_dau,
+	setup_tbyt_masters,
+)
 
 DOCTYPE = "TBYT Document Type"
 
@@ -100,3 +105,22 @@ class TestTBYTSetup(FrappeTestCase):
 			frappe.db.count("TBYT Document Rule", {"parenttype": DOCTYPE}),
 			92,
 		)
+
+	def test_gieo_lan_dau_khong_de_chinh_sua_cua_nguoi_dung(self):
+		"""Site đã có danh mục (site chạy bản erpnext đã sửa): không dựng lại bảng quy tắc."""
+		frappe.db.savepoint("tbyt_gieo")
+		self.addCleanup(frappe.db.rollback, save_point="tbyt_gieo")
+		frappe.db.set_value(DOCTYPE, "hop_chuan_hop_quy", "document_name", "Tên người dùng đã sửa")
+		self.assertFalse(gieo_danh_muc_lan_dau())
+		self.assertEqual(
+			frappe.db.get_value(DOCTYPE, "hop_chuan_hop_quy", "document_name"), "Tên người dùng đã sửa"
+		)
+
+	def test_gieo_lan_dau_tren_site_chua_co_danh_muc(self):
+		frappe.db.savepoint("tbyt_gieo_trong")
+		self.addCleanup(frappe.db.rollback, save_point="tbyt_gieo_trong")
+		frappe.db.delete("TBYT Document Rule", {"parenttype": DOCTYPE})
+		frappe.db.delete(DOCTYPE)
+		self.assertTrue(gieo_danh_muc_lan_dau())
+		self.assertEqual(frappe.db.count(DOCTYPE), 23)
+		self.assertEqual(frappe.db.count("TBYT Document Rule", {"parenttype": DOCTYPE}), 92)

@@ -50,18 +50,15 @@ def kiem_erpnext_da_go_module():
 
 
 def before_install():
-	"""Site đã chạy module trong erpnext thì nhường Module Def cho miyano_erp.
+	"""Ghi nhớ module có MỚI với site hay không, để `after_install` chỉ gieo dữ liệu mặc định
+	cho site chưa từng có module.
 
-	DocType và dữ liệu không bị đụng tới. Ghi nhớ module có MỚI với site hay không để
-	`after_install` chỉ gieo dữ liệu mặc định cho site chưa từng có module.
+	Module Def cũ (site đã chạy module trong erpnext) do `module_defs.before_install` lo: hook đó
+	chạy trước, kiểm erpnext đã gỡ module, ghi nhớ rồi xoá dòng cũ để Frappe tạo lại cho app.
 	"""
-	kiem_erpnext_da_go_module()
+	from miyano_erp import module_defs
 
-	app_cu = frappe.db.get_value("Module Def", MODULE, "app_name")
-	frappe.flags.supply_notification_moi = not app_cu
-	if app_cu and app_cu != APP:
-		frappe.db.delete("Module Def", {"name": MODULE})
-		frappe.clear_cache()
+	frappe.flags.supply_notification_moi = not module_defs.da_co_truoc_khi_cai(MODULE)
 
 
 def after_install():

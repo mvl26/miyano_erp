@@ -11,6 +11,12 @@ dependencies = [
     # "frappe~=15.0.0" # Installed and managed by bench.
 ]
 
+# Chạy được cả v15 (production tới khi nâng) lẫn v16 (máy dev). Bản thấp nhất là bộ production và CI
+# đang ghim. Không đổi `requires-python` lên 3.14 khi còn phải chạy v15 (Python 3.12).
+[tool.bench.frappe-dependencies]
+frappe = ">=15.120.1,<17.0.0"
+erpnext = ">=15.128.0,<17.0.0"
+
 [build-system]
 requires = ["flit_core >=3.4,<4"]
 build-backend = "flit_core.buildapi"
@@ -62,6 +68,17 @@ typing-modules = ["frappe.types.DF"]
 "miyano_erp/miyano_einvoice/setup.py" = ["RUF001"]
 # Tiêu đề và nội dung email thông báo dùng dấu gạch "–" có chủ ý: đó là chữ người nhận đọc.
 "miyano_erp/supply_notification/**" = ["RUF001", "RUF002", "RUF003"]
+# Thông báo lỗi và email của nghiệp vụ hợp đồng giữ đúng từng ký tự của Server Script gốc.
+"miyano_erp/contract_management/**" = ["RUF001", "RUF002", "RUF003"]
+# Email và mẫu in của module mua bán giữ đúng từng ký tự của site gốc.
+"miyano_erp/miyano_buying_selling/**" = ["RUF001", "RUF002", "RUF003"]
+# Cảnh báo hạn dùng: nội dung email chép nguyên từ script gốc (có dấu "–").
+"miyano_erp/expiry_alert/**" = ["RUF001", "RUF002", "RUF003"]
+"miyano_erp/miyano_helpdesk/**" = ["RUF001", "RUF002", "RUF003"]
+"miyano_erp/miyano_crm/**" = ["RUF001", "RUF002", "RUF003"]
+"miyano_erp/miyano_office/**" = ["RUF001", "RUF002", "RUF003"]
+"miyano_erp/miyano_reports/**" = ["RUF001", "RUF002", "RUF003"]
+"miyano_erp/miyano_workspace/**" = ["RUF001", "RUF002", "RUF003"]
 
 [tool.ruff.format]
 quote-style = "double"

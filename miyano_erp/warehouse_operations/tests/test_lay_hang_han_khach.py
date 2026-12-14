@@ -52,18 +52,20 @@ def hook_no(doc, d):
 HAM_NO = "miyano_erp.warehouse_operations.tests.test_lay_hang_han_khach.hook_no"
 
 # Khoá của một dòng `mo_phieu_giao` và của kết quả `quet_de_lay` TRƯỚC tính năng —
-# không hook thì phải y nguyên, không thêm khoá nào.
+# không hook thì phải y nguyên, không thêm khoá nào. Hai khoá `*_hien_thi` thuộc tính năng
+# số lô NCC (19/10/2026, `so_lo.kem_so_lo_hien_thi`), có trên mọi dòng dù có hook hay không.
 KHOA_DONG_CU = {
 	"dong_hang", "vat_tu", "ten_hang", "don_vi", "don_vi_dong", "he_so_dong", "don_vi_ton",
 	"can_lay_ton", "da_lay_ton", "don_vi_chon", "so_lo", "hsd", "lo_nen_lay", "lo_nen_lay_hsd",
 	"lo_tren_phieu_muon_hon", "can_lay", "da_lay", "can_quet", "ly_do_khong_quet",
 	"thieu_trong_lo", "da_chot_thieu", "chot_thieu_boi", "chot_thieu_luc", "o_nen_lay", "da_lay_o",
+	"so_lo_hien_thi", "lo_nen_lay_hien_thi",
 }  # fmt: skip
 KHOA_HAN_KHACH = {"han_khach", "khong_con_lo_dat_han", "lo_dang_chot_duoi_han"}
-KHOA_QUET_LO_CU = {"loai", "so_lo", "dong_hang", "vat_tu", "nhieu_dong", "hsd", "het_han"}
+KHOA_QUET_LO_CU = {"loai", "so_lo", "dong_hang", "vat_tu", "nhieu_dong", "hsd", "het_han", "so_lo_hien_thi"}
 KHOA_QUET_LO_KHAC_CU = {
 	"loai", "so_lo", "dong_hang", "vat_tu", "hsd", "hsd_dang_chot", "so_lo_dang_chot",
-	"han_xa_hon", "nhieu_dong", "het_han",
+	"han_xa_hon", "nhieu_dong", "het_han", "so_lo_hien_thi", "so_lo_dang_chot_hien_thi",
 }  # fmt: skip
 
 

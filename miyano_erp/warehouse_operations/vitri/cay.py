@@ -163,7 +163,9 @@ def dam_bao_cay_da_dung() -> None:
 		frappe.log_error(title="vi_tri_kho: dam_bao_cay_da_dung cha treo", message=canh_bao_cha_treo)
 
 	try:
-		rebuild_tree("Storage Location", "parent_storage_location")
+		# Chỉ truyền doctype: frappe v16 bỏ tham số `parent_field` (gọi 2 tham số là TypeError), v15 bỏ
+		# qua nó. Cả hai lấy trường cha từ `nsm_parent_field` = "parent_storage_location".
+		rebuild_tree("Storage Location")
 	except Exception:
 		# KHÔNG raise lại: hàm này treo ở after_migrate, chạy trên MỌI site
 		# có erpnext. Làm vỡ bench migrate của một site không liên quan gì

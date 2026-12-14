@@ -286,12 +286,8 @@ def _check_has_warehouse(company):
 
 
 def _check_role_profiles(company):
-	try:
-		from erpnext.access.permissions.matrix import load_matrix
-	except ImportError:
-		# Ma trận phân quyền RBAC chỉ có ở bản erpnext đã sửa của Miyano; site chạy ERPNext
-		# gốc không có nhóm quyền RP-* nào để kiểm.
-		return _check("role_profiles", True, "bỏ qua: site không có bộ phân quyền RBAC (erpnext.access)")
+	# Ma trận phân quyền RBAC nằm trong app (module Access), trước đây là erpnext.access.
+	from miyano_erp.access.permissions.matrix import load_matrix
 
 	missing = [name for name in load_matrix().role_profiles if not frappe.db.exists("Role Profile", name)]
 	return _check("role_profiles", not missing, "; ".join(missing) or "đủ nhóm quyền RP-* của ma trận")

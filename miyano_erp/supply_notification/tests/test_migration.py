@@ -94,7 +94,10 @@ class TestCodeBoundary(FrappeTestCase):
 				wired.update(key if isinstance(key, tuple | list) else [key])
 
 		self.assertEqual(wired, {"*"})
-		self.assertEqual(frappe.get_hooks("doc_events")["Company"]["on_update"], [seed])
+		# Chỉ hook của app này: app khác (hrms) cũng móc Company.on_update.
+		self.assertEqual(
+			frappe.get_hooks("doc_events", app_name="miyano_erp")["Company"]["on_update"], [seed]
+		)
 
 
 class TestSeedParity(FrappeTestCase):

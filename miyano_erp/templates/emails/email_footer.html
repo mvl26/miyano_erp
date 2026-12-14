@@ -1,0 +1,38 @@
+{#- Miyano: bản sao `frappe/templates/emails/email_footer.html` (Frappe 15.120.1), chỉ khác vòng
+lặp `default_mail_footer` bỏ dòng "Sent via ERPNext" mà hook `default_mail_footer` của ERPNext
+gốc thêm vào mọi email; dòng chân của Miyano nằm trong hook cùng tên của miyano_erp. Bản erpnext
+đã sửa thay thẳng hook đó trong `erpnext/hooks.py` (commit 9900027). Jinja tìm template theo
+thứ tự app ngược (app cài sau trước) nên tệp này thay tệp của Frappe. -#}
+<div class="email-footer-container text-muted">
+	<!-- email_account_footer -->
+	{% if email_account_footer %}
+	<div class="email-account-footer">
+		{{ email_account_footer }}
+	</div>
+	{% endif %}
+
+	<!-- sender_address -->
+	{% if sender_address %}
+	<div class="sender-address">
+		{% for line in sender_address.splitlines(True) %}
+		<div>{{ line }}</div>
+		{% endfor %}
+	</div>
+	{% endif %}
+
+	<!--unsubscribe link here-->
+
+	<div class="email-pixel">
+		<!--email_open_check-->
+	</div>
+
+	<!-- default_mail_footer -->
+	{% if default_mail_footer %}
+	<div class="default-mail-footer">
+		{% for line in default_mail_footer if "frappe.io/erpnext" not in line %}
+		<div>{{ line }}</div>
+		{% endfor %}
+	</div>
+	{% endif %}
+
+</div>

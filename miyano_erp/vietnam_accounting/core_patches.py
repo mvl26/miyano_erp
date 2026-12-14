@@ -6,9 +6,10 @@ Chỉ dùng khi bậc 1 (Custom Field, Property Setter…) và bậc 2 (hook, ov
 được. Mọi bản vá của app nằm trong tệp này. Mỗi bản vá có:
 
 - lý do (`reason`) và test (`vietnam_accounting/tests/test_core_patches.py`);
-- mã băm sha256 mã nguồn hàm gốc (`inspect.getsource`), tính trên ERPNext v15.83.0.
-  Hàm gốc khác mã băm (nâng ERPNext, ai đó sửa lõi) thì bản vá KHÔNG được áp và lỗi
-  được ghi lại: người nâng cấp phải đọc lại hàm gốc, sửa bản vá rồi cập nhật mã băm.
+- các mã băm sha256 mã nguồn hàm gốc (`inspect.getsource`) đã xem lại: ERPNext v15.83.0,
+  v15.128.0 (production từ 10/12/2026), v16.63.0. Hàm gốc khác mọi mã băm (nâng ERPNext, ai
+  đó sửa lõi) thì bản vá KHÔNG được áp và lỗi được ghi lại: người nâng cấp phải đọc lại hàm
+  gốc, sửa bản vá rồi thêm mã băm.
 
 `apply()` chạy lại nhiều lần không sao. Nó được gọi ở mọi điểm vào cần bản vá: khi nạp
 controller Company của app (`overrides/company.py`) và khi nạp module kế toán VN.
@@ -29,7 +30,7 @@ class CorePatch:
 	key: str
 	module: str
 	attr: str  # "ham" hoặc "Lop.phuong_thuc"
-	sha256: str
+	sha256: tuple[str, ...]  # mã nguồn hàm gốc đã xem lại
 	factory: str  # hàm trong tệp này: nhận hàm gốc, trả hàm thay thế
 	reason: str
 	also_bound_in: tuple[str, ...] = field(default_factory=tuple)
@@ -40,7 +41,13 @@ PATCHES = (
 		key="tt99_get_chart",
 		module="erpnext.accounts.doctype.account.chart_of_accounts.chart_of_accounts",
 		attr="get_chart",
-		sha256="f3f6847b4834c7bee2cda75e4d5ff5e4c5865791a334a52ca5566a1d29bff145",
+		sha256=(
+			"f3f6847b4834c7bee2cda75e4d5ff5e4c5865791a334a52ca5566a1d29bff145",  # v15.83.0
+			# v15.128.0 = v16.63.0: nhánh `existing_company` thêm `frappe.has_permission("Company",
+			# ..., throw=True)`, thêm chú thích nosemgrep. `_wrap_get_chart` chuyển nhánh đó cho hàm
+			# gốc nên giữ được bước kiểm quyền mới.
+			"92140a64a37246c0e10f7ff3b5e37be820c67aca82e5c02b684672ac5c7856c0",
+		),
 		factory="_wrap_get_chart",
 		reason=(
 			"Lõi chỉ đọc hệ thống tài khoản trong thư mục của erpnext. Tạo công ty theo "
@@ -51,7 +58,12 @@ PATCHES = (
 		key="vn_tax_templates",
 		module="erpnext.setup.setup_wizard.operations.taxes_setup",
 		attr="setup_taxes_and_charges",
-		sha256="fae8bd20bfb58b3588db8efee79a5ac52f6bdc4d57e255c5e49fe55353b36b8c",
+		sha256=(
+			"fae8bd20bfb58b3588db8efee79a5ac52f6bdc4d57e255c5e49fe55353b36b8c",  # v15.83.0
+			# v15.128.0 = v16.63.0: chỉ thêm chú thích nosemgrep. Các bước `_wrap_setup_taxes_and_charges`
+			# chép (kiểm công ty, from_detailed_data, update_regional_tax_settings) không đổi.
+			"727dc78777022f988afe7281af187e10569e132d95ab4ab7bbee6d8d6e77818f",
+		),
 		factory="_wrap_setup_taxes_and_charges",
 		reason=(
 			"Lõi đọc mẫu thuế theo nước từ country_wise_tax.json của erpnext; mục Vietnam "
@@ -64,7 +76,9 @@ PATCHES = (
 		key="vn_country_fixtures",
 		module="erpnext.setup.doctype.company.company",
 		attr="install_country_fixtures",
-		sha256="5a2f130b4b5c359f930589876dfd646120948ae4ada166128653515c01d467fc",
+		sha256=(
+			"5a2f130b4b5c359f930589876dfd646120948ae4ada166128653515c01d467fc",
+		),  # v15.83 = v15.128 = v16.63
 		factory="_wrap_install_country_fixtures",
 		reason=(
 			"Khi tạo công ty, lõi chỉ gọi erpnext.regional.<nước>.setup.setup — đúng chỗ, "
@@ -76,7 +90,9 @@ PATCHES = (
 		key="accounting_period_bootstrap",
 		module="erpnext.accounts.doctype.accounting_period.accounting_period",
 		attr="AccountingPeriod.bootstrap_doctypes_for_closing",
-		sha256="413553b67a960121eb8919f55cab9348a11b407ef2c575d3a1a5dff2f62c6043",
+		sha256=(
+			"413553b67a960121eb8919f55cab9348a11b407ef2c575d3a1a5dff2f62c6043",
+		),  # v15.83 = v15.128 = v16.63
 		factory="_wrap_bootstrap_doctypes_for_closing",
 		reason=(
 			"Lỗi lõi: get_doctypes_for_closing trả dict (vì whitelisted cho client) nhưng "
@@ -119,7 +135,7 @@ def _apply(patch: CorePatch):
 		return
 
 	actual = source_hash(original)
-	if actual != patch.sha256:
+	if actual not in patch.sha256:
 		_fail(
 			patch, f"hàm gốc {patch.module}.{patch.attr} đã đổi (sha256 {actual}), bản vá chưa được xem lại"
 		)

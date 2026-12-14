@@ -4,6 +4,10 @@ bản gán cha đã trỏ vào nó. Hành vi (chồng lấn, gợi ý) nằm ở
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
+# Frappe tự dựng dữ liệu mẫu chuẩn của ERPNext cho mọi DocType liên kết (Company, Item, User…),
+# kéo theo cả chuỗi "_Test … - _TC" vốn vỡ trên site chỉ cài app này. Bài tự dựng dữ liệu riêng.
+test_ignore = ["Storage Location", "Warehouse"]
+
 
 class TestBangConViTriGan(FrappeTestCase):
 	def test_doctype_la_bang_con_du_truong(self):

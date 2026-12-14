@@ -1,0 +1,40 @@
+{
+ "custom_fields": {
+  "Item": [
+   {
+    "depends_on": "eval:doc.has_batch_no || doc.has_expiry_date",
+    "description": "Ghi đè ngưỡng của Nhóm hàng. Để trống = lấy theo Nhóm hàng.",
+    "fieldname": "custom_hsd_toi_thieu_thang",
+    "fieldtype": "Int",
+    "insert_after": "shelf_life_in_days",
+    "label": "HSD tối thiểu khi xuất (tháng)",
+    "non_negative": 1
+   }
+  ],
+  "Item Group": [
+   {
+    "description": "Lô hàng có hạn dùng còn lại dưới số tháng này sẽ được cảnh báo để ưu tiên xuất bán. Để trống = lấy theo nhóm cha (mặc định 6 tháng).",
+    "fieldname": "custom_hsd_toi_thieu_thang",
+    "fieldtype": "Int",
+    "insert_after": "is_group",
+    "label": "HSD tối thiểu khi xuất (tháng)",
+    "non_negative": 1
+   }
+  ]
+ },
+ "number_card": {
+  "color": "#E24C4C",
+  "currency": "VND",
+  "function": "Count",
+  "is_public": 1,
+  "is_standard": 0,
+  "label": "Lô hàng sắp hết hạn",
+  "method": "miyano_hsd_count_lo_sap_het_han",
+  "name": "Lô hàng sắp hết hạn",
+  "report_function": "Sum",
+  "show_full_number": 0,
+  "show_percentage_stats": 0,
+  "stats_time_interval": "Daily",
+  "type": "Custom"
+ }
+}

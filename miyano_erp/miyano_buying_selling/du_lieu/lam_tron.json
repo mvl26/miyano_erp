@@ -1,0 +1,982 @@
+{
+	"precision": {
+		"Account Closing Balance": {
+			"debit": "0",
+			"credit": "0",
+			"debit_in_account_currency": "0",
+			"credit_in_account_currency": "0"
+		},
+		"Accounts Settings": {
+			"over_billing_allowance": "0"
+		},
+		"Advance Payment Ledger Entry": {
+			"amount": "0"
+		},
+		"Advance Tax": {
+			"allocated_amount": "0"
+		},
+		"Advance Taxes and Charges": {
+			"tax_amount": "0",
+			"total": "0",
+			"base_tax_amount": "0",
+			"base_total": "0",
+			"allocated_amount": "0"
+		},
+		"Bank Guarantee": {
+			"amount": "0",
+			"margin_money": "0",
+			"charges": "0"
+		},
+		"Bank Reconciliation Tool": {
+			"account_opening_balance": "0",
+			"bank_statement_closing_balance": "0"
+		},
+		"Bank Transaction": {
+			"allocated_amount": "0",
+			"unallocated_amount": "0",
+			"deposit": "0",
+			"withdrawal": "0"
+		},
+		"Bank Transaction Payments": {
+			"allocated_amount": "0"
+		},
+		"Budget Account": {
+			"budget_amount": "0"
+		},
+		"Discounted Invoice": {
+			"outstanding_amount": "0"
+		},
+		"Dunning": {
+			"dunning_fee": "0",
+			"grand_total": "0",
+			"total_interest": "0",
+			"total_outstanding": "0",
+			"dunning_amount": "0",
+			"base_dunning_amount": "0"
+		},
+		"Dunning Type": {
+			"dunning_fee": "0"
+		},
+		"Exchange Rate Revaluation": {
+			"gain_loss_unbooked": "0",
+			"gain_loss_booked": "0",
+			"total_gain_loss": "0"
+		},
+		"Exchange Rate Revaluation Account": {
+			"balance_in_account_currency": "0",
+			"balance_in_base_currency": "0",
+			"new_balance_in_base_currency": "0",
+			"gain_loss": "0",
+			"new_balance_in_account_currency": "0"
+		},
+		"GL Entry": {
+			"debit": "0",
+			"credit": "0",
+			"debit_in_account_currency": "0",
+			"credit_in_account_currency": "0",
+			"debit_in_transaction_currency": "0",
+			"credit_in_transaction_currency": "0"
+		},
+		"Invoice Discounting": {
+			"total_amount": "0",
+			"bank_charges": "0"
+		},
+		"Journal Entry": {
+			"total_debit": "0",
+			"total_credit": "0",
+			"difference": "0",
+			"total_amount": "0",
+			"write_off_amount": "0"
+		},
+		"Journal Entry Account": {
+			"debit_in_account_currency": "0",
+			"debit": "0",
+			"credit_in_account_currency": "0",
+			"credit": "0"
+		},
+		"Loyalty Point Entry": {
+			"purchase_amount": "0"
+		},
+		"Loyalty Program Collection": {
+			"min_spent": "0"
+		},
+		"Opening Invoice Creation Tool Item": {
+			"outstanding_amount": "0"
+		},
+		"Overdue Payment": {
+			"payment_amount": "0",
+			"outstanding": "0",
+			"paid_amount": "0",
+			"discounted_amount": "0",
+			"interest": "0"
+		},
+		"Payment Entry": {
+			"party_balance": "0",
+			"paid_from_account_balance": "0",
+			"paid_to_account_balance": "0",
+			"paid_amount": "0",
+			"base_paid_amount": "0",
+			"received_amount": "0",
+			"base_received_amount": "0",
+			"total_allocated_amount": "0",
+			"base_total_allocated_amount": "0",
+			"unallocated_amount": "0",
+			"difference_amount": "0",
+			"base_total_taxes_and_charges": "0",
+			"total_taxes_and_charges": "0",
+			"paid_amount_after_tax": "0",
+			"base_paid_amount_after_tax": "0",
+			"received_amount_after_tax": "0",
+			"base_received_amount_after_tax": "0"
+		},
+		"Payment Entry Deduction": {
+			"amount": "0"
+		},
+		"Payment Entry Reference": {
+			"exchange_gain_loss": "0"
+		},
+		"Payment Ledger Entry": {
+			"amount": "0",
+			"amount_in_account_currency": "0"
+		},
+		"Payment Order Reference": {
+			"amount": "0"
+		},
+		"Payment Reconciliation": {
+			"minimum_invoice_amount": "0",
+			"minimum_payment_amount": "0",
+			"maximum_payment_amount": "0",
+			"maximum_invoice_amount": "0"
+		},
+		"Payment Reconciliation Allocation": {
+			"allocated_amount": "0",
+			"difference_amount": "0",
+			"unreconciled_amount": "0",
+			"amount": "0"
+		},
+		"Payment Reconciliation Invoice": {
+			"amount": "0",
+			"outstanding_amount": "0"
+		},
+		"Payment Reconciliation Payment": {
+			"amount": "0",
+			"difference_amount": "0"
+		},
+		"Payment Request": {
+			"grand_total": "0",
+			"outstanding_amount": "0"
+		},
+		"Payment Schedule": {
+			"payment_amount": "0",
+			"paid_amount": "0",
+			"discounted_amount": "0",
+			"outstanding": "0",
+			"base_payment_amount": "0",
+			"base_outstanding": "0",
+			"base_paid_amount": "0"
+		},
+		"POS Closing Entry": {
+			"grand_total": "0",
+			"net_total": "0"
+		},
+		"POS Closing Entry Detail": {
+			"expected_amount": "0",
+			"difference": "0",
+			"opening_amount": "0",
+			"closing_amount": "0"
+		},
+		"POS Closing Entry Taxes": {
+			"amount": "0"
+		},
+		"POS Invoice": {
+			"total_billing_amount": "0",
+			"base_total": "0",
+			"base_net_total": "0",
+			"total": "0",
+			"net_total": "0",
+			"base_total_taxes_and_charges": "0",
+			"total_taxes_and_charges": "0",
+			"loyalty_amount": "0",
+			"base_discount_amount": "0",
+			"discount_amount": "0",
+			"base_grand_total": "0",
+			"base_rounding_adjustment": "0",
+			"base_rounded_total": "0",
+			"grand_total": "0",
+			"rounding_adjustment": "0",
+			"rounded_total": "0",
+			"total_advance": "0",
+			"outstanding_amount": "0",
+			"base_paid_amount": "0",
+			"paid_amount": "0",
+			"base_change_amount": "0",
+			"change_amount": "0",
+			"write_off_amount": "0",
+			"base_write_off_amount": "0",
+			"total_commission": "0",
+			"amount_eligible_for_commission": "0"
+		},
+		"POS Invoice Item": {
+			"amount": "0",
+			"base_amount": "0",
+			"net_amount": "0",
+			"base_net_amount": "0",
+			"distributed_discount_amount": "0"
+		},
+		"POS Invoice Reference": {
+			"grand_total": "0"
+		},
+		"POS Opening Entry Detail": {
+			"opening_amount": "0"
+		},
+		"POS Profile": {
+			"write_off_limit": "0"
+		},
+		"Pricing Rule": {
+			"min_amt": "0",
+			"max_amt": "0"
+		},
+		"Process Payment Reconciliation Log Allocations": {
+			"allocated_amount": "0",
+			"unreconciled_amount": "0",
+			"amount": "0",
+			"difference_amount": "0"
+		},
+		"Promotional Scheme Price Discount": {
+			"min_amount": "0",
+			"max_amount": "0"
+		},
+		"Promotional Scheme Product Discount": {
+			"min_amount": "0",
+			"max_amount": "0"
+		},
+		"Purchase Invoice": {
+			"base_total": "0",
+			"base_net_total": "0",
+			"total": "0",
+			"net_total": "0",
+			"base_taxes_and_charges_added": "0",
+			"base_taxes_and_charges_deducted": "0",
+			"base_total_taxes_and_charges": "0",
+			"taxes_and_charges_added": "0",
+			"taxes_and_charges_deducted": "0",
+			"total_taxes_and_charges": "0",
+			"base_discount_amount": "0",
+			"discount_amount": "0",
+			"base_grand_total": "0",
+			"base_rounding_adjustment": "0",
+			"base_rounded_total": "0",
+			"grand_total": "0",
+			"rounding_adjustment": "0",
+			"rounded_total": "0",
+			"total_advance": "0",
+			"outstanding_amount": "0",
+			"paid_amount": "0",
+			"base_paid_amount": "0",
+			"write_off_amount": "0",
+			"base_write_off_amount": "0",
+			"tax_withholding_net_total": "0",
+			"base_tax_withholding_net_total": "0"
+		},
+		"Purchase Invoice Advance": {
+			"advance_amount": "0",
+			"allocated_amount": "0",
+			"exchange_gain_loss": "0"
+		},
+		"Purchase Invoice Item": {
+			"amount": "0",
+			"base_amount": "0",
+			"net_amount": "0",
+			"base_net_amount": "0",
+			"item_tax_amount": "0",
+			"rm_supp_cost": "0",
+			"landed_cost_voucher_amount": "0",
+			"distributed_discount_amount": "0"
+		},
+		"Purchase Taxes and Charges": {
+			"tax_amount": "0",
+			"tax_amount_after_discount_amount": "0",
+			"total": "0",
+			"base_tax_amount": "0",
+			"base_total": "0",
+			"base_tax_amount_after_discount_amount": "0"
+		},
+		"Sales Invoice": {
+			"total_billing_amount": "0",
+			"base_total": "0",
+			"base_net_total": "0",
+			"total": "0",
+			"net_total": "0",
+			"base_total_taxes_and_charges": "0",
+			"total_taxes_and_charges": "0",
+			"loyalty_amount": "0",
+			"base_discount_amount": "0",
+			"discount_amount": "0",
+			"base_grand_total": "0",
+			"base_rounding_adjustment": "0",
+			"base_rounded_total": "0",
+			"grand_total": "0",
+			"rounding_adjustment": "0",
+			"rounded_total": "0",
+			"total_advance": "0",
+			"outstanding_amount": "0",
+			"base_paid_amount": "0",
+			"paid_amount": "0",
+			"base_change_amount": "0",
+			"change_amount": "0",
+			"write_off_amount": "0",
+			"base_write_off_amount": "0",
+			"total_commission": "0",
+			"amount_eligible_for_commission": "0"
+		},
+		"Sales Invoice Advance": {
+			"advance_amount": "0",
+			"allocated_amount": "0",
+			"exchange_gain_loss": "0"
+		},
+		"Sales Invoice Item": {
+			"amount": "0",
+			"base_amount": "0",
+			"net_amount": "0",
+			"base_net_amount": "0",
+			"distributed_discount_amount": "0"
+		},
+		"Sales Invoice Payment": {
+			"amount": "0",
+			"base_amount": "0"
+		},
+		"Sales Invoice Timesheet": {
+			"billing_amount": "0"
+		},
+		"Sales Taxes and Charges": {
+			"tax_amount": "0",
+			"total": "0",
+			"tax_amount_after_discount_amount": "0",
+			"base_tax_amount": "0",
+			"base_total": "0",
+			"base_tax_amount_after_discount_amount": "0"
+		},
+		"Share Balance": {
+			"amount": "0"
+		},
+		"Share Transfer": {
+			"amount": "0"
+		},
+		"Shipping Rule": {
+			"shipping_amount": "0"
+		},
+		"Shipping Rule Condition": {
+			"shipping_amount": "0"
+		},
+		"Subscription": {
+			"additional_discount_amount": "0"
+		},
+		"Tax Withheld Vouchers": {
+			"taxable_amount": "0"
+		},
+		"Unreconcile Payment Entries": {
+			"allocated_amount": "0"
+		},
+		"Asset": {
+			"gross_purchase_amount": "0",
+			"opening_accumulated_depreciation": "0",
+			"value_after_depreciation": "0",
+			"total_asset_cost": "0",
+			"additional_asset_cost": "0",
+			"purchase_amount": "0"
+		},
+		"Asset Capitalization": {
+			"stock_items_total": "0",
+			"asset_items_total": "0",
+			"service_items_total": "0",
+			"total_value": "0"
+		},
+		"Asset Capitalization Asset Item": {
+			"asset_value": "0",
+			"current_asset_value": "0"
+		},
+		"Asset Capitalization Service Item": {
+			"amount": "0"
+		},
+		"Asset Capitalization Stock Item": {
+			"amount": "0"
+		},
+		"Asset Depreciation Schedule": {
+			"expected_value_after_useful_life": "0",
+			"opening_accumulated_depreciation": "0",
+			"gross_purchase_amount": "0"
+		},
+		"Asset Finance Book": {
+			"expected_value_after_useful_life": "0",
+			"value_after_depreciation": "0"
+		},
+		"Asset Repair": {
+			"repair_cost": "0",
+			"total_repair_cost": "0"
+		},
+		"Asset Repair Consumed Item": {
+			"total_value": "0"
+		},
+		"Asset Value Adjustment": {
+			"current_asset_value": "0",
+			"new_asset_value": "0",
+			"difference_amount": "0"
+		},
+		"Depreciation Schedule": {
+			"depreciation_amount": "0",
+			"accumulated_depreciation_amount": "0"
+		},
+		"Purchase Order": {
+			"base_total": "0",
+			"base_net_total": "0",
+			"total": "0",
+			"net_total": "0",
+			"base_taxes_and_charges_added": "0",
+			"base_taxes_and_charges_deducted": "0",
+			"base_total_taxes_and_charges": "0",
+			"taxes_and_charges_added": "0",
+			"taxes_and_charges_deducted": "0",
+			"total_taxes_and_charges": "0",
+			"base_discount_amount": "0",
+			"discount_amount": "0",
+			"base_grand_total": "0",
+			"base_rounding_adjustment": "0",
+			"base_rounded_total": "0",
+			"grand_total": "0",
+			"rounding_adjustment": "0",
+			"rounded_total": "0",
+			"advance_paid": "0",
+			"tax_withholding_net_total": "0",
+			"base_tax_withholding_net_total": "0"
+		},
+		"Purchase Order Item": {
+			"amount": "0",
+			"base_amount": "0",
+			"net_amount": "0",
+			"base_net_amount": "0",
+			"billed_amt": "0",
+			"distributed_discount_amount": "0"
+		},
+		"Purchase Order Item Supplied": {
+			"amount": "0"
+		},
+		"Purchase Receipt Item Supplied": {
+			"amount": "0"
+		},
+		"Supplier Quotation": {
+			"base_total": "0",
+			"base_net_total": "0",
+			"total": "0",
+			"net_total": "0",
+			"base_taxes_and_charges_added": "0",
+			"base_taxes_and_charges_deducted": "0",
+			"base_total_taxes_and_charges": "0",
+			"taxes_and_charges_added": "0",
+			"taxes_and_charges_deducted": "0",
+			"total_taxes_and_charges": "0",
+			"base_discount_amount": "0",
+			"discount_amount": "0",
+			"base_grand_total": "0",
+			"base_rounding_adjustment": "0",
+			"base_rounded_total": "0",
+			"grand_total": "0",
+			"rounding_adjustment": "0",
+			"rounded_total": "0"
+		},
+		"Supplier Quotation Item": {
+			"amount": "0",
+			"base_amount": "0",
+			"net_amount": "0",
+			"base_net_amount": "0",
+			"distributed_discount_amount": "0"
+		},
+		"Lead": {
+			"annual_revenue": "0"
+		},
+		"Opportunity": {
+			"opportunity_amount": "0",
+			"base_opportunity_amount": "0",
+			"base_total": "0",
+			"total": "0",
+			"annual_revenue": "0"
+		},
+		"Opportunity Item": {
+			"base_amount": "0",
+			"amount": "0"
+		},
+		"Prospect": {
+			"annual_revenue": "0"
+		},
+		"Prospect Opportunity": {
+			"amount": "0"
+		},
+		"BOM": {
+			"operating_cost": "0",
+			"raw_material_cost": "0",
+			"scrap_material_cost": "0",
+			"base_operating_cost": "0",
+			"base_raw_material_cost": "0",
+			"base_scrap_material_cost": "0",
+			"total_cost": "0",
+			"base_total_cost": "0"
+		},
+		"BOM Creator": {
+			"raw_material_cost": "0"
+		},
+		"BOM Creator Item": {
+			"amount": "0",
+			"base_amount": "0"
+		},
+		"BOM Explosion Item": {
+			"amount": "0"
+		},
+		"BOM Item": {
+			"amount": "0",
+			"base_amount": "0"
+		},
+		"BOM Operation": {
+			"operating_cost": "0",
+			"base_operating_cost": "0"
+		},
+		"BOM Scrap Item": {
+			"amount": "0",
+			"base_amount": "0"
+		},
+		"Production Plan Sales Order": {
+			"grand_total": "0"
+		},
+		"Work Order": {
+			"planned_operating_cost": "0",
+			"actual_operating_cost": "0",
+			"additional_operating_cost": "0",
+			"total_operating_cost": "0",
+			"corrective_operation_cost": "0"
+		},
+		"Work Order Item": {
+			"amount": "0"
+		},
+		"Work Order Operation": {
+			"planned_operating_cost": "0",
+			"actual_operating_cost": "0"
+		},
+		"Project": {
+			"estimated_costing": "0",
+			"total_costing_amount": "0",
+			"total_purchase_cost": "0",
+			"total_sales_amount": "0",
+			"total_billable_amount": "0",
+			"total_billed_amount": "0",
+			"total_consumed_material_cost": "0",
+			"gross_margin": "0"
+		},
+		"Task": {
+			"total_costing_amount": "0",
+			"total_billing_amount": "0"
+		},
+		"Timesheet": {
+			"total_costing_amount": "0",
+			"total_billable_amount": "0",
+			"total_billed_amount": "0",
+			"base_total_costing_amount": "0",
+			"base_total_billable_amount": "0",
+			"base_total_billed_amount": "0"
+		},
+		"Timesheet Detail": {
+			"billing_amount": "0",
+			"costing_amount": "0",
+			"base_billing_amount": "0",
+			"base_costing_amount": "0"
+		},
+		"Lower Deduction Certificate": {
+			"certificate_limit": "0"
+		},
+		"Customer Credit Limit": {
+			"credit_limit": "0"
+		},
+		"Quotation": {
+			"base_total": "0",
+			"base_net_total": "0",
+			"total": "0",
+			"net_total": "0",
+			"base_total_taxes_and_charges": "0",
+			"total_taxes_and_charges": "0",
+			"base_discount_amount": "0",
+			"discount_amount": "0",
+			"base_grand_total": "0",
+			"base_rounding_adjustment": "0",
+			"base_rounded_total": "0",
+			"grand_total": "0",
+			"rounding_adjustment": "0",
+			"rounded_total": "0"
+		},
+		"Quotation Item": {
+			"amount": "0",
+			"net_amount": "0",
+			"base_amount": "0",
+			"base_net_amount": "0",
+			"gross_profit": "0",
+			"distributed_discount_amount": "0"
+		},
+		"Sales Order": {
+			"base_total": "0",
+			"base_net_total": "0",
+			"total": "0",
+			"net_total": "0",
+			"base_total_taxes_and_charges": "0",
+			"total_taxes_and_charges": "0",
+			"loyalty_amount": "0",
+			"base_discount_amount": "0",
+			"discount_amount": "0",
+			"base_grand_total": "0",
+			"base_rounding_adjustment": "0",
+			"base_rounded_total": "0",
+			"grand_total": "0",
+			"rounding_adjustment": "0",
+			"rounded_total": "0",
+			"advance_paid": "0",
+			"total_commission": "0",
+			"amount_eligible_for_commission": "0"
+		},
+		"Sales Order Item": {
+			"amount": "0",
+			"base_amount": "0",
+			"net_amount": "0",
+			"base_net_amount": "0",
+			"billed_amt": "0",
+			"gross_profit": "0",
+			"distributed_discount_amount": "0"
+		},
+		"Sales Team": {
+			"allocated_amount": "0",
+			"incentives": "0"
+		},
+		"Company": {
+			"monthly_sales_target": "0",
+			"total_monthly_sales": "0",
+			"credit_limit": "0"
+		},
+		"Employee": {
+			"ctc": "0"
+		},
+		"Employee External Work History": {
+			"salary": "0"
+		},
+		"Vehicle": {
+			"vehicle_value": "0"
+		},
+		"Delivery Note": {
+			"base_total": "0",
+			"base_net_total": "0",
+			"total": "0",
+			"net_total": "0",
+			"base_total_taxes_and_charges": "0",
+			"total_taxes_and_charges": "0",
+			"base_discount_amount": "0",
+			"discount_amount": "0",
+			"base_grand_total": "0",
+			"base_rounding_adjustment": "0",
+			"base_rounded_total": "0",
+			"grand_total": "0",
+			"rounding_adjustment": "0",
+			"rounded_total": "0",
+			"total_commission": "0",
+			"amount_eligible_for_commission": "0"
+		},
+		"Delivery Note Item": {
+			"amount": "0",
+			"base_amount": "0",
+			"net_amount": "0",
+			"base_net_amount": "0",
+			"billed_amt": "0",
+			"distributed_discount_amount": "0"
+		},
+		"Delivery Stop": {
+			"grand_total": "0"
+		},
+		"Landed Cost Item": {
+			"amount": "0",
+			"applicable_charges": "0"
+		},
+		"Landed Cost Purchase Receipt": {
+			"grand_total": "0"
+		},
+		"Landed Cost Taxes and Charges": {
+			"amount": "0",
+			"base_amount": "0"
+		},
+		"Landed Cost Voucher": {
+			"total_taxes_and_charges": "0"
+		},
+		"Material Request Item": {
+			"amount": "0"
+		},
+		"Purchase Receipt": {
+			"base_total": "0",
+			"base_net_total": "0",
+			"total": "0",
+			"net_total": "0",
+			"base_taxes_and_charges_added": "0",
+			"base_taxes_and_charges_deducted": "0",
+			"base_total_taxes_and_charges": "0",
+			"taxes_and_charges_added": "0",
+			"taxes_and_charges_deducted": "0",
+			"total_taxes_and_charges": "0",
+			"base_discount_amount": "0",
+			"discount_amount": "0",
+			"base_grand_total": "0",
+			"base_rounding_adjustment": "0",
+			"base_rounded_total": "0",
+			"grand_total": "0",
+			"rounding_adjustment": "0",
+			"rounded_total": "0",
+			"tax_withholding_net_total": "0",
+			"base_tax_withholding_net_total": "0"
+		},
+		"Purchase Receipt Item": {
+			"amount": "0",
+			"base_amount": "0",
+			"net_amount": "0",
+			"base_net_amount": "0",
+			"billed_amt": "0",
+			"landed_cost_voucher_amount": "0",
+			"rm_supp_cost": "0",
+			"item_tax_amount": "0",
+			"distributed_discount_amount": "0",
+			"amount_difference_with_purchase_invoice": "0"
+		},
+		"Quick Stock Balance": {
+			"value": "0"
+		},
+		"Shipment": {
+			"value_of_goods": "0",
+			"shipment_amount": "0"
+		},
+		"Shipment Delivery Note": {
+			"grand_total": "0"
+		},
+		"Stock Entry": {
+			"total_incoming_value": "0",
+			"total_outgoing_value": "0",
+			"value_difference": "0",
+			"total_additional_costs": "0",
+			"total_amount": "0"
+		},
+		"Stock Entry Detail": {
+			"basic_amount": "0",
+			"additional_cost": "0",
+			"amount": "0"
+		},
+		"Stock Ledger Entry": {
+			"stock_value": "0",
+			"stock_value_difference": "0"
+		},
+		"Stock Reconciliation": {
+			"difference_amount": "0"
+		},
+		"Stock Reconciliation Item": {
+			"amount": "0",
+			"current_amount": "0",
+			"amount_difference": "0"
+		},
+		"Subcontracting Order": {
+			"total": "0",
+			"total_additional_costs": "0"
+		},
+		"Subcontracting Order Item": {
+			"amount": "0"
+		},
+		"Subcontracting Order Service Item": {
+			"amount": "0"
+		},
+		"Subcontracting Order Supplied Item": {
+			"amount": "0"
+		},
+		"Subcontracting Receipt": {
+			"total": "0",
+			"total_additional_costs": "0"
+		},
+		"Subcontracting Receipt Item": {
+			"amount": "0",
+			"rm_supp_cost": "0"
+		},
+		"Subcontracting Receipt Supplied Item": {
+			"amount": "0"
+		}
+	},
+	"length": {
+		"Opening Invoice Creation Tool Item": {
+			"item_name": 500
+		},
+		"POS Invoice Item": {
+			"item_name": 500
+		},
+		"Purchase Invoice Item": {
+			"item_name": 500
+		},
+		"Sales Invoice Item": {
+			"item_name": 500
+		},
+		"Asset": {
+			"item_name": 500
+		},
+		"Asset Capitalization Asset Item": {
+			"item_name": 500
+		},
+		"Asset Capitalization Service Item": {
+			"item_name": 500
+		},
+		"Asset Capitalization Stock Item": {
+			"item_name": 500
+		},
+		"Asset Maintenance": {
+			"item_name": 500
+		},
+		"Asset Maintenance Log": {
+			"item_name": 500
+		},
+		"Purchase Order Item": {
+			"item_name": 500
+		},
+		"Purchase Receipt Item Supplied": {
+			"item_name": 500
+		},
+		"Request for Quotation Item": {
+			"item_name": 500
+		},
+		"Supplier Quotation Item": {
+			"item_name": 500
+		},
+		"Opportunity Item": {
+			"item_name": 500
+		},
+		"Maintenance Schedule Detail": {
+			"item_name": 500
+		},
+		"Maintenance Schedule Item": {
+			"item_name": 500
+		},
+		"Maintenance Visit Purpose": {
+			"item_name": 500
+		},
+		"Blanket Order Item": {
+			"item_name": 500
+		},
+		"BOM": {
+			"item_name": 500
+		},
+		"BOM Creator": {
+			"item_name": 500
+		},
+		"BOM Creator Item": {
+			"item_name": 500
+		},
+		"BOM Explosion Item": {
+			"item_name": 500
+		},
+		"BOM Item": {
+			"item_name": 500
+		},
+		"BOM Scrap Item": {
+			"item_name": 500
+		},
+		"BOM Website Item": {
+			"item_name": 500
+		},
+		"Job Card": {
+			"item_name": 500
+		},
+		"Job Card Item": {
+			"item_name": 500
+		},
+		"Job Card Scrap Item": {
+			"item_name": 500
+		},
+		"Material Request Plan Item": {
+			"item_name": 500
+		},
+		"Production Plan Sub Assembly Item": {
+			"item_name": 500
+		},
+		"Work Order": {
+			"item_name": 500
+		},
+		"Work Order Item": {
+			"item_name": 500
+		},
+		"Quotation Item": {
+			"item_name": 500
+		},
+		"Sales Order Item": {
+			"item_name": 500
+		},
+		"Batch": {
+			"item_name": 500
+		},
+		"Delivery Note Item": {
+			"item_name": 500
+		},
+		"Item": {
+			"item_name": 500
+		},
+		"Item Alternative": {
+			"item_name": 500
+		},
+		"Item Manufacturer": {
+			"item_name": 500
+		},
+		"Item Price": {
+			"item_name": 500
+		},
+		"Material Request Item": {
+			"item_name": 500
+		},
+		"Packed Item": {
+			"item_name": 500
+		},
+		"Packing Slip Item": {
+			"item_name": 500
+		},
+		"Pick List Item": {
+			"item_name": 500
+		},
+		"Purchase Receipt Item": {
+			"item_name": 500
+		},
+		"Putaway Rule": {
+			"item_name": 500
+		},
+		"Quality Inspection": {
+			"item_name": 500
+		},
+		"Quick Stock Balance": {
+			"item_name": 500
+		},
+		"Serial and Batch Bundle": {
+			"item_name": 500
+		},
+		"Serial No": {
+			"item_name": 500
+		},
+		"Stock Entry Detail": {
+			"item_name": 500
+		},
+		"Stock Reconciliation Item": {
+			"item_name": 500
+		},
+		"Subcontracting Order Item": {
+			"item_name": 500
+		},
+		"Subcontracting Order Service Item": {
+			"item_name": 500
+		},
+		"Subcontracting Receipt Item": {
+			"item_name": 500
+		},
+		"Subcontracting Receipt Supplied Item": {
+			"item_name": 500
+		},
+		"Warranty Claim": {
+			"item_name": 500
+		}
+	}
+}

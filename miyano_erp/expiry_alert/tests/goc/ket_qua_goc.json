@@ -1,0 +1,619 @@
+{
+ "H01 báo cáo không lọc": {
+  "ok": {
+   "cot": [
+    {
+     "fieldname": "muc_do",
+     "fieldtype": "Data",
+     "label": "Mức độ",
+     "options": null,
+     "width": 190
+    },
+    {
+     "fieldname": "item_code",
+     "fieldtype": "Link",
+     "label": "Mã hàng",
+     "options": "Item",
+     "width": 130
+    },
+    {
+     "fieldname": "item_name",
+     "fieldtype": "Data",
+     "label": "Tên hàng",
+     "options": null,
+     "width": 260
+    },
+    {
+     "fieldname": "batch_no",
+     "fieldtype": "Link",
+     "label": "Số lô",
+     "options": "Batch",
+     "width": 130
+    },
+    {
+     "fieldname": "warehouse",
+     "fieldtype": "Link",
+     "label": "Kho",
+     "options": "Warehouse",
+     "width": 170
+    },
+    {
+     "fieldname": "qty",
+     "fieldtype": "Float",
+     "label": "Tồn",
+     "options": null,
+     "width": 80
+    },
+    {
+     "fieldname": "uom",
+     "fieldtype": "Data",
+     "label": "ĐVT",
+     "options": null,
+     "width": 70
+    },
+    {
+     "fieldname": "expiry_date",
+     "fieldtype": "Date",
+     "label": "Hạn dùng",
+     "options": null,
+     "width": 100
+    },
+    {
+     "fieldname": "days_left",
+     "fieldtype": "Int",
+     "label": "Còn (ngày)",
+     "options": null,
+     "width": 90
+    },
+    {
+     "fieldname": "months_left",
+     "fieldtype": "Float",
+     "label": "Còn (tháng)",
+     "options": null,
+     "width": 90
+    },
+    {
+     "fieldname": "nguong",
+     "fieldtype": "Int",
+     "label": "Ngưỡng (tháng)",
+     "options": null,
+     "width": 100
+    },
+    {
+     "fieldname": "nguon_nguong",
+     "fieldtype": "Data",
+     "label": "Ngưỡng theo",
+     "options": null,
+     "width": 100
+    },
+    {
+     "fieldname": "item_group",
+     "fieldtype": "Link",
+     "label": "Nhóm hàng",
+     "options": "Item Group",
+     "width": 200
+    }
+   ],
+   "dong": [
+    {
+     "batch_no": "L-B1",
+     "days_left": -7,
+     "expiry_date": "2026-11-30",
+     "item_code": "HSD-B",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng B",
+     "months_left": -0.2,
+     "muc_do": "1. Đã hết hạn",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 7.456,
+     "uom": "Nos",
+     "warehouse": "Finished Goods - M"
+    },
+    {
+     "batch_no": "L-B1",
+     "days_left": -7,
+     "expiry_date": "2026-11-30",
+     "item_code": "HSD-B",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng B",
+     "months_left": -0.2,
+     "muc_do": "1. Đã hết hạn",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 1.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    },
+    {
+     "batch_no": "L-E1",
+     "days_left": 25,
+     "expiry_date": "2027-01-01",
+     "item_code": "HSD-E",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng E <5ml> & Co",
+     "months_left": 0.8,
+     "muc_do": "2. Khẩn (dưới 3 tháng)",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 3.0,
+     "uom": "Nos",
+     "warehouse": "Finished Goods - M"
+    },
+    {
+     "batch_no": "L-E1",
+     "days_left": 25,
+     "expiry_date": "2027-01-01",
+     "item_code": "HSD-E",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng E <5ml> & Co",
+     "months_left": 0.8,
+     "muc_do": "2. Khẩn (dưới 3 tháng)",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 6.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    },
+    {
+     "batch_no": "L-A1",
+     "days_left": 44,
+     "expiry_date": "2027-01-20",
+     "item_code": "HSD-A",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng A",
+     "months_left": 1.5,
+     "muc_do": "2. Khẩn (dưới 3 tháng)",
+     "nguon_nguong": "Mã hàng",
+     "nguong": 2,
+     "qty": 10.0,
+     "uom": "Nos",
+     "warehouse": "Finished Goods - M"
+    },
+    {
+     "batch_no": "L-D1",
+     "days_left": 75,
+     "expiry_date": "2027-02-20",
+     "item_code": "HSD-D",
+     "item_group": "HSD Nhóm riêng",
+     "item_name": "Hàng D",
+     "months_left": 2.5,
+     "muc_do": "2. Khẩn (dưới 3 tháng)",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 3,
+     "qty": 6.0,
+     "uom": "Nos",
+     "warehouse": "Finished Goods - M"
+    },
+    {
+     "batch_no": "L-B2",
+     "days_left": 129,
+     "expiry_date": "2027-04-15",
+     "item_code": "HSD-B",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng B",
+     "months_left": 4.3,
+     "muc_do": "3. Dưới ngưỡng 6 tháng",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 5.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    },
+    {
+     "batch_no": "L-C1",
+     "days_left": 298,
+     "expiry_date": "2027-10-01",
+     "item_code": "HSD-C",
+     "item_group": "HSD Nhóm con",
+     "item_name": "Hàng C",
+     "months_left": 9.9,
+     "muc_do": "3. Dưới ngưỡng 12 tháng",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 12,
+     "qty": 25.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    }
+   ]
+  },
+  "thu": []
+ },
+ "H02 báo cáo lọc theo kho": {
+  "ok": {
+   "cot": [
+    {
+     "fieldname": "muc_do",
+     "fieldtype": "Data",
+     "label": "Mức độ",
+     "options": null,
+     "width": 190
+    },
+    {
+     "fieldname": "item_code",
+     "fieldtype": "Link",
+     "label": "Mã hàng",
+     "options": "Item",
+     "width": 130
+    },
+    {
+     "fieldname": "item_name",
+     "fieldtype": "Data",
+     "label": "Tên hàng",
+     "options": null,
+     "width": 260
+    },
+    {
+     "fieldname": "batch_no",
+     "fieldtype": "Link",
+     "label": "Số lô",
+     "options": "Batch",
+     "width": 130
+    },
+    {
+     "fieldname": "warehouse",
+     "fieldtype": "Link",
+     "label": "Kho",
+     "options": "Warehouse",
+     "width": 170
+    },
+    {
+     "fieldname": "qty",
+     "fieldtype": "Float",
+     "label": "Tồn",
+     "options": null,
+     "width": 80
+    },
+    {
+     "fieldname": "uom",
+     "fieldtype": "Data",
+     "label": "ĐVT",
+     "options": null,
+     "width": 70
+    },
+    {
+     "fieldname": "expiry_date",
+     "fieldtype": "Date",
+     "label": "Hạn dùng",
+     "options": null,
+     "width": 100
+    },
+    {
+     "fieldname": "days_left",
+     "fieldtype": "Int",
+     "label": "Còn (ngày)",
+     "options": null,
+     "width": 90
+    },
+    {
+     "fieldname": "months_left",
+     "fieldtype": "Float",
+     "label": "Còn (tháng)",
+     "options": null,
+     "width": 90
+    },
+    {
+     "fieldname": "nguong",
+     "fieldtype": "Int",
+     "label": "Ngưỡng (tháng)",
+     "options": null,
+     "width": 100
+    },
+    {
+     "fieldname": "nguon_nguong",
+     "fieldtype": "Data",
+     "label": "Ngưỡng theo",
+     "options": null,
+     "width": 100
+    },
+    {
+     "fieldname": "item_group",
+     "fieldtype": "Link",
+     "label": "Nhóm hàng",
+     "options": "Item Group",
+     "width": 200
+    }
+   ],
+   "dong": [
+    {
+     "batch_no": "L-B1",
+     "days_left": -7,
+     "expiry_date": "2026-11-30",
+     "item_code": "HSD-B",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng B",
+     "months_left": -0.2,
+     "muc_do": "1. Đã hết hạn",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 1.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    },
+    {
+     "batch_no": "L-E1",
+     "days_left": 25,
+     "expiry_date": "2027-01-01",
+     "item_code": "HSD-E",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng E <5ml> & Co",
+     "months_left": 0.8,
+     "muc_do": "2. Khẩn (dưới 3 tháng)",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 6.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    },
+    {
+     "batch_no": "L-B2",
+     "days_left": 129,
+     "expiry_date": "2027-04-15",
+     "item_code": "HSD-B",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng B",
+     "months_left": 4.3,
+     "muc_do": "3. Dưới ngưỡng 6 tháng",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 5.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    },
+    {
+     "batch_no": "L-C1",
+     "days_left": 298,
+     "expiry_date": "2027-10-01",
+     "item_code": "HSD-C",
+     "item_group": "HSD Nhóm con",
+     "item_name": "Hàng C",
+     "months_left": 9.9,
+     "muc_do": "3. Dưới ngưỡng 12 tháng",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 12,
+     "qty": 25.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    }
+   ]
+  },
+  "thu": []
+ },
+ "H03 báo cáo lọc theo nhóm hàng": {
+  "ok": {
+   "cot": [
+    {
+     "fieldname": "muc_do",
+     "fieldtype": "Data",
+     "label": "Mức độ",
+     "options": null,
+     "width": 190
+    },
+    {
+     "fieldname": "item_code",
+     "fieldtype": "Link",
+     "label": "Mã hàng",
+     "options": "Item",
+     "width": 130
+    },
+    {
+     "fieldname": "item_name",
+     "fieldtype": "Data",
+     "label": "Tên hàng",
+     "options": null,
+     "width": 260
+    },
+    {
+     "fieldname": "batch_no",
+     "fieldtype": "Link",
+     "label": "Số lô",
+     "options": "Batch",
+     "width": 130
+    },
+    {
+     "fieldname": "warehouse",
+     "fieldtype": "Link",
+     "label": "Kho",
+     "options": "Warehouse",
+     "width": 170
+    },
+    {
+     "fieldname": "qty",
+     "fieldtype": "Float",
+     "label": "Tồn",
+     "options": null,
+     "width": 80
+    },
+    {
+     "fieldname": "uom",
+     "fieldtype": "Data",
+     "label": "ĐVT",
+     "options": null,
+     "width": 70
+    },
+    {
+     "fieldname": "expiry_date",
+     "fieldtype": "Date",
+     "label": "Hạn dùng",
+     "options": null,
+     "width": 100
+    },
+    {
+     "fieldname": "days_left",
+     "fieldtype": "Int",
+     "label": "Còn (ngày)",
+     "options": null,
+     "width": 90
+    },
+    {
+     "fieldname": "months_left",
+     "fieldtype": "Float",
+     "label": "Còn (tháng)",
+     "options": null,
+     "width": 90
+    },
+    {
+     "fieldname": "nguong",
+     "fieldtype": "Int",
+     "label": "Ngưỡng (tháng)",
+     "options": null,
+     "width": 100
+    },
+    {
+     "fieldname": "nguon_nguong",
+     "fieldtype": "Data",
+     "label": "Ngưỡng theo",
+     "options": null,
+     "width": 100
+    },
+    {
+     "fieldname": "item_group",
+     "fieldtype": "Link",
+     "label": "Nhóm hàng",
+     "options": "Item Group",
+     "width": 200
+    }
+   ],
+   "dong": [
+    {
+     "batch_no": "L-B1",
+     "days_left": -7,
+     "expiry_date": "2026-11-30",
+     "item_code": "HSD-B",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng B",
+     "months_left": -0.2,
+     "muc_do": "1. Đã hết hạn",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 7.456,
+     "uom": "Nos",
+     "warehouse": "Finished Goods - M"
+    },
+    {
+     "batch_no": "L-B1",
+     "days_left": -7,
+     "expiry_date": "2026-11-30",
+     "item_code": "HSD-B",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng B",
+     "months_left": -0.2,
+     "muc_do": "1. Đã hết hạn",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 1.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    },
+    {
+     "batch_no": "L-E1",
+     "days_left": 25,
+     "expiry_date": "2027-01-01",
+     "item_code": "HSD-E",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng E <5ml> & Co",
+     "months_left": 0.8,
+     "muc_do": "2. Khẩn (dưới 3 tháng)",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 3.0,
+     "uom": "Nos",
+     "warehouse": "Finished Goods - M"
+    },
+    {
+     "batch_no": "L-E1",
+     "days_left": 25,
+     "expiry_date": "2027-01-01",
+     "item_code": "HSD-E",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng E <5ml> & Co",
+     "months_left": 0.8,
+     "muc_do": "2. Khẩn (dưới 3 tháng)",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 6.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    },
+    {
+     "batch_no": "L-A1",
+     "days_left": 44,
+     "expiry_date": "2027-01-20",
+     "item_code": "HSD-A",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng A",
+     "months_left": 1.5,
+     "muc_do": "2. Khẩn (dưới 3 tháng)",
+     "nguon_nguong": "Mã hàng",
+     "nguong": 2,
+     "qty": 10.0,
+     "uom": "Nos",
+     "warehouse": "Finished Goods - M"
+    },
+    {
+     "batch_no": "L-B2",
+     "days_left": 129,
+     "expiry_date": "2027-04-15",
+     "item_code": "HSD-B",
+     "item_group": "HSD Nhóm thường",
+     "item_name": "Hàng B",
+     "months_left": 4.3,
+     "muc_do": "3. Dưới ngưỡng 6 tháng",
+     "nguon_nguong": "Nhóm hàng",
+     "nguong": 6,
+     "qty": 5.0,
+     "uom": "Nos",
+     "warehouse": "Goods In Transit - M"
+    }
+   ]
+  },
+  "thu": []
+ },
+ "H04 số trên thẻ": {
+  "ok": 8,
+  "thu": []
+ },
+ "H05 lịch gửi email và chuông": {
+  "ok": [
+   {
+    "email_content": "<p>Kính gửi Phòng Bán hàng và Phòng Kho vận – Cung ứng,</p><p>Hệ thống ERP phát hiện <b>8 lô hàng</b> còn tồn kho có hạn dùng còn lại thấp hơn ngưỡng tối thiểu: <b style=\"color:#b00020;\">2 đã hết hạn</b>, <b style=\"color:#c25e00;\">4 khẩn (dưới 3 tháng)</b>, <b>2 dưới ngưỡng</b>. Đề nghị lên kế hoạch ưu tiên xuất bán / xử lý các lô này.</p><table border=\"1\" cellpadding=\"4\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:12px;\"><tbody><tr style=\"background:#e9ecef;\"><th>#</th><th>Mức độ</th><th>Mã hàng</th><th>Tên hàng</th><th>Số lô</th><th>Kho</th><th>Tồn</th><th>Hạn dùng</th><th>Còn (tháng)</th><th>Ngưỡng (tháng)</th></tr><tr style=\"background:#f8d7da;\"><td>1</td><td>Đã hết hạn</td><td>HSD-B</td><td>Hàng B</td><td>L-B1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">7.46 Nos</td><td>30/11/2026</td><td style=\"text-align:right;\">-0.2</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#f8d7da;\"><td>2</td><td>Đã hết hạn</td><td>HSD-B</td><td>Hàng B</td><td>L-B1</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">1.0 Nos</td><td>30/11/2026</td><td style=\"text-align:right;\">-0.2</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#ffe5b4;\"><td>3</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-E</td><td>Hàng E &lt;5ml&gt; &amp; Co</td><td>L-E1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">3.0 Nos</td><td>01/01/2027</td><td style=\"text-align:right;\">0.8</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#ffe5b4;\"><td>4</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-E</td><td>Hàng E &lt;5ml&gt; &amp; Co</td><td>L-E1</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">6.0 Nos</td><td>01/01/2027</td><td style=\"text-align:right;\">0.8</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#ffe5b4;\"><td>5</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-A</td><td>Hàng A</td><td>L-A1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">10.0 Nos</td><td>20/01/2027</td><td style=\"text-align:right;\">1.5</td><td style=\"text-align:right;\">2</td></tr><tr style=\"background:#ffe5b4;\"><td>6</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-D</td><td>Hàng D</td><td>L-D1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">6.0 Nos</td><td>20/02/2027</td><td style=\"text-align:right;\">2.5</td><td style=\"text-align:right;\">3</td></tr><tr style=\"background:#fff8d6;\"><td>7</td><td>Dưới ngưỡng 6 tháng</td><td>HSD-B</td><td>Hàng B</td><td>L-B2</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">5.0 Nos</td><td>15/04/2027</td><td style=\"text-align:right;\">4.3</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#fff8d6;\"><td>8</td><td>Dưới ngưỡng 12 tháng</td><td>HSD-C</td><td>Hàng C</td><td>L-C1</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">25.0 Nos</td><td>01/10/2027</td><td style=\"text-align:right;\">9.9</td><td style=\"text-align:right;\">12</td></tr></tbody></table><p>Xem chi tiết, lọc theo kho/nhóm hàng: <a href=\"https://erp.miyano.com.vn/app/query-report/Lô hàng sắp hết hạn\">Báo cáo Lô hàng sắp hết hạn</a></p><p style=\"color:#888;font-size:11px;\">Ngưỡng khai báo tại trường 'HSD tối thiểu khi xuất (tháng)' trên Mã hàng hoặc Nhóm hàng (mặc định 6 tháng). Email tự động lúc 7h00 thứ 2 và thứ 5.</p>",
+    "for_user": "ai.agent@miyano.com.vn",
+    "link": "/app/query-report/Lô hàng sắp hết hạn",
+    "subject": "Cảnh báo hạn dùng: 8 lô cần ưu tiên xuất (2 hết hạn, 4 khẩn, 2 dưới ngưỡng)",
+    "type": "Alert"
+   },
+   {
+    "email_content": "<p>Kính gửi Phòng Bán hàng và Phòng Kho vận – Cung ứng,</p><p>Hệ thống ERP phát hiện <b>8 lô hàng</b> còn tồn kho có hạn dùng còn lại thấp hơn ngưỡng tối thiểu: <b style=\"color:#b00020;\">2 đã hết hạn</b>, <b style=\"color:#c25e00;\">4 khẩn (dưới 3 tháng)</b>, <b>2 dưới ngưỡng</b>. Đề nghị lên kế hoạch ưu tiên xuất bán / xử lý các lô này.</p><table border=\"1\" cellpadding=\"4\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:12px;\"><tbody><tr style=\"background:#e9ecef;\"><th>#</th><th>Mức độ</th><th>Mã hàng</th><th>Tên hàng</th><th>Số lô</th><th>Kho</th><th>Tồn</th><th>Hạn dùng</th><th>Còn (tháng)</th><th>Ngưỡng (tháng)</th></tr><tr style=\"background:#f8d7da;\"><td>1</td><td>Đã hết hạn</td><td>HSD-B</td><td>Hàng B</td><td>L-B1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">7.46 Nos</td><td>30/11/2026</td><td style=\"text-align:right;\">-0.2</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#f8d7da;\"><td>2</td><td>Đã hết hạn</td><td>HSD-B</td><td>Hàng B</td><td>L-B1</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">1.0 Nos</td><td>30/11/2026</td><td style=\"text-align:right;\">-0.2</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#ffe5b4;\"><td>3</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-E</td><td>Hàng E &lt;5ml&gt; &amp; Co</td><td>L-E1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">3.0 Nos</td><td>01/01/2027</td><td style=\"text-align:right;\">0.8</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#ffe5b4;\"><td>4</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-E</td><td>Hàng E &lt;5ml&gt; &amp; Co</td><td>L-E1</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">6.0 Nos</td><td>01/01/2027</td><td style=\"text-align:right;\">0.8</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#ffe5b4;\"><td>5</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-A</td><td>Hàng A</td><td>L-A1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">10.0 Nos</td><td>20/01/2027</td><td style=\"text-align:right;\">1.5</td><td style=\"text-align:right;\">2</td></tr><tr style=\"background:#ffe5b4;\"><td>6</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-D</td><td>Hàng D</td><td>L-D1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">6.0 Nos</td><td>20/02/2027</td><td style=\"text-align:right;\">2.5</td><td style=\"text-align:right;\">3</td></tr><tr style=\"background:#fff8d6;\"><td>7</td><td>Dưới ngưỡng 6 tháng</td><td>HSD-B</td><td>Hàng B</td><td>L-B2</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">5.0 Nos</td><td>15/04/2027</td><td style=\"text-align:right;\">4.3</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#fff8d6;\"><td>8</td><td>Dưới ngưỡng 12 tháng</td><td>HSD-C</td><td>Hàng C</td><td>L-C1</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">25.0 Nos</td><td>01/10/2027</td><td style=\"text-align:right;\">9.9</td><td style=\"text-align:right;\">12</td></tr></tbody></table><p>Xem chi tiết, lọc theo kho/nhóm hàng: <a href=\"https://erp.miyano.com.vn/app/query-report/Lô hàng sắp hết hạn\">Báo cáo Lô hàng sắp hết hạn</a></p><p style=\"color:#888;font-size:11px;\">Ngưỡng khai báo tại trường 'HSD tối thiểu khi xuất (tháng)' trên Mã hàng hoặc Nhóm hàng (mặc định 6 tháng). Email tự động lúc 7h00 thứ 2 và thứ 5.</p>",
+    "for_user": "hsd.ban@example.com",
+    "link": "/app/query-report/Lô hàng sắp hết hạn",
+    "subject": "Cảnh báo hạn dùng: 8 lô cần ưu tiên xuất (2 hết hạn, 4 khẩn, 2 dưới ngưỡng)",
+    "type": "Alert"
+   },
+   {
+    "email_content": "<p>Kính gửi Phòng Bán hàng và Phòng Kho vận – Cung ứng,</p><p>Hệ thống ERP phát hiện <b>8 lô hàng</b> còn tồn kho có hạn dùng còn lại thấp hơn ngưỡng tối thiểu: <b style=\"color:#b00020;\">2 đã hết hạn</b>, <b style=\"color:#c25e00;\">4 khẩn (dưới 3 tháng)</b>, <b>2 dưới ngưỡng</b>. Đề nghị lên kế hoạch ưu tiên xuất bán / xử lý các lô này.</p><table border=\"1\" cellpadding=\"4\" cellspacing=\"0\" style=\"border-collapse:collapse;font-size:12px;\"><tbody><tr style=\"background:#e9ecef;\"><th>#</th><th>Mức độ</th><th>Mã hàng</th><th>Tên hàng</th><th>Số lô</th><th>Kho</th><th>Tồn</th><th>Hạn dùng</th><th>Còn (tháng)</th><th>Ngưỡng (tháng)</th></tr><tr style=\"background:#f8d7da;\"><td>1</td><td>Đã hết hạn</td><td>HSD-B</td><td>Hàng B</td><td>L-B1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">7.46 Nos</td><td>30/11/2026</td><td style=\"text-align:right;\">-0.2</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#f8d7da;\"><td>2</td><td>Đã hết hạn</td><td>HSD-B</td><td>Hàng B</td><td>L-B1</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">1.0 Nos</td><td>30/11/2026</td><td style=\"text-align:right;\">-0.2</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#ffe5b4;\"><td>3</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-E</td><td>Hàng E &lt;5ml&gt; &amp; Co</td><td>L-E1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">3.0 Nos</td><td>01/01/2027</td><td style=\"text-align:right;\">0.8</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#ffe5b4;\"><td>4</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-E</td><td>Hàng E &lt;5ml&gt; &amp; Co</td><td>L-E1</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">6.0 Nos</td><td>01/01/2027</td><td style=\"text-align:right;\">0.8</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#ffe5b4;\"><td>5</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-A</td><td>Hàng A</td><td>L-A1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">10.0 Nos</td><td>20/01/2027</td><td style=\"text-align:right;\">1.5</td><td style=\"text-align:right;\">2</td></tr><tr style=\"background:#ffe5b4;\"><td>6</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-D</td><td>Hàng D</td><td>L-D1</td><td>Finished Goods - M</td><td style=\"text-align:right;\">6.0 Nos</td><td>20/02/2027</td><td style=\"text-align:right;\">2.5</td><td style=\"text-align:right;\">3</td></tr><tr style=\"background:#fff8d6;\"><td>7</td><td>Dưới ngưỡng 6 tháng</td><td>HSD-B</td><td>Hàng B</td><td>L-B2</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">5.0 Nos</td><td>15/04/2027</td><td style=\"text-align:right;\">4.3</td><td style=\"text-align:right;\">6</td></tr><tr style=\"background:#fff8d6;\"><td>8</td><td>Dưới ngưỡng 12 tháng</td><td>HSD-C</td><td>Hàng C</td><td>L-C1</td><td>Goods In Transit - M</td><td style=\"text-align:right;\">25.0 Nos</td><td>01/10/2027</td><td style=\"text-align:right;\">9.9</td><td style=\"text-align:right;\">12</td></tr></tbody></table><p>Xem chi tiết, lọc theo kho/nhóm hàng: <a href=\"https://erp.miyano.com.vn/app/query-report/Lô hàng sắp hết hạn\">Báo cáo Lô hàng sắp hết hạn</a></p><p style=\"color:#888;font-size:11px;\">Ngưỡng khai báo tại trường 'HSD tối thiểu khi xuất (tháng)' trên Mã hàng hoặc Nhóm hàng (mặc định 6 tháng). Email tự động lúc 7h00 thứ 2 và thứ 5.</p>",
+    "for_user": "hsd.kho@example.com",
+    "link": "/app/query-report/Lô hàng sắp hết hạn",
+    "subject": "Cảnh báo hạn dùng: 8 lô cần ưu tiên xuất (2 hết hạn, 4 khẩn, 2 dưới ngưỡng)",
+    "type": "Alert"
+   }
+  ],
+  "thu": [
+   {
+    "nguoi_nhan": [
+     "hsd.ban@example.com",
+     "hsd.kho@example.com"
+    ],
+    "noi_dung": "<p>Kính gửi Phòng Bán hàng và Phòng Kho vận – Cung ứng,</p><p>Hệ thống ERP phát hiện <b>8 lô hàng</b> còn tồn kho có hạn dùng còn lại thấp hơn ngưỡng tối thiểu: <b style='color:#b00020'>2 đã hết hạn</b>, <b style='color:#c25e00'>4 khẩn (dưới 3 tháng)</b>, <b>2 dưới ngưỡng</b>. Đề nghị lên kế hoạch ưu tiên xuất bán / xử lý các lô này.</p><table border='1' cellpadding='4' cellspacing='0' style='border-collapse:collapse;font-size:12px'><tr style='background:#e9ecef'><th>#</th><th>Mức độ</th><th>Mã hàng</th><th>Tên hàng</th><th>Số lô</th><th>Kho</th><th>Tồn</th><th>Hạn dùng</th><th>Còn (tháng)</th><th>Ngưỡng (tháng)</th></tr><tr style='background:#f8d7da'><td>1</td><td>Đã hết hạn</td><td>HSD-B</td><td>Hàng B</td><td>L-B1</td><td>Finished Goods - M</td><td style='text-align:right'>7.46 Nos</td><td>30/11/2026</td><td style='text-align:right'>-0.2</td><td style='text-align:right'>6</td></tr><tr style='background:#f8d7da'><td>2</td><td>Đã hết hạn</td><td>HSD-B</td><td>Hàng B</td><td>L-B1</td><td>Goods In Transit - M</td><td style='text-align:right'>1.0 Nos</td><td>30/11/2026</td><td style='text-align:right'>-0.2</td><td style='text-align:right'>6</td></tr><tr style='background:#ffe5b4'><td>3</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-E</td><td>Hàng E &lt;5ml&gt; &amp; Co</td><td>L-E1</td><td>Finished Goods - M</td><td style='text-align:right'>3.0 Nos</td><td>01/01/2027</td><td style='text-align:right'>0.8</td><td style='text-align:right'>6</td></tr><tr style='background:#ffe5b4'><td>4</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-E</td><td>Hàng E &lt;5ml&gt; &amp; Co</td><td>L-E1</td><td>Goods In Transit - M</td><td style='text-align:right'>6.0 Nos</td><td>01/01/2027</td><td style='text-align:right'>0.8</td><td style='text-align:right'>6</td></tr><tr style='background:#ffe5b4'><td>5</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-A</td><td>Hàng A</td><td>L-A1</td><td>Finished Goods - M</td><td style='text-align:right'>10.0 Nos</td><td>20/01/2027</td><td style='text-align:right'>1.5</td><td style='text-align:right'>2</td></tr><tr style='background:#ffe5b4'><td>6</td><td>Khẩn (dưới 3 tháng)</td><td>HSD-D</td><td>Hàng D</td><td>L-D1</td><td>Finished Goods - M</td><td style='text-align:right'>6.0 Nos</td><td>20/02/2027</td><td style='text-align:right'>2.5</td><td style='text-align:right'>3</td></tr><tr style='background:#fff8d6'><td>7</td><td>Dưới ngưỡng 6 tháng</td><td>HSD-B</td><td>Hàng B</td><td>L-B2</td><td>Goods In Transit - M</td><td style='text-align:right'>5.0 Nos</td><td>15/04/2027</td><td style='text-align:right'>4.3</td><td style='text-align:right'>6</td></tr><tr style='background:#fff8d6'><td>8</td><td>Dưới ngưỡng 12 tháng</td><td>HSD-C</td><td>Hàng C</td><td>L-C1</td><td>Goods In Transit - M</td><td style='text-align:right'>25.0 Nos</td><td>01/10/2027</td><td style='text-align:right'>9.9</td><td style='text-align:right'>12</td></tr></table><p>Xem chi tiết, lọc theo kho/nhóm hàng: <a href='https://erp.miyano.com.vn/app/query-report/Lô hàng sắp hết hạn'>Báo cáo Lô hàng sắp hết hạn</a></p><p style='color:#888;font-size:11px'>Ngưỡng khai báo tại trường 'HSD tối thiểu khi xuất (tháng)' trên Mã hàng hoặc Nhóm hàng (mặc định 6 tháng). Email tự động lúc 7h00 thứ 2 và thứ 5.</p>",
+    "tieu_de": "[ERP] Cảnh báo hạn dùng: 8 lô hàng cần ưu tiên xuất (07/12/2026)"
+   }
+  ]
+ },
+ "H06 không còn lô nào: báo cáo trống, thẻ bằng 0, không gửi gì": {
+  "ok": {
+   "bao_cao": [],
+   "chuong": [],
+   "the_so": 0
+  },
+  "thu": []
+ }
+}

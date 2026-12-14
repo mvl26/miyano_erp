@@ -1,0 +1,267 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "field:category_name",
+ "creation": "2026-10-25 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "category_name",
+  "prefix",
+  "contract_group",
+  "default_party_type",
+  "cb1",
+  "is_framework",
+  "requires_items",
+  "is_recurring",
+  "disabled",
+  "sb2",
+  "reminder_days",
+  "default_manager",
+  "cb2",
+  "contract_template",
+  "print_format",
+  "sb3",
+  "description"
+ ],
+ "fields": [
+  {
+   "fieldname": "category_name",
+   "label": "Tên loại hợp đồng",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "prefix",
+   "label": "Tiền tố đánh số",
+   "fieldtype": "Data",
+   "reqd": 1,
+   "description": "Ví dụ HDK-M. Số hệ thống sẽ là Tiền tố-Năm-Số thứ tự",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "contract_group",
+   "label": "Nhóm hợp đồng",
+   "fieldtype": "Select",
+   "options": "Thương mại\nNhân sự\nVận hành văn phòng",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "default_party_type",
+   "label": "Đối tác mặc định",
+   "fieldtype": "Select",
+   "options": "\nCustomer\nSupplier\nEmployee",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "is_framework",
+   "label": "Là hợp đồng khung (bắt buộc gắn Thỏa thuận khung)",
+   "fieldtype": "Check",
+   "default": "0"
+  },
+  {
+   "fieldname": "requires_items",
+   "label": "Có danh mục hàng hóa",
+   "fieldtype": "Check",
+   "default": "0"
+  },
+  {
+   "fieldname": "is_recurring",
+   "label": "Thanh toán định kỳ",
+   "fieldtype": "Check",
+   "default": "0"
+  },
+  {
+   "fieldname": "disabled",
+   "label": "Ngừng sử dụng",
+   "fieldtype": "Check",
+   "default": "0"
+  },
+  {
+   "fieldname": "sb2",
+   "label": "Thiết lập mặc định",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "reminder_days",
+   "label": "Nhắc trước khi hết hạn (ngày)",
+   "fieldtype": "Int",
+   "default": "30"
+  },
+  {
+   "fieldname": "default_manager",
+   "label": "Người phụ trách mặc định",
+   "fieldtype": "Link",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "contract_template",
+   "label": "Mẫu điều khoản",
+   "fieldtype": "Link",
+   "options": "Contract Template"
+  },
+  {
+   "fieldname": "print_format",
+   "label": "Mẫu in",
+   "fieldtype": "Link",
+   "options": "Print Format"
+  },
+  {
+   "fieldname": "sb3",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "description",
+   "label": "Mô tả / phạm vi áp dụng",
+   "fieldtype": "Small Text"
+  }
+ ],
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-04 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Contract Management",
+ "name": "Contract Category",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "HR Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Purchase Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Purchase User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Sales Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Sales User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Accounts Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "HR User",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  },
+  {
+   "role": "Employee",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1,
+   "report": 1,
+   "export": 1,
+   "share": 1,
+   "print": 1,
+   "email": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

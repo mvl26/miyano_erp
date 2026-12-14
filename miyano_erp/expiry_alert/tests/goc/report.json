@@ -1,0 +1,75 @@
+{
+ "name": "Lô hàng sắp hết hạn",
+ "ref_doctype": "Batch",
+ "report_script": "# ===== Lô hàng sắp hết hạn - logic dùng chung =====\ndef get_expiry_rows():\n    DEFAULT_MONTHS = 6     # ngưỡng mặc định khi Mã hàng và Nhóm hàng đều để trống\n    URGENT_DAYS = 90       # dưới 90 ngày = Khẩn\n    today = frappe.utils.getdate(frappe.utils.nowdate())\n    stock = frappe.db.sql(\"\"\"\n        select x.batch_no, x.warehouse, sum(x.qty) as qty from (\n            select sbe.batch_no, sle.warehouse, sbe.qty as qty\n            from `tabStock Ledger Entry` sle\n            join `tabSerial and Batch Entry` sbe on sbe.parent = sle.serial_and_batch_bundle\n            where sle.is_cancelled = 0 and ifnull(sbe.batch_no, '') != ''\n            union all\n            select sle.batch_no, sle.warehouse, sle.actual_qty as qty\n            from `tabStock Ledger Entry` sle\n            where sle.is_cancelled = 0 and ifnull(sle.batch_no, '') != ''\n              and ifnull(sle.serial_and_batch_bundle, '') = ''\n        ) x\n        group by x.batch_no, x.warehouse\n        having sum(x.qty) > 0.0001\n    \"\"\", as_dict=True)\n    if not stock:\n        return []\n\n    batch_names = list(set([s.batch_no for s in stock]))\n    batches = {}\n    for b in frappe.get_all(\"Batch\", filters={\"name\": [\"in\", batch_names]},\n                            fields=[\"name\", \"item\", \"expiry_date\"], limit_page_length=0):\n        if b.expiry_date:\n            batches[b.name] = b\n    if not batches:\n        return []\n\n    item_codes = list(set([b.item for b in batches.values()]))\n    items = {}\n    for it in frappe.get_all(\"Item\", filters={\"name\": [\"in\", item_codes]},\n                             fields=[\"name\", \"item_name\", \"item_group\", \"stock_uom\", \"custom_hsd_toi_thieu_thang\"], limit_page_length=0):\n        items[it.name] = it\n\n    groups = {}\n    for g in frappe.get_all(\"Item Group\", fields=[\"name\", \"parent_item_group\", \"custom_hsd_toi_thieu_thang\"],\n                            limit_page_length=0):\n        groups[g.name] = g\n\n    def group_months(gname):\n        n = 0\n        while gname and n < 20:\n            g = groups.get(gname)\n            if not g:\n                break\n            if g.custom_hsd_toi_thieu_thang:\n                return g.custom_hsd_toi_thieu_thang\n            gname = g.parent_item_group\n            n += 1\n        return DEFAULT_MONTHS\n\n    rows = []\n    for s in stock:\n        b = batches.get(s.batch_no)\n        if not b:\n            continue\n        it = items.get(b.item) or {}\n        if it.get(\"custom_hsd_toi_thieu_thang\"):\n            months = it.get(\"custom_hsd_toi_thieu_thang\")\n            source = \"Mã hàng\"\n        else:\n            months = group_months(it.get(\"item_group\"))\n            source = \"Nhóm hàng\"\n        expiry = frappe.utils.getdate(b.expiry_date)\n        limit_date = frappe.utils.getdate(frappe.utils.add_months(today, months))\n        if expiry >= limit_date:\n            continue\n        days_left = frappe.utils.date_diff(expiry, today)\n        if days_left < 0:\n            level = \"1. Đã hết hạn\"\n        elif days_left < URGENT_DAYS:\n            level = \"2. Khẩn (dưới 3 tháng)\"\n        else:\n            level = \"3. Dưới ngưỡng %s tháng\" % months\n        rows.append({\n            \"muc_do\": level,\n            \"item_code\": b.item,\n            \"item_name\": it.get(\"item_name\"),\n            \"item_group\": it.get(\"item_group\"),\n            \"batch_no\": s.batch_no,\n            \"warehouse\": s.warehouse,\n            \"qty\": s.qty,\n            \"uom\": it.get(\"stock_uom\"),\n            \"expiry_date\": expiry,\n            \"days_left\": days_left,\n            \"months_left\": round(days_left / 30.0, 1),\n            \"nguong\": months,\n            \"nguon_nguong\": source,\n        })\n    rows = sorted(rows, key=lambda r: (r[\"days_left\"], r[\"item_code\"]))\n    return rows\n# ===== hết logic dùng chung =====\n\nrows = get_expiry_rows()\nif filters.get(\"warehouse\"):\n    rows = [r for r in rows if r[\"warehouse\"] == filters.get(\"warehouse\")]\nif filters.get(\"item_group\"):\n    rows = [r for r in rows if r[\"item_group\"] == filters.get(\"item_group\")]\n\ncolumns = [\n    {\"fieldname\": \"muc_do\", \"label\": \"Mức độ\", \"fieldtype\": \"Data\", \"width\": 190},\n    {\"fieldname\": \"item_code\", \"label\": \"Mã hàng\", \"fieldtype\": \"Link\", \"options\": \"Item\", \"width\": 130},\n    {\"fieldname\": \"item_name\", \"label\": \"Tên hàng\", \"fieldtype\": \"Data\", \"width\": 260},\n    {\"fieldname\": \"batch_no\", \"label\": \"Số lô\", \"fieldtype\": \"Link\", \"options\": \"Batch\", \"width\": 130},\n    {\"fieldname\": \"warehouse\", \"label\": \"Kho\", \"fieldtype\": \"Link\", \"options\": \"Warehouse\", \"width\": 170},\n    {\"fieldname\": \"qty\", \"label\": \"Tồn\", \"fieldtype\": \"Float\", \"width\": 80},\n    {\"fieldname\": \"uom\", \"label\": \"ĐVT\", \"fieldtype\": \"Data\", \"width\": 70},\n    {\"fieldname\": \"expiry_date\", \"label\": \"Hạn dùng\", \"fieldtype\": \"Date\", \"width\": 100},\n    {\"fieldname\": \"days_left\", \"label\": \"Còn (ngày)\", \"fieldtype\": \"Int\", \"width\": 90},\n    {\"fieldname\": \"months_left\", \"label\": \"Còn (tháng)\", \"fieldtype\": \"Float\", \"width\": 90},\n    {\"fieldname\": \"nguong\", \"label\": \"Ngưỡng (tháng)\", \"fieldtype\": \"Int\", \"width\": 100},\n    {\"fieldname\": \"nguon_nguong\", \"label\": \"Ngưỡng theo\", \"fieldtype\": \"Data\", \"width\": 100},\n    {\"fieldname\": \"item_group\", \"label\": \"Nhóm hàng\", \"fieldtype\": \"Link\", \"options\": \"Item Group\", \"width\": 200},\n]\ndata = columns, rows\n",
+ "filters": [
+  {
+   "default": null,
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Kho",
+   "mandatory": 0,
+   "options": "Warehouse",
+   "parent": "Lô hàng sắp hết hạn",
+   "parentfield": "filters",
+   "parenttype": "Report",
+   "wildcard_filter": 0
+  },
+  {
+   "default": null,
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "label": "Nhóm hàng",
+   "mandatory": 0,
+   "options": "Item Group",
+   "parent": "Lô hàng sắp hết hạn",
+   "parentfield": "filters",
+   "parenttype": "Report",
+   "wildcard_filter": 0
+  }
+ ],
+ "roles": [
+  {
+   "parent": "Lô hàng sắp hết hạn",
+   "parentfield": "roles",
+   "parenttype": "Report",
+   "role": "System Manager"
+  },
+  {
+   "parent": "Lô hàng sắp hết hạn",
+   "parentfield": "roles",
+   "parenttype": "Report",
+   "role": "Stock Manager"
+  },
+  {
+   "parent": "Lô hàng sắp hết hạn",
+   "parentfield": "roles",
+   "parenttype": "Report",
+   "role": "Stock User"
+  },
+  {
+   "parent": "Lô hàng sắp hết hạn",
+   "parentfield": "roles",
+   "parenttype": "Report",
+   "role": "Sales Manager"
+  },
+  {
+   "parent": "Lô hàng sắp hết hạn",
+   "parentfield": "roles",
+   "parenttype": "Report",
+   "role": "Sales User"
+  },
+  {
+   "parent": "Lô hàng sắp hết hạn",
+   "parentfield": "roles",
+   "parenttype": "Report",
+   "role": "Purchase Manager"
+  },
+  {
+   "parent": "Lô hàng sắp hết hạn",
+   "parentfield": "roles",
+   "parenttype": "Report",
+   "role": "Purchase User"
+  }
+ ]
+}
