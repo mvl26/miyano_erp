@@ -24,6 +24,8 @@ from miyano_erp.miyano_jira.doctype.jira_settings.jira_settings import (
 )
 
 DOCTYPE = "Jira Account"
+# cùng quy ước với `miyano_erp.access.scope.KHONG_Y_KIEN`
+KHONG_Y_KIEN: bool | None = True if int(frappe.__version__.split(".")[0]) >= 16 else None
 
 
 class JiraAccount(Document):
@@ -121,9 +123,12 @@ def query_conditions(user: str | None = None, doctype: str | None = None) -> str
 def has_permission(
 	doc, ptype: str | None = None, user: str | None = None, debug: bool = False
 ) -> bool | None:
-	"""False khi bản ghi của người khác; None để quyền theo vai trò quyết định."""
+	"""False khi bản ghi của người khác; còn lại để quyền theo vai trò quyết định.
+
+	"Không ý kiến" là None trên frappe v15 nhưng phải là True trên v16 (v16 coi None là từ chối).
+	"""
 	user = user or frappe.session.user
 	# bản ghi mới chưa có user: validate() chặn khai hộ
 	if user == "Administrator" or not doc.get("user") or doc.user == user:
-		return None
+		return KHONG_Y_KIEN
 	return False

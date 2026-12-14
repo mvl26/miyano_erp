@@ -11,7 +11,7 @@ from miyano_erp.access.permissions.validate import validate
 # DocTypes hooked by another access hook (not H8): H1 scopes Contract by party_type, not by [e]/[d].
 # Daily Uniform 5S Check: Miyano Office limits staff to their own checks (was a Permission Query
 # Server Script on the source site).
-OTHER_HOOK_OWNERS = {"Contract", "Daily Uniform 5S Check"}
+OTHER_HOOK_OWNERS = {"Contract", "Daily Uniform 5S Check", "Jira Account"}
 
 # DocType v16 đổi tên (tên cũ -> tên mới). Ma trận giữ cả hai cho tới khi production lên v16: tên cũ
 # vẫn có trên v15, thiếu trong ma trận thì validate báo lỗi và đồng bộ dừng.
