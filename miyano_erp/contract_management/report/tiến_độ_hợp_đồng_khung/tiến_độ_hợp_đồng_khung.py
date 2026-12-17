@@ -3,37 +3,48 @@
 """Tiến độ hợp đồng khung — chuyển nguyên từ Script Report cùng tên của site gốc."""
 
 import frappe
+from frappe import _
 
 
 def execute(filters=None):
 	filters = filters or {}
 	columns = [
 		{
-			"label": "Hợp đồng",
+			"label": _("Contract"),
 			"fieldname": "contract",
 			"fieldtype": "Link",
 			"options": "Contract",
 			"width": 160,
 		},
-		{"label": "Tiêu đề", "fieldname": "title", "fieldtype": "Data", "width": 220},
-		{"label": "Đối tác", "fieldname": "party", "fieldtype": "Data", "width": 200},
+		{"label": _("Title"), "fieldname": "title", "fieldtype": "Data", "width": 220},
+		{"label": _("Party"), "fieldname": "party", "fieldtype": "Data", "width": 200},
 		{
-			"label": "Thỏa thuận khung",
+			"label": _("Framework Agreement"),
 			"fieldname": "bo",
 			"fieldtype": "Link",
 			"options": "Blanket Order",
 			"width": 150,
 		},
-		{"label": "Hết hạn khung", "fieldname": "to_date", "fieldtype": "Date", "width": 100},
-		{"label": "Mặt hàng", "fieldname": "item", "fieldtype": "Link", "options": "Item", "width": 140},
-		{"label": "Tên hàng", "fieldname": "item_name", "fieldtype": "Data", "width": 200},
-		{"label": "SL khung", "fieldname": "qty", "fieldtype": "Float", "width": 90},
-		{"label": "Đơn giá", "fieldname": "rate", "fieldtype": "Currency", "width": 110},
-		{"label": "Đã đặt", "fieldname": "ordered", "fieldtype": "Float", "width": 90},
-		{"label": "Còn lại", "fieldname": "remaining", "fieldtype": "Float", "width": 90},
-		{"label": "% SL", "fieldname": "pct", "fieldtype": "Percent", "width": 80},
-		{"label": "Giá trị khung", "fieldname": "value", "fieldtype": "Currency", "width": 130},
-		{"label": "Giá trị đã đặt", "fieldname": "used_value", "fieldtype": "Currency", "width": 130},
+		{"label": _("Blanket Order Expiry"), "fieldname": "to_date", "fieldtype": "Date", "width": 100},
+		{"label": _("Item"), "fieldname": "item", "fieldtype": "Link", "options": "Item", "width": 140},
+		{"label": _("Goods Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 200},
+		{
+			"label": _("Blanket Qty", context="Blanket Order progress"),
+			"fieldname": "qty",
+			"fieldtype": "Float",
+			"width": 90,
+		},
+		{"label": _("Unit Price"), "fieldname": "rate", "fieldtype": "Currency", "width": 110},
+		{"label": _("Ordered"), "fieldname": "ordered", "fieldtype": "Float", "width": 90},
+		{"label": _("Remaining"), "fieldname": "remaining", "fieldtype": "Float", "width": 90},
+		{
+			"label": _("% Qty", context="Blanket Order progress"),
+			"fieldname": "pct",
+			"fieldtype": "Percent",
+			"width": 80,
+		},
+		{"label": _("Blanket Order Value"), "fieldname": "value", "fieldtype": "Currency", "width": 130},
+		{"label": _("Ordered Value"), "fieldname": "used_value", "fieldtype": "Currency", "width": 130},
 	]
 	f = {"docstatus": 1, "contract": ["is", "set"]}
 	if filters.get("contract"):

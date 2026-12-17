@@ -108,7 +108,7 @@ miyano_erp.warehouse_operations.in_nhan = (function () {
 					// kệ.
 					frappe.show_alert(
 						{
-							message: __("{0} nhãn không có ô (in 'VT —'): {1}.", [
+							message: __("{0} labels have no bin (printed as 'VT —'): {1}.", [
 								khong_co_o.length,
 								khong_co_o.join(", "),
 							]),
@@ -125,11 +125,9 @@ miyano_erp.warehouse_operations.in_nhan = (function () {
 					// không có gì giải thích — ô CŨNG ĐÃ BỊ CHỐT rồi (đã gọi
 					// `dat_o_in_tem`), nên "bấm lại cho chắc" vẫn không ra tem.
 					frappe.msgprint({
-						title: __("Trình duyệt chặn cửa sổ in"),
+						title: __("Browser Blocked the Print Window"),
 						message: __(
-							"Nhãn đã dựng xong nhưng trình duyệt không cho mở cửa sổ mới. Cho phép " +
-								"pop-up cho trang này rồi bấm lại — ô in trên tem đã được chốt nên " +
-								"lần in sau ra đúng tờ tem này."
+							"The label is ready, but the browser did not allow a new window to open. Allow pop-ups for this page and click again — the bin printed on the label has been locked, so the next print will produce this same label."
 						),
 						indicator: "red",
 					});

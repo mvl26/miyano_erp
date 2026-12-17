@@ -70,28 +70,36 @@ def _resolve_intake_target(item: dict, doc_type: dict, document_key: str) -> dic
 		if not company:
 			return None
 		scope_name = company
-		scope_label = f"Công ty {company}"
-		explain = f"Tờ này sẽ gắn vào Công ty {company} — mọi mặt hàng TBYT đều dùng chung."
+		scope_label = _("Company {0}").format(company)
+		explain = _(
+			"This document will be attached to Company {0} — shared by all medical device items."
+		).format(company)
 	elif scope_level == SCOPE_OWNER:
 		owner = frappe.db.get_value(AUTH_DOCTYPE, item["so_luu_hanh"], "chu_so_huu")
 		if not owner:
 			return None
 		scope_name = owner
-		scope_label = f"hãng {owner}"
-		explain = f"Tờ này sẽ gắn vào hãng {owner} — mọi mặt hàng của hãng đều dùng chung."
+		scope_label = _("manufacturer {0}").format(owner)
+		explain = _(
+			"This document will be attached to manufacturer {0} — shared by all of the manufacturer's items."
+		).format(owner)
 	elif scope_level == SCOPE_AUTHORIZATION:
 		auth = frappe.db.get_value(AUTH_DOCTYPE, item["so_luu_hanh"], ["name", "so_luu_hanh"], as_dict=True)
 		if not auth:
 			return None
 		scope_name = auth.name
 		so_that = auth.so_luu_hanh or auth.name
-		scope_label = f"số lưu hành {so_that}"
-		explain = f"Tờ này sẽ gắn vào số lưu hành {so_that} — mọi mặt hàng cùng số này đều dùng chung."
+		scope_label = _("marketing authorization number {0}").format(so_that)
+		explain = _(
+			"This document will be attached to marketing authorization number {0} — shared by all items with this number."
+		).format(so_that)
 	else:  # SCOPE_ITEM
 		ma = item["name"]
 		scope_name = ma
-		scope_label = f"mặt hàng {ma}"
-		explain = f"Tờ này sẽ gắn vào chính mặt hàng {ma} — không mặt hàng nào khác dùng chung được."
+		scope_label = _("item {0}").format(ma)
+		explain = _("This document will be attached to item {0} itself — no other item can share it.").format(
+			ma
+		)
 
 	return {
 		"document_key": document_key,
@@ -231,13 +239,17 @@ def attach_existing_to_item(item_code: str, document_name: str) -> dict:
 
 	item = _load_item_for_intake(item_code)
 	if not item:
-		frappe.throw(_("Mặt hàng này chưa có số lưu hành, không suy được chủ thể để gắn chứng từ."))
+		frappe.throw(
+			_(
+				"This item has no marketing authorization number yet, so the entity to attach the document to cannot be determined."
+			)
+		)
 
 	doc = frappe.get_doc("TBYT Regulatory Document", document_name)
 	doc_type = _get_doc_type(doc.document_type)
 	target = _resolve_intake_target(item, doc_type, doc.document_type) if doc_type else None
 	if not target:
-		frappe.throw(_("Không suy được chủ thể để gắn chứng từ này cho mặt hàng."))
+		frappe.throw(_("Cannot determine the entity to attach this document to for the item."))
 
 	already_covered = any(
 		row.scope_doctype == target["scope_doctype"] and row.scope_name == target["scope_name"]
@@ -248,7 +260,9 @@ def attach_existing_to_item(item_code: str, document_name: str) -> dict:
 
 	if not target["allows_multi"]:
 		frappe.throw(
-			_("Loại chứng từ {0} chỉ nhận một phạm vi, không gắn thêm được.").format(target["document_name"])
+			_("Document type {0} accepts only one scope; no more can be attached.").format(
+				target["document_name"]
+			)
 		)
 
 	existing_owners = {
@@ -261,8 +275,7 @@ def attach_existing_to_item(item_code: str, document_name: str) -> dict:
 	if existing_owners and target_owner not in existing_owners:
 		frappe.throw(
 			_(
-				"Tờ này đang gắn cho các số lưu hành của hãng {0}. Mặt hàng này thuộc hãng "
-				"{1}, không gắn chung được."
+				"This document is attached to marketing authorization numbers of manufacturer {0}. This item belongs to manufacturer {1}, so it cannot be attached to the same document."
 			).format(", ".join(sorted(existing_owners)), target_owner)
 		)
 
@@ -291,8 +304,7 @@ def attach_existing_to_item(item_code: str, document_name: str) -> dict:
 		label = label[:1].upper() + label[1:]
 		frappe.throw(
 			_(
-				"{0} đã có {1} đang hiệu lực: {2}. Nếu tờ mới thay thế tờ cũ, dùng biểu mẫu "
-				"đầy đủ và khai ô Thay thế cho."
+				"{0} already has an active {1}: {2}. If the new document replaces the old one, use the full form and fill in the Replaces field."
 			).format(label, target["document_name"], clash[0][0])
 		)
 
@@ -321,15 +333,19 @@ def create_document_for_item(
 
 	item = _load_item_for_intake(item_code)
 	if not item:
-		frappe.throw(_("Mặt hàng này chưa có số lưu hành, không suy được chủ thể để gắn chứng từ."))
+		frappe.throw(
+			_(
+				"This item has no marketing authorization number yet, so the entity to attach the document to cannot be determined."
+			)
+		)
 
 	doc_type = _get_doc_type(document_key)
 	if not doc_type:
-		frappe.throw(_("Không tìm thấy loại chứng từ {0}.").format(document_key))
+		frappe.throw(_("Document type {0} not found.").format(document_key))
 
 	target = _resolve_intake_target(item, doc_type, document_key)
 	if not target:
-		frappe.throw(_("Không suy được chủ thể để gắn chứng từ này cho mặt hàng."))
+		frappe.throw(_("Cannot determine the entity to attach this document to for the item."))
 
 	new_doc = frappe.new_doc("TBYT Regulatory Document")
 	new_doc.document_type = document_key

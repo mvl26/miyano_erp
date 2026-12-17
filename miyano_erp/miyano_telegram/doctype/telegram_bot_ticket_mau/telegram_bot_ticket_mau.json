@@ -16,25 +16,25 @@
    "fieldname": "team",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Team (để trống = mọi team)"
+   "label": "Team (Blank = All Teams)"
   },
   {
    "fieldname": "loai",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Loại ticket (để trống = mọi loại)"
+   "label": "Ticket Type (Blank = All Types)"
   },
   {
    "fieldname": "tu_khoa",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Từ khoá (vd TraceCore; nhiều từ cách dấu phẩy)"
+   "label": "Keywords (e.g. TraceCore; Separate with Commas)"
   },
   {
    "fieldname": "noi_dung",
    "fieldtype": "Small Text",
    "in_list_view": 1,
-   "label": "Yêu cầu chung gắn vào mục F",
+   "label": "Standard Requirement Added to Section F",
    "reqd": 1
   }
  ],

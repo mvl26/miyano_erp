@@ -202,7 +202,7 @@ class TestPricingGuard(PricingFixtures):
 	def test_t21_su_changing_so_rate_against_blanket_order_is_blocked(self):
 		bo = self.blanket_order(100)
 		doc = self.selling_doc("Sales Order", self.row(rate=90, blanket_order=bo))
-		self.assert_blocked(self.su, doc, "Dòng 1", self.item)
+		self.assert_blocked(self.su, doc, "Row 1", self.item)
 
 	def test_sm_may_change_the_rate(self):
 		require_rbac(self)
@@ -220,15 +220,15 @@ class TestPricingGuard(PricingFixtures):
 	def test_item_price_is_enforced_for_su(self):
 		self.item_price(100)
 		self.run_as(self.su, self.selling_doc("Quotation", self.row(rate=100)))
-		self.assert_blocked(self.su, self.selling_doc("Quotation", self.row(rate=120)), "Dòng 1", "120")
-		self.assert_blocked(self.su, self.selling_doc("Sales Invoice", self.row(rate=80)), "Dòng 1")
+		self.assert_blocked(self.su, self.selling_doc("Quotation", self.row(rate=120)), "Row 1", "120")
+		self.assert_blocked(self.su, self.selling_doc("Sales Invoice", self.row(rate=80)), "Row 1")
 
 	def test_several_bad_rows_are_listed_in_one_error(self):
 		self.item_price(100)
 		doc = self.selling_doc(
 			"Sales Order", self.row(rate=100), self.row(rate=70, idx=2), self.row(rate=60, idx=3)
 		)
-		self.assert_blocked(self.su, doc, "Dòng 2", "Dòng 3")
+		self.assert_blocked(self.su, doc, "Row 2", "Row 3")
 
 	def test_item_price_converts_from_stock_uom(self):
 		self.item_price(100)
@@ -274,7 +274,7 @@ class TestPricingGuard(PricingFixtures):
 		self.assertEqual(pricing_guard.expected_rate(doc, doc.items[0]), 150)
 		self.run_as(self.au, doc)  # AU, contract price ≠ price list: passes
 		edited = self.selling_doc("Sales Invoice", self.row(rate=140, so_detail=so_item))
-		self.assert_blocked(self.au, edited, "Dòng 1", "150")
+		self.assert_blocked(self.au, edited, "Row 1", "150")
 
 	def test_si_from_delivery_note_uses_the_dn_row(self):
 		dn = insert_parent("Delivery Note", customer=self.customer, docstatus=1)
@@ -342,7 +342,7 @@ class TestPricingGuard(PricingFixtures):
 		ok = self.selling_doc("Sales Invoice", self.row(rate=90, discount_percentage=10, so_detail=so_item))
 		self.run_as(self.au, ok)
 		bad = self.selling_doc("Sales Invoice", self.row(rate=90, discount_percentage=5, so_detail=so_item))
-		self.assert_blocked(self.au, bad, "Dòng 1", "chiết khấu")
+		self.assert_blocked(self.au, bad, "Row 1", "discount")
 
 	def test_source_row_rate_follows_the_uom(self):
 		so = insert_parent("Sales Order", customer=self.customer, docstatus=1)
@@ -420,28 +420,28 @@ class TestPricingGuard(PricingFixtures):
 		self.assertEqual(pricing_guard._fresh_rules(doc, doc.items[0]), {rule.name})
 		self.run_as(self.su, doc)
 		deeper = self.rule_row(rule.name, rate=50, price_list_rate=100, discount_percentage=50)
-		self.assert_blocked(self.su, self.selling_doc("Sales Order", deeper), "Dòng 1", "quy tắc giá", "90")
+		self.assert_blocked(self.su, self.selling_doc("Sales Order", deeper), "Row 1", "Pricing Rule", "90")
 
 	def test_rule_row_with_a_forged_price_list_rate_is_blocked(self):
 		# ERPNext keeps the client's price_list_rate and takes the rule's 10 % off it: 60 → 54
 		self.item_price(100)
 		rule = self.pricing_rule()
 		row = self.rule_row(rule.name, rate=54, price_list_rate=60, discount_percentage=10)
-		self.assert_blocked(self.su, self.selling_doc("Sales Order", row), "Dòng 1", "90")
+		self.assert_blocked(self.su, self.selling_doc("Sales Order", row), "Row 1", "90")
 
 	def test_rate_rule_sets_the_price(self):
 		self.item_price(100)
 		rule = self.pricing_rule(rate_or_discount="Rate", rate=80, discount_percentage=0)
 		self.run_as(self.su, self.selling_doc("Sales Order", self.rule_row(rule.name, rate=80)))
 		cheaper = self.rule_row(rule.name, rate=70, price_list_rate=70)
-		self.assert_blocked(self.su, self.selling_doc("Sales Order", cheaper), "Dòng 1", "80")
+		self.assert_blocked(self.su, self.selling_doc("Sales Order", cheaper), "Row 1", "80")
 
 	def test_rule_margin_is_applied_before_the_discount(self):
 		self.item_price(100)
 		rule = self.pricing_rule(margin_type="Percentage", margin_rate_or_amount=20)
 		self.run_as(self.su, self.selling_doc("Sales Order", self.rule_row(rule.name, rate=108)))
 		self.assert_blocked(
-			self.su, self.selling_doc("Sales Order", self.rule_row(rule.name, rate=90)), "Dòng 1", "108"
+			self.su, self.selling_doc("Sales Order", self.rule_row(rule.name, rate=90)), "Row 1", "108"
 		)
 
 	def test_discount_rule_without_item_price_is_not_checked(self):
@@ -454,20 +454,20 @@ class TestPricingGuard(PricingFixtures):
 		unrelated = self.pricing_rule(min_qty=1000)  # real rule, but a 1-unit row does not qualify
 		for rules in ([unrelated.name], ["PRLE-FORGED-0001"]):
 			doc = self.selling_doc("Sales Order", self.rule_row(*rules, rate=50))
-			self.assert_blocked(self.su, doc, "Dòng 1", "100")
+			self.assert_blocked(self.su, doc, "Row 1", "100")
 
 	def test_row_must_carry_exactly_the_applicable_rules(self):
 		self.item_price(100)
 		rule = self.pricing_rule()
 		extra = self.pricing_rule(min_qty=1000)
 		doc = self.selling_doc("Sales Order", self.rule_row(rule.name, extra.name, rate=50))
-		self.assert_blocked(self.su, doc, "Dòng 1")
+		self.assert_blocked(self.su, doc, "Row 1")
 
 	def test_rule_rows_are_checked_when_rules_are_ignored(self):
 		self.item_price(100)
 		rule = self.pricing_rule()
 		ignored = self.selling_doc("Sales Order", self.rule_row(rule.name, rate=50), ignore_pricing_rule=1)
-		self.assert_blocked(self.su, ignored, "Dòng 1")
+		self.assert_blocked(self.su, ignored, "Row 1")
 
 	def test_free_item_backed_by_an_applied_product_rule_is_skipped(self):
 		self.item_price(100)
@@ -488,14 +488,14 @@ class TestPricingGuard(PricingFixtures):
 		free = self.rule_row(
 			price_rule.name, rate=0, is_free_item=1, idx=2
 		)  # a Price rule gives nothing away
-		self.assert_blocked(self.su, self.selling_doc("Sales Order", paid, free), "Dòng 2")
+		self.assert_blocked(self.su, self.selling_doc("Sales Order", paid, free), "Row 2")
 		alone = self.rule_row("PRLE-FORGED-0001", rate=0, is_free_item=1)
-		self.assert_blocked(self.su, self.selling_doc("Sales Order", alone), "Dòng 1")
+		self.assert_blocked(self.su, self.selling_doc("Sales Order", alone), "Row 1")
 
 	def test_free_item_without_a_pricing_rule_is_checked(self):
 		self.item_price(100)
 		self.assert_blocked(
-			self.su, self.selling_doc("Sales Order", self.row(rate=0, is_free_item=1)), "Dòng 1"
+			self.su, self.selling_doc("Sales Order", self.row(rate=0, is_free_item=1)), "Row 1"
 		)
 
 	# -- T37: mvl_dung_gia_hd ------------------------------------------------------------------
@@ -545,7 +545,7 @@ class TestPricingGuard(PricingFixtures):
 		scaled = self.selling_doc(
 			"Sales Order", self.row(rate=1000, uom=self.other_uom, conversion_factor=10, blanket_order=bo)
 		)
-		self.assert_blocked(self.su, scaled, "Dòng 1")
+		self.assert_blocked(self.su, scaled, "Row 1")
 
 	def test_blanket_order_of_another_company_is_ignored(self):
 		bo = self.blanket_order(100)
@@ -750,7 +750,7 @@ class TestUpdateItemsPricing(PricingFixtures):
 	def assert_update_blocked(self, user, doctype, name, *trans_items):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			self.update_items(user, doctype, name, *trans_items)
-		self.assertIn("Dòng", str(ctx.exception))
+		self.assertIn("Row", str(ctx.exception))
 
 	def test_su_lowering_a_rate_is_blocked(self):
 		self.item_price(100)

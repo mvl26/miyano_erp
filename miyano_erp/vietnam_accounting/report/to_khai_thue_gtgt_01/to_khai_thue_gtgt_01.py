@@ -12,26 +12,27 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from miyano_erp.dich import N_
 from miyano_erp.miyano_einvoice.lookup import invoice_numbers_for
 from miyano_erp.vietnam_accounting.constants import INPUT_VAT_PREFIX, OUTPUT_VAT_PREFIX
 from miyano_erp.vietnam_accounting.utils import get_account_balances, sum_movement_by_prefix
 
-VERIFY_NOTE = _(
-	"⚠️ Bản nháp — Chỉ tiêu tờ khai 01/GTGT cần kế toán kiểm tra trước khi nộp. "
-	"Giả định khấu trừ toàn bộ thuế đầu vào."
+# Dịch lúc chạy: _() ở cấp module chỉ dịch một lần theo ngôn ngữ của lần nạp đầu.
+VERIFY_NOTE = N_(
+	"⚠️ Draft — The line items of VAT return 01/GTGT must be checked by the accountant before filing. Assumes all input VAT is deductible."
 )
 
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
-	return get_columns(), get_data(filters), VERIFY_NOTE
+	return get_columns(), get_data(filters), _(VERIFY_NOTE)
 
 
 def get_columns():
 	return [
-		{"label": _("Chỉ tiêu"), "fieldname": "chi_tieu", "fieldtype": "Data", "width": 460},
-		{"label": _("Mã chỉ tiêu"), "fieldname": "chi_tieu_code", "fieldtype": "Data", "width": 110},
-		{"label": _("Số tiền"), "fieldname": "so_tien", "fieldtype": "Currency", "width": 180},
+		{"label": _("Line Item"), "fieldname": "chi_tieu", "fieldtype": "Data", "width": 460},
+		{"label": _("Line Item Code"), "fieldname": "chi_tieu_code", "fieldtype": "Data", "width": 110},
+		{"label": _("Amount"), "fieldname": "so_tien", "fieldtype": "Currency", "width": 180},
 	]
 
 
@@ -50,28 +51,28 @@ def get_data(filters):
 
 	return [
 		{
-			"chi_tieu": _("Thuế GTGT của HHDV mua vào"),
+			"chi_tieu": _("VAT on goods and services purchased"),
 			"chi_tieu_code": "24",
 			"so_tien": input_vat,
 		},
 		{
-			"chi_tieu": _("Thuế GTGT được khấu trừ kỳ này"),
+			"chi_tieu": _("VAT deductible this period"),
 			"chi_tieu_code": "25",
 			"so_tien": deductible,
 		},
 		{
-			"chi_tieu": _("Thuế GTGT của HHDV bán ra"),
+			"chi_tieu": _("VAT on goods and services sold"),
 			"chi_tieu_code": "33",
 			"so_tien": output_vat,
 		},
 		{
-			"chi_tieu": _("Thuế GTGT phải nộp trong kỳ"),
+			"chi_tieu": _("VAT payable for the period"),
 			"chi_tieu_code": "40",
 			"so_tien": payable,
 			"is_total": 1,
 		},
 		{
-			"chi_tieu": _("Thuế GTGT chưa khấu trừ hết kỳ này"),
+			"chi_tieu": _("VAT not yet fully deducted this period"),
 			"chi_tieu_code": "41",
 			"so_tien": carry_forward,
 		},

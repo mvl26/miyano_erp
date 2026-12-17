@@ -10,6 +10,7 @@ import json
 import os
 
 import frappe
+from frappe import _
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import flt
 
@@ -64,7 +65,11 @@ class TestCauTruc(FrappeTestCase):
 				for prop in THUOC_TINH:
 					if (doctype, fn, prop) in theo_site_chinh:
 						continue
-					if (f.get(prop) or None) != (df.get(prop) or None):
+					gia_tri = df.get(prop)
+					if prop == "label" and gia_tri and f.get(prop) != gia_tri:
+						# Nhãn trường tuỳ biến nay gốc tiếng Anh: so bản tiếng Việt (vi.csv) với site gốc.
+						gia_tri = _(gia_tri, lang="vi", context=doctype)
+					if (f.get(prop) or None) != (gia_tri or None):
 						lech.append(f"{doctype}.{fn}.{prop}: gốc={f.get(prop)!r} app={df.get(prop)!r}")
 		self.assertFalse(lech, "\n".join(lech[:30]))
 

@@ -16,7 +16,7 @@
   {
    "fieldname": "vat_tu",
    "fieldtype": "Link",
-   "label": "Mặt hàng",
+   "label": "Item",
    "options": "Item",
    "reqd": 1,
    "in_list_view": 1,
@@ -25,11 +25,11 @@
   {
    "fieldname": "so_lo",
    "fieldtype": "Link",
-   "label": "Số lô",
+   "label": "Batch No",
    "options": "Batch",
    "in_list_view": 1,
    "columns": 2,
-   "description": "Bắt buộc nếu mặt hàng có quản lý lô; phải bỏ trống nếu không."
+   "description": "Required if the item is batch-tracked; must be left blank otherwise."
   },
   {
    "fieldname": "col_1",
@@ -38,7 +38,7 @@
   {
    "fieldname": "tu_o",
    "fieldtype": "Link",
-   "label": "Từ ô",
+   "label": "From Bin",
    "options": "Storage Location",
    "reqd": 1,
    "in_list_view": 1,
@@ -47,7 +47,7 @@
   {
    "fieldname": "den_o",
    "fieldtype": "Link",
-   "label": "Đến ô",
+   "label": "To Bin",
    "options": "Storage Location",
    "reqd": 1,
    "in_list_view": 1,
@@ -56,10 +56,10 @@
   {
    "fieldname": "so_luong",
    "fieldtype": "Float",
-   "label": "Số lượng",
+   "label": "Qty",
    "in_list_view": 1,
    "columns": 2,
-   "description": "Phải lớn hơn 0."
+   "description": "Must be greater than 0."
   }
  ],
  "index_web_pages_for_search": 0,

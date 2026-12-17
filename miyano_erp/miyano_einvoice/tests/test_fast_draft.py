@@ -122,7 +122,7 @@ class TestPreviewDraft(FrappeTestCase):
 		self.fei.reload()
 		self.assertEqual(self.fei.status, STATUS_DRAFT)
 		self.assertEqual(self.fei.error_code, "836")
-		self.assertIn("Thiếu thông tin bắt buộc", self.fei.error_message)
+		self.assertIn("Required buyer information", self.fei.error_message)
 		self.assertFalse(self.fei.draft_pdf)
 
 	def test_blocking_validation_does_not_stop_a_draft_preview(self):

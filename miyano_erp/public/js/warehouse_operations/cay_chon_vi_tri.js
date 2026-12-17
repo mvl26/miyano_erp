@@ -114,7 +114,7 @@ frappe.provide("miyano_erp.warehouse_operations");
 // danh sách" và không chọn được — máy chủ (`kiem_tra_tu_long_nhau`) sẽ từ chối nó.
 miyano_erp.warehouse_operations.chon_vi_tri = function (kho, khi_chon, tru_ten, dang_co) {
 	const d = new frappe.ui.Dialog({
-		title: __("Chọn vị trí cố định"),
+		title: __("Select Fixed Location"),
 		size: "large",
 		fields: [{ fieldname: "cay", fieldtype: "HTML" }],
 	});
@@ -156,13 +156,13 @@ miyano_erp.warehouse_operations.chon_vi_tri = function (kho, khi_chon, tru_ten, 
 			const nhan = frappe.utils.escape_html(node.title || node.label);
 
 			if (n.cua_chinh_minh) {
-				return `<span class="text-muted">${nhan} — ${__("đã có trong danh sách")}</span>`;
+				return `<span class="text-muted">${nhan} — ${__("already in the list")}</span>`;
 			}
 			if (n.da_gan_cho) {
 				// `da_gan_cho` là mã mặt hàng (Item Code) — cũng là dữ liệu
 				// người dùng gõ tay lúc tạo Item, PHẢI escape.
 				const ten = frappe.utils.escape_html(n.da_gan_cho);
-				return `<span class="text-muted">${nhan} — ${__("đã gán")}: ${ten}</span>`;
+				return `<span class="text-muted">${nhan} — ${__("assigned")}: ${ten}</span>`;
 			}
 
 			// VÒNG SỬA CUỐI (Mục 1, review tổng): `co_gan_ben_trong` báo nhánh
@@ -175,7 +175,7 @@ miyano_erp.warehouse_operations.chon_vi_tri = function (kho, khi_chon, tru_ten, 
 			if (n.co_gan_ben_trong) {
 				return (
 					`<span class="text-muted">${nhan} — ` +
-					`${__("có")} ${n.co_gan_ben_trong} ${__("gán bên trong")}</span>`
+					`${__("has")} ${n.co_gan_ben_trong} ${__("assignments inside")}</span>`
 				);
 			}
 
@@ -189,8 +189,8 @@ miyano_erp.warehouse_operations.chon_vi_tri = function (kho, khi_chon, tru_ten, 
 			// chỗ khác hay gỡ gán con trước).
 			if (n.nhanh_ngung_dung) {
 				return (
-					`<span class="text-muted">${nhan} — ${__("đang ngừng dùng")}` +
-					` (${__("do chính nó hoặc do một nút cha")})</span>`
+					`<span class="text-muted">${nhan} — ${__("disabled", null, "miyano_erp")}` +
+					` (${__("by itself or by a parent node")})</span>`
 				);
 			}
 
@@ -200,10 +200,10 @@ miyano_erp.warehouse_operations.chon_vi_tri = function (kho, khi_chon, tru_ten, 
 			// hề trống dù chưa ai "đứng tên" nó trên cây. Cả hai đều là số
 			// nguyên từ COUNT() phía máy chủ, không phải dữ liệu người dùng
 			// gõ tay — không cần escape.
-			const trong = n.so_o_trong ? ` · ${n.so_o_trong} ${__("ô trống")}` : "";
+			const trong = n.so_o_trong ? ` · ${n.so_o_trong} ${__("empty bins")}` : "";
 			const khac = n.so_mat_hang_dang_co
 				? ` · <span class="text-warning">${n.so_mat_hang_dang_co} ${__(
-						"mặt hàng đang nằm"
+						"items currently stored"
 				  )}</span>`
 				: "";
 			return `${nhan}<span class="small">${trong}${khac}</span>`;
@@ -215,7 +215,7 @@ miyano_erp.warehouse_operations.chon_vi_tri = function (kho, khi_chon, tru_ten, 
 		// duyệt cây (đóng hộp thoại ở lần bấm đầu tiên).
 		toolbar: {
 			chon: {
-				label: __("Chọn vị trí này"),
+				label: __("Select This Location"),
 				// Nốt gốc (chính là `kho`, một Warehouse) không phải
 				// Storage Location — không cho chọn. Nốt đã có chủ
 				// (`da_gan_cho`) cũng không dựng nút này: "không khả dụng"

@@ -7,7 +7,7 @@ frappe.ui.form.on("Supply Notification Recipient Group", {
 	refresh(frm) {
 		if (frm.is_new()) return;
 
-		frm.add_custom_button(__("Xem thành viên thực tế"), () => {
+		frm.add_custom_button(__("View Actual Members"), () => {
 			frappe.call({
 				method: "miyano_erp.supply_notification.doctype.supply_notification_recipient_group.supply_notification_recipient_group.members",
 				args: { group: frm.doc.name },
@@ -38,15 +38,17 @@ function render(data) {
 					)}</td><td>${frappe.utils.escape_html(r.email)}</td></tr>`
 			)
 			.join("");
-		html += `<table class="table table-bordered"><thead><tr><th>${__("Họ tên")}</th><th>${__(
-			"Email"
-		)}</th></tr></thead><tbody>${rows}</tbody></table>`;
+		html += `<table class="table table-bordered"><thead><tr><th>${__(
+			"Full Name",
+			null,
+			"miyano_erp"
+		)}</th><th>${__("Email")}</th></tr></thead><tbody>${rows}</tbody></table>`;
 	} else {
-		html += `<p>${__("Chưa có thành viên nào nhận được thông báo.")}</p>`;
+		html += `<p>${__("No members can receive notifications yet.")}</p>`;
 	}
 
 	if (data.fixed_emails && data.fixed_emails.length) {
-		html += `<p><b>${__("Email cố định")}:</b> ${frappe.utils.escape_html(
+		html += `<p><b>${__("Fixed Email")}:</b> ${frappe.utils.escape_html(
 			data.fixed_emails.join(", ")
 		)}</p>`;
 	}

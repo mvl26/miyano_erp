@@ -5,16 +5,20 @@ window.mvlListTotal =
 	function (listview, cfg) {
 		const dt = listview.doctype;
 		const SPAN = {
-			"this week": "Tuần này",
-			"this month": "Tháng này",
-			"this quarter": "Quý này",
-			"this year": "Năm nay",
-			"last week": "Tuần trước",
-			"last month": "Tháng trước",
-			"last quarter": "Quý trước",
-			today: "Hôm nay",
+			"this week": __("This Week"),
+			"this month": __("This Month", null, "miyano_erp"),
+			"this quarter": __("This Quarter"),
+			"this year": __("This Year"),
+			"last week": __("Last Week"),
+			"last month": __("Last Month"),
+			"last quarter": __("Last Quarter"),
+			today: __("Today"),
 		};
-		const TYPE = { Receive: "Thu", Pay: "Chi", "Internal Transfer": "Chuyển nội bộ" };
+		const TYPE = {
+			Receive: __("Receipts"),
+			Pay: __("Payments", null, "miyano_erp"),
+			"Internal Transfer": __("Internal Transfer", null, "miyano_erp"),
+		};
 		const fmt = (v) => format_currency(v || 0, "VND", 0);
 		let $bar = listview.$frappe_list.find(".mvl-total-bar");
 		if (!$bar.length) {
@@ -54,8 +58,10 @@ window.mvlListTotal =
 			.then((r) => {
 				if (seq !== listview.__mvl_seq) return;
 				const rows = r.message || [];
-				const head = `<b>Tổng giá trị${
-					period ? " – " + period : " (theo bộ lọc hiện tại)"
+				const head = `<b>${
+					period
+						? __("Total Value – {0}", [period])
+						: __("Total Value (current filters)")
 				}:</b> `;
 				const part = (rs) => {
 					const t = rs.reduce((a, x) => a + (x.total || 0), 0),
@@ -66,9 +72,10 @@ window.mvlListTotal =
 					return (
 						`<b>${fmt(t)}</b> · ${c} ${cfg.unit}` +
 						(dc
-							? ` <span class="text-muted">(trong đó nháp: ${fmt(
-									dt_
-							  )} · ${dc})</span>`
+							? ` <span class="text-muted">(${__("including drafts: {0} · {1}", [
+									fmt(dt_),
+									dc,
+							  ])})</span>`
 							: "")
 					);
 				};
@@ -97,7 +104,7 @@ window.mvlListTotal =
 		window.mvlListTotal(listview, {
 			amount: "base_grand_total",
 			date: "transaction_date",
-			unit: "đơn",
+			unit: __("orders"),
 		});
 	};
 })();
@@ -171,9 +178,7 @@ window.mvlListTotal =
 					return !$(this).children().length && (this.textContent || "").trim();
 				})
 				.last()
-				.text(
-					frappe.boot.lang === "vi" ? "Khách hàng (viết tắt)" : "Customer (Short Name)"
-				);
+				.text(__("Customer (Short Name)"));
 		});
 	}
 	const _orig = L.refresh;
@@ -419,9 +424,9 @@ window.mvlListTotal =
 		},
 	});
 	const HEAD = {
-		transaction_date: "Ngày tạo đơn bán hàng",
-		per_delivered: "% đã giao",
-		per_billed: "% giá trị đã thanh toán",
+		transaction_date: __("Sales Order Date", null, "miyano_erp"),
+		per_delivered: __("% Delivered"),
+		per_billed: __("% Amount Billed", null, "miyano_erp"),
 	};
 	const _orig = L.refresh;
 	L.refresh = function (listview) {

@@ -4,17 +4,17 @@
 frappe.listview_settings["Jira Issue"] = {
 	onload(listview) {
 		if (!frappe.user.has_role("Jira Manager")) return;
-		listview.page.add_inner_button(__("Đồng bộ từ Jira"), () => {
+		listview.page.add_inner_button(__("Sync from Jira"), () => {
 			frappe
 				.call({
 					method: "miyano_erp.miyano_jira.jira_sync.sync_now",
 					freeze: true,
-					freeze_message: __("Đang kéo issue từ Jira..."),
+					freeze_message: __("Pulling issues from Jira..."),
 				})
 				.then((r) => {
 					const c = r.message || {};
 					frappe.show_alert({
-						message: __("Jira {0}: thêm {1}, cập nhật {2}, không đổi {3}", [
+						message: __("Jira {0}: {1} added, {2} updated, {3} unchanged", [
 							c.projects,
 							c.created,
 							c.updated,

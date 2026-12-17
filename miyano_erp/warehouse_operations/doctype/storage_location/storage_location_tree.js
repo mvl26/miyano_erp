@@ -22,7 +22,7 @@ frappe.treeview_settings["Storage Location"] = {
 	extend_toolbar: true,
 	toolbar: [
 		{
-			label: __("In tem"),
+			label: __("Print Labels"),
 			condition: function (node) {
 				return !node.is_root;
 			},
@@ -42,9 +42,9 @@ function mo_hop_in_tem(goc) {
 			const danh_sach = r.message || [];
 			if (!danh_sach.length) {
 				frappe.msgprint({
-					title: __("Không có tem để in"),
+					title: __("No Labels to Print"),
 					message: __(
-						"Nhánh {0} không có ô lá nào. Nút nhóm và ô 'Chưa xếp vị trí' không có kệ thật để dán tem.",
+						"Branch {0} has no leaf bins. Group nodes and the 'Unassigned' bin have no physical rack to stick a label on.",
 						[goc]
 					),
 					indicator: "orange",
@@ -65,21 +65,24 @@ function hop_thoai(goc, danh_sach) {
 		.slice(0, 5)
 		.map((d) => d.ma_in_nhan)
 		.join(", ");
-	const con_lai = danh_sach.length > 5 ? __(" … và {0} ô nữa", [danh_sach.length - 5]) : "";
+	const con_lai =
+		danh_sach.length > 5 ? " " + __("… and {0} more bins", [danh_sach.length - 5]) : "";
 
 	const d = new frappe.ui.Dialog({
-		title: __("In tem vị trí"),
+		title: __("Print Location Labels"),
 		fields: [
 			{
 				fieldtype: "HTML",
-				options: `<p>${__("Nhánh")} <b>${frappe.utils.escape_html(goc)}</b> ${__("có")}
-					<b>${danh_sach.length}</b> ${__("ô")}.</p>
+				options: `<p>${__("Branch <b>{0}</b> has <b>{1}</b> bins.", [
+					frappe.utils.escape_html(goc),
+					danh_sach.length,
+				])}</p>
 					<p class="text-muted small">${frappe.utils.escape_html(vai_mau)}${con_lai}</p>`,
 			},
 			{
 				fieldname: "kho_giay",
 				fieldtype: "Select",
-				label: __("Khổ tem"),
+				label: __("Label Size"),
 				options: Object.keys(tem.KHO_GIAY).map((ma) => ({
 					value: ma,
 					label: tem.KHO_GIAY[ma].ten,
@@ -91,17 +94,16 @@ function hop_thoai(goc, danh_sach) {
 			{
 				fieldname: "so_ban",
 				fieldtype: "Int",
-				label: __("Số bản in mỗi ô"),
+				label: __("Copies per Bin"),
 				default: 1,
-				description: __("Tối đa {0}. Mỗi tem một trang.", [TRAN_SO_BAN]),
+				description: __("Maximum {0}. One label per page.", [TRAN_SO_BAN]),
 			},
-			{ fieldtype: "Section Break", label: __("Xem trước") },
+			{ fieldtype: "Section Break", label: __("Preview") },
 			{ fieldname: "xem_truoc", fieldtype: "HTML" },
 			{
 				fieldtype: "HTML",
 				options: `<p class="text-muted small">${__(
-					"Khi in, đặt tỉ lệ <b>100%</b> — KHÔNG dùng 'Fit to page'. " +
-						"Lệch 10% trên tem 45mm là mã vạch chạy ra khỏi mép."
+					"When printing, set the scale to <b>100%</b> — do NOT use 'Fit to page'. A 10% offset on a 45mm label pushes the barcode off the edge."
 				)}</p>`,
 			},
 		],
@@ -121,10 +123,8 @@ function hop_thoai(goc, danh_sach) {
 					if (!r.message) return;
 					if (!tem.in_xap(r.message, so_ban, ma_kho)) {
 						frappe.msgprint({
-							title: __("Trình duyệt chặn cửa sổ in"),
-							message: __(
-								"Cho phép cửa sổ bật lên (pop-up) cho trang này rồi bấm In lại."
-							),
+							title: __("Browser Blocked the Print Window"),
+							message: __("Allow pop-ups for this page, then click Print again."),
 							indicator: "red",
 						});
 					}

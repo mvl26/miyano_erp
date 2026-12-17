@@ -24,22 +24,22 @@ frappe.listview_settings["Debt Reconciliation Statement"] = {
 			doc.response_deadline < frappe.datetime.get_today() &&
 			["Đã gửi", "Lỗi gửi"].includes(doc.status)
 		) {
-			return [__("Quá hạn"), "red", "response_deadline,<," + frappe.datetime.get_today()];
+			return [__("Overdue"), "red", "response_deadline,<," + frappe.datetime.get_today()];
 		}
 		return [__(doc.status), DR_STATUS_COLORS[doc.status] || "gray", "status,=," + doc.status];
 	},
 
 	onload(listview) {
-		listview.page.add_inner_button(__("Sinh biên bản kỳ"), () =>
+		listview.page.add_inner_button(__("Generate Period Statements"), () =>
 			show_generate_dialog(listview)
 		);
 
 		if (frappe.user.has_role("Accounts Manager")) {
-			listview.page.add_action_item(__("Duyệt & gửi"), () => {
+			listview.page.add_action_item(__("Approve & Send"), () => {
 				const names = listview.get_checked_items(true);
 				if (!names.length) return;
 				frappe.confirm(
-					__("Duyệt và gửi email {0} biên bản đã chọn?", [names.length]),
+					__("Approve and email the {0} selected statements?", [names.length]),
 					() => {
 						frappe.call({
 							method: "miyano_erp.miyano_debt_reconciliation.publishing.bulk_approve",
@@ -47,11 +47,11 @@ frappe.listview_settings["Debt Reconciliation Statement"] = {
 							freeze: true,
 							callback(r) {
 								const res = r.message || { ok: [], failed: [] };
-								let msg = __("Đã duyệt: {0}", [res.ok.length]);
+								let msg = __("Approved: {0}", [res.ok.length]);
 								if (res.failed.length) {
 									msg +=
 										"<br>" +
-										__("Lỗi: {0}", [res.failed.length]) +
+										__("Failed: {0}", [res.failed.length]) +
 										"<ul>" +
 										res.failed
 											.map(
@@ -63,7 +63,7 @@ frappe.listview_settings["Debt Reconciliation Statement"] = {
 											.join("") +
 										"</ul>";
 								}
-								frappe.msgprint({ title: __("Duyệt & gửi"), message: msg });
+								frappe.msgprint({ title: __("Approve & Send"), message: msg });
 								listview.refresh();
 							},
 						});
@@ -79,27 +79,27 @@ function show_generate_dialog(listview) {
 		.startOf("month")
 		.format("YYYY-MM-DD");
 	const d = new frappe.ui.Dialog({
-		title: __("Sinh biên bản kỳ"),
+		title: __("Generate Period Statements"),
 		fields: [
 			{
 				fieldname: "company",
 				fieldtype: "Link",
 				options: "Company",
-				label: __("Công ty"),
+				label: __("Company"),
 				reqd: 1,
 				default: frappe.defaults.get_user_default("Company"),
 			},
 			{
 				fieldname: "from_date",
 				fieldtype: "Date",
-				label: __("Từ ngày"),
+				label: __("From Date", null, "miyano_erp"),
 				reqd: 1,
 				default: first,
 			},
 			{
 				fieldname: "to_date",
 				fieldtype: "Date",
-				label: __("Đến ngày"),
+				label: __("To Date", null, "miyano_erp"),
 				reqd: 1,
 				default: moment(first).endOf("month").format("YYYY-MM-DD"),
 			},
@@ -107,10 +107,10 @@ function show_generate_dialog(listview) {
 			{
 				fieldname: "party_type",
 				fieldtype: "Select",
-				label: __("Loại đối tác"),
+				label: __("Party Type"),
 				options: [
-					{ value: "Supplier", label: __("Nhà cung cấp (331)") },
-					{ value: "Customer", label: __("Khách hàng (131)") },
+					{ value: "Supplier", label: __("Supplier (331)") },
+					{ value: "Customer", label: __("Customer (131)") },
 				],
 				default: "Supplier",
 				reqd: 1,
@@ -119,21 +119,21 @@ function show_generate_dialog(listview) {
 			{
 				fieldname: "parties",
 				fieldtype: "MultiSelectList",
-				label: __("Đối tác"),
-				description: __("Để trống = mọi đối tác có số dư hoặc có phát sinh trong kỳ"),
+				label: __("Party"),
+				description: __("Blank = all parties with a balance or movements in the period"),
 				get_data(txt) {
 					const party_type = d.get_value("party_type");
 					return frappe.db.get_link_options(party_type, txt);
 				},
 			},
 		],
-		primary_action_label: __("Sinh biên bản"),
+		primary_action_label: __("Generate Statements"),
 		primary_action(values) {
 			frappe.call({
 				method: "miyano_erp.miyano_debt_reconciliation.generation.generate_statements",
 				args: values,
 				freeze: true,
-				freeze_message: __("Đang sinh biên bản..."),
+				freeze_message: __("Generating statements..."),
 				callback(r) {
 					d.hide();
 					show_generate_result(r.message || {});
@@ -156,19 +156,25 @@ function show_generate_dialog(listview) {
 function show_generate_result(res) {
 	if (res.queued) {
 		frappe.msgprint(
-			__("Số đối tác lớn — đang sinh biên bản ở nền, hệ thống sẽ thông báo khi xong.")
+			__(
+				"Many parties — statements are being generated in the background; the system will notify you when done."
+			)
 		);
 		return;
 	}
 	const link = (r) => frappe.utils.get_form_link("Debt Reconciliation Statement", r.name, true);
 	const rows = []
-		.concat((res.created || []).map((r) => [r.party, __("Đã tạo"), link(r)]))
-		.concat((res.existing || []).map((r) => [r.party, __("Đã có sẵn"), link(r)]))
+		.concat((res.created || []).map((r) => [r.party, __("Created"), link(r)]))
+		.concat((res.existing || []).map((r) => [r.party, __("Already Exists"), link(r)]))
 		.concat(
-			(res.failed || []).map((r) => [r.party, __("Lỗi"), frappe.utils.escape_html(r.error)])
+			(res.failed || []).map((r) => [
+				r.party,
+				__("Error"),
+				frappe.utils.escape_html(r.error),
+			])
 		);
 	if (!rows.length) {
-		frappe.msgprint(__("Không có đối tác nào đạt điều kiện trong kỳ."));
+		frappe.msgprint(__("No party meets the criteria for the period."));
 		return;
 	}
 	const body = rows
@@ -180,10 +186,10 @@ function show_generate_result(res) {
 		)
 		.join("");
 	frappe.msgprint({
-		title: __("Kết quả sinh biên bản"),
+		title: __("Statement Generation Result"),
 		message: `<table class="table table-bordered table-sm"><thead><tr><th>${__(
-			"Đối tác"
-		)}</th><th>${__("Kết quả")}</th><th></th></tr></thead><tbody>${body}</tbody></table>`,
+			"Party"
+		)}</th><th>${__("Result")}</th><th></th></tr></thead><tbody>${body}</tbody></table>`,
 		wide: true,
 	});
 }

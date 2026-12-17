@@ -88,10 +88,7 @@ class StorageLocation(NestedSet):
 		elif kho_cha != self.kho:
 			frappe.throw(
 				_(
-					"Không tạo được ô {0}: nút nhóm {1} đã thuộc kho {2}, không phải kho {3}. "
-					"Mã ô không còn chứa mã kho (bỏ từ khi đổi chuẩn 10 ký tự) nên phải duy "
-					"nhất trên TOÀN HỆ, không riêng từng kho — hai kho không được dùng trùng "
-					"ký hiệu khu/dãy/khoang/tầng. Chọn một ký hiệu khu khác cho kho {3}."
+					"Cannot create bin {0}: group node {1} already belongs to warehouse {2}, not warehouse {3}. Bin codes no longer contain the warehouse code (removed when the 10-character standard was adopted), so they must be unique across the WHOLE SYSTEM, not per warehouse — two warehouses cannot use the same zone/aisle/bay/level codes. Choose a different zone code for warehouse {3}."
 				).format(self.ma_o, cha, kho_cha, self.kho)
 			)
 		return cha
@@ -129,21 +126,18 @@ class StorageLocation(NestedSet):
 		if self.ma_o != self.name:
 			frappe.throw(
 				_(
-					"Không sửa được mã ô của {0} (đang đổi thành {1}). Mã ô đã in lên tem "
-					"dán kệ nên khoá lại sau khi tạo; cần mã khác thì tạo ô mới rồi ngừng "
-					"dùng ô cũ."
+					"The bin code of {0} cannot be changed (attempted change to {1}). Bin codes are printed on the rack labels, so they are locked after creation; if you need a different code, create a new bin and disable the old one."
 				).format(self.name, self.ma_o)
 			)
 
 	def kiem_tra_kho(self):
 		if not self.kho:
-			frappe.throw(_("Ô {0} phải chọn kho.").format(self.ma_o))
+			frappe.throw(_("Bin {0} must have a warehouse selected.").format(self.ma_o))
 
 		if frappe.db.get_value("Warehouse", self.kho, "is_group"):
 			frappe.throw(
 				_(
-					"{0} là kho tổng, không chứa hàng thật nên không đặt ô kệ vào đó được. "
-					"Chọn một kho cụ thể."
+					"{0} is a group warehouse and holds no physical stock, so rack bins cannot be placed in it. Choose a specific warehouse."
 				).format(self.kho)
 			)
 
@@ -175,9 +169,7 @@ class StorageLocation(NestedSet):
 		if self.disabled:
 			frappe.throw(
 				_(
-					'Không thể vô hiệu hoá ô "Chưa xếp vị trí" {0} của kho {1} — đây là ô hệ '
-					"thống, luôn phải hoạt động. Muốn ngừng dùng vị trí cho kho này, dùng chức "
-					'năng "Tắt" ở Warehouse Location Setup.'
+					'Cannot disable the "Unassigned" bin {0} of warehouse {1} — it is a system bin and must always be active. To stop using locations for this warehouse, use the "Disable" function in Warehouse Location Setup.'
 				).format(self.name, self.kho)
 			)
 
@@ -207,8 +199,7 @@ class StorageLocation(NestedSet):
 		if self.la_o_chua_xep:
 			frappe.throw(
 				_(
-					'Không xoá được ô "Chưa xếp vị trí" {0} của kho {1} — mỗi kho đã bật quản '
-					"lý vị trí phải luôn có đúng một ô này."
+					'Cannot delete the "Unassigned" bin {0} of warehouse {1} — every warehouse with location management enabled must always have exactly one such bin.'
 				).format(self.name, self.kho)
 			)
 		super().on_trash()

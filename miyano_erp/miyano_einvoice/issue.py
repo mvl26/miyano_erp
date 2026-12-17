@@ -153,7 +153,7 @@ def issue_invoice(fei, client=None):
 	check_enabled()
 	if not is_chief_accountant():
 		raise frappe.PermissionError(
-			_("Chỉ Kế toán trưởng HĐĐT được phát hành hóa đơn — đây là hành động không thể hoàn tác.")
+			_("Only the E-invoice Chief Accountant can issue invoices — this action cannot be undone.")
 		)
 
 	doc = frappe.get_doc(FEI, fei)
@@ -182,7 +182,7 @@ def issue_invoice(fei, client=None):
 				action=ACTION_EXECUTE,
 				method=_method_for(doc),
 				data=build_payload(doc),
-				purpose=_("Phát hành hóa đơn"),
+				purpose=_("Issue invoice"),
 				processing_status=STATUS_ISSUING,
 				client=client,
 			)
@@ -208,16 +208,18 @@ def _method_for(doc):
 def _assert_issuable(doc):
 	if doc.status in ISSUED_STATUSES:
 		frappe.throw(
-			_("Hóa đơn {0} đã phát hành (trạng thái {1}) — không phát hành lại.").format(doc.name, doc.status)
+			_("Invoice {0} has already been issued (status {1}) — do not issue it again.").format(
+				doc.name, doc.status
+			)
 		)
 	if doc.status == STATUS_ISSUING:
-		frappe.throw(_("Hóa đơn đang được phát hành, vui lòng đợi."))
+		frappe.throw(_("The invoice is being issued, please wait."))
 
 	settings = check_enabled()
 	allowed = ISSUABLE_WITH_APPROVAL if settings.require_customer_approval else ISSUABLE_WITHOUT_APPROVAL
 	if doc.status not in allowed:
 		frappe.throw(
-			_("Hóa đơn đang ở trạng thái {0} nên chưa phát hành được. Cần: {1}.").format(
+			_("The invoice is in status {0}, so it cannot be issued yet. Required: {1}.").format(
 				doc.status, ", ".join(sorted(allowed))
 			)
 		)
@@ -242,7 +244,7 @@ class _issuance_lock:
 			self.acquired = True
 			return self
 		if not self.acquired:
-			frappe.throw(_("Hóa đơn này đang được phát hành ở một phiên khác, vui lòng đợi."))
+			frappe.throw(_("This invoice is being issued in another session, please wait."))
 		return self
 
 	def __exit__(self, *exc):
@@ -264,7 +266,7 @@ def _precheck_not_already_issued(doc, client):
 		action=ACTION_EXECUTE,
 		method=METHOD_QUERY,
 		data={"key": doc.fast_key, "period": _period(doc)},
-		purpose=_("Truy vấn trước khi phát hành"),
+		purpose=_("Query before issuing"),
 		client=client,
 	)
 
@@ -272,9 +274,9 @@ def _precheck_not_already_issued(doc, client):
 		found = parse_issue_result(response.message)
 		_store_issue_result(doc, found, issued_now=False)
 		frappe.throw(
-			_("Hóa đơn này đã được phát hành trước đó (số {0}, mã tra cứu {1}). Không phát hành lại.").format(
-				found.get("fast_invoice_no") or "?", found.get("fast_key_search") or "?"
-			)
+			_(
+				"This invoice was already issued earlier (no. {0}, lookup code {1}). Do not issue it again."
+			).format(found.get("fast_invoice_no") or "?", found.get("fast_key_search") or "?")
 		)
 
 	if response.error_code == ERROR_NOT_FOUND:
@@ -288,8 +290,7 @@ def _precheck_not_already_issued(doc, client):
 	if _has_prior_issue_attempt(doc):
 		frappe.throw(
 			_(
-				"Không truy vấn được tình trạng hóa đơn trên Fast ({0}), mà chứng từ này đã từng gửi đi. "
-				"Phải đối soát thủ công trước khi phát hành."
+				"Could not query the invoice status on Fast ({0}), and this document has been sent before. It must be reconciled manually before issuing."
 			).format(_explain(response))
 		)
 
@@ -329,7 +330,7 @@ def _handle_success(doc, response):
 		"invoice_no": result.get("fast_invoice_no"),
 		"serial": result.get("fast_serial"),
 		"key_search": result.get("fast_key_search"),
-		"message": _("Phát hành thành công — hóa đơn số {0}, ký hiệu {1}.").format(
+		"message": _("Issued successfully — invoice no. {0}, series {1}.").format(
 			result.get("fast_invoice_no") or "?", result.get("fast_serial") or "?"
 		),
 	}
@@ -370,7 +371,7 @@ def _flag_signing_date_mismatch(doc, signed):
 		return
 	doc.add_comment(
 		"Comment",
-		_("Cảnh báo: Fast ký số ngày {0} nhưng ngày hóa đơn là {1}. Cần đối chiếu với Fast.").format(
+		_("Warning: Fast digitally signed on {0} but the invoice date is {1}. Reconcile with Fast.").format(
 			_dmy(signed), _dmy(doc.invoice_date)
 		),
 	)
@@ -393,9 +394,7 @@ def _handle_failure(doc, response):
 def _handle_timeout(doc, exc):
 	"""7c — đã gửi nhưng chưa biết kết quả. Tuyệt đối không tự phát hành lại."""
 	message = _(
-		"Đã gửi lệnh phát hành nhưng chưa nhận được kết quả từ Fast ({0}). "
-		"BẮT BUỘC bấm Lấy dữ liệu từ Fast (370) để biết hóa đơn đã ra số hay chưa, "
-		"trước khi thao tác tiếp. Không phát hành lại."
+		"The issue request was sent but no result has been received from Fast ({0}). You MUST click Fetch Data from Fast (370) to find out whether the invoice has been given a number before doing anything else. Do not issue it again."
 	).format(exc)
 
 	frappe.db.set_value(
@@ -423,9 +422,7 @@ def _handle_unexpected(doc, exc):
 	"""
 	frappe.log_error(title=f"HĐĐT: phát hành {doc.name} lỗi ngoài dự kiến")
 	message = _(
-		"Phát hành không hoàn tất: {0}. Chứng từ chuyển sang Cần đối soát — bấm Lấy dữ liệu từ Fast (370) "
-		"để chắc chắn hóa đơn chưa ra số, hoặc Đồng bộ lại từ chứng từ nguồn rồi phát hành lại "
-		"(hệ thống luôn truy vấn Fast trước khi phát hành nên không thể ra hai số)."
+		"Issuance did not complete: {0}. The document has moved to Needs Reconciliation — click Fetch Data from Fast (370) to make sure the invoice has not been given a number, or Resync from Source Document and then issue again (the system always queries Fast before issuing, so an invoice can never get two numbers)."
 	).format(frappe.utils.strip_html(str(exc)) or type(exc).__name__)
 	frappe.db.set_value(
 		FEI,
@@ -453,7 +450,7 @@ def _notify_failure(doc, message):
 	try:
 		frappe.sendmail(
 			recipients=recipients,
-			subject=_("[HĐĐT] Phát hành hóa đơn {0} không thành công").format(doc.name),
+			subject=_("[E-invoice] Issuing invoice {0} failed").format(doc.name),
 			message=f"<p>{frappe.utils.escape_html(message)}</p>",
 			reference_doctype=FEI,
 			reference_name=doc.name,

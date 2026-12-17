@@ -11,6 +11,7 @@ VN-guarded.
 """
 
 import frappe
+from frappe import _
 
 # (item_group_name, parent_item_group, is_group). Parents precede their children.
 VN_ITEM_GROUPS = (
@@ -104,14 +105,14 @@ def master_data_completeness(company=None):
 
 	for c in frappe.get_all("Customer", filters={"disabled": 0}, fields=["name", "tax_id"]):
 		if not c.tax_id:
-			issues.append({"doctype": "Customer", "name": c.name, "issue": "thiếu MST (tax_id)"})
+			issues.append({"doctype": "Customer", "name": c.name, "issue": _("missing MST (tax_id)")})
 
 	for s in frappe.get_all("Supplier", filters={"disabled": 0}, fields=["name", "tax_id"]):
 		if not s.tax_id:
-			issues.append({"doctype": "Supplier", "name": s.name, "issue": "thiếu MST (tax_id)"})
+			issues.append({"doctype": "Supplier", "name": s.name, "issue": _("missing MST (tax_id)")})
 
 	for i in frappe.get_all("Item", filters={"disabled": 0}, fields=["name", "stock_uom", "item_group"]):
 		if not i.stock_uom or not i.item_group:
-			issues.append({"doctype": "Item", "name": i.name, "issue": "thiếu ĐVT hoặc nhóm hàng"})
+			issues.append({"doctype": "Item", "name": i.name, "issue": _("missing UOM or item group")})
 
 	return {"ok": not issues, "count": len(issues), "issues": issues}

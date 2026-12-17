@@ -99,7 +99,7 @@ def item_table(point, doc, bang: str | None = None) -> Markup:
 
 	note = ""
 	if hidden:
-		hint = escape(_("... và {0} dòng nữa, xem đầy đủ trên chứng từ.").format(hidden))
+		hint = escape(_("... and {0} more rows; see the full list on the document.").format(hidden))
 		note = f"<p><em>{hint}</em></p>"
 
 	return Markup(f"{TABLE_OPEN}<thead><tr>{head}</tr></thead><tbody>{''.join(body)}</tbody></table>{note}")
@@ -134,8 +134,8 @@ def _days_left_text(value) -> str:
 		return ""
 	days = cint(value)
 	if days < 0:
-		return _("quá hạn {0} ngày").format(abs(days))
-	return _("{0} ngày").format(days)
+		return _("{0} days overdue").format(abs(days))
+	return _("{0} days").format(days)
 
 
 def fact_table(point, doc, context: dict) -> Markup:
@@ -268,7 +268,7 @@ def delivery_address(point, doc, truong: str | None = None) -> Markup:
 	if not address or not frappe.db.exists("Address", address):
 		return Markup("")
 
-	lines = [f"<strong>{escape(_('Địa chỉ giao hàng:'))}</strong>"]
+	lines = [f"<strong>{escape(_('Delivery Address:'))}</strong>"]
 	lines.extend(str(escape(line)) for line in address_lines(address))
 
 	contact = _contact_of_address(doc, point, address)
@@ -282,9 +282,9 @@ def delivery_address(point, doc, truong: str | None = None) -> Markup:
 
 	if person:
 		receiver = " – ".join(part for part in (person, phone) if part)
-		lines.append(f"<strong>{escape(_('Người nhận:'))}</strong> {escape(receiver)}")
+		lines.append(f"<strong>{escape(_('Recipient:'))}</strong> {escape(receiver)}")
 	elif phone:
-		lines.append(f"<strong>{escape(_('Điện thoại:'))}</strong> {escape(phone)}")
+		lines.append(f"<strong>{escape(_('Phone:'))}</strong> {escape(phone)}")
 
 	return Markup("<p>" + "<br>".join(lines) + "</p>")
 
@@ -305,7 +305,7 @@ def signature(point, doc, triggered_by: str | None = None) -> Markup:
 	lines = [
 		row.full_name,
 		doc.get("company") or "",
-		_("Điện thoại: {0}").format(phone) if phone else "",
+		_("Phone: {0}").format(phone) if phone else "",
 		_("Email: {0}").format(row.email) if row.email else "",
 	]
 
@@ -315,17 +315,17 @@ def signature(point, doc, triggered_by: str | None = None) -> Markup:
 
 def feedback_block(cau: str | None = None) -> Markup:
 	"""Vị trí phản hồi của đối tác. CR_02 sẽ thay câu chữ này bằng hai nút."""
-	text = cau or _("Quý đối tác vui lòng trả lời email này để xác nhận.")
+	text = cau or _("Please reply to this email to confirm.")
 	return Markup(f"<p><em>{escape(text)}</em></p>")
 
 
 def open_document(doc, nhan: str | None = None) -> Markup:
-	label = nhan or _("Mở {0} {1}").format(_(doc.get("doctype")), doc.get("name"))
+	label = nhan or _("Open {0} {1}").format(_(doc.get("doctype")), doc.get("name"))
 	url = get_url_to_form(doc.get("doctype"), doc.get("name"))
 	return Markup(f'<a href="{escape(url)}">{escape(label)}</a>')
 
 
 def report_link(ten: str, nhan: str | None = None) -> Markup:
-	label = nhan or _("Mở báo cáo {0}").format(_(ten))
+	label = nhan or _("Open report {0}").format(_(ten))
 	url = get_url(f"/app/query-report/{frappe.utils.quoted(ten)}")
 	return Markup(f'<a href="{escape(url)}">{escape(label)}</a>')

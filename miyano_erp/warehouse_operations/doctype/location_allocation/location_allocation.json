@@ -23,15 +23,15 @@
   {
    "fieldname": "dong_hang",
    "fieldtype": "Data",
-   "label": "Dòng hàng",
+   "label": "Item Row",
    "reqd": 1,
    "in_list_view": 1,
-   "description": "Tên dòng hàng trên chứng từ (khớp Stock Ledger Entry.voucher_detail_no)"
+   "description": "Name of the item row on the document (matches Stock Ledger Entry.voucher_detail_no)"
   },
   {
    "fieldname": "vat_tu",
    "fieldtype": "Link",
-   "label": "Mặt hàng",
+   "label": "Item",
    "options": "Item",
    "reqd": 1,
    "in_list_view": 1
@@ -39,7 +39,7 @@
   {
    "fieldname": "so_lo",
    "fieldtype": "Link",
-   "label": "Số lô",
+   "label": "Batch No",
    "options": "Batch",
    "in_list_view": 1
   },
@@ -50,7 +50,7 @@
   {
    "fieldname": "o",
    "fieldtype": "Link",
-   "label": "Ô",
+   "label": "Storage Bin",
    "options": "Storage Location",
    "reqd": 1,
    "in_list_view": 1
@@ -58,7 +58,7 @@
   {
    "fieldname": "so_luong",
    "fieldtype": "Float",
-   "label": "Số lượng",
+   "label": "Qty",
    "reqd": 1,
    "in_list_view": 1
   },
@@ -66,7 +66,7 @@
    "fieldname": "don_vi_lay",
    "fieldtype": "Link",
    "options": "UOM",
-   "label": "Đơn vị lấy",
+   "label": "Pick UOM",
    "read_only": 1,
    "in_list_view": 1,
    "columns": 1
@@ -74,7 +74,7 @@
   {
    "fieldname": "so_luong_lay",
    "fieldtype": "Float",
-   "label": "SL theo đơn vị lấy",
+   "label": "Qty in Pick UOM",
    "read_only": 1,
    "in_list_view": 1,
    "columns": 1
@@ -82,14 +82,14 @@
   {
    "fieldname": "he_so",
    "fieldtype": "Float",
-   "label": "Hệ số",
+   "label": "Conversion Factor",
    "read_only": 1,
-   "description": "Đơn vị lấy → đơn vị tồn. Số lượng (đơn vị tồn) = SL theo đơn vị lấy × hệ số."
+   "description": "Pick UOM → stock UOM. Qty (stock UOM) = Qty in Pick UOM × conversion factor."
   },
   {
    "fieldname": "so_kien",
    "fieldtype": "Int",
-   "label": "Số kiện",
+   "label": "No. of Packages",
    "read_only": 1,
    "in_list_view": 1,
    "columns": 1
@@ -97,21 +97,21 @@
   {
    "fieldname": "so_kien_da_in",
    "fieldtype": "Int",
-   "label": "Kiện đã in tem",
+   "label": "Labeled Packages",
    "read_only": 1,
    "allow_on_submit": 1
   },
   {
    "fieldname": "nguoi_lay",
    "fieldtype": "Link",
-   "label": "Người lấy",
+   "label": "Picked By",
    "options": "User",
    "read_only": 1
   },
   {
    "fieldname": "luc_lay",
    "fieldtype": "Datetime",
-   "label": "Lúc lấy",
+   "label": "Picked At",
    "read_only": 1
   }
  ],

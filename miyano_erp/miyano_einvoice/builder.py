@@ -77,7 +77,10 @@ def create_from_sales_invoice(sales_invoice):
 	# Bản ghi được ghi bỏ qua phân quyền (kế toán HĐĐT không cần quyền sửa hóa đơn
 	# bán), nên ít nhất người bấm phải **đọc** được chứng từ mình đang xuất hóa đơn.
 	if not frappe.has_permission("Sales Invoice", "read", source):
-		frappe.throw(_("Bạn không có quyền xem hóa đơn bán {0}.").format(source.name), frappe.PermissionError)
+		frappe.throw(
+			_("You do not have permission to view Sales Invoice {0}.").format(source.name),
+			frappe.PermissionError,
+		)
 	_assert_no_live_invoice(source.name)
 	_assert_delivery_notes_not_invoiced(source)
 
@@ -108,11 +111,9 @@ def create_from_delivery_note(delivery_note=None):
 	"""
 	frappe.throw(
 		_(
-			"Từ bản 3.0, hóa đơn điện tử chỉ lập từ hóa đơn bán (Sales Invoice), không lập từ phiếu "
-			"giao {0}. Lập hóa đơn bán cho phiếu giao này rồi bấm Tạo hóa đơn điện tử trên hóa đơn "
-			"bán. Nếu vẫn thấy nút này trên phiếu giao, bấm Reload trong menu tài khoản."
+			"Since version 3.0, e-invoices are created only from a Sales Invoice, not from Delivery Note {0}. Create a Sales Invoice for this Delivery Note, then click Create E-invoice on the Sales Invoice. If you still see this button on the Delivery Note, click Reload in the user menu."
 		).format(delivery_note or ""),
-		title=_("Đổi chứng từ nguồn"),
+		title=_("Source Document Changed"),
 	)
 
 
@@ -132,7 +133,7 @@ def resync_from_source(fei):
 
 	if doc.status not in RESYNC_STATUSES:
 		frappe.throw(
-			_("Hóa đơn đang ở trạng thái {0} nên không đồng bộ lại được từ chứng từ nguồn.").format(
+			_("The invoice is in status {0}, so it cannot be re-synced from the source document.").format(
 				doc.status
 			)
 		)
@@ -148,7 +149,7 @@ def resync_from_source(fei):
 		return {
 			"ok": True,
 			"changed": [],
-			"message": _("Dữ liệu đã khớp với chứng từ nguồn — không có gì thay đổi."),
+			"message": _("The data already matches the source document — nothing changed."),
 		}
 
 	was_draft = doc.status == STATUS_DRAFT
@@ -167,12 +168,14 @@ def resync_from_source(fei):
 
 	stamp_source_documents(doc.name)
 	message = (
-		_("Đã đồng bộ lại từ chứng từ nguồn. Các trường thay đổi:")
+		_("Re-synced from the source document. Changed fields:")
 		+ "<br>"
 		+ "<br>".join(frappe.utils.escape_html(change) for change in changed)
 	)
 	if not was_draft:
-		message += "<br><br>" + _("Hóa đơn đã về Nháp — gửi lại bản nháp cho khách nếu cần khách duyệt.")
+		message += "<br><br>" + _(
+			"The invoice is back to Draft — send the draft to the customer again if customer approval is needed."
+		)
 	return {"ok": True, "changed": changed, "message": message}
 
 
@@ -231,7 +234,7 @@ def _describe_changes(doc, before, after):
 	]
 	if old_lines != new_lines:
 		changes.append(
-			_("Dòng hàng: {0} dòng → {1} dòng (có thay đổi)").format(len(old_lines), len(new_lines))
+			_("Item lines: {0} lines → {1} lines (changed)").format(len(old_lines), len(new_lines))
 		)
 	return changes
 
@@ -249,22 +252,31 @@ def link_sales_invoice(fei, sales_invoice):
 	doc.check_permission("write")
 
 	if doc.source_doctype != SOURCE_DELIVERY_NOTE_V2 or doc.invoice_type != INVOICE_TYPE_ORIGINAL:
-		frappe.throw(_("Chỉ gắn hóa đơn bán vào hóa đơn gốc lập theo bản 2.0 (nguồn phiếu giao)."))
+		frappe.throw(
+			_(
+				"A Sales Invoice can only be linked to an original invoice created under version 2.0 (Delivery Note source)."
+			)
+		)
 	if doc.sales_invoice:
-		frappe.throw(_("Chứng từ {0} đã gắn hóa đơn bán {1}.").format(doc.name, doc.sales_invoice))
+		frappe.throw(
+			_("Document {0} is already linked to Sales Invoice {1}.").format(doc.name, doc.sales_invoice)
+		)
 
 	source = _load_sales_invoice(sales_invoice)
 	if not frappe.has_permission("Sales Invoice", "read", source):
-		frappe.throw(_("Bạn không có quyền xem hóa đơn bán {0}.").format(source.name), frappe.PermissionError)
+		frappe.throw(
+			_("You do not have permission to view Sales Invoice {0}.").format(source.name),
+			frappe.PermissionError,
+		)
 	if doc.delivery_note not in {item.delivery_note for item in source.items}:
 		frappe.throw(
-			_("Hóa đơn bán {0} không lập từ phiếu giao {1} nên không gắn vào chứng từ này được.").format(
-				source.name, doc.delivery_note
-			)
+			_(
+				"Sales Invoice {0} was not created from Delivery Note {1}, so it cannot be linked to this document."
+			).format(source.name, doc.delivery_note)
 		)
 	if existing := live_invoice_for(source.name, exclude=doc.name):
 		frappe.throw(
-			_("Hóa đơn bán {0} đã có chứng từ HĐĐT {1} ({2}).").format(
+			_("Sales Invoice {0} already has e-invoice document {1} ({2}).").format(
 				source.name, existing.name, existing.status
 			)
 		)
@@ -277,8 +289,8 @@ def link_sales_invoice(fei, sales_invoice):
 	doc.save()
 
 	stamp_source_documents(doc.name)
-	doc.add_comment("Comment", _("Đã gắn hóa đơn bán {0}.").format(source.name))
-	return {"ok": True, "message": _("Đã gắn hóa đơn bán {0}.").format(source.name)}
+	doc.add_comment("Comment", _("Linked Sales Invoice {0}.").format(source.name))
+	return {"ok": True, "message": _("Linked Sales Invoice {0}.").format(source.name)}
 
 
 # --- Ánh xạ dữ liệu ----------------------------------------------------------
@@ -287,7 +299,7 @@ def link_sales_invoice(fei, sales_invoice):
 def _load_sales_invoice(name):
 	"""Tiền điều kiện của mục E1: hóa đơn bán đã submit và là doanh thu cần xuất hóa đơn."""
 	if not name or not frappe.db.exists("Sales Invoice", name):
-		frappe.throw(_("Không tìm thấy hóa đơn bán {0}.").format(name or ""))
+		frappe.throw(_("Sales Invoice {0} not found.").format(name or ""))
 
 	source = frappe.get_doc("Sales Invoice", name)
 	if reason := sales_invoice_refusal(source):
@@ -302,18 +314,21 @@ def sales_invoice_refusal(source):
 	điều khác nhau về cùng một chứng từ.
 	"""
 	if source.docstatus != 1:
-		return _("Hóa đơn bán {0} chưa được submit.").format(source.name)
+		return _("Sales Invoice {0} has not been submitted.").format(source.name)
 	if source.get("is_return"):
 		return _(
-			"Hóa đơn bán trả hàng không lập hóa đơn điện tử trực tiếp — lập hóa đơn điều chỉnh giảm "
-			"từ hóa đơn gốc."
+			"A return Sales Invoice does not get an e-invoice directly — create a decrease adjustment invoice from the original invoice."
 		)
 	if source.get("is_debit_note"):
-		return _("Hóa đơn ghi nợ không lập hóa đơn gốc mới — lập hóa đơn điều chỉnh tăng từ hóa đơn gốc.")
+		return _(
+			"A debit note does not get a new original invoice — create an increase adjustment invoice from the original invoice."
+		)
 	if source.get("is_opening") == "Yes":
-		return _("Hóa đơn bán số dư đầu kỳ đã có hóa đơn ở hệ thống cũ — xuất lại là trùng hóa đơn.")
+		return _(
+			"An opening balance Sales Invoice was already invoiced in the old system — issuing it again would duplicate the invoice."
+		)
 	if source.get("is_consolidated"):
-		return _("Hóa đơn gộp từ POS không lập hóa đơn điện tử từ đây.")
+		return _("Invoices consolidated from POS are not e-invoiced from here.")
 	return ""
 
 
@@ -321,7 +336,7 @@ def _assert_no_live_invoice(sales_invoice):
 	existing = live_invoice_for(sales_invoice)
 	if existing:
 		frappe.throw(
-			_("Hóa đơn bán {0} đã có chứng từ HĐĐT {1} ({2}).").format(
+			_("Sales Invoice {0} already has e-invoice document {1} ({2}).").format(
 				sales_invoice, existing.name, existing.status
 			)
 		)
@@ -384,28 +399,28 @@ def _assert_delivery_notes_not_invoiced(source):
 def legacy_refusal(legacy):
 	found = legacy[0]
 	return _(
-		"Phiếu giao {0} trong hóa đơn bán này đã có chứng từ HĐĐT {1} ({2}{3}) lập theo bản 2.0. "
-		"Lập thêm từ hóa đơn bán là ra hai số hóa đơn cho cùng một lần bán. Mở chứng từ {1} và "
-		"bấm Gắn hóa đơn bán để nối hóa đơn bán vào chứng từ đó."
+		"Delivery Note {0} in this Sales Invoice already has e-invoice document {1} ({2}{3}) created under version 2.0. Creating another one from the Sales Invoice would produce two invoice numbers for the same sale. Open document {1} and click Link Sales Invoice to attach the Sales Invoice to that document."
 	).format(
 		found.delivery_note,
 		found.name,
 		found.status,
-		_(", số {0}").format(found.fast_invoice_no) if found.fast_invoice_no else "",
+		_(", no. {0}").format(found.fast_invoice_no) if found.fast_invoice_no else "",
 	)
 
 
 def _load_delivery_note(name):
 	"""Nguồn của bản ghi lập theo bản 2.0 — chỉ còn dùng để Đồng bộ lại bản nháp cũ."""
 	if not name or not frappe.db.exists("Delivery Note", name):
-		frappe.throw(_("Không tìm thấy phiếu giao hàng {0}.").format(name))
+		frappe.throw(_("Delivery Note {0} not found.").format(name))
 
 	source = frappe.get_doc("Delivery Note", name)
 	if source.docstatus != 1:
-		frappe.throw(_("Phiếu giao hàng {0} chưa được submit.").format(name))
+		frappe.throw(_("Delivery Note {0} has not been submitted.").format(name))
 	if source.is_return:
 		frappe.throw(
-			_("Phiếu trả hàng không lập hóa đơn trực tiếp — dùng hóa đơn điều chỉnh giảm từ hóa đơn gốc.")
+			_(
+				"A return Delivery Note is not invoiced directly — use a decrease adjustment invoice from the original invoice."
+			)
 		)
 	return source
 
@@ -724,8 +739,7 @@ def _refuse_cancel_if_invoiced(doc, filters, label):
 	found = issued[0]
 	frappe.throw(
 		_(
-			"{0} {1} đã có hóa đơn điện tử {2} (số {3}) nên không hủy được. "
-			"Cần sửa thì lập hóa đơn điều chỉnh hoặc thay thế từ chứng từ đó."
+			"{0} {1} already has e-invoice {2} (no. {3}), so it cannot be cancelled. To make changes, create an adjustment or replacement invoice from that document."
 		).format(label, doc.name, found.name, found.fast_invoice_no or found.status)
 	)
 
@@ -747,7 +761,9 @@ def _allow_cancel_past_drafts(doc):
 
 def before_sales_invoice_cancel(doc, method=None):
 	_refuse_cancel_if_invoiced(
-		doc, {"sales_invoice": doc.name, "invoice_type": INVOICE_TYPE_ORIGINAL}, _("Hóa đơn bán")
+		doc,
+		{"sales_invoice": doc.name, "invoice_type": INVOICE_TYPE_ORIGINAL},
+		_("Sales Invoice", context="miyano_erp"),
 	)
 
 
@@ -771,7 +787,7 @@ def before_delivery_note_cancel(doc, method=None):
 			"source_doctype": SOURCE_DELIVERY_NOTE_V2,
 			"invoice_type": INVOICE_TYPE_ORIGINAL,
 		},
-		_("Phiếu giao"),
+		_("Delivery Note", context="miyano_erp"),
 	)
 
 

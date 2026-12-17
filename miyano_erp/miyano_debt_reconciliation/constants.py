@@ -48,4 +48,4 @@ def require_manager():
 	import frappe
 
 	if MANAGER_ROLE not in frappe.get_roles():
-		raise frappe.PermissionError(frappe._("Chỉ Accounts Manager được thực hiện thao tác này."))
+		raise frappe.PermissionError(frappe._("Only an Accounts Manager can perform this action."))

@@ -16,14 +16,15 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint
 
+from miyano_erp.dich import N_
 from miyano_erp.supply_notification import conditions, constants, context, registry
 
 CONTENT_FIELDS = (
-	("subject_template", "Tiêu đề"),
-	("body_template", "Thân email"),
-	("inapp_template", "Câu thông báo trong hệ thống"),
-	("external_subject_template", "Tiêu đề (ngoài)"),
-	("external_body_template", "Thân email (ngoài)"),
+	("subject_template", N_("Title")),
+	("body_template", N_("Email Body")),
+	("inapp_template", N_("In-App Notification Text")),
+	("external_subject_template", N_("Subject (External)")),
+	("external_body_template", N_("Email Body (External)")),
 )
 
 EXTERNAL_CONTENT_FIELDS = ("external_subject_template", "external_body_template")
@@ -54,16 +55,16 @@ class SupplyNotificationPoint(Document):
 	def on_trash(self):
 		if self.is_seed:
 			frappe.throw(
-				_("{0} là điểm mặc định của hệ thống. Hãy tắt điểm thay vì xoá để giữ lịch sử.").format(
-					self.name
-				)
+				_(
+					"{0} is a system default point. Disable it instead of deleting it to keep its history."
+				).format(self.name)
 			)
 
 		if frappe.db.exists("Supply Notification Dispatch Log", {"point": self.name}):
 			frappe.throw(
-				_("Điểm {0} đã có lịch sử gửi. Hãy tắt điểm thay vì xoá để giữ vết đối chiếu.").format(
-					self.name
-				)
+				_(
+					"Point {0} already has a sending history. Disable it instead of deleting it to keep the audit trail."
+				).format(self.name)
 			)
 
 	# --- chuẩn hoá -------------------------------------------------------
@@ -93,7 +94,9 @@ class SupplyNotificationPoint(Document):
 				offsets.append(int(part))
 			except ValueError:
 				frappe.throw(
-					_("Mốc nhắc '{0}' không phải số. Ví dụ đúng: -7, -3, -1 hoặc +1, +7.").format(part)
+					_("Reminder offset '{0}' is not a number. Valid examples: -7, -3, -1 or +1, +7.").format(
+						part
+					)
 				)
 		return offsets
 
@@ -105,7 +108,7 @@ class SupplyNotificationPoint(Document):
 
 		if self.reference_doctype in constants.BLOCKED_DOCTYPES:
 			frappe.throw(
-				_("Không đặt thông báo trên {0} — đây là chứng từ hệ thống hoặc nhật ký.").format(
+				_("Notifications cannot be set on {0} — it is a system or log document.").format(
 					_(self.reference_doctype)
 				)
 			)
@@ -113,11 +116,15 @@ class SupplyNotificationPoint(Document):
 		meta = frappe.get_meta(self.reference_doctype)
 		if meta.istable:
 			frappe.throw(
-				_("{0} là bảng con, không đặt thông báo trực tiếp được.").format(_(self.reference_doctype))
+				_("{0} is a child table; notifications cannot be set on it directly.").format(
+					_(self.reference_doctype)
+				)
 			)
 		if meta.issingle:
 			frappe.throw(
-				_("{0} là bản ghi cài đặt, không đặt thông báo được.").format(_(self.reference_doctype))
+				_("{0} is a settings record; notifications cannot be set on it.").format(
+					_(self.reference_doctype)
+				)
 			)
 
 	# --- V7 ---------------------------------------------------------------
@@ -129,29 +136,29 @@ class SupplyNotificationPoint(Document):
 		meta = frappe.get_meta(self.reference_doctype)
 
 		if self.trigger_event == constants.VALUE_CHANGE:
-			self._require_field(meta, "watch_field", _("Chọn trường cần theo dõi thay đổi."))
+			self._require_field(meta, "watch_field", _("Select the field to watch for changes."))
 
 		elif self.trigger_event == constants.WORKFLOW_TRANSITION:
 			if not self.workflow_state:
-				frappe.throw(_("Chọn trạng thái duyệt đích."))
+				frappe.throw(_("Select the target approval state."))
 			if not frappe.db.exists("Workflow", {"document_type": self.reference_doctype, "is_active": 1}):
 				frappe.throw(
-					_(
-						"{0} chưa có quy trình duyệt (Workflow) đang bật, nên không có trạng thái để bắn."
-					).format(_(self.reference_doctype))
+					_("{0} has no active approval Workflow, so there is no state to trigger on.").format(
+						_(self.reference_doctype)
+					)
 				)
 
 		elif self.trigger_event == constants.DATE_REMINDER:
-			self._require_field(meta, "date_field", _("Chọn trường ngày để nhắc."))
+			self._require_field(meta, "date_field", _("Select the date field for reminders."))
 			if not self.reminder_offset_list():
-				frappe.throw(_("Điền ít nhất một mốc nhắc, ví dụ -7, -3, -1."))
+				frappe.throw(_("Enter at least one reminder offset, e.g. -7, -3, -1."))
 
 		elif self.trigger_event == constants.MANUAL and not self.button_label:
-			frappe.throw(_('Đặt nhãn cho nút trên chứng từ, ví dụ "Gửi cho NCC".'))
+			frappe.throw(_('Set a label for the button on the document, e.g. "Send to Supplier".'))
 
 		if self.trigger_event in (constants.SUBMIT, constants.CANCEL) and not meta.is_submittable:
 			frappe.throw(
-				_("{0} không phải chứng từ ghi sổ được, nên không có thời điểm Ghi sổ / Huỷ.").format(
+				_("{0} is not a submittable document, so it has no Submit / Cancel trigger.").format(
 					_(self.reference_doctype)
 				)
 			)
@@ -166,7 +173,7 @@ class SupplyNotificationPoint(Document):
 		if meta.has_field(fieldname):
 			return
 		frappe.throw(
-			_("{0}: trường {1} không có trên {2}.{3}").format(
+			_("{0}: field {1} does not exist on {2}.{3}").format(
 				label, fieldname, _(self.reference_doctype), _suggestion(meta, fieldname)
 			)
 		)
@@ -187,7 +194,7 @@ class SupplyNotificationPoint(Document):
 				parent_df = meta.get_field(table)
 				if not parent_df or parent_df.fieldtype not in ("Table", "Table MultiSelect"):
 					frappe.throw(
-						_("Điều kiện dòng {0}: {1} không phải bảng con của {2}.").format(
+						_("Condition row {0}: {1} is not a child table of {2}.").format(
 							row.idx, table, _(self.reference_doctype)
 						)
 					)
@@ -195,18 +202,18 @@ class SupplyNotificationPoint(Document):
 
 			if not target_meta.has_field(fieldname):
 				frappe.throw(
-					_("Điều kiện dòng {0}: trường {1} không có trên {2}.{3}").format(
+					_("Condition row {0}: field {1} does not exist on {2}.{3}").format(
 						row.idx, fieldname, _(target_meta.name), _suggestion(target_meta, fieldname)
 					)
 				)
 
 			if row.operator not in conditions.OPERATORS:
-				frappe.throw(_("Điều kiện dòng {0}: toán tử không hợp lệ.").format(row.idx))
+				frappe.throw(_("Condition row {0}: invalid operator.").format(row.idx))
 
 			if row.operator in conditions.VALUELESS_OPERATORS:
 				row.value = ""
 			elif not (row.value or "").strip():
-				frappe.throw(_("Điều kiện dòng {0}: chưa điền giá trị so sánh.").format(row.idx))
+				frappe.throw(_("Condition row {0}: comparison value is missing.").format(row.idx))
 			else:
 				self._validate_condition_value(target_meta, row)
 
@@ -225,7 +232,7 @@ class SupplyNotificationPoint(Document):
 		for value in values:
 			if value not in allowed:
 				frappe.throw(
-					_("{0} không có giá trị '{1}'. Chọn một trong: {2}").format(
+					_("{0} has no value '{1}'. Choose one of: {2}").format(
 						_(df.label or df.fieldname), value, ", ".join(allowed)
 					)
 				)
@@ -248,21 +255,23 @@ class SupplyNotificationPoint(Document):
 
 			for method in context.methods_called(template):
 				frappe.throw(
-					_("{0}: mẫu chỉ được đọc dữ liệu chứng từ, không gọi được hàm {1}().").format(
+					_("{0}: templates may only read document data and cannot call function {1}().").format(
 						_(label), method
 					)
 				)
 
 			for name in context.variables_used(template) - known:
 				frappe.throw(
-					_("{0}: không có biến {1}. Dùng nút Chèn trường để chèn đúng tên.").format(_(label), name)
+					_(
+						"{0}: variable {1} does not exist. Use the Insert Field button to insert the correct name."
+					).format(_(label), name)
 				)
 
 			for name in context.fields_used(template):
 				if meta.has_field(name) or name in ("name", "owner", "doctype", "creation", "modified"):
 					continue
 				frappe.throw(
-					_("{0}: trường {1} không có trên {2}.{3}").format(
+					_("{0}: field {1} does not exist on {2}.{3}").format(
 						_(label), name, _(self.reference_doctype), _suggestion(meta, name)
 					)
 				)
@@ -278,15 +287,17 @@ class SupplyNotificationPoint(Document):
 			for marker in INTERNAL_URL_MARKERS:
 				if marker in template:
 					frappe.throw(
-						_("Email gửi NCC/khách không được chứa đường dẫn nội bộ ({0}).").format(marker)
+						_("Emails to suppliers/customers must not contain internal links ({0}).").format(
+							marker
+						)
 					)
 
 			for block in context.INTERNAL_ONLY_BLOCKS:
 				if block in context.variables_used(template) or f"{block}(" in template:
 					frappe.throw(
-						_("Khối {0} chỉ dùng cho email nội bộ, không đặt vào nội dung gửi ra ngoài.").format(
-							block
-						)
+						_(
+							"Block {0} is for internal emails only and cannot be placed in external content."
+						).format(block)
 					)
 
 			self._validate_external_snippets(template)
@@ -308,12 +319,14 @@ class SupplyNotificationPoint(Document):
 
 		for name in snippet_names_in(template):
 			if not frappe.db.exists("Supply Notification Snippet", name):
-				frappe.throw(_("Không có mẫu dùng chung tên '{0}'.").format(name))
+				frappe.throw(_("There is no snippet named '{0}'.").format(name))
 
 			scope = frappe.db.get_value("Supply Notification Snippet", name, "scope")
 			if scope == "Nội bộ":
 				frappe.throw(
-					_("Mẫu '{0}' chỉ dùng cho nội bộ, không chèn được vào email gửi ra ngoài.").format(name)
+					_("Snippet '{0}' is internal-only and cannot be inserted into external emails.").format(
+						name
+					)
 				)
 
 	# --- V6, V5 -----------------------------------------------------------
@@ -325,12 +338,12 @@ class SupplyNotificationPoint(Document):
 			return
 
 		if not self.print_format:
-			frappe.throw(_("Đã bật đính PDF thì phải chọn mẫu in."))
+			frappe.throw(_("When PDF attachment is enabled, a Print Format must be selected."))
 
 		doc_type = frappe.db.get_value("Print Format", self.print_format, "doc_type")
 		if doc_type != self.reference_doctype:
 			frappe.throw(
-				_("Mẫu in {0} dành cho {1}, không dùng được cho {2}.").format(
+				_("Print Format {0} is for {1} and cannot be used for {2}.").format(
 					self.print_format, doc_type, _(self.reference_doctype)
 				)
 			)
@@ -358,16 +371,16 @@ class SupplyNotificationPoint(Document):
 			return
 
 		if not (self.send_email or self.send_inapp or self.notify_external):
-			frappe.throw(_("Điểm đang bật thì phải mở ít nhất một kênh gửi."))
+			frappe.throw(_("An enabled point must have at least one sending channel turned on."))
 
 		if (self.send_email or self.send_inapp) and not self.has_internal_recipients():
-			frappe.throw(_("Đã bật kênh nội bộ nhưng chưa chọn người nhận."))
+			frappe.throw(_("An internal channel is enabled but no recipients are selected."))
 
 		if self.notify_external and not self.has_external_recipients():
-			frappe.throw(_("Đã bật email ra ngoài nhưng chưa chọn nguồn người nhận ngoài."))
+			frappe.throw(_("External email is enabled but no external recipient source is selected."))
 
 		if self.notify_external and not (self.external_subject_template or self.subject_template):
-			frappe.throw(_("Email ra ngoài chưa có tiêu đề."))
+			frappe.throw(_("The external email has no subject."))
 
 	# --- cảnh báo không chặn ---------------------------------------------
 
@@ -380,23 +393,27 @@ class SupplyNotificationPoint(Document):
 		settings = get_settings()
 
 		if settings.test_mode:
-			messages.append(_("Đang bật <b>Chế độ thử</b>: mọi thư sẽ về {0}.").format(settings.test_email))
+			messages.append(
+				_("<b>Test Mode</b> is on: all emails will go to {0}.").format(settings.test_email)
+			)
 
 		if not settings.enabled:
-			messages.append(_("Tính năng thông báo đang <b>tắt toàn cục</b> trong Cài đặt thông báo."))
+			messages.append(_("Notifications are <b>disabled globally</b> in Supply Notification Settings."))
 
 		if self.enabled and self.has_value_changed("enabled") and self.trigger_event != constants.MANUAL:
-			messages.append(_("Điểm vừa bật sẽ gửi ngay ở lần chứng từ kế tiếp thoả điều kiện."))
+			messages.append(
+				_("The newly enabled point will send as soon as the next document meets its conditions.")
+			)
 
 		if self.trigger_event == constants.DATE_REMINDER and not cint(
 			frappe.db.get_single_value("System Settings", "enable_scheduler")
 		):
-			messages.append(_("Scheduler đang tắt nên nhắc theo ngày sẽ không chạy."))
+			messages.append(_("The Scheduler is disabled, so date reminders will not run."))
 
 		messages.extend(self._department_warnings())
 
 		if messages:
-			frappe.msgprint("<br>".join(messages), title=_("Lưu ý"), indicator="orange", alert=False)
+			frappe.msgprint("<br>".join(messages), title=_("Note"), indicator="orange", alert=False)
 
 	def _department_warnings(self) -> list[str]:
 		from miyano_erp.supply_notification import resolver
@@ -410,9 +427,9 @@ class SupplyNotificationPoint(Document):
 			return []
 
 		return [
-			_("{0} nhân viên thuộc phòng ban đã chọn chưa gắn tài khoản nên không nhận được: {1}").format(
-				len(missing), ", ".join(sorted(missing)[:10])
-			)
+			_(
+				"{0} employees in the selected departments have no linked user account and will not receive it: {1}"
+			).format(len(missing), ", ".join(sorted(missing)[:10]))
 		]
 
 
@@ -422,4 +439,4 @@ def _suggestion(meta, fieldname: str) -> str:
 	close = difflib.get_close_matches(fieldname, candidates, n=1, cutoff=0.6)
 	if not close:
 		return ""
-	return " " + _("Có phải ý bạn là {0}?").format(close[0])
+	return " " + _("Did you mean {0}?").format(close[0])

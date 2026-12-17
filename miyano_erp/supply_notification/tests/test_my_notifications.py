@@ -64,7 +64,7 @@ class TestSubscription(FrappeTestCase):
 		finally:
 			frappe.set_user("Administrator")
 
-		self.assertIn("bắt buộc", str(caught.exception))
+		self.assertIn("mandatory", str(caught.exception))
 
 	def test_turning_off_twice_does_not_duplicate_rows(self):
 		user = make_user()

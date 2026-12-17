@@ -20,18 +20,18 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": _("Ngày ghi sổ"), "fieldname": "posting_date", "fieldtype": "Date", "width": 110},
+		{"label": _("Entry Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 110},
 		{
-			"label": _("Số chứng từ"),
+			"label": _("Voucher No"),
 			"fieldname": "voucher_no",
 			"fieldtype": "Dynamic Link",
 			"options": "voucher_type",
 			"width": 170,
 		},
-		{"label": _("Diễn giải"), "fieldname": "remarks", "fieldtype": "Data", "width": 260},
-		{"label": _("Số hiệu TK"), "fieldname": "account_number", "fieldtype": "Data", "width": 100},
-		{"label": _("Phát sinh Nợ"), "fieldname": "debit", "fieldtype": "Currency", "width": 140},
-		{"label": _("Phát sinh Có"), "fieldname": "credit", "fieldtype": "Currency", "width": 140},
+		{"label": _("Narration"), "fieldname": "remarks", "fieldtype": "Data", "width": 260},
+		{"label": _("Account Code"), "fieldname": "account_number", "fieldtype": "Data", "width": 100},
+		{"label": _("Debit Movement"), "fieldname": "debit", "fieldtype": "Currency", "width": 140},
+		{"label": _("Credit Movement"), "fieldname": "credit", "fieldtype": "Currency", "width": 140},
 	]
 
 
@@ -67,5 +67,7 @@ def get_data(filters):
 		)
 
 	if rows:
-		rows.append({"remarks": _("Cộng"), "debit": total_debit, "credit": total_credit, "is_total": 1})
+		rows.append(
+			{"remarks": _("Column Total"), "debit": total_debit, "credit": total_credit, "is_total": 1}
+		)
 	return rows

@@ -298,14 +298,10 @@ miyano_erp.warehouse_operations.tem_lo = (function () {
 		// thì không ai biết để mà gõ lại.
 		if (!m) {
 			frappe.msgprint({
-				title: __("KHÔNG in được mã vạch cho lô này"),
+				title: __("Barcode CANNOT Be Printed for This Batch"),
 				indicator: "red",
 				message: __(
-					"Số lô {0} có ký tự mà Code 128 không mã hoá được — Code 128 chỉ nhận " +
-						"ký tự ASCII, còn dấu tiếng Việt và dấu gạch ngang dài “–” (hay bị dán " +
-						"từ phiếu của nhà cung cấp) thì không. Nhãn vẫn in, nhưng CHỪA TRỐNG " +
-						"chỗ mã vạch: số lô vẫn đọc được bằng mắt ở dòng dưới. Sửa số lô thành " +
-						"ký tự ASCII rồi in lại.",
+					"Batch number {0} contains characters that Code 128 cannot encode — Code 128 accepts only ASCII characters, not Vietnamese diacritics or the long dash “–” (often pasted in from supplier documents). The label still prints, but the barcode area is LEFT BLANK: the batch number can still be read by eye on the line below. Change the batch number to ASCII characters and print again.",
 					[esc(ma)]
 				),
 			});
@@ -315,15 +311,10 @@ miyano_erp.warehouse_operations.tem_lo = (function () {
 		// QUÁ DÀI (m > 188) — đi CHUNG ĐƯỜNG với m = 0: không vẽ gì.
 		if (m > TRAN_VE_DUOC) {
 			frappe.msgprint({
-				title: __("KHÔNG in được mã vạch cho lô này"),
+				title: __("Barcode CANNOT Be Printed for This Batch"),
 				indicator: "red",
 				message: __(
-					"Số lô {0} dài {1} ký tự, cần {2} module mã vạch nhưng nhãn 50×30 chỉ " +
-						"chứa được {3} ở bề rộng vạch bắt buộc 2 dot. Vẽ cho vừa thì module " +
-						"hẹp hơn 2 dot và máy quét đọc ra SAI KÝ TỰ chứ không báo lỗi — nên " +
-						"nhãn CHỪA TRỐNG chỗ mã vạch thay vì in một mã không tin được. Số lô " +
-						"vẫn đọc được bằng mắt ở dòng dưới. Giới hạn thực tế: 26 chữ số (độ " +
-						"dài chẵn), 23 chữ số (độ dài lẻ), hoặc 13 ký tự nếu có chữ.",
+					"Batch number {0} is {1} characters long and needs {2} barcode modules, but a 50×30 label can only fit {3} at the required bar width of 2 dots. Squeezing it to fit would make the modules narrower than 2 dots, and the scanner would read WRONG CHARACTERS without reporting an error — so the barcode area is LEFT BLANK instead of printing a code that cannot be trusted. The batch number can still be read by eye on the line below. Practical limits: 26 digits (even length), 23 digits (odd length), or 13 characters if it contains letters.",
 					[esc(ma), String(ma).length, m, TRAN_VE_DUOC]
 				),
 			});
@@ -334,12 +325,10 @@ miyano_erp.warehouse_operations.tem_lo = (function () {
 
 		if (m > TRAN_YEN_TINH) {
 			frappe.msgprint({
-				title: __("Vùng yên tĩnh mã vạch bị thiếu"),
+				title: __("Barcode Quiet Zone Too Narrow"),
 				indicator: "orange",
 				message: __(
-					"Số lô {0} dài {1} module ({2}mm), nên hai bên mã vạch chỉ còn {3}mm " +
-						"trắng thay vì {4}mm mà Code 128 cần. Vạch vẫn đúng 2 dot, nhưng máy " +
-						"quét có thể không bắt được mã ở góc nghiêng. Quét thử trước khi dán.",
+					"Batch number {0} is {1} modules long ({2} mm), so only {3} mm of blank space is left on each side of the barcode instead of the {4} mm that Code 128 needs. The bars are still exactly 2 dots wide, but a scanner may not pick up the code at an angle. Do a test scan before sticking the label on.",
 					[
 						esc(ma),
 						m,
@@ -470,7 +459,7 @@ miyano_erp.warehouse_operations.tem_lo = (function () {
 		${
 			hinh_vach
 				? `<div class="vach">${hinh_vach}</div>`
-				: `<div class="khong-vach">${esc(__("KHÔNG CÓ MÃ VẠCH — GÕ TAY MÃ LÔ"))}</div>`
+				: `<div class="khong-vach">${esc(__("NO BARCODE — KEY IN BATCH ID"))}</div>`
 		}
 		<div class="f11">${esc(o.F11)}</div>
 	</div>
@@ -734,7 +723,7 @@ ${co_chu}
 		) {
 			frappe.throw(
 				__(
-					"Chưa nạp tem_vi_tri.js — gọi frappe.require('/assets/miyano_erp/js/warehouse_operations/tem_vi_tri.js') trước tem_lo.js."
+					"tem_vi_tri.js is not loaded — call frappe.require('/assets/miyano_erp/js/warehouse_operations/tem_vi_tri.js') before tem_lo.js."
 				)
 			);
 		}
@@ -785,7 +774,7 @@ ${co_chu}
 		may.don();
 
 		const trang = `<!doctype html><html><head><meta charset="utf-8">
-<title>${esc(__("Nhãn lô"))} ${KHO.rong} × ${KHO.cao} mm</title>
+<title>${esc(__("Batch Label"))} ${KHO.rong} × ${KHO.cao} mm</title>
 <style>${css(true)}
 	body { margin: 0; }
 </style></head><body>

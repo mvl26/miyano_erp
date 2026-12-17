@@ -42,7 +42,7 @@ frappe.ui.form.on("Batch Entry", {
 			// chọn phiếu nhập rồi ngồi nhìn một màn hình KHÔNG CÓ NÚT NÀO, cho
 			// tới khi tình cờ bấm Lưu. Đã thấy tận mắt trên trình duyệt trước
 			// khi sửa (16/09/2026) — đây không phải lo xa.
-			frm.add_custom_button(__("Lấy dòng hàng từ phiếu nhập"), () => lay_dong(frm));
+			frm.add_custom_button(__("Get Items from Purchase Receipt"), () => lay_dong(frm));
 
 			// Mở từ nút "Nhập lô & in nhãn" trên phiếu nhập (`purchase_receipt.js`):
 			// phiếu mới đã mang sẵn `phieu_nhap`. Xem `tu_nap_neu_can`.
@@ -51,10 +51,8 @@ frappe.ui.form.on("Batch Entry", {
 		}
 
 		if (frm.doc.docstatus === 1) {
-			frm.add_custom_button(__("In nhãn cả phiếu"), () => in_nhan_ca_phieu(frm));
-			frm.add_custom_button(__("Quét mã tra cứu"), () =>
-				frappe.set_route("quet-ma-tra-cuu")
-			);
+			frm.add_custom_button(__("Print All Labels"), () => in_nhan_ca_phieu(frm));
+			frm.add_custom_button(__("Barcode Lookup"), () => frappe.set_route("quet-ma-tra-cuu"));
 			nut_ve_phieu_nhap(frm);
 		}
 	},
@@ -81,14 +79,15 @@ frappe.ui.form.on("Batch Entry", {
 		}
 
 		frappe.confirm(
-			__("Đổi phiếu nhập sẽ xoá {0} dòng đang có (kèm số lô và hạn dùng đã gõ). Tiếp tục?", [
-				dong_that(frm).length,
-			]),
+			__(
+				"Changing the Purchase Receipt will delete the {0} existing rows (including the batch numbers and expiry dates entered). Continue?",
+				[dong_that(frm).length]
+			),
 			() => {
 				frm.clear_table("items");
 				frm.refresh_field("items");
 				frappe.show_alert({
-					message: __("Đã xoá các dòng vì đổi phiếu nhập."),
+					message: __("Rows cleared because the Purchase Receipt was changed."),
 					indicator: "orange",
 				});
 				tu_nap_neu_can(frm);
@@ -101,7 +100,7 @@ frappe.ui.form.on("Batch Entry", {
 				// cũ trong khi ô phiếu nhập đã là phiếu mới.
 				frappe.show_alert({
 					message: __(
-						"Đã giữ nguyên các dòng cũ — chúng vẫn thuộc phiếu nhập TRƯỚC. Lưu sẽ báo lỗi."
+						"Kept the existing rows — they still belong to the PREVIOUS Purchase Receipt. Saving will fail."
 					),
 					indicator: "red",
 				});
@@ -155,12 +154,14 @@ function canh_bao_tran_so_lo(s) {
 	frappe.show_alert(
 		{
 			message: toan_so
-				? __("Số lô tối đa {0} chữ số — gõ thêm tem sẽ không in được mã vạch.", [
-						TOI_DA_CHU_SO,
-				  ])
-				: __("Số lô tối đa {0} ký tự nếu có chữ — gõ thêm tem sẽ không in được mã vạch.", [
-						TOI_DA_CO_CHU,
-				  ]),
+				? __(
+						"Batch number: at most {0} digits — if you type more, the label cannot print the barcode.",
+						[TOI_DA_CHU_SO]
+				  )
+				: __(
+						"Batch number: at most {0} characters if it contains letters — if you type more, the label cannot print the barcode.",
+						[TOI_DA_CO_CHU]
+				  ),
 			indicator: "orange",
 		},
 		5
@@ -215,7 +216,7 @@ frappe.ui.form.on("Batch Entry Item", {
 				// Người dùng có thể đã sửa tiếp trong lúc chờ — chỉ báo cho đúng giá trị đang hiện.
 				if (!kq || !kq.loi || (locals[cdt][cdn].so_lo || "").trim() !== so_lo) return;
 				frappe.msgprint({
-					title: __("Số lô dòng {0} chưa dùng được", [d.idx]),
+					title: __("Batch number in row {0} cannot be used yet", [d.idx]),
 					indicator: "red",
 					message: frappe.utils.escape_html(kq.loi),
 				});
@@ -236,7 +237,7 @@ function nut_ve_phieu_nhap(frm) {
 	frappe.db.get_value("Purchase Receipt", frm.doc.phieu_nhap, "docstatus").then((r) => {
 		const ds = r && r.message ? r.message.docstatus : null;
 		if (ds === null) return;
-		const nhan = ds === 0 ? __("Duyệt phiếu nhập kho") : __("Xem phiếu nhập kho");
+		const nhan = ds === 0 ? __("Submit Purchase Receipt") : __("View Purchase Receipt");
 		frm.add_custom_button(nhan, () => {
 			// XOÁ BẢN ĐỆM TRƯỚC KHI SANG (đo được trên erptest 23/09/2026): phiếu nhập
 			// thường đã được mở ở tab này TRƯỚC khi khai lô, nên Frappe còn giữ bản cũ
@@ -253,8 +254,10 @@ function nut_ve_phieu_nhap(frm) {
 function lay_dong(frm) {
 	if (!frm.doc.phieu_nhap) {
 		frappe.msgprint({
-			title: __("Chưa chọn phiếu nhập"),
-			message: __("Chọn phiếu nhập ở trên trước — dòng hàng được lấy từ chính phiếu đó."),
+			title: __("No Purchase Receipt Selected"),
+			message: __(
+				"Select a Purchase Receipt above first — the item rows are taken from that receipt."
+			),
 			indicator: "orange",
 		});
 		return;
@@ -281,7 +284,7 @@ function lay_dong(frm) {
 					.then((r2) => {
 						const cd = r2.message || {};
 						frappe.msgprint({
-							title: __("Không có dòng nào cần khai lô"),
+							title: __("No rows need batch declaration"),
 							message: cd.cau_bao,
 							// Cam khi có việc phải sửa (đã duyệt, hay lô gõ tay);
 							// xanh dương khi chỉ là thông tin.
@@ -309,7 +312,10 @@ function lay_dong(frm) {
 			});
 			frm.refresh_field("items");
 			frappe.show_alert({
-				message: __("Đã lấy {0} dòng. Gõ số lô và hạn dùng cho từng dòng.", [dong.length]),
+				message: __(
+					"Fetched {0} rows. Enter the batch number and expiry date for each row.",
+					[dong.length]
+				),
 				indicator: "blue",
 			});
 
@@ -336,16 +342,19 @@ function lay_dong(frm) {
 
 			const theo_ly_do = {};
 			chua_co_goi_y.forEach((d) => {
-				const ly_do = d.ly_do_goi_y || __("không rõ lý do");
+				const ly_do = d.ly_do_goi_y || __("unknown reason");
 				theo_ly_do[ly_do] = (theo_ly_do[ly_do] || 0) + 1;
 			});
 			const tom_tat = Object.keys(theo_ly_do)
-				.map((ly_do) => __("{0} dòng ({1})", [theo_ly_do[ly_do], ly_do]))
+				.map((ly_do) => __("{0} rows ({1})", [theo_ly_do[ly_do], ly_do]))
 				.join(", ");
 
 			frappe.show_alert(
 				{
-					message: __("{0} dòng chưa có ô gợi ý: {1}.", [chua_co_goi_y.length, tom_tat]),
+					message: __("{0} rows have no suggested bin: {1}.", [
+						chua_co_goi_y.length,
+						tom_tat,
+					]),
 					indicator: "orange",
 				},
 				10
@@ -361,9 +370,9 @@ function in_nhan_ca_phieu(frm) {
 	const lo = (frm.doc.items || []).map((d) => d.lo_da_tao).filter(Boolean);
 	if (!lo.length) {
 		frappe.msgprint({
-			title: __("Chưa có lô nào để in"),
+			title: __("No Batches to Print"),
 			message: __(
-				"Không dòng nào trên phiếu này có lô đã tạo. Duyệt phiếu sẽ tạo lô cho từng dòng."
+				"No row on this document has a created batch. Submitting the document creates a batch for each row."
 			),
 			indicator: "orange",
 		});

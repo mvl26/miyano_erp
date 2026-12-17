@@ -88,5 +88,5 @@ def check_enabled():
 	"""Chặn sớm mọi hành động khi tích hợp chưa bật."""
 	settings = get_settings()
 	if not settings.enabled:
-		frappe.throw(_("Tích hợp hóa đơn điện tử Fast chưa được kích hoạt trong Fast EInvoice Settings."))
+		frappe.throw(_("Fast e-invoice integration is not enabled in Fast EInvoice Settings."))
 	return settings

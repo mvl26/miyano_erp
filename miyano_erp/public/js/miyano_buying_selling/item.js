@@ -30,7 +30,7 @@ function miyano_office_item_defaults(frm) {
 	frappe.show_alert(
 		{
 			message: __(
-				'Đồ dùng văn phòng: nhập "Mã NCC" (Supplier Part No) ở bảng Nhà cung cấp để hệ thống sinh mã hàng.'
+				'Office supplies: enter the "Supplier Part Number" in the Supplier Items table so the system can generate the item code.'
 			),
 			indicator: "blue",
 		},

@@ -12,20 +12,20 @@ frappe.ui.form.on("Item Location Preference", {
 		// 22/09/2026 — bản gán giữ NHIỀU vị trí (bảng `vi_tri_gan`). Nút này THÊM một
 		// dòng; bỏ/sắp lại dòng dùng lưới như thường. Kho hỏi mỗi lần thêm vì các dòng
 		// có thể ở các kho khác nhau.
-		frm.add_custom_button(__("Thêm vị trí từ cây"), () => {
+		frm.add_custom_button(__("Add Locations from Tree"), () => {
 			const d = new frappe.ui.Dialog({
-				title: __("Thêm vị trí — chọn kho"),
+				title: __("Add Location — Select Warehouse"),
 				fields: [
 					{
 						fieldname: "kho",
 						fieldtype: "Link",
 						options: "Warehouse",
-						label: __("Kho"),
+						label: __("Warehouse"),
 						reqd: 1,
 						get_query: () => ({ filters: { custom_quan_ly_vi_tri: 1, is_group: 0 } }),
 					},
 				],
-				primary_action_label: __("Chọn trên cây vị trí"),
+				primary_action_label: __("Select from Location Tree"),
 				primary_action(v) {
 					d.hide();
 					frappe.require(DUONG_CAY, () => {

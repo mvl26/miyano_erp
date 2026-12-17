@@ -5,4 +5,8 @@ from frappe.model.document import Document
 
 class LocationLedgerEntry(Document):
 	def on_trash(self):
-		frappe.throw(_("Không xoá được dòng sổ vị trí. Sổ chỉ ghi thêm; huỷ chứng từ sẽ ghi bút toán đảo."))
+		frappe.throw(
+			_(
+				"Location ledger entries cannot be deleted. The ledger is append-only; cancelling a document posts reversing entries."
+			)
+		)

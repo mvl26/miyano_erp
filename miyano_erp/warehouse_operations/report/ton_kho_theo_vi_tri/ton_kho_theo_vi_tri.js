@@ -1,7 +1,7 @@
 frappe.query_reports["Ton Kho Theo Vi Tri"] = {
 	filters: [
-		{ fieldname: "kho", label: "Kho", fieldtype: "Link", options: "Warehouse" },
-		{ fieldname: "vat_tu", label: "Mặt hàng", fieldtype: "Link", options: "Item" },
+		{ fieldname: "kho", label: __("Warehouse"), fieldtype: "Link", options: "Warehouse" },
+		{ fieldname: "vat_tu", label: __("Item"), fieldtype: "Link", options: "Item" },
 	],
 	tree: true,
 	name_field: "o",

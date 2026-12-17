@@ -7,12 +7,12 @@
  "engine": "InnoDB",
  "field_order": ["o", "kho", "vat_tu", "so_lo", "so_luong", "cap_nhat_luc"],
  "fields": [
-  {"fieldname": "o", "fieldtype": "Link", "label": "Ô", "options": "Storage Location", "reqd": 1, "search_index": 1, "in_list_view": 1},
-  {"fieldname": "kho", "fieldtype": "Link", "label": "Kho", "options": "Warehouse", "reqd": 1, "search_index": 1},
-  {"fieldname": "vat_tu", "fieldtype": "Link", "label": "Mặt hàng", "options": "Item", "reqd": 1, "search_index": 1, "in_list_view": 1},
-  {"fieldname": "so_lo", "fieldtype": "Link", "label": "Số lô", "options": "Batch", "search_index": 1, "in_list_view": 1},
-  {"fieldname": "so_luong", "fieldtype": "Float", "label": "Số lượng", "in_list_view": 1},
-  {"fieldname": "cap_nhat_luc", "fieldtype": "Datetime", "label": "Cập nhật lúc", "read_only": 1}
+  {"fieldname": "o", "fieldtype": "Link", "label": "Storage Bin", "options": "Storage Location", "reqd": 1, "search_index": 1, "in_list_view": 1},
+  {"fieldname": "kho", "fieldtype": "Link", "label": "Warehouse", "options": "Warehouse", "reqd": 1, "search_index": 1},
+  {"fieldname": "vat_tu", "fieldtype": "Link", "label": "Item", "options": "Item", "reqd": 1, "search_index": 1, "in_list_view": 1},
+  {"fieldname": "so_lo", "fieldtype": "Link", "label": "Batch No", "options": "Batch", "search_index": 1, "in_list_view": 1},
+  {"fieldname": "so_luong", "fieldtype": "Float", "label": "Qty", "in_list_view": 1},
+  {"fieldname": "cap_nhat_luc", "fieldtype": "Datetime", "label": "Updated At", "read_only": 1}
  ],
  "index_web_pages_for_search": 0,
  "links": [],

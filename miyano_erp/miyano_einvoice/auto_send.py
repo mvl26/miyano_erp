@@ -75,8 +75,7 @@ def _send_one(name, settings, client, mailer, now):
 		_stop(
 			doc,
 			_(
-				"Không đọc được mã tra cứu từ PDF — chép mã vào chứng từ rồi bấm "
-				"Gửi hóa đơn cho khách để gửi tay."
+				"Could not read the lookup code from the PDF — copy the code into the document, then click Send Invoice to Customer to send it manually."
 			),
 			mailer,
 		)
@@ -116,7 +115,9 @@ def _send_one(name, settings, client, mailer, now):
 		if failures >= AUTO_SEND_MAX_FAILURES:
 			_stop(
 				doc,
-				_("Tự gửi lỗi {0} lần — bấm Gửi hóa đơn cho khách để gửi tay.").format(failures),
+				_("Auto-send failed {0} times — click Send Invoice to Customer to send it manually.").format(
+					failures
+				),
 				mailer,
 			)
 		return False
@@ -146,9 +147,9 @@ def _has_tax_code(doc, client, now, mailer):
 	if waited > AUTO_SEND_TAX_WAIT_MINUTES * 60:
 		_stop(
 			doc,
-			_("Quá {0} phút chưa có mã của Cơ quan Thuế — bấm Gửi hóa đơn cho khách khi đã có mã.").format(
-				AUTO_SEND_TAX_WAIT_MINUTES
-			),
+			_(
+				"No tax authority code after {0} minutes — click Send Invoice to Customer once the code is available."
+			).format(AUTO_SEND_TAX_WAIT_MINUTES),
 			mailer,
 		)
 	return False
@@ -165,10 +166,12 @@ def _stop(doc, reason, mailer=None):
 	try:
 		(mailer or frappe.sendmail)(
 			recipients=recipients,
-			subject=_("[HĐĐT] Cần gửi tay hóa đơn {0}").format(doc.fast_invoice_no or doc.name),
-			message=_("<p>Hóa đơn <b>{0}</b> (chứng từ {1}) chưa được gửi cho khách.</p><p>{2}</p>").format(
-				doc.fast_invoice_no or "?", doc.name, frappe.utils.escape_html(reason)
+			subject=_("[E-invoice] Invoice {0} must be sent manually").format(
+				doc.fast_invoice_no or doc.name
 			),
+			message=_(
+				"<p>Invoice <b>{0}</b> (document {1}) has not been sent to the customer.</p><p>{2}</p>"
+			).format(doc.fast_invoice_no or "?", doc.name, frappe.utils.escape_html(reason)),
 			reference_doctype=FEI,
 			reference_name=doc.name,
 		)

@@ -35,7 +35,7 @@ class TestSandbox(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError) as caught:
 			fixtures.make_point(notify_owner=1, subject_template="{{ doc.db_set('status', 'X') }}")
 
-		self.assertIn("không gọi được hàm", str(caught.exception))
+		self.assertIn("cannot call function", str(caught.exception))
 
 	def test_context_document_is_a_plain_dict(self):
 		point = fixtures.make_point(notify_owner=1)
@@ -197,4 +197,4 @@ class TestValidationHelpers(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError) as caught:
 			context.validate_syntax("{{ doc.name ", "Tiêu đề")
 
-		self.assertIn("lỗi cú pháp", str(caught.exception))
+		self.assertIn("syntax error", str(caught.exception))

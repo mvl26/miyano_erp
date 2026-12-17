@@ -60,7 +60,7 @@ test("lô hết hạn bị CHẶN, không chuyển sang chờ ô", async () => {
 	await l.mo("MAT-DN-1");
 	const kq = await l.quet("LO-CU");
 	assert.equal(kq.buoc, "cho_lo", "lô hết hạn mà vẫn cho quét ô là vỡ luật 18/09");
-	assert.match(kq.bao, /hết hạn/i);
+	assert.match(kq.bao, /expired/i);
 });
 
 test("quét lô KHÁC lô đang chốt thì đòi xác nhận, chưa đổi gì", async () => {
@@ -241,7 +241,7 @@ test("ô chỉ còn một phần: GIỮ lô đang chờ, số lượng = phần 
 	await l.quet("LO-1");
 	const kq = await l.quet("1A01");
 	assert.equal(kq.muc, "cam");
-	assert.match(kq.bao, /chỉ còn/i);
+	assert.match(kq.bao, /has only/i);
 	const st = l.trang_thai();
 	assert.ok(
 		st.cho,
@@ -412,7 +412,7 @@ test("quét ô khi chưa quét lô thì nhắc quét lô, không gọi máy ch�
 	await l.mo("MAT-DN-1");
 	const kq = await l.quet("1A01");
 	assert.equal(so_lan_ghi, 0);
-	assert.match(kq.bao, /quét tem LÔ/i);
+	assert.match(kq.bao, /Scan the BATCH label/i);
 });
 
 test("đang chờ XÁC NHẬN đổi lô mà quét ô thì KHÔNG ghi", async () => {
@@ -434,7 +434,7 @@ test("đang chờ XÁC NHẬN đổi lô mà quét ô thì KHÔNG ghi", async ()
 	await l.quet("LO-2");
 	const kq = await l.quet("1A01");
 	assert.equal(so_lan_ghi, 0, "ghi trong lúc chưa chốt được lô nào là ghi vào lô SAI");
-	assert.match(kq.bao, /quét tem LÔ/i);
+	assert.match(kq.bao, /Scan the BATCH label/i);
 });
 
 test("máy chủ từ chối lượt ghi thì lỗi NỔI LÊN và lô vẫn đang chờ", async () => {
@@ -497,7 +497,7 @@ test("lượt đã bị bỏ ở nơi khác thì KHÔNG hỏi, chỉ báo và n�
 	await l.mo("MAT-DN-1");
 	const hoi = await l.hoi_bo_luot("p-khong-co");
 	assert.equal(hoi.ok, false);
-	assert.match(hoi.bao, /vừa bị bỏ/i);
+	assert.match(hoi.bao, /just removed/i);
 });
 
 test("mo() KHÔNG nhận phiếu đã duyệt/huỷ, và docstatus vắng mặt = còn nháp", async () => {
@@ -506,7 +506,7 @@ test("mo() KHÔNG nhận phiếu đã duyệt/huỷ, và docstatus vắng mặt 
 	const l = tao({ goi: gia_lap({ mo_phieu_giao: () => da_duyet }) });
 	const st = await l.mo("MAT-DN-1");
 	assert.equal(st.phieu, null);
-	assert.match(st.bao, /đã duyệt/i);
+	assert.match(st.bao, /has been submitted/i);
 
 	// `PHIEU` của brief KHÔNG có khoá `docstatus` — so `!== 0` sẽ từ chối một phiếu
 	// hoàn toàn bình thường, và cả màn hình chết ngay lượt mở đầu tiên.
@@ -570,7 +570,7 @@ test("dòng hàng trả về đã KẾT LUẬN sẵn: đủ/chưa, nút chốt t
 	assert.equal(d1.ly_do_khong_quet, null);
 	// Máy chủ (bản cũ) không trả `ly_do_khong_quet` — câu dự phòng là quyết định của
 	// LUỒNG, không phải để mỗi lớp vẽ tự gõ một bản (đúng hình dạng lỗi Task 2).
-	assert.match(d2.ly_do_khong_quet, /không cần quét/i);
+	assert.match(d2.ly_do_khong_quet, /no scanning needed/i);
 	assert.equal(d2.hien_nut_chot_thieu, false);
 });
 
@@ -594,7 +594,7 @@ test("hoan_tat() dọn phiếu, báo có dòng lấy thiếu, và trả tên phi
 	assert.equal(kq.ten, "MAT-DN-1");
 	assert.equal(kq.muc, "xanh");
 	assert.match(kq.bao, /\*\*MAT-DN-1\*\*/);
-	assert.match(kq.bao, /1 dòng lấy thiếu/);
+	assert.match(kq.bao, /1 rows were short-picked/);
 	assert.equal(l.trang_thai().phieu, null);
 });
 
@@ -611,12 +611,12 @@ test("gợi ý dưới ô quét đi theo đúng bước đang đứng", async ()
 		}),
 	});
 	await l.danh_sach("K");
-	assert.match(l.trang_thai().goi_y_o_quet.chu, /Chọn phiếu giao/);
+	assert.match(l.trang_thai().goi_y_o_quet.chu, /Select a Delivery Note/);
 	await l.mo("MAT-DN-1");
-	assert.match(l.trang_thai().goi_y_o_quet.chu, /① Quét tem LÔ/);
+	assert.match(l.trang_thai().goi_y_o_quet.chu, /① Scan the BATCH label/);
 	await l.quet("LO-1");
 	const g = l.trang_thai().goi_y_o_quet;
-	assert.match(g.chu, /② Quét tem Ô cho lô LO-1/);
+	assert.match(g.chu, /② Scan the BIN label for batch LO-1/);
 	assert.equal(g.nhan_manh, true);
 });
 
@@ -660,18 +660,18 @@ test("hoi_chot_thieu HỎI LẠI MÁY CHỦ; chot_thieu/bo_chot_thieu gửi đú
 	);
 	assert.equal(h.ok, true);
 	assert.match(h.cau, /2\/6/);
-	assert.equal(h.nhan, "Chốt thiếu", "nhãn nút của hộp cũng là câu chữ của LUỒNG");
+	assert.equal(h.nhan, "Mark Short", "nhãn nút của hộp cũng là câu chữ của LUỒNG");
 
 	const st = await l.chot_thieu("d1");
 	assert.deepEqual(goi_da[0], ["chot", "MAT-DN-1", "d1"]);
 	// `bao` rỗng CÓ CHỦ ĐÍCH: kết quả hiện ngay trên dòng hàng (banner + nút đổi chỗ).
 	assert.equal(st.bao, "");
-	assert.match(st.dong[0].banner_chot_thieu, /Đã chốt thiếu bởi \*\*thukho@x\*\*/);
+	assert.match(st.dong[0].banner_chot_thieu, /Marked short by \*\*thukho@x\*\*/);
 	assert.equal(st.dong[0].hien_nut_chot_thieu, false, "đã chốt rồi thì không còn nút chốt");
 
 	const st2 = await l.bo_chot_thieu("d1");
 	assert.deepEqual(goi_da[1], ["bo", "MAT-DN-1", "d1"]);
-	assert.match(st2.bao, /gỡ cờ chốt thiếu/i);
+	assert.match(st2.bao, /Short-pick flag removed/i);
 	assert.equal(st2.dong[0].banner_chot_thieu, null);
 });
 
@@ -680,7 +680,7 @@ test("dòng không còn trên phiếu thì hoi_chot_thieu KHÔNG hỏi, chỉ b�
 	await l.mo("MAT-DN-1");
 	const h = await l.hoi_chot_thieu("d-khong-co");
 	assert.equal(h.ok, false);
-	assert.match(h.bao, /không còn trên phiếu/i);
+	assert.match(h.bao, /no longer on the document/i);
 });
 
 test("nhãn nút của CẢ BA hộp xác nhận do lớp luồng trả, không phải lớp vẽ tự gõ", async () => {
@@ -702,9 +702,9 @@ test("nhãn nút của CẢ BA hộp xác nhận do lớp luồng trả, không 
 	});
 	const l = tao({ goi: gia_lap({ mo_phieu_giao: () => co_luot }) });
 	await l.mo("MAT-DN-1");
-	assert.equal((await l.hoi_bo_luot("p1")).nhan, "Bỏ lượt");
-	assert.equal((await l.hoi_chot_thieu("d1")).nhan, "Chốt thiếu");
-	assert.equal((await l.hoi_hoan_tat()).nhan, "Duyệt phiếu");
+	assert.equal((await l.hoi_bo_luot("p1")).nhan, "Remove Pick");
+	assert.equal((await l.hoi_chot_thieu("d1")).nhan, "Mark Short");
+	assert.equal((await l.hoi_hoan_tat()).nhan, "Submit Document");
 });
 
 // ---------------------------------------------------- Task 5, mục dọn 1
@@ -742,7 +742,7 @@ test("CHƯA lấy gì: nhãn nút nói ĐỔI, can_xac_nhan là doi_lo, hàm th�
 	assert.equal(lk.viec, "doi_lo");
 	assert.equal(
 		lk.nhan_nut,
-		"Đổi sang lô LO-2",
+		"Change to Batch LO-2",
 		"chưa lấy gì thì nút phải nói ĐỔI, không phải TÁCH"
 	);
 	await l.xac_nhan_doi_lo();
@@ -779,7 +779,7 @@ test("ĐÃ lấy một phần: nhãn nút nói TÁCH, can_xac_nhan là tach_dong
 	assert.equal(lk.viec, "tach_dong");
 	assert.equal(
 		lk.nhan_nut,
-		"Tách sang lô LO-2",
+		"Split Row to Batch LO-2",
 		"đã lấy một phần thì nút phải nói TÁCH — trước bản vá này nó vẫn nói 'Đổi sang lô LO-2' dù hàm thật chạy tach_dong_theo_lo"
 	);
 	await l.xac_nhan_doi_lo();
@@ -830,7 +830,7 @@ test("M1 — ô chỉ còn NỬA đơn vị đóng gói: rơi về đơn vị t�
 	assert.equal(l.trang_thai().cho.so_luong, 1);
 
 	const kq = await l.quet("1A01");
-	assert.match(kq.bao, /chỉ còn/i, "máy chủ đã cắt — màn phải nói ô chỉ còn bao nhiêu");
+	assert.match(kq.bao, /has only/i, "máy chủ đã cắt — màn phải nói ô chỉ còn bao nhiêu");
 	const c = l.trang_thai().cho;
 	assert.ok(c, "vẫn GIỮ lô đang chờ để quét ô kế tiếp");
 	assert.equal(c.don_vi, "Cái", "0,5 Hộp không phải một số quét được — phải rơi về đơn vị TỒN");
@@ -898,7 +898,7 @@ test("quét lô DƯỚI HSD khách bị CHẶN như lô hết hạn, không chuy
 		assert.equal(kq.muc, "do");
 		assert.match(
 			kq.bao,
-			/LO-GAN\*\* HSD 01\/12\/2026 thấp hơn HSD khách yêu cầu \(đến 19\/10\/2027\)/
+			/LO-GAN\*\* expiry date 01\/12\/2026 is earlier than the customer's required expiry date \(at least 19\/10\/2027\)/
 		);
 		assert.equal(kq.can_xac_nhan, undefined);
 	}
@@ -923,7 +923,7 @@ test("dòng có sàn HSD khách: câu yêu cầu, hết lô đạt, lô đang ch
 		khong_con_lo_dat_han: false,
 		lo_dang_chot_duoi_han: false,
 	});
-	assert.equal(dat.cau_han_khach, "Khách yêu cầu HSD đến 19/10/2027");
+	assert.equal(dat.cau_han_khach, "Customer requires an expiry date of at least 19/10/2027");
 	assert.equal(dat.canh_bao_han_khach, null);
 
 	const het = await mo({
@@ -933,7 +933,7 @@ test("dòng có sàn HSD khách: câu yêu cầu, hết lô đạt, lô đang ch
 	});
 	assert.equal(
 		het.canh_bao_han_khach,
-		"Không còn lô đạt HSD khách yêu cầu (đến 19/10/2027) — báo kinh doanh ghi ngoại lệ hoặc chờ hàng."
+		"No remaining batch meets the customer's required expiry date (at least 19/10/2027) — ask Sales to record an exception, or wait for stock."
 	);
 
 	const duoi = await mo({
@@ -943,7 +943,7 @@ test("dòng có sàn HSD khách: câu yêu cầu, hết lô đạt, lô đang ch
 	});
 	assert.match(
 		duoi.canh_bao_han_khach,
-		/^Lô LO-1 trên phiếu thấp hơn HSD khách yêu cầu \(đến 19\/10\/2027\)/
+		/^Batch LO-1 on the document is below the customer's required expiry date \(at least 19\/10\/2027\)/
 	);
 });
 

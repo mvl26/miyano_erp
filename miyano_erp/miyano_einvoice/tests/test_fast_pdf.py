@@ -144,8 +144,8 @@ class TestOfficialPdf(PdfTestBase):
 
 		result = download_official_pdf(self.fei.name, client=self._client(auth_empty("ExcuteCommand")))
 		self.assertFalse(result["ok"])
-		self.assertIn("ký số", result["message"])
-		self.assertNotIn("không rõ mã", result["message"])
+		self.assertIn("digitally signed", result["message"])
+		self.assertNotIn("unknown code", result["message"])
 
 
 class TestLookupCodeFromPdf(PdfTestBase):
@@ -169,7 +169,7 @@ class TestLookupCodeFromPdf(PdfTestBase):
 			filters={"reference_doctype": FEI, "reference_name": self.fei.name},
 			pluck="content",
 		)
-		self.assertTrue(any("Không đọc được mã tra cứu từ PDF" in (c or "") for c in comments))
+		self.assertTrue(any("Could not read the lookup code from the PDF" in (c or "") for c in comments))
 
 	def test_redownload_overwrites_a_hand_typed_code(self):
 		frappe.db.set_value(FEI, self.fei.name, "fast_lookup_code", "SAI")
@@ -235,7 +235,7 @@ class TestPdfThrottle(PdfTestBase):
 
 		with self.assertRaises(frappe.ValidationError) as caught:
 			download_official_pdf(self.fei.name, client=self._client(pdf_envelope()))
-		self.assertIn("giây", str(caught.exception))
+		self.assertIn("seconds", str(caught.exception))
 
 	def test_the_throttle_lifts_once_enough_time_has_passed(self):
 		download_official_pdf(self.fei.name, client=self._client(pdf_envelope()))
@@ -307,7 +307,7 @@ class TestWaitForSigning(PdfTestBase):
 
 		with self.assertRaises(frappe.ValidationError) as caught:
 			download_official_pdf(self.fei.name, client=client)
-		self.assertIn("giây", str(caught.exception))
+		self.assertIn("seconds", str(caught.exception))
 		self.assertEqual(self.transport.calls, [])
 
 	def test_it_downloads_once_a_minute_has_passed(self):

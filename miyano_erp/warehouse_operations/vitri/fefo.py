@@ -208,7 +208,7 @@ def chon_o_xuat(kho, vat_tu, so_lo, so_luong: float, pham_vi: str | None = None)
 	if pham_vi:
 		moc = frappe.db.get_value("Storage Location", pham_vi, ["lft", "rgt"], as_dict=True)
 		if not moc:
-			frappe.throw(_("Vị trí {0} không tồn tại.").format(pham_vi))
+			frappe.throw(_("Location {0} does not exist.").format(pham_vi))
 		if not moc.lft or not moc.rgt:
 			# Bẫy GIỐNG `_TO_TIEN_TAT` nhưng LỆCH HƯỚNG: các bản ghi cũ (tạo
 			# trước Task 2, số lượng KHÔNG cố định — giảm dần khi cây hội tụ
@@ -224,9 +224,7 @@ def chon_o_xuat(kho, vat_tu, so_lo, so_luong: float, pham_vi: str | None = None)
 			# `pham_vi`, và toạ độ đó mới là thứ hỏng. Chặn ở nguồn.
 			frappe.throw(
 				_(
-					"Vị trí {0} chưa nằm trong cây vị trí (chưa có toạ độ trong cây) nên "
-					"không dùng được để giới hạn phạm vi lấy hàng. Cập nhật lại vị trí này "
-					"(lưu lại để cây tính lại toạ độ) trước khi dùng làm phạm vi."
+					"Location {0} is not yet in the location tree (it has no tree coordinates), so it cannot be used to limit the picking scope. Update this location (save it again so the tree recalculates its coordinates) before using it as a scope."
 				).format(pham_vi)
 			)
 		loc_pham_vi = "and sl.lft between %(pv_lft)s and %(pv_rgt)s"
@@ -260,7 +258,7 @@ def chon_o_xuat(kho, vat_tu, so_lo, so_luong: float, pham_vi: str | None = None)
 
 	if can > 0:
 		co = flt(flt(so_luong, _DO_CHINH_XAC_SO_LUONG) - can, _DO_CHINH_XAC_SO_LUONG)
-		ten_lo = f" (lô {so_lo})" if so_lo else ""
+		ten_lo = " " + _("(batch {0})").format(so_lo) if so_lo else ""
 
 		o_ngung_dung = frappe.db.sql(
 			f"""
@@ -303,14 +301,7 @@ def chon_o_xuat(kho, vat_tu, so_lo, so_luong: float, pham_vi: str | None = None)
 			if pham_vi:
 				frappe.throw(
 					_(
-						"Không đủ hàng ở các ô đang dùng để xuất trong phạm vi {0}. Mặt hàng "
-						"{1}{2} tại kho {3}: trong phạm vi này cần {4}, ô đang dùng chỉ có {5} "
-						"(thiếu {6}), nhưng còn {7} nằm ở ô đã ngừng dùng trong phạm vi này: "
-						"{8}. Chuyển hàng ra khỏi những ô đó, hoặc bật lại chúng rồi xuất lại. "
-						"Nếu mở ra thấy ô vẫn đang bật thì một NÚT CHA của nó (khu/dãy/khoang/"
-						"tầng) đang tắt — cả nhánh dưới nút đó ngừng dùng theo: lần ngược lên "
-						"trên trong cây vị trí để tìm và bật nút cha đó. Kho có thể còn hàng ở "
-						"các vị trí khác ngoài phạm vi này."
+						"Not enough stock in active bins to issue within scope {0}. Item {1}{2} in warehouse {3}: this scope needs {4}, active bins have only {5} (short by {6}), but another {7} is in disabled bins within this scope: {8}. Move the stock out of those bins, or enable them again, then issue again. If a bin still shows as enabled when you open it, one of its PARENT NODES (zone/aisle/bay/level) is disabled — the whole branch under that node is disabled with it: go up the location tree to find that parent node and enable it. The warehouse may still have stock in other locations outside this scope."
 					).format(
 						pham_vi,
 						vat_tu,
@@ -326,12 +317,7 @@ def chon_o_xuat(kho, vat_tu, so_lo, so_luong: float, pham_vi: str | None = None)
 
 			frappe.throw(
 				_(
-					"Không đủ hàng ở các ô đang dùng để xuất. Mặt hàng {0}{1} tại kho {2}: "
-					"cần {3}, ô đang dùng chỉ có {4} (thiếu {5}), nhưng còn {6} nằm ở ô đã "
-					"ngừng dùng: {7}. Chuyển hàng ra khỏi những ô đó, hoặc bật lại chúng rồi "
-					"xuất lại. Nếu mở ra thấy ô vẫn đang bật thì một NÚT CHA của nó "
-					"(khu/dãy/khoang/tầng) đang tắt — cả nhánh dưới nút đó ngừng dùng theo: "
-					"lần ngược lên trên trong cây vị trí để tìm và bật nút cha đó."
+					"Not enough stock in active bins to issue. Item {0}{1} in warehouse {2}: needs {3}, active bins have only {4} (short by {5}), but another {6} is in disabled bins: {7}. Move the stock out of those bins, or enable them again, then issue again. If a bin still shows as enabled when you open it, one of its PARENT NODES (zone/aisle/bay/level) is disabled — the whole branch under that node is disabled with it: go up the location tree to find that parent node and enable it."
 				).format(
 					vat_tu,
 					ten_lo,
@@ -355,14 +341,14 @@ def chon_o_xuat(kho, vat_tu, so_lo, so_luong: float, pham_vi: str | None = None)
 			# đích danh `pham_vi` và nói rõ số liệu chỉ tính trong phạm vi đó.
 			frappe.throw(
 				_(
-					"Không đủ hàng trong phạm vi {0}. Mặt hàng {1}{2} tại kho {3}: trong "
-					"phạm vi này cần {4}, chỉ có {5}, thiếu {6}. Kho có thể còn hàng ở các vị "
-					"trí khác ngoài phạm vi này."
+					"Not enough stock within scope {0}. Item {1}{2} in warehouse {3}: this scope needs {4}, has only {5}, short by {6}. The warehouse may still have stock in other locations outside this scope."
 				).format(pham_vi, vat_tu, ten_lo, kho, flt(so_luong), co, can)
 			)
 
 		frappe.throw(
-			_("Không đủ hàng để xuất. Mặt hàng {0}{1} tại kho {2}: cần {3}, chỉ có {4}, thiếu {5}.").format(
+			_(
+				"Not enough stock to issue. Item {0}{1} in warehouse {2}: needs {3}, has only {4}, short by {5}."
+			).format(
 				vat_tu,
 				ten_lo,
 				kho,

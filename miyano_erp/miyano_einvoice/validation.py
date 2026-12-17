@@ -25,6 +25,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, getdate
 
+from miyano_erp.dich import N_
 from miyano_erp.miyano_einvoice.constants import (
 	INVOICE_TYPE_ORIGINAL,
 	ISSUED_STATUSES,
@@ -100,8 +101,8 @@ class ValidationResult:
 			return
 		lines = "".join(f"<li>{frappe.utils.escape_html(i.message)}</li>" for i in self.blocking)
 		frappe.throw(
-			_("Dữ liệu hóa đơn chưa hợp lệ, không gửi sang Fast:<ul>{0}</ul>").format(lines),
-			title=_("Kiểm tra dữ liệu"),
+			_("Invoice data is invalid and was not sent to Fast:<ul>{0}</ul>").format(lines),
+			title=_("Data Validation"),
 		)
 
 
@@ -141,14 +142,14 @@ def _has_diacritics(value):
 def _rule_1_key(fei, result):
 	key = (fei.fast_key or "").strip()
 	if not key:
-		result.add(1, BLOCK, "fast_key", _("Chưa có Key chống trùng (lỗi 813)."))
+		result.add(1, BLOCK, "fast_key", _("The duplicate-prevention Key is missing (error 813)."))
 		return
 	if len(key) > MAX_LEN["fast_key"]:
 		result.add(
 			1,
 			BLOCK,
 			"fast_key",
-			_("Key dài {0} ký tự, tối đa {1} (lỗi 812).").format(len(key), MAX_LEN["fast_key"]),
+			_("Key is {0} characters long, maximum {1} (error 812).").format(len(key), MAX_LEN["fast_key"]),
 		)
 	if _has_diacritics(key):
 		result.add(
@@ -156,8 +157,7 @@ def _rule_1_key(fei, result):
 			WARN,
 			"fast_key",
 			_(
-				"Key có dấu tiếng Việt hoặc ký tự đặc biệt. Tài liệu Fast không cấm điều này ở "
-				"thẻ Key nên không chặn, nhưng Key còn là khóa tra cứu hóa đơn — để ASCII cho chắc."
+				"The Key contains Vietnamese diacritics or special characters. Fast's documentation does not forbid this in the Key tag, so it is not blocked, but the Key is also the invoice lookup key — keep it ASCII to be safe."
 			),
 		)
 
@@ -176,9 +176,9 @@ def _rule_1_key(fei, result):
 			1,
 			BLOCK,
 			"fast_key",
-			_("Key {0} đã dùng cho hóa đơn đã phát hành {1} — phát hành nữa sẽ bị lỗi 809/835.").format(
-				key, clash[0]
-			),
+			_(
+				"Key {0} is already used by issued invoice {1} — issuing again will fail with error 809/835."
+			).format(key, clash[0]),
 		)
 
 
@@ -193,14 +193,14 @@ def _rule_2_buyer_identity(fei, result):
 			2,
 			BLOCK,
 			"customer_name",
-			_("Có mã số thuế thì bắt buộc có tên đơn vị mua — Fast từ chối, lỗi 836."),
+			_("When a tax ID is given, the buyer company name is required — Fast rejects it with error 836."),
 		)
 	if not (fei.address or "").strip():
 		result.add(
 			2,
 			BLOCK,
 			"address",
-			_("Có mã số thuế thì bắt buộc có địa chỉ — Fast từ chối, lỗi 836."),
+			_("When a tax ID is given, the address is required — Fast rejects it with error 836."),
 		)
 
 
@@ -216,9 +216,8 @@ def _rule_3_tax_code(fei, result):
 			BLOCK,
 			"customer_tax_code",
 			_(
-				"Khách là doanh nghiệp thì mã số thuế phải đúng 10 hoặc 13 chữ số (đang là {0}) — "
-				"Fast từ chối, lỗi 78013."
-			).format(fei.customer_tax_code or _("trống")),
+				"For a business customer, the tax ID must be exactly 10 or 13 digits (currently {0}) — Fast rejects it with error 78013."
+			).format(fei.customer_tax_code or _("blank")),
 		)
 		return
 
@@ -231,8 +230,7 @@ def _rule_3_tax_code(fei, result):
 			WARN,
 			"customer_tax_code",
 			_(
-				"Mã số thuế {0} sai số kiểm tra — nhiều khả năng gõ nhầm. "
-				"Fast/Cơ quan Thuế sẽ từ chối (lỗi 78013) nếu MST không có thật."
+				"Tax ID {0} has an invalid check digit — most likely a typo. Fast/the tax authority will reject it (error 78013) if the tax ID does not exist."
 			).format(fei.customer_tax_code),
 		)
 
@@ -242,7 +240,9 @@ def _rule_4_id_card(fei, result):
 	if not code:
 		return
 	if not code.isdigit() or len(code) not in (9, 12):
-		result.add(4, BLOCK, "id_card_no", _("Số CCCD phải đúng 9 hoặc 12 chữ số (lỗi 836)."))
+		result.add(
+			4, BLOCK, "id_card_no", _("The citizen ID number must be exactly 9 or 12 digits (error 836).")
+		)
 
 
 # --- 5. Đọc tiền bằng chữ ----------------------------------------------------
@@ -251,7 +251,7 @@ def _rule_4_id_card(fei, result):
 def _rule_5_amount_in_words(fei, result):
 	words = (fei.amount_in_words or "").lower()
 	if not words:
-		result.add(5, BLOCK, "amount_in_words", _("Chưa có số tiền bằng chữ (lỗi 813)."))
+		result.add(5, BLOCK, "amount_in_words", _("The amount in words is missing (error 813)."))
 		return
 	keyword = CURRENCY_WORDS.get((fei.currency or "").upper(), fei.currency or "")
 	if keyword and keyword.lower() not in words:
@@ -259,7 +259,7 @@ def _rule_5_amount_in_words(fei, result):
 			5,
 			BLOCK,
 			"amount_in_words",
-			_("Số tiền bằng chữ phải chứa từ khóa loại tiền “{0}” (lỗi 152).").format(keyword),
+			_("The amount in words must contain the currency keyword “{0}” (error 152).").format(keyword),
 		)
 
 
@@ -274,7 +274,9 @@ def _rule_7_lengths(fei, result):
 				7,
 				BLOCK,
 				fieldname,
-				_("“{0}” dài {1} ký tự, tối đa {2} (lỗi 812).").format(fieldname, len(value), limit),
+				_("“{0}” is {1} characters long, maximum {2} (error 812).").format(
+					fieldname, len(value), limit
+				),
 			)
 
 	for line in fei.lines or []:
@@ -283,7 +285,7 @@ def _rule_7_lengths(fei, result):
 				7,
 				BLOCK,
 				"lines",
-				_("Dòng {0}: tên hàng dài {1} ký tự, tối đa {2} (lỗi 812).").format(
+				_("Row {0}: item name is {1} characters long, maximum {2} (error 812).").format(
 					line.idx, len(line.item_name), MAX_LEN["item_name"]
 				),
 			)
@@ -292,7 +294,9 @@ def _rule_7_lengths(fei, result):
 				7,
 				BLOCK,
 				"lines",
-				_("Dòng {0}: mã hàng dài quá {1} ký tự (lỗi 812).").format(line.idx, MAX_LEN["item_code"]),
+				_("Row {0}: item code is longer than {1} characters (error 812).").format(
+					line.idx, MAX_LEN["item_code"]
+				),
 			)
 
 
@@ -310,9 +314,7 @@ def _rule_8_line_basics(fei, result):
 	for line in fei.lines or []:
 		process_type = (line.process_type or "").strip()
 		if not process_type:
-			result.add(
-				8, BLOCK, "lines", _("Dòng {0}: chưa chọn tính chất hàng hóa (lỗi 836).").format(line.idx)
-			)
+			result.add(8, BLOCK, "lines", _("Row {0}: line type not selected (error 836).").format(line.idx))
 			continue
 
 		if process_type in ITEM_CODE_REQUIRED_PROCESS_TYPES and not (line.item_code or "").strip():
@@ -321,9 +323,8 @@ def _rule_8_line_basics(fei, result):
 				BLOCK,
 				"lines",
 				_(
-					"Dòng {0}: chưa chọn mã hàng — dòng {1} phải trỏ tới một mặt hàng trong "
-					"danh mục. Gửi ItemCode rỗng thì Fast từ chối, lỗi 813."
-				).format(line.idx, PROCESS_TYPE_LABELS.get(process_type, process_type)),
+					"Row {0}: item code not selected — a {1} row must point to an item in the item master. Fast rejects an empty ItemCode with error 813."
+				).format(line.idx, _(PROCESS_TYPE_LABELS.get(process_type, process_type))),
 			)
 
 
@@ -334,7 +335,7 @@ def _rule_12_tax_rates(fei, result):
 				12,
 				BLOCK,
 				"lines",
-				_("Dòng {0}: thuế suất “{1}” không thuộc bộ mã hợp lệ (lỗi 78025).").format(
+				_("Row {0}: tax rate “{1}” is not a valid code (error 78025).").format(
 					line.idx, line.tax_rate
 				),
 			)
@@ -345,15 +346,15 @@ def _rule_12_tax_rates(fei, result):
 
 # Số master phải khớp dòng hàng. Bốn ô nhóm thuế thuộc quy tắc 16, không kiểm ở đây.
 _TOTAL_LABELS = {
-	"amount": "Tiền hàng (chưa thuế)",
-	"tax_amount": "Tiền thuế GTGT",
-	"discount_amount": "Tiền chiết khấu",
-	"promotion_amount": "Tiền khuyến mại",
-	"total_amount": "Tổng thanh toán",
+	"amount": N_("Goods Amount (Before Tax)"),
+	"tax_amount": N_("VAT Total"),
+	"discount_amount": N_("Discount Total"),
+	"promotion_amount": N_("Promotion Amount"),
+	"total_amount": N_("Total Payable"),
 }
 
 _TAX_GROUP_LABELS = {
-	"tax_amount_free": "không chịu thuế",
+	"tax_amount_free": N_("non-taxable"),
 	"tax_amount_0": "0%",
 	"tax_amount_5": "5%",
 	"tax_amount_10": "10%",
@@ -378,8 +379,8 @@ def _rule_9_totals(fei, result):
 			9,
 			WARN,
 			"totals_manual_override",
-			_("Số tổng hợp đang do người dùng ghi đè bằng tay, không do công thức tính: {0}").format(
-				fei.get("override_reason") or _("(chưa ghi lý do)")
+			_("The totals are being overridden manually by the user, not calculated by formula: {0}").format(
+				fei.get("override_reason") or _("(no reason given)")
 			),
 		)
 
@@ -395,8 +396,8 @@ def _rule_9_totals(fei, result):
 				9,
 				level,
 				fieldname,
-				_("{0} đang là {1}, nhưng dòng hàng cho ra {2} (lỗi 836 — lỗi về số liệu).").format(
-					label, flt(fei.get(fieldname)), flt(expected[fieldname])
+				_("{0} is {1}, but the item lines give {2} (error 836 — incorrect figures).").format(
+					_(label), flt(fei.get(fieldname)), flt(expected[fieldname])
 				),
 			)
 
@@ -418,8 +419,7 @@ def _warn_about_lines_left_out_of_the_totals(fei, result):
 		WARN,
 		"lines",
 		_(
-			"{0} dòng (khuyến mại / ghi chú) không cộng vào Tiền hàng và Tiền thuế: dòng {1}. "
-			"Tổng phần chi tiết vì thế lớn hơn số ở phần tổng hợp."
+			"{0} lines (promotion / note) are not included in Amount and Tax Amount: rows {1}. The detail total is therefore larger than the summary figures."
 		).format(len(excluded), ", ".join(str(line.idx) for line in excluded)),
 	)
 
@@ -431,7 +431,7 @@ def _rule_10_line_count(fei, result):
 			10,
 			BLOCK,
 			"lines",
-			_("Hóa đơn có {0} dòng, tối đa {1} (lỗi 3000). Cần tách hóa đơn.").format(
+			_("The invoice has {0} lines, maximum {1} (error 3000). Split the invoice.").format(
 				count, MAX_LINES_PER_INVOICE
 			),
 		)
@@ -445,11 +445,11 @@ def _rule_14_email(fei, result):
 	if not raw:
 		return
 	if len(raw) > MAX_LEN["email_deliver"]:
-		result.add(14, WARN, "email_deliver", _("Danh sách email dài quá 256 ký tự."))
+		result.add(14, WARN, "email_deliver", _("The email list is longer than 256 characters."))
 	for address in raw.split(","):
 		address = address.strip()
 		if address and not EMAIL_PATTERN.match(address):
-			result.add(14, WARN, "email_deliver", _("“{0}” không đúng định dạng email.").format(address))
+			result.add(14, WARN, "email_deliver", _("“{0}” is not a valid email address.").format(address))
 
 
 # --- 15. Chứng từ nguồn ------------------------------------------------------
@@ -477,10 +477,12 @@ def _rule_15_sales_invoice(fei, result):
 	)
 
 	if not fei.sales_invoice:
-		result.add(15, BLOCK, "sales_invoice", _("Chưa gắn hóa đơn bán (chứng từ nguồn)."))
+		result.add(15, BLOCK, "sales_invoice", _("No Sales Invoice linked (source document)."))
 		return
 	if not frappe.db.exists("Sales Invoice", fei.sales_invoice):
-		result.add(15, BLOCK, "sales_invoice", _("Hóa đơn bán {0} không tồn tại.").format(fei.sales_invoice))
+		result.add(
+			15, BLOCK, "sales_invoice", _("Sales Invoice {0} does not exist.").format(fei.sales_invoice)
+		)
 		return
 
 	# Hóa đơn điều chỉnh / thay thế **cố ý** dùng chung hóa đơn bán với hóa đơn
@@ -498,7 +500,7 @@ def _rule_15_sales_invoice(fei, result):
 			15,
 			BLOCK,
 			"sales_invoice",
-			_("Hóa đơn bán này đã có chứng từ HĐĐT đang sống: {0}.").format(sibling.name),
+			_("This Sales Invoice already has an active e-invoice document: {0}.").format(sibling.name),
 		)
 
 	legacy = [row for row in legacy_invoices_for_delivery_notes(fei.sales_invoice) if row.name != fei.name]
@@ -508,23 +510,23 @@ def _rule_15_sales_invoice(fei, result):
 
 def _rule_15_legacy_delivery_note(fei, result):
 	if not fei.delivery_note:
-		result.add(15, BLOCK, "delivery_note", _("Chưa gắn phiếu giao hàng."))
+		result.add(15, BLOCK, "delivery_note", _("No Delivery Note linked."))
 		return
 
 	source = frappe.db.get_value("Delivery Note", fei.delivery_note, ["docstatus", "is_return"], as_dict=True)
 	if not source:
 		result.add(
-			15, BLOCK, "delivery_note", _("Phiếu giao hàng {0} không tồn tại.").format(fei.delivery_note)
+			15, BLOCK, "delivery_note", _("Delivery Note {0} does not exist.").format(fei.delivery_note)
 		)
 		return
 	if source.docstatus != 1:
-		result.add(15, BLOCK, "delivery_note", _("Phiếu giao hàng chưa được submit."))
+		result.add(15, BLOCK, "delivery_note", _("The Delivery Note has not been submitted."))
 	if source.is_return:
 		result.add(
 			15,
 			BLOCK,
 			"delivery_note",
-			_("Phiếu trả hàng không lập hóa đơn trực tiếp — dùng hóa đơn điều chỉnh giảm."),
+			_("A return Delivery Note cannot be invoiced directly — use a decrease adjustment invoice."),
 		)
 
 	# Hóa đơn điều chỉnh / thay thế **cố ý** dùng chung phiếu giao với hóa đơn gốc.
@@ -547,7 +549,7 @@ def _rule_15_legacy_delivery_note(fei, result):
 			15,
 			BLOCK,
 			"delivery_note",
-			_("Phiếu giao hàng này đã có chứng từ HĐĐT đang sống: {0}.").format(sibling[0]),
+			_("This Delivery Note already has an active e-invoice document: {0}.").format(sibling[0]),
 		)
 
 
@@ -599,19 +601,17 @@ def _rule_16_tax_groups(fei, result):
 				WARN,
 				fieldname,
 				_(
-					"Ô tiền thuế {0} đang là {1}, nhưng dòng hàng cho ra {2}. "
-					"Fast không dùng bốn ô này để kê khai nên vẫn phát hành được; "
-					"bấm Lưu là số tự tính lại cho khớp."
-				).format(label, flt(fei.get(fieldname)), expected),
+					"Tax amount field {0} is {1}, but the item lines give {2}. Fast does not use these four fields for tax filing, so the invoice can still be issued; click Save and the figures are recalculated to match."
+				).format(_(label), flt(fei.get(fieldname)), expected),
 			)
 
 
 # --- 18, 19. Đối chiếu với hóa đơn bán ---------------------------------------
 
 _SALES_INVOICE_TOTALS = (
-	("amount", "Tiền hàng"),
-	("tax_amount", "Tiền thuế GTGT"),
-	("total_amount", "Tổng thanh toán"),
+	("amount", N_("Goods Amount")),
+	("tax_amount", N_("VAT Total")),
+	("total_amount", N_("Total Payable")),
 )
 
 
@@ -674,8 +674,7 @@ def _rule_18_totals(fei, source, result):
 				WARN,
 				fieldname,
 				_(
-					"{0} của hóa đơn điện tử là {1}, hóa đơn bán {2} ghi {3} — lệch {4}. Hóa đơn và sổ "
-					"sách phải cùng một số: sửa hóa đơn bán, hoặc bấm Đồng bộ lại nếu dòng ở đây đã bị sửa."
+					"{0} on the e-invoice is {1}, Sales Invoice {2} shows {3} — a difference of {4}. The invoice and the books must show the same figure: correct the Sales Invoice, or click Resync if the lines here have been edited."
 				).format(_(label), mine, source.name, theirs, flt(mine - theirs)),
 			)
 
@@ -701,8 +700,7 @@ def _rule_19_declaration_period(fei, source, result):
 		WARN,
 		"invoice_date",
 		_(
-			"Hóa đơn bán {0} ghi sổ kỳ {1}, còn hóa đơn điện tử mang ngày kỳ {2}. Doanh thu và hóa đơn "
-			"sẽ nằm ở hai kỳ kê khai khác nhau — cần kế toán trưởng xác nhận trước khi phát hành."
+			"Sales Invoice {0} is posted in period {1}, while the e-invoice is dated in period {2}. Revenue and the invoice will fall into two different tax filing periods — the chief accountant must confirm before issuing."
 		).format(source.name, booked, invoiced),
 	)
 

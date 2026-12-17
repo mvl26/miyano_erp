@@ -52,17 +52,13 @@ def item_after_rename(doc, method=None, old=None, new=None, merge=False):
 
 def item_group_validate(doc, method=None):
 	if is_active():
-		_validate_component(
-			doc, "item_group_code", _("Mã nhóm (Item Group Code)"), item_code_rule.GROUP_CODE_LENGTH
-		)
+		_validate_component(doc, "item_group_code", _("Item Group Code"), item_code_rule.GROUP_CODE_LENGTH)
 		item_code_rule.guard_item_group_code(doc)
 
 
 def brand_validate(doc, method=None):
 	if is_active():
-		_validate_component(
-			doc, "brand_code", _("Mã thương hiệu (Brand Code)"), item_code_rule.BRAND_CODE_LENGTH
-		)
+		_validate_component(doc, "brand_code", _("Brand Code"), item_code_rule.BRAND_CODE_LENGTH)
 		item_code_rule.guard_brand_code(doc)
 
 

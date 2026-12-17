@@ -19,16 +19,16 @@ def execute(filters=None):
 
 def columns():
 	return [
-		{"fieldname": "party_type", "label": _("Loại đối tác"), "fieldtype": "Data", "width": 120},
+		{"fieldname": "party_type", "label": _("Party Type"), "fieldtype": "Data", "width": 120},
 		{
 			"fieldname": "party",
-			"label": _("Đối tác"),
+			"label": _("Party"),
 			"fieldtype": "Dynamic Link",
 			"options": "party_type",
 			"width": 260,
 		},
-		{"fieldname": "contacts", "label": _("Số liên hệ đã gắn"), "fieldtype": "Int", "width": 150},
-		{"fieldname": "missing", "label": _("Còn thiếu"), "fieldtype": "Data", "width": 260},
+		{"fieldname": "contacts", "label": _("Linked Contacts"), "fieldtype": "Int", "width": 150},
+		{"fieldname": "missing", "label": _("Still Missing"), "fieldtype": "Data", "width": 260},
 	]
 
 
@@ -54,7 +54,7 @@ def rows(filters):
 					"party_type": party_type,
 					"party": party.name,
 					"contacts": len(contacts),
-					"missing": _("Chưa liên hệ nào có email, hồ sơ đối tác cũng chưa có email."),
+					"missing": _("No contact has an email, and the party record has no email either."),
 				}
 			)
 

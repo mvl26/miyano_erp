@@ -153,10 +153,10 @@ test("dat() tự trả câu kết quả cho CẢ app (bao/muc) lẫn Desk (hai t
 	l.chon_tat_ca(true);
 	l.dat_o_cho_dong("LO-2", "1A02");
 	const kq = await l.dat();
-	assert.match(kq.bao, /Đã đặt ô cho \*\*1\*\* lô/, "app cần dải báo có ** để tô đậm");
+	assert.match(kq.bao, /Label bin set for \*\*1\*\* batches/, "app cần dải báo có ** để tô đậm");
 	assert.equal(kq.muc, "cam", "còn lỗi thì mức màu phải là cam, không phải xanh");
-	assert.equal(kq.tieu_de_thanh_cong, "Đã đặt ô cho 1 lô", "tiêu đề Desk KHÔNG có **");
-	assert.equal(kq.tieu_de_loi, "1 lô không đặt được");
+	assert.equal(kq.tieu_de_thanh_cong, "Label Bin Set for 1 Batches", "tiêu đề Desk KHÔNG có **");
+	assert.equal(kq.tieu_de_loi, "1 Batches Could Not Be Set");
 });
 
 test("dat() đặt trọn vẹn (không lỗi) thì mức xanh, không có tiêu đề lỗi", async () => {
@@ -170,7 +170,7 @@ test("dat() đặt trọn vẹn (không lỗi) thì mức xanh, không có tiêu
 	const kq = await l.dat();
 	assert.equal(kq.muc, "xanh");
 	assert.equal(kq.tieu_de_loi, null);
-	assert.equal(kq.tieu_de_thanh_cong, "Đã đặt ô cho 1 lô");
+	assert.equal(kq.tieu_de_thanh_cong, "Label Bin Set for 1 Batches");
 });
 
 // RÀNG BUỘC RIÊNG CỦA TASK 5 — màn có GHI: hỏi lại máy chủ trước khi hỏi người
@@ -414,7 +414,7 @@ test("M5 — đổi kho thì ô lọc reset; ô lọc không khớp gì thì lu�
 	assert.equal(st.dong_hien.length, 0);
 	assert.equal(
 		st.cau_loc_trong,
-		"Không có dòng nào khớp bộ lọc.",
+		"No rows match the filter.",
 		"câu này là của LUỒNG, không của lớp vẽ"
 	);
 	await l.nap("K2");

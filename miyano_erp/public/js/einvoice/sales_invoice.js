@@ -18,17 +18,17 @@ frappe.ui.form.on("Sales Invoice", {
 
 		if (state.existing) {
 			frm.add_custom_button(
-				__("Mở chứng từ HĐĐT"),
+				__("Open E-invoice Document"),
 				() => frappe.set_route("Form", "Fast EInvoice Document", state.existing.name),
-				__("Hóa đơn điện tử")
+				__("E-Invoice")
 			);
 		}
 
 		if (state.can_create) {
 			frm.add_custom_button(
-				__("Tạo hóa đơn điện tử"),
+				__("Create E-invoice"),
 				() => confirm_create(frm, state),
-				__("Hóa đơn điện tử")
+				__("E-Invoice")
 			);
 		}
 
@@ -37,7 +37,7 @@ frappe.ui.form.on("Sales Invoice", {
 		// điện tử hỏng ở đâu.
 		if (!state.can_create && state.reason) {
 			frm.dashboard.add_comment(
-				__("Chưa lập được hóa đơn điện tử: {0}", [state.reason]),
+				__("The e-invoice cannot be created yet: {0}", [state.reason]),
 				"orange",
 				true
 			);
@@ -49,18 +49,20 @@ function confirm_create(frm, state) {
 	const total = format_currency(state.grand_total, state.currency);
 
 	frappe.confirm(
-		`<p>${__("Tạo chứng từ hóa đơn điện tử từ hóa đơn bán <b>{0}</b>?", [frm.doc.name])}</p>
-		 <p>${__("Khách hàng")}: <b>${frappe.utils.escape_html(state.customer_name || "")}</b><br>
-		    ${__("Tổng tiền")}: <b>${total}</b></p>
+		`<p>${__("Create an e-invoice document from Sales Invoice <b>{0}</b>?", [
+			frm.doc.name,
+		])}</p>
+		 <p>${__("Customer")}: <b>${frappe.utils.escape_html(state.customer_name || "")}</b><br>
+		    ${__("Amount Total")}: <b>${total}</b></p>
 		 <p class="text-muted">${__(
-				"Hệ thống sẽ sao chép dữ liệu sang chứng từ HĐĐT để rà soát trước khi phát hành. Chưa gửi gì cho Fast ở bước này."
+				"The system will copy the data to an e-invoice document for review before issuance. Nothing is sent to Fast at this step."
 			)}</p>`,
 		() => {
 			frappe.call({
 				method: "miyano_erp.miyano_einvoice.builder.create_from_sales_invoice",
 				args: { sales_invoice: frm.doc.name },
 				freeze: true,
-				freeze_message: __("Đang tạo chứng từ…"),
+				freeze_message: __("Creating document…"),
 				callback(response) {
 					if (response.message) {
 						frappe.set_route("Form", "Fast EInvoice Document", response.message);

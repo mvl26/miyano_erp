@@ -71,11 +71,9 @@ def _dung_neu_app_khac_cung_khai():
 		ds = "; ".join(f'"{module}" ({", ".join(apps)})' for module, apps in trung.items())
 		frappe.throw(
 			_(
-				"Module của miyano_erp vẫn được app khác khai trong modules.txt: {0}. Cập nhật các "
-				"app đó lên bản đã gỡ module trước, rồi mới cài hoặc migrate miyano_erp. Hai app cùng "
-				"khai một module thì mọi hook của module chạy hai lần."
+				"Modules of miyano_erp are still declared by another app in modules.txt: {0}. First update those apps to a version with the modules removed, then install or migrate miyano_erp. When two apps declare the same module, every hook of that module runs twice."
 			).format(ds),
-			title=_("Module bị hai app cùng khai"),
+			title=_("Module Declared by Two Apps"),
 		)
 
 

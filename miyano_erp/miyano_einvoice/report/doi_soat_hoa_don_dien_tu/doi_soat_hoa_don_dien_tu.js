@@ -4,7 +4,7 @@ frappe.query_reports["Doi Soat Hoa Don Dien Tu"] = {
 	filters: [
 		{
 			fieldname: "company",
-			label: __("Công ty"),
+			label: __("Company"),
 			fieldtype: "Link",
 			options: "Company",
 			default: frappe.defaults.get_user_default("Company"),
@@ -12,21 +12,21 @@ frappe.query_reports["Doi Soat Hoa Don Dien Tu"] = {
 		},
 		{
 			fieldname: "from_date",
-			label: __("Từ ngày"),
+			label: __("From Date", null, "miyano_erp"),
 			fieldtype: "Date",
 			default: frappe.datetime.add_months(frappe.datetime.get_today(), -1),
 			reqd: 1,
 		},
 		{
 			fieldname: "to_date",
-			label: __("Đến ngày"),
+			label: __("To Date", null, "miyano_erp"),
 			fieldtype: "Date",
 			default: frappe.datetime.get_today(),
 			reqd: 1,
 		},
 		{
 			fieldname: "issue_type",
-			label: __("Loại vấn đề"),
+			label: __("Problem Type"),
 			fieldtype: "Select",
 			options: [
 				"",

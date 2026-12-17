@@ -94,7 +94,7 @@ class TestXepDungOTrenTem(FrappeTestCase):
 		self.assertEqual(so.ton_o(O_GAN, ITEM, LO), 5.0)
 
 	def test_sai_o_bi_chan_ngay_luc_luu(self):
-		with self.assertRaisesRegex(frappe.ValidationError, "không phải ô in trên tem"):
+		with self.assertRaisesRegex(frappe.ValidationError, "is not the bin printed on the label"):
 			_phieu([_dong(O_XA)]).insert(ignore_permissions=True)
 
 	def test_chuyen_giua_hai_o_that_cung_bi_chan(self):
@@ -102,17 +102,17 @@ class TestXepDungOTrenTem(FrappeTestCase):
 		p = _phieu([_dong(O_GAN)])
 		p.insert(ignore_permissions=True)
 		p.submit()
-		with self.assertRaisesRegex(frappe.ValidationError, "không phải ô in trên tem"):
+		with self.assertRaisesRegex(frappe.ValidationError, "is not the bin printed on the label"):
 			_phieu([_dong(O_XA, tu_o=O_GAN, so_luong=2)]).insert(ignore_permissions=True)
 
 	def test_lo_chua_co_o_tren_tem_bi_chan(self):
 		frappe.db.set_value("Batch", LO, "custom_o_in_tem", None)
-		with self.assertRaisesRegex(frappe.ValidationError, "chưa có ô trên tem"):
+		with self.assertRaisesRegex(frappe.ValidationError, "has no bin on its label"):
 			_phieu([_dong(O_GAN)]).insert(ignore_permissions=True)
 
 	def test_o_tren_tem_dang_ngung_dung_bi_chan(self):
 		frappe.db.set_value("Storage Location", O_GAN, "disabled", 1)
-		with self.assertRaisesRegex(frappe.ValidationError, "Ngừng dùng"):
+		with self.assertRaisesRegex(frappe.ValidationError, "Disabled"):
 			_phieu([_dong(O_GAN)]).insert(ignore_permissions=True)
 
 	def test_o_tren_tem_bi_mat_hang_khac_chiem_bi_chan(self):
@@ -125,7 +125,7 @@ class TestXepDungOTrenTem(FrappeTestCase):
 			).submit()
 		finally:
 			frappe.flags.vi_tri_kho_bo_kiem_o_tem = None
-		with self.assertRaisesRegex(frappe.ValidationError, "mặt hàng khác"):
+		with self.assertRaisesRegex(frappe.ValidationError, "another item"):
 			_phieu([_dong(O_GAN)]).insert(ignore_permissions=True)
 
 	def test_hang_khong_lo_khong_bi_kiem(self):
@@ -200,10 +200,10 @@ class TestQuyenDoiOTrenTem(FrappeTestCase):
 		from miyano_erp.warehouse_operations.vitri.o_tem import doi_o_tren_tem
 
 		frappe.db.set_value("Batch", LO, "custom_o_in_tem", None)
-		with self.assertRaisesRegex(frappe.ValidationError, "Chưa xếp"):
+		with self.assertRaisesRegex(frappe.ValidationError, "Unassigned"):
 			doi_o_tren_tem(LO, _chua_xep())
 		nhom = frappe.db.get_value("Storage Location", O_GAN, "parent_storage_location")
-		with self.assertRaisesRegex(frappe.ValidationError, "nút nhóm"):
+		with self.assertRaisesRegex(frappe.ValidationError, "group node"):
 			doi_o_tren_tem(LO, nhom)
 
 
@@ -236,7 +236,7 @@ class TestManHinhBaoSom(FrappeTestCase):
 
 		frappe.db.set_value("Batch", LO, "custom_o_in_tem", None)
 		kq = quet_de_xep(KHO, LO)
-		self.assertIn("chưa có ô trên tem", kq["o_tem"]["loi"])
+		self.assertIn("has no bin on its label", kq["o_tem"]["loi"])
 
 	def test_hang_chua_xep_dien_o_theo_tem_hoac_de_trong_kem_ly_do(self):
 		from miyano_erp.warehouse_operations.vitri.xep import hang_chua_xep
@@ -248,7 +248,7 @@ class TestManHinhBaoSom(FrappeTestCase):
 		frappe.db.set_value("Batch", LO, "custom_o_in_tem", None)
 		dong = next(d for d in hang_chua_xep(KHO) if d["so_lo"] == LO)
 		self.assertIsNone(dong["den_o"])
-		self.assertIn("chưa có ô trên tem", dong["ly_do_goi_y"])
+		self.assertIn("has no bin on its label", dong["ly_do_goi_y"])
 
 
 class TestDatOHangLoat(FrappeTestCase):
@@ -296,8 +296,8 @@ class TestDatOHangLoat(FrappeTestCase):
 		self.assertEqual([x["so_lo"] for x in kq["xong"]], [LO])
 		self.assertEqual(frappe.db.get_value("Batch", LO, "custom_o_in_tem"), O_GAN)
 		self.assertEqual(len(kq["loi"]), 2)
-		self.assertIn("đã có ô trên tem", kq["loi"][0]["loi"])
-		self.assertIn("chưa chọn ô", kq["loi"][1]["loi"])
+		self.assertIn("already has a label bin", kq["loi"][0]["loi"])
+		self.assertIn("no bin selected", kq["loi"][1]["loi"])
 
 	def test_mot_dong_hong_khong_keo_do_dong_da_dat(self):
 		"""Savepoint từng dòng: lô 2 hỏng không được xoá mất lô 1 đã đặt xong."""
@@ -334,4 +334,4 @@ class TestDatOHangLoat(FrappeTestCase):
 		frappe.db.set_value("Storage Location", O_GAN, "disabled", 1)
 		t = kiem_o_tem(ITEM, LO, KHO)
 		self.assertFalse(t["chua_co_o"])
-		self.assertIn("Ngừng dùng", t["loi"])
+		self.assertIn("Disabled", t["loi"])

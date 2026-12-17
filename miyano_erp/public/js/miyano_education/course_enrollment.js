@@ -61,7 +61,10 @@ function normalize_minutes_if_needed(frm, cdt, cdn) {
 		row.hours = h;
 		row.minutes = m;
 		frm.refresh_field("table_zkmq");
-		frappe.show_alert({ message: "Phút ≥ 60 đã được quy đổi sang giờ", indicator: "blue" });
+		frappe.show_alert({
+			message: __("Minutes ≥ 60 have been converted to hours"),
+			indicator: "blue",
+		});
 	}
 }
 
@@ -193,7 +196,7 @@ function render_progress(frm) {
             </div>
         </div>
         <div style="margin-top:8px; font-size:13px;">
-            Hoàn thành ${frm.doc.complete_hours} / ${frm.doc.total_hours}
+            ${__("Completed {0} / {1}", [frm.doc.complete_hours, frm.doc.total_hours])}
         </div>
     `;
 

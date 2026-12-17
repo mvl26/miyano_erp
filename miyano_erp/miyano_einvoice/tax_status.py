@@ -111,7 +111,9 @@ def check_tax_status(fei, client=None):
 	doc = frappe.get_doc(FEI, fei)
 	if doc.status not in TAX_CHECK_STATUSES:
 		frappe.throw(
-			_("Hóa đơn đang ở trạng thái {0} nên chưa có trạng thái CQT để kiểm tra.").format(doc.status)
+			_("The invoice is in status {0}, so there is no tax authority status to check yet.").format(
+				doc.status
+			)
 		)
 	return _apply_tax_status(doc, client)
 
@@ -122,7 +124,7 @@ def _apply_tax_status(doc, client=None):
 		action=ACTION_EXECUTE,
 		method=METHOD_TAX_STATUS,
 		data=_query_payload(doc),
-		purpose=_("Kiểm tra trạng thái Cơ quan Thuế"),
+		purpose=_("Check tax authority status"),
 		client=client,
 	)
 
@@ -242,9 +244,11 @@ def _notify_rejection(doc, reason):
 	try:
 		frappe.sendmail(
 			recipients=recipients,
-			subject=_("[HĐĐT] Cơ quan Thuế TỪ CHỐI hóa đơn {0}").format(doc.fast_invoice_no or doc.name),
+			subject=_("[E-invoice] Tax authority REJECTED invoice {0}").format(
+				doc.fast_invoice_no or doc.name
+			),
 			message=_(
-				"<p>Hóa đơn <b>{0}</b> (chứng từ {1}) bị Cơ quan Thuế từ chối.</p><p>Lý do: {2}</p>"
+				"<p>Invoice <b>{0}</b> (document {1}) was rejected by the tax authority.</p><p>Reason: {2}</p>"
 			).format(doc.fast_invoice_no or "?", doc.name, frappe.utils.escape_html(reason or "—")),
 			reference_doctype=FEI,
 			reference_name=doc.name,

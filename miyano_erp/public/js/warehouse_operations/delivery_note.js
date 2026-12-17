@@ -25,14 +25,15 @@
 				if (!t || frm.doc.name !== frm.docname || frm.is_new()) return;
 				hien_tien_do(frm, t);
 				if (t.lay_duoc) {
-					frm.add_custom_button(__("Lấy hàng"), () => mo_hop_lay_hang(frm));
-					frm.add_custom_button(__("Lấy hàng trên PDA"), () => mo_pda(frm));
+					frm.add_custom_button(__("Pick Items"), () => mo_hop_lay_hang(frm));
+					frm.add_custom_button(__("Pick Items on PDA"), () => mo_pda(frm));
 				}
 				// Tem kiện: in được cả sau khi duyệt (in lại tem rách/mất).
 				if (t.tong_kien && frm.doc.docstatus < 2) {
 					const du = t.so_kien_da_in >= t.tong_kien;
-					frm.add_custom_button(du ? __("In lại tem kiện") : __("In tem kiện"), () =>
-						in_tem_kien(frm, du ? 0 : 1)
+					frm.add_custom_button(
+						du ? __("Reprint Package Labels") : __("Print Package Labels"),
+						() => in_tem_kien(frm, du ? 0 : 1)
 					);
 				}
 			});
@@ -90,7 +91,7 @@
 		$(`
 			<div class="vtk-tien-do-lay-hang" style="margin-bottom: var(--margin-md);">
 				<div class="d-flex align-items-center justify-content-between" style="gap: 8px;">
-					<span class="indicator-pill ${mau}">${__("Lấy hàng")}</span>
+					<span class="indicator-pill ${mau}">${__("Pick Items")}</span>
 					<span class="text-muted small">${Math.round(pt)}%</span>
 				</div>
 				<div class="progress" style="height: 6px; margin: 6px 0;">
@@ -105,12 +106,12 @@
 		const e = frappe.utils.escape_html;
 		const xong = t.so_dong_du + t.so_dong_chot_thieu;
 		const phu = [];
-		if (t.so_dong_chot_thieu) phu.push(__("{0} dòng chốt thiếu", [t.so_dong_chot_thieu]));
+		if (t.so_dong_chot_thieu) phu.push(__("{0} rows marked short", [t.so_dong_chot_thieu]));
 		if (t.so_dong_khong_quet)
-			phu.push(__("{0} dòng lấy tay (không quét)", [t.so_dong_khong_quet]));
-		if (t.tong_kien) phu.push(__("{0}/{1} kiện đã in tem", [t.so_kien_da_in, t.tong_kien]));
+			phu.push(__("{0} rows picked manually (not scanned)", [t.so_dong_khong_quet]));
+		if (t.tong_kien) phu.push(__("{0}/{1} packages labeled", [t.so_kien_da_in, t.tong_kien]));
 		if (t.nguoi_lay && t.nguoi_lay.length)
-			phu.push(__("người lấy: {0}", [t.nguoi_lay.map(e).join(", ")]));
+			phu.push(__("picked by: {0}", [t.nguoi_lay.map(e).join(", ")]));
 		const them = phu.length ? " · " + phu.join(" · ") : "";
 
 		let chu = null;
@@ -124,12 +125,12 @@
 			case "chua_lay":
 				chu =
 					__(
-						"Chưa lấy dòng nào — có thể duyệt thẳng, hệ thống tự trừ vị trí theo hạn dùng (kể cả hàng chưa xếp lên kệ). Đã bắt đầu Lấy hàng trên PDA thì phải lấy đủ và in tem kiện mới duyệt được."
+						"No rows picked yet — you can submit directly and the system will deduct locations by expiry date (including goods not yet put away on racks). Once picking has started with Pick Items on PDA, everything must be picked and the package labels printed before you can submit."
 					) + them;
 				break;
 			case "dang_lay":
 				chu =
-					__("Đã lấy {0}/{1} · {2}/{3} dòng xong", [
+					__("Picked {0}/{1} · {2}/{3} rows done", [
 						flt(lay, 3),
 						flt(t.tong_can, 3),
 						xong,
@@ -141,27 +142,30 @@
 				if (t.so_kien_da_in < t.tong_kien) {
 					chu =
 						__(
-							"Đã lấy xong {0}/{1} dòng — còn {2} kiện chưa in tem, bấm In tem kiện.",
+							"{0}/{1} rows picked — {2} packages still have no label printed; click Print Package Labels.",
 							[xong, t.so_dong_quet, t.tong_kien - t.so_kien_da_in]
 						) + them;
 					mau = "orange";
 				} else {
 					chu =
-						__("Đã lấy xong {0}/{1} dòng, đủ tem kiện — sẵn sàng duyệt.", [
-							xong,
-							t.so_dong_quet,
-						]) + them;
+						__(
+							"Picking finished for {0}/{1} rows, all package labels printed — ready to submit.",
+							[xong, t.so_dong_quet]
+						) + them;
 					mau = "green";
 				}
 				break;
 			case "da_duyet_quet":
-				chu = __("Đã trừ sổ vị trí theo đúng ô thủ kho quét — xem cột Vị trí lấy.") + them;
+				chu =
+					__(
+						"The location ledger was deducted from the exact bins the storekeeper scanned — see the Pick Location column."
+					) + them;
 				phan_tram = 100;
 				mau = "green";
 				break;
 			case "da_duyet_fefo":
 				chu = __(
-					"Đã trừ sổ vị trí theo ô hệ thống tự chọn (FEFO, không quét trên PDA) — xem cột Vị trí lấy."
+					"The location ledger was deducted from bins the system chose automatically (FEFO, not scanned on the PDA) — see the Pick Location column."
 				);
 				phan_tram = 100;
 				mau = "green";

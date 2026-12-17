@@ -1,33 +1,34 @@
-var __ctposo_en = String(frappe.boot.lang || "vi").indexOf("en") === 0;
+// Không phải tiếng Việt thì dùng tuỳ chọn tiếng Anh (Frappe dịch nhãn tuỳ chọn Select qua __()).
+var __ctposo_en = String(frappe.boot.lang || "vi").indexOf("vi") !== 0;
 frappe.query_reports["Bảng theo dõi chứng từ Mua hàng - Bán hàng"] = {
 	filters: [
 		{
 			fieldname: "from_date",
-			label: __ctposo_en ? "From Date" : "Từ ngày",
+			label: __("From Date", null, "miyano_erp"),
 			fieldtype: "Date",
 			default: frappe.datetime.add_months(frappe.datetime.get_today(), -3),
 		},
 		{
 			fieldname: "to_date",
-			label: __ctposo_en ? "To Date" : "Đến ngày",
+			label: __("To Date", null, "miyano_erp"),
 			fieldtype: "Date",
 			default: frappe.datetime.get_today(),
 		},
 		{
 			fieldname: "supplier",
-			label: __ctposo_en ? "Supplier" : "Nhà cung cấp",
+			label: __("Supplier"),
 			fieldtype: "Link",
 			options: "Supplier",
 		},
 		{
 			fieldname: "customer",
-			label: __ctposo_en ? "Customer" : "Khách hàng",
+			label: __("Customer"),
 			fieldtype: "Link",
 			options: "Customer",
 		},
 		{
 			fieldname: "view",
-			label: __ctposo_en ? "View" : "Hiển thị",
+			label: __("View", null, "miyano_erp"),
 			fieldtype: "Select",
 			options: __ctposo_en
 				? [
@@ -94,14 +95,7 @@ frappe.query_reports["Bảng theo dõi chứng từ Mua hàng - Bán hàng"] = {
 						"/" +
 						encodeURIComponent(n) +
 						'" target="_blank" rel="noopener" title="' +
-						n +
-						(sub
-							? __ctposo_en
-								? " (submitted)"
-								: " (đã nộp)"
-							: __ctposo_en
-							? " (draft)"
-							: " (nháp)") +
+						(sub ? __("{0} (submitted)", [n]) : __("{0} (draft)", [n])) +
 						'" style="' +
 						css +
 						';padding:1px 5px;border-radius:4px;font-weight:600;text-decoration:none">' +

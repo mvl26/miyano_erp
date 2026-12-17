@@ -15,12 +15,12 @@ def execute():
 		"Warehouse",
 		{
 			"fieldname": "custom_quan_ly_vi_tri",
-			"label": "Quản lý theo vị trí",
+			"label": "Location Management",
 			"fieldtype": "Check",
 			"default": "0",
 			"read_only": 1,
 			"search_index": 1,
 			"insert_after": "warehouse_type",
-			"description": "Chỉ đặt qua 'Warehouse Location Setup'. Không sửa tay.",
+			"description": "Set only via 'Warehouse Location Setup'. Do not edit by hand.",
 		},
 	)

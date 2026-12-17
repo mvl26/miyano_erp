@@ -100,7 +100,7 @@ def field_options(doctype: str, only_types: str | None = None, only_email: int =
 
 	if not wanted and not only_email:
 		options.extend(
-			{"value": name, "label": name, "description": _("biến dựng sẵn")}
+			{"value": name, "label": name, "description": _("built-in variable")}
 			for name in constants_builtin_names()
 		)
 
@@ -152,7 +152,7 @@ def preview_email(
 	doc = _sample(point.reference_doctype, reference)
 
 	if not doc:
-		return {"error": _("Chưa có chứng từ {0} nào để xem trước.").format(_(point.reference_doctype))}
+		return {"error": _("There is no {0} document to preview yet.").format(_(point.reference_doctype))}
 
 	doc.check_permission("read")
 	milestone = _preview_milestone(point)
@@ -213,12 +213,14 @@ def send_test_to_me(
 	doc = _sample(point.reference_doctype, reference)
 
 	if not doc:
-		frappe.throw(_("Chưa có chứng từ {0} nào để gửi thử.").format(_(point.reference_doctype)))
+		frappe.throw(
+			_("There is no {0} document to send a test with yet.").format(_(point.reference_doctype))
+		)
 
 	doc.check_permission("read")
 	email = frappe.db.get_value("User", frappe.session.user, "email")
 	if not email:
-		frappe.throw(_("Tài khoản của bạn chưa có địa chỉ email."))
+		frappe.throw(_("Your account has no email address."))
 
 	scope = context.SCOPE_EXTERNAL if point.notify_external else context.SCOPE_INTERNAL
 	built = content.build(
@@ -231,7 +233,7 @@ def send_test_to_me(
 
 	frappe.sendmail(
 		recipients=[email],
-		subject=f"[THỬ] {built.subject}",
+		subject=_("[TEST] {0}").format(built.subject),
 		message=built.body,
 	)
 

@@ -229,7 +229,7 @@ class TestKhongDuTon(FrappeTestCase):
 			chon_o_xuat(KHO, "_Test FEFO Item", None, 10)
 		loi = str(ctx.exception)
 		self.assertIn("_Test FEFO Item", loi)
-		self.assertIn("thiếu", loi.lower())
+		self.assertIn("short by", loi.lower())
 		self.assertNotIn("Traceback", loi)
 
 
@@ -259,7 +259,7 @@ class TestThieuViONgungDung(FrappeTestCase):
 			chon_o_xuat(KHO, item, None, 6)
 		loi = str(ctx.exception)
 		self.assertIn(ngung_dung, loi, "phải nêu đích danh ô đang giữ phần thiếu")
-		self.assertIn("ngừng dùng", loi.lower(), "phải nói rõ đây là hàng kẹt ở ô ngừng dùng")
+		self.assertIn("disabled bins", loi.lower(), "phải nói rõ đây là hàng kẹt ở ô ngừng dùng")
 		self.assertNotIn("Traceback", loi)
 
 	def test_thieu_hang_that_van_bao_nhu_cu_neu_khong_o_nao_ngung_dung(self):
@@ -275,8 +275,8 @@ class TestThieuViONgungDung(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			chon_o_xuat(KHO, item, None, 6)
 		loi = str(ctx.exception)
-		self.assertNotIn("ngừng dùng", loi.lower())
-		self.assertIn("thiếu", loi.lower())
+		self.assertNotIn("disabled", loi.lower())
+		self.assertIn("short by", loi.lower())
 
 
 class TestXuatQuaHookThatVaBatBien(FrappeTestCase):

@@ -124,7 +124,11 @@ class TestNutTrenPhieuKho(FrappeTestCase):
 
 		frappe.clear_cache(doctype="Warehouse")
 		js = form_meta("Warehouse").as_dict().get("__js") or ""
-		for dau_hieu in ("Bật quản lý vị trí", "Ô kệ của kho", "Đối soát tồn vị trí"):
+		for dau_hieu in (
+			"Enable Location Management",
+			"Warehouse Rack Bins",
+			"Location Stock Reconciliation",
+		):
 			self.assertIn(dau_hieu, js, f"JS gửi xuống form Warehouse thiếu nút {dau_hieu!r}")
 
 
@@ -489,14 +493,14 @@ class TestNoiLuongNhapKho(FrappeTestCase):
 			)
 
 	def test_nhan_nut_xep_hang_len_ke(self):
-		self.assertIn('"Xếp hàng lên kệ"', self._ma_js(DUONG_DAN_JS_PHIEU_NHAP))
+		self.assertIn('"Put Away to Racks"', self._ma_js(DUONG_DAN_JS_PHIEU_NHAP))
 
 	def test_nut_ve_phieu_nhap_tren_phieu_nhap_lo(self):
 		"""Khai lô xong, bước kế tiếp là duyệt phiếu nhập — mất nút này thì thủ kho
 		lại phải gõ tên phiếu trên thanh tìm kiếm, đúng điều chủ đầu tư bỏ đi."""
 		ma = self._ma_js(DUONG_DAN_JS_PHIEU_NHAP_LO)
-		self.assertIn("Duyệt phiếu nhập kho", ma)
-		self.assertIn("Xem phiếu nhập kho", ma)
+		self.assertIn("Submit Purchase Receipt", ma)
+		self.assertIn("View Purchase Receipt", ma)
 
 	def test_co_tu_lay_hang_chua_xep_khop_giua_hai_file(self):
 		for tuong_doi in (DUONG_DAN_JS_PHIEU_NHAP, DUONG_DAN_JS_PHIEU_XEP):

@@ -4,25 +4,25 @@ frappe.query_reports["Tinh Trang Ho So TBYT"] = {
 	filters: [
 		{
 			fieldname: "phan_loai",
-			label: __("Phân loại"),
+			label: __("Classification"),
 			fieldtype: "Select",
 			options: "\nA\nB\nC\nD",
 		},
 		{
 			fieldname: "chu_so_huu",
-			label: __("Chủ sở hữu"),
+			label: __("Owner"),
 			fieldtype: "Link",
 			options: "Manufacturer",
 		},
 		{
 			fieldname: "item_group",
-			label: __("Nhóm hàng"),
+			label: __("Item Group", null, "miyano_erp"),
 			fieldtype: "Link",
 			options: "Item Group",
 		},
 		{
 			fieldname: "chi_hien_thieu",
-			label: __("Chỉ hiện hồ sơ chưa đủ"),
+			label: __("Show Incomplete Only"),
 			fieldtype: "Check",
 			default: 1,
 		},

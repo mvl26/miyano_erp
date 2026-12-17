@@ -21,33 +21,33 @@
    "fieldname": "ten_hang",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Tên hàng trên đơn"
+   "label": "Item Name on Order"
   },
   {
    "fieldname": "quy_cach",
    "fieldtype": "Data",
-   "label": "Quy cách"
+   "label": "Specification"
   },
   {
    "columns": 2,
    "fieldname": "so_luong",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Số lượng"
+   "label": "Qty"
   },
   {
    "columns": 2,
    "fieldname": "don_vi",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "ĐVT trên đơn"
+   "label": "UOM on Order"
   },
   {
    "columns": 2,
    "fieldname": "item_code",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Mã hàng ERP",
+   "label": "ERP Item Code",
    "options": "Item"
   },
   {
@@ -55,20 +55,20 @@
    "fieldname": "item_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Tên hàng ERP"
+   "label": "ERP Item Name"
   },
   {
    "columns": 2,
    "fieldname": "khop",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Kết quả khớp",
+   "label": "Match Result",
    "options": "Khớp chính xác\nGần đúng – cần kiểm tra\nNhân viên chọn\nChưa khớp"
   },
   {
    "fieldname": "khop_theo",
    "fieldtype": "Data",
-   "label": "Khớp theo"
+   "label": "Matched By"
   }
  ],
  "grid_page_length": 50,

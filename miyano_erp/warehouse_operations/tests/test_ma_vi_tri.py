@@ -90,13 +90,15 @@ class TestPhanTichMa(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			phan_tich_ma("1B0104")
 		loi = str(ctx.exception)
-		self.assertIn("nút nhóm", loi.lower())
-		self.assertNotIn("không đúng chuẩn", loi, "mã 1B0104 hợp lệ ở cấp 3, không phải mã sai định dạng")
+		self.assertIn("group node", loi.lower())
+		self.assertNotIn(
+			"Invalid location code", loi, "mã 1B0104 hợp lệ ở cấp 3, không phải mã sai định dạng"
+		)
 
 	def test_thong_bao_loi_tieng_viet_neu_ro_mau_dung(self):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			phan_tich_ma("SAI")
 		loi = str(ctx.exception)
-		self.assertIn("10 ký tự", loi)
+		self.assertIn("10 characters", loi)
 		self.assertIn("1B01040302", loi)
 		self.assertNotIn("Traceback", loi)

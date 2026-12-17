@@ -62,9 +62,9 @@ class TestQuyetToanTNCN(FrappeTestCase):
 
 	def test_pit_summary(self):
 		v = self._run()
-		self.assertEqual(v["Thuế TNCN đã khấu trừ trong kỳ"], 800_000)
-		self.assertEqual(v["Thuế TNCN đã nộp Ngân sách Nhà nước"], 300_000)
-		self.assertEqual(v["Thuế TNCN còn phải nộp cuối kỳ"], 500_000)
+		self.assertEqual(v["PIT withheld during the period"], 800_000)
+		self.assertEqual(v["PIT paid to the State Budget"], 300_000)
+		self.assertEqual(v["Closing PIT payable"], 500_000)
 
 
 class TestQuyetToanTNCNPerEmployee(FrappeTestCase):

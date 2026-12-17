@@ -13,7 +13,7 @@
    "fieldname": "user",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Người dùng",
+   "label": "User",
    "options": "User",
    "reqd": 1
   }

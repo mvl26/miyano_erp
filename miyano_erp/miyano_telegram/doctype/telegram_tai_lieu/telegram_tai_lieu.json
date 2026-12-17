@@ -29,14 +29,14 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Người gửi"
+   "label": "Sender"
   },
   {
    "fieldname": "nhom",
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Nhóm Telegram"
+   "label": "Telegram Group"
   },
   {
    "fieldname": "chat_id",
@@ -52,66 +52,66 @@
    "fieldname": "thoi_gian",
    "fieldtype": "Datetime",
    "in_list_view": 1,
-   "label": "Thời gian gửi"
+   "label": "Sent At"
   },
   {
    "fieldname": "loai_file",
    "fieldtype": "Data",
-   "label": "Loại file"
+   "label": "File Type"
   },
   {
    "fieldname": "ten_file",
    "fieldtype": "Data",
-   "label": "Tên file"
+   "label": "File Name"
   },
   {
    "fieldname": "loai_tai_lieu",
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Loại tài liệu"
+   "label": "Document Type"
   },
   {
    "default": "Đã đọc",
    "fieldname": "trang_thai",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Trạng thái",
+   "label": "Status",
    "options": "Đã đọc\nKhông đọc được"
   },
   {
    "fieldname": "tom_tat",
    "fieldtype": "Small Text",
-   "label": "Tóm tắt"
+   "label": "Summary"
   },
   {
    "fieldname": "customer",
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Khách hàng (ERP)",
+   "label": "Customer (ERP)",
    "options": "Customer"
   },
   {
    "fieldname": "khach_tren_don",
    "fieldtype": "Data",
-   "label": "Khách ghi trên đơn"
+   "label": "Customer as Written on Order"
   },
   {
    "fieldname": "hang_hoa",
    "fieldtype": "Table",
-   "label": "Tên hàng",
+   "label": "Goods Name",
    "options": "Telegram Tai Lieu Hang"
   },
   {
    "fieldname": "noi_dung_json",
    "fieldtype": "JSON",
-   "label": "Nội dung trích xuất (JSON)"
+   "label": "Extracted Content (JSON)"
   },
   {
    "fieldname": "file_goc",
    "fieldtype": "Attach",
-   "label": "File gốc"
+   "label": "Original File"
   }
  ],
  "grid_page_length": 50,

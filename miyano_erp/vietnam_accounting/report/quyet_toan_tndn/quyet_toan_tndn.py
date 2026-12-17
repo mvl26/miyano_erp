@@ -12,23 +12,24 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from miyano_erp.dich import N_
 from miyano_erp.vietnam_accounting.utils import get_account_balances, sum_movement_by_prefix
 
-VERIFY_NOTE = _(
-	"⚠️ Bản nháp — Tổng hợp từ TK 821/3334; số liệu tạm tính lấy từ mvl_accounting "
-	"nếu có. Kế toán kiểm tra trước khi nộp."
+# Dịch lúc chạy: _() ở cấp module chỉ dịch một lần theo ngôn ngữ của lần nạp đầu.
+VERIFY_NOTE = N_(
+	"⚠️ Draft — Aggregated from accounts 821/3334; provisional figures are taken from mvl_accounting if available. The accountant must check before filing."
 )
 
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
-	return get_columns(), get_data(filters), VERIFY_NOTE
+	return get_columns(), get_data(filters), _(VERIFY_NOTE)
 
 
 def get_columns():
 	return [
-		{"label": _("Chỉ tiêu"), "fieldname": "chi_tieu", "fieldtype": "Data", "width": 420},
-		{"label": _("Số tiền"), "fieldname": "so_tien", "fieldtype": "Currency", "width": 180},
+		{"label": _("Line Item"), "fieldname": "chi_tieu", "fieldtype": "Data", "width": 420},
+		{"label": _("Amount"), "fieldname": "so_tien", "fieldtype": "Currency", "width": 180},
 	]
 
 
@@ -68,19 +69,19 @@ def get_data(filters):
 	mvl = _read_mvl_provisional(filters.company, filters.from_date, filters.to_date)
 	if mvl:
 		rows += [
-			{"chi_tieu": _("Lợi nhuận kế toán (mvl_accounting)"), "so_tien": mvl["accounting_profit"]},
-			{"chi_tieu": _("Thu nhập tính thuế (mvl_accounting)"), "so_tien": mvl["taxable_income"]},
-			{"chi_tieu": _("Thuế TNDN tạm tính (mvl_accounting)"), "so_tien": mvl["cit_amount"]},
+			{"chi_tieu": _("Accounting profit (mvl_accounting)"), "so_tien": mvl["accounting_profit"]},
+			{"chi_tieu": _("Taxable income (mvl_accounting)"), "so_tien": mvl["taxable_income"]},
+			{"chi_tieu": _("Provisional CIT (mvl_accounting)"), "so_tien": mvl["cit_amount"]},
 		]
 
 	rows += [
-		{"chi_tieu": _("Chi phí thuế TNDN hiện hành"), "so_tien": current_cit},
-		{"chi_tieu": _("Chi phí thuế TNDN hoãn lại"), "so_tien": deferred_cit},
-		{"chi_tieu": _("Tổng chi phí thuế TNDN"), "so_tien": total_cit},
-		{"chi_tieu": _("Thuế TNDN phải nộp phát sinh trong kỳ"), "so_tien": sum(x.credit for x in payable)},
-		{"chi_tieu": _("Thuế TNDN đã nộp"), "so_tien": sum(x.debit for x in payable)},
+		{"chi_tieu": _("Current CIT expense"), "so_tien": current_cit},
+		{"chi_tieu": _("Deferred CIT expense"), "so_tien": deferred_cit},
+		{"chi_tieu": _("Total CIT expense"), "so_tien": total_cit},
+		{"chi_tieu": _("CIT payable arising during the period"), "so_tien": sum(x.credit for x in payable)},
+		{"chi_tieu": _("CIT paid"), "so_tien": sum(x.debit for x in payable)},
 		{
-			"chi_tieu": _("Thuế TNDN còn phải nộp cuối kỳ"),
+			"chi_tieu": _("Closing CIT payable"),
 			"so_tien": -sum(x.closing for x in payable),
 			"is_total": 1,
 		},

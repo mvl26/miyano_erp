@@ -361,4 +361,4 @@ class TestVietnamPartyLedger(FrappeTestCase):
 		gle.db_insert()
 		rows = self._rows(party_type="Customer")
 		bucket = [r for r in rows if r.get("is_closing") and not r.get("party_link")]
-		self.assertTrue(any("không có đối tượng" in (r.get("party") or "") for r in bucket))
+		self.assertTrue(any("no party" in (r.get("party") or "") for r in bucket))

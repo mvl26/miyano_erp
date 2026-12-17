@@ -4,7 +4,7 @@
  "autoname": "format:KT5S-{check_date}-{employee}",
  "creation": "2026-10-25 13:08:05.105889",
  "custom": 0,
- "description": "Kiểm tra hằng ngày về đồng phục và thực hành 5S của từng nhân viên",
+ "description": "Daily check of each employee's uniform and 5S practice",
  "doctype": "DocType",
  "editable_grid": 1,
  "engine": "InnoDB",
@@ -28,14 +28,14 @@
    "fieldtype": "Date",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Ngày kiểm tra",
+   "label": "Check Date",
    "reqd": 1
   },
   {
    "fieldname": "employee",
    "fieldtype": "Link",
    "in_standard_filter": 1,
-   "label": "Nhân viên",
+   "label": "Employee",
    "options": "Employee",
    "reqd": 1
   },
@@ -44,7 +44,7 @@
    "fieldname": "employee_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Họ tên",
+   "label": "Full Name",
    "read_only": 1
   },
   {
@@ -52,7 +52,7 @@
    "fieldname": "department",
    "fieldtype": "Link",
    "in_standard_filter": 1,
-   "label": "Bộ phận",
+   "label": "Department",
    "options": "Department",
    "read_only": 1
   },
@@ -65,7 +65,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Đồng phục",
+   "label": "Uniform",
    "options": "\nĐạt\nKhông đạt"
   },
   {
@@ -73,14 +73,14 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Thực hành 5S",
+   "label": "5S Practice",
    "options": "\nĐạt\nKhông đạt"
   },
   {
    "default": "__user",
    "fieldname": "inspector",
    "fieldtype": "Link",
-   "label": "Người kiểm tra",
+   "label": "Inspector",
    "options": "User",
    "read_only": 1
   },
@@ -92,12 +92,12 @@
    "fieldname": "note",
    "fieldtype": "Small Text",
    "in_list_view": 1,
-   "label": "Ghi chú"
+   "label": "Remarks"
   },
   {
    "fieldname": "evidence",
    "fieldtype": "Attach Image",
-   "label": "Ảnh minh chứng"
+   "label": "Evidence Photo"
   }
  ],
  "grid_page_length": 50,

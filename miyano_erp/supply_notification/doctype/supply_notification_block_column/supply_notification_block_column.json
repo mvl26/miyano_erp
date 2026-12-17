@@ -16,23 +16,23 @@
    "fieldtype": "Autocomplete",
    "in_list_view": 1,
    "columns": 4,
-   "label": "Trường",
+   "label": "Field",
    "reqd": 1,
-   "description": "Trường của chứng từ hoặc tên biến dựng sẵn (so_tien, ngay, han_thanh_toan, so_ngay_con_lai)."
+   "description": "A document field or a built-in variable name (so_tien, ngay, han_thanh_toan, so_ngay_con_lai)."
   },
   {
    "fieldname": "label",
    "fieldtype": "Data",
    "in_list_view": 1,
    "columns": 4,
-   "label": "Nhãn hiển thị"
+   "label": "Display Label"
   },
   {
    "fieldname": "only_if_previous_empty",
    "fieldtype": "Check",
    "in_list_view": 1,
    "columns": 2,
-   "label": "Chỉ hiện khi dòng trên trống",
+   "label": "Show Only If Previous Row Is Empty",
    "default": "0"
   }
  ],

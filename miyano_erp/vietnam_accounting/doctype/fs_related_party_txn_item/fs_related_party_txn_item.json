@@ -17,32 +17,32 @@
    "fieldname": "related_party",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "B\u00ean li\u00ean quan",
+   "label": "Related Party",
    "reqd": 1
   },
   {
    "fieldname": "relationship",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "M\u1ed1i quan h\u1ec7"
+   "label": "Relationship"
   },
   {
    "fieldname": "transaction_type",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Lo\u1ea1i giao d\u1ecbch"
+   "label": "Transaction Type"
   },
   {
    "fieldname": "amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Gi\u00e1 tr\u1ecb giao d\u1ecbch",
+   "label": "Transaction Amount",
    "precision": "0"
   },
   {
    "fieldname": "note",
    "fieldtype": "Small Text",
-   "label": "Ghi ch\u00fa"
+   "label": "Remarks"
   }
  ],
  "grid_page_length": 50,

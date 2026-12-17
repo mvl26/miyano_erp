@@ -80,7 +80,7 @@ class TestItemTBYTFields(FrappeTestCase):
 		self.assertEqual(frappe.db.get_value("Item", item.name, "la_thiet_bi_y_te"), 0)
 		messages = frappe.get_message_log()
 		self.assertTrue(
-			any(group in str(m) and "KHÔNG được theo dõi" in str(m) for m in messages),
+			any(group in str(m) and "NOT tracked" in str(m) for m in messages),
 			f"Phải cảnh báo mặt hàng nằm ngoài diện theo dõi, message log: {messages}",
 		)
 

@@ -9,6 +9,7 @@ VN-guarded so it is safe to re-run and never touches a non-Vietnam company.
 """
 
 import frappe
+from frappe import _
 from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 from frappe.utils import flt, getdate, nowdate
 
@@ -183,17 +184,17 @@ def validate_opening_balances(company, as_of=None):
 		{
 			"name": "balanced",
 			"ok": abs(total_dr - total_cr) < 0.005,
-			"detail": f"Nợ {total_dr:,.0f} / Có {total_cr:,.0f}",
+			"detail": _("Debit {0} / Credit {1}").format(format(total_dr, ",.0f"), format(total_cr, ",.0f")),
 		},
 		{
 			"name": "all_tt99",
 			"ok": not non_tt99,
-			"detail": "; ".join(non_tt99) or "mọi bút toán mở sổ dùng tài khoản TT99",
+			"detail": "; ".join(non_tt99) or _("all opening entries use TT99 accounts"),
 		},
 		{
 			"name": "ar_ap_has_party",
 			"ok": not orphan,
-			"detail": "; ".join(orphan) or "công nợ 131/331 có đối tượng",
+			"detail": "; ".join(orphan) or _("131/331 receivables/payables have a party"),
 		},
 	]
 
@@ -206,16 +207,18 @@ def validate_opening_balances(company, as_of=None):
 				"name": "bs_only",
 				"ok": not pl_accounts,
 				"detail": "; ".join(pl_accounts)
-				or "không có tài khoản loại 5–9 trong số dư đầu kỳ (kết quả H1 nằm ở 4212)",  # noqa: RUF001
+				or _("no class 5–9 accounts in opening balances (H1 result is in 4212)"),  # noqa: RUF001
 			}
 		)
 		checks.append(
 			{
 				"name": "on_cutover_date",
 				"ok": not off_date,
-				"detail": f"bút toán mở sổ ngoài ngày chốt {cutover}: {'; '.join(off_date)}"
+				"detail": _("opening entries outside cutover date {0}: {1}").format(
+					cutover, "; ".join(off_date)
+				)
 				if off_date
-				else f"mọi bút toán mở sổ đúng ngày chốt {cutover}",
+				else _("all opening entries on cutover date {0}").format(cutover),
 			}
 		)
 
@@ -237,7 +240,7 @@ def _check(name, ok, detail):
 
 def _check_on_tt99(company):
 	chart = frappe.db.get_value("Company", company, "chart_of_accounts")
-	return _check("on_tt99", chart == CHART_NAME, chart or "chưa đặt biểu đồ tài khoản")
+	return _check("on_tt99", chart == CHART_NAME, chart or _("chart of accounts not set"))
 
 
 def _check_fiscal_year_open(company):
@@ -246,7 +249,7 @@ def _check_fiscal_year_open(company):
 		where %s between year_start_date and year_end_date and disabled = 0 limit 1""",
 		(nowdate(),),
 	)
-	return _check("fiscal_year_open", bool(fy), fy[0][0] if fy else "không có năm tài chính cho hôm nay")
+	return _check("fiscal_year_open", bool(fy), fy[0][0] if fy else _("no fiscal year covering today"))
 
 
 def _check_company_defaults(company):
@@ -272,12 +275,14 @@ def _check_naming_series(company):
 		for dt, s in VN_NAMING_SERIES
 		if s not in (frappe.get_meta(dt).get_field("naming_series").options or "").split("\n")
 	]
-	return _check("naming_series", not missing, "; ".join(missing) or "đủ số hiệu chứng từ VN")
+	return _check("naming_series", not missing, "; ".join(missing) or _("all VN naming series present"))
 
 
 def _check_perpetual_inventory(company):
 	on = frappe.db.get_value("Company", company, "enable_perpetual_inventory")
-	return _check("perpetual_inventory", bool(on), "bật" if on else "chưa bật kế toán kho liên tục")
+	return _check(
+		"perpetual_inventory", bool(on), _("enabled") if on else _("perpetual inventory not enabled")
+	)
 
 
 def _check_has_warehouse(company):
@@ -290,7 +295,9 @@ def _check_role_profiles(company):
 	from miyano_erp.access.permissions.matrix import load_matrix
 
 	missing = [name for name in load_matrix().role_profiles if not frappe.db.exists("Role Profile", name)]
-	return _check("role_profiles", not missing, "; ".join(missing) or "đủ nhóm quyền RP-* của ma trận")
+	return _check(
+		"role_profiles", not missing, "; ".join(missing) or _("all RP-* role profiles of the matrix present")
+	)
 
 
 def _check_no_numberless_accounts(company):
@@ -310,22 +317,22 @@ def _check_no_numberless_accounts(company):
 	return _check(
 		"no_rogue_numberless_accounts",
 		not rogue,
-		f"{len(rogue)} tài khoản lạ chưa có số hiệu: {'; '.join(rogue[:5])}"
+		_("{0} rogue accounts without an account number: {1}").format(len(rogue), "; ".join(rogue[:5]))
 		if rogue
-		else "chỉ còn tài khoản tiện ích hệ thống (hợp lệ)",
+		else _("only system utility accounts remain (valid)"),
 	)
 
 
 def _check_opening_balanced(company, as_of=None):
 	r = validate_opening_balances(company, as_of=as_of)
 	bad = "; ".join(c["detail"] for c in r["checks"] if not c["ok"])
-	return _check("opening_balanced", r["ok"], bad or "số dư đầu kỳ hợp lệ")
+	return _check("opening_balanced", r["ok"], bad or _("opening balances valid"))
 
 
 def _check_backup_verified(company):
 	val = frappe.db.get_value("DefaultValue", {"defkey": _backup_key(company)}, "defvalue")
 	ok = val == "1"
-	return _check("backup_verified", ok, "đã sao lưu & xác minh" if ok else "chưa đánh dấu đã sao lưu")
+	return _check("backup_verified", ok, _("backed up & verified") if ok else _("not marked as backed up"))
 
 
 @frappe.whitelist()
@@ -336,7 +343,7 @@ def go_live_readiness(company, as_of=None):
 	mid-year cutover (see ``validate_opening_balances``).
 	"""
 	if not _is_vn(company):
-		return {"ok": False, "checks": [_check("vietnam", False, "không phải công ty Việt Nam")]}
+		return {"ok": False, "checks": [_check("vietnam", False, _("not a Vietnamese company"))]}
 
 	checks = [
 		_check_on_tt99(company),
@@ -357,7 +364,7 @@ def go_live_readiness(company, as_of=None):
 def print_go_live_readiness(company):
 	"""Human-readable go-live checklist for ``bench execute``."""
 	result = go_live_readiness(company)
-	header = "✅ SẴN SÀNG GO-LIVE" if result["ok"] else "❌ CHƯA SẴN SÀNG"
+	header = _("✅ READY FOR GO-LIVE") if result["ok"] else _("❌ NOT READY")
 	lines = [f"{header} — {company}"]
 	lines += [f"  [{'✓' if c['ok'] else '✗'}] {c['name']}: {c['detail']}" for c in result["checks"]]
 	msg = "\n".join(lines)

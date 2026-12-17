@@ -162,7 +162,7 @@ class TestChanNutKhongHopLe(_Nen):
 			with self.assertRaises(frappe.ValidationError) as e:
 				_gan(self.vt_a, self.o1)
 			# Phân biệt với ba nhánh ValidationError khác trong cùng hàm.
-			self.assertIn("chưa bật quản lý vị trí", str(e.exception))
+			self.assertIn("Location management is not enabled", str(e.exception))
 		finally:
 			# BẮT BUỘC, kể cả khi bài đỏ: `Kho Miyano - MYN` là kho THẬT của
 			# chủ dự án trên site dùng chung này. Trả về giá trị THẬT đã đọc
@@ -247,23 +247,23 @@ class TestChongLan(_Nen):
 		with self.assertRaises(frappe.ValidationError) as ngoai_le:
 			_gan(self.vt_b, "7A010101")
 		thong_diep = str(ngoai_le.exception)
-		self.assertIn("đã được gán cho", thong_diep)
-		self.assertNotIn("nằm trong", thong_diep)
-		self.assertNotIn("bao trùm", thong_diep)
+		self.assertIn("is already assigned to", thong_diep)
+		self.assertNotIn("is inside", thong_diep)
+		self.assertNotIn("contains", thong_diep)
 
 	def test_gan_vao_con_chau_bi_chan(self):
 		"""A giữ Tầng 7A010101; B gán Ô 7A01010102 nằm trong đó."""
 		_gan(self.vt_a, "7A010101")
 		with self.assertRaises(frappe.ValidationError) as ngoai_le:
 			_gan(self.vt_b, self.o2)
-		self.assertIn("nằm trong", str(ngoai_le.exception))
+		self.assertIn("is inside", str(ngoai_le.exception))
 
 	def test_gan_vao_to_tien_bi_chan(self):
 		"""A giữ Ô 7A01010101; B gán Khoang 7A0101 bao trùm nó."""
 		_gan(self.vt_a, self.o1)
 		with self.assertRaises(frappe.ValidationError) as ngoai_le:
 			_gan(self.vt_b, "7A0101")
-		self.assertIn("bao trùm", str(ngoai_le.exception))
+		self.assertIn("contains", str(ngoai_le.exception))
 
 	def test_nut_anh_em_van_gan_duoc(self):
 		"""CHỐT ÂM. Thiếu bài này thì một vị từ chặt quá tay (ví dụ so theo
@@ -348,7 +348,7 @@ class TestChanTheoTon(_Nen):
 		_ton(self.o1, self.vt_b, 15)
 		with self.assertRaises(frappe.ValidationError) as e:
 			_gan(self.vt_a, "7A010101")
-		self.assertIn("hàng của mặt hàng khác", str(e.exception))
+		self.assertIn("stock of other items", str(e.exception))
 
 	def test_thong_bao_neu_ro_o_mat_hang_so_luong(self):
 		"""Việc tiếp theo của người dùng là đi dọn ĐÚNG những ô đó bằng phiếu
@@ -388,8 +388,8 @@ class TestChanTheoTon(_Nen):
 			_ton(o, self.vt_b, 15)
 		with self.assertRaises(frappe.ValidationError) as e:
 			_gan(self.vt_a, self.tang)
-		self.assertIn("2 ô nữa", str(e.exception))
-		self.assertNotIn("1 ô nữa", str(e.exception))
+		self.assertIn("2 more bins", str(e.exception))
+		self.assertNotIn("1 more bin", str(e.exception))
 
 
 class TestDoiMaMatHang(_Nen):
@@ -797,15 +797,15 @@ class TestNhieuViTri(_Nen):
 		with self.assertRaises(frappe.ValidationError) as e:
 			_gan(self.vt_a, [self.o1, self.tang_2])  # tang_2 bao trùm o3 của vt_b
 		cau = str(e.exception)
-		self.assertTrue(cau.startswith("Dòng 2:"), cau)
+		self.assertTrue(cau.startswith("Row 2:"), cau)
 		self.assertIn(self.vt_b, cau)
 
 	def test_hai_dong_tu_long_nhau_bi_chan(self):
-		with self.assertRaisesRegex(frappe.ValidationError, "Dòng 2 .*lồng với dòng 1"):
+		with self.assertRaisesRegex(frappe.ValidationError, "Row 2 .*nested with row 1"):
 			_gan(self.vt_a, [self.tang, self.o1])  # o1 nằm trong tang
 
 	def test_hai_dong_trung_nut_bi_chan(self):
-		with self.assertRaisesRegex(frappe.ValidationError, "Dòng 2 .*dòng 1"):
+		with self.assertRaisesRegex(frappe.ValidationError, "Row 2 .*row 1"):
 			_gan(self.vt_a, [self.o1, self.o1])
 
 	def test_khong_co_dong_nao_bi_chan(self):

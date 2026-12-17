@@ -24,7 +24,7 @@
 		"Quotation": [
 			{
 				"fieldname": "custom_phulucthongso",
-				"label": "phulucthongso",
+				"label": "Specification Appendix",
 				"fieldtype": "Attach",
 				"insert_after": "items"
 			},

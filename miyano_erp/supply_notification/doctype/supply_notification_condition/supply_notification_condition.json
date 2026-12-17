@@ -16,16 +16,16 @@
    "fieldtype": "Autocomplete",
    "in_list_view": 1,
    "columns": 4,
-   "label": "Trường",
+   "label": "Field",
    "reqd": 1,
-   "description": "Trường của chứng từ. Trường trong bảng con ghi dạng items.item_group."
+   "description": "A document field. For a child table field, write it as items.item_group."
   },
   {
    "fieldname": "operator",
    "fieldtype": "Select",
    "in_list_view": 1,
    "columns": 3,
-   "label": "Toán tử",
+   "label": "Operator",
    "options": "=\n≠\n>\n≥\n<\n≤\nTrong danh sách\nKhông trong danh sách\nCó giá trị\nTrống\nChứa",
    "default": "=",
    "reqd": 1
@@ -35,8 +35,8 @@
    "fieldtype": "Data",
    "in_list_view": 1,
    "columns": 4,
-   "label": "Giá trị",
-   "description": "Với \"Trong danh sách\" thì ngăn cách bằng dấu phẩy. Bỏ trống với \"Có giá trị\" và \"Trống\"."
+   "label": "Value",
+   "description": "For \"In List\", separate values with commas. Leave blank for \"Is Set\" and \"Is Empty\"."
   }
  ],
  "index_web_pages_for_search": 1,

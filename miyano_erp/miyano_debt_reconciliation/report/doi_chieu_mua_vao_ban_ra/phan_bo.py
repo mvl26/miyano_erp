@@ -11,6 +11,7 @@ Hai bất biến báo cáo dựa vào:
   đúng phần tiền còn lại thay vì tự tính tỉ lệ.
 """
 
+from frappe import _
 from frappe.utils import flt, getdate
 
 _EPS = 1e-9
@@ -221,7 +222,7 @@ def danh_gia(r, ty_le=TY_LE_HOP_DONG):
 	r["chenh_lech_tien"] = flt(flt(r.get("thanh_tien_ban")) - flt(r.get("thanh_tien_mua")), 0)
 	lech = []
 	if not gia_ban and not gia_mua:
-		r.setdefault("_ghi_chu", []).append("Hàng 0 đồng")
+		r.setdefault("_ghi_chu", []).append(_("Zero-value item"))
 	elif r["ty_le_gia"] is None or abs(r["ty_le_gia"] - flt(ty_le)) > DUNG_SAI_TY_LE + _EPS:
 		lech.append(LECH_GIA)
 	if flt(r.get("thue_suat_ban")) != flt(r.get("thue_suat_mua")):
@@ -241,7 +242,7 @@ def _quy_doi(dvt_ban, hs_ban, dvt_mua, hs_mua, dvt_kho):
 	vd = [
 		f"1 {dvt} = {hs:g} {dvt_kho}" for dvt, hs in ((dvt_mua, hs_mua), (dvt_ban, hs_ban)) if dvt != dvt_kho
 	]
-	return "Quy đổi " + ", ".join(vd)
+	return _("UOM conversion") + " " + ", ".join(vd)
 
 
 def hop_trang_thai(trang_thai, chon):
@@ -269,14 +270,16 @@ def danh_dau_nhom(data):
 		r["manh"] = f"{thu[r['_dong_ban']]}/{n}" if n > 1 else ""
 		so_lan = len(dem_mua.get(r.get("_dong_mua"), ()))
 		if so_lan > 1:
-			r.setdefault("_ghi_chu", []).append(f"Dòng HĐ mua chia cho {so_lan} dòng bán")
+			r.setdefault("_ghi_chu", []).append(
+				_("Purchase invoice line split across {0} sales lines").format(so_lan)
+			)
 	return data
 
 
 def tong_hop(data):
 	"""Dòng TỔNG CỘNG. Tỷ lệ giá bình quân và chênh lệch chỉ tính trên dòng đã ghép được:
 	cộng cả doanh thu thiếu đầu vào vào sẽ ra một "lãi" không có thật."""
-	tong = {"ten_hang_ban": "TỔNG CỘNG", "la_tong": 1}
+	tong = {"ten_hang_ban": _("TOTAL"), "la_tong": 1}
 	for hau_to in ("ban", "mua"):
 		for k in ("thanh_tien", "tien_thue", "tong"):
 			tong[f"{k}_{hau_to}"] = flt(sum(flt(r.get(f"{k}_{hau_to}")) for r in data), 0)

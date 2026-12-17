@@ -22,7 +22,7 @@
   {
    "fieldname": "kho",
    "fieldtype": "Link",
-   "label": "Kho",
+   "label": "Warehouse",
    "options": "Warehouse",
    "reqd": 1,
    "in_list_view": 1
@@ -30,11 +30,11 @@
   {
    "fieldname": "khu",
    "fieldtype": "Data",
-   "label": "Khu (2 ký tự)",
+   "label": "Zone (2 Characters)",
    "reqd": 1,
    "default": "1A",
    "length": 2,
-   "description": "SỐ rồi CHỮ, ví dụ 1B / 3B / 4B. Hai ký tự đầu của mã (mã kho) lấy tự động từ phiếu kho."
+   "description": "NUMBER then LETTER, e.g. 1B / 3B / 4B. The first two characters of the code (warehouse code) are taken automatically from the warehouse record."
   },
   {
    "fieldname": "col_1",
@@ -43,30 +43,30 @@
   {
    "fieldname": "ghi_chu_mau",
    "fieldtype": "Data",
-   "label": "Mẫu mã sinh ra",
+   "label": "Sample Generated Codes",
    "read_only": 1,
-   "default": "[Kho][Khu][Dãy][Khoang][Tầng][Ô] — ví dụ K11B01040302"
+   "default": "[Warehouse][Zone][Aisle][Bay][Level][Bin] — e.g. K11B01040302"
   },
   {
    "fieldname": "sec_kt",
    "fieldtype": "Section Break",
-   "label": "Kích thước khu"
+   "label": "Zone Dimensions"
   },
   {
    "fieldname": "so_day",
    "fieldtype": "Int",
-   "label": "Số dãy",
+   "label": "Number of Aisles",
    "default": "1",
    "reqd": 1,
-   "description": "01–99, tăng dần từ cửa nhập theo lối đi chính"
+   "description": "01–99, increasing from the receiving door along the main walkway"
   },
   {
    "fieldname": "so_khoang_moi_day",
    "fieldtype": "Int",
-   "label": "Số khoang mỗi dãy",
+   "label": "Bays per Aisle",
    "default": "1",
    "reqd": 1,
-   "description": "01–99, đếm từ đầu dãy phía lối đi chính"
+   "description": "01–99, counted from the end of the aisle on the main walkway side"
   },
   {
    "fieldname": "col_2",
@@ -75,23 +75,23 @@
   {
    "fieldname": "so_tang_moi_khoang",
    "fieldtype": "Int",
-   "label": "Số tầng mỗi khoang",
+   "label": "Levels per Bay",
    "default": "1",
    "reqd": 1,
-   "description": "01–09, đếm từ DƯỚI LÊN"
+   "description": "01–09, counted from the BOTTOM UP"
   },
   {
    "fieldname": "so_o_moi_tang",
    "fieldtype": "Int",
-   "label": "Số ô mỗi tầng",
+   "label": "Bins per Level",
    "default": "1",
    "reqd": 1,
-   "description": "01–99, trái → phải khi đứng đối diện kệ"
+   "description": "01–99, left → right when facing the rack"
   },
   {
    "fieldname": "so_o_da_tao",
    "fieldtype": "Int",
-   "label": "Số ô đã tạo",
+   "label": "Bins Created",
    "read_only": 1
   }
  ],

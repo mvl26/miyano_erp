@@ -14,8 +14,10 @@ if (frappe.boot.miyano_material_code) {
 			{
 				fieldtype: "Data",
 				fieldname: "item_group_code",
-				label: __("Mã nhóm (Item Group Code)"),
-				description: __("Dùng để sinh mã vật tư. Chữ không dấu và số, tối đa 3 ký tự."),
+				label: __("Item Group Code"),
+				description: __(
+					"Used to generate material codes. Letters without diacritics and digits, up to 3 characters."
+				),
 				// Bắt buộc khi đang sinh mã vật tư theo quy tắc, giống form Nhóm hàng.
 				reqd:
 					frappe.defaults.get_default("item_naming_by") === "Quy tắc mã vật tư" ? 1 : 0,

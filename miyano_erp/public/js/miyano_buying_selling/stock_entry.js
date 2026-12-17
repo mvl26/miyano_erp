@@ -73,7 +73,7 @@ function miyano_office_grid(frm, on) {
 	if (!grid.__miyano_orig)
 		grid.__miyano_orig = { label: ic.label, columns: ic.columns, tw_hidden: tw.hidden };
 	const o = grid.__miyano_orig;
-	ic.label = on ? __("Tên mặt hàng") : o.label;
+	ic.label = on ? __("Item Name") : o.label;
 	ic.columns = on ? 4 : o.columns;
 	tw.hidden = issue ? 1 : o.tw_hidden;
 	if (issue)
@@ -163,7 +163,7 @@ frappe.ui.form.on("Stock Entry", {
 		if (bad.length)
 			frappe.throw(
 				__(
-					"Kho văn phòng chỉ dùng cho đồ dùng văn phòng (nhóm KVP-01..04). Kiểm tra dòng {0}",
+					"The office warehouse is only for office supplies (groups KVP-01..04). Check row(s) {0}",
 					[bad.map((r) => r.idx).join(", ")]
 				)
 			);

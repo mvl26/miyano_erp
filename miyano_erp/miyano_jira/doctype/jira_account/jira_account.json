@@ -2,7 +2,7 @@
  "actions": [],
  "autoname": "field:user",
  "creation": "2026-12-14 10:00:00.000000",
- "description": "Tài khoản Jira cá nhân: issue tạo từ ERP được ghi dưới tên người dùng này trên Jira",
+ "description": "Personal Jira account: issues created from ERP are filed under this user in Jira",
  "doctype": "DocType",
  "engine": "InnoDB",
  "field_order": [
@@ -41,7 +41,7 @@
    "label": "Connection"
   },
   {
-   "description": "Email tài khoản Atlassian của bạn",
+   "description": "Your Atlassian account email",
    "fieldname": "auth_email",
    "fieldtype": "Data",
    "in_list_view": 1,
@@ -50,7 +50,7 @@
    "reqd": 1
   },
   {
-   "description": "Tạo tại id.atlassian.com → Bảo mật → Token API. Chỉ bạn dùng được token này.",
+   "description": "Create it at id.atlassian.com → Security → API tokens. Only you can use this token.",
    "fieldname": "api_token",
    "fieldtype": "Password",
    "label": "API Token",

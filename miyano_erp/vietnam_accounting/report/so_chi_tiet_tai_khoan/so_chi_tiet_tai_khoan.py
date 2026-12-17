@@ -21,20 +21,20 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": _("Ngày"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
+		{"label": _("Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
 		{
-			"label": _("Số chứng từ"),
+			"label": _("Voucher No"),
 			"fieldname": "voucher_no",
 			"fieldtype": "Dynamic Link",
 			"options": "voucher_type",
 			"width": 160,
 		},
-		{"label": _("Diễn giải"), "fieldname": "remarks", "fieldtype": "Data", "width": 220},
-		{"label": _("Đối tượng"), "fieldname": "party", "fieldtype": "Data", "width": 150},
-		{"label": _("TK đối ứng"), "fieldname": "against", "fieldtype": "Data", "width": 120},
-		{"label": _("Phát sinh Nợ"), "fieldname": "debit", "fieldtype": "Currency", "width": 120},
-		{"label": _("Phát sinh Có"), "fieldname": "credit", "fieldtype": "Currency", "width": 120},
-		{"label": _("Số dư"), "fieldname": "balance", "fieldtype": "Currency", "width": 120},
+		{"label": _("Narration"), "fieldname": "remarks", "fieldtype": "Data", "width": 220},
+		{"label": _("Counterparty"), "fieldname": "party", "fieldtype": "Data", "width": 150},
+		{"label": _("Contra Account"), "fieldname": "against", "fieldtype": "Data", "width": 120},
+		{"label": _("Debit Movement"), "fieldname": "debit", "fieldtype": "Currency", "width": 120},
+		{"label": _("Credit Movement"), "fieldname": "credit", "fieldtype": "Currency", "width": 120},
+		{"label": _("Balance"), "fieldname": "balance", "fieldtype": "Currency", "width": 120},
 	]
 
 
@@ -63,7 +63,7 @@ def get_data(filters):
 		extra["party"] = filters.party
 	entries = get_gl_entries(filters.company, filters.from_date, filters.to_date, extra)
 
-	rows = [{"remarks": _("Số dư đầu kỳ"), "balance": opening, "is_opening": 1}]
+	rows = [{"remarks": _("Opening Balance"), "balance": opening, "is_opening": 1}]
 	balance = opening
 	total_debit = total_credit = 0.0
 	for e in entries:
@@ -84,6 +84,6 @@ def get_data(filters):
 			}
 		)
 
-	rows.append({"remarks": _("Cộng phát sinh"), "debit": total_debit, "credit": total_credit, "is_total": 1})
-	rows.append({"remarks": _("Số dư cuối kỳ"), "balance": balance, "is_closing": 1})
+	rows.append({"remarks": _("Total Movement"), "debit": total_debit, "credit": total_credit, "is_total": 1})
+	rows.append({"remarks": _("Closing Balance"), "balance": balance, "is_closing": 1})
 	return rows

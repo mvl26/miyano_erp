@@ -11,22 +11,22 @@
  "fields": [
   {
    "columns": 3,
-   "description": "Tự điền theo Loại chứng từ, không sửa tay.",
+   "description": "Filled in automatically from the Document Type; do not edit manually.",
    "fieldname": "scope_doctype",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Loại đối tượng",
+   "label": "Entity Type",
    "options": "DocType",
    "read_only": 1,
    "reqd": 1
   },
   {
    "columns": 7,
-   "description": "Chọn đúng đối tượng mà tờ giấy này cấp cho.",
+   "description": "Select the exact entity this document is issued for.",
    "fieldname": "scope_name",
    "fieldtype": "Dynamic Link",
    "in_list_view": 1,
-   "label": "Áp dụng cho",
+   "label": "Applies To",
    "options": "scope_doctype",
    "reqd": 1
   }

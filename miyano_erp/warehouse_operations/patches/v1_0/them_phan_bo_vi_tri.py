@@ -14,11 +14,11 @@ def execute():
 		"Delivery Note",
 		{
 			"fieldname": "custom_phan_bo_vi_tri",
-			"label": "Phân bổ vị trí",
+			"label": "Location Allocation",
 			"fieldtype": "Table",
 			"options": "Location Allocation",
 			"read_only": 1,
 			"insert_after": "items",
-			"description": "Ô đã lấy hàng, do trang Lấy hàng (PDA) ghi. Trống = hệ tự chọn ô theo hạn dùng.",
+			"description": "Bins picked from, written by the Picking page (PDA). Empty = the system picks bins by expiry date.",
 		},
 	)

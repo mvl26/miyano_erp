@@ -111,7 +111,7 @@ class TestDeletingAnInvoiceDocument(DeleteBase):
 		with self.assertRaises(frappe.PermissionError) as caught:
 			frappe.delete_doc(FEI, self.fei)
 
-		self.assertIn("điều chỉnh", str(caught.exception))
+		self.assertIn("adjustment", str(caught.exception))
 
 
 class TestCancellingTheDeliveryNote(DeleteBase):
@@ -144,7 +144,7 @@ class TestCancellingTheDeliveryNote(DeleteBase):
 
 		message = str(caught.exception)
 		self.assertIn(self.fei, message)
-		self.assertIn("điều chỉnh", message)
+		self.assertIn("adjustment", message)
 
 	def test_a_deleted_draft_leaves_nothing_blocking_the_cancel(self):
 		"""Đường đi trọn vẹn: xóa bản nháp rồi hủy phiếu giao."""

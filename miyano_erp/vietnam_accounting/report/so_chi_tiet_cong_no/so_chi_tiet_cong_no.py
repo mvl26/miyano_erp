@@ -14,10 +14,11 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from miyano_erp.dich import N_
 from miyano_erp.vietnam_accounting.utils import get_gl_entries
 
 PARTY_ACCOUNT_PREFIXES = {"Customer": ("131",), "Supplier": ("331",)}
-MISSING_PARTY_LABEL = "(không có đối tượng)"
+MISSING_PARTY_LABEL = N_("(no party)")
 
 
 def execute(filters=None):
@@ -27,20 +28,20 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": _("Đối tượng"), "fieldname": "party", "fieldtype": "Data", "width": 200},
-		{"label": _("Ngày"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
+		{"label": _("Counterparty"), "fieldname": "party", "fieldtype": "Data", "width": 200},
+		{"label": _("Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
 		{
-			"label": _("Số chứng từ"),
+			"label": _("Voucher No"),
 			"fieldname": "voucher_no",
 			"fieldtype": "Dynamic Link",
 			"options": "voucher_type",
 			"width": 160,
 		},
-		{"label": _("Diễn giải"), "fieldname": "remarks", "fieldtype": "Data", "width": 200},
-		{"label": _("Tài khoản"), "fieldname": "account", "fieldtype": "Data", "width": 130},
-		{"label": _("Phát sinh Nợ"), "fieldname": "debit", "fieldtype": "Currency", "width": 120},
-		{"label": _("Phát sinh Có"), "fieldname": "credit", "fieldtype": "Currency", "width": 120},
-		{"label": _("Số dư"), "fieldname": "balance", "fieldtype": "Currency", "width": 120},
+		{"label": _("Narration"), "fieldname": "remarks", "fieldtype": "Data", "width": 200},
+		{"label": _("Ledger Account"), "fieldname": "account", "fieldtype": "Data", "width": 130},
+		{"label": _("Debit Movement"), "fieldname": "debit", "fieldtype": "Currency", "width": 120},
+		{"label": _("Credit Movement"), "fieldname": "credit", "fieldtype": "Currency", "width": 120},
+		{"label": _("Balance"), "fieldname": "balance", "fieldtype": "Currency", "width": 120},
 	]
 
 
@@ -92,14 +93,14 @@ def get_data(filters):
 
 	rows = []
 	for party in ordered:
-		label = party or MISSING_PARTY_LABEL
+		label = party or _(MISSING_PARTY_LABEL)
 		opening = flt(opening_by_party.get(party))
 		balance = opening
 		rows.append(
 			{
 				"party": label,
 				"party_link": party,
-				"remarks": _("Số dư đầu kỳ"),
+				"remarks": _("Opening Balance"),
 				"balance": opening,
 				"is_opening": 1,
 			}
@@ -124,7 +125,7 @@ def get_data(filters):
 			{
 				"party": label,
 				"party_link": party,
-				"remarks": _("Số dư cuối kỳ"),
+				"remarks": _("Closing Balance"),
 				"balance": balance,
 				"is_closing": 1,
 			}

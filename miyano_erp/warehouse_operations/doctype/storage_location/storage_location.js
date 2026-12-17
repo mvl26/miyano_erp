@@ -37,7 +37,7 @@ function ve_xem_tem(frm) {
 	// kèm cả tên kho lẫn dấu cách (ví dụ "ZZZ-CHUA-XEP-Kho Miyano - MYN") nên
 	// không tách được thành năm thành phần của tem.
 	if (frm.doc.la_o_chua_xep) {
-		nhan_nho(truong, __("Ô hệ thống — không dán tem, không cần mã vạch."));
+		nhan_nho(truong, __("System bin — no label to attach, no barcode needed."));
 		return;
 	}
 
@@ -47,7 +47,9 @@ function ve_xem_tem(frm) {
 	if (frm.doc.is_group) {
 		nhan_nho(
 			truong,
-			__("Nút nhóm — không có kệ thật để dán tem. Tem chỉ in cho ô chứa hàng.")
+			__(
+				"Group node — there is no physical rack to put a label on. Labels are printed only for storage bins."
+			)
 		);
 		return;
 	}
@@ -55,7 +57,7 @@ function ve_xem_tem(frm) {
 	// `barcode` do StorageLocation.validate() phía máy chủ tự điền bằng `ma_o`.
 	const ma = frm.doc.barcode || frm.doc.ma_o;
 	if (!ma) {
-		nhan_nho(truong, __("Lưu bản ghi để xem trước con tem."));
+		nhan_nho(truong, __("Save the record to preview the label."));
 		return;
 	}
 
@@ -76,8 +78,8 @@ function ve_xem_tem(frm) {
 	});
 
 	$(`<div class="text-muted small">
-		${__("Máy quét trả ra")}: <b>${frappe.utils.escape_html(ma)}</b> ·
-		${__("in từ cây vị trí (nút <b>In tem</b>)")}
+		${__("Scanner reads")}: <b>${frappe.utils.escape_html(ma)}</b> ·
+		${__("print from the location tree (<b>Print Labels</b> button)")}
 	</div>`).appendTo(khung);
 }
 

@@ -17,6 +17,7 @@ Ba cấp xác nhận của nguyên tắc A2:
 import frappe
 from frappe import _
 
+from miyano_erp.dich import N_
 from miyano_erp.miyano_einvoice.constants import (
 	ADJUSTABLE_STATUSES,
 	EDITABLE_STATUSES,
@@ -66,7 +67,7 @@ _ONLY_WHILE_OVERRIDDEN = frozenset({"clear_override"})
 BUTTONS = (
 	(
 		"resync",
-		"Đồng bộ lại từ chứng từ nguồn",
+		N_("Resync from Source Document"),
 		"miyano_erp.miyano_einvoice.builder.resync_from_source",
 		0,
 		tuple(RESYNC_STATUSES),
@@ -74,7 +75,7 @@ BUTTONS = (
 	),
 	(
 		"link_sales_invoice",
-		"Gắn hóa đơn bán",
+		N_("Link Sales Invoice"),
 		"miyano_erp.miyano_einvoice.builder.link_sales_invoice",
 		2,
 		# Hóa đơn bản 2.0 đã có số vẫn gắn được: chính những hóa đơn đó cần hóa
@@ -84,7 +85,7 @@ BUTTONS = (
 	),
 	(
 		"preview_draft",
-		"Xem bản nháp PDF",
+		N_("Preview Draft PDF"),
 		"miyano_erp.miyano_einvoice.actions.preview_draft",
 		1,
 		_FIXABLE,
@@ -92,7 +93,7 @@ BUTTONS = (
 	),
 	(
 		"override_totals",
-		"Ghi đè số tổng hợp",
+		N_("Override Totals"),
 		"miyano_erp.miyano_einvoice.actions.enable_manual_override",
 		2,
 		_PREPARING,
@@ -100,7 +101,7 @@ BUTTONS = (
 	),
 	(
 		"clear_override",
-		"Bỏ ghi đè & tính lại",
+		N_("Clear Override & Recalculate"),
 		"miyano_erp.miyano_einvoice.actions.disable_manual_override",
 		1,
 		_PREPARING,
@@ -108,7 +109,7 @@ BUTTONS = (
 	),
 	(
 		"send_draft",
-		"Gửi bản nháp cho khách",
+		N_("Email Draft to Customer"),
 		"miyano_erp.miyano_einvoice.actions.send_draft_to_customer",
 		2,
 		(STATUS_DRAFT_VIEWED, STATUS_AWAITING_CUSTOMER, STATUS_CUSTOMER_APPROVED),
@@ -116,7 +117,7 @@ BUTTONS = (
 	),
 	(
 		"record_feedback",
-		"Ghi nhận ý kiến khách",
+		N_("Record Customer Feedback"),
 		"miyano_erp.miyano_einvoice.actions.record_customer_feedback",
 		2,
 		(STATUS_AWAITING_CUSTOMER,),
@@ -124,7 +125,7 @@ BUTTONS = (
 	),
 	(
 		"mark_approved",
-		"Khách đã duyệt",
+		N_("Customer Approved"),
 		"miyano_erp.miyano_einvoice.actions.mark_customer_approved",
 		2,
 		(STATUS_AWAITING_CUSTOMER,),
@@ -132,7 +133,7 @@ BUTTONS = (
 	),
 	(
 		"issue",
-		"PHÁT HÀNH HÓA ĐƠN",
+		N_("ISSUE INVOICE"),
 		"miyano_erp.miyano_einvoice.issue.issue_invoice",
 		3,
 		None,  # tính riêng theo cấu hình bắt buộc khách duyệt
@@ -140,7 +141,7 @@ BUTTONS = (
 	),
 	(
 		"download_pdf",
-		"Tải PDF chính thức",
+		N_("Download Official PDF"),
 		"miyano_erp.miyano_einvoice.actions.download_official_pdf",
 		1,
 		_HAS_NUMBER,
@@ -148,7 +149,7 @@ BUTTONS = (
 	),
 	(
 		"download_converted_pdf",
-		"Tải PDF chuyển đổi",
+		N_("Download Converted PDF"),
 		"miyano_erp.miyano_einvoice.actions.download_converted_pdf",
 		2,
 		_HAS_NUMBER,
@@ -156,7 +157,7 @@ BUTTONS = (
 	),
 	(
 		"send_invoice",
-		"Gửi hóa đơn cho khách",
+		N_("Send Invoice to Customer"),
 		"miyano_erp.miyano_einvoice.actions.send_invoice_to_customer",
 		2,
 		_HAS_NUMBER,
@@ -164,7 +165,7 @@ BUTTONS = (
 	),
 	(
 		"check_tax",
-		"Kiểm tra trạng thái CQT",
+		N_("Check Tax Authority Status"),
 		"miyano_erp.miyano_einvoice.tax_status.check_tax_status",
 		1,
 		(STATUS_ISSUED, STATUS_SENT),
@@ -172,7 +173,7 @@ BUTTONS = (
 	),
 	(
 		"reconcile",
-		"Lấy dữ liệu từ Fast (370)",
+		N_("Fetch Data from Fast (370)"),
 		"miyano_erp.miyano_einvoice.reconcile.refresh_from_fast",
 		1,
 		# Mọi trạng thái trừ "đang phát hành" (có lệnh đang bay, khóa chống bấm đúp)
@@ -183,7 +184,7 @@ BUTTONS = (
 	),
 	(
 		"create_adjustment",
-		"Tạo hóa đơn điều chỉnh",
+		N_("Create Adjustment Invoice"),
 		"miyano_erp.miyano_einvoice.lineage.create_adjustment",
 		2,
 		tuple(ADJUSTABLE_STATUSES),
@@ -191,7 +192,7 @@ BUTTONS = (
 	),
 	(
 		"create_replacement",
-		"Tạo hóa đơn thay thế",
+		N_("Create Replacement Invoice"),
 		"miyano_erp.miyano_einvoice.lineage.create_replacement",
 		2,
 		tuple(ADJUSTABLE_STATUSES),
@@ -199,7 +200,7 @@ BUTTONS = (
 	),
 	(
 		"cancel",
-		"Hủy nội bộ",
+		N_("Cancel Internally"),
 		"miyano_erp.miyano_einvoice.cancel.cancel_internally",
 		3,
 		(STATUS_TAX_REJECTED,),
@@ -266,8 +267,7 @@ def _validation_crashed():
 				"level": "warn",
 				"field": "",
 				"message": _(
-					"Không chạy được phần kiểm tra dữ liệu (xem Error Log). Các nút vẫn dùng được; "
-					"khi phát hành hệ thống vẫn kiểm tra lại."
+					"Could not run the data check (see Error Log). The buttons can still be used; the system will check again when issuing."
 				),
 			}
 		],
@@ -290,8 +290,7 @@ def _release_stuck_issuance(doc):
 		return
 
 	message = _(
-		"Lần phát hành trước dừng giữa chừng, chưa rõ Fast đã nhận hay chưa. Bấm Lấy dữ liệu từ Fast (370) "
-		"để kiểm tra trước — hệ thống luôn truy vấn Fast trước khi phát hành nên không thể ra hai số."
+		"The previous issuance stopped midway, and it is unclear whether Fast received it. Click Fetch Data from Fast (370) to check first — the system always queries Fast before issuing, so an invoice can never get two numbers."
 	)
 	frappe.db.set_value(
 		FEI,
@@ -332,7 +331,7 @@ def _buttons_for(doc, settings):
 		if name == "send_invoice" and doc.invoice_send_count:
 			# Tự gửi để hóa đơn ở 08 (mã CQT về cùng lúc với 08), không lên 07 — nhìn
 			# trạng thái không biết đã gửi. Nút nói rõ là gửi LẠI để khách không nhận hai mail.
-			label = "Gửi lại hóa đơn cho khách"
+			label = _("Resend Invoice to Customer")
 		buttons.append(
 			{
 				"name": name,
@@ -381,7 +380,7 @@ def get_sales_invoice_state(sales_invoice):
 	)
 
 	if not frappe.db.exists("Sales Invoice", sales_invoice):
-		return {"can_create": False, "reason": _("Không tìm thấy hóa đơn bán.")}
+		return {"can_create": False, "reason": _("Sales Invoice not found.")}
 
 	source = frappe.get_doc("Sales Invoice", sales_invoice)
 	settings = get_settings()
@@ -400,9 +399,9 @@ def get_sales_invoice_state(sales_invoice):
 	}
 
 	if not settings.enabled:
-		state["reason"] = _("Tích hợp hóa đơn điện tử đang tắt.")
+		state["reason"] = _("E-invoice integration is disabled.")
 	elif not frappe.has_permission("Sales Invoice", "read", source):
-		state["reason"] = _("Bạn không có quyền xem hóa đơn bán này.")
+		state["reason"] = _("You do not have permission to view this Sales Invoice.")
 	elif refusal := sales_invoice_refusal(source):
 		state["reason"] = refusal
 	elif existing:
@@ -460,21 +459,20 @@ def get_delivery_note_state(delivery_note):
 			_("{0} ({1}{2})").format(
 				doc.name,
 				doc.status,
-				_(", số {0}").format(doc.fast_invoice_no) if doc.fast_invoice_no else "",
+				_(", no. {0}").format(doc.fast_invoice_no) if doc.fast_invoice_no else "",
 			)
 			for doc in documents
 		]
-		message = _("Hóa đơn điện tử: {0}").format(", ".join(parts))
+		message = _("E-invoices: {0}").format(", ".join(parts))
 		colour = "blue"
 	elif sales_invoices:
-		message = _("Hóa đơn bán {0} chưa lập hóa đơn điện tử — lập từ hóa đơn bán.").format(
+		message = _("Sales Invoice {0} has no e-invoice yet — create it from the Sales Invoice.").format(
 			", ".join(sales_invoices)
 		)
 		colour = "orange"
 	else:
 		message = _(
-			"Phiếu giao chưa có hóa đơn bán. Hóa đơn điện tử lập từ hóa đơn bán: lập hóa đơn bán "
-			"cho phiếu giao này trong ngày giao hàng."
+			"This Delivery Note has no Sales Invoice yet. E-invoices are created from the Sales Invoice: create a Sales Invoice for this Delivery Note on the delivery date."
 		)
 		colour = "orange"
 

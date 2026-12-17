@@ -301,14 +301,14 @@ class TestCreateFromSalesInvoice(FrappeTestCase):
 		returned.flags.ignore_permissions = True
 		returned.insert()
 		returned.submit()
-		with self.assertRaisesRegex(frappe.ValidationError, "trả hàng"):
+		with self.assertRaisesRegex(frappe.ValidationError, "return"):
 			create_from_sales_invoice(returned.name)
 
 	def test_debit_opening_and_pos_consolidated_invoices_are_refused(self):
 		"""Kịch bản K6 #17: số dư đầu kỳ đã có hóa đơn ở hệ thống cũ — xuất lại là trùng."""
 		for field, value, words in (
-			("is_debit_note", 1, "ghi nợ"),
-			("is_opening", "Yes", "số dư đầu kỳ"),
+			("is_debit_note", 1, "debit note"),
+			("is_opening", "Yes", "opening balance"),
 			("is_consolidated", 1, "POS"),
 		):
 			with self.subTest(field=field):
@@ -363,7 +363,7 @@ class TestCreateFromSalesInvoice(FrappeTestCase):
 	def test_source_fields_cannot_be_edited_afterwards(self):
 		fei = self._create()
 		fei.sales_invoice = make_sales_invoice().name
-		with self.assertRaisesRegex(frappe.ValidationError, "chứng từ nguồn"):
+		with self.assertRaisesRegex(frappe.ValidationError, "source document"):
 			fei.save(ignore_permissions=True)
 
 
@@ -408,7 +408,7 @@ class TestOneSaleOneInvoiceNumber(FrappeTestCase):
 	def test_the_old_entry_point_answers_with_a_clear_refusal(self):
 		"""Kịch bản K6 #21: trình duyệt còn form script cũ vẫn gọi được hàm này."""
 		dn = make_delivery_note()
-		with self.assertRaisesRegex(frappe.ValidationError, "hóa đơn bán"):
+		with self.assertRaisesRegex(frappe.ValidationError, "Sales Invoice"):
 			create_from_delivery_note(dn.name)
 		self.assertFalse(frappe.db.exists(FEI, {"delivery_note": dn.name}))
 
@@ -492,7 +492,7 @@ class TestResync(FrappeTestCase):
 
 		self.fei.reload()
 		self.assertEqual(result["changed"], [])
-		self.assertIn("đã khớp", result["message"])
+		self.assertIn("already matches", result["message"])
 		self.assertEqual(self.fei.status, "03 - Chờ khách duyệt")
 		self.assertEqual(self.fei.revision_count, 0)
 
@@ -502,16 +502,16 @@ class TestResync(FrappeTestCase):
 		result = resync_from_source(self.fei.name)
 
 		self.assertEqual(len(result["changed"]), 1)
-		self.assertIn("Email nhận hóa đơn", result["changed"][0])
+		self.assertIn("Invoice Recipient Email", result["changed"][0])
 		self.assertIn("nham@bvx.vn", result["changed"][0])
-		self.assertIn("Email nhận hóa đơn", result["message"])
+		self.assertIn("Invoice Recipient Email", result["message"])
 
 	def test_resync_reports_changed_lines(self):
 		frappe.db.set_value("Fast EInvoice Line", self.fei.lines[0].name, "qty", 1)
 
 		result = resync_from_source(self.fei.name)
 
-		self.assertTrue(any(change.startswith("Dòng hàng") for change in result["changed"]))
+		self.assertTrue(any(change.startswith("Item lines") for change in result["changed"]))
 
 	def test_resync_ignores_the_invoice_date(self):
 		"""Ngày hóa đơn luôn về hôm nay — đưa vào danh sách chỉ gây nhiễu."""
@@ -567,7 +567,7 @@ class TestCancellingTheSalesInvoice(FrappeTestCase):
 
 	def test_an_invoice_accepted_by_the_tax_office_blocks_the_cancel(self):
 		frappe.db.set_value(FEI, self.fei, {"status": STATUS_TAX_ACCEPTED, "fast_invoice_no": "2"})
-		with self.assertRaisesRegex(frappe.ValidationError, "điều chỉnh hoặc thay thế"):
+		with self.assertRaisesRegex(frappe.ValidationError, "adjustment or replacement"):
 			self._cancel()
 		self.assertEqual(frappe.db.get_value("Sales Invoice", self.si.name, "docstatus"), 1)
 

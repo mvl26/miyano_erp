@@ -58,8 +58,8 @@
 			const pct = Math.round(p);
 			return (
 				'<div title="' +
-				pct +
-				'% đã giao (Sales Order)" style="display:flex;align-items:center;gap:6px;width:100%"><div class="progress" style="flex:1;height:6px;margin:0"><div class="progress-bar" style="width:' +
+				__("{0}% delivered (Sales Order)", [pct]) +
+				'" style="display:flex;align-items:center;gap:6px;width:100%"><div class="progress" style="flex:1;height:6px;margin:0"><div class="progress-bar" style="width:' +
 				pct +
 				'%"></div></div><span>' +
 				pct +

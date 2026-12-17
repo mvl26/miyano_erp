@@ -68,3 +68,13 @@ miyano_erp.miyano_education.patches.v1_0.tat_script_cu
 miyano_erp.miyano_core.patches.v1_0.tat_script_email_cu
 # TBYT: danh mục loại chứng từ cho site đã cài app trước khi after_install nạp (site có rồi thì bỏ qua).
 miyano_erp.patches.v1_0.seed_tbyt_document_types
+# Đối chiếu công nợ: nhãn trường trên Khách hàng / NCC sang chuỗi gốc tiếng Anh (bản Việt ở vi.csv).
+miyano_erp.patches.v1_0.nhan_truong_doi_chieu_cong_no_tieng_anh
+# Kho: nhãn các Custom Field do patch tạo sang chuỗi gốc tiếng Anh (bản Việt ở vi.csv).
+miyano_erp.warehouse_operations.patches.v1_0.nhan_truong_kho_tieng_anh
+# Kho: dòng gợi ý mẫu mã ô của Location Generator (giá trị lưu) sang chuỗi gốc tiếng Anh.
+miyano_erp.warehouse_operations.patches.v1_0.mau_ma_sinh_o_tieng_anh
+# Khối HTML (Hợp đồng, Công việc, Dự án): chữ hiển thị đi qua __() để có bản tiếng Anh / tiếng Nhật.
+miyano_erp.patches.v1_0.dich_khoi_html
+# Báo cáo gieo sẵn: nhãn do SQL sinh ra + tên dãy biểu đồ qua __() (chỉ báo cáo còn đúng bản gieo).
+miyano_erp.miyano_reports.patches.v1_0.dich_nhan_bao_cao_gieo

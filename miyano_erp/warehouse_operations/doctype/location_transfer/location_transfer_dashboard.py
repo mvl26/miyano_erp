@@ -12,6 +12,6 @@ def get_data():
 		"non_standard_fieldnames": {"Location Ledger Entry": "chung_tu"},
 		"dynamic_links": {"chung_tu": ["Location Transfer", "chung_tu_type"]},
 		"transactions": [
-			{"label": _("Vị trí kho"), "items": ["Location Ledger Entry"]},
+			{"label": _("Warehouse Location"), "items": ["Location Ledger Entry"]},
 		],
 	}

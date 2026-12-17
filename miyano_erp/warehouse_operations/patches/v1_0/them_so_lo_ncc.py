@@ -27,7 +27,7 @@ def execute():
 		"Batch",
 		{
 			"fieldname": "custom_so_lo",
-			"label": "Số lô",
+			"label": "Batch No",
 			"fieldtype": "Data",
 			"length": 140,
 			"read_only": 1,
@@ -36,8 +36,8 @@ def execute():
 			"in_standard_filter": 1,
 			"search_index": 1,
 			"insert_after": "batch_id",
-			"description": "Số lô in trên bao bì nhà cung cấp. Có thể trùng giữa các mặt hàng — "
-			"mã lô (tên bản ghi) mới là khoá.",
+			"description": "Batch number printed on the supplier's packaging. It may repeat across items — "
+			"the batch code (record name) is the key.",
 		},
 	)
 	for prop, value, kieu in (

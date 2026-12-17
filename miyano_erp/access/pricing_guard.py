@@ -397,13 +397,13 @@ def _row_error(doc, row, compare_discount: bool = True) -> str | None:
 	rate, discount = expected
 	precision = row.precision("rate")
 	if not _same(row.rate, rate, precision):
-		return _("Dòng {0} {1}: giá {2} khác giá chuẩn {3}").format(
+		return _("Row {0} {1}: price {2} differs from the standard price {3}").format(
 			row.idx, row.item_code, _money(row.rate, precision), _money(rate, precision)
 		)
 	if compare_discount and discount is not None:
 		dp = row.precision("discount_percentage")
 		if not _same(row.discount_percentage, discount, dp):
-			return _("Dòng {0} {1}: chiết khấu {2}% khác chiết khấu chuẩn {3}%").format(
+			return _("Row {0} {1}: discount {2}% differs from the standard discount {3}%").format(
 				row.idx, row.item_code, flt(row.discount_percentage, dp), flt(discount, dp)
 			)
 	return None
@@ -416,13 +416,13 @@ def _rule_row_error(row, rate: float | None) -> str | None:
 	precision = row.precision("rate")
 	if _same(row.rate, rate, precision):
 		return None
-	return _("Dòng {0} {1}: giá {2} khác giá theo quy tắc giá {3}").format(
+	return _("Row {0} {1}: price {2} differs from the Pricing Rule price {3}").format(
 		row.idx, row.item_code, _money(row.rate, precision), _money(rate, precision)
 	)
 
 
 def _throw(errors) -> None:
-	frappe.throw("<br>".join(errors), title=_("Giá khác giá chuẩn"))
+	frappe.throw("<br>".join(errors), title=_("Price Differs from Standard Price"))
 
 
 def validate(doc, method=None) -> None:

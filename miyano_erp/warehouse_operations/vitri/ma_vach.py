@@ -99,12 +99,7 @@ def loi_ky_tu(s: str, nhan: str) -> str | None:
 		if ord(c) <= _MA_HOA_DUOC_TOI_DA:
 			continue
 		return _(
-			"Số {0} '{1}' có ký tự '{2}' (U+{3:04X}) ở vị trí {4} — mã vạch Code 128 "
-			"không mã hoá được ký tự này, nên nhãn sẽ không có mã vạch để quét. "
-			"Code 128 chỉ nhận chữ cái không dấu, chữ số và dấu câu ASCII. Hai thứ "
-			"hay lọt vào nhất là DẤU TIẾNG VIỆT và dấu gạch ngang dài '–' (U+2013) "
-			"dán từ phiếu của nhà cung cấp — hãy gõ lại bằng dấu trừ '-' thường. "
-			"ĐỪNG xoá bớt ký tự: số lô cắt bớt là số lô sai dán lên hàng."
+			"The {0} number '{1}' contains the character '{2}' (U+{3:04X}) at position {4} — Code 128 barcodes cannot encode this character, so the label will have no barcode to scan. Code 128 only accepts unaccented letters, digits and ASCII punctuation. The two things that slip in most often are VIETNAMESE DIACRITICS and the long dash '–' (U+2013) pasted from the supplier's documents — retype it with a normal minus sign '-'. DO NOT delete characters: a truncated batch number is a wrong batch number stuck on the goods."
 		).format(nhan, s, c, ord(c), i + 1)
 	return None
 
@@ -136,7 +131,7 @@ def loi_do_dai(s: str, nhan: str) -> str | None:
 	# bao nhiêu / ĐƯỢC bao nhiêu (xem `test_cau_bao_noi_ro_gioi_han`): câu chỉ
 	# "quá dài" khiến người ta cắt bừa, mà số lô cắt bớt là số lô SAI.
 	return _(
-		"Số {0} '{1}' quá dài ({2} ký tự) nên không in được mã vạch trên tem. Tối đa 13 ký tự nếu có chữ."
+		"The {0} number '{1}' is too long ({2} characters), so its barcode cannot be printed on the label. Maximum 13 characters if it contains letters."
 	).format(nhan, s, len(s))
 
 
@@ -151,7 +146,7 @@ def kiem_so_lo(so_lo: str | None = None) -> dict:
 	Chỉ ĐỌC, không ghi gì; `validate` lúc lưu vẫn là chốt chặn thật.
 	"""
 	s = (so_lo or "").strip()
-	loi = loi_ky_tu(s, _("lô")) or loi_do_dai(s, _("lô"))
+	loi = loi_ky_tu(s, _("batch")) or loi_do_dai(s, _("batch"))
 	return {"loi": loi, "so_ky_tu": len(s)}
 
 
@@ -189,4 +184,4 @@ def kiem_ky_tu_lo(doc, method=None):
 
 	ma = doc.get("batch_id") or doc.get("name")
 	if ma:
-		kiem_tra_ky_tu(ma, _("lô"))
+		kiem_tra_ky_tu(ma, _("batches"))

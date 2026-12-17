@@ -87,7 +87,7 @@ test("quét ô SAI so với ô in trên tem thì KHÔNG ghi và báo rõ", async
 	const kq = await l.quet("9Z99");
 	assert.equal(so_lan_them, 0, "ô sai tem mà vẫn ghi là vỡ luật 19/09/2026");
 	assert.equal(kq.buoc, "cho_o");
-	assert.match(kq.bao, /SAI Ô|tem ghi ô/i);
+	assert.match(kq.bao, /WRONG BIN|label shows bin/i);
 });
 
 test("quét ô khi chưa quét lô thì nhắc quét lô, không gọi máy chủ ghi", async () => {
@@ -105,7 +105,7 @@ test("quét ô khi chưa quét lô thì nhắc quét lô, không gọi máy ch�
 	await l.mo("K");
 	const kq = await l.quet("1A01");
 	assert.equal(so_lan_them, 0);
-	assert.match(kq.bao, /quét tem LÔ|quét lô/i);
+	assert.match(kq.bao, /Scan the BATCH label|scan the batch/i);
 });
 
 test("lô chưa có ô trên tem thì đòi đặt ô, không cho xếp", async () => {
@@ -152,7 +152,7 @@ test("mã hàng CÓ quản lý lô mà quét mã hàng (không phải tem lô) t
 	await l.mo("K");
 	const kq = await l.quet("VT");
 	assert.equal(kq.buoc, "cho_lo");
-	assert.match(kq.bao, /quét tem LÔ/);
+	assert.match(kq.bao, /BATCH label/);
 });
 
 test("mã không nhận ra thì báo rõ, không ném lỗi", async () => {
@@ -164,7 +164,7 @@ test("mã không nhận ra thì báo rõ, không ném lỗi", async () => {
 	});
 	await l.mo("K");
 	const kq = await l.quet("9Z-XXX");
-	assert.match(kq.bao, /Không nhận ra/);
+	assert.match(kq.bao, /not recognized/);
 });
 
 test("lô hết hàng để xếp (nguồn rỗng) thì báo, không đổi bước", async () => {
@@ -185,7 +185,7 @@ test("lô hết hàng để xếp (nguồn rỗng) thì báo, không đổi bư�
 	await l.mo("K");
 	const kq = await l.quet("LO-3");
 	assert.equal(kq.buoc, "cho_lo");
-	assert.match(kq.bao, /không còn hàng/i);
+	assert.match(kq.bao, /has nothing left/i);
 });
 
 test("dat_so_luong() kẹp trong [0, con_xep_duoc của nguồn đang chọn]", async () => {
@@ -353,7 +353,7 @@ test("xoa_dong() gọi máy chủ đúng tham số và cập nhật phiếu", as
 	assert.equal(st.dong.length, 1);
 	// Soát xét vòng 1, mục 5: câu báo + mức màu của "đã bỏ dòng" là quyết định của
 	// LUỒNG, không phải lớp vẽ tự gõ riêng.
-	assert.match(st.bao, /Đã bỏ một dòng/);
+	assert.match(st.bao, /One row removed/);
 	assert.equal(st.muc, "xam");
 });
 
@@ -409,6 +409,6 @@ test("câu SAI Ô đánh dấu đậm đúng ô ghi trên tem (placeholder thứ
 	await l.mo("K");
 	await l.quet("LO-1");
 	const kq = await l.quet("9Z99");
-	assert.match(kq.bao, /tem ghi ô \*\*1A01\*\*/);
+	assert.match(kq.bao, /the label shows bin \*\*1A01\*\*/);
 	assert.doesNotMatch(kq.bao, /\*\*9Z99\*\*/);
 });

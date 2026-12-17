@@ -33,98 +33,106 @@ def _catalogue():
 	rows = (
 		(
 			("152",),
-			_("Số tiền bằng chữ chưa đúng với loại tiền tệ."),
-			_("Hệ thống sẽ sinh lại số tiền bằng chữ — kiểm tra lại loại tiền của hóa đơn."),
+			_("The amount in words does not match the currency."),
+			_("The system will regenerate the amount in words — check the invoice currency."),
 		),
 		(
 			("460",),
-			_("Có hóa đơn treo trên hệ thống Fast."),
-			_("Dùng nút Lấy dữ liệu từ Fast (370) để đối soát và dọn hóa đơn treo trước khi phát hành tiếp."),
+			_("There is a pending invoice on the Fast system."),
+			_(
+				"Use the Fetch Data from Fast (370) button to reconcile and clear the pending invoice before issuing further invoices."
+			),
 		),
 		(
 			tuple(CERTIFICATE_CODES),
-			_("Chứng thư số HSM chưa sẵn sàng (chưa có, chưa hiệu lực hoặc đã hết hạn)."),
-			_("Liên hệ Fast — toàn bộ việc phát hành hóa đơn đang tắc, không phải lỗi của chứng từ này."),
+			_("The HSM digital certificate is not ready (missing, not yet valid, or expired)."),
+			_("Contact Fast — all invoice issuing is blocked; this is not a problem with this document."),
 		),
 		(
 			("601", "808"),
-			_("Quyển hóa đơn đã hết số."),
-			_("Báo kế toán trưởng đăng ký thêm số với Cơ quan Thuế trước khi phát hành tiếp."),
+			_("The invoice book has run out of numbers."),
+			_(
+				"Ask the chief accountant to register more numbers with the tax authority before issuing further invoices."
+			),
 		),
 		(
 			("800", "801"),
-			_("Lỗi kỹ thuật khi đóng gói dữ liệu gửi Fast."),
-			_("Gửi mã log này cho bộ phận kỹ thuật — không phải lỗi nhập liệu."),
+			_("Technical error while packaging the data sent to Fast."),
+			_("Send this log code to the technical team — this is not a data entry error."),
 		),
 		(
 			("802",),
-			_("Tài khoản API không có quyền thực hiện thao tác này."),
-			_("Báo quản trị kiểm tra phân quyền của user API trên portal Fast."),
+			_("The API account does not have permission to perform this action."),
+			_("Ask an administrator to check the API user's permissions on the Fast portal."),
 		),
 		(
 			tuple(DUPLICATE_INVOICE_CODES),
-			_("Hóa đơn này đã được phát hành trước đó."),
-			_("Bấm Lấy dữ liệu từ Fast (370) để lấy về số hóa đơn đã có. TUYỆT ĐỐI không phát hành lại."),
+			_("This invoice was already issued earlier."),
+			_(
+				"Click Fetch Data from Fast (370) to retrieve the existing invoice number. NEVER issue it again."
+			),
 		),
 		(
 			("812", "825"),
-			_("Tên hàng hoặc thông tin khách hàng quá dài, hoặc có ký tự xuống dòng."),
-			_("Tên hàng tối đa 500 ký tự và không được xuống dòng — sửa đúng dòng bị báo."),
+			_("The item name or customer details are too long, or contain line breaks."),
+			_(
+				"Item names can have at most 500 characters and no line breaks — correct the line that was reported."
+			),
 		),
 		(
 			("819", "730", "731"),
-			_("Ngày hóa đơn không hợp lệ, hoặc nhỏ hơn ngày của hóa đơn đã phát hành gần nhất."),
-			_("Đặt lại ngày hóa đơn không sớm hơn hóa đơn liền trước."),
+			_("The invoice date is invalid, or earlier than the date of the most recently issued invoice."),
+			_("Reset the invoice date so it is not earlier than the previous invoice."),
 		),
 		(
 			("836",),
-			_("Thiếu thông tin bắt buộc của người mua hoặc tính chất hàng hóa."),
-			_("Chạy lại kiểm tra dữ liệu trên chứng từ — bảng lỗi sẽ chỉ đúng trường còn thiếu."),
+			_("Required buyer information or item nature is missing."),
+			_("Run the data check on the document again — the error table will point to the missing fields."),
 		),
 		(
 			("888",),
-			_("Hóa đơn chưa tồn tại trên hệ thống Fast."),
-			_("Chưa phát hành lần nào — có thể phát hành."),
+			_("The invoice does not exist on the Fast system yet."),
+			_("Never issued — it can be issued."),
 		),
 		(
 			("900", "901"),
-			_("Hóa đơn gốc không hợp lệ để điều chỉnh hoặc thay thế."),
-			_("Hóa đơn gốc có thể đã bị điều chỉnh/thay thế rồi — kiểm tra lại chuỗi điều chỉnh."),
+			_("The original invoice is not valid for adjustment or replacement."),
+			_("The original invoice may already have been adjusted/replaced — check the adjustment chain."),
 		),
 		(
 			tuple(RETRYABLE_CODES),
-			_("Số hóa đơn bị trùng do nhiều người phát hành cùng lúc."),
-			_("Thử lại sau vài giây."),
+			_("Duplicate invoice number because several people issued at the same time."),
+			_("Try again in a few seconds."),
 		),
 		(
 			("3000",),
-			_("Hóa đơn vượt quá 300 dòng."),
-			_("Tách thành nhiều hóa đơn."),
+			_("The invoice exceeds 300 lines."),
+			_("Split it into several invoices."),
 		),
 		(
 			("78011", "78012"),
-			_("Khai báo trên portal Fast chưa đúng (chứng thư hoặc hình thức hóa đơn chưa đăng ký)."),
-			_("Báo quản trị kiểm tra khai báo trên portal Fast."),
+			_("The setup on the Fast portal is incorrect (certificate or invoice type not registered)."),
+			_("Ask an administrator to check the setup on the Fast portal."),
 		),
 		(
 			("78013",),
-			_("Mã số thuế khách hàng không hợp lệ."),
-			_("Mã số thuế phải đúng 10 hoặc 13 chữ số — sửa trên hồ sơ khách hàng."),
+			_("The customer's tax ID is invalid."),
+			_("The tax ID must be exactly 10 or 13 digits — correct it on the customer record."),
 		),
 		(
 			("78016",),
-			_("Hóa đơn đã được Cơ quan Thuế chấp nhận nên không hủy được."),
-			_("Muốn thay đổi phải lập hóa đơn điều chỉnh hoặc thay thế."),
+			_("The invoice has been accepted by the tax authority, so it cannot be cancelled."),
+			_("To make changes, create an adjustment or replacement invoice."),
 		),
 		(
 			("78025",),
-			_("Thuế suất của dòng hàng không hợp lệ."),
-			_("Mã -9 chỉ dùng cho dòng ghi chú hoặc hóa đơn điều chỉnh."),
+			_("The tax rate of an item line is invalid."),
+			_("Code -9 is only for note lines or adjustment invoices."),
 		),
 		(
 			("63505", "63503", "8031", "10000"),
-			_("Hệ thống ký số đang gặp sự cố."),
-			_("Thử lại sau ít phút. Kiểm tra tên hàng có ký tự đặc biệt (& < >) không."),
+			_("The digital signing system is having problems."),
+			_("Try again in a few minutes. Check whether item names contain special characters (& < >)."),
 		),
 	)
 	catalogue = {}
@@ -144,10 +152,10 @@ def describe_error(code, fallback=""):
 		return info
 	return ErrorInfo(
 		code=code,
-		message=_("Fast trả về lỗi {0}{1}").format(
-			code or _("không rõ mã"), f": {fallback}" if fallback else "."
+		message=_("Fast returned error {0}{1}").format(
+			code or _("unknown code"), f": {fallback}" if fallback else "."
 		),
-		hint=_("Xem nhật ký HĐĐT để biết nội dung Fast trả về."),
+		hint=_("See the e-invoice log for what Fast returned."),
 	)
 
 

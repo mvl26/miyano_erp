@@ -204,7 +204,7 @@ def preview_totals(doc):
 	số khác thì đắt hơn nhiều.
 	"""
 	if not frappe.has_permission(FEI, "read"):
-		frappe.throw(frappe._("Không có quyền đọc chứng từ hóa đơn điện tử."), frappe.PermissionError)
+		frappe.throw(frappe._("No permission to read e-invoice documents."), frappe.PermissionError)
 
 	fei = frappe.get_doc(frappe.parse_json(doc))
 	totals = compute_document_totals(fei)

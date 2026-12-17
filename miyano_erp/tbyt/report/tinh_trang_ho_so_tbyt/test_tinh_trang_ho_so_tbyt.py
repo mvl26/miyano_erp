@@ -66,7 +66,7 @@ class TestTinhTrangHoSoTBYT(FrappeTestCase):
 		_columns, rows = execute({})
 		row = self._row(rows)
 		self.assertIn("ho_so_lo", row)
-		self.assertEqual(row["ho_so_lo"], "Chưa có lô")
+		self.assertEqual(row["ho_so_lo"], "No batches yet")
 
 	def test_report_counts_batch_coverage_when_batches_exist(self):
 		"""Site gần như không có Batch nào — phải tự dựng để chạm nhánh đếm thật.
@@ -83,7 +83,7 @@ class TestTinhTrangHoSoTBYT(FrappeTestCase):
 
 		_columns, rows = execute({})
 		row = self._row(rows)
-		self.assertEqual(row["ho_so_lo"], "1/2 lô")
+		self.assertEqual(row["ho_so_lo"], "1/2 batches")
 
 	def test_filter_only_incomplete_hides_complete_items(self):
 		_columns, rows = execute({"chi_hien_thieu": 1})
@@ -109,7 +109,7 @@ class TestTinhTrangHoSoTBYT(FrappeTestCase):
 		_columns, rows = execute({"chi_hien_thieu": 1})
 		row = self._row(rows)
 		self.assertIsNotNone(row, "Mặt hàng có lô thiếu CQ/CO bị bộ lọc mặc định giấu mất")
-		self.assertEqual(row["ho_so_lo"], "0/1 lô")
+		self.assertEqual(row["ho_so_lo"], "0/1 batches")
 
 	def test_filter_by_device_class(self):
 		_columns, rows = execute({"phan_loai": "B"})

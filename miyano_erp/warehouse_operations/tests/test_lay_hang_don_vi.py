@@ -263,14 +263,14 @@ class TestDonVi(FrappeTestCase):
 	def test_don_vi_khong_khai_bi_chan(self):
 		from miyano_erp.warehouse_operations.vitri.lay_hang import ghi_da_lay
 
-		with self.assertRaisesRegex(frappe.ValidationError, "không khai đơn vị"):
+		with self.assertRaisesRegex(frappe.ValidationError, "does not have UOM"):
 			ghi_da_lay(self.dn.name, self.dong, LO_DV, O_GAN, 1, don_vi="Kg")
 
 	def test_vuot_ton_o_theo_don_vi_ton_bi_chan(self):
 		from miyano_erp.warehouse_operations.vitri.lay_hang import ghi_da_lay
 
 		dn = _phieu_giao_dv(2, uom=THUNG, cf=2000)  # cần 4000, ô chỉ còn 3000
-		with self.assertRaisesRegex(frappe.ValidationError, "chỉ còn"):
+		with self.assertRaisesRegex(frappe.ValidationError, "has only"):
 			ghi_da_lay(dn.name, dn.items[0].name, LO_DV, O_GAN, 2, don_vi=THUNG)
 
 	def test_cong_don_chi_khi_cung_don_vi(self):
@@ -296,7 +296,7 @@ class TestDonVi(FrappeTestCase):
 
 		ghi_da_lay(self.dn.name, self.dong, LO_DV, O_GAN, 350, don_vi="Nos")
 		chot_thieu(self.dn.name, self.dong)
-		with bo_bat_buoc_lay_hang(), self.assertRaisesRegex(frappe.ValidationError, "phải tròn"):
+		with bo_bat_buoc_lay_hang(), self.assertRaisesRegex(frappe.ValidationError, "must be a whole number"):
 			hoan_tat(self.dn.name)
 
 	def test_chot_thieu_dong_hop_tron_ha_qty(self):
@@ -484,7 +484,7 @@ class TestChanDuyet(FrappeTestCase):
 		from miyano_erp.warehouse_operations.vitri.lay_hang import ghi_da_lay
 
 		ghi_da_lay(self.dn.name, self.dong, LO_DV, O_GAN, 2, don_vi=HOP)
-		with self.assertRaisesRegex(frappe.ValidationError, "mới lấy 200"):
+		with self.assertRaisesRegex(frappe.ValidationError, "has only picked 200"):
 			self._duyet()
 
 	def test_lay_du_chua_in_tem_bi_chan_in_roi_thi_qua(self):
@@ -493,7 +493,7 @@ class TestChanDuyet(FrappeTestCase):
 		from miyano_erp.warehouse_operations.vitri.tem_kien import danh_dau_da_in
 
 		ghi_da_lay(self.dn.name, self.dong, LO_DV, O_GAN, 5, don_vi=HOP)
-		with self.assertRaisesRegex(frappe.ValidationError, "5/5 kiện chưa in tem"):
+		with self.assertRaisesRegex(frappe.ValidationError, "5/5 packages still have no label printed"):
 			self._duyet()
 		danh_dau_da_in(self.dn.name)
 		self._duyet()
@@ -504,7 +504,7 @@ class TestChanDuyet(FrappeTestCase):
 		from miyano_erp.warehouse_operations.vitri.lay_hang import ghi_da_lay, hoan_tat
 
 		ghi_da_lay(self.dn.name, self.dong, LO_DV, O_GAN, 5, don_vi=HOP)
-		with self.assertRaisesRegex(frappe.ValidationError, "chưa in tem"):
+		with self.assertRaisesRegex(frappe.ValidationError, "no label printed"):
 			hoan_tat(self.dn.name)
 		self.assertEqual(frappe.db.get_value("Delivery Note", self.dn.name, "docstatus"), 0)
 

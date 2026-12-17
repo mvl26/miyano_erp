@@ -106,7 +106,7 @@
   {
    "fieldname": "tab_general",
    "fieldtype": "Tab Break",
-   "label": "1. Chung"
+   "label": "1. General"
   },
   {
    "fieldname": "help_general",
@@ -116,24 +116,24 @@
   {
    "fieldname": "code",
    "fieldtype": "Data",
-   "label": "Mã điểm",
+   "label": "Point Code",
    "reqd": 1,
    "unique": 1,
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "description": "Ví dụ NTF-14. Không đổi được sau khi lưu."
+   "description": "For example, NTF-14. Cannot be changed after saving."
   },
   {
    "fieldname": "title",
    "fieldtype": "Data",
-   "label": "Tên điểm thông báo",
+   "label": "Notification Point Name",
    "reqd": 1,
    "in_list_view": 1
   },
   {
    "fieldname": "function_group",
    "fieldtype": "Select",
-   "label": "Nhóm chức năng",
+   "label": "Functional Area",
    "options": "\nMua hàng\nBán hàng\nKho\nKế toán\nKhác",
    "in_standard_filter": 1,
    "in_list_view": 1
@@ -145,7 +145,7 @@
   {
    "fieldname": "enabled",
    "fieldtype": "Check",
-   "label": "Đang bật",
+   "label": "Enabled",
    "default": "1",
    "in_list_view": 1,
    "in_standard_filter": 1
@@ -153,33 +153,33 @@
   {
    "fieldname": "is_seed",
    "fieldtype": "Check",
-   "label": "Điểm hạt giống",
+   "label": "Seed Point",
    "default": "0",
    "read_only": 1,
    "hidden": 1,
-   "description": "Điểm mặc định của hệ thống: tắt được, không xoá được."
+   "description": "A system default point: it can be disabled but not deleted."
   },
   {
    "fieldname": "paused_reason",
    "fieldtype": "Small Text",
-   "label": "Lý do tạm dừng",
+   "label": "Pause Reason",
    "read_only": 1,
    "depends_on": "paused_reason"
   },
   {
    "fieldname": "notes_section",
    "fieldtype": "Section Break",
-   "label": "Ghi chú"
+   "label": "Remarks"
   },
   {
    "fieldname": "notes",
    "fieldtype": "Small Text",
-   "label": "Ghi chú nội bộ"
+   "label": "Internal Notes"
   },
   {
    "fieldname": "tab_when",
    "fieldtype": "Tab Break",
-   "label": "2. Khi nào gửi"
+   "label": "2. When to Send"
   },
   {
    "fieldname": "help_when",
@@ -189,7 +189,7 @@
   {
    "fieldname": "reference_doctype",
    "fieldtype": "Link",
-   "label": "Chứng từ nguồn",
+   "label": "Source Document",
    "options": "DocType",
    "reqd": 1,
    "in_standard_filter": 1,
@@ -198,7 +198,7 @@
   {
    "fieldname": "trigger_event",
    "fieldtype": "Select",
-   "label": "Thời điểm bắn",
+   "label": "Trigger Event",
    "options": "New\nSubmit\nCancel\nValue Change\nWorkflow Transition\nDate Reminder\nManual",
    "default": "Submit",
    "reqd": 1,
@@ -211,58 +211,58 @@
   {
    "fieldname": "watch_field",
    "fieldtype": "Autocomplete",
-   "label": "Trường theo dõi",
+   "label": "Watched Field",
    "depends_on": "eval:doc.trigger_event=='Value Change'",
    "mandatory_depends_on": "eval:doc.trigger_event=='Value Change'",
-   "description": "Chỉ bắn khi trường này thực sự đổi giá trị."
+   "description": "Triggers only when this field actually changes value."
   },
   {
    "fieldname": "watch_value",
    "fieldtype": "Data",
-   "label": "Chỉ khi đổi thành giá trị",
+   "label": "Only When Changed To",
    "depends_on": "eval:doc.trigger_event=='Value Change'",
-   "description": "Bỏ trống nghĩa là đổi sang giá trị nào cũng bắn."
+   "description": "Leave blank to trigger on a change to any value."
   },
   {
    "fieldname": "workflow_state",
    "fieldtype": "Autocomplete",
-   "label": "Trạng thái duyệt đích",
+   "label": "Target Workflow State",
    "depends_on": "eval:doc.trigger_event=='Workflow Transition'",
    "mandatory_depends_on": "eval:doc.trigger_event=='Workflow Transition'"
   },
   {
    "fieldname": "date_field",
    "fieldtype": "Autocomplete",
-   "label": "Trường ngày để nhắc",
+   "label": "Reminder Date Field",
    "depends_on": "eval:doc.trigger_event=='Date Reminder'",
    "mandatory_depends_on": "eval:doc.trigger_event=='Date Reminder'"
   },
   {
    "fieldname": "reminder_offsets",
    "fieldtype": "Data",
-   "label": "Mốc nhắc",
+   "label": "Reminder Offsets",
    "depends_on": "eval:doc.trigger_event=='Date Reminder'",
    "mandatory_depends_on": "eval:doc.trigger_event=='Date Reminder'",
    "default": "-7, -3, -1",
-   "description": "Số âm là trước ngày (−7 là trước 7 ngày), số dương là quá hạn (+1 là sau 1 ngày)."
+   "description": "Negative numbers are before the date (−7 is 7 days before); positive numbers are overdue (+1 is 1 day after)."
   },
   {
    "fieldname": "manual_section",
    "fieldtype": "Section Break",
-   "label": "Nút trên chứng từ",
+   "label": "Button on Document",
    "depends_on": "eval:doc.trigger_event=='Manual'"
   },
   {
    "fieldname": "button_label",
    "fieldtype": "Data",
-   "label": "Nhãn nút",
+   "label": "Button Label",
    "mandatory_depends_on": "eval:doc.trigger_event=='Manual'",
-   "description": "Ví dụ: Gửi cho NCC."
+   "description": "Example: Send to Supplier."
   },
   {
    "fieldname": "button_color",
    "fieldtype": "Select",
-   "label": "Màu nút",
+   "label": "Button Color",
    "options": "Mặc định\nChính (xanh)\nCảnh báo (vàng)\nNguy hiểm (đỏ)",
    "default": "Mặc định"
   },
@@ -273,40 +273,40 @@
   {
    "fieldname": "manual_docstatus",
    "fieldtype": "Select",
-   "label": "Trạng thái chứng từ cho phép bấm",
+   "label": "Allowed Document Status",
    "options": "Đã ghi sổ\nNháp\nCả hai",
    "default": "Đã ghi sổ"
   },
   {
    "fieldname": "button_role",
    "fieldtype": "Link",
-   "label": "Vai trò được bấm",
+   "label": "Role Allowed to Click",
    "options": "Role",
-   "description": "Bỏ trống: ai có quyền sửa chứng từ thì bấm được."
+   "description": "Leave blank: anyone who can edit the document can click it."
   },
   {
    "fieldname": "condition_section",
    "fieldtype": "Section Break",
-   "label": "Điều kiện bắn"
+   "label": "Trigger Conditions"
   },
   {
    "fieldname": "condition_logic",
    "fieldtype": "Select",
-   "label": "Nối các dòng bằng",
+   "label": "Combine Rows With",
    "options": "VÀ\nHOẶC",
    "default": "VÀ"
   },
   {
    "fieldname": "conditions",
    "fieldtype": "Table",
-   "label": "Bảng điều kiện",
+   "label": "Condition Table",
    "options": "Supply Notification Condition",
-   "description": "Bỏ trống là mọi chứng từ đều thoả. Trường trong bảng con ghi dạng items.item_group và thoả khi ít nhất một dòng thoả."
+   "description": "Leave blank to match every document. Child table fields are written as items.item_group and match when at least one row matches."
   },
   {
    "fieldname": "tab_recipients",
    "fieldtype": "Tab Break",
-   "label": "3. Gửi cho ai"
+   "label": "3. Who to Send To"
   },
   {
    "fieldname": "help_recipients",
@@ -316,33 +316,33 @@
   {
    "fieldname": "internal_section",
    "fieldtype": "Section Break",
-   "label": "Người nhận nội bộ"
+   "label": "Internal Recipients"
   },
   {
    "fieldname": "departments",
    "fieldtype": "Table",
-   "label": "Theo phòng ban",
+   "label": "By Department",
    "options": "Supply Notification Department",
-   "description": "Mọi nhân viên đang làm việc thuộc các phòng ban này (kể cả phòng con) sẽ nhận."
+   "description": "All active employees in these departments (including sub-departments) will receive it."
   },
   {
    "fieldname": "users",
    "fieldtype": "Table",
-   "label": "Theo người cụ thể",
+   "label": "By Specific User",
    "options": "Supply Notification User"
   },
   {
    "fieldname": "recipient_groups",
    "fieldtype": "Table MultiSelect",
-   "label": "Theo nhóm người nhận",
+   "label": "By Recipient Group",
    "options": "Supply Notification Group Link"
   },
   {
    "fieldname": "user_fields",
    "fieldtype": "Table",
-   "label": "Theo người ghi trong chứng từ",
+   "label": "By Users Named in the Document",
    "options": "Supply Notification Field Ref",
-   "description": "Trường kiểu Người dùng trên chứng từ, ví dụ Người phụ trách, Người duyệt."
+   "description": "User-type fields on the document, for example Person in Charge, Approver."
   },
   {
    "fieldname": "column_break_internal",
@@ -351,38 +351,38 @@
   {
    "fieldname": "notify_owner",
    "fieldtype": "Check",
-   "label": "Gửi cho người tạo chứng từ",
+   "label": "Send to Document Creator",
    "default": "0"
   },
   {
    "fieldname": "notify_triggering_user",
    "fieldtype": "Check",
-   "label": "Gửi cho người bấm gửi",
+   "label": "Send to Triggering User",
    "default": "0"
   },
   {
    "fieldname": "allow_opt_out",
    "fieldtype": "Check",
-   "label": "Cho phép người nhận tự tắt",
+   "label": "Allow Recipients to Opt Out",
    "default": "0",
-   "description": "Người nhận tắt/bật ở trang Thông báo của tôi. Đừng bật với thông báo bắt buộc xử lý."
+   "description": "Recipients turn it off/on on the My Notifications page. Do not enable this for notifications that require action."
   },
   {
    "fieldname": "external_section",
    "fieldtype": "Section Break",
-   "label": "Người nhận ngoài (NCC/khách)",
+   "label": "External Recipients (Supplier/Customer)",
    "depends_on": "notify_external"
   },
   {
    "fieldname": "external_party_contact",
    "fieldtype": "Check",
    "default": "1",
-   "label": "Đầu mối liên hệ của đối tác trên chứng từ"
+   "label": "Party's Contact Person on the Document"
   },
   {
    "fieldname": "external_email_fields",
    "fieldtype": "Table",
-   "label": "Email ghi trong trường của chứng từ",
+   "label": "Emails from Document Fields",
    "options": "Supply Notification Field Ref"
   },
   {
@@ -392,36 +392,36 @@
   {
    "fieldname": "external_fixed_emails",
    "fieldtype": "Small Text",
-   "label": "Email cố định"
+   "label": "Fixed Email"
   },
   {
    "fieldname": "external_groups",
    "fieldtype": "Table MultiSelect",
-   "label": "Nhóm người nhận ngoài",
+   "label": "External Recipient Groups",
    "options": "Supply Notification Group Link",
-   "description": "Dùng email cố định của nhóm."
+   "description": "Uses the group's fixed emails."
   },
   {
    "fieldname": "cc_section",
    "fieldtype": "Section Break",
-   "label": "CC, BCC và trả lời về"
+   "label": "CC, BCC and Reply-To"
   },
   {
    "fieldname": "cc_owner",
    "fieldtype": "Check",
-   "label": "CC người tạo chứng từ",
+   "label": "CC Document Creator",
    "default": "0"
   },
   {
    "fieldname": "cc_triggering_user",
    "fieldtype": "Check",
-   "label": "CC người bấm gửi",
+   "label": "CC Triggering User",
    "default": "0"
   },
   {
    "fieldname": "cc_emails",
    "fieldtype": "Small Text",
-   "label": "CC email cố định"
+   "label": "Fixed CC Emails"
   },
   {
    "fieldname": "column_break_cc",
@@ -430,26 +430,26 @@
   {
    "fieldname": "bcc_emails",
    "fieldtype": "Small Text",
-   "label": "BCC email cố định"
+   "label": "Fixed BCC Emails"
   },
   {
    "fieldname": "reply_to_mode",
    "fieldtype": "Select",
-   "label": "Trả lời về",
+   "label": "Reply To",
    "options": "Không đặt\nNgười tạo chứng từ\nNgười bấm gửi\nEmail cố định",
    "default": "Không đặt"
   },
   {
    "fieldname": "reply_to_email",
    "fieldtype": "Data",
-   "label": "Email nhận thư trả lời",
+   "label": "Reply-To Email",
    "depends_on": "eval:doc.reply_to_mode=='Email cố định'",
    "mandatory_depends_on": "eval:doc.reply_to_mode=='Email cố định'"
   },
   {
    "fieldname": "tab_channels",
    "fieldtype": "Tab Break",
-   "label": "4. Kênh"
+   "label": "4. Channels"
   },
   {
    "fieldname": "help_channels",
@@ -459,13 +459,13 @@
   {
    "fieldname": "send_email",
    "fieldtype": "Check",
-   "label": "Email nội bộ",
+   "label": "Internal Email",
    "default": "1"
   },
   {
    "fieldname": "send_inapp",
    "fieldtype": "Check",
-   "label": "Thông báo trong hệ thống (có âm báo)",
+   "label": "In-App Notification (with Sound)",
    "default": "1"
   },
   {
@@ -475,13 +475,13 @@
   {
    "fieldname": "notify_external",
    "fieldtype": "Check",
-   "label": "Email ra ngoài (NCC/khách)",
+   "label": "External Email (Supplier/Customer)",
    "default": "0"
   },
   {
    "fieldname": "tab_content",
    "fieldtype": "Tab Break",
-   "label": "5. Nội dung nội bộ"
+   "label": "5. Internal Content"
   },
   {
    "fieldname": "help_content",
@@ -491,42 +491,42 @@
   {
    "fieldname": "subject_prefix",
    "fieldtype": "Data",
-   "label": "Tiền tố tiêu đề"
+   "label": "Subject Prefix"
   },
   {
    "fieldname": "subject_template",
    "fieldtype": "Small Text",
-   "label": "Tiêu đề",
+   "label": "Title",
    "mandatory_depends_on": "eval:doc.send_email || doc.send_inapp",
-   "description": "Bắt buộc khi có kênh nội bộ. Dùng nút Chèn trường để chèn biến."
+   "description": "Required when an internal channel is used. Use the Insert Field button to insert variables."
   },
   {
    "fieldname": "body_template",
    "fieldtype": "Text Editor",
-   "label": "Thân email"
+   "label": "Email Body"
   },
   {
    "fieldname": "inapp_template",
    "fieldtype": "Small Text",
-   "label": "Câu thông báo trong hệ thống",
-   "description": "Bỏ trống là dùng đúng tiêu đề."
+   "label": "In-App Notification Text",
+   "description": "Leave blank to use the subject as is."
   },
   {
    "fieldname": "variable_section",
    "fieldtype": "Section Break",
-   "label": "Biến dựng sẵn"
+   "label": "Built-in Variables"
   },
   {
    "fieldname": "party_field",
    "fieldtype": "Autocomplete",
-   "label": "Trường tên đối tác",
-   "description": "Nguồn của biến ten_doi_tac."
+   "label": "Party Name Field",
+   "description": "Source of the ten_doi_tac variable."
   },
   {
    "fieldname": "amount_field",
    "fieldtype": "Autocomplete",
-   "label": "Trường số tiền",
-   "description": "Nguồn của biến so_tien."
+   "label": "Amount Field",
+   "description": "Source of the so_tien variable."
   },
   {
    "fieldname": "column_break_variable",
@@ -535,32 +535,32 @@
   {
    "fieldname": "main_date_field",
    "fieldtype": "Autocomplete",
-   "label": "Trường ngày",
-   "description": "Nguồn của biến ngay."
+   "label": "Date Field",
+   "description": "Source of the ngay variable."
   },
   {
    "fieldname": "block_section",
    "fieldtype": "Section Break",
-   "label": "Cấu hình khối nội dung"
+   "label": "Content Block Settings"
   },
   {
    "fieldname": "item_table_field",
    "fieldtype": "Autocomplete",
-   "label": "Bảng mặt hàng lấy từ",
+   "label": "Item Table From",
    "default": "items",
-   "description": "Tên bảng con dùng cho khối bang_mat_hang."
+   "description": "Name of the child table used for the bang_mat_hang block."
   },
   {
    "fieldname": "item_columns",
    "fieldtype": "Table",
-   "label": "Cột của bảng mặt hàng",
+   "label": "Item Table Columns",
    "options": "Supply Notification Block Column",
-   "description": "Bỏ trống là dùng bộ cột mặc định: Mã vật tư, Tên hàng, Số lượng, ĐVT. Ghi stt để thêm cột số thứ tự."
+   "description": "Leave blank to use the default columns: Material Code, Item Name, Qty, UOM. Enter stt to add a row number column."
   },
   {
    "fieldname": "fact_rows",
    "fieldtype": "Table",
-   "label": "Dòng của khối số liệu",
+   "label": "Data Block Rows",
    "options": "Supply Notification Block Column"
   },
   {
@@ -570,26 +570,26 @@
   {
    "fieldname": "address_field",
    "fieldtype": "Autocomplete",
-   "label": "Trường địa chỉ",
-   "description": "Địa chỉ dùng cho khối dia_chi_giao_hang."
+   "label": "Address Field",
+   "description": "Address used for the dia_chi_giao_hang block."
   },
   {
    "fieldname": "contact_field",
    "fieldtype": "Autocomplete",
-   "label": "Trường liên hệ",
-   "description": "Người nhận hàng lấy từ liên hệ này trước, không có thì tra theo địa chỉ."
+   "label": "Contact Field",
+   "description": "The person receiving the goods is taken from this contact first; if there is none, it is looked up from the address."
   },
   {
    "fieldname": "signature_person",
    "fieldtype": "Select",
-   "label": "Chữ ký của",
+   "label": "Signature of",
    "options": "Người tạo\nNgười bấm gửi",
    "default": "Người tạo"
   },
   {
    "fieldname": "tab_external",
    "fieldtype": "Tab Break",
-   "label": "6. Nội dung gửi ra ngoài"
+   "label": "6. External Content"
   },
   {
    "fieldname": "help_external",
@@ -599,29 +599,29 @@
   {
    "fieldname": "external_subject_template",
    "fieldtype": "Small Text",
-   "label": "Tiêu đề (ngoài)",
+   "label": "Subject (External)",
    "mandatory_depends_on": "notify_external"
   },
   {
    "fieldname": "external_body_template",
    "fieldtype": "Text Editor",
-   "label": "Thân email (ngoài)"
+   "label": "Email Body (External)"
   },
   {
    "fieldname": "attachment_section",
    "fieldtype": "Section Break",
-   "label": "Đính kèm"
+   "label": "Attachments"
   },
   {
    "fieldname": "attach_pdf",
    "fieldtype": "Check",
-   "label": "Đính PDF theo mẫu in",
+   "label": "Attach PDF Using Print Format",
    "default": "0"
   },
   {
    "fieldname": "print_format",
    "fieldtype": "Link",
-   "label": "Mẫu in",
+   "label": "Print Format",
    "options": "Print Format",
    "depends_on": "attach_pdf",
    "mandatory_depends_on": "attach_pdf"
@@ -634,20 +634,20 @@
    "fieldname": "attach_document_files",
    "fieldtype": "Check",
    "default": "0",
-   "label": "Đính các tệp đã gắn trên chứng từ"
+   "label": "Include Files Attached to the Document"
   },
   {
    "fieldname": "require_pdf",
    "fieldtype": "Check",
    "default": "0",
    "depends_on": "attach_pdf",
-   "label": "Bắt buộc có PDF",
-   "description": "Không tạo được PDF thì không gửi, ghi nhật ký lỗi."
+   "label": "PDF Required",
+   "description": "If the PDF cannot be generated, nothing is sent and an error is logged."
   },
   {
    "fieldname": "tab_check",
    "fieldtype": "Tab Break",
-   "label": "7. Kiểm tra"
+   "label": "7. Check"
   },
   {
    "fieldname": "help_check",
@@ -657,13 +657,13 @@
   {
    "fieldname": "preview_reference",
    "fieldtype": "Dynamic Link",
-   "label": "Chứng từ mẫu để xem trước",
+   "label": "Sample Document for Preview",
    "options": "reference_doctype"
   },
   {
    "fieldname": "stats_html",
    "fieldtype": "HTML",
-   "label": "Thống kê 30 ngày"
+   "label": "30-Day Statistics"
   }
  ],
  "index_web_pages_for_search": 1,
@@ -674,7 +674,7 @@
    "link_fieldname": "point"
   }
  ],
- "modified": "2026-12-03 17:56:50.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Supply Notification",
  "name": "Supply Notification Point",
@@ -717,5 +717,6 @@
  "sort_order": "ASC",
  "states": [],
  "title_field": "title",
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }

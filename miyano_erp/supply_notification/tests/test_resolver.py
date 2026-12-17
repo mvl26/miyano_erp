@@ -149,12 +149,12 @@ class TestResolverPreview(FrappeTestCase):
 
 		warnings = " ".join(resolver.preview(point.name)["warnings"])
 
-		self.assertIn("chưa gắn tài khoản", warnings)
+		self.assertIn("have no linked user account", warnings)
 
 	def test_preview_warns_when_point_disabled(self):
 		point = make_point(users=[make_user()], enabled=0)
 
-		self.assertTrue(any("đang tắt" in w for w in resolver.preview(point.name)["warnings"]))
+		self.assertTrue(any("is disabled" in w for w in resolver.preview(point.name)["warnings"]))
 
 
 class TestResolverGroupsAndOptOut(FrappeTestCase):

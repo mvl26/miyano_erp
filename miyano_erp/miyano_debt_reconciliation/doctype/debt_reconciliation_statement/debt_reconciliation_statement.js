@@ -23,44 +23,44 @@ frappe.ui.form.on("Debt Reconciliation Statement", {
 		}
 
 		if (doc.docstatus === 0 && !frm.is_new()) {
-			frm.add_custom_button(__("Lấy số liệu từ sổ"), () => fetch_figures(frm));
+			frm.add_custom_button(__("Fetch Figures from Ledger"), () => fetch_figures(frm));
 			if (is_manager && doc.figures_fetched_on) {
-				frm.page.set_primary_action(__("Duyệt"), () => frm.savesubmit());
+				frm.page.set_primary_action(__("Approve"), () => frm.savesubmit());
 			}
 		}
 		if (frm.is_new()) {
-			frm.add_custom_button(__("Lấy số liệu từ sổ"), () => fetch_figures(frm));
+			frm.add_custom_button(__("Fetch Figures from Ledger"), () => fetch_figures(frm));
 		}
 
 		if (doc.docstatus === 1 && is_manager) {
 			if (doc.status === "Lỗi gửi") {
-				frm.add_custom_button(__("Gửi lại"), () => resend(frm), __("Thao tác"));
+				frm.add_custom_button(__("Resend"), () => resend(frm), __("Statement Actions"));
 			}
 			if (doc.status === "Đã gửi") {
 				frm.add_custom_button(
-					__("Phản hồi: Khớp"),
+					__("Response: Matched"),
 					() => run_action(frm, "respond_match"),
-					__("Thao tác")
+					__("Statement Actions")
 				);
 			}
 			if (["Đã gửi", "Đã đối soát khớp"].includes(doc.status)) {
 				frm.add_custom_button(
-					__("Phản hồi: Chưa khớp"),
+					__("Response: Not Matched"),
 					() => respond_mismatch(frm),
-					__("Thao tác")
+					__("Statement Actions")
 				);
 			}
 			if (["Đã gửi", "Đã đối soát khớp", "Chênh lệch"].includes(doc.status)) {
 				frm.add_custom_button(
-					__("Xác nhận"),
+					__("Confirm"),
 					() => confirm_statement(frm),
-					__("Thao tác")
+					__("Statement Actions")
 				);
 			}
 		}
 
 		if (doc.party && doc.from_date && doc.to_date) {
-			frm.add_custom_button(__("Xem sổ công nợ đối tác"), () => {
+			frm.add_custom_button(__("View Party Ledger"), () => {
 				frappe.set_route("query-report", "So Chi Tiet Cong No", {
 					company: doc.company,
 					from_date: doc.from_date,
@@ -95,7 +95,9 @@ function fetch_figures(frm) {
 		(f) => !frm.doc[f]
 	);
 	if (missing.length) {
-		frappe.msgprint(__("Nhập đủ Công ty, Loại đối tác, Đối tác và Kỳ đối chiếu trước."));
+		frappe.msgprint(
+			__("Enter the Company, Party Type, Party and Reconciliation Period first.")
+		);
 		return;
 	}
 	frappe.call({
@@ -111,10 +113,11 @@ function fetch_figures(frm) {
 			if (r.message) {
 				// R-b: đã có biên bản kỳ này → mở bản đang có, không tạo bản thứ hai
 				frappe.msgprint({
-					title: __("Đã có biên bản"),
-					message: __("Đối tác đã có biên bản {0} cho kỳ này — mở biên bản đang có.", [
-						r.message,
-					]),
+					title: __("Statement Already Exists"),
+					message: __(
+						"The party already has statement {0} for this period — opening the existing statement.",
+						[r.message]
+					),
 					indicator: "orange",
 				});
 				frappe.set_route("Form", "Debt Reconciliation Statement", r.message);
@@ -141,18 +144,18 @@ function run_action(frm, action, data) {
 
 function resend(frm) {
 	const d = new frappe.ui.Dialog({
-		title: __("Gửi lại biên bản"),
+		title: __("Resend Statement"),
 		fields: [
 			{
 				fieldname: "email",
 				fieldtype: "Data",
 				options: "Email",
-				label: __("Email nhận đối chiếu"),
+				label: __("Reconciliation Recipient Email"),
 				default: frm.doc.reconciliation_email,
 				reqd: 1,
 			},
 		],
-		primary_action_label: __("Gửi lại"),
+		primary_action_label: __("Resend"),
 		primary_action(values) {
 			d.hide();
 			run_action(frm, "resend", values);
@@ -163,28 +166,28 @@ function resend(frm) {
 
 function respond_mismatch(frm) {
 	const d = new frappe.ui.Dialog({
-		title: __("Đối tác phản hồi: Chưa khớp"),
+		title: __("Party Response: Not Matched"),
 		fields: [
 			{
 				fieldname: "dispute_amount",
 				fieldtype: "Currency",
-				label: __("Số theo đối tác"),
+				label: __("Party's Amount"),
 				reqd: 1,
 			},
 			{
 				fieldname: "dispute_note",
 				fieldtype: "Small Text",
-				label: __("Diễn giải chênh lệch"),
+				label: __("Difference Explanation"),
 				reqd: 1,
 			},
 			{
 				fieldname: "responded_on",
 				fieldtype: "Date",
-				label: __("Ngày phản hồi"),
+				label: __("Response Date"),
 				default: frappe.datetime.get_today(),
 			},
 		],
-		primary_action_label: __("Ghi nhận chênh lệch"),
+		primary_action_label: __("Record Difference"),
 		primary_action(values) {
 			d.hide();
 			run_action(frm, "respond_mismatch", values);
@@ -195,35 +198,35 @@ function respond_mismatch(frm) {
 
 function confirm_statement(frm) {
 	const d = new frappe.ui.Dialog({
-		title: __("Xác nhận công nợ"),
+		title: __("Confirm Balance"),
 		fields: [
 			{
 				fieldname: "confirmation_method",
 				fieldtype: "Select",
-				label: __("Cách xác nhận"),
+				label: __("Confirmation Method"),
 				options: ["", "C1 - Bản cứng", "C2 - Ký điện tử"],
 				reqd: 1,
 			},
 			{
 				fieldname: "signed_copy",
 				fieldtype: "Attach",
-				label: __("Bản xác nhận có ký"),
+				label: __("Signed Confirmation Copy"),
 				reqd: 1,
 			},
 			{
 				fieldname: "confirmed_on",
 				fieldtype: "Date",
-				label: __("Ngày xác nhận"),
+				label: __("Confirmation Date"),
 				default: frappe.datetime.get_today(),
 			},
 			{
 				fieldname: "dispute_resolution",
 				fieldtype: "Small Text",
-				label: __("Kết quả xử lý chênh lệch"),
+				label: __("Difference Resolution"),
 				depends_on: `eval:${frm.doc.status === "Chênh lệch"}`,
 			},
 		],
-		primary_action_label: __("Xác nhận"),
+		primary_action_label: __("Confirm"),
 		primary_action(values) {
 			d.hide();
 			run_action(frm, "confirm", values);

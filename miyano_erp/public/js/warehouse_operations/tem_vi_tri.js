@@ -517,7 +517,7 @@ miyano_erp.warehouse_operations.tem = (function () {
 		may.don();
 
 		const trang = `<!doctype html><html><head><meta charset="utf-8">
-<title>${esc(__("Tem vị trí"))} ${esc(k.ten)}</title>
+<title>${esc(__("Location Label"))} ${esc(k.ten)}</title>
 <style>${css(k, true)}
 	body { margin: 0; }
 </style></head><body>

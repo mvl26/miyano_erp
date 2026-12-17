@@ -31,7 +31,7 @@ async function miyano_create_task(frm) {
 			assign_to: assign,
 		});
 	}
-	frappe.show_alert({ message: __("Đã tạo {0}", [task.name]), indicator: "green" });
+	frappe.show_alert({ message: __("Created {0}", [task.name]), indicator: "green" });
 	frm.reload_doc();
 	frappe.set_route("Form", "Task", task.name);
 }
@@ -39,11 +39,11 @@ async function miyano_create_task(frm) {
 function miyano_make_mv(frm) {
 	const t = frm.doc;
 	if (!t.custom_serial_no) {
-		frappe.msgprint(__("Hãy nhập Serial No trong mục Bảo hành trước."));
+		frappe.msgprint(__("Enter the Serial No in the Warranty section first."));
 		return;
 	}
 	if (!t.custom_erp_customer) {
-		frappe.msgprint(__("Hãy chọn Khách hàng (ERPNext) trước."));
+		frappe.msgprint(__("Select the Customer (ERPNext) first."));
 		return;
 	}
 	frappe.model.with_doctype("Maintenance Visit", () => {
@@ -65,9 +65,17 @@ function miyano_make_mv(frm) {
 frappe.ui.form.on("HD Ticket", {
 	refresh(frm) {
 		if (frm.is_new()) return;
-		frm.add_custom_button(__("Tạo Task"), () => miyano_create_task(frm), __("Tạo"));
-		frm.add_custom_button(__("Tạo Maintenance Visit"), () => miyano_make_mv(frm), __("Tạo"));
-		frm.add_custom_button(__("Mở trong Helpdesk"), () =>
+		frm.add_custom_button(
+			__("Create Task", null, "miyano_erp"),
+			() => miyano_create_task(frm),
+			__("Create")
+		);
+		frm.add_custom_button(
+			__("Create Maintenance Visit", null, "miyano_erp"),
+			() => miyano_make_mv(frm),
+			__("Create")
+		);
+		frm.add_custom_button(__("Open in Helpdesk"), () =>
 			window.open("/helpdesk/tickets/" + frm.doc.name, "_blank")
 		);
 		const q = new URLSearchParams(window.location.search);

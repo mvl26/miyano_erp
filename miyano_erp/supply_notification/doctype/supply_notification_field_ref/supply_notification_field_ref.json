@@ -14,7 +14,7 @@
    "fieldtype": "Autocomplete",
    "in_list_view": 1,
    "columns": 6,
-   "label": "Trường",
+   "label": "Field",
    "reqd": 1
   }
  ],

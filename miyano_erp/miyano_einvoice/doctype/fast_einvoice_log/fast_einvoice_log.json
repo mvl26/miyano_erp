@@ -32,7 +32,7 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Chứng từ HĐĐT",
+   "label": "E-Invoice Document",
    "options": "Fast EInvoice Document",
    "read_only": 1,
    "search_index": 1
@@ -41,7 +41,7 @@
    "fieldname": "operation",
    "fieldtype": "Select",
    "in_standard_filter": 1,
-   "label": "Lời gọi",
+   "label": "Operation",
    "options": "ExcuteCommand\nCheckKey\nGetKey\nEmail",
    "read_only": 1,
    "reqd": 1
@@ -67,7 +67,7 @@
    "fieldname": "purpose",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Mục đích",
+   "label": "Purpose",
    "read_only": 1
   },
   {
@@ -76,7 +76,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Trạng thái",
+   "label": "Status",
    "options": "Đang gửi\nThành công\nLỗi\nTimeout",
    "read_only": 1,
    "reqd": 1
@@ -85,14 +85,14 @@
    "default": "0",
    "fieldname": "success",
    "fieldtype": "Check",
-   "label": "Thành công",
+   "label": "Success",
    "read_only": 1
   },
   {
-   "description": "Thời gian Fast phản hồi (ms).",
+   "description": "Fast response time (ms).",
    "fieldname": "duration_ms",
    "fieldtype": "Int",
-   "label": "Thời gian phản hồi",
+   "label": "Response Time",
    "read_only": 1
   },
   {
@@ -102,7 +102,7 @@
   {
    "fieldname": "user",
    "fieldtype": "Link",
-   "label": "Người thao tác",
+   "label": "Performed By",
    "options": "User",
    "read_only": 1
   },
@@ -113,26 +113,26 @@
   {
    "fieldname": "timestamp",
    "fieldtype": "Datetime",
-   "label": "Thời điểm",
+   "label": "Timestamp",
    "read_only": 1
   },
   {
    "fieldname": "payload_section",
    "fieldtype": "Section Break",
-   "label": "Dữ liệu trao đổi"
+   "label": "Exchanged Data"
   },
   {
-   "description": "JSON dạng đọc được, đã che mật khẩu và token.",
+   "description": "Readable JSON, with password and token masked.",
    "fieldname": "request_json",
    "fieldtype": "Long Text",
-   "label": "Request gửi đi",
+   "label": "Request Sent",
    "read_only": 1
   },
   {
-   "description": "Response thô của Fast. Nội dung PDF base64 chỉ ghi độ dài.",
+   "description": "Raw response from Fast. For base64 PDF content, only the length is logged.",
    "fieldname": "response_raw",
    "fieldtype": "Long Text",
-   "label": "Response nhận về",
+   "label": "Response Received",
    "read_only": 1
   },
   {
@@ -140,19 +140,19 @@
    "depends_on": "eval:doc.error_code || doc.error_message",
    "fieldname": "error_section",
    "fieldtype": "Section Break",
-   "label": "Lỗi"
+   "label": "Error"
   },
   {
    "fieldname": "error_code",
    "fieldtype": "Data",
    "in_standard_filter": 1,
-   "label": "Mã lỗi",
+   "label": "Error Code",
    "read_only": 1
   },
   {
    "fieldname": "error_message",
    "fieldtype": "Small Text",
-   "label": "Thông báo lỗi",
+   "label": "Error Message",
    "read_only": 1
   }
  ],

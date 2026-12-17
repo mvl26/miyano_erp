@@ -10,10 +10,11 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from miyano_erp.dich import N_
 from miyano_erp.miyano_debt_reconciliation import constants as C
 from miyano_erp.miyano_debt_reconciliation import figures
 
-NO_PARTY = "(không có đối tượng)"
+NO_PARTY = N_("(no party)")
 
 
 def execute(filters=None):
@@ -24,23 +25,28 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": _("Đối tác"), "fieldname": "party", "fieldtype": "Data", "width": 160},
-		{"label": _("Tên đối tác"), "fieldname": "party_name", "fieldtype": "Data", "width": 220},
+		{"label": _("Party"), "fieldname": "party", "fieldtype": "Data", "width": 160},
+		{"label": _("Party Name"), "fieldname": "party_name", "fieldtype": "Data", "width": 220},
 		{
-			"label": _("Biên bản"),
+			"label": _("Statement"),
 			"fieldname": "statement",
 			"fieldtype": "Link",
 			"options": C.DOCTYPE,
 			"width": 150,
 		},
 		{
-			"label": _("Dư cuối theo biên bản"),
+			"label": _("Closing Balance per Statement"),
 			"fieldname": "statement_balance",
 			"fieldtype": "Currency",
 			"width": 160,
 		},
-		{"label": _("Dư cuối theo sổ"), "fieldname": "gl_balance", "fieldtype": "Currency", "width": 160},
-		{"label": _("Chênh lệch"), "fieldname": "difference", "fieldtype": "Currency", "width": 140},
+		{
+			"label": _("Closing Balance per Ledger"),
+			"fieldname": "gl_balance",
+			"fieldtype": "Currency",
+			"width": 160,
+		},
+		{"label": _("Difference"), "fieldname": "difference", "fieldtype": "Currency", "width": 140},
 	]
 
 
@@ -91,7 +97,7 @@ def get_data(filters):
 			continue
 		rows.append(
 			{
-				"party": party or NO_PARTY,
+				"party": party or _(NO_PARTY),
 				"party_name": s.party_name if s else "",
 				"statement": s.name if s else None,
 				"statement_balance": statement_balance,
@@ -102,7 +108,7 @@ def get_data(filters):
 	if rows:
 		rows.append(
 			{
-				"party": _("Tổng cộng"),
+				"party": _("Total"),
 				"statement_balance": sum(r["statement_balance"] for r in rows),
 				"gl_balance": sum(r["gl_balance"] for r in rows),
 				"difference": sum(r["difference"] for r in rows),
@@ -117,10 +123,10 @@ def get_summary(data):
 		return []
 	total = data[-1]
 	return [
-		{"label": _("Σ biên bản"), "value": total["statement_balance"], "datatype": "Currency"},
-		{"label": _("Số dư tài khoản"), "value": total["gl_balance"], "datatype": "Currency"},
+		{"label": _("Σ Statements"), "value": total["statement_balance"], "datatype": "Currency"},
+		{"label": _("Account Balance"), "value": total["gl_balance"], "datatype": "Currency"},
 		{
-			"label": _("Chênh lệch"),
+			"label": _("Difference"),
 			"value": total["difference"],
 			"datatype": "Currency",
 			"indicator": "Green" if not total["difference"] else "Red",

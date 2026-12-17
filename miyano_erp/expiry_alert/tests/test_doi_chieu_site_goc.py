@@ -23,8 +23,20 @@ class TestDoiChieuSiteGoc(FrappeTestCase):
 		with open(KET_QUA_GOC, encoding="utf-8") as f:
 			goc = json.load(f)
 		# Bật Server Script trong bài test: script cũ mà còn chạy thì email sẽ ra hai lần.
-		with patch("frappe.utils.safe_exec.is_safe_exec_enabled", return_value=True):
-			ket_qua = json.loads(json.dumps(kich_ban.chay(), ensure_ascii=False, sort_keys=True))
+		# Kết quả gốc ghi lúc chuỗi gốc còn là tiếng Việt, site chạy tiếng Anh. Nay chuỗi gốc là tiếng
+		# Anh: chạy kịch bản bằng tiếng Việt nhưng CHỈ với bản dịch của miyano_erp (vi.csv đưa về đúng
+		# câu cũ), để chuỗi của Frappe/ERPNext vẫn ra tiếng Anh như lúc ghi kết quả gốc.
+		from frappe.translate import get_translations_from_apps
+
+		chi_miyano_erp = get_translations_from_apps("vi", ["miyano_erp"])
+		lang_cu = frappe.local.lang
+		frappe.local.lang = "vi"
+		try:
+			with patch("frappe.translate.get_all_translations", return_value=chi_miyano_erp):
+				with patch("frappe.utils.safe_exec.is_safe_exec_enabled", return_value=True):
+					ket_qua = json.loads(json.dumps(kich_ban.chay(), ensure_ascii=False, sort_keys=True))
+		finally:
+			frappe.local.lang = lang_cu
 		self.assertEqual(sorted(goc), sorted(ket_qua))
 		for ten in sorted(goc):
 			self.assertEqual(goc[ten], ket_qua[ten], ten)

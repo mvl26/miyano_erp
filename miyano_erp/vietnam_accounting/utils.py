@@ -294,7 +294,7 @@ def get_party_accounts(company, party_type, throw=True):
 
 	if not accounts and throw:
 		frappe.throw(
-			_("Công ty {0} chưa có tài khoản số {1} — kiểm tra Cài đặt đối chiếu công nợ.").format(
+			_("Company {0} has no account number {1} — check Debt Reconciliation Settings.").format(
 				company, number
 			)
 		)

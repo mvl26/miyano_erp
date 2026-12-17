@@ -20,14 +20,34 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": _("Số hiệu TK"), "fieldname": "account_number", "fieldtype": "Data", "width": 90},
-		{"label": _("Tên tài khoản"), "fieldname": "account_name", "fieldtype": "Data", "width": 280},
-		{"label": _("Dư đầu kỳ - Nợ"), "fieldname": "opening_debit", "fieldtype": "Currency", "width": 130},
-		{"label": _("Dư đầu kỳ - Có"), "fieldname": "opening_credit", "fieldtype": "Currency", "width": 130},
-		{"label": _("Phát sinh - Nợ"), "fieldname": "debit", "fieldtype": "Currency", "width": 130},
-		{"label": _("Phát sinh - Có"), "fieldname": "credit", "fieldtype": "Currency", "width": 130},
-		{"label": _("Dư cuối kỳ - Nợ"), "fieldname": "closing_debit", "fieldtype": "Currency", "width": 130},
-		{"label": _("Dư cuối kỳ - Có"), "fieldname": "closing_credit", "fieldtype": "Currency", "width": 130},
+		{"label": _("Account Code"), "fieldname": "account_number", "fieldtype": "Data", "width": 90},
+		{"label": _("Account Name"), "fieldname": "account_name", "fieldtype": "Data", "width": 280},
+		{
+			"label": _("Opening Balance - Debit"),
+			"fieldname": "opening_debit",
+			"fieldtype": "Currency",
+			"width": 130,
+		},
+		{
+			"label": _("Opening Balance - Credit"),
+			"fieldname": "opening_credit",
+			"fieldtype": "Currency",
+			"width": 130,
+		},
+		{"label": _("Movement - Debit"), "fieldname": "debit", "fieldtype": "Currency", "width": 130},
+		{"label": _("Movement - Credit"), "fieldname": "credit", "fieldtype": "Currency", "width": 130},
+		{
+			"label": _("Closing Balance - Debit"),
+			"fieldname": "closing_debit",
+			"fieldtype": "Currency",
+			"width": 130,
+		},
+		{
+			"label": _("Closing Balance - Credit"),
+			"fieldname": "closing_credit",
+			"fieldtype": "Currency",
+			"width": 130,
+		},
 	]
 
 
@@ -66,7 +86,7 @@ def get_data(filters):
 	if rows:
 		rows.append(
 			{
-				"account_name": _("Tổng cộng"),
+				"account_name": _("Total"),
 				"is_total": 1,
 				**totals,
 			}

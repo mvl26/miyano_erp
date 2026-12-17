@@ -23,7 +23,7 @@ test("mã không nhận ra thì báo rõ và VẪN vào lịch sử (chính sác
 	const l = tao({ goi: gia_lap(() => ({ loai: null })) });
 	const kq = await l.quet("XXX");
 	assert.equal(kq.loai, "khong_ro");
-	assert.match(kq.bao, /Không nhận ra/);
+	assert.match(kq.bao, /not recognized/);
 	assert.equal(l.lich_su().length, 1);
 	assert.equal(l.lich_su()[0].loai, "khong_ro");
 	assert.equal(l.lich_su()[0].du_lieu, null);
@@ -87,12 +87,12 @@ test("xoa_lich_su() dọn sạch lịch sử", async () => {
 // ------------------------------------------------- bài mới, vòng sửa 1 (mục 2, 5)
 
 test("nhan_loai() ánh xạ đúng bốn loại + mặc định 'Không rõ'", () => {
-	assert.equal(nhan_loai("lo"), "Lô");
-	assert.equal(nhan_loai("vat_tu"), "Vật tư");
-	assert.equal(nhan_loai("o"), "Vị trí");
-	assert.equal(nhan_loai("kho"), "Kho");
-	assert.equal(nhan_loai("khong_ro"), "Không rõ");
-	assert.equal(nhan_loai(undefined), "Không rõ");
+	assert.equal(nhan_loai("lo"), "Batch");
+	assert.equal(nhan_loai("vat_tu"), "Material");
+	assert.equal(nhan_loai("o"), "Location");
+	assert.equal(nhan_loai("kho"), "Warehouse");
+	assert.equal(nhan_loai("khong_ro"), "Unknown");
+	assert.equal(nhan_loai(undefined), "Unknown");
 });
 
 // `trang_thai_han` nay là PHƯƠNG THỨC CỦA THỂ HIỆN, không còn hàm cấp module
@@ -116,7 +116,7 @@ test("trang_thai_han(): hạn xa (ngoài ngưỡng cận date) thì 'con'", () =
 	// 2026-09-24 + 120 ngày = 2027-01-22, ngoài ngưỡng 90.
 	const kq = l.trang_thai_han("2027-01-22");
 	assert.equal(kq.muc, "con");
-	assert.equal(kq.chu, "Còn 120 ngày");
+	assert.equal(kq.chu, "120 days left");
 });
 
 test("trang_thai_han(): trong ngưỡng cận date thì 'can'", () => {
@@ -124,7 +124,7 @@ test("trang_thai_han(): trong ngưỡng cận date thì 'can'", () => {
 	// 2026-09-24 + 80 ngày = 2026-12-13, trong ngưỡng 90.
 	const kq = l.trang_thai_han("2026-12-13");
 	assert.equal(kq.muc, "can");
-	assert.equal(kq.chu, "Còn 80 ngày");
+	assert.equal(kq.chu, "80 days left");
 	assert.ok(80 <= NGAY_CAN_DATE, "bài này chỉ có nghĩa khi 80 nằm trong ngưỡng");
 });
 
@@ -132,13 +132,13 @@ test("trang_thai_han(): đã qua hạn thì 'het'", () => {
 	const l = _luong_ngay();
 	const kq = l.trang_thai_han("2026-09-19");
 	assert.equal(kq.muc, "het");
-	assert.equal(kq.chu, "Hết hạn 5 ngày");
+	assert.equal(kq.chu, "Expired 5 days ago");
 });
 
 test("trang_thai_han(): hết hạn ĐÚNG hôm nay thì 'het', câu riêng", () => {
 	const kq = _luong_ngay().trang_thai_han(HOM_NAY);
 	assert.equal(kq.muc, "het");
-	assert.equal(kq.chu, "Hết hạn hôm nay");
+	assert.equal(kq.chu, "Expires today");
 });
 
 // BÀI KHOÁ CỦA M2 — thứ bộ test cũ KHÔNG THỂ có: phán quyết hết hạn phải đổi theo
@@ -152,11 +152,11 @@ test("tiêm `ngay` khác nhau thì phán quyết HẾT HẠN đổi theo — kh�
 	const hom_nay = _luong_ngay("2026-09-24").trang_thai_han(HSD);
 	const hom_sau = _luong_ngay("2026-09-25").trang_thai_han(HSD);
 	assert.equal(hom_qua.muc, "can", "ngày 23 nhìn lô hết hạn ngày 24: CÒN hạn (cận date)");
-	assert.equal(hom_qua.chu, "Còn 1 ngày");
+	assert.equal(hom_qua.chu, "1 days left");
 	assert.equal(hom_nay.muc, "het", "ngày 24: hết hạn HÔM NAY");
-	assert.equal(hom_nay.chu, "Hết hạn hôm nay");
+	assert.equal(hom_nay.chu, "Expires today");
 	assert.equal(hom_sau.muc, "het", "ngày 25: đã QUÁ hạn");
-	assert.equal(hom_sau.chu, "Hết hạn 1 ngày");
+	assert.equal(hom_sau.chu, "Expired 1 days ago");
 	// Và bài này KHÔNG được xanh nhờ trùng ngày máy: ba phán quyết phải KHÁC nhau.
 	assert.notDeepEqual(hom_qua, hom_nay);
 	assert.notDeepEqual(hom_nay, hom_sau);
@@ -168,7 +168,7 @@ test("không tiêm `ngay` thì rơi về ngày MÁY TRẠM, không ném lỗi", 
 	const d = new Date();
 	const hai_so = (n) => String(n).padStart(2, "0");
 	const hom_nay = `${d.getFullYear()}-${hai_so(d.getMonth() + 1)}-${hai_so(d.getDate())}`;
-	assert.equal(l.trang_thai_han(hom_nay).chu, "Hết hạn hôm nay");
+	assert.equal(l.trang_thai_han(hom_nay).chu, "Expires today");
 });
 
 // ---------------------------------------------------------- Task 5, bài mới
@@ -237,7 +237,7 @@ test("Task 5: `ngay`/`gio` được GỌI LẠI mỗi lần `trang_thai_han()`/`
 	gia_tri_gio = "08:00:00";
 	assert.deepEqual(
 		l.trang_thai_han("2026-09-24"),
-		{ muc: "het", chu: "Hết hạn hôm nay" },
+		{ muc: "het", chu: "Expires today" },
 		"cùng một luồng phải thấy giá trị MỚI ngay lập tức, không cần dựng lại tao()"
 	);
 	await l.quet("LO-1");

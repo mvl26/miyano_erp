@@ -67,22 +67,27 @@ const API_DOI_O_TREN_TEM = "miyano_erp.warehouse_operations.vitri.o_tem.doi_o_tr
 // escape TRƯỚC rồi mới đổi `**x**` thành `<b>x</b>` CỦA RIÊNG NÓ, nên máy chủ không
 // có cách nào nhét được một thẻ thật qua chuỗi này (xem `vo.js`). Khoá bằng
 // `xep_hang.test.js` ("câu báo đánh dấu đậm...").
-const CAU_KHONG_NHAN_RA = "Không nhận ra mã **{0}**.";
-const CAU_CAN_QUET_LO = "{0} có quản lý lô — quét tem LÔ trên thùng, không quét mã hàng.";
-const CAU_CHUA_CHON_KHO = "Chọn kho trước khi quét.";
-const CAU_LO_HET_HANG = "Lô **{0}** không còn hàng nào để xếp ở kho này (hoặc đã lên hết phiếu).";
+const CAU_KHONG_NHAN_RA = "Code **{0}** not recognized.";
+const CAU_CAN_QUET_LO =
+	"{0} is batch-tracked — scan the BATCH label on the carton, not the item code.";
+const CAU_CHUA_CHON_KHO = "Select a warehouse before scanning.";
+const CAU_LO_HET_HANG =
+	"Batch **{0}** has nothing left to put away in this warehouse (or it is already all on the document).";
 const CAU_TEM_VI_TRI_MA_CHUA_QUET_LO =
-	"Đây là tem vị trí **{0}**. Quét tem LÔ trước, rồi mới quét tem ô.";
-const CAU_LO_O_NHIEU_O = "Lô này đang nằm ở nhiều ô — chạm chọn ô LẤY hàng ra trước.";
-const CAU_SO_LUONG_PHAI_DUONG = "Số lượng phải lớn hơn 0.";
-const CAU_SAI_O = "SAI Ô. Ô {0} không phải ô in trên tem lô {1} — tem ghi ô **{2}**.";
-const CAU_DA_XEP = "Đã xếp **{0}** {1} {2} → **{3}**";
-const CAU_QUET_O_DE_DAT_TEM = "Quét tem Ô muốn đặt làm ô trên tem của lô **{0}**.";
+	"This is location label **{0}**. Scan the BATCH label first, then the bin label.";
+const CAU_LO_O_NHIEU_O =
+	"This batch is in several bins — tap to choose the bin to take stock FROM first.";
+const CAU_SO_LUONG_PHAI_DUONG = "Quantity must be greater than 0.";
+const CAU_SAI_O =
+	"WRONG BIN. Bin {0} is not the bin printed on the label of batch {1} — the label shows bin **{2}**.";
+const CAU_DA_XEP = "Put away **{0}** {1} {2} → **{3}**";
+const CAU_QUET_O_DE_DAT_TEM =
+	"Scan the BIN label you want to set as the label bin of batch **{0}**.";
 const CAU_DA_DAT_O_TEM =
-	"Ô trên tem lô **{0}** giờ là **{1}**. NHỚ IN LẠI TEM trên máy tính và dán lên thùng. " +
-	"Quét tem ô đó lần nữa để xếp hàng vào.";
-const CAU_DA_DUYET = "Đã ghi phiếu {0} — {1} dòng. Quét tem lô để bắt đầu phiếu mới.";
-const CAU_DA_BO_DONG = "Đã bỏ một dòng.";
+	"The label bin of batch **{0}** is now **{1}**. REMEMBER TO REPRINT THE LABEL on a computer and stick it on the carton. Scan that bin label again to put the stock away.";
+const CAU_DA_DUYET =
+	"Document {0} submitted — {1} rows. Scan a batch label to start a new document.";
+const CAU_DA_BO_DONG = "One row removed.";
 
 function tao({ goi }) {
 	// -------------------------------------------------------------- trạng thái
@@ -112,10 +117,12 @@ function tao({ goi }) {
 	}
 
 	function _goi_y_o_quet() {
-		if (!kho) return { chu: _dich("Chọn kho để bắt đầu"), nhan_manh: false };
+		if (!kho) return { chu: _dich("Select a warehouse to start"), nhan_manh: false };
 		if (cho_quet_dat_o && dat_o) {
 			return {
-				chu: _dich("Quét tem Ô để đặt lên tem lô {0}", [_lo_ht(dat_o)]),
+				chu: _dich("Scan a BIN label to set it on the label of batch {0}", [
+					_lo_ht(dat_o),
+				]),
 				nhan_manh: true,
 			};
 		}
@@ -123,17 +130,19 @@ function tao({ goi }) {
 			const g = cho.goi_y || {};
 			return g.theo_tem
 				? {
-						chu: _dich("② Quét tem ô {0} (ô trên tem lô)", [g.ma_in_nhan || g.den_o]),
+						chu: _dich("② Scan bin label {0} (the bin on the batch label)", [
+							g.ma_in_nhan || g.den_o,
+						]),
 						nhan_manh: true,
 				  }
 				: {
-						chu: _dich("② Quét tem Ô trên kệ để xếp {0}", [
+						chu: _dich("② Scan the BIN label on the rack to put away {0}", [
 							_lo_ht(cho) || cho.ten_hang,
 						]),
 						nhan_manh: true,
 				  };
 		}
-		return { chu: _dich("① Quét tem LÔ cần xếp"), nhan_manh: false };
+		return { chu: _dich("① Scan the BATCH label to put away"), nhan_manh: false };
 	}
 
 	// Một lô MỚI vừa được nhận diện — luật 19/09/2026 (ô phải khớp ô in trên tem)

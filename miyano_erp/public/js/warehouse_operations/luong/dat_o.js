@@ -50,17 +50,17 @@ const API_KHO_QUAN_LY_VI_TRI = "miyano_erp.warehouse_operations.vitri.xep.phieu_
 // Câu báo — MỘT NƠI. Cặp `**…**` đánh dấu phần lớp vẽ nên TÔ ĐẬM (số dòng, mã ô,
 // mã lô); lớp vẽ escape TOÀN BỘ TRƯỚC rồi mới đổi `**x**` thành `<b>x</b>` CỦA
 // RIÊNG NÓ (xem `vo.js::_dam()`), nên máy chủ không có cách nào nhét một thẻ thật.
-const CAU_CHUA_CHON_KHO = "Chọn kho để xem các lô chưa có ô trên tem.";
-const CAU_KHONG_CO_KHO = "Chưa kho nào bật quản lý vị trí.";
-const CAU_TRONG = "Mọi lô đang có tồn ở kho **{0}** đều đã có ô trên tem.";
+const CAU_CHUA_CHON_KHO = "Select a warehouse to see the batches without a label bin.";
+const CAU_KHONG_CO_KHO = "No warehouse has location management enabled yet.";
+const CAU_TRONG = "Every batch in stock at warehouse **{0}** already has a label bin.";
 const CAU_MO_DAU =
-	"**{0}** lô đang có tồn mà chưa có ô trên tem — chưa xếp hay chuyển được. Soát ô đề xuất, " +
-	"sửa nếu cần, rồi đặt ô. Đặt xong nhớ IN TEM và dán lên thùng.";
-const CAU_KHONG_CO_DONG_DAT_DUOC = "Chưa có dòng nào chọn đủ ô để đặt.";
-const NHAN_DAT_O = "Đặt ô";
-const HOI_DAT_O = "Đặt ô cho {0} dòng đã chọn? Đặt xong nhớ IN TEM và dán lên thùng.";
-const CAU_DA_DAT = "Đã đặt ô cho **{0}** lô.";
-const CAU_CON_LOI = " **{0}** lô không đặt được — xem lý do trên từng dòng.";
+	"**{0}** batches in stock have no label bin — they cannot be put away or transferred. Review the suggested bins, correct them if needed, then set the bins. Afterwards, remember to PRINT THE LABELS and stick them on the cartons.";
+const CAU_KHONG_CO_DONG_DAT_DUOC = "No selected row has a bin chosen yet.";
+const NHAN_DAT_O = "Set Bins";
+const HOI_DAT_O =
+	"Set bins for the {0} selected rows? Afterwards, remember to PRINT THE LABELS and stick them on the cartons.";
+const CAU_DA_DAT = "Label bin set for **{0}** batches.";
+const CAU_CON_LOI = "**{0}** batches could not be set — see the reason on each row.";
 // Hai TIÊU ĐỀ riêng cho Desk (không có dải báo như app — thay bằng tiêu đề hộp
 // thoại/msgprint) — CÙNG SỐ LIỆU với `bao` (đếm trong `dat()`, MỘT NƠI), không
 // đi qua tô đậm `**` (tiêu đề `msgprint`/`Dialog` không đi qua `KhoApp.bao()`
@@ -70,9 +70,9 @@ const CAU_CON_LOI = " **{0}** lô không đặt được — xem lý do trên t�
 // (P4) đã chỉ ra, và đúng thứ phép thử bọc `tao()` của người soát sẽ bắt được
 // (luồng trả câu giả thì Desk vẫn hiện câu THẬT do chính nó gõ). Chuyển vào
 // đây, `dat()` trả sẵn — Desk chỉ đọc.
-const CAU_TIEU_DE_THANH_CONG = "Đã đặt ô cho {0} lô";
-const CAU_TIEU_DE_LOI = "{0} lô không đặt được";
-const CAU_NHAC_MAY_TINH = "Bảng rộng — nên làm trên máy tính.";
+const CAU_TIEU_DE_THANH_CONG = "Label Bin Set for {0} Batches";
+const CAU_TIEU_DE_LOI = "{0} Batches Could Not Be Set";
+const CAU_NHAC_MAY_TINH = "Wide table — best done on a computer.";
 // Nhãn nút chính + câu cảnh báo "thiếu ô" — MỘT NƠI cho CẢ HAI lớp vẽ (rule 2).
 // Trước bản gộp lớp này, Desk gốc tự gõ "Đặt ô cho {0} dòng ĐÃ CHỌN" ngay trong
 // `cap_nhat_nut()` — brief Task 5 (Bước 5) lại đặt tên nút "Đặt ô cho N dòng" cho
@@ -81,14 +81,14 @@ const CAU_NHAC_MAY_TINH = "Bảng rộng — nên làm trên máy tính.";
 // và một nút chỉ có MỘT cách gọi tên trên cả hai lớp vẽ mới đúng tinh thần "lớp
 // vẽ chỉ đọc kết luận của luồng, không tự quyết câu chữ" (khoá bằng phép thử bọc
 // `tao()` mà brief mô tả: cả hai lớp vẽ phải hiện đúng câu luồng trả về).
-const NHAN_NUT_DAT_NHIEU = "Đặt ô cho {0} dòng";
-const NHAN_NUT_DAT_TRONG = "Đặt ô cho dòng đã chọn";
+const NHAN_NUT_DAT_NHIEU = "Set Label Bin for {0} Rows";
+const NHAN_NUT_DAT_TRONG = "Set Label Bin for Selected Rows";
 // Nguyên văn Desk gốc — phần "giàu hơn" phải giữ lại khi gộp lớp (rule 7).
-const CAU_THIEU_O = "{0} dòng đã chọn chưa có ô — chọn ô hoặc bỏ chọn dòng đó.";
+const CAU_THIEU_O = "{0} selected rows have no bin — choose a bin or deselect those rows.";
 // Câu cho ca "ô lọc không khớp dòng nào" — vào đây cùng lúc với chính Ô LỌC (xem
 // `dat_bo_loc()`): câu nào nói về một tập dòng thì phải đứng cạnh nơi quyết định
 // tập dòng đó, không thì lại là một câu sống ở lớp vẽ.
-const CAU_LOC_TRONG = "Không có dòng nào khớp bộ lọc.";
+const CAU_LOC_TRONG = "No rows match the filter.";
 
 function tao({ goi }) {
 	// -------------------------------------------------------------- trạng thái
@@ -397,7 +397,7 @@ function tao({ goi }) {
 		// "bọc `tao()` cho luồng trả câu giả" chạm tới — CHỈ những gì `dat()` (một
 		// phương thức của namespace ĐÃ BỌC) tự trả mới đi qua được phép thử đó.
 		let bao = _dich(CAU_DA_DAT, [String(da_dat.length)]);
-		if (loi.length) bao += _dich(CAU_CON_LOI, [String(loi.length)]);
+		if (loi.length) bao += " " + _dich(CAU_CON_LOI, [String(loi.length)]);
 		return {
 			da_dat,
 			loi,

@@ -35,7 +35,7 @@ frappe.ui.form.on("Batch", {
 		// đây không phải một lượt đi mạng mỗi lần refresh.
 		frappe.db.get_value("Item", frm.doc.item, "has_batch_no").then((r) => {
 			if (!r || !r.message || !r.message.has_batch_no) return;
-			frm.add_custom_button(__("In nhãn"), () => in_nhan(frm));
+			frm.add_custom_button(__("Print Label"), () => in_nhan(frm));
 			nut_phieu_nhap_lo(frm);
 			frappe.xcall(O_TEM_API + "thong_tin_o_tem", { so_lo: frm.doc.name }).then((t) => {
 				if (!t) return;
@@ -44,12 +44,12 @@ frappe.ui.form.on("Batch", {
 				else if (!t.o)
 					frm.dashboard.set_headline_alert(
 						__(
-							'Lô chưa có ô trên tem — chưa xếp vào ô nào được. Bấm "Đặt ô trên tem".'
+							'The batch has no label bin yet — it cannot be put away into any bin. Click "Set Label Bin".'
 						),
 						"orange"
 					);
 				if (!t.duoc_doi) return;
-				frm.add_custom_button(t.o ? __("Đổi ô trên tem") : __("Đặt ô trên tem"), () =>
+				frm.add_custom_button(t.o ? __("Change Label Bin") : __("Set Label Bin"), () =>
 					doi_o_tem(frm, t)
 				);
 			});
@@ -71,7 +71,7 @@ function nut_phieu_nhap_lo(frm) {
 		})
 		.then((ds) => {
 			if (!ds || !ds.length) return;
-			frm.add_custom_button(__("Xem phiếu nhập lô"), () => {
+			frm.add_custom_button(__("View Batch Entry"), () => {
 				if (ds.length === 1) frappe.set_route("Form", "Batch Entry", ds[0]);
 				else frappe.set_route("List", "Batch Entry", { name: ["in", ds] });
 			});
@@ -90,26 +90,26 @@ function in_nhan(frm) {
 function doi_o_tem(frm, t) {
 	const d = new frappe.ui.Dialog({
 		title: t.o
-			? __("Đổi ô trên tem lô {0}", [frm.doc.name])
-			: __("Đặt ô trên tem lô {0}", [frm.doc.name]),
+			? __("Change Label Bin for Batch {0}", [frm.doc.name])
+			: __("Set Label Bin for Batch {0}", [frm.doc.name]),
 		fields: [
 			{
 				fieldtype: "HTML",
 				options: t.o
-					? `<p>${__("Ô hiện in trên tem")}: <b>${frappe.utils.escape_html(
+					? `<p>${__("Bin currently on the label")}: <b>${frappe.utils.escape_html(
 							t.o
 					  )}</b>. ${__(
-							"Sau khi đổi, lô chỉ xếp được vào ô mới — in lại tem và dán đè tem cũ."
+							"After the change, the batch can only be put away into the new bin — reprint the label and stick it over the old one."
 					  )}</p>`
 					: `<p>${__(
-							"Lô chỉ xếp được vào ô chọn ở đây. Lưu xong in tem và dán lên thùng."
+							"The batch can only be put away into the bin selected here. After saving, print the label and stick it on the carton."
 					  )}</p>`,
 			},
 			{
 				fieldname: "o_moi",
 				fieldtype: "Link",
 				options: "Storage Location",
-				label: __("Ô mới"),
+				label: __("New Bin"),
 				reqd: 1,
 				default: t.goi_y && t.goi_y !== t.o ? t.goi_y : null,
 				get_query: () => ({
@@ -119,9 +119,14 @@ function doi_o_tem(frm, t) {
 					),
 				}),
 			},
-			{ fieldname: "ly_do", fieldtype: "Small Text", label: __("Lý do"), reqd: t.o ? 1 : 0 },
+			{
+				fieldname: "ly_do",
+				fieldtype: "Small Text",
+				label: __("Reason"),
+				reqd: t.o ? 1 : 0,
+			},
 		],
-		primary_action_label: __("Lưu và in tem"),
+		primary_action_label: __("Save and Print Label"),
 		primary_action(v) {
 			frappe
 				.xcall(O_TEM_API + "doi_o_tren_tem", {
@@ -132,7 +137,7 @@ function doi_o_tem(frm, t) {
 				.then((kq) => {
 					d.hide();
 					frappe.show_alert({
-						message: __("Ô trên tem: {0}. Đang in tem mới.", [
+						message: __("Label bin: {0}. Printing a new label.", [
 							frappe.utils.escape_html(kq.ma_in_nhan),
 						]),
 						indicator: "green",

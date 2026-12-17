@@ -20,23 +20,23 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": _("Tài khoản"), "fieldname": "account", "fieldtype": "Data", "width": 180},
-		{"label": _("Ngày"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
+		{"label": _("Ledger Account"), "fieldname": "account", "fieldtype": "Data", "width": 180},
+		{"label": _("Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
 		{
-			"label": _("Số chứng từ"),
+			"label": _("Voucher No"),
 			"fieldname": "voucher_no",
 			"fieldtype": "Dynamic Link",
 			"options": "voucher_type",
 			"width": 150,
 		},
-		{"label": _("Diễn giải"), "fieldname": "remarks", "fieldtype": "Data", "width": 180},
-		{"label": _("Nguyên tệ"), "fieldname": "currency", "fieldtype": "Data", "width": 80},
-		{"label": _("PS Nợ (NT)"), "fieldname": "debit_nt", "fieldtype": "Float", "width": 110},
-		{"label": _("PS Có (NT)"), "fieldname": "credit_nt", "fieldtype": "Float", "width": 110},
-		{"label": _("Số dư (NT)"), "fieldname": "balance_nt", "fieldtype": "Float", "width": 110},
-		{"label": _("PS Nợ (VND)"), "fieldname": "debit_vnd", "fieldtype": "Currency", "width": 130},
-		{"label": _("PS Có (VND)"), "fieldname": "credit_vnd", "fieldtype": "Currency", "width": 130},
-		{"label": _("Số dư (VND)"), "fieldname": "balance_vnd", "fieldtype": "Currency", "width": 130},
+		{"label": _("Narration"), "fieldname": "remarks", "fieldtype": "Data", "width": 180},
+		{"label": _("Foreign Currency"), "fieldname": "currency", "fieldtype": "Data", "width": 80},
+		{"label": _("Debit (FC)"), "fieldname": "debit_nt", "fieldtype": "Float", "width": 110},
+		{"label": _("Credit (FC)"), "fieldname": "credit_nt", "fieldtype": "Float", "width": 110},
+		{"label": _("Balance (FC)"), "fieldname": "balance_nt", "fieldtype": "Float", "width": 110},
+		{"label": _("Debit (VND)"), "fieldname": "debit_vnd", "fieldtype": "Currency", "width": 130},
+		{"label": _("Credit (VND)"), "fieldname": "credit_vnd", "fieldtype": "Currency", "width": 130},
+		{"label": _("Balance (VND)"), "fieldname": "balance_vnd", "fieldtype": "Currency", "width": 130},
 	]
 
 
@@ -105,7 +105,7 @@ def _account_rows(filters, account, currency):
 		{
 			"account": account,
 			"currency": currency,
-			"remarks": _("Số dư đầu kỳ"),
+			"remarks": _("Opening Balance"),
 			"balance_nt": balance_nt,
 			"balance_vnd": balance_vnd,
 			"is_opening": 1,
@@ -134,7 +134,7 @@ def _account_rows(filters, account, currency):
 		{
 			"account": account,
 			"currency": currency,
-			"remarks": _("Số dư cuối kỳ"),
+			"remarks": _("Closing Balance"),
 			"balance_nt": balance_nt,
 			"balance_vnd": balance_vnd,
 			"is_closing": 1,

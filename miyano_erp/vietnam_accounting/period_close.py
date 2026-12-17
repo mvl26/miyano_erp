@@ -168,7 +168,11 @@ def _verify_closed(company, period_end):
 	balances = get_account_balances(company, EPOCH, str(period_end))
 	residual = flt(sum_closing_by_prefix(balances, INCOME_PREFIXES + EXPENSE_PREFIXES + ("9",)))
 	if abs(residual) >= 0.005:
-		frappe.throw(_("Kết chuyển 911 không cân: còn dư {0} trên các tài khoản loại 5–9").format(residual))  # noqa: RUF001
+		frappe.throw(
+			_(
+				"Closing transfer to account 911 is unbalanced: a balance of {0} remains on class 5-9 accounts"
+			).format(residual)
+		)
 
 
 def _lock_period(company, period, period_start, period_end):

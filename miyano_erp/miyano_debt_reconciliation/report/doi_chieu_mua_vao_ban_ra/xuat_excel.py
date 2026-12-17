@@ -87,7 +87,7 @@ def _nen(mau):
 
 def _kiem_quyen(filters):
 	if not frappe.get_doc("Report", REPORT).is_permitted():
-		frappe.throw(_("Bạn không có quyền xem báo cáo này."), frappe.PermissionError)
+		frappe.throw(_("You do not have permission to view this report."), frappe.PermissionError)
 	return frappe._dict(json.loads(filters) if isinstance(filters, str) else filters)
 
 
@@ -166,7 +166,8 @@ def dung_workbook(filters):
 		o.font, o.alignment, o.fill = chu_tieu_de_cot, giua, _nen(mau_cot(c))
 
 	tieu_de = ["STT", "KH", "Số HĐ đầu ra", *_TIEU_DE_KHOI[1:], "NCC", "Số HĐ đầu vào", *_TIEU_DE_KHOI[1:]]
-	tieu_de += [nhan for nhan, _f, _kieu, _rong in COT_DOI_CHIEU]
+	# Tệp gửi khách: tiêu đề tiếng Việt như cũ, dù người xuất đặt ngôn ngữ nào.
+	tieu_de += [_(nhan, lang="vi") for nhan, _f, _kieu, _rong in COT_DOI_CHIEU]
 	for c, t in enumerate(tieu_de, 1):
 		o = ws.cell(4, c, t)
 		o.font, o.alignment, o.border, o.fill = chu_tieu_de_cot, giua, vien, _nen(mau_cot(c))

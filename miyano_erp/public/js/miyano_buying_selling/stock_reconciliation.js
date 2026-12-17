@@ -121,7 +121,7 @@ frappe.ui.form.on("Stock Reconciliation", {
 		if (bad.length)
 			frappe.throw(
 				__(
-					"Kho văn phòng chỉ dùng cho đồ dùng văn phòng (nhóm KVP-01..04). Kiểm tra dòng {0}",
+					"The office warehouse is only for office supplies (groups KVP-01..04). Check row(s) {0}",
 					[bad.map((r) => r.idx).join(", ")]
 				)
 			);

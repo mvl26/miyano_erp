@@ -20,9 +20,9 @@ frappe.ui.form.on("Delivery Note", {
 
 		for (const doc of state.documents || []) {
 			frm.add_custom_button(
-				__("Mở {0}", [doc.name]),
+				__("Open {0}", [doc.name]),
 				() => frappe.set_route("Form", "Fast EInvoice Document", doc.name),
-				__("Hóa đơn điện tử")
+				__("E-Invoice")
 			);
 		}
 

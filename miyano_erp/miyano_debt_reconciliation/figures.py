@@ -55,7 +55,7 @@ def get_party_accounts(company, party_type, throw=True):
 
 	if not accounts and throw:
 		frappe.throw(
-			_("Công ty {0} chưa có tài khoản số {1} — kiểm tra Cài đặt đối chiếu công nợ.").format(
+			_("Company {0} has no account number {1} — check Debt Reconciliation Settings.").format(
 				company, number
 			)
 		)
@@ -142,11 +142,17 @@ def compute(party_type, g_open, d, c, opening_interest=0, interest_in_period=0):
 
 	errors = []
 	if l_open < 0 or l_period < 0:
-		errors.append(_("Lãi quá hạn không được âm."))
+		errors.append(_("Overdue interest cannot be negative."))
 	if l_open > 0 and g_open <= 0:
-		errors.append(_("Chỉ được nhập lãi quá hạn đầu kỳ khi dư đầu kỳ ở chiều còn nợ (D12)."))
+		errors.append(
+			_("Opening overdue interest can only be entered when the opening balance is still owed (D12).")
+		)
 	if l_period > 0 and flt(closing_before_interest, 0) <= 0:
-		errors.append(_("Chỉ được nhập lãi quá hạn phát sinh khi dư cuối kỳ ở chiều còn nợ (D12)."))
+		errors.append(
+			_(
+				"Overdue interest for the period can only be entered when the closing balance is still owed (D12)."
+			)
+		)
 
 	return frappe._dict(
 		opening_principal=abs(g_open),

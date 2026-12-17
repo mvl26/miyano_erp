@@ -16,6 +16,7 @@ Logic chép nguyên từ script gốc, kể cả các giá trị viết cứng (
 import json
 
 import frappe
+from frappe import _
 from frappe.utils import add_days, flt, get_datetime, getdate, now_datetime, time_diff_in_seconds, today
 
 # Nhắc khi NCC chưa phản hồi sau bấy nhiêu phút LÀM VIỆC kể từ lúc gửi email PO.
@@ -79,26 +80,24 @@ def chan_trung_tu_yeu_cau_vat_tu(doc, method=None):
 		lines = []
 		for po in dups:
 			info = frappe.db.get_value("Purchase Order", po, ["supplier_name", "docstatus"], as_dict=True)
-			st = "Nháp" if info.docstatus == 0 else "Đã duyệt"
+			st = (
+				_("Draft", context="Duplicate Purchase Order notice")
+				if info.docstatus == 0
+				else _("Approved", context="Duplicate Purchase Order notice")
+			)
 			codes = ", ".join(sorted(set(dups[po])))
 			lines.append(
-				"<li>Đã tạo Đơn mua hàng cho NCC <b>"
-				+ (info.supplier_name or "")
-				+ "</b>: <a href='/app/purchase-order/"
-				+ po
-				+ "'>"
-				+ po
-				+ "</a> ("
-				+ st
-				+ ") – mặt hàng: "
-				+ codes
+				"<li>"
+				+ _(
+					"Purchase Order already created for supplier <b>{0}</b>: <a href='/app/purchase-order/{1}'>{1}</a> ({2}) - items: {3}"
+				).format(info.supplier_name or "", po, st, codes)
 				+ "</li>"
 			)
 		frappe.throw(
-			"Không thể tạo trùng Đơn mua hàng từ Yêu cầu vật tư:<ul>"
-			+ "".join(lines)
-			+ "</ul>Hãy mở Đơn mua hàng đã có để chỉnh sửa, hoặc giảm số lượng cho đúng phần còn lại.",
-			title="Trùng Đơn mua hàng",
+			_(
+				"Cannot create a duplicate Purchase Order from the Material Request:<ul>{0}</ul>Open the existing Purchase Order to edit it, or reduce the quantity to match the remaining quantity."
+			).format("".join(lines)),
+			title=_("Duplicate Purchase Order"),
 		)
 
 
@@ -249,7 +248,7 @@ def miyano_mr_po_status(mr=None):
 	`override_whitelisted_methods`.
 	"""
 	if not mr or not frappe.get_list("Material Request", filters={"name": mr}, pluck="name"):
-		frappe.throw("Không có quyền xem Yêu cầu vật tư này")
+		frappe.throw(_("You do not have permission to view this Material Request"))
 
 	items = frappe.get_all(
 		"Material Request Item",

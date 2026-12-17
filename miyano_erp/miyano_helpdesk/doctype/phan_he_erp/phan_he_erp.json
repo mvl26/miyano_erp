@@ -17,7 +17,7 @@
    "fieldname": "ten_phan_he",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Tên phân hệ",
+   "label": "Module Name",
    "reqd": 1,
    "unique": 1
   },
@@ -25,19 +25,19 @@
    "fieldname": "mo_ta",
    "fieldtype": "Small Text",
    "in_list_view": 1,
-   "label": "Mô tả"
+   "label": "Description"
   },
   {
    "default": "0",
    "fieldname": "disabled",
    "fieldtype": "Check",
-   "label": "Ngừng sử dụng"
+   "label": "Disabled"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-07 10:00:00.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Miyano Helpdesk",
  "name": "Phan He ERP",
@@ -100,5 +100,6 @@
  "sort_order": "DESC",
  "states": [],
  "title_field": "ten_phan_he",
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }

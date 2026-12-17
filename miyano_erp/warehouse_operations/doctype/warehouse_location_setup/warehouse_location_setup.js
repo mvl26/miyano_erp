@@ -3,16 +3,16 @@ frappe.ui.form.on("Warehouse Location Setup", {
 		if (frm.is_new()) return;
 
 		if (frm.doc.trang_thai === "Chưa bật") {
-			frm.add_custom_button("Xem trước chuyển đổi", () => xem_truoc(frm));
+			frm.add_custom_button(__("Preview Conversion"), () => xem_truoc(frm));
 		}
 		if (frm.doc.trang_thai === "Đang bật") {
-			frm.add_custom_button("Tắt quản lý vị trí", () =>
-				goi(frm, "tat", "Đã tắt quản lý vị trí.")
+			frm.add_custom_button(__("Disable Location Management"), () =>
+				goi(frm, "tat", __("Location management disabled."))
 			);
-			frm.add_custom_button("Đồng bộ lại", () => goi(frm, "dong_bo_lai", "Đã đồng bộ lại."));
+			frm.add_custom_button(__("Resync"), () => goi(frm, "dong_bo_lai", __("Resynced.")));
 		}
 		if (["Đã tắt", "Cần đồng bộ lại"].includes(frm.doc.trang_thai)) {
-			frm.add_custom_button("Đồng bộ lại", () => goi(frm, "dong_bo_lai", "Đã đồng bộ lại."));
+			frm.add_custom_button(__("Resync"), () => goi(frm, "dong_bo_lai", __("Resynced.")));
 		}
 	},
 });
@@ -28,11 +28,15 @@ function xem_truoc(frm) {
 				.map((c) => `<li>${frappe.utils.escape_html(c)}</li>`)
 				.join("");
 			frappe.confirm(
-				`<p>Sẽ ghi <b>${k.so_dong}</b> dòng sổ cho <b>${k.so_mat_hang}</b> mặt hàng,
-				 <b>${k.so_lo}</b> lô — tất cả vào ô "Chưa xếp vị trí".</p>
-				 ${canh_bao ? `<ul>${canh_bao}</ul>` : ""}
-				 <p>Bật quản lý vị trí cho kho này?</p>`,
-				() => goi(frm, "bat", "Đã bật quản lý vị trí.")
+				__(
+					'<p>This will post <b>{0}</b> ledger entries for <b>{1}</b> items, <b>{2}</b> batches — all into the "Unassigned" bin.</p>',
+					[k.so_dong, k.so_mat_hang, k.so_lo]
+				) +
+					(canh_bao ? `<ul>${canh_bao}</ul>` : "") +
+					"<p>" +
+					__("Enable location management for this warehouse?") +
+					"</p>",
+				() => goi(frm, "bat", __("Location management enabled."))
 			);
 		},
 	});

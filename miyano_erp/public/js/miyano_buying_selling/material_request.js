@@ -101,7 +101,7 @@ frappe.ui.form.on("Material Request", {
 			!["Stopped", "Received"].includes(frm.doc.status)
 		) {
 			frm.add_custom_button(
-				__("Tạo hóa đơn mua (đồ dùng VP)"),
+				__("Create Purchase Invoice (Office Supplies)"),
 				() => {
 					frappe
 						.new_doc("Purchase Invoice", {
@@ -142,7 +142,7 @@ frappe.ui.form.on("Material Request", {
 									f.refresh_field("items");
 									frappe.show_alert({
 										message: __(
-											"Đã lấy mặt hàng từ {0}. Chọn nhà cung cấp và nhập đơn giá theo hóa đơn.",
+											"Fetched items from {0}. Select a supplier and enter the rates from the invoice.",
 											[frm.doc.name]
 										),
 										indicator: "blue",
@@ -151,7 +151,7 @@ frappe.ui.form.on("Material Request", {
 							}, 250);
 						});
 				},
-				__("Tạo")
+				__("Create")
 			);
 		}
 	},
@@ -216,7 +216,8 @@ frappe.ui.form.on("Material Request", {
 				});
 				if (!list.length) return;
 				frm.dashboard.set_headline_alert(
-					"Đã tạo Đơn mua hàng cho NCC: " +
+					__("Purchase Orders created for suppliers:") +
+						" " +
 						list
 							.map(function (p) {
 								return (
@@ -227,7 +228,9 @@ frappe.ui.form.on("Material Request", {
 									"'>" +
 									p.name +
 									"</a>" +
-									(p.docstatus === 0 ? " – Nháp" : "") +
+									(p.docstatus === 0
+										? " – " + __("Draft", null, "Purchase Order status")
+										: "") +
 									")"
 								);
 							})
@@ -244,7 +247,7 @@ function miyano_po_dialog(frm) {
 		.then(function (r) {
 			const rows = r.message || [];
 			const d = new frappe.ui.Dialog({
-				title: "Tạo Đơn mua hàng theo NCC",
+				title: __("Create Purchase Orders by Supplier"),
 				size: "large",
 				fields: [{ fieldtype: "HTML", fieldname: "t" }],
 			});
@@ -259,7 +262,9 @@ function miyano_po_dialog(frm) {
 									"'>" +
 									p.name +
 									"</a> <span class='text-muted'>(" +
-									(p.docstatus === 0 ? "Nháp" : "Đã duyệt") +
+									(p.docstatus === 0
+										? __("Draft")
+										: __("Approved", null, "miyano_erp")) +
 									")</span>"
 								);
 							})
@@ -269,24 +274,24 @@ function miyano_po_dialog(frm) {
 							? "<button class='btn btn-xs btn-primary' data-i='" +
 							  i +
 							  "'>" +
-							  (x.pos.length ? "Tạo ĐMH phần còn lại" : "Tạo ĐMH") +
+							  (x.pos.length
+									? __("Create PO for Remaining Items")
+									: __("Create PO")) +
 							  "</button>"
-							: "<span class='indicator-pill green'>Đã tạo đủ</span>";
+							: __("<span class='indicator-pill green'>Fully Ordered</span>");
 					const name = x.supplier
 						? "<b>" +
 						  frappe.utils.escape_html(x.supplier) +
 						  "</b><br><small class='text-muted'>" +
 						  frappe.utils.escape_html(x.supplier_name || "") +
 						  "</small>"
-						: "<i>Chưa gán NCC cho mặt hàng</i>";
+						: __("<i>No supplier assigned to the items</i>");
 					return (
 						"<tr><td>" +
 						name +
 						"</td><td>" +
-						x.done +
-						"/" +
-						x.total +
-						" mặt hàng</td><td>" +
+						__("{0}/{1} items", [x.done, x.total]) +
+						"</td><td>" +
 						pos +
 						"</td><td>" +
 						action +
@@ -295,10 +300,14 @@ function miyano_po_dialog(frm) {
 				})
 				.join("");
 			d.fields_dict.t.$wrapper.html(
-				"<table class='table table-bordered'><thead><tr><th>NCC</th><th>Đã đặt</th><th>Đơn mua hàng</th><th></th></tr></thead><tbody>" +
+				__(
+					"<table class='table table-bordered'><thead><tr><th>Supplier</th><th>Ordered</th><th>Purchase Order</th><th></th></tr></thead><tbody>"
+				) +
 					body +
 					"</tbody></table>" +
-					"<div class='text-muted small'>Mặt hàng đã đặt đủ số lượng sẽ không được đưa vào Đơn mua hàng mới. Hệ thống chặn lưu nếu tạo trùng (kể cả với đơn Nháp).</div>"
+					__(
+						"<div class='text-muted small'>Items already ordered in full are not added to a new Purchase Order. The system blocks saving a duplicate (including against Draft orders).</div>"
+					)
 			);
 			d.$wrapper.on("click", "button[data-i]", function (e) {
 				const x = rows[e.currentTarget.dataset.i];

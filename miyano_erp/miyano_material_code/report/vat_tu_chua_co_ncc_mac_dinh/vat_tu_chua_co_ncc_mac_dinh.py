@@ -20,33 +20,38 @@ def get_columns():
 	return [
 		{
 			"fieldname": "item_code",
-			"label": _("Mã vật tư (Item Code)"),
+			"label": _("Material Code (Item Code)"),
 			"fieldtype": "Link",
 			"options": "Item",
 			"width": 220,
 		},
-		{"fieldname": "item_name", "label": _("Tên vật tư (Item Name)"), "fieldtype": "Data", "width": 280},
+		{
+			"fieldname": "item_name",
+			"label": _("Material Name (Item Name)"),
+			"fieldtype": "Data",
+			"width": 280,
+		},
 		{
 			"fieldname": "item_group",
-			"label": _("Nhóm hàng (Item Group)"),
+			"label": _("Product Group (Item Group)"),
 			"fieldtype": "Link",
 			"options": "Item Group",
 			"width": 160,
 		},
 		{
 			"fieldname": "brand",
-			"label": _("Thương hiệu (Brand)"),
+			"label": _("Item Brand (Brand)"),
 			"fieldtype": "Link",
 			"options": "Brand",
 			"width": 140,
 		},
 		{
 			"fieldname": "supplier_rows",
-			"label": _("Số dòng NCC (Supplier Items)"),
+			"label": _("Supplier Items Rows"),
 			"fieldtype": "Int",
 			"width": 110,
 		},
-		{"fieldname": "reason", "label": _("Việc cần làm"), "fieldtype": "Data", "width": 300},
+		{"fieldname": "reason", "label": _("Action Required"), "fieldtype": "Data", "width": 300},
 	]
 
 
@@ -82,9 +87,9 @@ def get_data(filters):
 			continue
 		item.supplier_rows = supplier_rows.get(item.item_code, 0)
 		item.reason = (
-			_("Nhiều NCC, chưa chọn NCC mặc định")
+			_("Multiple suppliers, no Default Supplier selected")
 			if item.supplier_rows
-			else _("Chưa khai NCC ở bảng Supplier Items")
+			else _("No supplier in the Supplier Items table")
 		)
 		data.append(item)
 	return data

@@ -11,9 +11,13 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from miyano_erp.dich import N_
 from miyano_erp.vietnam_accounting.utils import get_account_balances, sum_movement_by_prefix
 
-VERIFY_NOTE = _("⚠️ Bản nháp — Mã số theo Thông tư 99/2025/TT-BTC cần kế toán kiểm tra trước khi nộp.")
+# Dịch lúc chạy: _() ở cấp module chỉ dịch một lần theo ngôn ngữ của lần nạp đầu.
+VERIFY_NOTE = N_(
+	"⚠️ Draft — The codes under Circular 99/2025/TT-BTC must be checked by an accountant before filing."
+)
 
 # (mã số, chỉ tiêu, kind, spec)
 #   income  -> credit-net movement of the prefixes  (= -Σ(debit-credit))
@@ -21,44 +25,56 @@ VERIFY_NOTE = _("⚠️ Bản nháp — Mã số theo Thông tư 99/2025/TT-BTC 
 #   memo    -> fixed value (needs a dedicated sub-account to populate)
 #   formula -> function of previously computed mã số values
 B02_LINES = [
-	("01", "Doanh thu bán hàng và cung cấp dịch vụ", "income", ["511"]),
-	("02", "Các khoản giảm trừ doanh thu", "expense", ["521"]),
-	("10", "Doanh thu thuần về bán hàng và cung cấp dịch vụ", "formula", lambda v: v["01"] - v["02"]),
-	("11", "Giá vốn hàng bán", "expense", ["632"]),
-	("20", "Lợi nhuận gộp về bán hàng và cung cấp dịch vụ", "formula", lambda v: v["10"] - v["11"]),
-	("21", "Doanh thu hoạt động tài chính", "income", ["515"]),
-	("22", "Chi phí tài chính", "expense", ["635"]),
-	("23", "     Trong đó: Chi phí lãi vay", "memo", 0.0),
-	("25", "Chi phí bán hàng", "expense", ["641"]),
-	("26", "Chi phí quản lý doanh nghiệp", "expense", ["642"]),
+	("01", N_("Revenue from sales of goods and rendering of services"), "income", ["511"]),
+	("02", N_("Revenue deductions"), "expense", ["521"]),
+	(
+		"10",
+		N_("Net revenue from sales of goods and rendering of services"),
+		"formula",
+		lambda v: v["01"] - v["02"],
+	),
+	("11", N_("Cost of goods sold"), "expense", ["632"]),
+	(
+		"20",
+		N_("Gross profit from sales of goods and rendering of services"),
+		"formula",
+		lambda v: v["10"] - v["11"],
+	),
+	("21", N_("Financial income"), "income", ["515"]),
+	("22", N_("Financial expenses"), "expense", ["635"]),
+	("23", N_("Of which: Interest expense"), "memo", 0.0),
+	("25", N_("Selling expenses"), "expense", ["641"]),
+	("26", N_("General and administrative expenses"), "expense", ["642"]),
 	(
 		"30",
-		"Lợi nhuận thuần từ hoạt động kinh doanh",
+		N_("Net operating profit"),
 		"formula",
 		lambda v: v["20"] + v["21"] - v["22"] - v["25"] - v["26"],
 	),
-	("31", "Thu nhập khác", "income", ["711"]),
-	("32", "Chi phí khác", "expense", ["811"]),
-	("40", "Lợi nhuận khác", "formula", lambda v: v["31"] - v["32"]),
-	("50", "Tổng lợi nhuận kế toán trước thuế", "formula", lambda v: v["30"] + v["40"]),
-	("51", "Chi phí thuế TNDN hiện hành", "expense", ["8211"]),
-	("52", "Chi phí thuế TNDN hoãn lại", "expense", ["8212"]),
-	("60", "Lợi nhuận sau thuế thu nhập doanh nghiệp", "formula", lambda v: v["50"] - v["51"] - v["52"]),
+	("31", N_("Other income"), "income", ["711"]),
+	("32", N_("Other expenses"), "expense", ["811"]),
+	("40", N_("Other profit"), "formula", lambda v: v["31"] - v["32"]),
+	("50", N_("Total accounting profit before tax"), "formula", lambda v: v["30"] + v["40"]),
+	("51", N_("Current corporate income tax expense"), "expense", ["8211"]),
+	("52", N_("Deferred corporate income tax expense"), "expense", ["8212"]),
+	("60", N_("Profit after corporate income tax"), "formula", lambda v: v["50"] - v["51"] - v["52"]),
 ]
+# Dòng "Trong đó" thụt vào như mẫu B02 (khoảng trắng ngoài _()).
+THUT_DONG = {"23": "     "}
 
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
 	columns = get_columns()
 	data = get_data(filters)
-	return columns, data, VERIFY_NOTE
+	return columns, data, _(VERIFY_NOTE)
 
 
 def get_columns():
 	return [
-		{"label": _("Chỉ tiêu"), "fieldname": "chi_tieu", "fieldtype": "Data", "width": 420},
-		{"label": _("Mã số"), "fieldname": "ma_so", "fieldtype": "Data", "width": 80},
-		{"label": _("Số tiền"), "fieldname": "so_tien", "fieldtype": "Currency", "width": 180},
+		{"label": _("Line Item"), "fieldname": "chi_tieu", "fieldtype": "Data", "width": 420},
+		{"label": _("Line Code"), "fieldname": "ma_so", "fieldtype": "Data", "width": 80},
+		{"label": _("Amount"), "fieldname": "so_tien", "fieldtype": "Currency", "width": 180},
 	]
 
 
@@ -79,5 +95,5 @@ def get_data(filters):
 		else:
 			val = spec(values)
 		values[ma_so] = val
-		data.append({"chi_tieu": chi_tieu, "ma_so": ma_so, "so_tien": val})
+		data.append({"chi_tieu": THUT_DONG.get(ma_so, "") + _(chi_tieu), "ma_so": ma_so, "so_tien": val})
 	return data

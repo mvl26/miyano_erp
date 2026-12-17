@@ -93,9 +93,7 @@ class BatchEntry(Document):
 		if trang_thai != 0:
 			frappe.throw(
 				_(
-					"Phiếu nhập {0} đã duyệt nên không gắn được số lô nữa. Phải nhập lô "
-					"TRƯỚC rồi mới duyệt phiếu nhập — duyệt trước thì ERPNext đã tự sinh "
-					"số lô máy và số lô của nhà cung cấp mất luôn."
+					"Purchase Receipt {0} is already submitted, so batch numbers can no longer be attached. Batches must be entered BEFORE the Purchase Receipt is submitted — if it is submitted first, ERPNext auto-generates system batch numbers and the supplier's batch numbers are lost."
 				).format(self.phieu_nhap)
 			)
 
@@ -118,14 +116,14 @@ class BatchEntry(Document):
 		for d in self.items:
 			if d.dong_phieu_nhap not in hop_le:
 				frappe.throw(
-					_("Dòng {0}: dòng hàng không thuộc phiếu nhập {1}.").format(d.idx, self.phieu_nhap)
+					_("Row {0}: the item row does not belong to Purchase Receipt {1}.").format(
+						d.idx, self.phieu_nhap
+					)
 				)
 			if d.dong_phieu_nhap in da_thay:
 				frappe.throw(
 					_(
-						"Dòng {0}: mỗi dòng phiếu nhập chỉ nhận MỘT số lô. Hàng về hai lô "
-						"thì tách dòng trên phiếu nhập — tách rồi số lượng theo từng lô "
-						"cũng đúng luôn trên chứng từ."
+						"Row {0}: each Purchase Receipt row takes only ONE batch number. If the goods arrive in two batches, split the row on the Purchase Receipt — once split, the quantity per batch is also correct on the document."
 					).format(d.idx)
 				)
 			da_thay.add(d.dong_phieu_nhap)
@@ -154,8 +152,7 @@ class BatchEntry(Document):
 			if be_khac:
 				frappe.throw(
 					_(
-						"Dòng {0}: dòng hàng này đã được phiếu nhập lô {1} (đã duyệt) khai "
-						"số lô rồi. Huỷ {1} trước nếu muốn khai lại."
+						"Row {0}: this item row already has its batch number declared by Batch Entry {1} (submitted). Cancel {1} first if you want to declare it again."
 					).format(d.idx, be_khac)
 				)
 
@@ -163,7 +160,7 @@ class BatchEntry(Document):
 		for d in self.items:
 			d.so_lo = (d.so_lo or "").strip()
 			if not d.so_lo:
-				frappe.throw(_("Dòng {0}: chưa có số lô.").format(d.idx))
+				frappe.throw(_("Row {0}: batch number is missing.").format(d.idx))
 			# Không còn kiểm ký tự/độ dài theo mã vạch, cũng không chặn số lô đã
 			# thuộc mặt hàng khác (spec tách số lô 19/10/2026): mã vạch giờ in MÃ
 			# LÔ tự sinh, còn số lô NCC được trùng giữa các mặt hàng — hai mặt hàng
@@ -173,7 +170,9 @@ class BatchEntry(Document):
 		for d in self.items:
 			if d.ngay_san_xuat and d.hsd and d.hsd < d.ngay_san_xuat:
 				frappe.throw(
-					_("Dòng {0}: hạn dùng {1} trước ngày sản xuất {2}.").format(d.idx, d.hsd, d.ngay_san_xuat)
+					_("Row {0}: expiry date {1} is before manufacturing date {2}.").format(
+						d.idx, d.hsd, d.ngay_san_xuat
+					)
 				)
 
 	def on_submit(self):
@@ -258,8 +257,7 @@ class BatchEntry(Document):
 			if len(ds) > 1:
 				frappe.throw(
 					_(
-						"Dòng {0}: mặt hàng {1} có {2} lô cùng số lô '{3}' ({4}) — không biết "
-						"dùng lô nào. Báo quản trị gộp hoặc sửa các lô đó trước."
+						"Row {0}: item {1} has {2} batches with the same batch number '{3}' ({4}) — there is no way to tell which one to use. Ask an administrator to merge or fix those batches first."
 					).format(d.idx, d.vat_tu, len(ds), d.so_lo, ", ".join(ds))
 				)
 			if ds:
@@ -280,8 +278,7 @@ class BatchEntry(Document):
 		if trang_thai == 1:
 			frappe.throw(
 				_(
-					"Phiếu nhập {0} đã duyệt nên không huỷ phiếu nhập lô được. Tồn đã ghi "
-					"theo lô rồi — muốn gỡ thì huỷ chính phiếu nhập."
+					"Purchase Receipt {0} is submitted, so the Batch Entry cannot be cancelled. Stock has already been posted by batch — to undo it, cancel the Purchase Receipt itself."
 				).format(self.phieu_nhap)
 			)
 

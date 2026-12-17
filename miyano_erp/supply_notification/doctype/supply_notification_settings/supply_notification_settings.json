@@ -33,21 +33,21 @@
   {
    "fieldname": "global_section",
    "fieldtype": "Section Break",
-   "label": "Toàn cục"
+   "label": "Global"
   },
   {
    "default": "1",
-   "description": "Tắt công tắc này thì không điểm nào gửi gì, kể cả nút Thủ công.",
+   "description": "When this switch is off, no point sends anything, including the Manual buttons.",
    "fieldname": "enabled",
    "fieldtype": "Check",
-   "label": "Bật tính năng thông báo"
+   "label": "Enable Notifications"
   },
   {
    "default": "0",
-   "description": "Khi bật, MỌI email (nội bộ và gửi NCC/khách) chuyển về địa chỉ thử bên cạnh, tiêu đề ghi rõ email gốc. Dùng khi nghiệm thu để không gửi nhầm đối tác thật.",
+   "description": "When enabled, ALL emails (internal and to suppliers/customers) are redirected to the test address next to it, with the original email address shown in the subject. Use during acceptance testing so nothing is sent to real parties by mistake.",
    "fieldname": "test_mode",
    "fieldtype": "Check",
-   "label": "Chế độ thử"
+   "label": "Test Mode"
   },
   {
    "fieldname": "column_break_global",
@@ -55,10 +55,10 @@
   },
   {
    "depends_on": "test_mode",
-   "description": "Mọi thư trong chế độ thử về địa chỉ này.",
+   "description": "All emails in test mode go to this address.",
    "fieldname": "test_email",
    "fieldtype": "Data",
-   "label": "Email nhận thư thử",
+   "label": "Test Recipient Email",
    "options": "Email"
   },
   {
@@ -68,54 +68,54 @@
   },
   {
    "default": "[SupplyCore]",
-   "description": "Điền sẵn vào điểm thông báo mới. Sửa ở đây không đổi các điểm đã tạo.",
+   "description": "Pre-filled into new notification points. Changing it here does not change points already created.",
    "fieldname": "default_subject_prefix",
    "fieldtype": "Data",
-   "label": "Tiền tố tiêu đề mặc định"
+   "label": "Default Subject Prefix"
   },
   {
    "default": "50",
-   "description": "Bảng mặt hàng trong email chỉ liệt kê tối đa số dòng này, phần còn lại ghi chú \"và N dòng nữa\".",
+   "description": "The item table in emails lists at most this many rows; the rest are noted as \"and N more rows\".",
    "fieldname": "max_item_rows",
    "fieldtype": "Int",
-   "label": "Số dòng tối đa của bảng mặt hàng"
+   "label": "Max Item Table Rows"
   },
   {
    "fieldname": "column_break_email",
    "fieldtype": "Column Break"
   },
   {
-   "description": "Mẫu dùng chung được chèn vào cuối mọi email nội bộ.",
+   "description": "Shared snippet inserted at the end of every internal email.",
    "fieldname": "internal_footer_snippet",
    "fieldtype": "Link",
-   "label": "Chân email nội bộ",
+   "label": "Internal Email Footer",
    "options": "Supply Notification Snippet"
   },
   {
-   "description": "Mẫu dùng chung được chèn vào cuối mọi email gửi NCC/khách.",
+   "description": "Shared snippet inserted at the end of every email sent to suppliers/customers.",
    "fieldname": "external_footer_snippet",
    "fieldtype": "Link",
-   "label": "Chân email gửi ra ngoài",
+   "label": "External Email Footer",
    "options": "Supply Notification Snippet"
   },
   {
    "fieldname": "inapp_section",
    "fieldtype": "Section Break",
-   "label": "Thông báo trong hệ thống"
+   "label": "In-App Notifications"
   },
   {
    "default": "alert",
-   "description": "Âm báo khi có thông báo mới. Người dùng bật \"Tắt tiếng\" trong hồ sơ thì vẫn im lặng.",
+   "description": "Sound played when a new notification arrives. Users who turn on \"Mute Sounds\" in their profile still hear nothing.",
    "fieldname": "sound",
    "fieldtype": "Select",
-   "label": "Âm báo",
+   "label": "Notification Sound",
    "options": "alert\nchime\nclick\nemail\nsubmit\nerror\ncancel\ndelete"
   },
   {
    "default": "10",
    "fieldname": "toast_seconds",
    "fieldtype": "Int",
-   "label": "Thời gian hiện thông báo nổi (giây)"
+   "label": "Pop-up Notification Duration (Seconds)"
   },
   {
    "fieldname": "column_break_inapp",
@@ -123,34 +123,34 @@
   },
   {
    "default": "3",
-   "description": "Nhiều thông báo liên tiếp chỉ kêu một lần trong khoảng này.",
+   "description": "Several notifications in a row play the sound only once within this interval.",
    "fieldname": "sound_debounce_seconds",
    "fieldtype": "Int",
-   "label": "Khoảng chống dội âm báo (giây)"
+   "label": "Sound Debounce Interval (Seconds)"
   },
   {
    "fieldname": "reminder_section",
    "fieldtype": "Section Break",
-   "label": "Nhắc theo ngày"
+   "label": "Date Reminders"
   },
   {
    "default": "8",
-   "description": "Giờ chạy hằng ngày, dùng chung cho mọi điểm nhắc theo ngày (0–23). Đổi giờ có hiệu lực ngay, không cần deploy.",
+   "description": "Hour of the daily run, shared by all date reminder points (0–23). A change takes effect immediately; no deploy is needed.",
    "fieldname": "reminder_hour",
    "fieldtype": "Int",
-   "label": "Giờ chạy hằng ngày"
+   "label": "Daily Run Hour"
   },
   {
    "fieldname": "safety_section",
    "fieldtype": "Section Break",
-   "label": "An toàn và nhật ký"
+   "label": "Safety and Logs"
   },
   {
    "default": "200",
-   "description": "Một điểm gửi vượt số thư này trong một giờ thì tự tạm dừng và báo quản trị. Để 0 nếu không giới hạn.",
+   "description": "A point that sends more than this many emails in one hour is paused automatically and the administrator is notified. Set to 0 for no limit.",
    "fieldname": "hourly_email_cap",
    "fieldtype": "Int",
-   "label": "Trần số thư mỗi điểm mỗi giờ"
+   "label": "Hourly Email Cap per Point"
   },
   {
    "fieldname": "column_break_safety",
@@ -158,17 +158,17 @@
   },
   {
    "default": "180",
-   "description": "Nhật ký của các điểm tự động giữ bao nhiêu ngày.",
+   "description": "How many days to keep the logs of automatic points.",
    "fieldname": "auto_log_retention_days",
    "fieldtype": "Int",
-   "label": "Giữ nhật ký tự động (ngày)"
+   "label": "Automatic Log Retention (Days)"
   },
   {
    "default": "0",
-   "description": "Nhật ký của các lần bấm nút Thủ công. Để 0 là giữ vĩnh viễn.",
+   "description": "Logs of Manual button clicks. Set to 0 to keep them forever.",
    "fieldname": "manual_log_retention_days",
    "fieldtype": "Int",
-   "label": "Giữ nhật ký thủ công (ngày)"
+   "label": "Manual Log Retention (Days)"
   }
  ],
  "index_web_pages_for_search": 1,

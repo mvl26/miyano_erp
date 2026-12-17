@@ -17,6 +17,8 @@ import frappe
 from frappe import _
 from frappe.utils import split_emails, validate_email_address
 
+from miyano_erp.dich import N_
+
 #: Hai tài khoản hệ thống không bao giờ là người nhận nghiệp vụ.
 SYSTEM_USERS = ("Administrator", "Guest")
 
@@ -28,12 +30,12 @@ SOURCE_DOC_FIELD = "doc_field"
 SOURCE_TRIGGER = "trigger"
 
 SOURCE_LABELS = {
-	SOURCE_DEPARTMENT: "phòng ban",
-	SOURCE_USER: "đích danh",
-	SOURCE_GROUP: "nhóm",
-	SOURCE_OWNER: "người tạo chứng từ",
-	SOURCE_DOC_FIELD: "trường trên chứng từ",
-	SOURCE_TRIGGER: "người bấm gửi",
+	SOURCE_DEPARTMENT: N_("department"),
+	SOURCE_USER: N_("named user"),
+	SOURCE_GROUP: N_("group"),
+	SOURCE_OWNER: N_("document creator"),
+	SOURCE_DOC_FIELD: N_("document field"),
+	SOURCE_TRIGGER: N_("user who clicked send"),
 }
 
 OPT_OUT_DOCTYPE = "Supply Notification Opt Out"
@@ -163,7 +165,7 @@ def describe_group(group) -> dict:
 		"recipients": [dict(row) for row in filter_valid(users)],
 		"fixed_emails": split_emails(group.fixed_emails or ""),
 		"warnings": [
-			_("{0} nhân viên chưa gắn tài khoản nên không nhận được: {1}").format(
+			_("{0} employees have no linked user account and will not receive it: {1}").format(
 				len(missing), ", ".join(missing[:10])
 			)
 			for missing in [employees_without_user([row.department for row in (group.departments or [])])]
@@ -356,7 +358,7 @@ def external_emails(point, doc=None) -> tuple[list[str], str]:
 
 	emails = _unique_emails(emails)
 	if not emails:
-		return [], _("Chứng từ và đối tác chưa có email liên hệ.")
+		return [], _("Neither the document nor the party has a contact email.")
 
 	return emails, ""
 
@@ -418,33 +420,33 @@ def preview_for(point, doc=None, triggered_by: str | None = None) -> dict:
 
 	warnings = []
 	if not point.get("enabled"):
-		warnings.append(_("Điểm thông báo đang tắt — sẽ không gửi gì."))
+		warnings.append(_("The notification point is disabled — nothing will be sent."))
 
 	if not (point.get("send_email") or point.get("send_inapp") or point.get("notify_external")):
-		warnings.append(_("Chưa bật kênh gửi nào."))
+		warnings.append(_("No sending channel is enabled."))
 
 	department_names = [row.department for row in (point.get("departments") or [])]
 	missing = employees_without_user(department_names)
 	if missing:
 		warnings.append(
-			_("{0} nhân viên thuộc phòng ban đã chọn chưa gắn tài khoản nên không nhận được: {1}").format(
-				len(missing), ", ".join(sorted(missing)[:10])
-			)
+			_(
+				"{0} employees in the selected departments have no linked user account and will not receive it: {1}"
+			).format(len(missing), ", ".join(sorted(missing)[:10]))
 		)
 
 	dropped = sorted(all_users - {row.name for row in resolved.users} - set(SYSTEM_USERS))
 	if dropped:
 		warnings.append(
-			_("Bỏ qua tài khoản đã khoá, không có email, hoặc đã tự tắt điểm này: {0}").format(
-				", ".join(dropped)
-			)
+			_(
+				"Skipped accounts that are disabled, have no email, or have opted out of this point: {0}"
+			).format(", ".join(dropped))
 		)
 
 	if department_names and not sources[SOURCE_DEPARTMENT]:
-		warnings.append(_("Không tìm được nhân viên nào đang làm việc trong các phòng ban đã chọn."))
+		warnings.append(_("No active employees found in the selected departments."))
 
 	if not resolved.users and not resolved.emails and not resolved.external:
-		warnings.append(_("Chưa có người nhận nào — thông báo sẽ không đến ai."))
+		warnings.append(_("There are no recipients — the notification will not reach anyone."))
 
 	warnings.extend(resolved.notes)
 
@@ -454,7 +456,7 @@ def preview_for(point, doc=None, triggered_by: str | None = None) -> dict:
 				"user": row.name,
 				"full_name": row.full_name,
 				"email": row.email,
-				"sources": [SOURCE_LABELS.get(s, s) for s in resolved.sources.get(row.name, [])],
+				"sources": [_(SOURCE_LABELS.get(s, s)) for s in resolved.sources.get(row.name, [])],
 			}
 			for row in resolved.users
 		],

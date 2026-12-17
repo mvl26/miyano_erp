@@ -25,11 +25,11 @@
   {
    "columns": 1,
    "default": "1",
-   "description": "Tính chất dòng hàng — 1 = Hàng hóa / dịch vụ · 2 = Khuyến mại · 3 = Chiết khấu · 4 = Ghi chú · 5 = Hàng đặc trưng.",
+   "description": "Line type — 1 = Goods / services · 2 = Promotion · 3 = Discount · 4 = Note line · 5 = Special goods.",
    "fieldname": "process_type",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Tính chất",
+   "label": "Line Type",
    "options": "1\n2\n3\n4\n5",
    "reqd": 1
   },
@@ -38,27 +38,27 @@
    "fieldname": "item_code",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Mã hàng",
+   "label": "Item No.",
    "length": 32,
    "options": "Item",
-   "description": "Chọn từ danh mục hàng hóa; tên hàng và ĐVT tự điền theo hồ sơ Item."
+   "description": "Select from the item list; the item name and UOM are filled in from the Item record."
   },
   {
    "columns": 3,
    "fieldname": "item_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Tên hàng hóa, dịch vụ",
+   "label": "Goods/Service Name",
    "length": 500,
    "reqd": 1
   },
   {
    "columns": 1,
-   "description": "Tên đơn vị tính tiếng Việt (Cái, Chiếc, Bộ, Hộp…).",
+   "description": "UOM name in Vietnamese (Cái, Chiếc, Bộ, Hộp…).",
    "fieldname": "uom",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "ĐVT",
+   "label": "Measurement Unit",
    "length": 16,
    "reqd": 1
   },
@@ -66,14 +66,14 @@
    "default": "0",
    "fieldname": "is_promotion",
    "fieldtype": "Check",
-   "label": "Hàng khuyến mại"
+   "label": "Promotional Item"
   },
   {
    "columns": 1,
    "fieldname": "qty",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Số lượng",
+   "label": "Qty",
    "reqd": 1
   },
   {
@@ -81,16 +81,16 @@
    "fieldname": "price",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Đơn giá",
+   "label": "Unit Price",
    "options": "currency"
   },
   {
    "columns": 1,
-   "description": "= Số lượng × Đơn giá − chiết khấu (ReleaseType = 1).",
+   "description": "= Qty × Unit Price − discount (ReleaseType = 1).",
    "fieldname": "amount",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Thành tiền",
+   "label": "Amount",
    "options": "currency",
    "precision": "0",
    "read_only": 1
@@ -98,30 +98,30 @@
   {
    "fieldname": "discount_rate",
    "fieldtype": "Float",
-   "label": "Tỷ lệ chiết khấu (%)"
+   "label": "Discount Rate (%)"
   },
   {
-   "description": "Nhập Tỷ lệ chiết khấu thì ô này do hệ thống tính.",
+   "description": "If Discount Rate is entered, this field is calculated by the system.",
    "fieldname": "discount_amount",
    "fieldtype": "Currency",
-   "label": "Tiền chiết khấu",
+   "label": "Discount Amount",
    "options": "currency",
    "precision": "0"
   },
   {
    "columns": 1,
-   "description": "0 · 5 · 8 · 10 · -1 KCT · -2 KKKNT · -8 KHAC · -9 không ghi",
+   "description": "0 · 5 · 8 · 10 · -1 KCT · -2 KKKNT · -8 KHAC · -9 not stated",
    "fieldname": "tax_rate",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Thuế suất",
+   "label": "Tax Rate",
    "options": "0\n5\n8\n10\n-1\n-2\n-8\n-9",
    "reqd": 1
   },
   {
    "fieldname": "tax_amount",
    "fieldtype": "Currency",
-   "label": "Tiền thuế GTGT",
+   "label": "VAT Amount",
    "options": "currency",
    "precision": "0",
    "read_only": 1
@@ -129,13 +129,13 @@
   {
    "fieldname": "note",
    "fieldtype": "Data",
-   "label": "Ghi chú"
+   "label": "Note"
   },
   {
-   "description": "Tùy chọn. Chỉ đưa thẻ LineNumber vào payload khi thực sự dùng.",
+   "description": "Optional. The LineNumber tag is included in the payload only when actually used.",
    "fieldname": "line_number",
    "fieldtype": "Int",
-   "label": "Số thứ tự dòng"
+   "label": "Line Number"
   }
  ],
  "index_web_pages_for_search": 1,

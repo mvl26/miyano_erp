@@ -20,6 +20,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, formatdate, getdate, nowdate
 
+from miyano_erp.dich import N_
 from miyano_erp.miyano_debt_reconciliation.report.doi_chieu_mua_vao_ban_ra.phan_bo import (
 	TY_LE_HOP_DONG,
 	chia_thue,
@@ -56,7 +57,7 @@ def khoang_ky(filters):
 		if not 1 <= mm <= 12:
 			raise ValueError
 	except ValueError:
-		frappe.throw(_("Tháng phải có dạng MM-YYYY, ví dụ 10-2026."))
+		frappe.throw(_("Month must be in MM-YYYY format, e.g. 10-2026."))
 	tu = getdate(f"{yyyy}-{mm:02d}-01")
 	den = getdate(f"{yyyy}-{mm:02d}-{calendar.monthrange(yyyy, mm)[1]}")
 	return tu, den, f"THÁNG {mm:02d}.{yyyy}"
@@ -70,35 +71,35 @@ def get_columns():
 		return [
 			cot(ten_doi_tac, doi_tac, width=160),
 			cot(so_hd, f"so_hd_{hau_to}", width=110),
-			cot("Ngày HĐ", f"ngay_hd_{hau_to}", "Date", 95),
-			cot("Tên hàng hóa (nguyên văn hóa đơn)", f"ten_hang_{hau_to}", width=260),
-			cot("ĐVT", f"dvt_{hau_to}", width=70),
-			cot("SL", f"sl_{hau_to}", "Float", 70),
-			cot("Đơn giá (chưa VAT)", f"don_gia_{hau_to}", "Currency", 120),
-			cot("Thành tiền (chưa VAT)", f"thanh_tien_{hau_to}", "Currency", 130),
-			cot("Thuế suất", f"thue_suat_{hau_to}", "Percent", 80),
-			cot("Tiền thuế", f"tien_thue_{hau_to}", "Currency", 110),
-			cot("Tổng sau thuế", f"tong_{hau_to}", "Currency", 130),
+			cot(_("Inv. Date"), f"ngay_hd_{hau_to}", "Date", 95),
+			cot(_("Item Name (Verbatim from Invoice)"), f"ten_hang_{hau_to}", width=260),
+			cot(_("Measurement Unit"), f"dvt_{hau_to}", width=70),
+			cot(_("Qty", context="short"), f"sl_{hau_to}", "Float", 70),
+			cot(_("Unit Price (excl. VAT)"), f"don_gia_{hau_to}", "Currency", 120),
+			cot(_("Amount (excl. VAT)"), f"thanh_tien_{hau_to}", "Currency", 130),
+			cot(_("Tax Rate"), f"thue_suat_{hau_to}", "Percent", 80),
+			cot(_("VAT Amount"), f"tien_thue_{hau_to}", "Currency", 110),
+			cot(_("Total After Tax"), f"tong_{hau_to}", "Currency", 130),
 		]
 
 	return [
-		cot("STT", "stt", "Int", 50),
-		cot("Mảnh", "manh", width=60),
-		*khoi("ban", "kh", "KH", "Số HĐ đầu ra"),
-		*khoi("mua", "ncc", "NCC", "Số HĐ đầu vào"),
+		cot(_("No."), "stt", "Int", 50),
+		cot(_("Part"), "manh", width=60),
+		*khoi("ban", "kh", _("Customer", context="short"), _("Output Invoice No")),
+		*khoi("mua", "ncc", _("Supplier", context="short"), _("Input Invoice No")),
 		*_cot_doi_chieu(cot),
 	]
 
 
 # Khối "ĐỐI CHIẾU" sau hai khối bán / mua — dùng chung cho report, trang web và Excel.
 COT_DOI_CHIEU = [
-	("Tỷ lệ giá bán / mua", "ty_le_gia", "Float", 100),
-	("Chênh lệch giá (%)", "chenh_lech_pt", "Percent", 100),
-	("Chênh lệch thành tiền", "chenh_lech_tien", "Currency", 130),
-	("Trạng thái", "trang_thai", "Data", 150),
-	("Ghi chú", "ghi_chu", "Data", 260),
-	("Chứng từ bán", "sales_invoice", "Link", 150),
-	("Chứng từ mua", "purchase_invoice", "Link", 150),
+	(N_("Sell / Buy Price Ratio"), "ty_le_gia", "Float", 100),
+	(N_("Price Difference (%)"), "chenh_lech_pt", "Percent", 100),
+	(N_("Amount Difference"), "chenh_lech_tien", "Currency", 130),
+	(N_("Status"), "trang_thai", "Data", 150),
+	(N_("Remarks"), "ghi_chu", "Data", 260),
+	(N_("Sales Document"), "sales_invoice", "Link", 150),
+	(N_("Purchase Document"), "purchase_invoice", "Link", 150),
 ]
 
 
@@ -162,7 +163,9 @@ def get_data(filters):
 		danh_gia(r, ty_le)
 		if r.get("ngay_hd_mua") and getdate(r["ngay_hd_mua"]) < tu:
 			r.setdefault("_ghi_chu", []).append(
-				f"HĐ mua ngày {formatdate(r['ngay_hd_mua'], 'dd/MM/yyyy')} - ngoài kỳ"
+				_("Purchase invoice dated {0} - outside period").format(
+					formatdate(r["ngay_hd_mua"], "dd/MM/yyyy")
+				)
 			)
 
 	if filters.get("supplier"):
@@ -472,24 +475,32 @@ def _dong_bao_cao(m, so_hd_ban):
 		**_tien(b, "ban"),
 	}
 	if not r["so_hd_ban"]:
-		ghi_chu.append("Chưa có số HĐĐT")
+		ghi_chu.append(_("No e-invoice number yet"))
 	if r["tra_hang"]:
 		goc = b.get("return_against")
 		r["tra_cho"] = goc
-		ghi_chu.append(f"Trả lại HĐ {_so_hd(so_hd_ban, goc) or goc}" if goc else "Hàng trả lại")
+		ghi_chu.append(
+			_("Return against invoice {0}").format(_so_hd(so_hd_ban, goc) or goc)
+			if goc
+			else _("Returned goods")
+		)
 	if m.get("tang") == 2:
 		r["theo_cap"] = 1
-		ghi_chu.append(f"Ghép trong cặp SO→PO ({b['sales_order']} → {p.get('purchase_order') or '?'})")
+		ghi_chu.append(
+			_("Matched within SO→PO pair ({0} → {1})").format(
+				b["sales_order"], p.get("purchase_order") or "?"
+			)
+		)
 	elif m.get("theo_ma"):
 		r["theo_ma"] = 1
 		ghi_chu.append(
-			"Ghép theo mã hàng – thiếu liên kết SO→PO"  # noqa: RUF001
+			_("Matched by item code – missing SO→PO link")  # noqa: RUF001
 			if b.get("so_detail")
-			else "Ghép theo mã hàng – HĐ bán không qua SO"  # noqa: RUF001
+			else _("Matched by item code – sales invoice not created from SO")  # noqa: RUF001
 		)
 	if p:
 		if not p["bill_no"]:
-			ghi_chu.append("Thiếu số HĐ NCC")
+			ghi_chu.append(_("Missing supplier invoice number"))
 		r.update(
 			{
 				"ncc": p["supplier_name"],

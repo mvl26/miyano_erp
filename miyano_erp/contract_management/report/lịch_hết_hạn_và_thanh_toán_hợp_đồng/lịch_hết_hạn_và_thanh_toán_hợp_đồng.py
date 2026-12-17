@@ -3,6 +3,7 @@
 """Lịch hết hạn và thanh toán hợp đồng — chuyển nguyên từ Script Report cùng tên của site gốc."""
 
 import frappe
+from frappe import _
 
 from miyano_erp.contract_management.nhac_viec import BUOC_THANG
 
@@ -10,22 +11,22 @@ from miyano_erp.contract_management.nhac_viec import BUOC_THANG
 def execute(filters=None):
 	filters = filters or {}
 	columns = [
-		{"label": "Ngày", "fieldname": "date", "fieldtype": "Date", "width": 100},
-		{"label": "Loại sự kiện", "fieldname": "kind", "fieldtype": "Data", "width": 150},
+		{"label": _("Date"), "fieldname": "date", "fieldtype": "Date", "width": 100},
+		{"label": _("Event Type"), "fieldname": "kind", "fieldtype": "Data", "width": 150},
 		{
-			"label": "Hợp đồng",
+			"label": _("Contract"),
 			"fieldname": "contract",
 			"fieldtype": "Dynamic Link",
 			"options": "doctype",
 			"width": 150,
 		},
 		{"label": "Doctype", "fieldname": "doctype", "fieldtype": "Data", "width": 1, "hidden": 1},
-		{"label": "Tiêu đề", "fieldname": "title", "fieldtype": "Data", "width": 240},
-		{"label": "Đối tác / Nhân viên", "fieldname": "party", "fieldtype": "Data", "width": 200},
-		{"label": "Loại hợp đồng", "fieldname": "category", "fieldtype": "Data", "width": 160},
-		{"label": "Số tiền", "fieldname": "amount", "fieldtype": "Currency", "width": 130},
-		{"label": "Phụ trách", "fieldname": "manager", "fieldtype": "Data", "width": 150},
-		{"label": "Còn (ngày)", "fieldname": "days", "fieldtype": "Int", "width": 90},
+		{"label": _("Title"), "fieldname": "title", "fieldtype": "Data", "width": 240},
+		{"label": _("Party / Employee"), "fieldname": "party", "fieldtype": "Data", "width": 200},
+		{"label": _("Contract Type"), "fieldname": "category", "fieldtype": "Data", "width": 160},
+		{"label": _("Amount"), "fieldname": "amount", "fieldtype": "Currency", "width": 130},
+		{"label": _("Person in Charge"), "fieldname": "manager", "fieldtype": "Data", "width": 150},
+		{"label": _("Days Left"), "fieldname": "days", "fieldtype": "Int", "width": 90},
 	]
 	days = int(filters.get("days") or 90)
 	today = frappe.utils.getdate(frappe.utils.today())

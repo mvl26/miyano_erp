@@ -31,7 +31,9 @@ def _kiem_tra_quyen():
 	vai trò nào ở đây nên bị chặn.
 	"""
 	if not vt.co_quyen(VAI_TRO_DUOC_XEP):
-		frappe.throw(_("Bạn không có quyền xem hàng chưa xếp vị trí."), frappe.PermissionError)
+		frappe.throw(
+			_("You do not have permission to view stock that has not been put away."), frappe.PermissionError
+		)
 
 
 @frappe.whitelist()
@@ -134,7 +136,7 @@ def hang_chua_xep(kho: str) -> list[dict]:
 				bo_nho[khoa] = (
 					None,
 					_(
-						"không gợi ý được cho {0} — xem Error Log. KHÔNG PHẢI mặt hàng chưa gán, đừng gán lại"
+						"could not suggest a location for {0} — see Error Log. This is NOT an unassigned item, do not assign it again"
 					).format(d.vat_tu),
 					False,
 				)
@@ -145,7 +147,7 @@ def hang_chua_xep(kho: str) -> list[dict]:
 		t = kiem_o_tem(d.vat_tu, d.so_lo, kho)
 		if t["kiem"]:
 			d["den_o"] = None if t["loi"] else t["o"]
-			d["ly_do_goi_y"] = t["loi"] or _("theo ô in trên tem lô {0}").format(d.so_lo)
+			d["ly_do_goi_y"] = t["loi"] or _("following the bin on the label of batch {0}").format(d.so_lo)
 	return dong
 
 
@@ -316,7 +318,7 @@ def _mo_ta_lo(kho: str, vat_tu: str, so_lo: str | None) -> dict:
 	except Exception:
 		# Cùng lẽ Ruling N ở `hang_chua_xep`: gợi ý hỏng không được chặn việc xếp.
 		frappe.log_error(title=cat_tieu_de(f"vi_tri_kho: quet_de_xep goi_y_o loi ({vat_tu}/{so_lo})"))
-		den_o, ly_do, tem_hong = None, _("không gợi ý được — xem Error Log"), False
+		den_o, ly_do, tem_hong = None, _("could not suggest a location — see Error Log"), False
 
 	return {
 		"loai": "lo",
@@ -416,9 +418,8 @@ def them_dong_xep(kho: str, vat_tu: str, so_lo: str | None, tu_o: str, den_o: st
 	if so_luong > con + _SAI_SO:
 		frappe.throw(
 			_(
-				"Ô {0} chỉ còn {1} của {2}{3} chưa lên phiếu — không xếp {4} được. "
-				"Sửa số lượng rồi quét lại tem ô."
-			).format(tu_o, flt(con, 3), vat_tu, _(" lô {0}").format(so_lo) if so_lo else "", so_luong)
+				"Bin {0} has only {1} of {2}{3} not yet on a document — cannot put away {4}. Correct the quantity, then scan the bin label again."
+			).format(tu_o, flt(con, 3), vat_tu, " " + _("batch {0}").format(so_lo) if so_lo else "", so_luong)
 		)
 
 	trung = next(
@@ -455,7 +456,7 @@ def xoa_dong_xep(phieu: str, dong: str) -> dict | None:
 	_kiem_tra_quyen()
 	doc = frappe.get_doc(DOCTYPE_PHIEU, phieu)
 	if doc.docstatus != 0 or doc.owner != frappe.session.user:
-		frappe.throw(_("Chỉ bỏ được dòng trên phiếu nháp của chính mình."), frappe.PermissionError)
+		frappe.throw(_("You can only remove rows from your own draft documents."), frappe.PermissionError)
 
 	con_lai = [d for d in doc.items if d.name != dong]
 	if not con_lai:

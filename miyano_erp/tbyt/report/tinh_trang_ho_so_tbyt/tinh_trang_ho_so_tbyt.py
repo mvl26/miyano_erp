@@ -32,40 +32,50 @@ def get_columns():
 	return [
 		{
 			"fieldname": "item_code",
-			"label": _("Mặt hàng"),
+			"label": _("Item"),
 			"fieldtype": "Link",
 			"options": "Item",
 			"width": 180,
 		},
-		{"fieldname": "item_name", "label": _("Tên hàng"), "fieldtype": "Data", "width": 200},
+		{"fieldname": "item_name", "label": _("Goods Name"), "fieldtype": "Data", "width": 200},
 		{
 			"fieldname": "item_group",
-			"label": _("Nhóm"),
+			"label": _("Group"),
 			"fieldtype": "Link",
 			"options": "Item Group",
 			"width": 140,
 		},
 		{
 			"fieldname": "so_luu_hanh",
-			"label": _("Số lưu hành"),
+			"label": _("Marketing Authorization Number"),
 			"fieldtype": "Link",
 			"options": "TBYT Marketing Authorization",
 			"width": 150,
 		},
-		{"fieldname": "phan_loai_tbyt", "label": _("Phân loại"), "fieldtype": "Data", "width": 80},
-		{"fieldname": "trang_thai_slh", "label": _("Trạng thái SLH"), "fieldtype": "Data", "width": 130},
-		{"fieldname": "tinh_trang_ho_so", "label": _("Tình trạng hồ sơ"), "fieldtype": "Data", "width": 170},
-		{"fieldname": "bb_thieu", "label": _("BB thiếu"), "fieldtype": "Int", "width": 90},
-		{"fieldname": "bb_star_thieu", "label": _("BB* thiếu"), "fieldtype": "Int", "width": 90},
-		{"fieldname": "nc_thieu", "label": _("NC thiếu"), "fieldtype": "Int", "width": 90},
-		{"fieldname": "chung_tu_het_han", "label": _("Hết hạn"), "fieldtype": "Int", "width": 80},
+		{"fieldname": "phan_loai_tbyt", "label": _("Classification"), "fieldtype": "Data", "width": 80},
+		{
+			"fieldname": "trang_thai_slh",
+			"label": _("Authorization Status"),
+			"fieldtype": "Data",
+			"width": 130,
+		},
+		{
+			"fieldname": "tinh_trang_ho_so",
+			"label": _("Documentation Status"),
+			"fieldtype": "Data",
+			"width": 170,
+		},
+		{"fieldname": "bb_thieu", "label": _("Missing BB"), "fieldtype": "Int", "width": 90},
+		{"fieldname": "bb_star_thieu", "label": _("Missing BB*"), "fieldtype": "Int", "width": 90},
+		{"fieldname": "nc_thieu", "label": _("Missing NC"), "fieldtype": "Int", "width": 90},
+		{"fieldname": "chung_tu_het_han", "label": _("Expired Documents"), "fieldtype": "Int", "width": 80},
 		{
 			"fieldname": "ngay_het_han_gan_nhat",
-			"label": _("Hết hạn gần nhất"),
+			"label": _("Nearest Expiry"),
 			"fieldtype": "Date",
 			"width": 130,
 		},
-		{"fieldname": "ho_so_lo", "label": _("Hồ sơ cấp lô"), "fieldtype": "Data", "width": 130},
+		{"fieldname": "ho_so_lo", "label": _("Batch-Level Documents"), "fieldtype": "Data", "width": 130},
 	]
 
 
@@ -170,7 +180,7 @@ def _batch_coverage(item_code: str) -> tuple[str, bool]:
 	"""
 	batches = frappe.get_all("Batch", filters={"item": item_code, "disabled": 0}, pluck="name")
 	if not batches:
-		return _("Chưa có lô"), True
+		return _("No batches yet"), True
 
 	covered = 0
 	for batch in batches:
@@ -190,5 +200,5 @@ def _batch_coverage(item_code: str) -> tuple[str, bool]:
 		if found == len(BATCH_REQUIRED):
 			covered += 1
 
-	label = f"{covered}/{len(batches)} " + _("lô")
+	label = _("{0}/{1} batches").format(covered, len(batches))
 	return label, covered == len(batches)

@@ -23,13 +23,13 @@
    "fieldname": "ho_ten",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Họ tên"
+   "label": "Full Name"
   },
   {
    "fieldname": "erp_user",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Tài khoản ERP",
+   "label": "ERP User",
    "options": "User"
   },
   {
@@ -37,7 +37,7 @@
    "fieldname": "xac_nhan_don",
    "fieldtype": "Check",
    "in_list_view": 1,
-   "label": "Được xác nhận đơn"
+   "label": "Can Confirm Orders"
   }
  ],
  "grid_page_length": 50,

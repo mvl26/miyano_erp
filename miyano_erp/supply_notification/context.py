@@ -133,8 +133,8 @@ def validate_syntax(template: str, label: str):
 		_HTML_ENV.parse(unescape_jinja(template))
 	except TemplateSyntaxError as exc:
 		frappe.throw(
-			_("{0} lỗi cú pháp ở dòng {1}: {2}").format(label, exc.lineno, exc.message),
-			title=_("Mẫu nội dung chưa hợp lệ"),
+			_("{0} has a syntax error on line {1}: {2}").format(label, exc.lineno, exc.message),
+			title=_("Invalid Content Template"),
 		)
 
 
@@ -223,7 +223,7 @@ def format_value(doc, fieldname: str, value=None, meta=None) -> str:
 	if fieldtype == "Link":
 		return strip_html(_link_title(df.options, value))
 	if fieldtype == "Check":
-		return _("Có") if cint(value) else _("Không")
+		return _("Yes") if cint(value) else _("No")
 	if fieldtype in ("Float", "Int", "Percent"):
 		number = flt(value)
 		return str(cint(number)) if number == cint(number) else str(number)

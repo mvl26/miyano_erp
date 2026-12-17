@@ -142,7 +142,7 @@ class TestChannels(FrappeTestCase):
 
 		row = frappe.get_doc(LOG_DOCTYPE, log.name)
 		self.assertEqual(row.status, "Skipped")
-		self.assertIn("Không có người nhận", row.reason)
+		self.assertIn("no internal recipients", row.reason)
 
 	def test_subject_carries_the_configured_prefix(self):
 		point = fixtures.make_point(users=[make_user()], subject_prefix="[SupplyCore]")
@@ -269,7 +269,7 @@ class TestExternal(FrappeTestCase):
 		# Thư nội bộ đi được, nhưng NCC không nhận được -> Partial, không phải Sent.
 		self.assertEqual(rows[0].status, "Partial")
 		self.assertEqual(rows[0].channel_external, 0)
-		self.assertIn("chưa có email", rows[0].reason)
+		self.assertIn("contact email", rows[0].reason)
 
 
 class TestContentSnapshot(FrappeTestCase):
@@ -413,7 +413,7 @@ class TestPartnerMissedTheMail(FrappeTestCase):
 		self.assertEqual(row.status, "Partial")
 		self.assertEqual(row.channel_email, 1)
 		self.assertEqual(row.channel_external, 0)
-		self.assertIn("chưa có email", row.reason)
+		self.assertIn("contact email", row.reason)
 
 	def test_a_partial_dispatch_is_not_sent_twice_by_the_retry(self):
 		supplier = fixtures.make_supplier()
@@ -516,7 +516,7 @@ class TestHourlyCap(FrappeTestCase):
 
 		self.assertEqual(logs_for(first, point)[0].status, "Sent")
 		self.assertEqual(logs_for(second, point)[0].status, "Skipped")
-		self.assertIn("vượt trần", logs_for(second, point)[0].reason)
+		self.assertIn("exceeded the hourly email cap", logs_for(second, point)[0].reason)
 		self.assertEqual(frappe.db.get_value("Supply Notification Point", point.name, "enabled"), 0)
 
 

@@ -31,24 +31,27 @@ def cancel_internally(fei, reason, minute_no=None, minute_date=None, client=None
 	check_enabled()
 	if not is_chief_accountant():
 		raise frappe.PermissionError(
-			_("Chỉ Kế toán trưởng HĐĐT được hủy hóa đơn — đây là hành động không thể hoàn tác.")
+			_("Only the E-invoice Chief Accountant can cancel invoices — this action cannot be undone.")
 		)
 
 	doc = frappe.get_doc(FEI, fei)
 	if doc.status != STATUS_TAX_REJECTED:
 		frappe.throw(
 			_(
-				"Chỉ hủy được hóa đơn bị Cơ quan Thuế từ chối. Hóa đơn {0} đang ở trạng thái {1} — "
-				"nếu cần thay đổi thì lập hóa đơn điều chỉnh hoặc thay thế."
+				"Only invoices rejected by the tax authority can be cancelled. Invoice {0} is in status {1} — if changes are needed, create an adjustment or replacement invoice."
 			).format(doc.name, doc.status)
 		)
 
 	reason = (reason or "").strip()
 	if not reason:
-		frappe.throw(_("Nhập lý do hủy — đây là căn cứ giải trình khi đối chiếu với Cơ quan Thuế."))
+		frappe.throw(
+			_(
+				"Enter the cancellation reason — it is the basis for explanations when reconciling with the tax authority."
+			)
+		)
 
 	if not doc.fast_key_search:
-		frappe.throw(_("Chứng từ chưa có mã tra cứu (keySearch) nên không hủy được trên Fast."))
+		frappe.throw(_("The document has no lookup code (keySearch), so it cannot be cancelled on Fast."))
 
 	response = call_fast(
 		doc,
@@ -60,7 +63,7 @@ def cancel_internally(fei, reason, minute_no=None, minute_date=None, client=None
 			"minuteNo": minute_no or "",
 			"minuteDate": getdate(minute_date).strftime("%Y%m%d") if minute_date else "",
 		},
-		purpose=_("Hủy nội bộ hóa đơn bị CQT từ chối"),
+		purpose=_("Internally Cancel Invoice Rejected by Tax Authority"),
 		client=client,
 	)
 
@@ -83,5 +86,5 @@ def cancel_internally(fei, reason, minute_no=None, minute_date=None, client=None
 	# Mở khóa chứng từ nguồn để lập lại hóa đơn: bản sao trên hóa đơn bán mất số
 	# hóa đơn đã hủy, còn bản ghi này vẫn giữ `sales_invoice` làm lịch sử (mục E10).
 	stamp_source_documents(doc.name)
-	doc.add_comment("Comment", _("Đã hủy nội bộ trên Fast. Lý do: {0}").format(reason))
+	doc.add_comment("Comment", _("Internally cancelled on Fast. Reason: {0}").format(reason))
 	return {"ok": True}

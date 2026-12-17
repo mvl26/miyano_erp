@@ -189,14 +189,14 @@ class TestXepTrenPda(FrappeTestCase):
 
 	def test_xep_qua_so_con_lai_bi_chan_ngay_luc_them(self):
 		them_dong_xep(KHO, VAT_TU, LO, self.chua_xep, O_B, 25)
-		with self.assertRaisesRegex(frappe.ValidationError, "chỉ còn"):
+		with self.assertRaisesRegex(frappe.ValidationError, "has only"):
 			them_dong_xep(KHO, VAT_TU, LO, self.chua_xep, O_C, 6)
 		# Dòng bị chặn không được lọt vào phiếu.
 		self.assertEqual(len(phieu_xep_dang_lam(KHO)["phieu"]["dong"]), 1)
 
 	def test_phep_kiem_dong_cua_phieu_van_chay(self):
 		"""Nút nhóm không chứa hàng — câu báo là của `LocationTransfer._kiem_mot_dong`."""
-		with self.assertRaisesRegex(frappe.ValidationError, "nút nhóm"):
+		with self.assertRaisesRegex(frappe.ValidationError, "group node"):
 			them_dong_xep(KHO, VAT_TU, LO, self.chua_xep, "9P01", 1)
 		self.assertIsNone(phieu_xep_dang_lam(KHO)["phieu"])
 
@@ -256,7 +256,7 @@ class TestXepTrenPda(FrappeTestCase):
 		p = them_dong_xep(KHO, VAT_TU, LO, O_A, O_B, 8)
 		_nap(O_A, VAT_TU, LO, -5)
 
-		with self.assertRaisesRegex(frappe.ValidationError, "không đủ hàng"):
+		with self.assertRaisesRegex(frappe.ValidationError, "does not have enough stock"):
 			duyet_phieu_xep(p["name"])
 
 		self.assertEqual(frappe.db.get_value("Location Transfer", p["name"], "docstatus"), 0)

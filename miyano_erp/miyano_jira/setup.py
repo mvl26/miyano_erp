@@ -17,6 +17,8 @@ Chạy được nhiều lần: gọi lại không nhân đôi vai trò hay field
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from miyano_erp.dich import N_
+
 JIRA_ROLES = ("Jira Manager", "Jira User")
 
 TASK_FIELDS = [
@@ -33,7 +35,7 @@ TASK_FIELDS = [
 		"fieldtype": "Data",
 		"label": "Jira Project Key",
 		"insert_after": "sb_jira",
-		"description": "Mã project trên Jira, ví dụ AIHW. Để trống để dùng mặc định trong Jira Settings",
+		"description": N_("Jira project key, e.g. AIHW. Leave blank to use the default in Jira Settings"),
 		"no_copy": 1,
 	},
 	{

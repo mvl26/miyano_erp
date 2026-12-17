@@ -128,10 +128,10 @@ def _fit(value, max_length, label):
 		return value
 	cut = value[:max_length]
 	frappe.msgprint(
-		_("{0} tối đa {1} ký tự nên hệ thống lấy {1} ký tự đầu: {2} thành {3}.").format(
+		_("{0} allows at most {1} characters, so the system kept the first {1}: {2} became {3}.").format(
 			label, max_length, value, frappe.bold(cut)
 		),
-		title=_("Mã đã được cắt ngắn"),
+		title=_("Code Truncated"),
 		indicator="orange",
 	)
 	return cut
@@ -140,7 +140,9 @@ def _fit(value, max_length, label):
 def validate_component_code(doc, fieldname, label, max_length):
 	value = cstr(doc.get(fieldname)).strip()
 	if value and not is_code(value):
-		frappe.throw(_("{0} chỉ được gồm chữ không dấu và số: {1}").format(label, value))
+		frappe.throw(
+			_("{0} may only contain letters without diacritics and digits: {1}").format(label, value)
+		)
 	doc.set(fieldname, _fit(value, max_length, label) or None)
 
 
@@ -154,9 +156,9 @@ def require_component_code(doc, fieldname, label):
 	if doc.get(fieldname) or doc.flags.ignore_mandatory or not is_rule_mode():
 		return
 	frappe.throw(
-		_("{0} là bắt buộc: mã này dùng để sinh mã vật tư.").format(label),
+		_("{0} is required: this code is used to generate the material code.").format(label),
 		ItemCodeRuleError,
-		title=_("Thiếu mã"),
+		title=_("Missing Code"),
 	)
 
 
@@ -184,9 +186,9 @@ def set_item_code(doc):
 		if is_truncated(supplier_part_no):
 			frappe.msgprint(
 				_(
-					"Mã hàng NCC {0} dài hơn {1} ký tự nên mã vật tư chỉ lấy {1} ký tự đầu: {2}. Mã hàng NCC nguyên văn vẫn được giữ ở bảng Supplier Items."
+					"Supplier part number {0} is longer than {1} characters, so the material code uses only the first {1}: {2}. The full supplier part number is still kept in the Supplier Items table."
 				).format(supplier_part_no, PART_CODE_LENGTH, frappe.bold(code)),
-				title=_("Mã đã được cắt ngắn"),
+				title=_("Code Truncated"),
 				indicator="orange",
 			)
 	else:
@@ -199,13 +201,13 @@ def set_item_code(doc):
 
 def _throw_code_taken(code, supplier_part_no):
 	if not is_truncated(supplier_part_no):
-		frappe.throw(_("Mã vật tư {0} đã tồn tại.").format(code), ItemCodeRuleError)
+		frappe.throw(_("Material code {0} already exists.").format(code), ItemCodeRuleError)
 	frappe.throw(
 		_(
-			"Mã vật tư {0} đã tồn tại. Mã hàng NCC {1} dài hơn {2} ký tự nên chỉ lấy {2} ký tự đầu, và phần này trùng với vật tư đã có. Liên hệ người quản trị danh mục."
+			"Material code {0} already exists. Supplier part number {1} is longer than {2} characters, so only the first {2} are used, and that part matches an existing material. Contact the master data administrator."
 		).format(get_link_to_form("Item", code), supplier_part_no, PART_CODE_LENGTH),
 		ItemCodeRuleError,
-		title=_("Trùng mã vật tư"),
+		title=_("Duplicate Material Code"),
 	)
 
 
@@ -213,10 +215,10 @@ def validate_on_create(doc):
 	"""Mục 5.2, lúc tạo mới. Trả về (mã nhóm, mã thương hiệu)."""
 	group_code, brand_code, missing = _component_codes(doc.item_group, doc.brand)
 	if not doc.get("supplier_items"):
-		missing.append(_("Chưa khai nhà cung cấp ở bảng Supplier Items"))
+		missing.append(_("No supplier entered in the Supplier Items table"))
 	if missing:
 		frappe.throw(
-			_("Chưa đủ thông tin để sinh mã vật tư:") + "<br>" + "<br>".join(missing),
+			_("Not enough information to generate the material code:") + "<br>" + "<br>".join(missing),
 			ItemCodeRuleError,
 		)
 
@@ -232,7 +234,7 @@ def validate_supplier_rows(doc):
 	for row in rows:
 		if row.supplier in seen:
 			frappe.throw(
-				_("Nhà cung cấp {0} xuất hiện ở hai dòng của bảng Supplier Items.").format(row.supplier),
+				_("Supplier {0} appears in two rows of the Supplier Items table.").format(row.supplier),
 				ItemCodeRuleError,
 			)
 		seen.add(row.supplier)
@@ -243,7 +245,9 @@ def validate_supplier_rows(doc):
 		return
 	if len(defaults) != 1:
 		frappe.throw(
-			_("Phải có đúng một dòng được đánh dấu NCC mặc định, đang có {0} dòng.").format(len(defaults)),
+			_("Exactly one row must be marked as Default Supplier; {0} rows are currently marked.").format(
+				len(defaults)
+			),
 			ItemCodeRuleError,
 		)
 
@@ -260,31 +264,29 @@ def _component_codes(item_group, brand):
 	group_code = brand_code = None
 
 	if not item_group:
-		missing.append(_("Chưa chọn Nhóm hàng (Item Group)"))
+		missing.append(_("Item Group not selected"))
 	else:
 		group_code = frappe.db.get_value("Item Group", item_group, "item_group_code")
 		if not group_code:
-			missing.append(
-				_("Nhóm hàng (Item Group) {0} chưa có Mã nhóm (Item Group Code)").format(item_group)
-			)
+			missing.append(_("Item Group {0} has no Item Group Code").format(item_group))
 		elif len(group_code) > GROUP_CODE_LENGTH:
 			missing.append(
 				_(
-					"Mã nhóm (Item Group Code) {0} của Nhóm hàng (Item Group) {1} dài hơn {2} ký tự — sửa lại Mã nhóm"
+					"Item Group Code {0} of Item Group {1} is longer than {2} characters — correct the Item Group Code"
 				).format(group_code, item_group, GROUP_CODE_LENGTH)
 			)
 			group_code = None
 
 	if not brand:
-		missing.append(_("Chưa chọn Thương hiệu (Brand)"))
+		missing.append(_("Brand not selected"))
 	else:
 		brand_code = frappe.db.get_value("Brand", brand, "brand_code")
 		if not brand_code:
-			missing.append(_("Thương hiệu (Brand) {0} chưa có Mã thương hiệu (Brand Code)").format(brand))
+			missing.append(_("Brand {0} has no Brand Code").format(brand))
 		elif len(brand_code) > BRAND_CODE_LENGTH:
 			missing.append(
 				_(
-					"Mã thương hiệu (Brand Code) {0} của Thương hiệu (Brand) {1} dài hơn {2} ký tự — sửa lại Mã thương hiệu"
+					"Brand Code {0} of Brand {1} is longer than {2} characters — correct the Brand Code"
 				).format(brand_code, brand, BRAND_CODE_LENGTH)
 			)
 			brand_code = None
@@ -363,10 +365,10 @@ def plan_code_change(doc):
 		if before and _code_inputs(before) != _code_inputs(doc):
 			# Mã đặt tay (có từ trước quy tắc, hoặc đã được đổi tay): không đụng tới.
 			frappe.msgprint(
-				_("Mã vật tư {0} là mã đặt tay, không do quy tắc sinh, nên giữ nguyên.").format(
-					frappe.bold(doc.name)
-				),
-				title=_("Mã vật tư giữ nguyên"),
+				_(
+					"Material code {0} was set manually, not generated by the rule, so it is kept unchanged."
+				).format(frappe.bold(doc.name)),
+				title=_("Material Code Unchanged"),
 				indicator="orange",
 			)
 		return
@@ -402,15 +404,15 @@ def apply_code_change(doc):
 	# Form nhận `localname` y như lúc bản ghi mới được cấp tên: bỏ bản cũ, chuyển sang mã mới.
 	doc.localname = old
 
-	message = _("Mã vật tư đã đổi từ {0} thành {1} theo thông tin mới.").format(
+	message = _("Material code changed from {0} to {1} based on the new information.").format(
 		frappe.bold(old), frappe.bold(target)
 	)
 	supplier_part_no = get_default_supplier_row(doc).supplier_part_no
 	if is_truncated(supplier_part_no):
-		message += " " + _("Mã hàng NCC dài hơn {0} ký tự nên chỉ lấy {0} ký tự đầu.").format(
-			PART_CODE_LENGTH
-		)
-	frappe.msgprint(message, title=_("Mã vật tư đã đổi"), indicator="blue")
+		message += " " + _(
+			"The supplier part number is longer than {0} characters, so only the first {0} are used."
+		).format(PART_CODE_LENGTH)
+	frappe.msgprint(message, title=_("Material Code Changed"), indicator="blue")
 
 
 def rename_item(old, new, rebuild_search=True):
@@ -481,7 +483,7 @@ def guard_rename(doc):
 		return
 	frappe.throw(
 		_(
-			"Bạn không có quyền đổi mã hoặc gộp mã vật tư {0}. Mã vật tư do hệ thống sinh và tự đổi theo nhóm hàng, thương hiệu, mã hàng NCC; liên hệ người quản trị danh mục."
+			"You do not have permission to rename or merge material code {0}. Material codes are generated by the system and change automatically with the item group, brand and supplier part number; contact the master data administrator."
 		).format(frappe.bold(doc.name)),
 		ItemCodeRuleError,
 	)
@@ -514,12 +516,12 @@ def _may_rename():
 
 def guard_item_group_code(doc):
 	"""Gọi sau `ItemGroup.validate` (`events.item_group_validate`)."""
-	_guard_code_change(doc, "item_group_code", "item_group", GROUP_SEGMENT, _("Mã nhóm (Item Group Code)"))
+	_guard_code_change(doc, "item_group_code", "item_group", GROUP_SEGMENT, _("Item Group Code"))
 
 
 def guard_brand_code(doc):
 	"""Gọi sau `Brand.validate` (`events.brand_validate`)."""
-	_guard_code_change(doc, "brand_code", "brand", BRAND_SEGMENT, _("Mã thương hiệu (Brand Code)"))
+	_guard_code_change(doc, "brand_code", "brand", BRAND_SEGMENT, _("Brand Code"))
 
 
 def guard_item_group_merge(old, new, merge):
@@ -529,7 +531,7 @@ def guard_item_group_merge(old, new, merge):
 		"item_group_code",
 		"item_group",
 		GROUP_SEGMENT,
-		_("Nhóm hàng (Item Group)"),
+		_("Product Group (Item Group)"),
 		old,
 		new,
 		merge,
@@ -538,7 +540,7 @@ def guard_item_group_merge(old, new, merge):
 
 def guard_brand_merge(old, new, merge):
 	"""Gọi sau `Brand.before_rename` (`events.brand_before_rename`)."""
-	_guard_merge("Brand", "brand_code", "brand", BRAND_SEGMENT, _("Thương hiệu (Brand)"), old, new, merge)
+	_guard_merge("Brand", "brand_code", "brand", BRAND_SEGMENT, _("Item Brand (Brand)"), old, new, merge)
 
 
 def apply_cascade(doc):
@@ -569,14 +571,18 @@ def _guard_code_change(doc, fieldname, item_field, segment, label):
 
 	items = _items_carrying(item_field, doc.name, segment, old)
 	if not _may_rename():
-		in_use = " " + _("{0} vật tư đang mang mã này trong mã vật tư.").format(len(items)) if items else ""
+		in_use = (
+			" " + _("{0} materials have this code in their material code.").format(len(items))
+			if items
+			else ""
+		)
 		frappe.throw(
-			_("{0} {1} không sửa được sau khi đã lưu.").format(label, frappe.bold(old))
+			_("{0} {1} cannot be changed after saving.").format(label, frappe.bold(old))
 			+ in_use
 			+ " "
-			+ _("Liên hệ người quản trị danh mục."),
+			+ _("Contact the master data administrator."),
 			ItemCodeRuleError,
-			title=_("Mã đã khóa"),
+			title=_("Code Locked"),
 		)
 	doc.flags.item_code_cascade = _plan_cascade(items, segment, new)
 
@@ -598,16 +604,16 @@ def _guard_merge(doctype, fieldname, item_field, segment, label, old, new, merge
 	if not _may_rename():
 		frappe.throw(
 			_(
-				"Không gộp được {0} {1}: {2} vật tư đang mang mã này trong mã vật tư, ví dụ {3}. Liên hệ người quản trị danh mục."
+				"Cannot merge {0} {1}: {2} materials have this code in their material code, e.g. {3}. Contact the master data administrator."
 			).format(label, frappe.bold(old), len(items), examples),
 			ItemCodeRuleError,
-			title=_("Mã đang được dùng"),
+			title=_("Code In Use"),
 		)
 	if not new_code:
 		frappe.throw(
-			_("Không gộp được {0} {1} vào {2}: bản ghi đích chưa có mã để đổi mã {3} vật tư theo.").format(
-				label, frappe.bold(old), frappe.bold(new), len(items)
-			),
+			_(
+				"Cannot merge {0} {1} into {2}: the target record has no code to re-code the {3} materials with."
+			).format(label, frappe.bold(old), frappe.bold(new), len(items)),
 			ItemCodeRuleError,
 		)
 	frappe.flags.item_code_merge_plan = _plan_cascade(items, segment, new_code)
@@ -640,11 +646,11 @@ def _plan_cascade(items, segment, new_code):
 	if blocked:
 		examples = ", ".join(f"{old} → {get_link_to_form('Item', new)}" for old, new in blocked[:3])
 		frappe.throw(
-			_("Không đổi được mã: {0} vật tư sẽ trùng với mã vật tư đã có, ví dụ {1}.").format(
-				len(blocked), examples
-			),
+			_(
+				"Cannot change the code: {0} materials would duplicate existing material codes, e.g. {1}."
+			).format(len(blocked), examples),
 			ItemCodeRuleError,
-			title=_("Trùng mã vật tư"),
+			title=_("Duplicate Material Code"),
 		)
 	return plan
 
@@ -653,12 +659,12 @@ def _run_cascade(plan):
 	if not plan:
 		return
 	old, new = next(iter(plan.items()))
-	example = _("ví dụ {0} thành {1}").format(frappe.bold(old), frappe.bold(new))
+	example = _("e.g. {0} becomes {1}").format(frappe.bold(old), frappe.bold(new))
 	if len(plan) <= INLINE_RENAME_LIMIT:
 		rename_items(plan)
 		frappe.msgprint(
-			_("Đã đổi mã {0} vật tư theo mã mới, {1}.").format(len(plan), example),
-			title=_("Mã vật tư đã đổi"),
+			_("Updated the codes of {0} materials to the new code, {1}.").format(len(plan), example),
+			title=_("Material Code Changed"),
 			indicator="blue",
 		)
 		return
@@ -673,9 +679,9 @@ def _run_cascade(plan):
 	)
 	frappe.msgprint(
 		_(
-			"{0} vật tư đang được đổi mã ở chế độ nền, {1}. Việc này có thể mất nhiều phút; trong lúc đó một số vật tư còn mang mã cũ."
+			"{0} materials are being re-coded in the background, {1}. This may take several minutes; meanwhile some materials still have their old code."
 		).format(len(plan), example),
-		title=_("Đang đổi mã vật tư"),
+		title=_("Changing Material Codes"),
 		indicator="orange",
 	)
 
@@ -695,7 +701,7 @@ def rename_items(plan, in_background=False):
 				raise
 			frappe.db.rollback()
 			failed.append(old)
-			frappe.log_error(title=_("Đổi mã vật tư {0} thành {1} thất bại").format(old, new))
+			frappe.log_error(title=_("Failed to change material code {0} to {1}").format(old, new))
 		if in_background:
 			frappe.db.commit()
 
@@ -703,9 +709,9 @@ def rename_items(plan, in_background=False):
 		"frappe.utils.global_search.rebuild_for_doctype", doctype="Item", enqueue_after_commit=True
 	)
 	if in_background:
-		summary = _("Đã đổi mã {0} vật tư theo mã mới.").format(len(plan) - len(failed))
+		summary = _("Updated the codes of {0} materials to the new code.").format(len(plan) - len(failed))
 		if failed:
-			summary += " " + _("{0} vật tư chưa đổi được, xem Error Log: {1}.").format(
+			summary += " " + _("{0} materials could not be changed, see Error Log: {1}.").format(
 				len(failed), ", ".join(failed[:10])
 			)
 		frappe.publish_realtime("msgprint", summary, user=frappe.session.user)
@@ -740,18 +746,18 @@ def check_duplicate_item(doc, key):
 
 	if exact:
 		frappe.throw(
-			_("Vật tư đã có trong hệ thống: {0}. Cùng thương hiệu (Brand) và cùng mã hàng NCC.").format(
+			_("Material already exists in the system: {0}. Same Brand and same supplier part number.").format(
 				_links(exact)
 			),
 			DuplicateItemError,
-			title=_("Trùng vật tư"),
+			title=_("Duplicate Material"),
 		)
 	if similar:
 		frappe.msgprint(
 			_(
-				"Mã hàng NCC này đã có ở vật tư thuộc thương hiệu (Brand) khác: {0}. Kiểm tra xem có trùng vật tư không."
+				"This supplier part number already exists on a material of a different Brand: {0}. Check whether it is a duplicate material."
 			).format(_links(similar)),
-			title=_("Có thể trùng vật tư"),
+			title=_("Possible Duplicate Material"),
 			indicator="orange",
 		)
 
@@ -816,9 +822,9 @@ def warn_duplicate_manufacturer_part_no(doc):
 	if others:
 		frappe.msgprint(
 			_(
-				"Mã hàng của nhà sản xuất (Manufacturer Part Number) {0} đã khai cho vật tư khác: {1}. Kiểm tra xem có trùng vật tư không."
+				"Manufacturer Part Number {0} is already entered for another material: {1}. Check whether it is a duplicate material."
 			).format(frappe.bold(doc.manufacturer_part_no), _links(others)),
-			title=_("Có thể trùng vật tư"),
+			title=_("Possible Duplicate Material"),
 			indicator="orange",
 		)
 
