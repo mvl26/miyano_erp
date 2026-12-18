@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Miyano ERP VERSION\n"
 "Report-Msgid-Bugs-To: info@miyano.com.vn\n"
-"POT-Creation-Date: 2026-12-17 15:13+0642\n"
-"PO-Revision-Date: 2026-12-17 15:13+0642\n"
+"POT-Creation-Date: 2026-12-18 11:55+0642\n"
+"PO-Revision-Date: 2026-12-18 11:55+0642\n"
 "Last-Translator: info@miyano.com.vn\n"
 "Language-Team: info@miyano.com.vn\n"
 "MIME-Version: 1.0\n"
@@ -16307,6 +16307,166 @@ msgstr ""
 
 #: ⁨miyano_erp/miyano_workspace/du_lieu/workspaces.json: Raven⁩
 msgid "Document Notifications"
+msgstr ""
+
+#: ⁨CSDL production: Print Format⁩
+msgid "Print barcode"
+msgstr ""
+
+#: ⁨CSDL production: Print Format⁩
+msgid "Purchase Auditing Voucher VAT"
+msgstr ""
+
+#: ⁨CSDL production: Print Format⁩
+msgid "Sales Invoice VAT"
+msgstr ""
+
+#: ⁨CSDL production: Print Format⁩
+msgid "Sales Invoice Print"
+msgstr ""
+
+#: ⁨CSDL production: Property Setter description⁩
+msgid "Learn about Common Party"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Internal Announcement"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Internal Announcement Department"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Internal Announcement Employee"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Internal Announcement Recipient"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Intranet Bookmark"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Intranet Poll Vote"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Intranet Post"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Intranet Reaction"
+msgstr ""
+
+#: ⁨CSDL production: Select (Intranet Reaction)⁩
+msgid "like"
+msgstr ""
+
+#: ⁨CSDL production: Select (Intranet Reaction)⁩
+msgid "love"
+msgstr ""
+
+#: ⁨CSDL production: Select (Intranet Reaction)⁩
+msgid "haha"
+msgstr ""
+
+#: ⁨CSDL production: Select (Intranet Reaction)⁩
+msgid "wow"
+msgstr ""
+
+#: ⁨CSDL production: Select (Intranet Reaction)⁩
+msgid "sad"
+msgstr ""
+
+#: ⁨CSDL production: Select (Intranet Reaction)⁩
+msgid "clap"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Daily Lunch Count"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Daily Lunch Count Item"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Lunch Adjustment"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Lunch Fund Entry"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Lunch Fund Excluded Employee"
+msgstr ""
+
+#: ⁨CSDL production: DocType⁩
+msgid "Lunch Settings"
+msgstr ""
+
+#: ⁨CSDL production: DocField label⁩
+msgid "Zalo Bot Token"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "MVL Approver"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "MVL Asset Operator"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "MVL Department Head"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "MVL IT Dev"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "MVL Item Creator"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "MVL Kho PDA"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "MVL Marketing"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "MVL Viewer"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "Payment Confirmer"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "Employee Self Service"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "Sale-partner"
+msgstr ""
+
+#: ⁨CSDL production: Role⁩
+msgid "Marketing User"
+msgstr ""
+
+#: ⁨CSDL production: Workspace⁩
+msgid "Salary Payout"
+msgstr ""
+
+#: ⁨CSDL production: Workspace quick list⁩
+msgid "Training Event (Week)"
 msgstr ""
 
 #: miyano_erp/public/js/warehouse_operations/luong/dat_o.js:53
