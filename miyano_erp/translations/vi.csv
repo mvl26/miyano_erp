@@ -9699,18 +9699,6 @@ Great! All your tickets are within SLA,Tuyệt vời! Tất cả phiếu của b
 Greater Than or Equal To,Lớn hơn hoặc bằng
 Group links under a heading. Each column shows side by side in the footer.,Nhóm các liên kết dưới một tiêu đề. Các cột hiển thị cạnh nhau ở chân trang.
 Guests land on the knowledge base landing page instead of the login page.,Khách chưa đăng nhập sẽ vào trang chủ cơ sở kiến thức thay vì trang đăng nhập.
-HD - Awaiting Response,HD - Chờ phản hồi
-HD - Closed,HD - Đã đóng
-HD - Handled This Month,HD - Đã xử lý tháng này
-HD - New Tickets (Last 7 Days),HD - Phiếu mới 7 ngày qua
-HD - New Tickets This Month,HD - Ticket mới tháng này
-HD - Open More Than 7 Days,HD - Tồn quá 7 ngày
-HD - Open Tickets,HD - Ticket đang mở
-HD - Past Completion Deadline,HD - Quá hạn hoàn thành
-HD - Resolved,HD - Đã giải quyết
-"HD - SLA Breached, Unresolved",HD - Trễ SLA chưa xử lý
-HD - Total Tickets,HD - Tổng số phiếu
-HD - Unassigned Tickets,HD - Chưa giao người xử lý
 HD Agent,Nhân viên hỗ trợ (HD)
 HD Agent Status,Trạng thái nhân viên hỗ trợ (HD)
 HD Article,Bài viết (HD)
@@ -9924,7 +9912,6 @@ Move up,Di chuyển lên
 Moves the articles and subcategories of {0} to the category you pick. You can't undo this.,Chuyển các bài viết và danh mục con của {0} sang danh mục bạn chọn. Không thể hoàn tác thao tác này.
 Moving them also makes its subcategories top-level categories.,Việc chuyển cũng biến các danh mục con của danh mục này thành danh mục cấp cao nhất.
 My Dashboard,Bảng điều khiển của tôi
-My Feedback,Phản hồi của tôi
 My Open Tickets,Phiếu đang mở của tôi
 My Organization,Tổ chức của tôi
 My Recent Activity,Hoạt động gần đây của tôi
@@ -10167,7 +10154,6 @@ Reactions are only supported on ticket comments,Chỉ có thể bày tỏ cảm 
 Read from {0} so I can ask questions about it.,Đọc từ {0} để tôi có thể đặt câu hỏi về nội dung đó.
 Recent Tickets,Phiếu mới gần đây
 Recent tickets,Phiếu gần đây
-Recently Assigned Tickets,Phiếu được giao gần đây
 Recently viewed,Đã xem gần đây
 Recurring Holidays,Ngày nghỉ định kỳ
 Recurring holidays,Ngày nghỉ định kỳ
@@ -21766,3 +21752,17 @@ Message Reactions,Cảm xúc tin nhắn
 Raven Settings,Cài đặt Raven
 Message Actions,Thao tác tin nhắn
 Document Notifications,Thông báo chứng từ
+HD - Unassigned Tickets,HD - Chưa giao người xử lý
+HD - Past Completion Deadline,HD - Quá hạn hoàn thành
+HD - Open More Than 7 Days,HD - Tồn quá 7 ngày
+HD - New Tickets (Last 7 Days),HD - Phiếu mới 7 ngày qua
+HD - Closed,HD - Đã đóng
+HD - Resolved,HD - Đã giải quyết
+HD - Total Tickets,HD - Tổng số phiếu
+HD - Handled This Month,HD - Đã xử lý tháng này
+HD - New Tickets This Month,HD - Ticket mới tháng này
+"HD - SLA Breached, Unresolved",HD - Trễ SLA chưa xử lý
+HD - Awaiting Response,HD - Chờ phản hồi
+HD - Open Tickets,HD - Ticket đang mở
+My Feedback,Phản hồi của tôi
+Recently Assigned Tickets,Phiếu được giao gần đây

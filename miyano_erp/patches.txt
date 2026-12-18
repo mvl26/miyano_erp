@@ -55,6 +55,8 @@ miyano_erp.expiry_alert.patches.v1_0.gieo_lan_dau
 # Helpdesk: tắt script cũ, trường tuỳ biến trên HD Ticket / Task, danh mục Phân hệ ERP.
 miyano_erp.miyano_helpdesk.patches.v1_0.tat_script_cu
 miyano_erp.miyano_helpdesk.patches.v1_0.gieo_lan_dau
+# Helpdesk: nhãn Number Card tạo tay trên site sang chuỗi gốc tiếng Anh (bản Việt/Nhật ở translations/*.csv).
+miyano_erp.miyano_helpdesk.patches.v1_0.nhan_number_card_tieng_anh
 # CRM: tắt script chấm điểm Lead cũ, trường marketing trên Lead / Campaign.
 miyano_erp.miyano_crm.patches.v1_0.tat_script_cu
 miyano_erp.miyano_crm.patches.v1_0.gieo_lan_dau

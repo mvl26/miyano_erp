@@ -27804,27 +27804,6 @@ Group By,グループ化
 Group By Field,グループ化フィールド
 Group links under a heading. Each column shows side by side in the footer.,見出しの下にリンクをまとめます。各列はフッターに横並びで表示されます。
 Guests land on the knowledge base landing page instead of the login page.,ゲストはログインページではなく、ナレッジベースのランディングページに移動します。
-HD - Awaiting Response,HD - 応答待ち
-HD - Closed,HD - クローズ済み
-HD - Handled This Month,HD - 今月の処理済み
-HD - New Tickets (Last 7 Days),HD - 過去7日間の新規チケット
-HD - New Tickets This Month,HD - 今月の新規チケット
-HD - Open More Than 7 Days,HD - 7日超の未解決
-HD - Open Tickets,HD - オープン中のチケット
-HD - Past Completion Deadline,HD - 完了期限超過
-HD - Phiếu theo mức ưu tiên,HD - 優先度別チケット
-HD - Phiếu theo người yêu cầu,HD - 依頼者別チケット
-HD - Phiếu theo nhân viên xử lý,HD - 担当者別チケット
-HD - Phiếu theo tính chất,HD - チケット区分別
-HD - Phiếu đang mở theo phân hệ ERP,HD - ERPモジュール別オープンチケット
-HD - Resolved,HD - 解決済み
-"HD - SLA Breached, Unresolved",HD - SLA超過・未解決
-HD - Ticket mới theo tháng,HD - 月別新規チケット
-HD - Ticket theo loại,HD - 種類別チケット
-HD - Ticket theo trạng thái,HD - ステータス別チケット
-HD - Ticket theo đội,HD - チーム別チケット
-HD - Total Tickets,HD - チケット総数
-HD - Unassigned Tickets,HD - 未割り当てチケット
 HD Agent,HDエージェント
 HD Agent Status,HDエージェントステータス
 HD Article,HD記事
@@ -28152,7 +28131,6 @@ Move up,上へ移動
 Moves the articles and subcategories of {0} to the category you pick. You can't undo this.,{0}の記事とサブカテゴリを選択したカテゴリに移動します。この操作は元に戻せません。
 Moving them also makes its subcategories top-level categories.,記事を移動すると、サブカテゴリも最上位のカテゴリになります。
 My Dashboard,マイダッシュボード
-My Feedback,自分のフィードバック
 My Open Tickets,自分のオープンチケット
 My Organization,自分の組織
 My Recent Activity,自分の最近のアクティビティ
@@ -28505,7 +28483,6 @@ Read from {0} so I can ask questions about it.,{0}を読み込んで、内容に
 Recent,最近
 Recent Tickets,最近のチケット
 Recent tickets,最近のチケット
-Recently Assigned Tickets,最近割り当てられたチケット
 Recently viewed,最近表示した記事
 Record Calls,通話を録音
 Recurring Holidays,定期休日
@@ -29477,3 +29454,26 @@ You signed up as,登録したアカウント：
 {0} didn't accept this email and password. Check them and try again.,{0}でこのメールアドレスとパスワードが受け付けられませんでした。確認してもう一度お試しください。
 {0} logo,{0}のロゴ
 # --- Hết khối bản dịch lõi. Bản dịch riêng của miyano_erp ở dưới dòng này ---,
+HD - Unassigned Tickets,HD - 未割り当てチケット
+HD - Past Completion Deadline,HD - 完了期限超過
+HD - Open More Than 7 Days,HD - 7日超の未解決
+HD - New Tickets (Last 7 Days),HD - 過去7日間の新規チケット
+HD - Closed,HD - クローズ済み
+HD - Resolved,HD - 解決済み
+HD - Total Tickets,HD - チケット総数
+HD - Handled This Month,HD - 今月の処理済み
+HD - New Tickets This Month,HD - 今月の新規チケット
+"HD - SLA Breached, Unresolved",HD - SLA超過・未解決
+HD - Awaiting Response,HD - 応答待ち
+HD - Open Tickets,HD - オープン中のチケット
+HD - Phiếu theo tính chất,HD - チケット区分別
+HD - Phiếu theo mức ưu tiên,HD - 優先度別チケット
+HD - Phiếu theo người yêu cầu,HD - 依頼者別チケット
+HD - Phiếu đang mở theo phân hệ ERP,HD - ERPモジュール別オープンチケット
+HD - Phiếu theo nhân viên xử lý,HD - 担当者別チケット
+HD - Ticket mới theo tháng,HD - 月別新規チケット
+HD - Ticket theo loại,HD - 種類別チケット
+HD - Ticket theo trạng thái,HD - ステータス別チケット
+HD - Ticket theo đội,HD - チーム別チケット
+My Feedback,自分のフィードバック
+Recently Assigned Tickets,最近割り当てられたチケット
