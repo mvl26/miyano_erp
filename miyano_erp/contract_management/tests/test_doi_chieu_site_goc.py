@@ -35,11 +35,12 @@ class TestDoiChieuSiteGoc(FrappeTestCase):
 		# Site vừa chuyển từ Server Script sang code có thể vẫn bật `server_script_enabled`:
 		# bật hẳn trong bài test để chắc chắn không còn script cũ nào chạy song song.
 		# Kết quả gốc ghi lúc chuỗi gốc còn là tiếng Việt, site chạy tiếng Anh. Nay chuỗi gốc là tiếng
-		# Anh: chạy kịch bản bằng tiếng Việt nhưng CHỈ với bản dịch của miyano_erp (vi.csv đưa về đúng
-		# câu cũ), để chuỗi của Frappe/ERPNext vẫn ra tiếng Anh như lúc ghi kết quả gốc.
-		from frappe.translate import get_translations_from_apps
+		# Anh: chạy kịch bản bằng tiếng Việt nhưng CHỈ với bản dịch riêng của miyano_erp (vi.csv đưa về
+		# đúng câu cũ; bỏ khối bản dịch ghi đè lõi ở đầu tệp), để chuỗi của Frappe/ERPNext vẫn ra tiếng
+		# Anh như lúc ghi kết quả gốc.
+		from miyano_erp.miyano_core.ban_dich_rieng import ban_dich_rieng
 
-		chi_miyano_erp = get_translations_from_apps("vi", ["miyano_erp"])
+		chi_miyano_erp = ban_dich_rieng("vi")
 		lang_cu = frappe.local.lang
 		frappe.local.lang = "vi"
 		try:

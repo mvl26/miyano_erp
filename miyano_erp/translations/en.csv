@@ -1,3 +1,14 @@
+"# --- Khối bản dịch ghi đè frappe/erpnext/hrms/helpdesk: sinh tự động bằng công cụ miyano_i18n, không sửa tay ---",
+HD - Phiếu theo mức ưu tiên,HD - Tickets by Priority
+HD - Phiếu theo người yêu cầu,HD - Tickets by Requester
+HD - Phiếu theo nhân viên xử lý,HD - Tickets by Assignee
+HD - Phiếu theo tính chất,HD - Tickets by Category
+HD - Phiếu đang mở theo phân hệ ERP,HD - Open Tickets by ERP Module
+HD - Ticket mới theo tháng,HD - New Tickets by Month
+HD - Ticket theo loại,HD - Tickets by Type
+HD - Ticket theo trạng thái,HD - Tickets by Status
+HD - Ticket theo đội,HD - Tickets by Team
+# --- Hết khối bản dịch lõi. Bản dịch riêng của miyano_erp ở dưới dòng này ---,
 Thương mại,Commercial
 Nhân sự,Human Resources
 Vận hành văn phòng,Office Operations
