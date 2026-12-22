@@ -6963,7 +6963,7 @@ msgstr "失効"
 #: miyano_erp/miyano_telegram/doctype/bot_miyano_log/bot_miyano_log.json
 #: miyano_erp/tbyt/doctype/tbyt_regulatory_document/tbyt_regulatory_document.json
 msgid "Hết hạn"
-msgstr "有効期限"
+msgstr "期限切れ"
 
 # trang-thai: may-dich
 #. Option for the 'Type' (Select) field in DocType 'Bot Miyano Log'
