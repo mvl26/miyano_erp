@@ -56,7 +56,6 @@
 <code>Agent</code> memories are shared with everyone who uses the agent. <code>User</code> memories are visible only to their user.,Bộ nhớ <code>Agent</code> được chia sẻ với mọi người dùng tác tử. Bộ nhớ <code>User</code> chỉ hiển thị với người dùng sở hữu nó.
 "<code>Imported</code> tools are loaded from a Python module by path. <code>Script</code> tools store code in the database and run it in a <code>safe_exec</code> sandbox. <code>Server</code> tools are extension tools the flow server loaded, mirrored here by the app.","Công cụ <code>Imported</code> được nạp từ một mô-đun Python theo đường dẫn. Công cụ <code>Script</code> lưu mã trong cơ sở dữ liệu và chạy trong hộp cát <code>safe_exec</code>. Công cụ <code>Server</code> là công cụ mở rộng do máy chủ Flow nạp, được ứng dụng sao chép về đây."
 <code>main</code> must not accept <code>*args</code> or <code>**kwargs</code>.,<code>main</code> không được nhận <code>*args</code> hoặc <code>**kwargs</code>.
-"<div class=""alert"">Please don't update it as it can mess up your form. Use the Customize Form View and Custom Fields to set properties!</div>","<div class=""alert"">Vui lòng không cập nhật vì nó có thể làm hỏng biểu mẫu của bạn. Sử dụng Tùy chỉnh giao diện biểu mẫu và Custom Field để thiết lập thuộc tính!</div>"
 "<div class=""section-head import-log-title"">Import Log</div>","<div class=""section-head import-log-title"">Nhật ký nhập liệu</div>"
 "<h4>Default Template</h4>
 <p>Uses <a href=""http://jinja.pocoo.org/docs/templates/"" rel=""noopener noreferrer"">Jinja Templating</a> and all the fields of Address (including Custom Fields if any) will be available</p>
@@ -70,7 +69,30 @@
 {% if fax %}Fax: {{ fax }}&lt;br&gt;{% endif -%}
 {% if email_id %}Email: {{ email_id }}&lt;br&gt;{% endif -%}
 </code></pre>","<h4>Mẫu Mặc định</h4>
-<p>Sử dụng <a href=""http://jinja.pocoo.org/docs/templates/"" rel=""noopener noreferrer"">Jinja Templating</a> và tất cả các trường của Địa chỉ (bao gồm Custom Fields nếu có) sẽ đều khả dụng</p>
+<p>Sử dụng <a href=""http://jinja.pocoo.org/docs/templates/"" rel=""noopener noreferrer"">Jinja Templating</a> và tất cả các trường của Địa chỉ (bao gồm trường tùy chỉnh nếu có) sẽ đều khả dụng</p>
+<pre><code>{{ address_line1 }}&lt;br&gt;
+{% if address_line2 %}{{ address_line2 }}&lt;br&gt;{% endif -%}
+{{ city }}&lt;br&gt;
+{% if state %}{{ state }}&lt;br&gt;{% endif -%}
+{% if pincode %} PIN:  {{ pincode }}&lt;br&gt;{% endif -%}
+{{ country }}&lt;br&gt;
+{% if phone %}Điện thoại: {{ phone }}&lt;br&gt;{% endif -%}
+{% if fax %}Fax: {{ fax }}&lt;br&gt;{% endif -%}
+{% if email_id %}Email: {{ email_id }}&lt;br&gt;{% endif -%}
+</code></pre>"
+"<h4>Default Template</h4>
+<p>Uses <a href=""http://jinja.pocoo.org/docs/templates/"">Jinja Templating</a> and all the fields of Address (including Custom Fields if any) will be available</p>
+<pre><code>{{ address_line1 }}&lt;br&gt;
+{% if address_line2 %}{{ address_line2 }}&lt;br&gt;{% endif -%}
+{{ city }}&lt;br&gt;
+{% if state %}{{ state }}&lt;br&gt;{% endif -%}
+{% if pincode %} PIN:  {{ pincode }}&lt;br&gt;{% endif -%}
+{{ country }}&lt;br&gt;
+{% if phone %}Phone: {{ phone }}&lt;br&gt;{% endif -%}
+{% if fax %}Fax: {{ fax }}&lt;br&gt;{% endif -%}
+{% if email_id %}Email: {{ email_id }}&lt;br&gt;{% endif -%}
+</code></pre>","<h4>Mẫu Mặc định</h4>
+<p>Sử dụng <a href=""http://jinja.pocoo.org/docs/templates/"">Jinja Templating</a> và tất cả các trường của Địa chỉ (bao gồm trường tùy chỉnh nếu có) sẽ đều khả dụng</p>
 <pre><code>{{ address_line1 }}&lt;br&gt;
 {% if address_line2 %}{{ address_line2 }}&lt;br&gt;{% endif -%}
 {{ city }}&lt;br&gt;
@@ -117,7 +139,7 @@ Bình luận cuối cùng: {{ comments[-1].comment }} bởi {{ comments[-1].by }
 &lt;/ul&gt;
 </pre>"
 "<label class=""control-label"">Dynamic Filters</label>","<label class=""control-label"">Bộ lọc động</label>"
-"<label class=""control-label"">Filters</label><p>Filter the records this web form shows (e.g., <b>year = 2023</b> for a yearly feedback form).</p>","<label class=""control-label"">Bộ lọc</label><p>Lọc các bản ghi mà Web Form này hiển thị (vd: <b>year = 2023</b> cho biểu mẫu phản hồi hàng năm).</p>"
+"<label class=""control-label"">Filters</label><p>Filter the records this web form shows (e.g., <b>year = 2023</b> for a yearly feedback form).</p>","<label class=""control-label"">Bộ lọc</label><p>Lọc các bản ghi mà biểu mẫu web này hiển thị (vd: <b>year = 2023</b> cho biểu mẫu phản hồi hàng năm).</p>"
 "<p><strong>{{ __(""Condition Examples"") }}:</strong></p>
 <pre><code class=""language-python"">doc.status==""Open""<br>doc.due_date==nowdate()<br>doc.total &gt; 40000
 </code></pre>
@@ -140,7 +162,7 @@ Bình luận cuối cùng: {{ comments[-1].comment }} bởi {{ comments[-1].by }
 A Frappe UI page has to be Standard. Its Vue source lives in the app's page folder.,Trang Frappe UI phải là trang chuẩn. Mã nguồn Vue của trang nằm trong thư mục page của ứng dụng.
 A MariaDB-compatible backup can only be taken of a SQLite or MariaDB site.,Chỉ có thể tạo bản sao lưu tương thích MariaDB cho trang web dùng SQLite hoặc MariaDB.
 A Single (Settings) doctype.,Một loại tài liệu đơn (Cài đặt).
-A Web Form cannot show this {0} field. Unselect to remove it.,Web Form không thể hiển thị trường {0} này. Bỏ chọn để xóa trường.
+A Web Form cannot show this {0} field. Unselect to remove it.,Biểu mẫu web không thể hiển thị trường {0} này. Bỏ chọn để xóa trường.
 A chat can be shared only with someone who uses Flow.,Chỉ có thể chia sẻ cuộc trò chuyện với người dùng Flow.
 A chat can only be shared to view.,Cuộc trò chuyện chỉ có thể được chia sẻ với quyền xem.
 A component cannot move to another app.,Không thể chuyển thành phần sang ứng dụng khác.
@@ -165,26 +187,26 @@ A moment's thought,Suy nghĩ chốc lát
 "A page is either a System Page, which opens in no sidebar, or a Shared Page, which opens in any. It cannot be both.","Một trang hoặc là trang hệ thống, mở mà không có thanh bên, hoặc là trang dùng chung, mở trong thanh bên bất kỳ. Không thể là cả hai."
 A page script is named after its page. Rename the page instead.,"Kịch bản trang được đặt tên theo trang. Thay vào đó, hãy đổi tên trang."
 A pending rename involving {0} is still being applied. Please try again later.,Một thao tác đổi tên liên quan đến {0} vẫn đang được áp dụng. Vui lòng thử lại sau.
-A private workspace is yours alone. Only you can see it.,Workspace riêng tư chỉ thuộc về bạn. Chỉ bạn mới xem được.
+A private workspace is yours alone. Only you can see it.,Không gian làm việc riêng tư chỉ thuộc về bạn. Chỉ bạn mới xem được.
 A project skill named “{0}” already exists.,Đã có kỹ năng dự án tên “{0}”.
 A run belongs to its chat. Delete the chat to remove it.,Lượt chạy thuộc về cuộc trò chuyện của nó. Hãy xóa cuộc trò chuyện để xóa lượt chạy.
 A screen or an error is required.,Cần có màn hình hoặc lỗi.
 A section added from the start,Một phần được thêm từ đầu
-A shared workspace needs a module other than {0}.,Workspace dùng chung cần một mô-đun khác {0}.
+A shared workspace needs a module other than {0}.,Không gian làm việc dùng chung cần một mô-đun khác {0}.
 "A short name with underscores, like close_overdue_orders.","Một tên ngắn dùng dấu gạch dưới, ví dụ close_overdue_orders."
 "A sidebar needs at least one entry that leads somewhere. Put one back, or use Reset to drop this arrangement.","Thanh bên cần ít nhất một mục dẫn tới đâu đó. Hãy đưa một mục trở lại, hoặc dùng Đặt lại để bỏ cách sắp xếp này."
 "A sidebar's name is part of its desk URL, so it cannot contain {0}.",Tên thanh bên là một phần của URL bàn làm việc nên không được chứa {0}.
-"A site's overrides on a standard (app-shipped) workspace. Site-owned and standard-only: there is no user layer, deliberately -- a private workspace is already yours to edit directly, and a public one is the site's. The merge is split on purpose. Roles, icon, visibility and sequence are a true diff, so an app's later changes to them keep flowing through. Content is a snapshot, so customizing the layout freezes it against app updates: workspace content is nested editor blocks where headings, paragraphs and spacers carry no key at all, and a delta cannot be written against unkeyed prose. Do not ""fix"" this into one or the other; `reset_workspace_customization` is the escape hatch.","Các ghi đè của trang web lên một Workspace chuẩn (đi kèm ứng dụng). Do trang web sở hữu và chỉ áp dụng cho không gian chuẩn: cố ý không có lớp người dùng -- Workspace riêng tư vốn đã do bạn chỉnh sửa trực tiếp, còn không gian công khai thuộc về trang web. Việc hợp nhất được tách ra có chủ đích. Vai trò, biểu tượng, khả năng hiển thị và thứ tự là phần chênh lệch thực sự, nên các thay đổi sau này của ứng dụng đối với chúng vẫn tiếp tục được áp dụng. Nội dung là ảnh chụp, nên tùy chỉnh bố cục sẽ đóng băng nó trước các bản cập nhật ứng dụng: nội dung Workspace là các khối trình soạn thảo lồng nhau, trong đó tiêu đề, đoạn văn và khoảng cách hoàn toàn không có khóa, và không thể viết phần chênh lệch cho văn bản không có khóa. Đừng ""sửa"" thành cách này hay cách kia; `reset_workspace_customization` là lối thoát."
+"A site's overrides on a standard (app-shipped) workspace. Site-owned and standard-only: there is no user layer, deliberately -- a private workspace is already yours to edit directly, and a public one is the site's. The merge is split on purpose. Roles, icon, visibility and sequence are a true diff, so an app's later changes to them keep flowing through. Content is a snapshot, so customizing the layout freezes it against app updates: workspace content is nested editor blocks where headings, paragraphs and spacers carry no key at all, and a delta cannot be written against unkeyed prose. Do not ""fix"" this into one or the other; `reset_workspace_customization` is the escape hatch.","Các ghi đè của trang web lên một không gian làm việc chuẩn (đi kèm ứng dụng). Do trang web sở hữu và chỉ áp dụng cho không gian chuẩn: cố ý không có lớp người dùng -- không gian làm việc riêng tư vốn đã do bạn chỉnh sửa trực tiếp, còn không gian công khai thuộc về trang web. Việc hợp nhất được tách ra có chủ đích. Vai trò, biểu tượng, khả năng hiển thị và thứ tự là phần chênh lệch thực sự, nên các thay đổi sau này của ứng dụng đối với chúng vẫn tiếp tục được áp dụng. Nội dung là ảnh chụp, nên tùy chỉnh bố cục sẽ đóng băng nó trước các bản cập nhật ứng dụng: nội dung không gian làm việc là các khối trình soạn thảo lồng nhau, trong đó tiêu đề, đoạn văn và khoảng cách hoàn toàn không có khóa, và không thể viết phần chênh lệch cho văn bản không có khóa. Đừng ""sửa"" thành cách này hay cách kia; `reset_không gian làm việc_customization` là lối thoát."
 A snippet named {0} already exists for {1}.,Đoạn mẫu có tên {0} đã tồn tại cho {1}.
-A standard Kanban Board cannot be private,Kanban Board chuẩn không thể là riêng tư
-A standard Kanban Board cannot be renamed,Không thể đổi tên Kanban Board chuẩn
-A standard Kanban Board must use Kanban v2,Kanban Board chuẩn phải dùng Kanban v2
+A standard Kanban Board cannot be private,Bảng Kanban chuẩn không thể là riêng tư
+A standard Kanban Board cannot be renamed,Không thể đổi tên Bảng Kanban chuẩn
+A standard Kanban Board must use Kanban v2,Bảng Kanban chuẩn phải dùng Kanban v2
 A standard list layout cannot belong to a user,Bố cục danh sách chuẩn không thể thuộc về một người dùng
 A standard settings map already exists for {0} in {1}.,Đã có bản đồ cài đặt chuẩn cho {0} trong {1}.
 A standard sidebar needs a module or an app to be written to.,Thanh bên chuẩn cần một mô-đun hoặc ứng dụng để ghi vào.
-A standard workspace belongs to the module that ships it.,Workspace chuẩn thuộc về mô-đun phân phối nó.
-A standard workspace is shipped by the app; changes are saved as customizations.,Workspace chuẩn do ứng dụng phân phối; các thay đổi được lưu dưới dạng tùy chỉnh.
-A standard workspace stays in the module that ships it.,Workspace chuẩn luôn nằm trong mô-đun phân phối nó.
+A standard workspace belongs to the module that ships it.,Không gian làm việc chuẩn thuộc về mô-đun phân phối nó.
+A standard workspace is shipped by the app; changes are saved as customizations.,Không gian làm việc chuẩn do ứng dụng phân phối; các thay đổi được lưu dưới dạng tùy chỉnh.
+A standard workspace stays in the module that ships it.,Không gian làm việc chuẩn luôn nằm trong mô-đun phân phối nó.
 A sub-agent's thread opens here.,Luồng trò chuyện của tác tử con sẽ mở ở đây.
 A trigger runs only when these filters match.,Trình kích hoạt chỉ chạy khi các bộ lọc này khớp.
 A user preview on a link (rest the pointer on it),Xem trước người dùng trên liên kết (đặt con trỏ lên đó)
@@ -236,8 +258,7 @@ Add Series Prefix,Thêm tiền tố chuỗi
 Add To Folder,Thêm vào thư mục
 Add User Permission,Thêm quyền của người dùng
 Add User to {0},Thêm người dùng vào {0}
-Add Workspace,Thêm Workspace
-Add a link to your own private workspaces in the user menu.,Thêm liên kết tới các Workspace riêng tư của bạn trong menu người dùng.
+Add a link to your own private workspaces in the user menu.,Thêm liên kết tới các không gian làm việc riêng tư của bạn trong menu người dùng.
 Add a model from {0},Thêm mô hình từ {0}
 Add a section,Thêm một phần
 Add a section to the canvas to see it here.,Thêm một phần vào khung vẽ để xem tại đây.
@@ -279,7 +300,7 @@ Additional Allowed MCP Roles,Vai trò MCP được phép bổ sung
 Address autocomplete failed,Tự động hoàn thành địa chỉ thất bại
 Adds a clear (×) button to Link fields when Combobox fields are off. Combobox fields always show it.,Thêm nút xóa (×) vào các trường Liên kết khi tắt trường Combobox. Trường Combobox luôn hiển thị nút này.
 Adds a custom client script to a DocType,Thêm Client Script tùy chỉnh vào một DocType
-Adds a custom field to a DocType,Thêm Custom Field vào một DocType
+Adds a custom field to a DocType,Thêm trường tùy chỉnh vào một DocType
 Adds to prompt,Bổ sung vào câu lệnh
 "Administrator can still sign in with the authenticator app, but resetting Administrator's two-factor authentication needs a real email address. Set one, such as {0}.","Administrator vẫn có thể đăng nhập bằng ứng dụng xác thực, nhưng việc đặt lại xác thực hai yếu tố của Administrator cần một địa chỉ email thật. Hãy đặt một địa chỉ, chẳng hạn {0}."
 Administrator won't get mail until it has a real address.,Administrator sẽ không nhận được thư cho đến khi có địa chỉ email thật.
@@ -300,8 +321,8 @@ Agent: {0},Tác tử AI: {0}
 Agents this one can hand a task to.,Các tác tử AI mà tác tử này có thể giao nhiệm vụ.
 Agents this one can hand a task to. Binding one attaches the subagent tool.,Các tác tử mà tác tử này có thể giao nhiệm vụ. Gắn một tác tử sẽ đính kèm công cụ tác tử con.
 Aggregate,Tổng hợp
-Aggregate Field is required to create a number card,Cần có Trường tổng hợp để tạo Number Card
-Aggregate Function field is required to create a dashboard chart,Cần có trường Hàm tổng hợp để tạo Dashboard Chart
+Aggregate Field is required to create a number card,Cần có Trường tổng hợp để tạo thẻ số liệu
+Aggregate Function field is required to create a dashboard chart,Cần có trường Hàm tổng hợp để tạo biểu đồ tổng quan
 Alert dismissed,Đã đóng cảnh báo
 Align center,Căn giữa
 Align left,Căn trái
@@ -313,7 +334,7 @@ All apps,Tất cả ứng dụng
 All available columns added.,Đã thêm tất cả các cột có sẵn.
 All filters must match.,Tất cả bộ lọc phải khớp.
 All knowledge bases,Tất cả cơ sở kiến thức
-All set! Opening your workspace,Đã xong! Đang mở Workspace của bạn
+All set! Opening your workspace,Đã xong! Đang mở không gian làm việc của bạn
 "All users, or the group that has the support mailbox.","Tất cả người dùng, hoặc nhóm có hộp thư hỗ trợ."
 Allow Consecutive Login Attempts,Số lần đăng nhập liên tiếp cho phép
 Allow Guest Access,Cho phép khách truy cập
@@ -357,7 +378,7 @@ Anchors,Điểm neo
 Animate progress,Hiệu ứng tiến độ
 Animate the first bar above,Tạo hiệu ứng cho thanh đầu tiên ở trên
 Another AI request is still processing. Please wait.,Một yêu cầu AI khác vẫn đang xử lý. Vui lòng chờ.
-"Another {0} in this workspace is already labelled {1}. Labels are used to tell widgets apart when the workspace is saved, so the two would overwrite each other. Please pick a different label.","Một {0} khác trong Workspace này đã có nhãn {1}. Nhãn được dùng để phân biệt các tiện ích khi lưu Workspace, vì vậy hai tiện ích sẽ ghi đè lên nhau. Vui lòng chọn nhãn khác."
+"Another {0} in this workspace is already labelled {1}. Labels are used to tell widgets apart when the workspace is saved, so the two would overwrite each other. Please pick a different label.","Một {0} khác trong không gian làm việc này đã có nhãn {1}. Nhãn được dùng để phân biệt các tiện ích khi lưu không gian làm việc, vì vậy hai tiện ích sẽ ghi đè lên nhau. Vui lòng chọn nhãn khác."
 Answer the approval before sending another message.,Hãy trả lời yêu cầu phê duyệt trước khi gửi tin nhắn khác.
 Answers must be a JSON object.,Câu trả lời phải là một đối tượng JSON.
 "Any Flow Model whose Model ID starts with this provider uses these credentials unless it sets its own. For anything else, like Ollama, LM Studio or a gateway, pick OpenAI-compatible endpoint or LiteLLM proxy and set its Base URL.","Mọi Mô hình Flow có Model ID bắt đầu bằng nhà cung cấp này đều dùng thông tin xác thực này, trừ khi mô hình đó tự đặt thông tin riêng. Với các trường hợp khác như Ollama, LM Studio hoặc cổng trung gian, hãy chọn điểm kết nối tương thích OpenAI hoặc proxy LiteLLM rồi đặt URL cơ sở cho nó."
@@ -558,13 +579,12 @@ Browse all,Duyệt tất cả
 Browse all Customers,Duyệt tất cả khách hàng
 Browse…,Duyệt…
 Brute Force Security,Bảo mật chống dò mật khẩu
-"Build your own reports, print formats, and dashboards. Create personalized workspaces for easier navigation","Xây dựng báo cáo, mẫu in và trang tổng quan của riêng bạn. Tạo Workspace cá nhân hóa để điều hướng dễ dàng hơn"
 Bulk role assignment is limited to 500 users at a time.,Gán vai trò hàng loạt chỉ giới hạn 500 người dùng mỗi lần.
 Bulk role unassignment is limited to 500 users at a time.,Bỏ gán vai trò hàng loạt chỉ giới hạn 500 người dùng mỗi lần.
 Bullet list,Danh sách dấu đầu dòng
 Bulleted list,Danh sách dấu đầu dòng
 Button Gradients,Màu chuyển sắc của nút
-"By ""Naming Series"" field","Theo trường ""Naming Series"""
+"By ""Naming Series"" field","Theo trường ""Chuỗi đánh số"""
 Bytes an emitted event payload may carry.,Số byte tối đa mà dữ liệu của một sự kiện được phát ra có thể mang.
 "Bytes of output a step may publish to later steps. Larger output is dropped, not failed.","Số byte đầu ra mà một bước có thể chuyển cho các bước sau. Đầu ra lớn hơn sẽ bị bỏ, không bị coi là thất bại."
 CSS grid,Lưới CSS
@@ -593,12 +613,10 @@ Cannot change the provider of this sign-in identifier.,Không thể thay đổi 
 Cannot change the sign-in identifier for the frappe provider.,Không thể thay đổi định danh đăng nhập của nhà cung cấp frappe.
 Cannot change {0} of system-generated {1} {2}.,Không thể thay đổi {0} của {1} {2} do hệ thống tạo.
 Cannot configure Core DocTypes for Global Search.,Không thể cấu hình các DocType lõi cho Tìm kiếm toàn cục.
-Cannot create private workspace of other users,Không thể tạo Workspace riêng tư của người dùng khác
 Cannot delete system-generated {0} {1}.,Không thể xóa {0} {1} do hệ thống tạo.
 Cannot download more than {0} rows.,Không thể tải xuống quá {0} hàng.
 Cannot download more than {0} rows. Export a blank template instead.,Không thể tải xuống quá {0} hàng. Hãy xuất mẫu trống thay thế.
-Cannot edit filters for standard Web Forms,Không thể chỉnh sửa bộ lọc cho Web Form chuẩn
-Cannot edit filters for standard number cards,Không thể chỉnh sửa bộ lọc cho Number Card chuẩn
+Cannot edit filters for standard number cards,Không thể chỉnh sửa bộ lọc cho thẻ số liệu chuẩn
 Cannot generate PDF for more than {0} documents at a time,Không thể tạo PDF cho hơn {0} tài liệu cùng lúc
 Cannot import table with more than {0} rows.,Không thể nhập bảng có quá {0} hàng.
 Cannot register an empty XLSX style,Không thể đăng ký kiểu XLSX trống
@@ -785,12 +803,12 @@ Configure fields,Cấu hình trường
 Configure fields to show when searching for {0} globally. Open global search via {1}.,Cấu hình các trường hiển thị khi tìm kiếm {0} trên toàn hệ thống. Mở tìm kiếm toàn cầu bằng {1}.
 Configure form view behaviour.,Cấu hình cách hoạt động của chế độ xem biểu mẫu.
 Configure list view behaviour.,Cấu hình cách hoạt động của chế độ xem danh sách.
-Configure naming series options for {0}. You can choose a series when creating a document.,Cấu hình các tùy chọn Naming Series cho {0}. Bạn có thể chọn một chuỗi khi tạo tài liệu.
+Configure naming series options for {0}. You can choose a series when creating a document.,Cấu hình các tùy chọn chuỗi đánh số cho {0}. Bạn có thể chọn một chuỗi khi tạo tài liệu.
 Configure print formats for {0}. You can choose a format when printing or emailing a document.,Cấu hình định dạng in cho {0}. Bạn có thể chọn định dạng khi in hoặc gửi email tài liệu.
 Configure report view behaviour.,Cấu hình cách hoạt động của chế độ xem báo cáo.
 Configure search fields,Cấu hình trường tìm kiếm
 Configure search settings,Cấu hình cài đặt tìm kiếm
-"Configure various aspects of how document naming works like naming series, current counter.","Định cấu hình các khía cạnh khác nhau về cách hoạt động của cách đặt tên tài liệu như Naming Series, bộ đếm hiện tại."
+"Configure various aspects of how document naming works like naming series, current counter.","Định cấu hình các khía cạnh khác nhau về cách hoạt động của cách đặt tên tài liệu như chuỗi đánh số, bộ đếm hiện tại."
 Configure your email settings.,Cấu hình cài đặt email của bạn.
 "Confirmation (your own buttons in the footer, side by side)","Xác nhận (các nút của riêng bạn ở chân trang, đặt cạnh nhau)"
 Conflicting Page Titles,Tiêu đề trang bị xung đột
@@ -827,7 +845,7 @@ Context compacted ({0}),Đã thu gọn ngữ cảnh ({0})
 Context used,Ngữ cảnh đã dùng
 Control how this form looks in search results and shared links.,Điều chỉnh cách biểu mẫu này hiển thị trong kết quả tìm kiếm và liên kết chia sẻ.
 "Control who can access {0}, by role.",Kiểm soát ai có thể truy cập {0} theo vai trò.
-Control who can see this workspace and how it appears.,Kiểm soát ai có thể xem Workspace này và cách nó hiển thị.
+Control who can see this workspace and how it appears.,Kiểm soát ai có thể xem không gian làm việc này và cách nó hiển thị.
 Conversation this run belongs to.,Cuộc trò chuyện chứa lượt chạy này.
 Conversations,Cuộc trò chuyện
 Convert All,Chuyển đổi tất cả
@@ -918,11 +936,10 @@ Create Account,Tạo tài khoản
 Create Blogger,Tạo người viết blog
 Create Board,Tạo bảng
 Create Child Doctype,Tạo DocType con
-Create Custom Fields,Tạo Custom Field
+Create Custom Fields,Tạo trường tùy chỉnh
 Create Folder,Tạo thư mục
 Create Layout,Tạo bố cục
 Create New DocType,Tạo DocType mới
-Create New Kanban Board,Tạo Kanban Board mới
 Create New User,Tạo người dùng mới
 Create a key in the {0} and paste it here.,Tạo khóa trong {0} rồi dán vào đây.
 Create a new Customer,Tạo khách hàng mới
@@ -947,7 +964,6 @@ Create your first {0} to get started.,Hãy tạo {0} đầu tiên để bắt đ
 {2}","Tạo {0} bản ghi {1}:
 
 {2}"
-Created Custom Field {0} in {1},Đã tạo Custom Field {0} trong {1}
 Created Document,Tài liệu đã tạo
 Created just now,Vừa tạo xong
 Created records,Đã tạo bản ghi
@@ -968,23 +984,18 @@ Custom CSS in the Style box,CSS tùy chỉnh trong ô Kiểu
 Custom CSS on fields: {0},CSS tùy chỉnh trên các trường: {0}
 Custom Event,Sự kiện tùy chỉnh
 Custom Event trigger requires an event name,Trình kích hoạt sự kiện tùy chỉnh cần có tên sự kiện
-Custom Field,Custom Field
-Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account.,Custom Field {0} được tạo bởi Quản trị viên và chỉ có thể xóa thông qua tài khoản Quản trị viên.
-"Custom Field, Custom Doctype, Naming Series, Role Permission, Workflow, Print Formats, Reports","Custom Field, DocType tùy chỉnh, Naming Series, quyền theo vai trò, quy trình làm việc, định dạng in, báo cáo"
-Custom Fields can only be added to a standard DocType.,Custom Field chỉ có thể được thêm vào DocType tiêu chuẩn.
-Custom Fields cannot be added to core DocTypes.,Custom Field không thể được thêm vào các DocType lõi.
+"Custom Field, Custom Doctype, Naming Series, Role Permission, Workflow, Print Formats, Reports","Trường tùy chỉnh, DocType tùy chỉnh, chuỗi đánh số, quyền theo vai trò, quy trình làm việc, định dạng in, báo cáo"
 Custom HTML format,Định dạng HTML tùy chỉnh
 Custom Icon,Biểu tượng tùy chỉnh
 Custom Module Renamed,Đã đổi tên mô-đun tùy chỉnh
 Custom Sidebar,Thanh bên tùy chỉnh
 Custom Table,Bảng tùy chỉnh
-Custom Workspace,Workspace tùy chỉnh
+Custom Workspace,Không gian làm việc tùy chỉnh
 Custom component {0} is ambiguous: {1},Thành phần tùy chỉnh {0} không rõ ràng: {1}
 Custom date & time…,Ngày và giờ tùy chỉnh…
 Custom email,Email tùy chỉnh
 Custom endpoint,Điểm kết nối tùy chỉnh
 Custom event,Sự kiện tùy chỉnh
-Custom field renamed to {0} successfully.,Custom Field được đổi tên thành {0} thành công.
 Custom hint text,Văn bản gợi ý tùy chỉnh
 Custom icon,Biểu tượng tùy chỉnh
 Custom icon + footer,Biểu tượng tùy chỉnh + chân trang
@@ -1000,10 +1011,10 @@ Customize Print Formats,Tùy chỉnh định dạng in
 DB Tables,Bảng DB
 Daemon URL,URL daemon
 Daily Long,Hằng ngày (tác vụ dài)
-Dashboard Chart,Dashboard Chart
-Dashboard Chart Field,Trường Dashboard Chart
-Dashboard Chart Link,Liên kết Dashboard Chart
-Dashboard Chart Source,Nguồn Dashboard Chart
+Dashboard Chart,Biểu đồ tổng quan
+Dashboard Chart Field,Trường biểu đồ tổng quan
+Dashboard Chart Link,Liên kết biểu đồ tổng quan
+Dashboard Chart Source,Nguồn biểu đồ tổng quan
 Dashboard List,Danh sách trang tổng quan
 Dashboard Manager,Quản lý trang tổng quan
 Data Import Skipped Row,Hàng bị bỏ qua khi nhập dữ liệu
@@ -1045,7 +1056,6 @@ Delete All Documents,Xóa tất cả tài liệu
 Delete Background Exported Reports After (Hours),Xóa báo cáo xuất chạy nền sau (giờ)
 Delete Design,Xóa thiết kế
 Delete Gravatar URLs,Xóa URL Gravatar
-Delete Kanban Board,Xóa Kanban Board
 Delete Page,Xóa trang,Title of confirmation dialog
 Delete chat?,Xóa cuộc trò chuyện?
 "Delete each chat with this agent once it has been idle this many days, a person's own chats included. 0 keeps them as Log Settings does. Deleting the agent drops this, so disable it instead.","Xóa từng cuộc trò chuyện với tác tử AI này khi nó không hoạt động quá số ngày này, kể cả cuộc trò chuyện riêng của từng người. 0 nghĩa là giữ lại theo Cài đặt nhật ký. Xóa tác tử sẽ làm mất thiết lập này, vì vậy hãy vô hiệu hóa tác tử thay vì xóa."
@@ -1061,7 +1071,7 @@ Delete snippet,Xóa đoạn mẫu
 Delete step,Xóa bước
 Delete template,Xóa mẫu
 Delete template <strong>{0}</strong>?,Bạn có muốn xóa mẫu <strong>{0}</strong> không?
-Delete the <b>{0}</b> workspace? This cannot be undone.,Xóa Workspace <b>{0}</b>? Việc này không thể hoàn tác.
+Delete the <b>{0}</b> workspace? This cannot be undone.,Xóa không gian làm việc <b>{0}</b>? Việc này không thể hoàn tác.
 Delete the Print Designer design of <b>{0}</b>?,Bạn có muốn xóa thiết kế Print Designer của <b>{0}</b> không?
 Delete the snippet '{0}'?,Xóa đoạn mẫu '{0}'?
 Delete this provider?,Xóa nhà cung cấp này?
@@ -1069,7 +1079,7 @@ Delete this user permission?,Xóa quyền của người dùng này?
 Delete this version,Xóa phiên bản này
 Delete this {0}?,Xóa {0} này?
 Delete trigger,Xóa trình kích hoạt
-Delete workspace?,Xóa Workspace?
+Delete workspace?,Xóa không gian làm việc?
 Delete {0} {1}: {2},Xóa {0} {1}: {2}
 Deleted DocType,DocType đã xóa
 Deleted Name,Tên đã xóa
@@ -1173,12 +1183,11 @@ Document Permissions,Quyền trên tài liệu
 Document Resource,Tài nguyên tài liệu
 Document Settings,Cài đặt tài liệu
 Document States,Trạng thái tài liệu
-Document Type and Function are required to create a number card,Loại tài liệu và Hàm là bắt buộc để tạo Number Card
+Document Type and Function are required to create a number card,Loại tài liệu và Hàm là bắt buộc để tạo thẻ số liệu
 Document Type is required,Loại tài liệu là bắt buộc
 Document is only editable by users with role,Tài liệu chỉ có thể được chỉnh sửa bởi người dùng có vai trò
 Document owner,Chủ sở hữu tài liệu
 Document that fired the trigger.,Tài liệu đã kích hoạt trình kích hoạt.
-Document type is required to create a dashboard chart,Cần có loại tài liệu để tạo Dashboard Chart
 Document-less automations do not accept a document name,Tự động hóa không gắn với tài liệu không chấp nhận tên tài liệu
 Documents for Review,Tài liệu chờ xem xét
 "Does quick side jobs, like chat titles. A cheaper model saves credits.","Thực hiện các việc phụ nhanh, như đặt tiêu đề cuộc trò chuyện. Mô hình rẻ hơn giúp tiết kiệm credit."
@@ -1224,7 +1233,7 @@ DuckDB Sync Item,Mục đồng bộ DuckDB
 DuckDuckGo,DuckDuckGo
 Duplicate,Nhân bản
 Duplicate ID {0} in rows {1},ID {0} bị trùng ở các hàng {1}
-Duplicate Kanban Board,Nhân bản Kanban Board
+Duplicate Kanban Board,Nhân bản bảng Kanban
 Duplicate Label,Nhãn bị trùng
 Duplicate Naming Rule,Quy tắc đặt tên bị trùng
 Duplicate Skill Command,Lệnh kỹ năng bị trùng
@@ -1236,7 +1245,7 @@ Duplicate record alias: {0},Bí danh bản ghi bị trùng: {0}
 Duplicate row,Nhân bản hàng
 Duplicate rows,Nhân bản các hàng
 Duplicate variable name: {0},Tên biến bị trùng: {0}
-"Duplicate {0} labels: {1}. Labels are used to tell widgets apart when a workspace is saved, so each {0} needs a unique label.","Nhãn {0} bị trùng: {1}. Nhãn được dùng để phân biệt các widget khi lưu Workspace, nên mỗi {0} cần một nhãn duy nhất."
+"Duplicate {0} labels: {1}. Labels are used to tell widgets apart when a workspace is saved, so each {0} needs a unique label.","Nhãn {0} bị trùng: {1}. Nhãn được dùng để phân biệt các widget khi lưu không gian làm việc, nên mỗi {0} cần một nhãn duy nhất."
 Duplicate {0} rows,Nhân bản {0} hàng
 Dynamic,Động
 Dynamic Filters label,Nhãn bộ lọc động
@@ -1244,14 +1253,14 @@ Dynamic Route,Đường dẫn động
 Dynamically fetch document using filters,Lấy tài liệu động theo bộ lọc
 ERPNext and Frappe HR dashboards have new versions built with Insights.,Các trang tổng quan ERPNext và Frappe HR đã có phiên bản mới được xây dựng bằng Insights.
 "Each document created in ERPNext can have a unique ID generated for it, using a prefix defined for it. Though each document has some prefix pre-configured, you can further customize it using tools like Naming Series Tool and Document Naming Rule.
-","Mỗi tài liệu tạo trong ERPNext có thể có một ID duy nhất được sinh ra theo tiền tố xác định cho nó. Mặc dù mỗi tài liệu đã có sẵn tiền tố cấu hình trước, bạn vẫn có thể tùy chỉnh thêm bằng các công cụ như Công cụ Naming Series và Quy tắc đặt tên tài liệu.
+","Mỗi tài liệu tạo trong ERPNext có thể có một ID duy nhất được sinh ra theo tiền tố xác định cho nó. Mặc dù mỗi tài liệu đã có sẵn tiền tố cấu hình trước, bạn vẫn có thể tùy chỉnh thêm bằng các công cụ như Công cụ chuỗi đánh số và Quy tắc đặt tên tài liệu.
 "
 Each relationship needs an alias and relationship name,Mỗi quan hệ cần có bí danh và tên quan hệ
 Each row maps a field on a Single (Settings) doctype to surface for this doctype.,Mỗi hàng ánh xạ một trường trên loại tài liệu đơn (Cài đặt) để hiển thị cho loại tài liệu này.
 Earlier Requests,Các yêu cầu trước đó
 Edit Filter,Sửa bộ lọc
 Edit Letter Head HTML,Chỉnh sửa HTML tiêu đề thư
-Edit Number Card,Chỉnh sửa Number Card
+Edit Number Card,Chỉnh sửa thẻ số liệu
 Edit Series,Sửa chuỗi
 Edit Typst,Chỉnh sửa Typst
 Edit filter,Sửa bộ lọc
@@ -1355,9 +1364,9 @@ Every Flow user,Mọi người dùng Flow
 "Every form in ERPNext has a standard set of fields. If you need to capture some information, but there is no standard Field available for it, you can insert Custom Field for it.
 
 Once custom fields are added, you can use them for reports and analytics charts as well.
-","Mỗi biểu mẫu trong ERPNext có một bộ trường tiêu chuẩn. Nếu bạn cần lưu một thông tin nhưng không có trường tiêu chuẩn nào cho thông tin đó, bạn có thể thêm Custom Field.
+","Mỗi biểu mẫu trong ERPNext có một bộ trường tiêu chuẩn. Nếu bạn cần lưu một thông tin nhưng không có trường tiêu chuẩn nào cho thông tin đó, bạn có thể thêm trường tùy chỉnh.
 
-Sau khi thêm Custom Field, bạn cũng có thể dùng chúng cho báo cáo và biểu đồ phân tích.
+Sau khi thêm trường tùy chỉnh, bạn cũng có thể dùng chúng cho báo cáo và biểu đồ phân tích.
 "
 "Every model is set, but no agent is enabled.","Mọi mô hình đã được thiết lập, nhưng chưa có tác tử AI nào được bật."
 Every operator,Mọi toán tử
@@ -1387,6 +1396,7 @@ Expires In,Hết hạn sau
 Expires On must be in the future,Ngày hết hạn phải ở tương lai
 Expiry time of QR Code Image Page,Thời gian hết hạn của trang hình ảnh mã QR
 Export Import Log,Xuất nhật ký nhập dữ liệu
+Export only customizations assigned to the selected module.<br><span class='text-muted'><strong>Note:</strong> You must set the <em>Module (for export)</em> field on Custom Field and Property Setter records before applying this filter.</span><p class='alert alert-warning'> <strong>Warning:</strong> Customizations from other modules will be excluded.</p>,Chỉ xuất các tùy chỉnh được gán cho mô-đun đã chọn.<br><span class='text-muted'><strong>Lưu ý:</strong> Bạn phải đặt trường <em>Mô-đun (để xuất)</em> trên các bản ghi trường tùy chỉnh và Property Setter trước khi áp dụng bộ lọc này.</span><p class='alert alert-warning'> <strong>Cảnh báo:</strong> Các tùy chỉnh từ các mô-đun khác sẽ bị loại trừ.</p>
 Export this snippet to its module so it ships with the app. Requires developer mode.,Xuất đoạn mã mẫu này vào mô-đun của nó để được đóng gói cùng ứng dụng. Yêu cầu chế độ nhà phát triển.
 Export to app,Xuất vào ứng dụng
 Export {0} records,Xuất {0} bản ghi
@@ -1417,7 +1427,7 @@ Failed to create user.,Không thể tạo người dùng.
 Failed to delete {0} documents: {1},Không xóa được {0} tài liệu: {1}
 Failed to generate names from the series,Không tạo được tên từ chuỗi đặt tên
 Failed to generate preview of series,Không tạo được bản xem trước của chuỗi đặt tên
-Failed to load Kanban board,Không thể tải Kanban Board
+Failed to load Kanban board,Không thể tải bảng Kanban
 Failed to load data.,Không thể tải dữ liệu.
 Failed to load import file,Không thể tải tập tin nhập dữ liệu
 Failed to load settings,Không thể tải cài đặt
@@ -1449,10 +1459,8 @@ Field label,Nhãn trường
 Field of the board's reference doctype to show on the card.,Trường của doctype tham chiếu của bảng để hiển thị trên thẻ.
 Field saved as snippet,Đã lưu trường thành đoạn mẫu
 Field shown as the card title: ID or a text field.,Trường hiển thị làm tiêu đề thẻ: ID hoặc một trường văn bản.
-"Field that represents the Workflow State of the transaction (if field is not present, a new hidden Custom Field will be created)","Trường đại diện cho Trạng thái quy trình làm việc của giao dịch (nếu không có trường, Custom Field ẩn mới sẽ được tạo)"
 Field value changes,Giá trị trường thay đổi
 Field {0} is not editable outside the Studio editor,Không thể sửa trường {0} bên ngoài trình chỉnh sửa Studio
-Fieldname not set for Custom Field,Tên trường chưa được đặt cho Custom Field
 Fieldname on the Settings DocType to surface for this doctype.,Tên trường trên DocType cài đặt để hiển thị cho DocType này.
 "Fields in a section, cleared on Remove","Các trường trong một phần, bị xóa khi nhấn Xóa"
 "Fields shown in the card hover preview, in order. Icon and Label behave the same as Card Fields. Leave empty to use the doctype's preview fields, then card fields.","Các trường hiển thị trong bản xem trước khi di chuột lên thẻ, theo thứ tự. Biểu tượng và Nhãn hoạt động giống như Trường thẻ. Để trống để dùng các trường xem trước của doctype, sau đó là các trường thẻ."
@@ -1555,7 +1563,7 @@ Footer Date,Ngày ở chân trang
 For DocType,Cho DocType
 "For anything else, like Ollama, LM Studio or a gateway, pick OpenAI-compatible endpoint or LiteLLM proxy and set its Base URL.","Với các trường hợp khác như Ollama, LM Studio hoặc một cổng (gateway), hãy chọn điểm kết nối tương thích OpenAI hoặc proxy LiteLLM rồi đặt URL cơ sở."
 For everyone,Cho mọi người
-"For help see <a href=""https://docs.frappe.io/framework/user/en/web-form/customization#custom-css"" target=""_blank"" rel=""noopener noreferrer"">Web Form Custom CSS</a>","Để được trợ giúp, xem <a href=""https://docs.frappe.io/framework/user/en/web-form/customization#custom-css"" target=""_blank"" rel=""noopener noreferrer"">CSS tùy chỉnh cho Web Form</a>"
+"For help see <a href=""https://docs.frappe.io/framework/user/en/web-form/customization#custom-css"" target=""_blank"" rel=""noopener noreferrer"">Web Form Custom CSS</a>","Để được trợ giúp, xem <a href=""https://docs.frappe.io/framework/user/en/web-form/customization#custom-css"" target=""_blank"" rel=""noopener noreferrer"">CSS tùy chỉnh cho biểu mẫu web</a>"
 "For help see <a href=""https://frappeframework.com/docs/user/en/guides/portal-development/web-forms"" target=""_blank"" rel=""noopener noreferrer"">Client Script API and Examples</a>","Để được trợ giúp, xem <a href=""https://frappeframework.com/docs/user/en/guides/portal-development/web-forms"" target=""_blank"" rel=""noopener noreferrer"">API và ví dụ về Client Script</a>"
 "For more information, see {0}.","Để biết thêm thông tin, xem {0}."
 Force,Buộc nhập
@@ -1615,7 +1623,6 @@ Global Search DocType,DocType tìm kiếm toàn cầu
 Global component uses an app's Vue component,Thành phần toàn cục dùng thành phần Vue của một ứng dụng
 Global search updated,Đã cập nhật tìm kiếm toàn cầu
 Go to Desk,Đi tới Desk
-Go to Workspace,Đi tới Workspace
 Go to list,Đi tới danh sách
 Go to prompt,Đi tới câu lệnh
 Go to the settings for your Google Account in the application or device you are trying to set up. Replace your password with the 16-character password shown above.,Vào phần cài đặt Tài khoản Google trong ứng dụng hoặc thiết bị bạn đang thiết lập. Thay mật khẩu của bạn bằng mật khẩu 16 ký tự hiển thị ở trên.
@@ -1650,7 +1657,7 @@ Gravatar URL deletion has been queued.,Việc xóa URL Gravatar đã được x�
 Gravatar URLs will not be deleted.,Các URL Gravatar sẽ không bị xóa.
 Grid,Lưới
 Grid lines,Đường lưới
-Group By field is required to create a dashboard chart,Trường Nhóm theo là bắt buộc để tạo Dashboard Chart
+Group By field is required to create a dashboard chart,Trường Nhóm theo là bắt buộc để tạo biểu đồ tổng quan
 Group and sort,Nhóm và sắp xếp
 Group by,Nhóm theo
 Grouped by {0},Nhóm theo {0}
@@ -1729,7 +1736,6 @@ IP address:,Địa chỉ IP:
 ISO Process Engine,Bộ máy quy trình ISO
 Icon Name,Tên biểu tượng
 "Icon Name can only contain letters, numbers, hyphens and underscores","Tên biểu tượng chỉ được chứa chữ cái, chữ số, dấu gạch nối và dấu gạch dưới"
-Icon is not correctly configured please check the workspace sidebar to it,"Biểu tượng không được định cấu hình chính xác, vui lòng kiểm tra thanh bên của Workspace với nó"
 Icon-only pills (label becomes the accessible name),Nút viên thuốc chỉ có biểu tượng (nhãn trở thành tên truy cập)
 Idx,STT
 If,Nếu
@@ -1739,14 +1745,13 @@ If Checked workflow status will not override status in list view,"Nếu được
 "If checked, <i>Prepared Report</i> will not be enabled automatically on slow runs.","Nếu được chọn, <i>Báo cáo đã chuẩn bị</i> sẽ không tự động được bật khi chạy chậm."
 "If checked, negative numeric values of Currency, Quantity or Count would be shown as positive","Nếu được chọn, các giá trị số âm của Tiền tệ, Số lượng hoặc Số đếm sẽ được hiển thị dưới dạng dương"
 "If enabled, Frappe exports the form to the module folder.","Nếu bật, Frappe sẽ xuất biểu mẫu vào thư mục mô-đun."
-"If enabled, the web form can only be used with a <i>Key</i> from a corresponding <b>Web Form Request</b>.","Nếu được bật, Web Form chỉ có thể được sử dụng với <i>Khóa</i> từ <b>Yêu cầu Web Form</b> tương ứng."
-"If enabled, the web form can only be used with a Key from a corresponding <b>Web Form Request</b>.","Nếu bật, Web Form chỉ có thể được dùng với Key từ <b>Yêu cầu Web Form</b> tương ứng."
+"If enabled, the web form can only be used with a Key from a corresponding <b>Web Form Request</b>.","Nếu bật, biểu mẫu web chỉ có thể được dùng với Key từ <b>Yêu cầu biểu mẫu web</b> tương ứng."
 "If set, only user with these roles can access this chart. If not set, DocType or Report permissions will be used.","Nếu được đặt, chỉ người dùng có các vai trò này mới có thể truy cập biểu đồ này. Nếu chưa được đặt, quyền của DocType hoặc Báo cáo sẽ được sử dụng."
 "If set, only users with one of these roles can print with this format.","Nếu được đặt, chỉ người dùng có một trong các vai trò này mới có thể in bằng định dạng này."
 "If the user has any role checked, then the user becomes a ""System User"". ""System User"" has access to the desktop","Nếu người dùng được chọn bất kỳ vai trò nào thì người dùng đó sẽ trở thành ""Người dùng hệ thống"". ""Người dùng hệ thống"" có quyền truy cập vào màn hình chính"
 If this was you:,Nếu đó là bạn:
 If this wasn't you:,Nếu đó không phải là bạn:
-"If you are uploading new records, ""Naming Series"" becomes mandatory, if present.","Nếu bạn đang tải lên các bản ghi mới, ""Naming Series"" sẽ trở thành bắt buộc, nếu có."
+"If you are uploading new records, ""Naming Series"" becomes mandatory, if present.","Nếu bạn đang tải lên các bản ghi mới, ""Chuỗi đánh số"" sẽ trở thành bắt buộc, nếu có."
 "If you didn't request this code, you can safely ignore this email.","Nếu bạn không yêu cầu mã này, bạn có thể bỏ qua email này."
 "If you didn't request this, you can safely ignore this email. Your account is safe.","Nếu bạn không yêu cầu việc này, bạn có thể bỏ qua email này. Tài khoản của bạn vẫn an toàn."
 "If you didn't request this, you can safely ignore this email. Your password won't be changed.","Nếu bạn không yêu cầu việc này, bạn có thể bỏ qua email này. Mật khẩu của bạn sẽ không bị thay đổi."
@@ -1787,7 +1792,6 @@ In Minutes,Tính bằng phút
 In Preview,Hiển thị trong bản xem trước
 In Reply To,Trả lời cho
 In Use,Đang được sử dụng
-"In developer mode a standard workspace's edits belong to the app's JSON, not to a customization.","Trong chế độ nhà phát triển, các chỉnh sửa của Workspace tiêu chuẩn thuộc về JSON của ứng dụng, không thuộc tùy chỉnh."
 "In each module, you will find a host of single-click reports, ranging from financial statements to sales and purchase analytics and stock tracking reports. If a required new report is not available out-of-the-box, you can create custom reports in ERPNext by pulling values from the same multiple ERPNext tables.
 ","Trong mỗi mô-đun, bạn sẽ thấy nhiều báo cáo chỉ cần một cú nhấp, từ báo cáo tài chính đến phân tích bán hàng, mua hàng và báo cáo theo dõi tồn kho. Nếu chưa có sẵn báo cáo bạn cần, bạn có thể tạo báo cáo tùy chỉnh trong ERPNext bằng cách lấy dữ liệu từ nhiều bảng của ERPNext.
 "
@@ -1818,7 +1822,6 @@ Input Name,Tên đầu vào
 Input rows are deprecated,Hàng đầu vào đã ngừng hỗ trợ
 Input → Output,Đầu vào → Đầu ra
 Inputs,Đầu vào
-"Insert After field '{0}' mentioned in Custom Field '{1}', with label '{2}', does not exist","Chèn sau trường '{0}' được đề cập trong Custom Field '{1}', với nhãn '{2}', không tồn tại"
 Insert Image in Markdown,Chèn hình ảnh vào Markdown
 Insert field,Chèn trường
 Insert image,Chèn hình ảnh
@@ -1880,7 +1883,7 @@ Invalid Message,Tin nhắn không hợp lệ
 Invalid Model,Mô hình không hợp lệ
 Invalid Model ID,Model ID không hợp lệ
 Invalid Name,Tên không hợp lệ
-Invalid Naming Series: {},Naming Series không hợp lệ: {}
+Invalid Naming Series: {},Chuỗi đánh số không hợp lệ: {}
 Invalid Package Name,Tên gói không hợp lệ
 Invalid Page Title,Tiêu đề trang không hợp lệ
 Invalid Password,Mật khẩu không hợp lệ
@@ -1916,7 +1919,7 @@ Invalid Typst block,Khối Typst không hợp lệ
 Invalid Typst markup,Mã Typst không hợp lệ
 Invalid User,Người dùng không hợp lệ
 Invalid Value,Giá trị không hợp lệ
-Invalid Web Form Request,Yêu cầu Web Form không hợp lệ
+Invalid Web Form Request,Yêu cầu biểu mẫu web không hợp lệ
 Invalid Website Theme Name,Tên giao diện website không hợp lệ
 Invalid YouTube video ID,ID video YouTube không hợp lệ
 Invalid action,Thao tác không hợp lệ
@@ -1936,6 +1939,7 @@ Invalid cron expression: {0},Biểu thức cron không hợp lệ: {0}
 Invalid data source copy.,Bản sao nguồn dữ liệu không hợp lệ.
 Invalid data source name in copied content.,Tên nguồn dữ liệu không hợp lệ trong nội dung đã sao chép.
 Invalid export path: {0},Đường dẫn xuất không hợp lệ: {0}
+Invalid expression in Web Form Dynamic Filter for {0}: {1},Biểu thức không hợp lệ trong Bộ lọc động của biểu mẫu web cho {0}: {1}
 Invalid expression set in filter {0},Biểu thức đặt trong bộ lọc {0} không hợp lệ
 Invalid expression set in filter {0} ({1}),Biểu thức đặt trong bộ lọc {0} ({1}) không hợp lệ
 "Invalid field format for SELECT: {0}. Field names must be simple, backticked, table-qualified, aliased, or '*'.","Định dạng trường không hợp lệ cho SELECT: {0}. Tên trường phải là tên đơn giản, đặt trong dấu backtick, có tiền tố bảng, có bí danh hoặc là '*'."
@@ -1947,8 +1951,8 @@ Invalid group field,Trường nhóm không hợp lệ
 Invalid guest access setting in copied content.,Cài đặt quyền truy cập của khách không hợp lệ trong nội dung đã sao chép.
 Invalid image data: must be a base64-encoded data URL,Dữ liệu hình ảnh không hợp lệ: phải là data URL mã hóa base64
 Invalid image data: must be a base64-encoded image data URL,Dữ liệu hình ảnh không hợp lệ: phải là data URL hình ảnh mã hóa base64
-Invalid naming series {}: dot (.) missing,Naming Series không hợp lệ {}: thiếu dấu chấm (.)
-Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>.,Naming Series không hợp lệ {}: thiếu dấu chấm (.) trước phần giữ chỗ số. Vui lòng sử dụng định dạng như <b>ABCD.#####</b>.
+Invalid naming series {}: dot (.) missing,Chuỗi đánh số không hợp lệ {}: thiếu dấu chấm (.)
+Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>.,Chuỗi đánh số không hợp lệ {}: thiếu dấu chấm (.) trước phần giữ chỗ số. Vui lòng sử dụng định dạng như <b>ABCD.#####</b>.
 Invalid page context JSON,JSON ngữ cảnh trang không hợp lệ
 Invalid page copy.,Bản sao trang không hợp lệ.
 Invalid page title in copied content.,Tiêu đề trang không hợp lệ trong nội dung đã sao chép.
@@ -1964,7 +1968,6 @@ Invalid value for {0},Giá trị không hợp lệ cho {0}
 Invalid {0} in copied content.,{0} không hợp lệ trong nội dung đã sao chép.
 Invitation resent,Đã gửi lại lời mời
 Is Child Table,Là Child Table
-Is Custom Field,Custom Field
 Is Default Module,Là mô-đun mặc định
 Is Disabled,Bị tắt
 Is Optional,Là tùy chọn
@@ -1988,7 +1991,7 @@ Item Already on the Sidebar,Mục đã có trên thanh bên
 Item Label,Nhãn mục
 Item Type,Loại mục
 Item Type Not Allowed,Loại mục không được phép
-"Item definitions (shortcuts / charts / cards ...) backing blocks the site added, so they can be rendered. Managed by the workspace editor.",Định nghĩa mục (phím tắt / biểu đồ / thẻ ...) làm nền cho các khối do trang web thêm vào để có thể hiển thị chúng. Do trình soạn thảo Workspace quản lý.
+"Item definitions (shortcuts / charts / cards ...) backing blocks the site added, so they can be rendered. Managed by the workspace editor.",Định nghĩa mục (phím tắt / biểu đồ / thẻ ...) làm nền cho các khối do trang web thêm vào để có thể hiển thị chúng. Do trình soạn thảo không gian làm việc quản lý.
 Iterations,Số vòng lặp
 Its assets are missing. Build the app that ships it.,Thiếu tài nguyên của biểu đồ. Hãy build ứng dụng cung cấp biểu đồ này.
 Its assets are missing. Build the app that ships this page.,Trang này thiếu tài nguyên (assets). Hãy dựng ứng dụng phân phối trang này.
@@ -2004,11 +2007,9 @@ Job Status,Trạng thái công việc
 Job was not running; status updated.,Công việc không chạy; đã cập nhật trạng thái.
 Just for me,Chỉ cho tôi
 "Just like your normal password, this app password grants complete access to your Google Account. You won't need to remember it, so don't write it down or share it with anyone.","Giống như mật khẩu thông thường, mật khẩu ứng dụng này cấp toàn quyền truy cập vào Tài khoản Google của bạn. Bạn sẽ không cần nhớ mật khẩu này, vì vậy đừng ghi lại hoặc chia sẻ với bất kỳ ai."
-Kanban Board Column,Cột Kanban Board
-Kanban Board Field,Trường Kanban Board
-Kanban Board Group Field,Trường nhóm của Kanban Board
-Kanban Board Name,Tên Kanban Board
-Kanban Board {0} not found.,Không tìm thấy Kanban Board {0}.
+Kanban Board Field,Trường bảng Kanban
+Kanban Board Group Field,Trường nhóm của bảng Kanban
+Kanban Board {0} not found.,Không tìm thấy bảng Kanban {0}.
 Keep Closed,Giữ thu gọn
 Keep Gravatar URLs,Giữ URL Gravatar
 "Keep Row {0}, Skip Rest","Giữ hàng {0}, bỏ qua phần còn lại"
@@ -2071,7 +2072,7 @@ Layout name is required,Vui lòng nhập tên bố cục
 Layouts you create will show up here.,Các bố cục bạn tạo sẽ hiển thị ở đây.
 Learn about Standard and Custom Print Formats,Tìm hiểu về định dạng in tiêu chuẩn và tùy chỉnh
 Learn about Web Pages,Tìm hiểu về trang web
-Learn how to add Custom Fields,Tìm hiểu cách thêm Custom Field
+Learn how to add Custom Fields,Tìm hiểu cách thêm trường tùy chỉnh
 Learn more about Report Builders,Tìm hiểu thêm về trình tạo báo cáo
 Learn more about creating new DocTypes,Tìm hiểu thêm về cách tạo DocType mới
 Leave anyway,Vẫn rời đi
@@ -2097,7 +2098,7 @@ Length of {0} must be between {1} and {2},Độ dài của {0} phải nằm tron
 Let the provider decide,Để nhà cung cấp quyết định
 Let's Set Up Your Website.,Hãy thiết lập website của bạn.
 Let's get the basics right,Hãy thiết lập những điều cơ bản cho đúng
-Let's get your workspace ready. It only takes a few minutes.,Hãy chuẩn bị Workspace của bạn. Việc này chỉ mất vài phút.
+Let's get your workspace ready. It only takes a few minutes.,Hãy chuẩn bị không gian làm việc của bạn. Việc này chỉ mất vài phút.
 Let's setup your account.,Hãy cài đặt tài khoản của bạn.
 Lets a later step act on what this one produced.,Cho phép bước sau xử lý kết quả mà bước này tạo ra.
 Letter,Letter
@@ -2143,7 +2144,6 @@ Log API Requests,Ghi nhật ký các yêu cầu API
 Log Setting User,Người dùng trong cài đặt nhật ký
 Log in to customize this sidebar.,Hãy đăng nhập để tùy chỉnh thanh bên này.
 Log position of the approval batch the questions belong to.,Vị trí trong nhật ký của lô phê duyệt chứa các câu hỏi.
-Login or a request key is required to see web form list view. Enable {0} to see list settings,Cần đăng nhập hoặc khóa yêu cầu để xem dạng danh sách Web Form. Bật {0} để xem cài đặt danh sách
 Login was cancelled or could not be completed. Please try again.,Đăng nhập đã bị hủy hoặc không thể hoàn tất. Vui lòng thử lại.
 Login with password,Đăng nhập bằng mật khẩu
 Login with {0} is not enabled,Đăng nhập bằng {0} chưa được bật
@@ -2169,7 +2169,7 @@ Major,Lớn
 Malformed Address Header,Tiêu đề địa chỉ bị lỗi định dạng
 Manage Dock,Quản lý thanh dock
 Manage Layouts,Quản lý bố cục
-Manage Workspaces,Quản lý Workspace
+Manage Workspaces,Quản lý không gian làm việc
 Manage priority,Quản lý mức ưu tiên
 Manage your profile information and display picture.,Quản lý thông tin hồ sơ và ảnh đại diện của bạn.
 Manage {0} Dock,Quản lý thanh dock {0}
@@ -2227,7 +2227,7 @@ Message body. Null for assistant turns that only call tools.,Nội dung tin nh�
 Message is required.,Tin nhắn là bắt buộc.
 Messages one address may send to public agents in an hour. Leave empty to use the default of 30.,Số tin nhắn mà một địa chỉ có thể gửi đến các tác tử AI công khai trong một giờ. Để trống để dùng mặc định là 30.
 Metadata JSON,JSON siêu dữ liệu
-Method is required to create a number card,Cần có phương thức để tạo Number Card
+Method is required to create a number card,Cần có phương thức để tạo thẻ số liệu
 Method {0} is not available for discovery,Phương thức {0} không khả dụng cho chức năng khám phá
 Method {0} is not available for discovery on DocType {1},Phương thức {0} không khả dụng cho chức năng khám phá trên DocType {1}
 Microsoft doesn't let this Outlook.com mailbox send email from other apps. Please use a Microsoft 365 work mailbox.,Microsoft không cho hộp thư Outlook.com này gửi email từ ứng dụng khác. Vui lòng dùng hộp thư công việc Microsoft 365.
@@ -2258,7 +2258,7 @@ Model calls,Lượt gọi mô hình
 Model is required.,Mô hình là bắt buộc.
 Module Def,Module Def
 "Module changed to {0}. Files in the previous module were not moved and remain at {1}, remove or relocate them manually.","Mô-đun đã được đổi thành {0}. Các tập tin trong mô-đun cũ không được di chuyển và vẫn nằm ở {1}, hãy xóa hoặc di chuyển chúng thủ công."
-Module is required for a standard Kanban Board,Mô-đun là bắt buộc đối với Kanban Board chuẩn
+Module is required for a standard Kanban Board,Mô-đun là bắt buộc đối với Bảng Kanban chuẩn
 Module is required for a standard Print Format Snippet,Bắt buộc có mô-đun cho đoạn mã mẫu định dạng in chuẩn
 Module is required for a standard Print Template,Bắt buộc có mô-đun cho mẫu in chuẩn
 Module is required for a standard layout,Bắt buộc có mô-đun cho bố cục chuẩn
@@ -2296,27 +2296,25 @@ Names this step in run logs and in its result path.,Đặt tên cho bước này
 "Naming Options:
 <ol><li><b>field:[fieldname]</b> - By Field</li><li><b>naming_series:</b> - By Naming Series (field called naming_series must be present)</li><li><b>Prompt</b> - Prompt user for a name</li><li><b>[series]</b> - Series by prefix (separated by a dot); for example PRE.#####</li>
 <li><b>format:EXAMPLE-{MM}morewords{fieldname1}-{fieldname2}-{#####}</b> - Replace all braced words (fieldnames, date words (DD, MM, YY), series) with their value. Outside braces, any characters can be used.</li></ol>","Tùy chọn đặt tên:
-<ol><li><b>field:[fieldname]</b> - Theo Trường</li><li><b>naming_series:</b> - Theo Naming Series (phải có trường tên naming_series)</li><li><b>Prompt</b> - Nhắc người dùng nhập tên</li><li><b>[series]</b> - Chuỗi theo tiền tố (phân tách bằng dấu chấm); ví dụ PRE.#####</li>
+<ol><li><b>field:[fieldname]</b> - Theo Trường</li><li><b>naming_series:</b> - Theo Chuỗi đánh số (phải có trường tên naming_series)</li><li><b>Prompt</b> - Nhắc người dùng nhập tên</li><li><b>[series]</b> - Chuỗi theo tiền tố (phân tách bằng dấu chấm); ví dụ PRE.#####</li>
 <li><b>format:EXAMPLE-{MM}morewords{fieldname1}-{fieldname2}-{#####}</b> - Thay thế tất cả từ trong dấu ngoặc nhọn (tên trường, từ ngày tháng (DD, MM, YY), chuỗi) bằng giá trị của chúng. Bên ngoài dấu ngoặc nhọn, có thể sử dụng bất kỳ ký tự nào.</li></ol>"
 Naming Rules,Quy tắc đặt tên
-Naming Series mandatory,Naming Series bắt buộc
-Naming Series updated,Đã cập nhật Naming Series
+Naming Series mandatory,Chuỗi đánh số bắt buộc
+Naming Series updated,Đã cập nhật chuỗi đánh số
 Narrow down the list.,Thu hẹp danh sách.
-Need Workspace Manager role to edit private workspace of other users.,Cần vai trò Quản lý Workspace để chỉnh sửa Workspace riêng tư của người dùng khác.
-Need Workspace Manager role to edit public workspaces.,Cần vai trò Trình quản lý Workspace để chỉnh sửa Workspace công khai.
+Need Workspace Manager role to edit private workspace of other users.,Cần vai trò Quản lý không gian làm việc để chỉnh sửa không gian làm việc riêng tư của người dùng khác.
+Need Workspace Manager role to edit public workspaces.,Cần vai trò Trình quản lý không gian làm việc để chỉnh sửa không gian làm việc công khai.
 Needs reconnect,Cần kết nối lại
 Needs the API key and secret of your Frappe Mail account.,Cần khóa API và khóa bí mật của tài khoản Frappe Mail của bạn.
 Needs two-factor authentication and an app password.,Cần bật xác thực hai yếu tố và có mật khẩu ứng dụng.
 New Document Form,Biểu mẫu tài liệu mới
 New Email on {0},Email mới về {0}
 New Kanban,Kanban mới
-New Kanban Board,Kanban Board mới
-New Number Card,Number Card Mới
+New Number Card,Thẻ số liệu Mới
 New Parent,Nút cha mới
 New Print Format,Định dạng in mới
 New Row,Hàng mới
 New Workflow,Quy trình làm việc mới
-New Workspace,Workspace mới
 New chat,Cuộc trò chuyện mới
 New chat in {0},Cuộc trò chuyện mới trong {0}
 New custom email account,Tài khoản email tùy chỉnh mới
@@ -2333,7 +2331,7 @@ New notifications will show up here.,Thông báo mới sẽ hiển thị tại �
 New preset,Cấu hình sẵn mới
 New skill,Kỹ năng mới
 New tab,Thẻ mới
-New workspace,Workspace mới
+New workspace,Không gian làm việc mới
 New {0} Created,Đã tạo {0} mới
 New {0} account,Tài khoản {0} mới
 New {0}: {1},{0} mới: {1}
@@ -2349,7 +2347,7 @@ Next: {0},Tiếp theo: {0}
 No Email Templates found,Không tìm thấy mẫu email nào
 No Grove Key,Không có khóa Grove
 No HTML content yet.,Chưa có nội dung HTML.
-No Kanban Board specified.,Chưa chỉ định Kanban Board.
+No Kanban Board specified.,Chưa chỉ định bảng Kanban.
 No Knowledge Base,Không có cơ sở kiến thức
 No Print Formats found,Không tìm thấy định dạng in nào
 No RQ Workers connected. Try restarting the bench.,Không có worker RQ nào được kết nối. Hãy thử khởi động lại bench.
@@ -2390,7 +2388,7 @@ No email accounts yet,Chưa có tài khoản email nào
 No extended thinking,Không suy nghĩ mở rộng
 No failed log entries,Không có mục nhật ký thất bại
 No fields are available from {0}.,Không có trường nào có sẵn từ {0}.
-"No fields found that can be used as a Kanban Column. Use the Customize Form to add a Custom Field of type ""Select"".","Không tìm thấy trường nào có thể được sử dụng làm Cột Kanban. Sử dụng Tùy chỉnh Biểu mẫu để thêm Custom Field loại ""Chọn""."
+"No fields found that can be used as a Kanban Column. Use the Customize Form to add a Custom Field of type ""Select"".","Không tìm thấy trường nào có thể được sử dụng làm Cột Kanban. Sử dụng Tùy chỉnh Biểu mẫu để thêm Trường tùy chỉnh loại ""Chọn""."
 No fields match,Không có trường nào khớp
 No file content received,Không nhận được nội dung tập tin
 No file open,Chưa mở tập tin nào
@@ -2420,7 +2418,7 @@ No models available,Không có mô hình khả dụng
 No models yet,Chưa có mô hình nào
 No models yet.,Chưa có mô hình nào.
 No module,Không có mô-đun
-No naming series defined,Chưa định nghĩa Naming Series nào
+No naming series defined,Chưa định nghĩa chuỗi đánh số nào
 No new Google Contacts synced.,Không có Google Contacts mới nào được đồng bộ.
 No notifications configured,Chưa cấu hình thông báo nào
 No of Rows,Số hàng
@@ -2434,10 +2432,9 @@ No permission to read file {0},Không có quyền đọc tập tin {0}
 No permission to read {0} {1},Không có quyền đọc {0} {1}
 No permission to update {0} {1}.,Không có quyền cập nhật {0} {1}.
 No pinned document types.,Không có loại tài liệu nào được ghim.
-No pre-upgrade edits to standard workspaces were found.,Không tìm thấy chỉnh sửa nào trước khi nâng cấp đối với các Workspace tiêu chuẩn.
 No preview data for this row,Không có dữ liệu xem trước cho hàng này
 No printable fields,Không có trường nào có thể in
-No private workspaces yet,Chưa có Workspace riêng tư nào
+No private workspaces yet,Chưa có không gian làm việc riêng tư nào
 No providers found,Không tìm thấy nhà cung cấp nào
 No providers yet,Chưa có nhà cung cấp nào
 No read notifications,Không có thông báo đã đọc
@@ -2475,8 +2472,8 @@ No valid tree nodes found in the import file.,Không tìm thấy nút cây hợp
 No value,Không có giá trị
 No value to encode,Không có giá trị để mã hóa
 No warnings or mapping issues were found. You can continue to import.,Không tìm thấy cảnh báo hay vấn đề ánh xạ nào. Bạn có thể tiếp tục nhập dữ liệu.
-No workspaces found.,Không tìm thấy Workspace nào.
-No workspaces in this module.,Không có Workspace nào trong mô-đun này.
+No workspaces found.,Không tìm thấy không gian làm việc nào.
+No workspaces in this module.,Không có không gian làm việc nào trong mô-đun này.
 No {0} created,Chưa có {0} nào được tạo
 No {0} records yet,Chưa có bản ghi {0} nào
 No {0} yet.,Chưa có {0} nào.
@@ -2507,7 +2504,7 @@ Not needed for local servers such as Ollama.,Không cần cho các máy chủ c�
 Not permitted to use this file.,Không được phép dùng tập tin này.
 Not set,Chưa đặt
 Not something filters can express. Edit it below.,Bộ lọc không thể biểu diễn điều kiện này. Hãy chỉnh sửa ở bên dưới.
-Not your workspace,Không phải Workspace của bạn
+Not your workspace,Không phải không gian làm việc của bạn
 Note: Etc timezones have their signs reversed.,Lưu ý: Các múi giờ Etc có dấu ngược lại.
 Nothing has been added yet.,Chưa có gì được thêm.
 Nothing here yet,Chưa có gì ở đây
@@ -2531,10 +2528,10 @@ Notifications are turned off for you,Thông báo đã bị tắt đối với b�
 Notifications you have read collect here.,Các thông báo bạn đã đọc sẽ được gom tại đây.
 Notified {0},Đã thông báo {0}
 Null = run as soon as possible. Used by waits and date/cron triggers.,Để trống = chạy sớm nhất có thể. Được dùng bởi các bước chờ và trình kích hoạt theo ngày/cron.
-Number Card,Number Card
-Number Card Link,Liên kết Number Card
-Number Card Name,Tên Number Card
-Number Cards,Number Card
+Number Card,Thẻ số liệu
+Number Card Link,Liên kết thẻ số liệu
+Number Card Name,Tên thẻ số liệu
+Number Cards,Thẻ số liệu
 Number of keys,Số lượng khóa
 Numbered list,Danh sách đánh số
 OPTIONS,OPTIONS
@@ -2557,9 +2554,9 @@ On a date,Theo ngày
 On a schedule,Theo lịch
 "On {0}, {1} wrote:","Vào {0}, {1} đã viết:"
 Onboard,Hướng dẫn bắt đầu
-"One entry on the dock. `link_type` says what kind of thing it opens, and each kind answers the two questions a click asks -- which page comes up and which shell comes up beside it -- in its own way. A `Sidebar` row *is* the shell: it selects that sidebar and opens its landing route. A `Workspace` row opens a page and derives its shell from the module that owns it. A `URL` row leaves the desk and has no shell at all. Every row also carries its own `icon` and `title`, so the rail reads the way its author wrote it -- blank at an upper layer means inherit. What a row points at *is* its identity, and none of it is stored: re-labelling cannot detach a row from itself, and re-pointing is not an edit but a different row. The same rows at all three layers -- the app's own dock, the site's arrangement and one person's -- told apart by the parent `Dock`, never by the row.","Một mục trên dock. `link_type` cho biết loại thứ mà mục mở ra, và mỗi loại trả lời hai câu hỏi mà một cú nhấp đặt ra -- trang nào hiện lên và khung nào hiện lên bên cạnh -- theo cách riêng. Hàng `Sidebar` *chính là* khung: nó chọn thanh bên đó và mở tuyến đích của nó. Hàng `Workspace` mở một trang và suy ra khung từ mô-đun sở hữu trang đó. Hàng `URL` rời khỏi bàn làm việc và hoàn toàn không có khung. Mỗi hàng cũng mang `icon` và `title` riêng, để thanh hiển thị đúng như tác giả đã viết -- để trống ở lớp trên nghĩa là kế thừa. Thứ mà một hàng trỏ tới *chính là* định danh của nó, và không phần nào được lưu: đổi nhãn không thể làm hàng tách khỏi chính nó, còn trỏ lại không phải là chỉnh sửa mà là một hàng khác. Cùng các hàng ở cả ba lớp -- dock riêng của ứng dụng, cách sắp xếp của trang web và của một người -- được phân biệt bằng `Dock` cha, không bao giờ bằng hàng."
+"One entry on the dock. `link_type` says what kind of thing it opens, and each kind answers the two questions a click asks -- which page comes up and which shell comes up beside it -- in its own way. A `Sidebar` row *is* the shell: it selects that sidebar and opens its landing route. A `Workspace` row opens a page and derives its shell from the module that owns it. A `URL` row leaves the desk and has no shell at all. Every row also carries its own `icon` and `title`, so the rail reads the way its author wrote it -- blank at an upper layer means inherit. What a row points at *is* its identity, and none of it is stored: re-labelling cannot detach a row from itself, and re-pointing is not an edit but a different row. The same rows at all three layers -- the app's own dock, the site's arrangement and one person's -- told apart by the parent `Dock`, never by the row.","Một mục trên dock. `link_type` cho biết loại thứ mà mục mở ra, và mỗi loại trả lời hai câu hỏi mà một cú nhấp đặt ra -- trang nào hiện lên và khung nào hiện lên bên cạnh -- theo cách riêng. Hàng `Sidebar` *chính là* khung: nó chọn thanh bên đó và mở tuyến đích của nó. Hàng `không gian làm việc` mở một trang và suy ra khung từ mô-đun sở hữu trang đó. Hàng `URL` rời khỏi bàn làm việc và hoàn toàn không có khung. Mỗi hàng cũng mang `icon` và `title` riêng, để thanh hiển thị đúng như tác giả đã viết -- để trống ở lớp trên nghĩa là kế thừa. Thứ mà một hàng trỏ tới *chính là* định danh của nó, và không phần nào được lưu: đổi nhãn không thể làm hàng tách khỏi chính nó, còn trỏ lại không phải là chỉnh sửa mà là một hàng khác. Cùng các hàng ở cả ba lớp -- dock riêng của ứng dụng, cách sắp xếp của trang web và của một người -- được phân biệt bằng `Dock` cha, không bao giờ bằng hàng."
 One filter,Một bộ lọc
-"One layer of one app's dock. Three of them share this table, told apart by `app`, `user` and `standard`: the app's own dock, which an app ships as an exported document and a developer authors; the site's arrangement of it, curated by a Workspace Manager and applying to everyone; and one person's own, applied last and winning. A dock belongs to an app, so arranging ERPNext's rail does not touch frappe's -- and a layer is addressed by app plus user rather than by user alone. Same shape at all three, because the rows are identical and the parent is what says whose they are; see `Custom Sidebar`, which layers a sidebar the same way in a table of its own.","Một lớp của dock của một ứng dụng. Ba lớp dùng chung bảng này, phân biệt bằng `app`, `user` và `standard`: dock riêng của ứng dụng, do ứng dụng cung cấp dưới dạng tài liệu xuất ra và do nhà phát triển biên soạn; cách sắp xếp của trang web đối với dock đó, do Trình quản lý Workspace biên soạn và áp dụng cho mọi người; và cách sắp xếp riêng của một người, được áp dụng sau cùng và được ưu tiên. Dock thuộc về một ứng dụng, nên sắp xếp thanh của ERPNext không ảnh hưởng tới của frappe -- và một lớp được xác định bằng ứng dụng cộng người dùng chứ không chỉ người dùng. Cả ba lớp có cùng cấu trúc, vì các hàng giống hệt nhau và bản ghi cha cho biết chúng thuộc về ai; xem `Custom Sidebar`, nơi xếp lớp thanh bên theo cùng cách trong một bảng riêng."
+"One layer of one app's dock. Three of them share this table, told apart by `app`, `user` and `standard`: the app's own dock, which an app ships as an exported document and a developer authors; the site's arrangement of it, curated by a Workspace Manager and applying to everyone; and one person's own, applied last and winning. A dock belongs to an app, so arranging ERPNext's rail does not touch frappe's -- and a layer is addressed by app plus user rather than by user alone. Same shape at all three, because the rows are identical and the parent is what says whose they are; see `Custom Sidebar`, which layers a sidebar the same way in a table of its own.","Một lớp của dock của một ứng dụng. Ba lớp dùng chung bảng này, phân biệt bằng `app`, `user` và `standard`: dock riêng của ứng dụng, do ứng dụng cung cấp dưới dạng tài liệu xuất ra và do nhà phát triển biên soạn; cách sắp xếp của trang web đối với dock đó, do Trình quản lý không gian làm việc biên soạn và áp dụng cho mọi người; và cách sắp xếp riêng của một người, được áp dụng sau cùng và được ưu tiên. Dock thuộc về một ứng dụng, nên sắp xếp thanh của ERPNext không ảnh hưởng tới của frappe -- và một lớp được xác định bằng ứng dụng cộng người dùng chứ không chỉ người dùng. Cả ba lớp có cùng cấu trúc, vì các hàng giống hệt nhau và bản ghi cha cho biết chúng thuộc về ai; xem `Custom Sidebar`, nơi xếp lớp thanh bên theo cùng cách trong một bảng riêng."
 One line on what this covers and when to use it.,Một dòng mô tả nội dung này bao gồm gì và khi nào nên dùng.
 One line: extra values show as +N,Một dòng: giá trị thừa hiển thị dạng +N
 "One ordered list holding both references to base items (`added` unset -- non-empty fields override, empty fields mean no opinion) and items this layer added (`added` set -- full items, rendered as they stand). Row order is the arrangement; base items not named here keep their base order and follow the ones that are, which is how a newly installed app's items still reach someone who has already reordered.","Một danh sách có thứ tự chứa cả các tham chiếu tới mục gốc (`added` không đặt -- trường không rỗng sẽ ghi đè, trường rỗng nghĩa là không có ý kiến) và các mục do lớp này thêm vào (`added` được đặt -- mục đầy đủ, hiển thị nguyên trạng). Thứ tự hàng chính là cách sắp xếp; các mục gốc không được nêu ở đây giữ thứ tự gốc và đứng sau các mục được nêu, nhờ vậy các mục của một ứng dụng mới cài vẫn đến được với người đã sắp xếp lại trước đó."
@@ -2570,10 +2567,9 @@ One {0} record,Một bản ghi {0}
 "Only Administrator can change this, in developer mode","Chỉ Quản trị viên mới có thể thay đổi mục này, trong chế độ nhà phát triển"
 "Only CSS properties go here. Put rules with selectors in Print Settings, under Custom CSS.","Chỉ đặt thuộc tính CSS tại đây. Các quy tắc có bộ chọn hãy đặt trong Cài đặt in, mục CSS tùy chỉnh."
 Only CSV and Excel formats are supported for export,Chỉ hỗ trợ xuất ở định dạng CSV và Excel
-Only Workspace Manager can edit public workspaces,Chỉ Người quản lý Workspace mới có thể chỉnh sửa Workspace công cộng
 Only a Page item has a route inside it. {0} links a {1}.,Chỉ mục Trang mới có tuyến bên trong. {0} liên kết tới một {1}.
 Only a System Manager can write a script step,Chỉ người quản lý hệ thống mới có thể viết bước tập lệnh
-Only a new Kanban Board can be made standard,Chỉ Kanban Board mới mới có thể được đặt làm chuẩn
+Only a new Kanban Board can be made standard,Chỉ Bảng Kanban mới mới có thể được đặt làm chuẩn
 Only a new list layout can be made standard,Chỉ bố cục danh sách mới mới có thể được đặt làm chuẩn
 Only an app can create a system-generated {0}.,Chỉ ứng dụng mới có thể tạo {0} do hệ thống tạo.
 Only an {0} Server Script can be run from a flow,Chỉ Server Script {0} mới có thể chạy từ một flow
@@ -2586,12 +2582,10 @@ Only if Creator,Chỉ khi là người tạo
 Only own,Chỉ của mình
 Only pending invitations can be resent,Chỉ có thể gửi lại các lời mời đang chờ
 Only people you add,Chỉ những người bạn thêm
-Only reports of type Report Builder can be deleted,Chỉ có thể xóa các báo cáo thuộc loại Report Builder
-Only reports of type Report Builder can be edited,Chỉ có thể chỉnh sửa các báo cáo thuộc loại Report Builder
 Only run when,Chỉ chạy khi
 "Only run when this is true, for example doc.status == ""Open"". A multi-line condition must set result to True or False.","Chỉ chạy khi điều kiện này đúng, ví dụ doc.status == ""Open"". Điều kiện nhiều dòng phải gán result bằng True hoặc False."
 Only show and accept records allowed by the user's User Permissions.,Chỉ hiển thị và chấp nhận các bản ghi được phép theo quyền của người dùng.
-Only standard (app-shipped) workspaces can be customized.,Chỉ có thể tùy chỉnh các Workspace chuẩn (đi kèm ứng dụng).
+Only standard (app-shipped) workspaces can be customized.,Chỉ có thể tùy chỉnh các không gian làm việc chuẩn (đi kèm ứng dụng).
 Only standard DocTypes are allowed to be customized from Customize Form.,Chỉ các DocType tiêu chuẩn mới được phép tùy chỉnh từ Biểu mẫu tùy chỉnh.
 Only the owner of this chat can send messages.,Chỉ chủ sở hữu cuộc trò chuyện này mới có thể gửi tin nhắn.
 Only to you,Chỉ với bạn
@@ -2626,7 +2620,7 @@ Open the app dock,Mở thanh dock ứng dụng
 Open the sign-in page,Mở trang đăng nhập
 "Open this board in the new Kanban experience. When off, the classic Kanban is used. Same List / Kanban route either way.","Mở bảng này trong trải nghiệm Kanban mới. Khi tắt, Kanban cổ điển sẽ được dùng. Tuyến Danh sách / Kanban giống nhau trong cả hai trường hợp."
 Open {0} (Security > API controls > Manage Third-Party App Access),Mở {0} (Security > API controls > Manage Third-Party App Access)
-Open {0} Workspace,Mở Workspace {0}
+Open {0} Workspace,Mở không gian làm việc {0}
 OpenAI-compatible endpoint,Điểm kết nối tương thích OpenAI
 OpenRouter API key is not configured. Please set it in Studio Settings.,Chưa cấu hình khóa API OpenRouter. Vui lòng đặt trong Cài đặt Studio.
 Opening settings...,Đang mở cài đặt...
@@ -2659,7 +2653,7 @@ Output Alias,Bí danh đầu ra
 Overflow (hover +4 to see everyone),Tràn (di chuột qua +4 để xem tất cả mọi người)
 Override Sidebar Position,Ghi đè vị trí thanh bên
 Override the agent's default model for this conversation. Empty falls back to the agent's model.,Ghi đè mô hình mặc định của tác tử AI cho cuộc trò chuyện này. Để trống thì dùng mô hình của tác tử AI.
-"Override whether the standard workspace is shown. ""Inherit"" keeps the app-shipped value.","Ghi đè việc có hiển thị Workspace chuẩn hay không. ""Kế thừa"" giữ giá trị đi kèm ứng dụng."
+"Override whether the standard workspace is shown. ""Inherit"" keeps the app-shipped value.","Ghi đè việc có hiển thị không gian làm việc chuẩn hay không. ""Kế thừa"" giữ giá trị đi kèm ứng dụng."
 Overrides,Ghi đè
 Overrides the dock label for this module.,Ghi đè nhãn dock cho mô-đun này.
 "Owned by an app: exported to its module's folder -- or to the app's own folder when it has no module -- and re-imported by migrate. Set via the Mark as Standard action, not by hand -- a standard sidebar with no exported file is an orphan and gets deleted on the next migrate. Everything else belongs to this site, however it got here.","Do một ứng dụng sở hữu: được xuất vào thư mục của mô-đun -- hoặc vào thư mục riêng của ứng dụng khi không có mô-đun -- và nhập lại khi migrate. Đặt qua thao tác Đánh dấu là chuẩn, không đặt thủ công -- một thanh bên chuẩn không có tập tin xuất là thanh bên mồ côi và sẽ bị xóa ở lần migrate tiếp theo. Mọi thứ khác đều thuộc về trang web này, bất kể nó được tạo ra bằng cách nào."
@@ -2689,11 +2683,11 @@ Paper Size,Khổ giấy
 Paper size,Khổ giấy
 Paragraph,Đoạn văn
 Parent DocType,DocType gốc
-Parent Document Type is required to create a number card,Loại tài liệu gốc là bắt buộc để tạo Number Card
+Parent Document Type is required to create a number card,Loại tài liệu gốc là bắt buộc để tạo thẻ số liệu
 Parent Missing,Thiếu bản ghi cha
 Parent Step,Bước cha
 Parent Step Branch,Nhánh của bước cha
-Parent document type is required to create a dashboard chart,Cần có loại tài liệu gốc để tạo Dashboard Chart
+Parent document type is required to create a dashboard chart,Cần có loại tài liệu gốc để tạo biểu đồ tổng quan
 Parent is the name of the document to which the data will get added to.,Parent là tên của tài liệu cha mà dữ liệu sẽ được thêm vào.
 Parent {0} not found in file,Không tìm thấy nút cha {0} trong tập tin
 Partially Failed,Thất bại một phần
@@ -2776,12 +2770,12 @@ Plain,Đơn giản
 Plain text form,Biểu mẫu văn bản thuần
 Plant,Nhà máy
 Play video,Phát video
-Please add at least one naming series.,Vui lòng thêm ít nhất một Naming Series.
+Please add at least one naming series.,Vui lòng thêm ít nhất một chuỗi đánh số.
 "Please allow Frappe to access Gmail for our team (one-time, about 2 minutes):","Vui lòng cho phép Frappe truy cập Gmail cho nhóm chúng tôi (một lần, khoảng 2 phút):"
 Please attach a file first.,Vui lòng đính kèm tập tin trước.
 Please attach an image file to set HTML for Footer.,Vui lòng đính kèm một tệp hình ảnh để đặt HTML cho chân trang.
 Please attach an import file or provide a Google Sheets URL.,Vui lòng đính kèm tập tin nhập dữ liệu hoặc cung cấp URL Google Sheets.
-Please check the filter values set for Dashboard Chart: {},Vui lòng kiểm tra các giá trị bộ lọc được đặt cho Dashboard Chart: {}
+Please check the filter values set for Dashboard Chart: {},Vui lòng kiểm tra các giá trị bộ lọc được đặt cho Biểu đồ tổng quan: {}
 Please check your email.,Vui lòng kiểm tra email của bạn.
 Please click on the following link and follow the instructions on the page. {0},Vui lòng bấm vào liên kết sau và làm theo hướng dẫn trên trang. {0}
 Please configure the start field for this Doctype in the controller file.,Vui lòng cấu hình trường bắt đầu cho DocType này trong tập tin controller.
@@ -2871,7 +2865,7 @@ Protected,Được bảo vệ
 "Provide a list of allowed Doctypes for file uploads. Each line should contain one allowed Doctype. If unset, uploads to all doctypes are allowed. Example: <br>User<br>Item<br>Quotation","Cung cấp danh sách các DocType được phép tải tệp lên. Mỗi dòng chứa một DocType được phép. Nếu để trống, cho phép tải lên mọi DocType. Ví dụ: <br>User<br>Item<br>Quotation"
 Providers,Nhà cung cấp
 Providers and their models.,Các nhà cung cấp và mô hình của họ.
-Published Web Forms,Web Form đã xuất bản
+Published Web Forms,Biểu mẫu web đã xuất bản
 Published version,Phiên bản đã xuất bản
 Pull emails,Lấy email về
 Pull from Google Calendar,Kéo từ Google Calendar
@@ -3013,7 +3007,7 @@ Removed from agent memory.,Đã xóa khỏi ghi nhớ của tác tử AI.
 Removed from global search,Đã xóa khỏi tìm kiếm toàn cầu
 Rename Entry,Đổi tên mục
 Rename chat,Đổi tên cuộc trò chuyện
-Rename workspace,Đổi tên Workspace
+Rename workspace,Đổi tên không gian làm việc
 Renamed,Đã đổi tên
 Renaming,Đang đổi tên
 Render this page for logged-out visitors. Its layout and script become publicly readable; data it fetches depends on the data source permissions,Hiển thị trang này cho khách chưa đăng nhập. Bố cục và kịch bản của trang sẽ có thể đọc công khai; dữ liệu trang lấy về phụ thuộc vào quyền của nguồn dữ liệu
@@ -3027,10 +3021,9 @@ Replaces prompt,Thay thế câu lệnh
 Reply all,Trả lời tất cả
 Reply in short sentences. Prefer Python over shell scripts.,Trả lời bằng câu ngắn. Ưu tiên Python thay vì shell script.
 Reply to {0},Trả lời {0}
-Report Builder,Report Builder
 Report Hide,Ẩn trong báo cáo
 Report Manager,Quản lý báo cáo
-"Report Name, Report Field and Fucntion are required to create a number card","Tên Báo cáo, Trường Báo cáo và Chức năng là bắt buộc để tạo Number Card"
+"Report Name, Report Field and Fucntion are required to create a number card","Tên Báo cáo, Trường Báo cáo và Chức năng là bắt buộc để tạo thẻ số liệu"
 Report Print,In báo cáo
 Report Reference Doctype,DocType tham khảo báo cáo
 Report Settings,Cài đặt báo cáo
@@ -3045,7 +3038,7 @@ Request Description,Mô tả yêu cầu
 Request a call,Yêu cầu gọi lại
 Request failed,Yêu cầu thất bại
 Request read receipts for outgoing emails,Yêu cầu xác nhận đã đọc cho email gửi đi
-Request via Web Form,Yêu cầu qua Web Form
+Request via Web Form,Yêu cầu qua biểu mẫu web
 Requests to internal network addresses are not permitted,Không được phép gửi yêu cầu tới địa chỉ mạng nội bộ
 Requires Confirmation,Yêu cầu xác nhận
 Requires confirmation,Yêu cầu xác nhận
@@ -3066,8 +3059,7 @@ Resizing preview...,Đang thay đổi kích thước bản xem trước...
 Resource Type,Loại tài nguyên
 Resources,Tài nguyên
 Respondent Permissions,Quyền của người trả lời
-Restore Workspace,Khôi phục Workspace
-Restore Workspace Edits,Khôi phục chỉnh sửa Workspace
+Restore Workspace Edits,Khôi phục chỉnh sửa không gian làm việc
 Restore this version,Khôi phục phiên bản này
 Restore this version as your draft,Khôi phục phiên bản này làm bản nháp
 Restoring…,Đang khôi phục…
@@ -3113,7 +3105,7 @@ Route Options,Tùy chọn đường dẫn
 Route Redirects,Chuyển hướng đường dẫn
 Route Signature,Chữ ký tuyến
 Route {0} is already used by: {1},Tuyến đường {0} đã được sử dụng bởi: {1}
-"Row #{0}: a dock entry opens a Sidebar, a Workspace or a web address, not a {1}.","Hàng #{0}: một mục dock mở Thanh bên, Workspace hoặc địa chỉ web, không phải {1}."
+"Row #{0}: a dock entry opens a Sidebar, a Workspace or a web address, not a {1}.","Hàng #{0}: một mục dock mở Thanh bên, Không gian làm việc hoặc địa chỉ web, không phải {1}."
 Row #{0}: an entry on this dock needs an icon and a title of its own.,Hàng #{0}: một mục trên dock này cần có biểu tượng và tiêu đề riêng.
 Row Actions,Chức năng của hàng
 Row Data,Dữ liệu hàng
@@ -3286,7 +3278,6 @@ Select Google Contacts to which contact should be synced.,Chọn Google Contacts
 Select Options,Chọn tùy chọn
 "Select Trusted and click Continue, then click Finish on the review screen","Chọn Trusted và nhấp Continue, sau đó nhấp Finish trên màn hình xem lại"
 "Select Trusted and click Continue, then click Finish on the review screen.","Chọn Trusted và nhấp Continue, sau đó nhấp Finish trên màn hình xem lại."
-Select Workspace,Chọn Workspace
 Select a Document Type to add field rules.,Chọn một loại tài liệu để thêm quy tắc trường.
 Select a Document Type to upload a file or Google Sheet.,Chọn loại tài liệu để tải lên tập tin hoặc Google Sheet.
 Select a changed file to review its diff,Chọn một tập tin đã thay đổi để xem phần khác biệt
@@ -3364,7 +3355,7 @@ Session Retention Days can be at most {0}.,Số ngày lưu phiên tối đa là 
 Session is required.,Phiên là bắt buộc.
 Session or agent is required.,Cần có phiên hoặc tác tử.
 Set <strong>{0}</strong> = <em>?</em> to auto complete,Đặt <strong>{0}</strong> = <em>?</em> để tự động hoàn thành
-Set Naming Series options on your transactions.,Đặt tùy chọn Naming Series cho các giao dịch của bạn.
+Set Naming Series options on your transactions.,Đặt tùy chọn Chuỗi đánh số cho các giao dịch của bạn.
 Set Print Defaults,Đặt mặc định in
 Set a condition,Đặt điều kiện
 Set access to Trusted,Đặt quyền truy cập thành Trusted
@@ -3422,7 +3413,7 @@ Set the filters and generate a new one.,Hãy đặt bộ lọc và tạo báo c�
 	""fieldtype"": ""Currency"",
 	""route_options"": {""from_date"": ""2023-05-23""},
 	""route"": [""query-report"", ""Permitted Documents For User""]
-}</code></pre>","Đặt đường dẫn đến hàm được whitelisted sẽ trả về dữ liệu cho Number Card theo định dạng:
+}</code></pre>","Đặt đường dẫn đến hàm được whitelisted sẽ trả về dữ liệu cho thẻ số liệu theo định dạng:
 
 <pre class=""small text-muted""><code>
 {
@@ -3439,7 +3430,7 @@ Set the filters and generate a new one.,Hãy đặt bộ lọc và tạo báo c�
  ""fieldtype"": ""Currency"",
  ""route_options"": {""from_date"": ""2023-05-23""},
  ""route"": [""query-report"", ""Permitted Documents For User""]
-}</code></pre>","Đặt đường dẫn đến hàm được whitelisted sẽ trả về dữ liệu cho Number Card theo định dạng:
+}</code></pre>","Đặt đường dẫn đến hàm được whitelisted sẽ trả về dữ liệu cho thẻ số liệu theo định dạng:
 
 <pre class=""small text-muted""><code>
 {
@@ -3466,7 +3457,7 @@ Settings DocType,DocType cài đặt
 Settings from across the system that apply to {0}.,Các cài đặt trong toàn hệ thống áp dụng cho {0}.
 Setup Approval Workflows,Thiết lập quy trình làm việc để phê duyệt
 Setup Limited Access for a User,Thiết lập quyền truy cập hạn chế cho người dùng
-Setup Naming Series,Thiết lập Naming Series
+Setup Naming Series,Thiết lập chuỗi đánh số
 Setup Series for transactions,Thiết lập chuỗi đặt tên cho giao dịch
 Setup Wizard,Trình hướng dẫn thiết lập
 Setup a multi-step workflow for {0}.,Thiết lập quy trình làm việc nhiều bước cho {0}.
@@ -3545,7 +3536,7 @@ Sidebar Item Type,Loại mục thanh bên
 Sidebar Menu,Trình đơn thanh bên
 Sidebar Moved,Đã di chuyển thanh bên
 Sidebar Position,Vị trí thanh bên
-"Sidebar intent for a module, at either of the two layers a site has. `user` is what tells them apart: blank is the site layer, curated by a Workspace Manager and applying to everyone; a user's name is that person's own arrangement, which is applied on top and wins. The `Custom *` prefix elsewhere in this repo means site-owned override of app-shipped content, and this doctype knowingly overloads it: with the layers structurally identical there is nothing to gain from a second doctype, and `user` makes the layer unambiguous at a glance. Do not ""fix"" this by splitting it.","Ý định thanh bên cho một mô-đun, ở một trong hai lớp mà một trang web có. `user` là thứ phân biệt chúng: để trống là lớp trang web, do Trình quản lý Workspace biên soạn và áp dụng cho mọi người; tên một người dùng là cách sắp xếp riêng của người đó, được áp dụng lên trên và được ưu tiên. Tiền tố `Custom *` ở những nơi khác trong repo này nghĩa là ghi đè do trang web sở hữu lên nội dung đi kèm ứng dụng, và doctype này cố ý dùng chồng nghĩa đó: vì các lớp giống hệt nhau về cấu trúc nên không có lợi gì khi tạo doctype thứ hai, và `user` giúp nhận ra lớp ngay lập tức. Đừng ""sửa"" điều này bằng cách tách nó ra."
+"Sidebar intent for a module, at either of the two layers a site has. `user` is what tells them apart: blank is the site layer, curated by a Workspace Manager and applying to everyone; a user's name is that person's own arrangement, which is applied on top and wins. The `Custom *` prefix elsewhere in this repo means site-owned override of app-shipped content, and this doctype knowingly overloads it: with the layers structurally identical there is nothing to gain from a second doctype, and `user` makes the layer unambiguous at a glance. Do not ""fix"" this by splitting it.","Ý định thanh bên cho một mô-đun, ở một trong hai lớp mà một trang web có. `user` là thứ phân biệt chúng: để trống là lớp trang web, do Trình quản lý không gian làm việc biên soạn và áp dụng cho mọi người; tên một người dùng là cách sắp xếp riêng của người đó, được áp dụng lên trên và được ưu tiên. Tiền tố `Custom *` ở những nơi khác trong repo này nghĩa là ghi đè do trang web sở hữu lên nội dung đi kèm ứng dụng, và doctype này cố ý dùng chồng nghĩa đó: vì các lớp giống hệt nhau về cấu trúc nên không có lợi gì khi tạo doctype thứ hai, và `user` giúp nhận ra lớp ngay lập tức. Đừng ""sửa"" điều này bằng cách tách nó ra."
 Sidebar is no longer shipped with {0},Thanh bên không còn được đóng gói cùng {0}
 Sidebar reset for everyone,Đã đặt lại thanh bên cho mọi người
 Sidebar reset to the site's,Đã đặt lại thanh bên về bản của trang web
@@ -3615,7 +3606,7 @@ Sources agents can search.,Các nguồn mà tác tử AI có thể tìm kiếm.
 Space Between,Giãn đều hai đầu
 Space Evenly,Giãn đều
 Spacing,Giãn cách
-"Special Characters except '-', '#', '.', '/', '{{' and '}}' not allowed in naming series {0}","Các ký tự đặc biệt ngoại trừ '-', '#', '.', '/', '{{' and '}}' không được phép trong Naming Series {0}"
+"Special Characters except '-', '#', '.', '/', '{{' and '}}' not allowed in naming series {0}","Các ký tự đặc biệt ngoại trừ '-', '#', '.', '/', '{{' and '}}' không được phép trong chuỗi đánh số {0}"
 Splash Image,Ảnh màn hình chờ
 Split across pages,Chia qua nhiều trang
 Split the run into two arms on a condition.,Tách lượt chạy thành hai nhánh theo một điều kiện.
@@ -3627,9 +3618,10 @@ Stale Running Minutes,Số phút chạy treo
 "Standard 5-field cron, e.g. '0 9 * * 5' for every Friday 09:00.","Cron chuẩn 5 trường, ví dụ: '0 9 * * 5' cho 09:00 mỗi Thứ Sáu."
 "Standard 5-field cron, for example <code>0 9 * * 1</code>.","Cron chuẩn 5 trường, ví dụ <code>0 9 * * 1</code>."
 Standard DocType Settings Map can only be changed in Developer Mode.,Bản đồ cài đặt DocType chuẩn chỉ có thể thay đổi ở chế độ nhà phát triển.
-Standard Kanban Boards can only be changed in developer mode,Chỉ có thể thay đổi Kanban Board chuẩn ở chế độ nhà phát triển
-Standard Kanban Boards can only be deleted in developer mode,Chỉ có thể xóa Kanban Board chuẩn ở chế độ nhà phát triển
+Standard Kanban Boards can only be changed in developer mode,Chỉ có thể thay đổi Bảng Kanban chuẩn ở chế độ nhà phát triển
+Standard Kanban Boards can only be deleted in developer mode,Chỉ có thể xóa Bảng Kanban chuẩn ở chế độ nhà phát triển
 Standard Report,Báo cáo chuẩn
+"Standard Web Forms can not be modified, duplicate the Web Form instead.","Biểu mẫu web Tiêu chuẩn không thể sửa đổi, hãy sao chép biểu mẫu web thay thế."
 Standard apps can only be edited in developer mode.,Chỉ có thể sửa ứng dụng chuẩn ở chế độ nhà phát triển.
 Standard is used when no default is set,Định dạng chuẩn được dùng khi chưa đặt mặc định
 Standard list layout {0} already exists with a similar name,Bố cục danh sách chuẩn {0} có tên tương tự đã tồn tại
@@ -3638,8 +3630,8 @@ Standard list layouts can only be deleted in developer mode,Chỉ có thể xóa
 Standard maps are shipped with an app and can only be changed in Developer Mode. Leave unchecked for user-created (custom) maps.,Bản đồ chuẩn đi kèm với ứng dụng và chỉ có thể thay đổi ở chế độ nhà phát triển. Để trống ô này đối với bản đồ do người dùng tạo (tùy chỉnh).
 Standard preset,Cấu hình sẵn chuẩn
 Standard reports can only be created in developer mode.,Chỉ có thể tạo báo cáo chuẩn ở chế độ nhà phát triển.
-Standard workspaces can't be edited directly. Your changes are saved as a customization.,Không thể chỉnh sửa trực tiếp Workspace chuẩn. Các thay đổi của bạn được lưu dưới dạng tùy chỉnh.
-Standard workspaces cannot be deleted. Reset to standard instead.,Không thể xóa Workspace chuẩn. Thay vào đó hãy đặt lại về chuẩn.
+Standard workspaces can't be edited directly. Your changes are saved as a customization.,Không thể chỉnh sửa trực tiếp không gian làm việc chuẩn. Các thay đổi của bạn được lưu dưới dạng tùy chỉnh.
+Standard workspaces cannot be deleted. Reset to standard instead.,Không thể xóa không gian làm việc chuẩn. Thay vào đó hãy đặt lại về chuẩn.
 Start Closed,Thu gọn khi mở đầu
 Start a chat in a folder to see its skills.,Bắt đầu cuộc trò chuyện trong một thư mục để xem các kỹ năng của nó.
 Start a fresh conversation,Bắt đầu cuộc trò chuyện mới
@@ -3865,7 +3857,7 @@ The linked documents will be cancelled in the background along with {0}. You wil
 The linked documents will be deleted in the background along with {0}. You will be notified when it completes.,Các tài liệu được liên kết sẽ được xóa ở chế độ nền cùng với {0}. Bạn sẽ được thông báo khi hoàn tất.
 "The module this row is exported to and imported from. Its app decides which sidebars may add the type: Frappe's types go everywhere, another app's only to that app's sidebars.","Mô-đun mà hàng này được xuất ra và nhập vào. Ứng dụng của mô-đun quyết định thanh bên nào được thêm loại này: các loại của Frappe dùng được ở mọi thanh bên, loại của ứng dụng khác chỉ dùng được trong thanh bên của ứng dụng đó."
 "The module this sidebar belongs to. Neither required nor unique: one module may own several sidebars, and which of them answers for the module itself is decided by the name -- the one called after the module -- rather than by a column here. May also be blank, which means the sidebar belongs to its app rather than to any one of the app's modules; such a sidebar is exported to the app's own folder and says which app in `app`.","Mô-đun sở hữu thanh bên này. Không bắt buộc cũng không duy nhất: một mô-đun có thể sở hữu nhiều thanh bên, và thanh bên nào đại diện cho chính mô-đun được quyết định bởi tên -- thanh bên được đặt theo tên mô-đun -- chứ không phải bởi một cột ở đây. Cũng có thể để trống, nghĩa là thanh bên thuộc về ứng dụng chứ không thuộc về mô-đun cụ thể nào của ứng dụng; thanh bên như vậy được xuất vào thư mục riêng của ứng dụng và ghi tên ứng dụng trong `app`."
-The module this workspace belongs to. Decides which module's dock entry and sidebar it appears under.,Mô-đun sở hữu Workspace này. Quyết định không gian xuất hiện dưới mục dock và thanh bên của mô-đun nào.
+The module this workspace belongs to. Decides which module's dock entry and sidebar it appears under.,Mô-đun sở hữu không gian làm việc này. Quyết định không gian xuất hiện dưới mục dock và thanh bên của mô-đun nào.
 The name that will appear in Google Calendar,Tên sẽ xuất hiện trong Google Calendar
 The next generated name continues after this number.,Tên được tạo tiếp theo sẽ tiếp tục sau số này.
 "The ordered entries this layer has an opinion about. Row order is the arrangement; an entry this layer never names keeps its incoming order and follows the ones it does, which is how a newly installed app's modules still reach someone who has already arranged their dock.","Các mục có thứ tự mà lớp này có ý kiến. Thứ tự hàng chính là cách sắp xếp; một mục mà lớp này không bao giờ nêu sẽ giữ thứ tự đầu vào và đứng sau các mục được nêu, nhờ vậy các mô-đun của ứng dụng mới cài vẫn đến được với người đã sắp xếp dock của mình."
@@ -3885,25 +3877,25 @@ The session's agent is disabled.,Tác tử của phiên đã bị vô hiệu hó
 The session's owner is disabled.,Chủ sở hữu của phiên đã bị vô hiệu hóa.
 The sidebar as this arrangement leaves it.,Thanh bên theo cách sắp xếp này.
 The sidebar this layer changes. Blank on layers stored before layers were keyed by sidebar: those apply to every sidebar of their module that has no layer of its own.,Thanh bên mà lớp này thay đổi. Để trống ở các lớp được lưu trước khi lớp được xác định theo thanh bên: các lớp đó áp dụng cho mọi thanh bên của mô-đun tương ứng chưa có lớp riêng.
-"The site's editor.js block layout for this workspace, shown verbatim. Once set, the app's later changes to this workspace's layout stop reaching the site; roles, icon and visibility keep updating. Managed by the workspace editor.","Bố cục khối editor.js của trang web cho Workspace này, hiển thị nguyên văn. Khi đã đặt, các thay đổi sau này của ứng dụng đối với bố cục Workspace này sẽ không còn áp dụng cho trang web; vai trò, biểu tượng và khả năng hiển thị vẫn tiếp tục được cập nhật. Do trình soạn thảo Workspace quản lý."
+"The site's editor.js block layout for this workspace, shown verbatim. Once set, the app's later changes to this workspace's layout stop reaching the site; roles, icon and visibility keep updating. Managed by the workspace editor.","Bố cục khối editor.js của trang web cho không gian làm việc này, hiển thị nguyên văn. Khi đã đặt, các thay đổi sau này của ứng dụng đối với bố cục không gian làm việc này sẽ không còn áp dụng cho trang web; vai trò, biểu tượng và khả năng hiển thị vẫn tiếp tục được cập nhật. Do trình soạn thảo không gian làm việc quản lý."
 The size of the chat's text. The rest of Flow scales with it.,Cỡ chữ trong cuộc trò chuyện. Phần còn lại của Flow sẽ co giãn theo.
 The step condition that skipped this step.,Điều kiện bước đã khiến bước này bị bỏ qua.
 The steps to follow.,Các bước cần thực hiện.
 The target page does not belong to the selected app.,Trang đích không thuộc ứng dụng đã chọn.
-The title of a standard workspace is managed by the app.,Tiêu đề của Workspace chuẩn do ứng dụng quản lý.
+The title of a standard workspace is managed by the app.,Tiêu đề của không gian làm việc chuẩn do ứng dụng quản lý.
 The tool did not run: it waited too long for a background worker.,Công cụ chưa chạy: nó đã chờ worker nền quá lâu.
 "The user entered nothing, so nothing was saved.",Người dùng không nhập gì nên không có gì được lưu.
-"The web form skips these pages, because they have no visible fields: {0}",Web Form bỏ qua các trang này vì chúng không có trường nào hiển thị: {0}
+"The web form skips these pages, because they have no visible fields: {0}",Biểu mẫu web bỏ qua các trang này vì chúng không có trường nào hiển thị: {0}
 The weight of the chat's text.,Độ đậm của chữ trong cuộc trò chuyện.
-The workspace list may not load. Please refresh the page.,Danh sách Workspace có thể không tải được. Vui lòng làm mới trang.
-The workspace's place in the sidebar is not restored.,Vị trí của Workspace trên thanh bên không được khôi phục.
+The workspace list may not load. Please refresh the page.,Danh sách không gian làm việc có thể không tải được. Vui lòng làm mới trang.
 The {0} agent is missing. Create a Flow Model first to auto-provision it.,Thiếu tác tử {0}. Hãy tạo một Mô hình Flow trước để hệ thống tự động cung cấp tác tử này.
 Theme and layout preferences.,Tùy chọn chủ đề và bố cục.
 Theme name cannot contain '/' or path separators,Tên chủ đề không được chứa '/' hoặc ký tự phân tách đường dẫn
 Themes,Chủ đề
 Then use it:,Sau đó sử dụng:
 There are no rows to import in this file.,Không có hàng nào để nhập trong tập tin này.
-There can be only 10 pages in a Web Form,Web Form chỉ được có tối đa 10 trang
+There can be only 10 pages in a Web Form,Biểu mẫu web chỉ được có tối đa 10 trang
+There can be only 9 Page Break fields in a Web Form,Chỉ có thể có 9 trường Page Break trong một biểu mẫu web
 There is already a section called {0}.,Đã có một phần tên là {0}.
 There is no DocType {0}.,Không có DocType {0}.
 There is nothing else you need to do.,Bạn không cần làm gì thêm.
@@ -3919,9 +3911,8 @@ Thinking is encrypted for this model.,Phần suy nghĩ được mã hóa đối 
 "Thinking, not shown by the provider.","Phần suy nghĩ, không được nhà cung cấp hiển thị."
 This Currency is disabled. Enable to use in transactions,Loại tiền tệ này đang bị tắt. Hãy bật để sử dụng trong giao dịch
 This DocType is deprecated and may be removed in a future release,DocType này đã lỗi thời và có thể bị gỡ bỏ trong phiên bản phát hành tương lai
-This Kanban Board will be private,Kanban Board này sẽ là riêng tư
-This Web Form Request has already been used,Yêu cầu Web Form này đã được sử dụng
-This Web Form Request has expired,Yêu cầu Web Form này đã hết hạn
+This Web Form Request has already been used,Yêu cầu biểu mẫu web này đã được sử dụng
+This Web Form Request has expired,Yêu cầu biểu mẫu web này đã hết hạn
 This action does not support the selected trigger,Hành động này không hỗ trợ trình kích hoạt đã chọn
 This action requires a Document Type,Hành động này cần có loại tài liệu
 This alias is not available at this step,Bí danh này không dùng được ở bước này
@@ -3970,7 +3961,7 @@ This is a background report,Đây là báo cáo chạy nền
 This is a snapshot report generated {0}.,Đây là báo cáo chụp nhanh được tạo {0}.
 This is an archive of the previous navigation. Customize the module's sidebar instead.,Đây là bản lưu trữ của điều hướng trước đây. Thay vào đó hãy tùy chỉnh thanh bên của mô-đun.
 "This is now deprecated, please use the `indexing_refresh_token_secret` field instead.","Trường này đã ngừng hỗ trợ, vui lòng dùng trường `indexing_refresh_token_secret` thay thế."
-This label is already used by another {0} in this workspace.,Nhãn này đã được dùng cho một {0} khác trong Workspace này.
+This label is already used by another {0} in this workspace.,Nhãn này đã được dùng cho một {0} khác trong không gian làm việc này.
 This mailbox can't send email from other apps. Please use a work mailbox.,Hộp thư này không thể gửi email từ ứng dụng khác. Vui lòng dùng hộp thư công việc.
 This mailbox is already connected.,Hộp thư này đã được kết nối.
 This mailbox needs reconnecting,Hộp thư này cần kết nối lại
@@ -3983,7 +3974,7 @@ This page was changed outside the editor. Refresh to load the latest version bef
 This password box is no longer waiting.,Ô mật khẩu này không còn chờ nhập nữa.
 This role does not have access to any pages.,Vai trò này không có quyền truy nhập trang nào.
 This role does not have access to any reports.,Vai trò này không có quyền truy nhập báo cáo nào.
-This role does not have access to any workspaces.,Vai trò này không có quyền truy nhập Workspace nào.
+This role does not have access to any workspaces.,Vai trò này không có quyền truy nhập không gian làm việc nào.
 "This row *is* the entry, rather than an opinion about one a lower layer holds. Stored rather than inferred from the row carrying a body: under partial opinions a reference may carry an icon and no title, so body-presence stops telling the two apart -- and a reference to a row the app has since deleted would resurrect as a label-less button.","Hàng này *chính là* mục, chứ không phải ý kiến về một mục mà lớp thấp hơn đang giữ. Được lưu thay vì suy ra từ việc hàng có phần thân: với ý kiến từng phần, một tham chiếu có thể mang biểu tượng mà không có tiêu đề, nên sự có mặt của phần thân không còn phân biệt được hai loại -- và một tham chiếu tới hàng mà ứng dụng đã xóa sẽ sống lại thành một nút không nhãn."
 This row has fewer cells than the header — check for missing commas or columns,Hàng này có ít ô hơn hàng tiêu đề — hãy kiểm tra xem có thiếu dấu phẩy hoặc cột không
 This row has more cells than the header — check for extra commas or columns,Hàng này có nhiều ô hơn hàng tiêu đề — hãy kiểm tra xem có thừa dấu phẩy hoặc cột không
@@ -3993,22 +3984,21 @@ This session is bound to agent {0} and cannot be switched.,Phiên này gắn v�
 "This sidebar is customized on this site, and that arrangement is applied on top of what you save here.","Thanh bên này đã được tùy chỉnh trên trang web này, và cách sắp xếp đó được áp dụng chồng lên những gì bạn lưu ở đây."
 This sidebar was changed for everyone after you opened it. Reload it and make your change again.,Thanh bên này đã được thay đổi cho mọi người sau khi bạn mở nó. Hãy tải lại và thực hiện lại thay đổi của bạn.
 This site has no Print Designer formats.,Trang web này không có định dạng Print Designer nào.
-"This site is in developer mode, so edits to standard workspaces belong to the app's JSON and there is nothing to restore.","Trang web này đang ở chế độ nhà phát triển, nên các chỉnh sửa đối với Workspace tiêu chuẩn thuộc về JSON của ứng dụng và không có gì để khôi phục."
 This site is in read-only mode - it is undergoing maintenance or being updated.,Trang web này đang ở chế độ chỉ đọc - đang được bảo trì hoặc cập nhật.
 This site needs a migration,Trang web này cần migrate
 This site no longer has a Grove key. Connect another provider in Settings → Models.,Trang web này không còn khóa Grove. Hãy kết nối nhà cung cấp khác trong Cài đặt → Mô hình.
 This site's setup must run through the built-in wizard.,Việc cấu hình trang web này phải chạy qua trình hướng dẫn có sẵn.
 This version does not belong to {0},Phiên bản này không thuộc về {0}
 This will be shown in a modal after routing,Nội dung này sẽ được hiển thị trong hộp thoại sau khi chuyển trang
-This workspace is hidden from other users. You can see it because you're a Workspace Manager.,Workspace này bị ẩn với người dùng khác. Bạn xem được vì bạn là Trình quản lý Workspace.
-"This workspace isn't in any app's sidebar, so it can only be found through search. Ask a Workspace Manager to add it to an app.","Workspace này không nằm trong thanh bên của ứng dụng nào, nên chỉ có thể tìm thấy qua tìm kiếm. Hãy nhờ một Trình quản lý Workspace thêm nó vào một ứng dụng."
-"This workspace isn't in any module's sidebar yet, so there's no way to navigate to it. Pick the module it belongs to.","Workspace này chưa nằm trong thanh bên của mô-đun nào, nên không có cách nào điều hướng tới nó. Hãy chọn mô-đun mà nó thuộc về."
+This workspace is hidden from other users. You can see it because you're a Workspace Manager.,Không gian làm việc này bị ẩn với người dùng khác. Bạn xem được vì bạn là Trình quản lý không gian làm việc.
+"This workspace isn't in any app's sidebar, so it can only be found through search. Ask a Workspace Manager to add it to an app.","Không gian làm việc này không nằm trong thanh bên của ứng dụng nào, nên chỉ có thể tìm thấy qua tìm kiếm. Hãy nhờ một Trình quản lý không gian làm việc thêm nó vào một ứng dụng."
+"This workspace isn't in any module's sidebar yet, so there's no way to navigate to it. Pick the module it belongs to.","Không gian làm việc này chưa nằm trong thanh bên của mô-đun nào, nên không có cách nào điều hướng tới nó. Hãy chọn mô-đun mà nó thuộc về."
 This {0} account is out of credit.,Tài khoản {0} này đã hết tín dụng.
 Thorough reasoning,Suy luận kỹ lưỡng
 Thought,Suy nghĩ
 Thumbs rating the user gave this response.,Đánh giá thích/không thích mà người dùng đã cho phản hồi này.
 Time in seconds to retain QR code image on server. Min:<strong>240</strong>,Thời gian (giây) lưu giữ hình ảnh mã QR trên máy chủ. Tối thiểu:<strong>240</strong>
-Time series based on is required to create a dashboard chart,Cần phải có chuỗi thời gian dựa trên để tạo Dashboard Chart
+Time series based on is required to create a dashboard chart,Cần phải có chuỗi thời gian dựa trên để tạo biểu đồ tổng quan
 Timed out,Hết thời gian chờ
 Timeline DocType,DocType dòng thời gian
 Timeout must be between 1 and {0} seconds,Thời gian chờ phải nằm trong khoảng từ 1 đến {0} giây
@@ -4082,7 +4072,7 @@ Triggered By,Kích hoạt bởi
 Triggers,Trình kích hoạt
 True,Đúng
 Truncated to 5k characters.,Được cắt bớt còn 5 nghìn ký tự.
-Try a Naming Series,Hãy thử Naming Series
+Try a Naming Series,Hãy thử Chuỗi đánh số
 Try a different word.,Hãy thử từ khác.
 Try it,Thử ngay
 Try the new navigation,Thử giao diện điều hướng mới
@@ -4195,7 +4185,7 @@ Updated records,Đã cập nhật bản ghi
 Updated {0},Đã cập nhật {0}
 Updated {0} selected {1}. Save the form to keep changes.,Đã cập nhật {0} {1} được chọn. Hãy lưu biểu mẫu để giữ các thay đổi.
 Updating global search,Đang cập nhật tìm kiếm toàn cầu
-Updating naming series options,Cập nhật tùy chọn Naming Series
+Updating naming series options,Cập nhật tùy chọn chuỗi đánh số
 Updating records,Đang cập nhật bản ghi
 Updating related fields...,Đang cập nhật các trường liên quan...
 Updating search index,Đang cập nhật chỉ mục tìm kiếm
@@ -4230,21 +4220,20 @@ Use {0} for values from the document.,Dùng {0} cho các giá trị từ tài li
 Use “{0}”,Dùng “{0}”
 User Doctype Permissions,Quyền của người dùng đối với DocType
 User Invocable,Người dùng có thể gọi
-User Workspaces,Workspace của người dùng
+User Workspaces,Không gian làm việc của người dùng
 User added.,Đã thêm người dùng.
 User asked for changes,Người dùng đã yêu cầu thay đổi
 User created.,Đã tạo người dùng.
 User invocable,Người dùng có thể gọi
 User is required.,Người dùng là bắt buộc.
 User permission added,Đã thêm quyền của người dùng
-User {0} does not have the permission to create a Workspace.,Người dùng {0} không có quyền tạo Workspace.
 User-scoped memories must have a user.,Bộ nhớ theo phạm vi người dùng phải có người dùng.
 Users can upload a file first and write a document of this DocType from it.,Người dùng có thể tải tập tin lên trước rồi tạo tài liệu thuộc DocType này từ tập tin đó.
 Users must be a list of string identifiers.,Người dùng phải là danh sách các chuỗi định danh.
 Users who have this role.,Những người dùng có vai trò này.
-Users with any of these roles can see this workspace,Người dùng có bất kỳ vai trò nào trong số này đều xem được Workspace này
+Users with any of these roles can see this workspace,Người dùng có bất kỳ vai trò nào trong số này đều xem được không gian làm việc này
 Value + caption,Giá trị + chú thích
-Value Based On field is required to create a dashboard chart,Cần có trường Giá trị dựa trên để tạo Dashboard Chart
+Value Based On field is required to create a dashboard chart,Cần có trường Giá trị dựa trên để tạo biểu đồ tổng quan
 Value Color,Màu giá trị
 Value Mappings,Ánh xạ giá trị
 Value from,Giá trị từ
@@ -4307,12 +4296,16 @@ We couldn't finish setting things up,Chúng tôi không thể hoàn tất việc
 We couldn't finish setting up your apps,Chúng tôi không thể hoàn tất việc thiết lập các ứng dụng của bạn
 We couldn't save your language and region,Chúng tôi không thể lưu ngôn ngữ và khu vực của bạn
 We do not allow editing of this document.,Chúng tôi không cho phép chỉnh sửa tài liệu này.
-Web Form Not Allowed,Web Form không được phép
-Web Form Request,Yêu cầu Web Form
-Web Form Request key is required,Cần có key của yêu cầu Web Form
-Web Form Request link copied,Đã sao chép liên kết yêu cầu Web Form
-Web Form Values,Giá trị Web Form
-"Web Form {0} must be published, require a key and allow editing","Web Form {0} phải được xuất bản, yêu cầu key và cho phép chỉnh sửa"
+Web Form,Biểu mẫu web
+Web Form Field,Trường biểu mẫu web
+Web Form Fields,Các Trường biểu mẫu web
+Web Form List Column,Cột Danh sách biểu mẫu web
+Web Form Not Allowed,Biểu mẫu web không được phép
+Web Form Request,Yêu cầu biểu mẫu web
+Web Form Request key is required,Cần có key của yêu cầu biểu mẫu web
+Web Form Request link copied,Đã sao chép liên kết yêu cầu biểu mẫu web
+Web Form Values,Giá trị biểu mẫu web
+"Web Form {0} must be published, require a key and allow editing","Biểu mẫu web {0} phải được xuất bản, yêu cầu key và cho phép chỉnh sửa"
 Web Page View,Lượt xem trang web
 Web Search,Tìm kiếm web
 Web address,Địa chỉ web
@@ -4324,7 +4317,6 @@ Website signups are now disabled,Đăng ký trên website hiện đã bị tắt
 Week of the year,Tuần trong năm
 Weekly Long,Hàng tuần (hàng đợi dài)
 Welcome to the Portal,Chào mừng đến với Cổng thông tin
-Welcome to the {0} workspace,Chào mừng đến Workspace {0}
 What agents have remembered.,Những gì tác tử AI đã ghi nhớ.
 "What an item of this kind is, such as DocType, Report or View. Stored on `Sidebar Item.item_type`.","Tên loại của mục, chẳng hạn DocType, Báo cáo hoặc Chế độ xem. Được lưu ở `Sidebar Item.item_type`."
 What do you run your business on today?,Hiện doanh nghiệp của bạn đang vận hành trên hệ thống nào?
@@ -4349,7 +4341,6 @@ What went wrong? How should it respond instead?,Có gì chưa ổn? Lẽ ra nên
 What would you like to build?,Bạn muốn xây dựng gì?
 What would you like to do?,Bạn muốn làm gì?
 "When active, this map is used for its doctype. An active custom map overrides the standard one.","Khi đang hoạt động, bản đồ này được dùng cho loại tài liệu của nó. Bản đồ tùy chỉnh đang hoạt động sẽ ghi đè bản đồ chuẩn."
-"When enabled this will allow guests to upload files to your application, You can enable this if you wish to collect files from user without having them to log in, for example in job applications web form.","Khi được bật, điều này sẽ cho phép khách tải tệp lên ứng dụng của bạn. Bạn có thể bật tính năng này nếu muốn thu thập tệp từ người dùng mà không cần họ đăng nhập, ví dụ trong Web Form tuyển dụng."
 "When off, steps are grouped into one line.","Khi tắt, các bước được gộp thành một dòng."
 "When role is 'assistant', the list of tool calls the model requested.","Khi vai trò là 'assistant', danh sách các lệnh gọi công cụ mà mô hình đã yêu cầu."
 "When role is 'tool', the assistant tool_call.id this result answers.","Khi vai trò là 'tool', tool_call.id của trợ lý mà kết quả này trả lời."
@@ -4358,17 +4349,17 @@ Whether a site or a user may add an item of this kind to a sidebar.,Trang web ho
 "Which item this row is. On a shipped row, a fixed key the app gives it, such as `leads` or `public_views`: the row is then recognised by it whatever its label or link, so an app may rename a section without detaching what sites and users changed. Blank on a shipped row means it is recognised by its own columns, as before. On a `Custom Sidebar` row, the key of the item a reference names when its columns cannot: a fixed key, or the hash of an unlinked row's type and label.","Cho biết hàng này là mục nào. Trên hàng do ứng dụng cung cấp, đây là khóa cố định mà ứng dụng gán cho nó, chẳng hạn `leads` hoặc `public_views`: khi đó hàng được nhận diện bằng khóa này bất kể nhãn hay liên kết, nên ứng dụng có thể đổi tên một phần mà không làm mất những thay đổi của trang web và người dùng. Để trống trên hàng do ứng dụng cung cấp nghĩa là hàng được nhận diện bằng chính các cột của nó, như trước đây. Trên hàng `Custom Sidebar`, đây là khóa của mục mà một tham chiếu trỏ đến khi các cột không xác định được: một khóa cố định, hoặc mã băm của loại và nhãn của một hàng không có liên kết."
 Which lifecycle event of the target DocType fires this trigger.,Sự kiện vòng đời nào của DocType đích sẽ kích hoạt trình kích hoạt này.
 "Which module's sidebar this layer arranges, for a layer stored before layers were keyed by sidebar. Set from the sidebar on a layer that has one.","Mô-đun có thanh bên được lớp này sắp xếp, dành cho lớp được lưu trước khi lớp được xác định theo thanh bên. Với lớp đã có thanh bên, giá trị này được đặt theo thanh bên đó."
-Which module's sidebar this workspace appears in,Thanh bên của mô-đun nào hiển thị Workspace này
+Which module's sidebar this workspace appears in,Thanh bên của mô-đun nào hiển thị không gian làm việc này
 Which rule decides whether a user sees an item of this kind. Custom hands every item of the kind to the type's own `can_see`.,Quy tắc quyết định người dùng có thấy mục thuộc loại này hay không. Tùy chỉnh chuyển mọi mục thuộc loại này cho hàm `can_see` riêng của loại.
 Which timestamp to show in the card footer.,Dấu thời gian sẽ hiển thị ở chân trang thẻ.
 Whitelisted Methods,Phương thức được whitelist
-Who can see this workspace,Ai có thể xem Workspace này
+Who can see this workspace,Ai có thể xem không gian làm việc này
 "Who can use this agent directly; empty means every Flow User. As a sub-agent it works for anyone using an agent that has it. Disabling a role also drops it here, which can leave the agent open to every Flow User.","Ai có thể dùng trực tiếp tác tử này; để trống nghĩa là mọi Người dùng Flow. Khi là tác tử con, nó hoạt động cho bất kỳ ai dùng tác tử chứa nó. Vô hiệu hóa một vai trò cũng sẽ loại vai trò đó khỏi đây, điều này có thể khiến tác tử mở cho mọi Người dùng Flow."
 "Who can use this agent directly; empty means every Flow user. As a sub-agent it works for anyone using an agent that has it. Disabling a role also drops it here, which can leave the agent open to every Flow user.","Ai có thể dùng trực tiếp tác tử AI này; để trống nghĩa là mọi người dùng Flow. Khi là tác tử con, nó hoạt động cho bất kỳ ai dùng tác tử có chứa nó. Vô hiệu hóa một vai trò cũng sẽ gỡ vai trò đó khỏi đây, điều này có thể khiến tác tử AI mở cho mọi người dùng Flow."
 "Who can use this model; empty means every Flow User. Others pick another model for agents that run on it, but a sub-agent on it works for anyone using its agent. Disabling a role also drops it here, which can leave the model open to every Flow User.","Ai có thể dùng mô hình này; để trống nghĩa là mọi Người dùng Flow. Người khác sẽ chọn mô hình khác cho các tác tử chạy trên nó, nhưng tác tử con chạy trên nó vẫn hoạt động cho bất kỳ ai dùng tác tử chứa nó. Vô hiệu hóa một vai trò cũng sẽ loại vai trò đó khỏi đây, điều này có thể khiến mô hình mở cho mọi Người dùng Flow."
 Who can use this model; empty means every Flow user. A sub-agent on it still works for anyone using its agent.,Ai có thể dùng mô hình này; để trống nghĩa là mọi người dùng Flow. Tác tử con chạy trên mô hình này vẫn hoạt động cho bất kỳ ai dùng tác tử chứa nó.
 "Who else may view this conversation: only the people it is shared with, or every Flow user. Set from its Share dialog.","Những ai khác được xem cuộc trò chuyện này: chỉ những người được chia sẻ, hoặc mọi người dùng Flow. Đặt trong hộp thoại Chia sẻ của nó."
-Who may customize this sidebar for everyone. Blank means Workspace Manager. An app sets it for a sidebar it draws itself.,Những ai được tùy chỉnh thanh bên này cho mọi người. Để trống nghĩa là Quản lý Workspace. Ứng dụng tự đặt giá trị này cho thanh bên do chính nó hiển thị.
+Who may customize this sidebar for everyone. Blank means Workspace Manager. An app sets it for a sidebar it draws itself.,Những ai được tùy chỉnh thanh bên này cho mọi người. Để trống nghĩa là Quản lý không gian làm việc. Ứng dụng tự đặt giá trị này cho thanh bên do chính nó hiển thị.
 Width (px),Chiều rộng (px)
 Width in pixels,Chiều rộng tính bằng pixel
 With a create action,Có thao tác tạo
@@ -4389,27 +4380,16 @@ Workflow Action Master,Danh mục hành động quy trình làm việc
 Workflows allow you to define custom rules for the approval process of a particular document in ERPNext. You can also set complex Workflow Rules and set approval conditions.,Quy trình làm việc cho phép bạn xác định các quy tắc tùy chỉnh cho quá trình phê duyệt một tài liệu cụ thể trong ERPNext. Bạn cũng có thể thiết lập các quy tắc quy trình làm việc phức tạp và đặt điều kiện phê duyệt.
 Working draft · not applied yet,Bản nháp đang làm · chưa áp dụng
 Working...,Đang xử lý...
-Workspace <b>{0}</b> does not exist,Workspace <b>{0}</b> không tồn tại
-Workspace Chart,Biểu đồ Workspace
-Workspace Custom Block,Khối tùy chỉnh Workspace
-Workspace Link,Liên kết Workspace
-Workspace Manager,Quản lý Workspace
-Workspace Number Card,Number Card Workspace
-Workspace Quick List,Danh sách nhanh Workspace
-Workspace Shortcut,Phím tắt Workspace
-Workspace Sidebar,Thanh bên của Workspace
-Workspace Sidebar Item,Mục thanh bên của Workspace
-Workspace deleted,Đã xóa Workspace
-Workspace options,Tùy chọn Workspace
-Workspace renamed,Đã đổi tên Workspace
-Workspace reset to standard,Đã đặt lại Workspace về chuẩn
-Workspace updated,Đã cập nhật Workspace
-Workspace {0} created,Workspace {0} đã được tạo
-Workspace {0} deleted,Đã xóa Workspace {0}
-Workspaces,Workspace
-Workspaces this role can access.,Các Workspace mà vai trò này có thể truy nhập.
-"Workspaces this site edited before the upgrade, as recorded in their version history. Restoring writes the edit as a customization, so the workspace shows it again at its usual address.","Các Workspace mà trang web này đã chỉnh sửa trước khi nâng cấp, như được ghi trong lịch sử phiên bản của chúng. Khôi phục sẽ ghi bản chỉnh sửa dưới dạng tùy chỉnh, nên Workspace sẽ hiển thị lại bản chỉnh sửa đó tại địa chỉ thông thường."
-Workspaces whose sidebars were merged to build this one. Read by the module-split tool.,Các Workspace có thanh bên được hợp nhất để tạo ra thanh bên này. Được công cụ tách mô-đun đọc.
+Workspace Manager,Quản lý không gian làm việc
+Workspace Number Card,Thẻ số liệu không gian làm việc
+Workspace deleted,Đã xóa không gian làm việc
+Workspace options,Tùy chọn không gian làm việc
+Workspace renamed,Đã đổi tên không gian làm việc
+Workspace reset to standard,Đã đặt lại không gian làm việc về chuẩn
+Workspace updated,Đã cập nhật không gian làm việc
+Workspace {0} deleted,Đã xóa không gian làm việc {0}
+Workspaces this role can access.,Các không gian làm việc mà vai trò này có thể truy nhập.
+Workspaces whose sidebars were merged to build this one. Read by the module-split tool.,Các không gian làm việc có thanh bên được hợp nhất để tạo ra thanh bên này. Được công cụ tách mô-đun đọc.
 Would {0} {1} (not sent),Sẽ {0} {1} (chưa được gửi)
 Wrap text,Ngắt dòng văn bản
 Write Typst here. Use {0} for values from the document. Check the PDF preview to see the result.,Viết Typst tại đây. Dùng {0} cho các giá trị từ tài liệu. Xem bản xem trước PDF để thấy kết quả.
@@ -4436,6 +4416,7 @@ You are not allowed to see this onboarding step,Bạn không được phép xem 
 You are not allowed to select {0} {1},Bạn không được phép chọn {0} {1}
 You are not allowed to update attendance for another user.,Bạn không được phép cập nhật việc tham dự cho người dùng khác.
 You are not allowed to update global layouts,Bạn không được phép cập nhật bố cục toàn cục
+You are not allowed to update this Web Form Document,Bạn không được phép cập nhật Tài liệu biểu mẫu web này
 You are not allowed to update this layout,Bạn không được phép cập nhật bố cục này
 You are not allowed to update this onboarding step,Bạn không được phép cập nhật bước hướng dẫn bắt đầu này
 You are not permitted to access {0}.,Bạn không được phép truy cập {0}.
@@ -4448,16 +4429,16 @@ You can also use variables in the series name by putting them between (.) dots,B
 You can continue other work while this runs. Progress updates will appear here.,Bạn có thể tiếp tục công việc khác trong khi quá trình này chạy. Cập nhật tiến độ sẽ hiển thị tại đây.
 You can only attach files you uploaded.,Bạn chỉ có thể đính kèm tập tin do chính bạn tải lên.
 You can only change emails you scheduled,Bạn chỉ có thể thay đổi các email do bạn lên lịch
-You can only create a private workspace for yourself.,Bạn chỉ có thể tạo Workspace riêng tư cho chính mình.
+You can only create a private workspace for yourself.,Bạn chỉ có thể tạo không gian làm việc riêng tư cho chính mình.
 You can only edit your own replies.,Bạn chỉ có thể sửa câu trả lời của chính mình.
 You can only run a trigger as yourself.,Bạn chỉ có thể chạy trình kích hoạt với tư cách chính mình.
 You can still connect with an app password.,Bạn vẫn có thể kết nối bằng mật khẩu ứng dụng.
 You can still set it up manually.,Bạn vẫn có thể thiết lập thủ công.
 You cannot add or edit input rows. Define props in the component's script instead.,"Bạn không thể thêm hoặc sửa hàng đầu vào. Thay vào đó, hãy định nghĩa props trong kịch bản của thành phần."
-You cannot create a dashboard chart from single DocTypes,Bạn không thể tạo Dashboard Chart từ DocType dạng Single
+You cannot create a dashboard chart from single DocTypes,Bạn không thể tạo biểu đồ tổng quan từ DocType dạng Single
 You declined this action,Bạn đã từ chối hành động này
 You do not have access to this AI session,Bạn không có quyền truy cập phiên AI này
-You do not have access to this workspace.,Bạn không có quyền truy cập Workspace này.
+You do not have access to this workspace.,Bạn không có quyền truy cập không gian làm việc này.
 You do not have permission to access child table field: {0},Bạn không có quyền truy cập vào trường Child Table: {0}
 You do not have permission to access this file,Bạn không có quyền truy nhập tập tin này
 You do not have permission to create or restore documents of type {0}.,Bạn không có quyền tạo hoặc khôi phục tài liệu thuộc loại {0}.
@@ -4478,26 +4459,23 @@ You have no new notifications,Bạn không có thông báo mới nào
 You have unsaved changes. Do you wish to exit?,Bạn có thay đổi chưa lưu. Bạn có muốn thoát không?
 You have {0} pending {1} imports with files attached.,Bạn có {0} lần nhập {1} đang chờ có đính kèm tập tin.
 You must login to use this form,Bạn phải đăng nhập để dùng biểu mẫu này
-You need the Workspace Manager role to create a workspace others can see.,Bạn cần vai trò Trình quản lý Workspace để tạo Workspace mà người khác có thể xem.
-You need the Workspace Manager role to delete this workspace.,Bạn cần vai trò Trình quản lý Workspace để xóa Workspace này.
-You need the Workspace Manager role to edit this workspace.,Bạn cần vai trò Trình quản lý Workspace để chỉnh sửa Workspace này.
-You need the Workspace Manager role to make a workspace public.,Bạn cần vai trò Trình quản lý Workspace để công khai Workspace.
-You need the Workspace Manager role to manage this workspace.,Bạn cần vai trò Trình quản lý Workspace để quản lý Workspace này.
-You need the Workspace Manager role to move this workspace.,Bạn cần vai trò Trình quản lý Workspace để di chuyển Workspace này.
-You need the Workspace Manager role to restore workspace edits.,Bạn cần vai trò Quản lý Workspace để khôi phục chỉnh sửa Workspace.
-You need the Workspace Manager role to see pre-upgrade workspace edits.,Bạn cần vai trò Quản lý Workspace để xem chỉnh sửa Workspace trước khi nâng cấp.
+You need the Workspace Manager role to create a workspace others can see.,Bạn cần vai trò Trình quản lý không gian làm việc để tạo không gian làm việc mà người khác có thể xem.
+You need the Workspace Manager role to delete this workspace.,Bạn cần vai trò Trình quản lý không gian làm việc để xóa không gian làm việc này.
+You need the Workspace Manager role to edit this workspace.,Bạn cần vai trò Trình quản lý không gian làm việc để chỉnh sửa không gian làm việc này.
+You need the Workspace Manager role to make a workspace public.,Bạn cần vai trò Trình quản lý không gian làm việc để công khai không gian làm việc.
+You need the Workspace Manager role to manage this workspace.,Bạn cần vai trò Trình quản lý không gian làm việc để quản lý không gian làm việc này.
+You need the Workspace Manager role to move this workspace.,Bạn cần vai trò Trình quản lý không gian làm việc để di chuyển không gian làm việc này.
 You need the {0} role to change this sidebar for everyone.,Bạn cần vai trò {0} để thay đổi thanh bên này cho mọi người.
 You need the {0} role to move this sidebar's layer for everyone.,Bạn cần vai trò {0} để di chuyển lớp của thanh bên này cho mọi người.
-You need to be Workspace Manager to change the dock for everyone.,Bạn cần là Trình quản lý Workspace để thay đổi dock cho mọi người.
-You need to be Workspace Manager to change this for everyone.,Bạn cần là Trình quản lý Workspace để thay đổi mục này cho mọi người.
-You need to be Workspace Manager to delete a public workspace.,Bạn cần là Quản lý Workspace để xóa Workspace công khai.
-You need to be Workspace Manager to edit this document,Bạn cần là Quản lý Workspace để chỉnh sửa tài liệu này
-You need to be Workspace Manager to move this layer to another user.,Bạn cần có vai trò Quản lý Workspace để chuyển lớp này sang người dùng khác.
-You need to be Workspace Manager to reset a workspace.,Bạn cần là Trình quản lý Workspace để đặt lại Workspace.
-You need to be Workspace Manager to reset the dock for everyone.,Bạn cần là Trình quản lý Workspace để đặt lại dock cho mọi người.
-You need to be Workspace Manager to reset this for everyone.,Bạn cần là Trình quản lý Workspace để đặt lại mục này cho mọi người.
-You need to be Workspace Manager to see the dock's site layer.,Bạn cần là Trình quản lý Workspace để xem lớp trang web của dock.
-You need to be Workspace Manager to see the sidebar's site layer.,Bạn cần là Trình quản lý Workspace để xem lớp trang web của thanh bên.
+You need to be Workspace Manager to change the dock for everyone.,Bạn cần là Trình quản lý không gian làm việc để thay đổi dock cho mọi người.
+You need to be Workspace Manager to change this for everyone.,Bạn cần là Trình quản lý không gian làm việc để thay đổi mục này cho mọi người.
+You need to be Workspace Manager to move this layer to another user.,Bạn cần có vai trò Quản lý không gian làm việc để chuyển lớp này sang người dùng khác.
+You need to be Workspace Manager to reset a workspace.,Bạn cần là Trình quản lý không gian làm việc để đặt lại không gian làm việc.
+You need to be Workspace Manager to reset the dock for everyone.,Bạn cần là Trình quản lý không gian làm việc để đặt lại dock cho mọi người.
+You need to be Workspace Manager to reset this for everyone.,Bạn cần là Trình quản lý không gian làm việc để đặt lại mục này cho mọi người.
+You need to be Workspace Manager to see the dock's site layer.,Bạn cần là Trình quản lý không gian làm việc để xem lớp trang web của dock.
+You need to be Workspace Manager to see the sidebar's site layer.,Bạn cần là Trình quản lý không gian làm việc để xem lớp trang web của thanh bên.
+You need to be in developer mode to edit a Standard Web Form,Bạn cần ở chế độ nhà phát triển để chỉnh sửa biểu mẫu web Tiêu chuẩn
 You need to be logged in and have System Manager Role to be able to access backups.,Bạn cần đăng nhập và có vai trò Quản trị hệ thống để truy cập bản sao lưu.
 You need to create these first:,Bạn cần tạo các mục sau trước:
 You need write permissions to add attachments to this record.,Bạn cần quyền ghi để thêm tệp đính kèm vào bản ghi này.
@@ -4593,7 +4571,7 @@ list of data processors,danh sách bên xử lý dữ liệu
 memory,ghi nhớ
 mm/dd/yyyy,mm/dd/yyyy
 model,mô hình
-number card,Number Card liệu
+number card,thẻ số liệu
 of {0},trên {0}
 on this server,trên máy chủ này
 on {0},trên {0}
@@ -4656,7 +4634,7 @@ workflow_transition,workflow_transition
 {0} List View Settings,Cài đặt chế độ xem danh sách {0}
 {0} Map,Bản đồ {0}
 {0} Name,Tên {0}
-{0} Naming Series,Naming Series {0}
+{0} Naming Series,Chuỗi đánh số {0}
 {0} Permission for {1},Quyền {0} cho {1}
 {0} Report,Báo cáo {0}
 {0} Settings,Cài đặt {0}
@@ -4734,12 +4712,11 @@ workflow_transition,workflow_transition
 {0} is none of {1},{0} không thuộc {1}
 {0} is not a classic print format,{0} không phải là định dạng in kiểu cổ điển
 {0} is not a layer. A sidebar has a user layer and a site layer.,{0} không phải là lớp. Thanh bên có lớp người dùng và lớp trang.
-{0} is not a module you can assign a workspace to.,{0} không phải là mô-đun mà bạn có thể gán Workspace vào.
+{0} is not a module you can assign a workspace to.,{0} không phải là mô-đun mà bạn có thể gán không gian làm việc vào.
 {0} is not a module.,{0} không phải là mô-đun.
 "{0} is not a path inside a page. Give a relative path, with no query or fragment.","{0} không phải là đường dẫn bên trong một trang. Hãy nhập đường dẫn tương đối, không có chuỗi truy vấn hoặc phân đoạn."
 {0} is not a sidebar of {1}.,{0} không phải là thanh bên của {1}.
 {0} is not a sidebar.,{0} không phải là thanh bên.
-{0} is not a standard workspace.,{0} không phải là Workspace tiêu chuẩn.
 {0} is not a sub-agent of {1}.,{0} không phải là tác tử con của {1}.
 {0} is not a supported file type,{0} không phải là loại tập tin được hỗ trợ
 {0} is not a table field,{0} không phải là trường bảng
@@ -4846,10 +4823,10 @@ workflow_transition,workflow_transition
 "{0} was hidden, and is back on the sidebar",{0} đã bị ẩn và nay đã trở lại thanh bên
 {0} wasn't connected with one-click sign-in,{0} chưa được kết nối bằng đăng nhập một chạm
 {0} with the role <strong>{1}</strong>,{0} với vai trò <strong>{1}</strong>
-"{0} workspace(s) have no module, so nothing can navigate to them. Give each one a module below.","{0} Workspace không có mô-đun, nên không có gì điều hướng tới chúng được. Hãy gán mô-đun cho từng Workspace bên dưới."
-"{0} workspace(s) in this module, which this site owns.","{0} Workspace trong mô-đun này, do trang web này sở hữu."
-"{0} workspace(s) in this module, which {1} ships.","{0} Workspace trong mô-đun này, do {1} phân phối."
-"{0} workspace(s) name the module {1}, which doesn't exist on this site — nothing can navigate to them. Give each one a module below.","{0} Workspace ghi mô-đun {1}, nhưng mô-đun này không tồn tại trên trang web này — không có gì điều hướng tới chúng được. Hãy gán mô-đun cho từng Workspace bên dưới."
+"{0} workspace(s) have no module, so nothing can navigate to them. Give each one a module below.","{0} không gian làm việc không có mô-đun, nên không có gì điều hướng tới chúng được. Hãy gán mô-đun cho từng không gian làm việc bên dưới."
+"{0} workspace(s) in this module, which this site owns.","{0} không gian làm việc trong mô-đun này, do trang web này sở hữu."
+"{0} workspace(s) in this module, which {1} ships.","{0} không gian làm việc trong mô-đun này, do {1} phân phối."
+"{0} workspace(s) name the module {1}, which doesn't exist on this site — nothing can navigate to them. Give each one a module below.","{0} không gian làm việc ghi mô-đun {1}, nhưng mô-đun này không tồn tại trên trang web này — không có gì điều hướng tới chúng được. Hãy gán mô-đun cho từng không gian làm việc bên dưới."
 {0} wrote:,{0} đã viết:
 {0} {1} does not exist.,{0} {1} không tồn tại.
 {0} {1} does not exist; create it first.,{0} {1} không tồn tại; hãy tạo trước.
@@ -5648,7 +5625,7 @@ A machine or place where operations are done.,Máy hoặc nơi thực hiện cá
 "A marketing campaign, to see which leads and sales it brought in.","Chiến dịch tiếp thị, để xem chiến dịch đã mang lại những khách hàng tiềm năng và doanh số nào."
 A meeting booked with a lead or customer.,Cuộc hẹn đã đặt với khách hàng tiềm năng hoặc khách hàng.
 "A meeting to review quality, with its agenda and minutes.","Cuộc họp xem xét chất lượng, kèm chương trình nghị sự và biên bản."
-A naming series conflict occurred while creating serial numbers. Please change the naming series for the item {0}.,Đã xảy ra xung đột Naming Series khi tạo số serial. Vui lòng thay đổi Naming Series cho mặt hàng {0}.
+A naming series conflict occurred while creating serial numbers. Please change the naming series for the item {0}.,Đã xảy ra xung đột chuỗi đánh số khi tạo số serial. Vui lòng thay đổi chuỗi đánh số cho mặt hàng {0}.
 A newer revision of this design already exists.,Đã có phiên bản mới hơn của thiết kế này.
 A parcel size you ship often.,Kích thước kiện hàng bạn thường gửi.
 A parcel you send through a carrier.,Kiện hàng bạn gửi qua đơn vị vận chuyển.
@@ -5984,7 +5961,7 @@ Build All?,Sản xuất tất cả?
 Buildable Qty,Số lượng có thể sản xuất
 Bulk Transaction,Giao dịch hàng loạt
 Bundle Items,Mặt hàng trong gói
-"By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a> choose the 'Naming Series' option.","Theo mặc định, Tên Nhà cung cấp được đặt theo Tên Nhà cung cấp đã nhập. Nếu bạn muốn Nhà cung cấp được đặt tên theo <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a>, hãy chọn tùy chọn 'Naming Series'."
+"By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a> choose the 'Naming Series' option.","Theo mặc định, Tên Nhà cung cấp được đặt theo Tên Nhà cung cấp đã nhập. Nếu bạn muốn Nhà cung cấp được đặt tên theo <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Chuỗi đánh số</a>, hãy chọn tùy chọn 'Chuỗi đánh số'."
 Bypass credit check at Sales Order,Bỏ qua kiểm tra tín dụng tại Đơn bán hàng
 C - D,C - D
 CAD File,Tập tin CAD
@@ -6287,7 +6264,7 @@ Deferred Accounting Defaults,Mặc định hạch toán phân bổ
 Define Asset Category,Xác định danh mục tài sản
 Delayed By,Trễ
 "Delete Leads, Addresses and Contacts","Xóa khách hàng tiềm năng, địa chỉ và liên hệ"
-Deleted custom fields related to the dimension {0},Đã xóa các Custom Field liên quan đến chiều {0}
+Deleted custom fields related to the dimension {0},Đã xóa các trường tùy chỉnh liên quan đến chiều {0}
 "Deletes a company's transactions, keeping its masters.","Xóa các giao dịch của một công ty, giữ lại danh mục gốc."
 Delivered Qty (in Stock UOM),SL đã giao (theo ĐVT tồn kho)
 Delivered {0},Đã giao {0}
@@ -6517,7 +6494,7 @@ Has Certificate ,Có Chứng chỉ
 Has Corrective Cost,Có chi phí khắc phục
 Has Item Scanned,Đã quét mặt hàng
 Has Unit Price Items,Có mặt hàng tính theo đơn giá
-Have default Naming Series for Batch ID?,Sử dụng Naming Series mặc định cho ID lô?
+Have default Naming Series for Batch ID?,Sử dụng chuỗi đánh số mặc định cho ID lô?
 "Here, you can select a senior of this Employee. Based on this, Organization Chart will be populated.",Chọn cấp trên của nhân viên. Sơ đồ tổ chức được dựng theo thông tin này.
 Hidden by your permissions: {0}.,Bị ẩn do quyền của bạn: {0}.
 Hide calculation,Ẩn cách tính
@@ -6865,8 +6842,8 @@ Moves an asset to another location or person.,Chuyển một tài sản sang v�
 Multiple {0} records match {1}. Please select the Party ID.,Có nhiều bản ghi {0} khớp với {1}. Vui lòng chọn Mã đối tác.
 "Must be positive. If the unit rate would change the opening amount through rounding, the invoice uses quantity 1 and records this quantity in the description.","Phải là số dương. Nếu đơn giá làm thay đổi số tiền đầu kỳ do làm tròn, hóa đơn sẽ dùng số lượng 1 và ghi số lượng này vào phần mô tả."
 Named Place,Địa điểm chỉ định
-Naming Series is mandatory,Naming Series là bắt buộc
-Naming Series options,Tùy chọn Naming Series
+Naming Series is mandatory,Chuỗi đánh số là bắt buộc
+Naming Series options,Tùy chọn chuỗi đánh số
 Needs repost,Cần ghi sổ lại
 Nested Product Bundle,Gói sản phẩm lồng nhau
 Net Change in Other Balance Sheet Accounts,Thay đổi thuần của các tài khoản khác trên Bảng cân đối kế toán
@@ -7165,7 +7142,7 @@ Please enter Shipment Parcel information,Vui lòng nhập thông tin kiện hàn
 Please enter a valid Write Off Account,Vui lòng nhập Tài khoản Xóa nợ hợp lệ
 Please enter a valid Write Off Cost Center,Vui lòng nhập Trung tâm chi phí xóa nợ hợp lệ.
 Please import accounts against parent company or enable {} in company master.,Vui lòng nhập tài khoản theo công ty mẹ hoặc bật {} trong danh mục Công ty.
-Please make sure you really want to delete all the transactions for {0}. Your master data will remain as it is. Naming series counters will not be reset. This action cannot be undone.,Vui lòng chắc chắn rằng bạn thực sự muốn xóa tất cả giao dịch của {0}. Dữ liệu gốc của bạn sẽ được giữ nguyên. Bộ đếm Naming Series sẽ không được đặt lại. Không thể hoàn tác thao tác này.
+Please make sure you really want to delete all the transactions for {0}. Your master data will remain as it is. Naming series counters will not be reset. This action cannot be undone.,Vui lòng chắc chắn rằng bạn thực sự muốn xóa tất cả giao dịch của {0}. Dữ liệu gốc của bạn sẽ được giữ nguyên. Bộ đếm chuỗi đánh số sẽ không được đặt lại. Không thể hoàn tác thao tác này.
 Please mention no of visits required,Vui lòng nhập số lần ghé thăm bảo trì cần thiết
 Please save the Sales Order before adding a delivery schedule.,Vui lòng lưu Đơn bán hàng trước khi thêm lịch giao hàng.
 Please save the document before creating or updating the Print Format.,Vui lòng lưu tài liệu trước khi tạo hoặc cập nhật Định dạng in.
@@ -7626,7 +7603,7 @@ Row {0}: level {1} does not follow the level of the row above.,Hàng {0}: cấp 
 Row {0}: {1} cannot be {2} when {3} is {4},Hàng {0}: {1} không được là {2} khi {3} là {4}
 Row {0}: {1} is not a valid Party Type,Hàng {0}: {1} không phải là Loại đối tác hợp lệ
 Row {0}: {1} {2} visits need an End Date of {3}. Change the End Date or the Number of Visits.,Hàng {0}: {1} {2} lượt ghé thăm cần Ngày kết thúc là {3}. Hãy thay đổi Ngày kết thúc hoặc Số lượt ghé thăm.
-Row {idx}: Asset Naming Series is mandatory for the auto creation of assets for item {item_code}.,Hàng {idx}: Naming Series Tài sản là bắt buộc để tự động tạo tài sản cho mặt hàng {item_code}.
+Row {idx}: Asset Naming Series is mandatory for the auto creation of assets for item {item_code}.,Hàng {idx}: Chuỗi đánh số Tài sản là bắt buộc để tự động tạo tài sản cho mặt hàng {item_code}.
 "Rows {0}: the items already have stock transactions in these warehouses, use the purpose Stock Reconciliation instead of Opening Stock","Hàng {0}: Các mặt hàng đã có giao dịch tồn kho trong các kho hàng này, hãy dùng mục đích Đối soát tồn kho thay vì Tồn kho đầu kỳ"
 Rows: {0} in {1} section are Invalid. Reference Name should point to a valid Payment Entry or Journal Entry.,Các hàng: {0} trong phần {1} không hợp lệ. Tên Tham chiếu phải trỏ đến một Bút toán thanh toán hoặc Bút toán nhật ký hợp lệ.
 Running Time Log,Nhật ký thời gian đang chạy
@@ -7782,7 +7759,7 @@ Set Item Image,Đặt hình ảnh mặt hàng
 Set Landed Cost Based on Purchase Invoice Rate,Đặt chi phí phân bổ dựa trên đơn giá hóa đơn mua hàng
 Set Operating Cost Based On BOM Quantity,Tính chi phí vận hành theo SL BOM
 Set Project Status,Đặt trạng thái dự án
-Set Serial and Batch Bundle Naming Based on Naming Series,Đặt tên gói sê-ri và lô dựa trên Naming Series
+Set Serial and Batch Bundle Naming Based on Naming Series,Đặt tên gói sê-ri và lô dựa trên chuỗi đánh số
 Set Up a Company,Thiết lập công ty
 Set Valuation Rate Based on Source Warehouse,Đặt đơn giá tồn kho theo kho nguồn
 Set an Item Price for item {0} before removing or replacing its Rate pricing rule.,Hãy thiết lập Giá mặt hàng cho mặt hàng {0} trước khi xóa hoặc thay thế quy tắc định giá theo Đơn giá của nó.
@@ -8176,7 +8153,7 @@ This schedule was restored when Asset Shift Allocation {0} was cancelled.,Lịch
 "This started earlier, on {0}. Reposting starts there.","Việc này đã bắt đầu sớm hơn, vào ngày {0}. Việc ghi sổ lại bắt đầu từ đó."
 "This table is used to set details about the 'Item', 'Qty', 'Basic Rate', etc.","Bảng này dùng để nhập chi tiết 'Mặt hàng', 'Số lượng', 'Đơn giá cơ bản'..."
 This was recalculated after earlier-dated entries changed,Phiếu này đã được tính lại sau khi các phiếu có ngày sớm hơn thay đổi
-This will be applied if no naming series is configured in Item master,Điều này sẽ được áp dụng nếu không có Naming Series nào được cấu hình trong Danh mục mặt hàng.
+This will be applied if no naming series is configured in Item master,Điều này sẽ được áp dụng nếu không có chuỗi đánh số nào được cấu hình trong Danh mục mặt hàng.
 Those entries are waiting to be recalculated.,Các phiếu đó đang chờ được tính lại.
 Those entries were recalculated.,Các phiếu đó đã được tính lại.
 Tick Last Step on the step that makes {0}. Its Output Item must be {0}.,Hãy đánh dấu Bước cuối cùng ở bước sản xuất ra {0}. Mặt hàng đầu ra của bước đó phải là {0}.
@@ -10114,7 +10091,7 @@ Cyan,Lục lam
 Daily tag volume will appear here once tickets are tagged.,Số lượng thẻ theo ngày sẽ hiển thị tại đây khi phiếu được gắn thẻ.
 Daily volume of the top {0} tags,Số lượng theo ngày của {0} thẻ hàng đầu
 Dark Mode,Chế độ tối
-Dashboard charts will appear here once you start receiving or creating tickets.,Dashboard Chart sẽ hiển thị tại đây khi bạn bắt đầu nhận hoặc tạo phiếu.
+Dashboard charts will appear here once you start receiving or creating tickets.,Biểu đồ tổng quan sẽ hiển thị tại đây khi bạn bắt đầu nhận hoặc tạo phiếu.
 Dashboard saved,Đã lưu bảng điều khiển
 Day count for auto closing tickets cannot be negative or zero,Số ngày tự động đóng phiếu không được âm hoặc bằng 0
 Default SLA,SLA mặc định
@@ -10968,7 +10945,7 @@ Set team,Đặt nhóm
 Set ticket type,Đặt loại phiếu
 Set type,Đặt loại
 Set up later,Thiết lập sau
-Set up your workspace in a few minutes.,Thiết lập Workspace của bạn chỉ trong vài phút.
+Set up your workspace in a few minutes.,Thiết lập không gian làm việc của bạn chỉ trong vài phút.
 Set weight,Đặt trọng số
 Set weight for {0} articles,Đặt trọng số cho {0} bài viết
 Set your availability so your team knows when you're reachable.,Đặt trạng thái sẵn sàng để nhóm biết khi nào có thể liên hệ với bạn.
@@ -11534,7 +11511,7 @@ You signed up as,Bạn đã đăng ký với tư cách
  Add a Filter,Thêm bộ lọc
  Add filters specific to this webform to display correct record after submission.,Thêm bộ lọc riêng cho webform này để hiển thị đúng bản ghi sau khi gửi
  Automatically Add Taxes from Taxes and Charges Template,Tự động thêm thuế từ Mẫu thuế và phụ phí
- choose the 'Naming Series' option.,chọn tùy chọn “Chuỗi định danh (Naming Series)”
+ choose the 'Naming Series' option.,chọn tùy chọn “Chuỗi đánh số”
  Click to know more about them.,Click để biết thêm thông tin
  Enable this to set a different formula,Bật để đặt công thức khác
  from {0},Từ {0}
@@ -11666,7 +11643,7 @@ Account Deletion Settings,Cài đặt xóa tài khoản
 Account for Change Amount,Tài khoản tiền thừa
 Account Head,Tài khoản hạch toán
 Account is mandatory to get payment entries,Tài khoản là bắt buộc để lấy các bút toán thanh toán
-Account is not set for the dashboard chart {0},Tài khoản chưa được thiết lập cho Dashboard Chart {0}
+Account is not set for the dashboard chart {0},Tài khoản chưa được thiết lập cho biểu đồ tổng quan {0}
 Account Missing,Thiếu tài khoản
 Account Name,Tên tài khoản
 Account number for account {0} is not available.<br> Please setup your Chart of Accounts correctly.,Số tài khoản của tài khoản {0} không khả dụng. Vui lòng thiết lập đúng Hệ thống tài khoản
@@ -11685,7 +11662,7 @@ Account with existing transaction can not be deleted,Không thể xóa tài kho�
 Account with existing transaction cannot be converted to ledger,Không thể chuyển tài khoản có phát sinh giao dịch thành sổ cái
 Account {0} does not belong to company: {1},Tài khoản {0} không thuộc công ty {1}
 Account {0} does not belongs to company {1},Tài khoản {0} không thuộc công ty {1}
-Account {0} does not exists in the dashboard chart {1},Tài khoản {0} không tồn tại trong Dashboard Chart {1}
+Account {0} does not exists in the dashboard chart {1},Tài khoản {0} không tồn tại trong biểu đồ tổng quan {1}
 Account {0} does not match with Company {1} in Mode of Account: {2},Tài khoản {0} không khớp với Công ty {1} trong Hình thức tài khoản {2}
 Account {0} has been entered multiple times,Tài khoản {0} được nhập nhiều lần
 Account {0} is added in the child company {1},Tài khoản {0} đã được thêm vào công ty con {1}
@@ -12213,7 +12190,7 @@ Asset Maintenance Team,Nhóm bảo trì tài sản
 Asset Movement,Di chuyển tài sản
 Asset Movement Item,Mặt hàng điều chuyển tài sản
 Asset Movement record {0} created,Đã tạo bản ghi di chuyển tài sản {0}
-Asset Naming Series,Naming Series tài sản
+Asset Naming Series,Chuỗi đánh số tài sản
 Asset Owner,Chủ sở hữu tài sản
 Asset Owner Company,Công ty sở hữu tài sản
 Asset Quantity,Số lượng tài sản
@@ -13376,7 +13353,7 @@ Default Income Account,Tài khoản doanh thu mặc định
 Default income accounts to be used if not set in Healthcare Practitioner to book Appointment charges.,Tài khoản doanh thu mặc định dùng khi chưa thiết lập cho bác sĩ để ghi nhận phí lịch hẹn
 Default Intent,Mục đích mặc định
 Default Inventory Account,Tài khoản tồn kho mặc định
-Default Invoice Naming Series,Naming Series hóa đơn mặc định
+Default Invoice Naming Series,Chuỗi đánh số hóa đơn mặc định
 Default Item Group,Nhóm mặt hàng mặc định
 Default Item Manufacturer,Nhà sản xuất mặc định
 Default Leave Policy,Chính sách nghỉ phép mặc định
@@ -13419,7 +13396,7 @@ Default Valuation Method,Phương pháp định giá mặc định
 Default Warehouse for Sales Return,Kho mặc định cho hàng bán trả lại
 Default Warehouse to to create Sales Order and Delivery Note,Kho mặc định để tạo đơn bán hàng và phiếu giao hàng
 Default Work In Progress Warehouse,Kho bán thành phẩm mặc định
-Default Workspace,Workspace mặc định
+Default Workspace,Không gian làm việc mặc định
 Default Workstation,Trạm làm việc mặc định
 Deferred Accounting,Kế toán dồn tích
 Deferred Accounting Settings,Cài đặt kế toán hoãn
@@ -13910,7 +13887,7 @@ Eway Bill,Hóa đơn vận chuyển điện tử
 "Ex: Instead of AED -> INR, system will do AED -> USD -> INR using the pegged exchange rate of AED against USD.","Ví dụ: thay vì AED sang INR, hệ thống sẽ chuyển AED sang USD rồi sang INR theo tỷ giá neo AED–USD"
 Examiner,Giám khảo
 Examiner Name,Tên giám khảo
-"Example: ABCD.#####. If series is set and Batch No is not mentioned in transactions, then automatic batch number will be created based on this series. If you always want to explicitly mention Batch No for this item, leave this blank. Note: this setting will take priority over the Naming Series Prefix in Stock Settings.",Ví dụ: ABCD.#####. Nếu đã thiết lập chuỗi và không nhập số lô trong giao dịch thì hệ thống sẽ tự tạo số lô theo chuỗi này. Nếu luôn muốn nhập thủ công số lô thì để trống. Thiết lập này sẽ ưu tiên hơn tiền tố Naming Series trong Thiết lập kho.
+"Example: ABCD.#####. If series is set and Batch No is not mentioned in transactions, then automatic batch number will be created based on this series. If you always want to explicitly mention Batch No for this item, leave this blank. Note: this setting will take priority over the Naming Series Prefix in Stock Settings.",Ví dụ: ABCD.#####. Nếu đã thiết lập chuỗi và không nhập số lô trong giao dịch thì hệ thống sẽ tự tạo số lô theo chuỗi này. Nếu luôn muốn nhập thủ công số lô thì để trống. Thiết lập này sẽ ưu tiên hơn tiền tố chuỗi đánh số trong Thiết lập kho.
 "Example: ABCD.#####\nIf series is set and Serial No is not mentioned in transactions, then automatic serial number will be created based on this series. If you always want to explicitly mention Serial Nos for this item. leave this blank.",Ví dụ: ABCD.#####. Nếu đã thiết lập chuỗi và không nhập số sê-ri trong giao dịch thì hệ thống sẽ tự tạo số sê-ri. Nếu luôn muốn nhập thủ công thì để trống.
 "Example: If you are selling Laptops and Backpacks separately and have a special price if the customer buys both, then the Laptop + Backpack will be a new Product Bundle Item.","Ví dụ: Nếu bạn bán Laptop và Ba lô riêng lẻ và có giá đặc biệt khi khách hàng mua cả hai, thì “Laptop + Ba lô” sẽ là một Mặt hàng Gói Sản phẩm (Product Bundle) mới."
 example: Next Day Shipping,ví dụ: Giao hàng ngày hôm sau
@@ -14532,7 +14509,7 @@ If different than customer address,Nếu khác địa chỉ khách hàng
 If enabled then system won't apply the pricing rule on the delivery note which will be create from the pick list,"Nếu bật, hệ thống sẽ không áp dụng quy tắc giá trên phiếu giao hàng được tạo từ phiếu soạn hàng"
 If enabled then system won't override the picked qty / batches / serial numbers / warehouse.,"Nếu bật, hệ thống sẽ không ghi đè số lượng đã chọn / lô / số seri / kho."
 "If enabled, additional ledger entries will be made for discounts in a separate Discount Account","Nếu bật, sẽ tạo thêm bút toán sổ cái cho chiết khấu trong một Tài khoản Chiết khấu riêng"
-"If enabled, all responses on the web form will be submitted anonymously","Nếu bật, mọi phản hồi trên web form sẽ được gửi ẩn danh"
+"If enabled, all responses on the web form will be submitted anonymously","Nếu bật, mọi phản hồi trên biểu mẫu web sẽ được gửi ẩn danh"
 "If enabled, do not update serial / batch values in the stock transactions on creation of auto Serial / Batch Bundle.","Nếu bật, sẽ không cập nhật giá trị serial / batch trong giao dịch kho khi tạo Serial / Batch Bundle tự động"
 "If enabled, field Academic Term will be Mandatory in Program Enrollment Tool.",Ngày đóng băng điểm danh
 "If enabled, ledger entries will be posted for change amount in POS transactions","Nếu bật, hệ thống sẽ ghi nhận bút toán cho tiền thối trong giao dịch POS"
@@ -14549,7 +14526,7 @@ If enabled then system won't override the picked qty / batches / serial numbers 
 "If enabled, total no. of working days will include holidays, and this will reduce the value of Salary Per Day","Nếu bật, tổng số ngày làm sẽ tính cả ngày lễ và điều này sẽ làm giảm giá trị Lương theo ngày"
 If Income or Expense,Nếu là doanh thu hoặc chi phí
 "If item is a variant of another item then description, image, pricing, taxes etc will be set from the template unless explicitly specified","Nếu mặt hàng là biến thể của mặt hàng khác thì mô tả, hình ảnh, giá, thuế… sẽ lấy từ mẫu trừ khi được chỉ định khác"
-"If left empty, the default workspace will be the last visited workspace","Nếu để trống, Workspace mặc định sẽ là Workspace truy cập gần nhất"
+"If left empty, the default workspace will be the last visited workspace","Nếu để trống, không gian làm việc mặc định sẽ là không gian làm việc truy cập gần nhất"
 "If mentioned, the system will allow only the users with this Role to create or modify any stock transaction earlier than the latest stock transaction for a specific item and warehouse. If set as blank, it allows all users to create/edit back-dated transactions.","Nếu thiết lập, chỉ người dùng có vai trò này mới được tạo hoặc chỉnh sửa giao dịch kho trước giao dịch kho mới nhất của một mặt hàng và kho cụ thể. Nếu để trống, tất cả người dùng đều có thể tạo/chỉnh sửa giao dịch back-date"
 If more than one package of the same type (for print),Nếu có nhiều kiện cùng loại (in)
 "If multiple Pricing Rules continue to prevail, users are asked to set Priority manually to resolve conflict.","Nếu tồn tại nhiều Quy tắc giá, người dùng sẽ được yêu cầu đặt mức ưu tiên thủ công để giải quyết xung đột"
@@ -14771,7 +14748,7 @@ Invalid GSTIN! First 2 digits of GSTIN should match with State number {0}.,GSTIN
 Invalid GSTIN! The input you've entered doesn't match the format of GSTIN.,GSTIN không hợp lệ! Định dạng GSTIN không đúng
 Invalid GSTIN! The input you've entered doesn't match the GSTIN format for UIN Holders or Non-Resident OIDAR Service Providers,GSTIN không hợp lệ! Giá trị bạn nhập không đúng định dạng GSTIN cho chủ thể UIN hoặc Nhà cung cấp dịch vụ OIDAR không cư trú
 "Invalid lost reason {0}, please create a new lost reason","Lý do mất {0} không hợp lệ, vui lòng tạo lý do mất mới"
-Invalid naming series (. missing) for {0},Naming Series không hợp lệ (thiếu dấu .) cho {0}
+Invalid naming series (. missing) for {0},Chuỗi đánh số không hợp lệ (thiếu dấu .) cho {0}
 Invalid Opening Entry,Mục mở không hợp lệ
 Invalid Part Number,Mã linh kiện không hợp lệ
 Invalid Period,Kỳ không hợp lệ
@@ -15068,7 +15045,7 @@ JP,Nhật Bản
 JSON Output,Kết quả xuất JSON
 Jul,Tháng 7
 Jun,Tháng 6
-Kanban Board,Kanban Board
+Kanban Board,Bảng Kanban
 Kanban View,Chế độ xem Kanban
 "Keep Track of Sales Campaigns. Keep track of Leads, Quotations, Sales Order etc from Campaigns to gauge Return on Investment. ","Theo dõi các chiến dịch bán hàng. Theo dõi Khách tiềm năng, Báo giá, Đơn bán hàng… từ các chiến dịch để đánh giá hiệu quả đầu tư"
 Key Reports,Báo cáo trọng yếu
@@ -15582,10 +15559,10 @@ Name of Consultant,Tên tư vấn viên
 Name of new Account. Note: Please don't create accounts for Customers and Suppliers,Tên tài khoản mới. Lưu ý: Không tạo tài khoản cho khách hàng và nhà cung cấp
 Name of the Monthly Distribution,Tên phân bổ theo tháng
 Name or Email is mandatory,Tên hoặc email là bắt buộc
-Naming Series,Naming Series
-Naming Series (for Student Applicant),Naming Series hồ sơ đăng ký học viên
-Naming Series and Price Defaults,Naming Series và mặc định giá
-Naming Series Prefix,Tiền tố Naming Series
+Naming Series,Chuỗi đánh số
+Naming Series (for Student Applicant),Chuỗi đánh số hồ sơ đăng ký học viên
+Naming Series and Price Defaults,Chuỗi đánh số và mặc định giá
+Naming Series Prefix,Tiền tố chuỗi đánh số
 Natural Gas,Khí tự nhiên
 Nature Of Supplies,Bản chất của nguồn cung
 Navigating,Điều hướng
@@ -16468,7 +16445,7 @@ Please set filter based on Item or Warehouse due to a large amount of entries.,V
 Please set GST Accounts in GST Settings,Vui lòng thiết lập tài khoản GST trong cài đặt GST
 Please set Hotel Room Rate on {},Vui lòng thiết lập giá phòng khách sạn cho {}
 Please set leave policy for employee {0} in Employee / Grade record,Vui lòng thiết lập chính sách nghỉ phép cho nhân viên {0} trong hồ sơ nhân viên / cấp bậc
-Please set Naming Series for {0} via Setup > Settings > Naming Series,Vui lòng thiết lập Naming Series cho {0} tại Thiết lập > Cài đặt > Naming Series
+Please set Naming Series for {0} via Setup > Settings > Naming Series,Vui lòng thiết lập Chuỗi đánh số cho {0} tại Thiết lập > Cài đặt > Chuỗi đánh số
 Please set Number of Depreciations Booked,Vui lòng thiết lập số lần khấu hao đã ghi nhận
 Please set recurring after saving,Vui lòng thiết lập lặp lại sau khi lưu
 Please Set Supplier Group in Buying Settings.,Vui lòng thiết lập nhóm nhà cung cấp trong cài đặt mua hàng
@@ -17403,7 +17380,7 @@ Row {0}: {1} {2} does not match with {3},Dòng {0}: {1} {2} không khớp với 
 Row {0}:Sibling Date of Birth cannot be greater than today.,Dòng {0}: Ngày sinh của anh/chị/em không thể lớn hơn ngày hiện tại
 Row {0}:Start Date must be before End Date,Dòng {0}: Ngày bắt đầu phải trước ngày kết thúc
 "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}.","Dòng {1}: Số lượng ({0}) không được là số thập phân. Để cho phép, hãy tắt '{2}' trong ĐVT {3}."
-Row {}: Asset Naming Series is mandatory for the auto creation for item {},Dòng {}: Bắt buộc có Naming Series Tài sản để tự động tạo cho mặt hàng {}
+Row {}: Asset Naming Series is mandatory for the auto creation for item {},Dòng {}: Bắt buộc có Chuỗi đánh số Tài sản để tự động tạo cho mặt hàng {}
 Row({0}): {1} is already discounted in {2},Dòng({0}): {1} đã được giảm giá trong {2}
 Rows Added in {0},Đã thêm dòng trong {0}
 Rows Removed in {0},Đã xóa dòng trong {0}
@@ -19044,7 +19021,7 @@ Use Google Maps Direction API to calculate estimated arrival times,Sử dụng G
 Use Google Maps Direction API to optimize route,Sử dụng Google Maps Direction API để tối ưu tuyến đường
 Use Legacy Controller For Period Closing Voucher,Sử dụng bộ điều khiển cũ cho chứng từ khóa sổ
 Use Multi-Level BOM,Sử dụng BOM nhiều cấp
-Use Naming Series,Sử dụng Naming Series
+Use Naming Series,Sử dụng chuỗi đánh số
 Use Prices from Default Price List as Fallback,Dùng giá từ Bảng giá mặc định làm dự phòng
 Use Sandbox,Dùng môi trường Sandbox
 Use Serial / Batch Fields,Sử dụng trường Serial / Batch
@@ -19302,8 +19279,8 @@ Worksheet & Legend,Bảng làm việc & Chú giải
 Worksheet Instructions,Hướng dẫn phiếu làm việc
 Worksheet Print,In phiếu làm việc
 Workshop,Hội thảo thực hành
-Workspace,Workspace
-Workspace ,Workspace
+Workspace,Không gian làm việc
+Workspace ,Không gian làm việc
 Workstation / Machine,Trạm làm việc / Máy móc
 Workstation is closed on the following dates as per Holiday List: {0},Trạm làm việc đóng cửa vào các ngày sau theo Danh sách ngày nghỉ: {0}
 Workstation Name,Tên trạm làm việc
@@ -22248,7 +22225,7 @@ Miyano CRM,CRM Miyano
 Miyano Office,Văn phòng Miyano
 Miyano Education,Đào tạo Miyano
 Miyano Reports,Báo cáo Miyano
-Miyano Workspace,Workspace Miyano
+Miyano Workspace,Không gian làm việc Miyano
 Miyano Telegram,Telegram Miyano
 Miyano Core,Lõi Miyano
 Bang Can Doi So Phat Sinh,Bảng cân đối số phát sinh
@@ -22376,7 +22353,7 @@ Instruction Templates,Mẫu chỉ dẫn
 Saved Prompts,Câu lệnh đã lưu
 DocTypes,DocType
 Raven Users,Người dùng Raven
-Workspace Members,Thành viên Workspace
+Workspace Members,Thành viên không gian làm việc
 Message Reactions,Cảm xúc tin nhắn
 Raven Settings,Cài đặt Raven
 Message Actions,Thao tác tin nhắn

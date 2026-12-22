@@ -124,7 +124,7 @@ For e.g. 1 USD = 100 Cent","1通貨 = [?] 補助単位
 <code>Agent</code> memories are shared with everyone who uses the agent. <code>User</code> memories are visible only to their user.,<code>Agent</code>メモリは、エージェントを使用するすべてのユーザーと共有されます。<code>User</code>メモリは、そのユーザーのみに表示されます。
 "<code>Imported</code> tools are loaded from a Python module by path. <code>Script</code> tools store code in the database and run it in a <code>safe_exec</code> sandbox. <code>Server</code> tools are extension tools the flow server loaded, mirrored here by the app.",<code>Imported</code>ツールは、パスを指定してPythonモジュールから読み込まれます。<code>Script</code>ツールはコードをデータベースに保存し、<code>safe_exec</code>サンドボックスで実行します。<code>Server</code>ツールはFlowサーバーが読み込んだ拡張ツールで、アプリによってここに反映されます。
 <code>main</code> must not accept <code>*args</code> or <code>**kwargs</code>.,<code>main</code>は<code>*args</code>や<code>**kwargs</code>を受け付けてはいけません。
-"<div class=""alert"">Please don't update it as it can mess up your form. Use the Customize Form View and Custom Fields to set properties!</div>","<div class=""alert"">フォームが崩れる可能性があるため、ここは更新しないでください。プロパティの設定には「フォームのカスタマイズ」とCustom Fieldを使用してください。</div>"
+"<div class=""alert"">Please don't update it as it can mess up your form. Use the Customize Form View and Custom Fields to set properties!</div>","<div class=""alert"">フォームが崩れる可能性があるため、ここは更新しないでください。プロパティの設定には「フォームのカスタマイズ」とカスタムフィールドを使用してください。</div>"
 "<div class=""ql-editor read-mode""><p>Request a file containing your personally identifiable information (PII) that is saved on our system. The file will be in JSON format and is sent to you by email. If you would like to have your PII deleted from our system, please make a <a href=""/request-to-delete-data"" rel=""noopener noreferrer"">request to delete data</a>.</p></div>","<div class=""ql-editor read-mode""><p>当システムに保存されている個人を特定できる情報（PII）を含むファイルをリクエストできます。ファイルはJSON形式で、メールで送信されます。当システムからPIIの削除を希望する場合は、<a href=""/request-to-delete-data"" rel=""noopener noreferrer"">データ削除のリクエスト</a>を行ってください。</p></div>"
 "<div class=""ql-editor read-mode""><p>Send a request to delete your account and personally identifiable information (PII) that is stored on our system. You will receive an email to verify your request. Once the request is verified we will take care of deleting your PII. If you just want to check what PII we have stored, you can <a href=""/request-data"" rel=""noopener noreferrer"">request your data</a>.</p></div>","<div class=""ql-editor read-mode""><p>当システムに保存されているアカウントと個人を特定できる情報（PII）の削除をリクエストできます。リクエストを確認するためのメールが届きます。リクエストが確認されると、PIIを削除します。保存されているPIIを確認したいだけの場合は、<a href=""/request-data"" rel=""noopener noreferrer"">データをリクエスト</a>できます。</p></div>"
 "<div class=""section-head import-log-title"">Import Log</div>","<div class=""section-head import-log-title"">インポートログ</div>"
@@ -394,7 +394,7 @@ For e.g. 1 USD = 100 Cent","1通貨 = [?] 補助単位
 {% if fax %}Fax: {{ fax }}&lt;br&gt;{% endif -%}
 {% if email_id %}Email: {{ email_id }}&lt;br&gt;{% endif -%}
 </code></pre>","<h4>デフォルトテンプレート</h4>
-<p><a href=""http://jinja.pocoo.org/docs/templates/"" rel=""noopener noreferrer"">Jinjaテンプレート</a>を使用します。住所のすべてのフィールド（Custom Fieldがある場合はそれも含む）を利用できます。</p>
+<p><a href=""http://jinja.pocoo.org/docs/templates/"" rel=""noopener noreferrer"">Jinjaテンプレート</a>を使用します。住所のすべてのフィールド（カスタムフィールドがある場合はそれも含む）を利用できます。</p>
 <pre><code>{{ address_line1 }}&lt;br&gt;
 {% if address_line2 %}{{ address_line2 }}&lt;br&gt;{% endif -%}
 {{ city }}&lt;br&gt;
@@ -417,7 +417,7 @@ For e.g. 1 USD = 100 Cent","1通貨 = [?] 補助単位
 {% if fax %}Fax: {{ fax }}&lt;br&gt;{% endif -%}
 {% if email_id %}Email: {{ email_id }}&lt;br&gt;{% endif -%}
 </code></pre>","<h4>デフォルトテンプレート</h4>
-<p><a href=""http://jinja.pocoo.org/docs/templates/"">Jinjaテンプレート</a>を使用します。住所のすべてのフィールド（Custom Fieldがある場合はそれも含む）を利用できます。</p>
+<p><a href=""http://jinja.pocoo.org/docs/templates/"">Jinjaテンプレート</a>を使用します。住所のすべてのフィールド（カスタムフィールドがある場合はそれも含む）を利用できます。</p>
 <pre><code>{{ address_line1 }}&lt;br&gt;
 {% if address_line2 %}{{ address_line2 }}&lt;br&gt;{% endif -%}
 {{ city }}&lt;br&gt;
@@ -503,7 +503,7 @@ Last comment: {{ comments[-1].comment }} by {{ comments[-1].by }}
 &lt;/ul&gt;
 </pre>"
 "<label class=""control-label"">Dynamic Filters</label>","<label class=""control-label"">動的フィルター</label>"
-"<label class=""control-label"">Filters</label><p>Filter the records this web form shows (e.g., <b>year = 2023</b> for a yearly feedback form).</p>","<label class=""control-label"">フィルター</label><p>このWeb Formに表示するレコードを絞り込みます（例：年次フィードバックフォームの場合は<b>year = 2023</b>）。</p>"
+"<label class=""control-label"">Filters</label><p>Filter the records this web form shows (e.g., <b>year = 2023</b> for a yearly feedback form).</p>","<label class=""control-label"">フィルター</label><p>このWebフォームに表示するレコードを絞り込みます（例：年次フィードバックフォームの場合は<b>year = 2023</b>）。</p>"
 "<p><strong>{{ __(""Condition Examples"") }}:</strong></p>
 <pre><code class=""language-python"">doc.status==""Open""<br>doc.due_date==nowdate()<br>doc.total &gt; 40000
 </code></pre>
@@ -600,7 +600,7 @@ some_class_element.textContent = ""New content"";
 A Frappe UI page has to be Standard. Its Vue source lives in the app's page folder.,Frappe UIページは標準である必要があります。そのVueソースはアプリのpageフォルダーにあります。
 A MariaDB-compatible backup can only be taken of a SQLite or MariaDB site.,MariaDB互換のバックアップは、SQLiteまたはMariaDBのサイトでのみ作成できます。
 A Single (Settings) doctype.,シングル（設定）DocTypeです。
-A Web Form cannot show this {0} field. Unselect to remove it.,Web Formではこの{0}フィールドを表示できません。選択を解除して削除してください。
+A Web Form cannot show this {0} field. Unselect to remove it.,Webフォームではこの{0}フィールドを表示できません。選択を解除して削除してください。
 A chat can be shared only with someone who uses Flow.,チャットはFlowを使用しているユーザーとのみ共有できます。
 A chat can only be shared to view.,チャットは閲覧のみで共有できます。
 A component cannot move to another app.,コンポーネントを別のアプリに移動することはできません。
@@ -632,27 +632,27 @@ A page script is named after its page. Rename the page instead.,ページスク�
 A pending rename involving {0} is still being applied. Please try again later.,{0}に関わる名前の変更がまだ適用中です。しばらくしてからもう一度お試しください。
 "A person you deal with, at a customer, supplier or anywhere else.",得意先、仕入先、その他の取引先で、やり取りする担当者です。
 "A postal address of a customer, supplier, company or contact.",得意先、仕入先、会社、または連絡先の住所です。
-A private workspace is yours alone. Only you can see it.,プライベートWorkspaceはあなた専用です。あなたのみが表示できます。
+A private workspace is yours alone. Only you can see it.,プライベートワークスペースはあなた専用です。あなたのみが表示できます。
 A project skill named “{0}” already exists.,「{0}」という名前のプロジェクトスキルはすでに存在します。
 A recurring {0} {1} has been created for you via Auto Repeat {2}.,定期的な{0} {1}が自動繰り返し{2}によって作成されました。
 A run belongs to its chat. Delete the chat to remove it.,実行はチャットに属しています。削除するにはチャットを削除してください。
 A screen or an error is required.,画面またはエラーが必要です。
 A section added from the start,最初から追加されたセクション
-A shared workspace needs a module other than {0}.,共有Workspaceには、{0}以外のモジュールが必要です。
+A shared workspace needs a module other than {0}.,共有ワークスペースには、{0}以外のモジュールが必要です。
 "A short name with underscores, like close_overdue_orders.",close_overdue_ordersのような、アンダースコアを使った短い名前です。
 "A sidebar needs at least one entry that leads somewhere. Put one back, or use Reset to drop this arrangement.",サイドバーには、どこかに移動できる項目が少なくとも1つ必要です。項目を戻すか、「リセット」でこの配置を破棄してください。
 "A sidebar's name is part of its desk URL, so it cannot contain {0}.",サイドバー名はデスクURLの一部となるため、{0}を含めることはできません。
-"A site's overrides on a standard (app-shipped) workspace. Site-owned and standard-only: there is no user layer, deliberately -- a private workspace is already yours to edit directly, and a public one is the site's. The merge is split on purpose. Roles, icon, visibility and sequence are a true diff, so an app's later changes to them keep flowing through. Content is a snapshot, so customizing the layout freezes it against app updates: workspace content is nested editor blocks where headings, paragraphs and spacers carry no key at all, and a delta cannot be written against unkeyed prose. Do not ""fix"" this into one or the other; `reset_workspace_customization` is the escape hatch.",標準（アプリ提供）Workspaceに対するサイトの上書き設定です。サイト所有かつ標準Workspace専用で、ユーザーレイヤーは意図的に設けていません。プライベートWorkspaceは直接編集でき、パブリックWorkspaceはサイトのものだからです。マージ方法は意図的に分けています。ロール、アイコン、表示/非表示、順序は真の差分であるため、後からアプリで変更された内容も引き続き反映されます。コンテンツはスナップショットであるため、レイアウトをカスタマイズするとアプリの更新に対して固定されます。Workspaceのコンテンツは入れ子のエディターブロックで、見出し・段落・スペーサーにはキーがなく、キーのない文章に対しては差分を記述できないためです。これをどちらか一方に「修正」しないでください。`reset_workspace_customization`が回避手段です。
+"A site's overrides on a standard (app-shipped) workspace. Site-owned and standard-only: there is no user layer, deliberately -- a private workspace is already yours to edit directly, and a public one is the site's. The merge is split on purpose. Roles, icon, visibility and sequence are a true diff, so an app's later changes to them keep flowing through. Content is a snapshot, so customizing the layout freezes it against app updates: workspace content is nested editor blocks where headings, paragraphs and spacers carry no key at all, and a delta cannot be written against unkeyed prose. Do not ""fix"" this into one or the other; `reset_workspace_customization` is the escape hatch.",標準（アプリ提供）ワークスペースに対するサイトの上書き設定です。サイト所有かつ標準ワークスペース専用で、ユーザーレイヤーは意図的に設けていません。プライベートワークスペースは直接編集でき、パブリックワークスペースはサイトのものだからです。マージ方法は意図的に分けています。ロール、アイコン、表示/非表示、順序は真の差分であるため、後からアプリで変更された内容も引き続き反映されます。コンテンツはスナップショットであるため、レイアウトをカスタマイズするとアプリの更新に対して固定されます。ワークスペースのコンテンツは入れ子のエディターブロックで、見出し・段落・スペーサーにはキーがなく、キーのない文章に対しては差分を記述できないためです。これをどちらか一方に「修正」しないでください。`reset_ワークスペース_customization`が回避手段です。
 A snippet named {0} already exists for {1}.,{1}には{0}という名前のスニペットがすでに存在します。
-A standard Kanban Board cannot be private,標準のKanban Boardを非公開にすることはできません
-A standard Kanban Board cannot be renamed,標準のKanban Boardの名前は変更できません
-A standard Kanban Board must use Kanban v2,標準のKanban BoardではKanban v2を使用する必要があります
+A standard Kanban Board cannot be private,標準のカンバンボードを非公開にすることはできません
+A standard Kanban Board cannot be renamed,標準のカンバンボードの名前は変更できません
+A standard Kanban Board must use Kanban v2,標準のカンバンボードではカンバンv2を使用する必要があります
 A standard list layout cannot belong to a user,標準の一覧レイアウトを特定のユーザーに属させることはできません
 A standard settings map already exists for {0} in {1}.,{1}に{0}の標準設定マップがすでに存在します。
 A standard sidebar needs a module or an app to be written to.,標準サイドバーには、書き込み先のモジュールまたはアプリが必要です。
-A standard workspace belongs to the module that ships it.,標準Workspaceは、それを提供するモジュールに属します。
-A standard workspace is shipped by the app; changes are saved as customizations.,標準Workspaceはアプリに含めて提供されます。変更はカスタマイズとして保存されます。
-A standard workspace stays in the module that ships it.,標準Workspaceは、提供元のモジュールに残ります。
+A standard workspace belongs to the module that ships it.,標準ワークスペースは、それを提供するモジュールに属します。
+A standard workspace is shipped by the app; changes are saved as customizations.,標準ワークスペースはアプリに含めて提供されます。変更はカスタマイズとして保存されます。
+A standard workspace stays in the module that ships it.,標準ワークスペースは、提供元のモジュールに残ります。
 A sub-agent's thread opens here.,サブエージェントのスレッドがここに表示されます。
 A symbol for this currency. For e.g. $,この通貨の記号です。例：$
 A template already exists for field {0} of {1},{1}のフィールド{0}のテンプレートはすでに存在します。
@@ -804,12 +804,12 @@ Add User Permission,ユーザー権限を追加
 Add User Permissions,ユーザー権限を追加する
 Add User to {0},{0}にユーザーを追加
 Add Video Conferencing,ビデオ会議を追加
-Add Workspace,Workspaceを追加
+Add Workspace,ワークスペースを追加
 Add X-Original-From header,X-Original-Fromヘッダーを追加
 Add a New Role,新しいロールを追加
 Add a Row,行を追加
 Add a comment,コメントを追加
-Add a link to your own private workspaces in the user menu.,ユーザーメニューに自分専用のプライベートWorkspaceへのリンクを追加します。
+Add a link to your own private workspaces in the user menu.,ユーザーメニューに自分専用のプライベートワークスペースへのリンクを追加します。
 Add a model from {0},{0}からモデルを追加
 Add a new section,新しいセクションを追加
 Add a row above the current row,現在の行の上に行を追加
@@ -888,7 +888,7 @@ Addresses And Contacts,住所と連絡先
 Addresses added here will be used as the Reply-To header for outgoing emails sent from this account.,ここで追加したアドレスは、このアカウントから送信するメールのReply-Toヘッダーとして使用されます。
 Adds a clear (×) button to Link fields when Combobox fields are off. Combobox fields always show it.,コンボボックスフィールドが無効の場合、リンクフィールドにクリア（×）ボタンを追加します。コンボボックスフィールドでは常に表示されます。
 Adds a custom client script to a DocType,DocTypeにカスタムClient Scriptを追加します
-Adds a custom field to a DocType,DocTypeにCustom Fieldを追加します
+Adds a custom field to a DocType,DocTypeにカスタムフィールドを追加します
 Adds to prompt,プロンプトに追加
 Administrator Logged In,管理者がログインしました
 "Administrator can still sign in with the authenticator app, but resetting Administrator's two-factor authentication needs a real email address. Set one, such as {0}.",Administratorは引き続き認証アプリでサインインできますが、Administratorの2要素認証をリセットするには実際のメールアドレスが必要です。{0}などのアドレスを設定してください。
@@ -923,9 +923,9 @@ Agent: {0},エージェント：{0}
 Agents this one can hand a task to.,このエージェントがタスクを引き渡せるエージェントです。
 Agents this one can hand a task to. Binding one attaches the subagent tool.,このエージェントがタスクを引き渡せるエージェントです。設定すると、サブエージェントツールが付与されます。
 Aggregate,集計
-Aggregate Field is required to create a number card,Number Cardを作成するには集計フィールドが必要です
+Aggregate Field is required to create a number card,ナンバーカードを作成するには集計フィールドが必要です
 Aggregate Function Based On,集計関数の対象
-Aggregate Function field is required to create a dashboard chart,Dashboard Chartを作成するには、集計関数フィールドが必要です
+Aggregate Function field is required to create a dashboard chart,ダッシュボードチャートを作成するには、集計関数フィールドが必要です
 Alert dismissed,アラートを閉じました
 Alias must be a string,エイリアスは文字列である必要があります
 Align,配置
@@ -950,7 +950,7 @@ All fields are necessary to submit the comment.,コメントを送信するに�
 All filters must match.,すべてのフィルターに一致する必要があります。
 All knowledge bases,すべてのナレッジベース
 "All possible Workflow States and roles of the workflow. Docstatus Options: 0 is ""Saved"", 1 is ""Submitted"" and 2 is ""Cancelled""",ワークフローのすべてのワークフロー状態とロールです。Docstatusの選択肢：0は「保存済み」、1は「確定済み」、2は「取消済み」です。
-All set! Opening your workspace,準備が完了しました！Workspaceを開いています
+All set! Opening your workspace,準備が完了しました！ワークスペースを開いています
 "All users, or the group that has the support mailbox.",すべてのユーザー、またはサポート用メールボックスを持つグループ。
 All-uppercase is almost as easy to guess as all-lowercase.,すべて大文字にしても、すべて小文字と同じくらい推測されやすくなります。
 Allocated To,割当先
@@ -1002,7 +1002,7 @@ Allow only one session per user,ユーザーごとに1セッションのみ許�
 Allow page break inside tables,表内での改ページを許可
 Allow print,印刷を許可
 Allow saving if mandatory fields are not filled,必須フィールドが入力されていなくても保存を許可します。
-"Allow switching between list, kanban, report, and other views from the toolbar",ツールバーから一覧、Kanban、レポートなどの表示を切り替えられるようにします
+"Allow switching between list, kanban, report, and other views from the toolbar",ツールバーから一覧、カンバン、レポートなどの表示を切り替えられるようにします
 Allow user to login only after this hour (0-24),この時刻（0-24）以降のみユーザーのログインを許可します
 Allow user to login only before this hour (0-24),この時刻（0-24）より前のみユーザーのログインを許可します
 "Allow users to log in without a password, using a login link sent to their email",ユーザーがメールで送信されるログインリンクを使用して、パスワードなしでログインできるようにします。
@@ -1097,7 +1097,7 @@ Anonymization Matrix,匿名化マトリックス
 Anonymous responses,匿名回答
 Another AI request is still processing. Please wait.,別のAIリクエストを処理中です。しばらくお待ちください。
 Another transaction is blocking this one. Please try again in a few seconds.,別の取引がこれをブロックしています。数秒後にもう一度お試しください。
-"Another {0} in this workspace is already labelled {1}. Labels are used to tell widgets apart when the workspace is saved, so the two would overwrite each other. Please pick a different label.",このWorkspaceの別の{0}に、すでにラベル{1}が付いています。ラベルはWorkspaceの保存時にウィジェットを区別するために使用されるため、2つが互いに上書きされてしまいます。別のラベルを選択してください。
+"Another {0} in this workspace is already labelled {1}. Labels are used to tell widgets apart when the workspace is saved, so the two would overwrite each other. Please pick a different label.",このワークスペースの別の{0}に、すでにラベル{1}が付いています。ラベルはワークスペースの保存時にウィジェットを区別するために使用されるため、2つが互いに上書きされてしまいます。別のラベルを選択してください。
 "Another {0} with name {1} exists, select another name",{1}という名前の別の{0}が存在します。別の名前を選択してください。
 Answer the approval before sending another message.,別のメッセージを送信する前に、承認に回答してください。
 Answers must be a JSON object.,回答はJSONオブジェクトである必要があります。
@@ -1518,7 +1518,7 @@ Browse…,参照…
 Brute Force Security,ブルートフォースセキュリティ
 Bufferpool Size,バッファプールサイズ
 Build,ビルド
-"Build your own reports, print formats, and dashboards. Create personalized workspaces for easier navigation",独自のレポート、印刷フォーマット、ダッシュボードを作成し、個人用Workspaceで操作を簡単に
+"Build your own reports, print formats, and dashboards. Create personalized workspaces for easier navigation",独自のレポート、印刷フォーマット、ダッシュボードを作成し、個人用ワークスペースで操作を簡単に
 Build {0},{0}を構築
 Built on {0},{0}で構築
 Bulk Actions,一括操作
@@ -1538,7 +1538,7 @@ Button,ボタン
 Button Gradients,ボタンのグラデーション
 Button Rounded Corners,ボタンの角丸
 Button Shadows,ボタンシャドウ
-"By ""Naming Series"" field",「Naming Series」フィールドによる
+"By ""Naming Series"" field",「採番シリーズ」フィールドによる
 "By default the title is used as meta title, adding a value here will override it.",デフォルトでは、タイトルはメタタイトルとして使用されます。ここに値を追加すると、そのタイトルが上書きされます。
 By fieldname,フィールド名による
 By script,スクリプトによる
@@ -1623,7 +1623,7 @@ Cannot change to/from autoincrement autoname in Customize Form,フォームの�
 Cannot change {0} of system-generated {1} {2}.,システム生成の{1} {2}の{0}は変更できません。
 Cannot configure Core DocTypes for Global Search.,コアDocTypeはグローバル検索に設定できません。
 Cannot create a {0} against a child document: {1},子ドキュメントに対して{0}を作成できません：{1}
-Cannot create private workspace of other users,他のユーザーの個人Workspaceは作成できません。
+Cannot create private workspace of other users,他のユーザーの個人ワークスペースは作成できません。
 Cannot delete Desktop Icon '{0}' as it is restricted,デスクトップアイコン「{0}」は制限されているため削除できません
 Cannot delete Home and Attachments folders,ホームフォルダーと添付ファイルフォルダーは削除できません
 Cannot delete or cancel because {0} {1} is linked with {2} {3} {4},{0} {1}は{2} {3} {4}にリンクされているため、削除またはキャンセルできません。
@@ -1643,9 +1643,9 @@ Cannot edit Standard Dashboards,標準ダッシュボードは編集できませ
 Cannot edit Standard charts,標準チャートは編集できません
 Cannot edit a standard report. Please duplicate and create a new report,標準レポートを編集することはできません。複製して新しいレポートを作成してください
 Cannot edit cancelled document,取消済みのドキュメントは編集できません。
-Cannot edit filters for standard Web Forms,標準Web Formのフィルターは編集できません
+Cannot edit filters for standard Web Forms,標準Webフォームのフィルターは編集できません
 Cannot edit filters for standard charts,標準チャートのフィルターは編集できません
-Cannot edit filters for standard number cards,標準Number Cardのフィルターは編集できません
+Cannot edit filters for standard number cards,標準ナンバーカードのフィルターは編集できません
 Cannot edit standard fields,標準フィールドを編集することはできません
 Cannot enable {0} for a non-submittable doctype,確定対象でないDocTypeでは{0}を有効にできません。
 Cannot fetch image from {0}: {1},{0}から画像を取得できません：{1}
@@ -1985,12 +1985,12 @@ Default Naming will make the amended document to behave same as new documents.",
 
 「デフォルト採番」を選択すると、訂正ドキュメントは新規ドキュメントと同じように採番されます。"
 Configure list view behaviour.,一覧表示の動作を設定します。
-Configure naming series options for {0}. You can choose a series when creating a document.,{0}のNaming Seriesのオプションを設定します。ドキュメント作成時にシリーズを選択できます。
+Configure naming series options for {0}. You can choose a series when creating a document.,{0}の採番シリーズのオプションを設定します。ドキュメント作成時にシリーズを選択できます。
 Configure print formats for {0}. You can choose a format when printing or emailing a document.,{0}の印刷フォーマットを設定します。ドキュメントの印刷時やメール送信時にフォーマットを選択できます。
 Configure report view behaviour.,レポート表示の動作を設定します。
 Configure search fields,検索フィールドを設定
 Configure search settings,検索設定
-"Configure various aspects of how document naming works like naming series, current counter.",Naming Seriesや現在のカウンターなど、ドキュメントの採番方法に関するさまざまな項目を設定します。
+"Configure various aspects of how document naming works like naming series, current counter.",採番シリーズや現在のカウンターなど、ドキュメントの採番方法に関するさまざまな項目を設定します。
 Configure your email settings.,メール設定を構成します。
 Confirm,確認,Confirm gravatar deletion prompt
 Confirm,確認,Title of confirmation dialog
@@ -2063,7 +2063,7 @@ Contribution Document Name,寄稿ドキュメント名
 Contribution Status,寄稿ステータス
 Control how this form looks in search results and shared links.,検索結果や共有リンクでのこのフォームの表示を設定します。
 "Control who can access {0}, by role.",{0}にアクセスできるユーザーをロール別に管理します。
-Control who can see this workspace and how it appears.,このWorkspaceを表示できるユーザーと表示方法を設定します。
+Control who can see this workspace and how it appears.,このワークスペースを表示できるユーザーと表示方法を設定します。
 "Controls whether new users can sign up using this Social Login Key. If unset, Website Settings is respected.",このソーシャルログインキーを使用して新規ユーザーがサインアップできるかどうかを制御します。未設定の場合は、ウェブサイト設定に従います。
 Conversation this run belongs to.,この実行が属する会話です。
 Conversations,会話
@@ -2189,13 +2189,13 @@ Create Card,カードを作成
 Create Chart,チャートを作成
 Create Child Doctype,子DocTypeを作成
 Create Contacts from Incoming Emails,受信メールから連絡先を作成
-Create Custom Fields,Custom Fieldの作成
+Create Custom Fields,カスタムフィールドの作成
 Create Entry,エントリを作成
 Create Folder,フォルダーを作成
 Create Layout,レイアウトを作成
 Create Log,ログを作成
 Create New DocType,新規DocTypeを作成
-Create New Kanban Board,新規Kanban Boardを作成
+Create New Kanban Board,新規カンバンボードを作成
 Create New User,新規ユーザーを作成
 Create User Email,ユーザーメールを作成
 Create a Reminder,リマインダーを作成
@@ -2229,7 +2229,7 @@ Create your workflow visually using the Workflow Builder.,ワークフロービ�
 Created At,作成日時
 Created By You,作成者：あなた
 Created By {0},作成者：{0}
-Created Custom Field {0} in {1},{1}にCustom Field {0}を作成しました
+Created Custom Field {0} in {1},{1}にカスタムフィールド{0}を作成しました
 Created Document,作成ドキュメント
 Created just now,たった今作成
 Created records,レコードを作成しました
@@ -2279,11 +2279,11 @@ Custom Document Types (Select Permission),カスタムドキュメントタイ�
 Custom Documents,カスタムドキュメント
 Custom Event,カスタムイベント
 Custom Event trigger requires an event name,カスタムイベントトリガーにはイベント名が必要です。
-Custom Field,Custom Field
-Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account.,Custom Field {0}は管理者が作成したもので、管理者アカウントからのみ削除できます。
-"Custom Field, Custom Doctype, Naming Series, Role Permission, Workflow, Print Formats, Reports",Custom Field、カスタムDocType、Naming Series、ロール権限、ワークフロー、印刷フォーマット、レポート
-Custom Fields can only be added to a standard DocType.,Custom Fieldは標準のDocTypeにのみ追加できます。
-Custom Fields cannot be added to core DocTypes.,Custom FieldはコアDocTypeに追加できません。
+Custom Field,カスタムフィールド
+Custom Field {0} is created by the Administrator and can only be deleted through the Administrator account.,カスタムフィールド{0}は管理者が作成したもので、管理者アカウントからのみ削除できます。
+"Custom Field, Custom Doctype, Naming Series, Role Permission, Workflow, Print Formats, Reports",カスタムフィールド、カスタムDocType、採番シリーズ、ロール権限、ワークフロー、印刷フォーマット、レポート
+Custom Fields can only be added to a standard DocType.,カスタムフィールドは標準のDocTypeにのみ追加できます。
+Custom Fields cannot be added to core DocTypes.,カスタムフィールドはコアDocTypeに追加できません。
 Custom Footer,カスタムフッター
 Custom Format,カスタムフォーマット
 Custom Group Search,カスタムグループ検索
@@ -2307,13 +2307,13 @@ Custom Sidebar,カスタムサイドバー
 Custom Sidebar Menu,カスタムサイドバーメニュー
 Custom Table,カスタムテーブル
 Custom Translation,カスタム翻訳
-Custom Workspace,カスタムWorkspace
+Custom Workspace,カスタムワークスペース
 Custom component {0} is ambiguous: {1},カスタムコンポーネント{0}があいまいです：{1}
 Custom date & time…,日時を指定…
 Custom email,カスタムメール
 Custom endpoint,カスタムエンドポイント
 Custom event,カスタムイベント
-Custom field renamed to {0} successfully.,Custom Fieldの名前を{0}に変更しました。
+Custom field renamed to {0} successfully.,カスタムフィールドの名前を{0}に変更しました。
 "Custom get_list method for {0} must return a QueryBuilder object or None, got {1}",{0}のカスタムget_listメソッドはQueryBuilderオブジェクトまたはNoneを返す必要がありますが、{1}が返されました。
 Custom hint text,カスタムヒントテキスト
 Custom icon,カスタムアイコン
@@ -2354,10 +2354,10 @@ Daily Long,毎日（長時間）
 Daily Maintenance,毎日（保守）
 Dark Color,暗色
 Dark Theme,ダークテーマ
-Dashboard Chart,Dashboard Chart
-Dashboard Chart Field,Dashboard Chartフィールド
-Dashboard Chart Link,Dashboard Chartリンク
-Dashboard Chart Source,Dashboard Chartのソース
+Dashboard Chart,ダッシュボードチャート
+Dashboard Chart Field,ダッシュボードチャートフィールド
+Dashboard Chart Link,ダッシュボードチャートリンク
+Dashboard Chart Source,ダッシュボードチャートのソース
 Dashboard List,ダッシュボード一覧
 Dashboard Manager,ダッシュボードマネージャー
 Dashboard Name,ダッシュボード名
@@ -2439,7 +2439,7 @@ Default User Role,デフォルトのユーザーロール
 Default User Type,デフォルトのユーザータイプ
 Default Value,デフォルト値
 Default View,デフォルト表示
-Default Workspace,デフォルトWorkspace
+Default Workspace,デフォルトワークスペース
 Default display currency,デフォルトの表示通貨です。
 Default incoming,デフォルト受信
 Default incoming account cleared,デフォルト受信アカウントを解除しました
@@ -2478,7 +2478,7 @@ Delete Column,列を削除,Title of confirmation dialog
 Delete Data,データを削除
 Delete Design,デザインを削除
 Delete Gravatar URLs,Gravatar URLを削除
-Delete Kanban Board,Kanban Boardを削除
+Delete Kanban Board,カンバンボードを削除
 Delete Page,ページを削除,Title of confirmation dialog
 Delete Row,行を削除
 Delete Section,セクションを削除,Title of confirmation dialog
@@ -2510,7 +2510,7 @@ Delete step,ステップを削除
 Delete tab,タブを削除,Button text
 Delete template,テンプレートを削除
 Delete template <strong>{0}</strong>?,テンプレート<strong>{0}</strong>を削除しますか？
-Delete the <b>{0}</b> workspace? This cannot be undone.,<b>{0}</b>Workspaceを削除しますか？この操作は元に戻せません。
+Delete the <b>{0}</b> workspace? This cannot be undone.,<b>{0}</b>ワークスペースを削除しますか？この操作は元に戻せません。
 Delete the Print Designer design of <b>{0}</b>?,<b>{0}</b>のPrint Designerデザインを削除しますか？
 Delete the snippet '{0}'?,スニペット「{0}」を削除しますか？
 Delete this provider?,このプロバイダーを削除しますか？
@@ -2519,7 +2519,7 @@ Delete this user permission?,このユーザー権限を削除しますか？
 Delete this version,このバージョンを削除
 Delete this {0}?,この{0}を削除しますか？
 Delete trigger,トリガーを削除
-Delete workspace?,Workspaceを削除しますか？
+Delete workspace?,ワークスペースを削除しますか？
 Delete {0} item permanently?,{0}件を完全に削除しますか？,Title of confirmation dialog
 Delete {0} items permanently?,{0}件を完全に削除しますか？,Title of confirmation dialog
 Delete {0} rows,{0}行を削除
@@ -2736,7 +2736,7 @@ Document States,ドキュメントの状態
 Document Status,ドキュメントステータス
 Document Tag,ドキュメントタグ
 Document Title,ドキュメントのタイトル
-Document Type and Function are required to create a number card,Number Cardを作成するにはドキュメントタイプと関数が必要です
+Document Type and Function are required to create a number card,ナンバーカードを作成するにはドキュメントタイプと関数が必要です
 Document Type is not importable,ドキュメントタイプはインポートできません
 Document Type is not submittable,ドキュメントタイプは確定できません
 Document Type is required,ドキュメントタイプは必須です
@@ -2757,7 +2757,7 @@ Document owner,ドキュメント所有者
 Document renamed from {0} to {1},ドキュメントの名前を{0}から{1}に変更しました。
 Document renaming from {0} to {1} has been queued,{0}から{1}へのドキュメント名の変更をキューに登録しました
 Document that fired the trigger.,トリガーを起動したドキュメントです。
-Document type is required to create a dashboard chart,Dashboard Chartを作成するにはドキュメントタイプが必要です
+Document type is required to create a dashboard chart,ダッシュボードチャートを作成するにはドキュメントタイプが必要です
 Document {0} Already Restored,ドキュメント{0}はすでに復元されています
 Document {0} has been set to state {1} by {2},ドキュメント{0}は{2}によって状態{1}に設定されました
 Document-less automations do not accept a document name,ドキュメントを対象としない自動化では、ドキュメント名を指定できません。
@@ -2840,7 +2840,7 @@ DuckDB Sync Item,DuckDB同期明細
 DuckDuckGo,DuckDuckGo
 Due Date Based On,期日の基準
 Duplicate ID {0} in rows {1},行{1}でID{0}が重複しています
-Duplicate Kanban Board,Kanban Boardを複製
+Duplicate Kanban Board,カンバンボードを複製
 Duplicate Label,重複ラベル
 Duplicate Name,名前の重複
 Duplicate Naming Rule,採番ルールの重複
@@ -2854,7 +2854,7 @@ Duplicate record alias: {0},レコードエイリアスが重複しています�
 Duplicate row,行を複製
 Duplicate rows,行を複製
 Duplicate variable name: {0},変数名が重複しています：{0}
-"Duplicate {0} labels: {1}. Labels are used to tell widgets apart when a workspace is saved, so each {0} needs a unique label.",{0}のラベルが重複しています：{1}。Workspaceの保存時にはラベルでウィジェットを区別するため、各{0}には一意のラベルが必要です。
+"Duplicate {0} labels: {1}. Labels are used to tell widgets apart when a workspace is saved, so each {0} needs a unique label.",{0}のラベルが重複しています：{1}。ワークスペースの保存時にはラベルでウィジェットを区別するため、各{0}には一意のラベルが必要です。
 Duplicate {0} rows,{0}行を複製
 Duration (ms),所要時間（ms）
 Dynamic,動的
@@ -2871,7 +2871,7 @@ Dynamically fetch document using filters,フィルターを使用してドキュ
 ERPNext and Frappe HR dashboards have new versions built with Insights.,ERPNextとFrappe HRのダッシュボードに、Insightsで構築された新しいバージョンがあります。
 ESC,ESC
 "Each document created in ERPNext can have a unique ID generated for it, using a prefix defined for it. Though each document has some prefix pre-configured, you can further customize it using tools like Naming Series Tool and Document Naming Rule.
-","ERPNextで作成される各ドキュメントには、定義された接頭辞を使って一意のIDを生成できます。各ドキュメントにはあらかじめ接頭辞が設定されていますが、Naming Seriesツールやドキュメント採番ルールなどのツールを使ってさらにカスタマイズできます。
+","ERPNextで作成される各ドキュメントには、定義された接頭辞を使って一意のIDを生成できます。各ドキュメントにはあらかじめ接頭辞が設定されていますが、採番シリーズツールやドキュメント採番ルールなどのツールを使ってさらにカスタマイズできます。
 "
 Each relationship needs an alias and relationship name,各リレーションにはエイリアスとリレーション名が必要です。
 Each row maps a field on a Single (Settings) doctype to surface for this doctype.,各行で、シングル（設定）DocTypeのフィールドをこのDocTypeに表示するようにマッピングします。
@@ -2896,7 +2896,7 @@ Edit Layout,レイアウトを編集
 Edit Letter Head Footer,レターヘッドのフッターを編集
 Edit Letter Head HTML,レターヘッドのHTMLを編集
 Edit Links,リンクの編集
-Edit Number Card,Number Cardの編集
+Edit Number Card,ナンバーカードの編集
 Edit Onboarding,オンボーディングの編集
 Edit Print Format,印刷フォーマットを編集
 Edit Profile,プロフィール編集
@@ -3160,9 +3160,9 @@ Every Flow user,すべてのFlowユーザー
 "Every form in ERPNext has a standard set of fields. If you need to capture some information, but there is no standard Field available for it, you can insert Custom Field for it.
 
 Once custom fields are added, you can use them for reports and analytics charts as well.
-","ERPNextの各フォームには標準のフィールドがあります。記録したい情報に対応する標準フィールドがない場合は、Custom Fieldを追加できます。
+","ERPNextの各フォームには標準のフィールドがあります。記録したい情報に対応する標準フィールドがない場合は、カスタムフィールドを追加できます。
 
-Custom Fieldを追加すると、レポートや分析グラフにも使用できます。
+カスタムフィールドを追加すると、レポートや分析グラフにも使用できます。
 "
 "Every model is set, but no agent is enabled.",すべてのモデルが設定されていますが、有効なエージェントがありません。
 Every operator,すべての演算子
@@ -3225,7 +3225,7 @@ Export all {0} rows?,{0}行すべてをエクスポートしますか？
 Export as zip,ZIPとしてエクスポート
 Export in Background,バックグラウンドでエクスポート
 Export not allowed. You need {0} role to export.,エクスポートは許可されていません。エクスポートするには{0}ロールが必要です。
-Export only customizations assigned to the selected module.<br><span class='text-muted'><strong>Note:</strong> You must set the <em>Module (for export)</em> field on Custom Field and Property Setter records before applying this filter.</span><p class='alert alert-warning'> <strong>Warning:</strong> Customizations from other modules will be excluded.</p>,選択したモジュールに割り当てられたカスタマイズのみをエクスポートします。<br><span class='text-muted'><strong>注：</strong>このフィルターを適用する前に、Custom FieldとProperty Setterのレコードで<em>モジュール（エクスポート用）</em>フィールドを設定する必要があります。</span><p class='alert alert-warning'> <strong>警告：</strong>他のモジュールのカスタマイズは除外されます。</p>
+Export only customizations assigned to the selected module.<br><span class='text-muted'><strong>Note:</strong> You must set the <em>Module (for export)</em> field on Custom Field and Property Setter records before applying this filter.</span><p class='alert alert-warning'> <strong>Warning:</strong> Customizations from other modules will be excluded.</p>,選択したモジュールに割り当てられたカスタマイズのみをエクスポートします。<br><span class='text-muted'><strong>注：</strong>このフィルターを適用する前に、カスタムフィールドとProperty Setterのレコードで<em>モジュール（エクスポート用）</em>フィールドを設定する必要があります。</span><p class='alert alert-warning'> <strong>警告：</strong>他のモジュールのカスタマイズは除外されます。</p>
 Export the data without any header notes and column descriptions,ヘッダーの注記や列の説明を含めずにデータをエクスポートします。
 Export this snippet to its module so it ships with the app. Requires developer mode.,このスニペットをモジュールにエクスポートして、アプリと一緒に配布します。開発者モードが必要です。
 Export to app,アプリにエクスポート
@@ -3287,7 +3287,7 @@ Failed to generate preview of series,シリーズのプレビューを生成で�
 Failed to get method for command {0} with {1},コマンド{0}のメソッドを{1}で取得できませんでした
 Failed to get method {0} with {1},{1}でメソッド{0}を取得できませんでした。
 "Failed to import virtual doctype {}, is controller file present?",仮想DocType {}のインポートに失敗しました。コントローラーファイルは存在しますか？
-Failed to load Kanban board,Kanban Boardの読み込みに失敗しました
+Failed to load Kanban board,カンバンボードの読み込みに失敗しました
 Failed to load data.,データの読み込みに失敗しました。
 Failed to load import file,インポートファイルの読み込みに失敗しました
 Failed to load settings,設定の読み込みに失敗しました。
@@ -3346,7 +3346,7 @@ Field not permitted in query,クエリで使用できないフィールドです
 Field of the board's reference doctype to show on the card.,カードに表示する、ボードの参照DocTypeのフィールドです。
 Field saved as snippet,フィールドをスニペットとして保存しました
 Field shown as the card title: ID or a text field.,カードタイトルとして表示するフィールド（IDまたはテキストフィールド）です。
-"Field that represents the Workflow State of the transaction (if field is not present, a new hidden Custom Field will be created)",取引のワークフローの状態を表すフィールド（フィールドが存在しない場合は、新しい隠しCustom Fieldが作成されます）
+"Field that represents the Workflow State of the transaction (if field is not present, a new hidden Custom Field will be created)",取引のワークフローの状態を表すフィールド（フィールドが存在しない場合は、新しい隠しカスタムフィールドが作成されます）
 Field to Track,追跡するフィールド
 Field type cannot be changed for {0},{0}のフィールドタイプは変更できません
 Field value changes,フィールド値の変更
@@ -3360,7 +3360,7 @@ Fieldname,フィールド名
 Fieldname '{0}' conflicting with a {1} of the name {2} in {3},フィールド名「{0}」が、{3}の名前{2}の{1}と競合しています
 Fieldname called {0} must exist to enable autonaming,自動命名を有効にするには、{0}というフィールド名が存在する必要があります
 Fieldname is limited to 64 characters ({0}),フィールド名は64文字までです（{0}）
-Fieldname not set for Custom Field,Custom Fieldにフィールド名が設定されていません
+Fieldname not set for Custom Field,カスタムフィールドにフィールド名が設定されていません
 Fieldname on the Settings DocType to surface for this doctype.,このDocTypeに表示する、設定DocType上のフィールド名です。
 Fieldname which will be the DocType for this link field.,このリンクフィールドのDocTypeになるフィールド名。
 Fieldname {0} appears multiple times,フィールド名{0}が複数回使用されています
@@ -3571,7 +3571,7 @@ For everyone,全員
 For example:,例：
 "For example: If you want to include the document ID, use {0}",例：ドキュメントIDを含める場合は、{0}を使用します。
 For example: {} Open,例：{}件オープン
-"For help see <a href=""https://docs.frappe.io/framework/user/en/web-form/customization#custom-css"" target=""_blank"" rel=""noopener noreferrer"">Web Form Custom CSS</a>","ヘルプは<a href=""https://docs.frappe.io/framework/user/en/web-form/customization#custom-css"" target=""_blank"" rel=""noopener noreferrer"">Web FormのカスタムCSS</a>を参照してください。"
+"For help see <a href=""https://docs.frappe.io/framework/user/en/web-form/customization#custom-css"" target=""_blank"" rel=""noopener noreferrer"">Web Form Custom CSS</a>","ヘルプは<a href=""https://docs.frappe.io/framework/user/en/web-form/customization#custom-css"" target=""_blank"" rel=""noopener noreferrer"">WebフォームのカスタムCSS</a>を参照してください。"
 "For help see <a href=""https://frappeframework.com/docs/user/en/guides/portal-development/web-forms"" target=""_blank"" rel=""noopener noreferrer"">Client Script API and Examples</a>","ヘルプは<a href=""https://frappeframework.com/docs/user/en/guides/portal-development/web-forms"" target=""_blank"" rel=""noopener noreferrer"">Client Script APIと例</a>を参照してください。"
 "For more information, see {0}.",詳しくは{0}を参照してください。
 "For more information, {0}.",詳細については、{0}。
@@ -3712,7 +3712,7 @@ Go to Desk,Deskへ移動
 Go to Notification Settings List,通知設定一覧に移動
 Go to Page,ページに移動
 Go to Workflow,ワークフローへ移動
-Go to Workspace,Workspaceへ移動
+Go to Workspace,ワークスペースへ移動
 Go to list,一覧へ移動
 Go to next record,次のレコードに移動
 Go to previous record,前のレコードに移動
@@ -3774,7 +3774,7 @@ Grid Shortcuts,グリッドのショートカット
 Grid lines,グリッド線
 Group By Based On,グループ化の基準
 Group By Type,グループ化タイプ
-Group By field is required to create a dashboard chart,グループ化フィールドは、Dashboard Chartを作成するために必要です
+Group By field is required to create a dashboard chart,グループ化フィールドは、ダッシュボードチャートを作成するために必要です
 Group By must be a string,Group Byは文字列である必要があります
 Group Object Class,グループオブジェクトクラス
 Group and sort,グループ化と並べ替え
@@ -3910,7 +3910,7 @@ Hover card (rest the pointer on an avatar),ホバーカード（アバターに�
 Hover me,ここにポインターを重ねてください
 How Flow looks.,Flowの表示設定です。
 "How Link fields to this DocType load their options. Search: fetch matches as the user types. Select: load the whole list once, without a search box (for short lists).",このDocTypeへのリンクフィールドで選択肢を読み込む方法です。検索：入力に応じて一致する項目を取得します。選択：検索ボックスなしで一覧全体を一度に読み込みます（短い一覧向け）。
-How cards look in the new Kanban experience.,新しいKanban画面でのカードの表示方法です。
+How cards look in the new Kanban experience.,新しいカンバン画面でのカードの表示方法です。
 How do you want to start?,どのように開始しますか？
 How far the flow server's log has been mirrored into this session.,Flowサーバーのログがこのセッションにどこまで反映されたかを示します。
 How it reads on the rail.,レールに表示される名前です。
@@ -3957,7 +3957,7 @@ Icon Name,アイコン名
 "Icon Name can only contain letters, numbers, hyphens and underscores",アイコン名には英字、数字、ハイフン、アンダースコアのみ使用できます
 Icon Style,アイコンスタイル
 Icon Type,アイコンタイプ
-Icon is not correctly configured please check the workspace sidebar to it,アイコンが正しく設定されていません。リンク先のWorkspaceサイドバーを確認してください。
+Icon is not correctly configured please check the workspace sidebar to it,アイコンが正しく設定されていません。リンク先のワークスペースサイドバーを確認してください。
 Icon will appear on the button,アイコンがボタン上に表示されます
 Icon-only pills (label becomes the accessible name),アイコンのみのピル（ラベルがアクセシブルな名前になります）
 Identity Details,ID情報
@@ -3976,7 +3976,7 @@ If Owner,所有者の場合
 "If disabled, this role will be removed from all users.",無効にすると、このロールはすべてのユーザーから削除されます。
 "If enabled,  user can login from any IP Address using Two Factor Auth, this can also be set for all users in System Settings",有効にすると、このユーザーは2要素認証を使用して任意のIPアドレスからログインできます。システム設定ですべてのユーザーに対して設定することもできます
 "If enabled, Frappe exports the form to the module folder.",有効にすると、Frappeはこのフォームをモジュールフォルダーにエクスポートします。
-"If enabled, all responses on the web form will be submitted anonymously",有効にすると、Web Formのすべての回答が匿名で送信されます。
+"If enabled, all responses on the web form will be submitted anonymously",有効にすると、Webフォームのすべての回答が匿名で送信されます。
 "If enabled, all users can login from any IP Address using Two Factor Auth. This can also be set only for specific user(s) in User Page",有効にすると、すべてのユーザーが2要素認証を使用して任意のIPアドレスからログインできます。ユーザーページで特定のユーザーのみに設定することもできます
 "If enabled, changes to the document are tracked and shown in timeline",有効にすると、ドキュメントへの変更が追跡され、タイムラインに表示されます。
 "If enabled, document views are tracked, this can happen multiple times",有効にすると、ドキュメントの閲覧が記録されます（複数回記録される場合があります）
@@ -3984,10 +3984,10 @@ If Owner,所有者の場合
 "If enabled, the document is marked as seen, the first time a user opens it",有効にすると、ユーザーが初めてドキュメントを開いたときに既読としてマークされます
 "If enabled, the notification will show up in the notifications dropdown on the top right corner of the navigation bar.",有効にすると、通知はナビゲーションバーの右上隅にある通知ドロップダウンに表示されます。
 "If enabled, the password strength will be enforced based on the Minimum Password Score value. A value of 1 being very weak and 4 being very strong.",有効にすると、最小パスワードスコアの値に基づいてパスワードの強度が強制されます。1は非常に弱く、4は非常に強いことを示します。
-"If enabled, the web form can only be used with a Key from a corresponding <b>Web Form Request</b>.",有効にすると、このWeb Formは対応する<b>Web Formリクエスト</b>のキーがある場合にのみ使用できます。
+"If enabled, the web form can only be used with a Key from a corresponding <b>Web Form Request</b>.",有効にすると、このWebフォームは対応する<b>Webフォームリクエスト</b>のキーがある場合にのみ使用できます。
 "If enabled, users who login from Restricted IP Address, won't be prompted for Two Factor Auth",有効にすると、制限IPアドレスからログインするユーザーには2要素認証が求められません
 "If enabled, users will be notified every time they login. If not enabled, users will only be notified once.",有効にすると、ユーザーがログインするたびに通知されます。有効にしない場合、ユーザーには一度だけ通知されます。
-"If left empty, the default workspace will be the last visited workspace",空欄の場合、最後にアクセスしたWorkspaceがデフォルトになります。
+"If left empty, the default workspace will be the last visited workspace",空欄の場合、最後にアクセスしたワークスペースがデフォルトになります。
 "If no Print Format is selected, the default template for this report will be used.",印刷フォーマットを選択しない場合、このレポートのデフォルトテンプレートが使用されます。
 If non standard port (e.g. 587),非標準ポートの場合（例：587）
 "If non standard port (e.g. 587). If on Google Cloud, try port 2525.",非標準ポートの場合（例：587）。Google Cloudの場合は、ポート2525をお試しください。
@@ -4006,7 +4006,7 @@ If this wasn't you:,ご本人による操作でない場合：
 "If unchecked, the value will always be re-fetched on save.",オフの場合、保存時に値が常に再取得されます。
 If user is the owner,ユーザーが所有者の場合
 "If you are updating, please select ""Overwrite"" else existing rows will not be deleted.",更新する場合は「上書き」を選択してください。選択しないと既存の行は削除されません。
-"If you are uploading new records, ""Naming Series"" becomes mandatory, if present.",新しいレコードをアップロードする場合、「Naming Series」があれば必須になります。
+"If you are uploading new records, ""Naming Series"" becomes mandatory, if present.",新しいレコードをアップロードする場合、「採番シリーズ」があれば必須になります。
 "If you are uploading new records, leave the ""name"" (ID) column blank.",新しいレコードをアップロードする場合は、「name」（ID）列を空白のままにしてください。
 "If you didn't request this code, you can safely ignore this email.",このコードをリクエストしていない場合は、このメールを無視してください。
 "If you didn't request this, you can safely ignore this email. Your account is safe.",このリクエストに心当たりがない場合は、このメールを無視してください。アカウントは安全です。
@@ -4093,7 +4093,7 @@ In Read Only Mode,読み取り専用モード
 In Reply To,返信元
 In Standard Filter,標準フィルターに含める
 In Use,使用中
-"In developer mode a standard workspace's edits belong to the app's JSON, not to a customization.",開発者モードでは、標準Workspaceの編集内容はカスタマイズではなくアプリのJSONに保存されます。
+"In developer mode a standard workspace's edits belong to the app's JSON, not to a customization.",開発者モードでは、標準ワークスペースの編集内容はカスタマイズではなくアプリのJSONに保存されます。
 "In each module, you will find a host of single-click reports, ranging from financial statements to sales and purchase analytics and stock tracking reports. If a required new report is not available out-of-the-box, you can create custom reports in ERPNext by pulling values from the same multiple ERPNext tables.
 ","各モジュールには、財務諸表から販売・購買分析、在庫追跡レポートまで、ワンクリックで使えるレポートが多数用意されています。必要なレポートが標準で用意されていない場合は、ERPNextの複数のテーブルから値を取得してカスタムレポートを作成できます。
 "
@@ -4162,7 +4162,7 @@ Inputs,入力
 Insert Above,上に挿入
 Insert After,挿入位置
 Insert After cannot be set as {0},挿入位置を{0}に設定することはできません
-"Insert After field '{0}' mentioned in Custom Field '{1}', with label '{2}', does not exist",Custom Field「{1}」（ラベル「{2}」）で指定された挿入位置のフィールド「{0}」が存在しません
+"Insert After field '{0}' mentioned in Custom Field '{1}', with label '{2}', does not exist",カスタムフィールド「{1}」（ラベル「{2}」）で指定された挿入位置のフィールド「{0}」が存在しません
 Insert Below,下に挿入
 Insert Column Before {0},{0}の前に列を挿入
 Insert Column Left,左に列を挿入
@@ -4277,7 +4277,7 @@ Invalid Message,無効なメッセージ
 Invalid Model,無効なモデル
 Invalid Model ID,無効なモデルID
 Invalid Name,無効な名前
-Invalid Naming Series: {},無効なNaming Series：{}
+Invalid Naming Series: {},無効な採番シリーズ：{}
 Invalid Operation,無効な操作
 Invalid Option,無効なオプション
 Invalid Outgoing Mail Server or Port: {0},送信メールサーバーまたはポートが無効です：{0}
@@ -4328,7 +4328,7 @@ Invalid User,無効なユーザー
 Invalid User Name or Support Password. Please rectify and try again.,ユーザー名またはサポートパスワードが無効です。修正してもう一度お試しください。
 Invalid Value,無効な値
 Invalid Values,無効な値
-Invalid Web Form Request,無効なWeb Formリクエスト
+Invalid Web Form Request,無効なWebフォームリクエスト
 Invalid Webhook Secret,無効なWebhookシークレット
 Invalid Website Theme Name,無効なウェブサイトテーマ名
 Invalid YouTube video ID,無効なYouTube動画ID
@@ -4359,7 +4359,7 @@ Invalid data source name in copied content.,コピーした内容のデータソ
 Invalid direction in Order By: {0}. Must be 'ASC' or 'DESC'.,Order Byの方向が無効です：{0}。'ASC'または'DESC'を指定してください。
 Invalid docstatus,無効なdocstatus
 Invalid export path: {0},無効なエクスポートパス：{0}
-Invalid expression in Web Form Dynamic Filter for {0}: {1},{0}のWeb Form動的フィルターの式が無効です：{1}
+Invalid expression in Web Form Dynamic Filter for {0}: {1},{0}のWebフォーム動的フィルターの式が無効です：{1}
 Invalid expression in Workflow Update Value: {0},ワークフロー更新値の式が無効です：{0}
 Invalid expression set in filter {0},フィルター{0}に無効な式が設定されています
 Invalid expression set in filter {0} ({1}),フィルター{0}（{1}）に無効な式が設定されています
@@ -4383,8 +4383,8 @@ Invalid image data: must be a base64-encoded image data URL,無効な画像デ�
 Invalid input,無効な入力
 Invalid json added in the custom options: {0},カスタムオプションに無効なJSONが追加されています：{0}
 Invalid name type (integer) for varchar name column,varchar型のname列に対して無効な名前タイプ（integer）です。
-Invalid naming series {}: dot (.) missing,無効なNaming Series {}：ドット（.）がありません。
-Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>.,無効なNaming Series {}：数値プレースホルダーの前にドット（.）がありません。<b>ABCD.#####</b>のような形式を使用してください。
+Invalid naming series {}: dot (.) missing,無効な採番シリーズ{}：ドット（.）がありません。
+Invalid naming series {}: dot (.) missing before the numeric placeholders. Kindly use a format like <b>ABCD.#####</b>.,無効な採番シリーズ{}：数値プレースホルダーの前にドット（.）がありません。<b>ABCD.#####</b>のような形式を使用してください。
 Invalid nested expression: dictionary must represent a function or operator,無効なネスト式：dictionaryは関数または演算子を表す必要があります
 Invalid or corrupted content for import,インポートするコンテンツが無効または破損しています
 Invalid or expired key,無効または期限切れのキー
@@ -4432,7 +4432,7 @@ Is Complete,完了
 Is Completed,完了
 Is Current,現在のセッション
 Is Custom,カスタム
-Is Custom Field,Custom Field
+Is Custom Field,カスタムフィールド
 Is Default Module,デフォルトモジュール
 Is Disabled,無効
 Is Dismissible,閉じることを許可
@@ -4487,7 +4487,7 @@ Item Label,項目ラベル
 Item Type,項目タイプ
 Item Type Not Allowed,許可されていない項目タイプ
 Item cannot be added to its own descendants,ノードを自身の下位ノードに追加することはできません。
-"Item definitions (shortcuts / charts / cards ...) backing blocks the site added, so they can be rendered. Managed by the workspace editor.",サイトが追加したブロックの基になる項目定義（ショートカット/チャート/カードなど）で、表示に使用されます。Workspaceエディターで管理されます。
+"Item definitions (shortcuts / charts / cards ...) backing blocks the site added, so they can be rendered. Managed by the workspace editor.",サイトが追加したブロックの基になる項目定義（ショートカット/チャート/カードなど）で、表示に使用されます。ワークスペースエディターで管理されます。
 Iterations,反復回数
 Its assets are missing. Build the app that ships it.,アセットが見つかりません。これを提供するアプリをビルドしてください。
 Its assets are missing. Build the app that ships this page.,アセットが見つかりません。このページを提供するアプリをビルドしてください。
@@ -4523,16 +4523,16 @@ Jump to field,フィールドへジャンプ
 Just for me,自分のみ
 "Just like your normal password, this app password grants complete access to your Google Account. You won't need to remember it, so don't write it down or share it with anyone.",通常のパスワードと同様に、このアプリパスワードはGoogleアカウントへの完全なアクセス権を付与します。覚えておく必要はないため、書き留めたり他の人と共有したりしないでください。
 K,K,Number system
-Kanban,Kanban
-Kanban Board,Kanban Board
-Kanban Board Column,Kanban Board列
-Kanban Board Field,Kanban Boardフィールド
-Kanban Board Group Field,Kanban Boardグループフィールド
-Kanban Board Name,Kanban Board名
-Kanban Board {0} not found.,Kanban Board {0}が見つかりません。
-Kanban Settings,Kanban設定
-Kanban Settings,Kanban設定,Button in kanban view menu
-Kanban View,Kanban表示
+Kanban,カンバン
+Kanban Board,カンバンボード
+Kanban Board Column,カンバンボード列
+Kanban Board Field,カンバンボードフィールド
+Kanban Board Group Field,カンバンボードグループフィールド
+Kanban Board Name,カンバンボード名
+Kanban Board {0} not found.,カンバンボード{0}が見つかりません。
+Kanban Settings,カンバン設定
+Kanban Settings,カンバン設定,Button in kanban view menu
+Kanban View,カンバン表示
 Keep Closed,閉じたままにする
 Keep Gravatar URLs,Gravatar URLを保持
 "Keep Row {0}, Skip Rest",{0}行目を残し、他をスキップ
@@ -4645,14 +4645,14 @@ Layout <b>{0}</b> deleted,レイアウト<b>{0}</b>を削除しました
 Layout <b>{0}</b> updated,レイアウト<b>{0}</b>を更新しました
 Layout Order,レイアウト順序
 Layout Reset,レイアウトをリセットしました
-Layout and fields used by the new Kanban experience for this board.,このボードの新しいKanbanで使用するレイアウトとフィールドです。
+Layout and fields used by the new Kanban experience for this board.,このボードの新しいカンバンで使用するレイアウトとフィールドです。
 Layout name,レイアウト名
 Layout name is required,レイアウト名は必須です
 "Layout will be reset to standard layout, are you sure you want to do this?",レイアウトが標準レイアウトにリセットされます。実行してもよろしいですか？
 Layouts you create will show up here.,作成したレイアウトがここに表示されます。
 Learn about Standard and Custom Print Formats,標準とカスタムの印刷フォーマットについて確認
 Learn about Web Pages,Webページについて
-Learn how to add Custom Fields,Custom Fieldの追加方法を確認
+Learn how to add Custom Fields,カスタムフィールドの追加方法を確認
 Learn more about Report Builders,レポートビルダーについて詳しく見る
 Learn more about creating new DocTypes,新しいDocTypeの作成について詳しく見る
 Leave anyway,このまま移動
@@ -4692,7 +4692,7 @@ Let's Get Started,始めましょう
 Let's Set Up Your Website.,ウェブサイトを設定しましょう。
 Let's avoid repeated words and characters,単語や文字の繰り返しは避けましょう
 Let's get the basics right,まず基本設定を行いましょう
-Let's get your workspace ready. It only takes a few minutes.,Workspaceの準備をしましょう。数分で完了します。
+Let's get your workspace ready. It only takes a few minutes.,ワークスペースの準備をしましょう。数分で完了します。
 Let's setup your account.,アカウントを設定しましょう。
 Lets a later step act on what this one produced.,後続のステップが、このステップの出力を処理できるようにします。
 Letter,レター
@@ -4878,7 +4878,7 @@ Manage 3rd party apps,サードパーティアプリを管理
 Manage Billing,請求管理
 Manage Dock,ドックの管理
 Manage Layouts,レイアウトを管理
-Manage Workspaces,Workspaceの管理
+Manage Workspaces,ワークスペースの管理
 Manage priority,優先度を管理
 Manage your profile information and display picture.,プロフィール情報と表示画像を管理します。
 Manage {0} Dock,{0}のドックを管理
@@ -5004,7 +5004,7 @@ Metadata,メタデータ
 Metadata JSON,メタデータJSON
 Method,メソッド
 Method Not Allowed,許可されていないメソッド
-Method is required to create a number card,Number Cardを作成するにはメソッドが必要です
+Method is required to create a number card,ナンバーカードを作成するにはメソッドが必要です
 Method {0} is not available for discovery,メソッド{0}はディスカバリーで利用できません。
 Method {0} is not available for discovery on DocType {1},DocType{1}のメソッド{0}はディスカバリーで利用できません。
 Microsoft doesn't let this mailbox send email from other apps. Replies go out from your default outgoing account.,Microsoftでは、このメールボックスから他のアプリ経由でメールを送信できません。返信はデフォルトの送信アカウントから送信されます。
@@ -5062,7 +5062,7 @@ Module Onboarding,モジュールのオンボーディング
 Module Profile,モジュールプロファイル
 Module Profile Name,モジュールプロファイル名
 "Module changed to {0}. Files in the previous module were not moved and remain at {1}, remove or relocate them manually.",モジュールが{0}に変更されました。以前のモジュールのファイルは移動されず{1}に残っています。手動で削除または移動してください。
-Module is required for a standard Kanban Board,標準のKanban Boardにはモジュールが必須です
+Module is required for a standard Kanban Board,標準のカンバンボードにはモジュールが必須です
 Module is required for a standard Print Format Snippet,標準の印刷フォーマットスニペットにはモジュールが必要です。
 Module is required for a standard Print Template,標準印刷テンプレートにはモジュールが必要です。
 Module is required for a standard layout,標準レイアウトにはモジュールが必須です
@@ -5148,12 +5148,12 @@ Naming,採番
 "Naming Options:
 <ol><li><b>field:[fieldname]</b> - By Field</li><li><b>naming_series:</b> - By Naming Series (field called naming_series must be present)</li><li><b>Prompt</b> - Prompt user for a name</li><li><b>[series]</b> - Series by prefix (separated by a dot); for example PRE.#####</li>
 <li><b>format:EXAMPLE-{MM}morewords{fieldname1}-{fieldname2}-{#####}</b> - Replace all braced words (fieldnames, date words (DD, MM, YY), series) with their value. Outside braces, any characters can be used.</li></ol>","命名オプション：
-<ol><li><b>field:[fieldname]</b> - フィールドで命名</li><li><b>naming_series:</b> - Naming Seriesで命名（naming_seriesという名前のフィールドが必要です）</li><li><b>Prompt</b> - ユーザーに名前の入力を求める</li><li><b>[series]</b> - プレフィックスによるシリーズ（ドットで区切る）。例：PRE.#####</li>
+<ol><li><b>field:[fieldname]</b> - フィールドで命名</li><li><b>naming_series:</b> - 採番シリーズで命名（naming_seriesという名前のフィールドが必要です）</li><li><b>Prompt</b> - ユーザーに名前の入力を求める</li><li><b>[series]</b> - プレフィックスによるシリーズ（ドットで区切る）。例：PRE.#####</li>
 <li><b>format:EXAMPLE-{MM}morewords{fieldname1}-{fieldname2}-{#####}</b> - 波括弧で囲まれた語（フィールド名、日付語（DD、MM、YY）、シリーズ）をすべてその値に置き換えます。波括弧の外では任意の文字を使用できます。</li></ol>"
 Naming Rule,採番ルール
 Naming Rules,採番ルール
-Naming Series mandatory,Naming Seriesは必須です。
-Naming Series updated,Naming Seriesを更新しました。
+Naming Series mandatory,採番シリーズは必須です。
+Naming Series updated,採番シリーズを更新しました。
 Narrow down the list.,一覧を絞り込みます。
 Navbar,ナビゲーションバー
 Navbar Item,ナビゲーションバー項目
@@ -5165,8 +5165,8 @@ Navigate list up,リストを上に移動,Description of a list view shortcut
 Navigate to main content,メインコンテンツへ移動
 Navigation Settings,ナビゲーション設定
 Navigation on the desktop has two modes:,デスクトップのナビゲーションには2つのモードがあります：
-Need Workspace Manager role to edit private workspace of other users.,他のユーザーの個人Workspaceを編集するには、Workspaceマネージャーロールが必要です。
-Need Workspace Manager role to edit public workspaces.,公開Workspaceを編集するには、Workspaceマネージャーロールが必要です。
+Need Workspace Manager role to edit private workspace of other users.,他のユーザーの個人ワークスペースを編集するには、ワークスペースマネージャーロールが必要です。
+Need Workspace Manager role to edit public workspaces.,公開ワークスペースを編集するには、ワークスペースマネージャーロールが必要です。
 Needs reconnect,再接続が必要
 Needs the API key and secret of your Frappe Mail account.,Frappe MailアカウントのAPIキーとシークレットが必要です。
 Needs two-factor authentication and an app password.,2要素認証とアプリパスワードが必要です。
@@ -5188,14 +5188,14 @@ New Email on {0},{0}の新着メール
 New Event,新規イベント
 New Folder,新規フォルダー
 New Format Name,新規フォーマット名
-New Kanban,新しいKanban
-New Kanban Board,新しいKanban Board
+New Kanban,新しいカンバン
+New Kanban Board,新しいカンバンボード
 New Links,新しいリンク
 New Mention on {0},{0}での新しいメンション
 New Message from Website Contact Page,ウェブサイトのお問い合わせページからの新規メッセージ
 New Name,新しい名前
 New Notification,新しい通知
-New Number Card,新しいNumber Card
+New Number Card,新しいナンバーカード
 New Onboarding,新しいオンボーディング
 New Parent,新しい親
 New Print Format,新規印刷フォーマット
@@ -5210,7 +5210,7 @@ New Users (Last 30 days),新規ユーザー（過去30日）
 New Value,新しい値
 New Workflow,新規ワークフロー
 New Workflow Name,新しいワークフロー名
-New Workspace,新規Workspace
+New Workspace,新規ワークスペース
 New chat,新規チャット
 New chat in {0},{0}で新規チャット
 New custom email account,新規カスタムメールアカウント
@@ -5234,7 +5234,7 @@ New tab,新しいタブ
 New updates are available,新しい更新が利用可能です
 New users will have to be manually registered by system managers.,新規ユーザーはシステムマネージャーが手動で登録する必要があります。
 New value to be set,設定する新しい値
-New workspace,新規Workspace
+New workspace,新規ワークスペース
 New {0},新規{0}
 New {0} Created,新しい{0}を作成しました
 New {0} account,新規{0}アカウント
@@ -5281,7 +5281,7 @@ No Grove Key,Groveキーがありません
 No HTML content yet.,まだHTMLコンテンツはありません。
 No IMAP folders were found on the server. Please verify the email account settings and ensure the mailbox contains folders.,サーバーにIMAPフォルダーが見つかりませんでした。メールアカウントの設定を確認し、メールボックスにフォルダーがあることを確認してください。
 No Images,画像なし
-No Kanban Board specified.,Kanban Boardが指定されていません。
+No Kanban Board specified.,カンバンボードが指定されていません。
 No Knowledge Base,ナレッジベースがありません
 No LDAP User found for email: {0},メールアドレスに該当するLDAPユーザーが見つかりません：{0}
 No Label,ラベルなし
@@ -5356,7 +5356,7 @@ No email addresses to invite,招待するメールアドレスがありません
 No extended thinking,拡張思考なし
 No failed log entries,失敗したログエントリはありません
 No fields are available from {0}.,{0}から利用できるフィールドはありません。
-"No fields found that can be used as a Kanban Column. Use the Customize Form to add a Custom Field of type ""Select"".",Kanban列として使用できるフィールドが見つかりません。「フォームのカスタマイズ」で「Select」タイプのCustom Fieldを追加してください。
+"No fields found that can be used as a Kanban Column. Use the Customize Form to add a Custom Field of type ""Select"".",カンバン列として使用できるフィールドが見つかりません。「フォームのカスタマイズ」で「Select」タイプのカスタムフィールドを追加してください。
 No fields match,一致するフィールドはありません
 No file attached,添付ファイルがありません
 No file content received,ファイルの内容を受信していません
@@ -5394,7 +5394,7 @@ No models yet,モデルはまだありません
 No models yet.,モデルはまだありません。
 No module,モジュールなし
 No more items to display,表示する項目がこれ以上ありません
-No naming series defined,Naming Seriesが定義されていません
+No naming series defined,採番シリーズが定義されていません
 "No need for symbols, digits, or uppercase letters.",記号・数字・大文字は必要ありません。
 No new Google Contacts synced.,同期された新しいGoogle Contactsはありません。
 No notifications configured,通知が設定されていません
@@ -5416,11 +5416,11 @@ No permission to read {0} {1},{0} {1}を読み取る権限がありません
 No permission to update {0} {1}.,{0} {1}を更新する権限がありません。
 No permission to {0} {1} {2},{1} {2}に対する{0}権限がありません
 No pinned document types.,ピン留めされたドキュメントタイプはありません。
-No pre-upgrade edits to standard workspaces were found.,アップグレード前の標準Workspaceへの編集は見つかりませんでした。
+No pre-upgrade edits to standard workspaces were found.,アップグレード前の標準ワークスペースへの編集は見つかりませんでした。
 No pre-upgrade layout edit is recorded for {0}.,{0}のアップグレード前のレイアウト編集は記録されていません。
 No preview data for this row,この行のプレビューデータはありません
 No printable fields,印刷可能なフィールドがありません
-No private workspaces yet,プライベートWorkspaceはまだありません
+No private workspaces yet,プライベートワークスペースはまだありません
 No problem. You can try it anytime from Desktop Settings.,問題ありません。デスクトップ設定からいつでもお試しいただけます。
 No providers found,プロバイダーが見つかりません
 No providers yet,プロバイダーはまだありません
@@ -5472,8 +5472,8 @@ No value,値なし
 No value to encode,エンコードする値がありません
 No values to show,表示する値がありません
 No warnings or mapping issues were found. You can continue to import.,警告やマッピングの問題は見つかりませんでした。インポートを続行できます。
-No workspaces found.,Workspaceが見つかりません。
-No workspaces in this module.,このモジュールにはWorkspaceがありません。
+No workspaces found.,ワークスペースが見つかりません。
+No workspaces in this module.,このモジュールにはワークスペースがありません。
 No {0},{0}はありません
 No {0} created,{0}はまだ作成されていません
 No {0} found,{0}が見つかりません
@@ -5541,7 +5541,7 @@ Not printed: no values for this record,印刷されません：このレコー�
 Not set,未設定
 Not something filters can express. Edit it below.,フィルターでは表現できない条件です。下で編集してください。
 Not yet overwritten,未上書き
-Not your workspace,自分のWorkspaceではありません
+Not your workspace,自分のワークスペースではありません
 Note Seen By,メモ既読者
 Note:,注意：
 Note: Changing the Page Name will break previous URL to this page.,注：ページ名を変更すると、このページへの以前のURLは使用できなくなります。
@@ -5593,10 +5593,10 @@ Notify if unreplied for (in mins),返信されていない場合に通知（分�
 Notify users with a popup when they log in,ユーザーがログインする際ポップアップで通知する
 Null = run as soon as possible. Used by waits and date/cron triggers.,空欄の場合はできるだけ早く実行します。待機、日付トリガー、Cronトリガーで使用されます。
 Number,番号
-Number Card,Number Card
-Number Card Link,Number Cardリンク
-Number Card Name,Number Card名
-Number Cards,Number Card
+Number Card,ナンバーカード
+Number Card Link,ナンバーカードリンク
+Number Card Name,ナンバーカード名
+Number Cards,ナンバーカード
 Number Format,数値形式
 Number of Backups,バックアップ数
 Number of Events,イベント数
@@ -5674,9 +5674,9 @@ Onboarding Step Map,オンボーディングステップマップ
 "Once you have set this, the users will only be able access documents (eg. Blog Post) where the link exists (eg. Blogger).",この設定を行うと、ユーザーはリンクが存在するドキュメント（例：ブログ記事）にのみアクセスできるようになります（例：Blogger）。
 One Last Step,最後のステップ
 One Time Password (OTP) Registration Code from {},{}からのワンタイムパスワード（OTP）登録コード
-"One entry on the dock. `link_type` says what kind of thing it opens, and each kind answers the two questions a click asks -- which page comes up and which shell comes up beside it -- in its own way. A `Sidebar` row *is* the shell: it selects that sidebar and opens its landing route. A `Workspace` row opens a page and derives its shell from the module that owns it. A `URL` row leaves the desk and has no shell at all. Every row also carries its own `icon` and `title`, so the rail reads the way its author wrote it -- blank at an upper layer means inherit. What a row points at *is* its identity, and none of it is stored: re-labelling cannot detach a row from itself, and re-pointing is not an edit but a different row. The same rows at all three layers -- the app's own dock, the site's arrangement and one person's -- told apart by the parent `Dock`, never by the row.",ドック上の1つの項目です。`link_type`は何を開くかを示し、種類ごとに、クリック時の2つの問い（どのページが表示されるか、その横にどのシェルが表示されるか）への答え方が異なります。`Sidebar`行はそれ自体がシェルで、そのサイドバーを選択して最初のルートを開きます。`Workspace`行はページを開き、そのページを所有するモジュールからシェルを決定します。`URL`行はデスクを離れ、シェルはありません。すべての行は独自の`icon`と`title`も持つため、レールは作成者が書いたとおりに表示されます。上位レイヤーで空欄の場合は継承を意味します。行が指す対象がその行の識別情報であり、保存はされません。ラベルを変更しても行は切り離されず、指す対象を変更することは編集ではなく別の行になります。3つのレイヤー（アプリ自身のドック、サイトによる並び替え、個人による並び替え）で同じ行を使い、行ではなく親の`Dock`で区別します。
+"One entry on the dock. `link_type` says what kind of thing it opens, and each kind answers the two questions a click asks -- which page comes up and which shell comes up beside it -- in its own way. A `Sidebar` row *is* the shell: it selects that sidebar and opens its landing route. A `Workspace` row opens a page and derives its shell from the module that owns it. A `URL` row leaves the desk and has no shell at all. Every row also carries its own `icon` and `title`, so the rail reads the way its author wrote it -- blank at an upper layer means inherit. What a row points at *is* its identity, and none of it is stored: re-labelling cannot detach a row from itself, and re-pointing is not an edit but a different row. The same rows at all three layers -- the app's own dock, the site's arrangement and one person's -- told apart by the parent `Dock`, never by the row.",ドック上の1つの項目です。`link_type`は何を開くかを示し、種類ごとに、クリック時の2つの問い（どのページが表示されるか、その横にどのシェルが表示されるか）への答え方が異なります。`Sidebar`行はそれ自体がシェルで、そのサイドバーを選択して最初のルートを開きます。`ワークスペース`行はページを開き、そのページを所有するモジュールからシェルを決定します。`URL`行はデスクを離れ、シェルはありません。すべての行は独自の`icon`と`title`も持つため、レールは作成者が書いたとおりに表示されます。上位レイヤーで空欄の場合は継承を意味します。行が指す対象がその行の識別情報であり、保存はされません。ラベルを変更しても行は切り離されず、指す対象を変更することは編集ではなく別の行になります。3つのレイヤー（アプリ自身のドック、サイトによる並び替え、個人による並び替え）で同じ行を使い、行ではなく親の`Dock`で区別します。
 One filter,フィルター1件
-"One layer of one app's dock. Three of them share this table, told apart by `app`, `user` and `standard`: the app's own dock, which an app ships as an exported document and a developer authors; the site's arrangement of it, curated by a Workspace Manager and applying to everyone; and one person's own, applied last and winning. A dock belongs to an app, so arranging ERPNext's rail does not touch frappe's -- and a layer is addressed by app plus user rather than by user alone. Same shape at all three, because the rows are identical and the parent is what says whose they are; see `Custom Sidebar`, which layers a sidebar the same way in a table of its own.",1つのアプリのドックの1レイヤーです。3つのレイヤーがこのテーブルを共有し、`app`、`user`、`standard`で区別されます。アプリ自身のドック（アプリがエクスポート済みドキュメントとして同梱し、開発者が作成）、サイトによる並び替え（Workspaceマネージャーが管理し、全員に適用）、個人による並び替え（最後に適用され、優先）です。ドックはアプリに属するため、ERPNextのレールを並べ替えてもfrappeのレールには影響しません。レイヤーはユーザー単独ではなく、アプリとユーザーの組み合わせで指定します。行は同一で、親が誰のものかを示すため、3つのレイヤーとも同じ形です。独自のテーブルで同様にサイドバーをレイヤー化している`Custom Sidebar`も参照してください。
+"One layer of one app's dock. Three of them share this table, told apart by `app`, `user` and `standard`: the app's own dock, which an app ships as an exported document and a developer authors; the site's arrangement of it, curated by a Workspace Manager and applying to everyone; and one person's own, applied last and winning. A dock belongs to an app, so arranging ERPNext's rail does not touch frappe's -- and a layer is addressed by app plus user rather than by user alone. Same shape at all three, because the rows are identical and the parent is what says whose they are; see `Custom Sidebar`, which layers a sidebar the same way in a table of its own.",1つのアプリのドックの1レイヤーです。3つのレイヤーがこのテーブルを共有し、`app`、`user`、`standard`で区別されます。アプリ自身のドック（アプリがエクスポート済みドキュメントとして同梱し、開発者が作成）、サイトによる並び替え（ワークスペースマネージャーが管理し、全員に適用）、個人による並び替え（最後に適用され、優先）です。ドックはアプリに属するため、ERPNextのレールを並べ替えてもfrappeのレールには影響しません。レイヤーはユーザー単独ではなく、アプリとユーザーの組み合わせで指定します。行は同一で、親が誰のものかを示すため、3つのレイヤーとも同じ形です。独自のテーブルで同様にサイドバーをレイヤー化している`Custom Sidebar`も参照してください。
 One line on what this covers and when to use it.,対象範囲と使用タイミングを1行で記述してください。
 One line: extra values show as +N,1行：超過した値は+Nと表示
 One of,いずれか
@@ -5698,10 +5698,10 @@ Only Custom Modules can be renamed.,名前を変更できるのはカスタム�
 Only Options allowed for Data field are:,データフィールドに許可されているオプションは次のとおりです：
 Only Send Records Updated in Last X Hours,直近のX時間内に更新されたレコードのみを送信
 Only System Managers can make this file public.,このファイルを公開できるのはシステムマネージャーのみです。
-Only Workspace Manager can edit public workspaces,公開Workspaceを編集できるのはWorkspaceマネージャーのみです。
+Only Workspace Manager can edit public workspaces,公開ワークスペースを編集できるのはワークスペースマネージャーのみです。
 Only a Page item has a route inside it. {0} links a {1}.,ルートを持てるのはページ項目のみです。{0}は{1}にリンクしています。
 Only a System Manager can write a script step,スクリプトステップを作成できるのはシステム管理者のみです。
-Only a new Kanban Board can be made standard,標準にできるのは新しいKanban Boardのみです
+Only a new Kanban Board can be made standard,標準にできるのは新しいカンバンボードのみです
 Only a new list layout can be made standard,標準にできるのは新しい一覧レイアウトのみです
 Only allow System Managers to upload public files,システムマネージャーのみに公開ファイルのアップロードを許可
 Only allowed to export customizations in developer mode,カスタマイズのエクスポートは開発者モードでのみ許可されています。
@@ -5720,12 +5720,12 @@ Only one {0} can be set as primary.,主要に設定できる{0}は1つだけで�
 Only own,自分のもののみ
 Only pending invitations can be resent,再送信できるのは保留中の招待のみです
 Only people you add,追加したユーザーのみ
-Only reports of type Report Builder can be deleted,削除できるのはReport Builderタイプのレポートのみです
-Only reports of type Report Builder can be edited,編集できるのはReport Builderタイプのレポートのみです
+Only reports of type Report Builder can be deleted,削除できるのはレポートビルダータイプのレポートのみです
+Only reports of type Report Builder can be edited,編集できるのはレポートビルダータイプのレポートのみです
 Only run when,実行条件
 "Only run when this is true, for example doc.status == ""Open"". A multi-line condition must set result to True or False.","この条件がtrueの場合のみ実行します（例：doc.status == ""Open""）。複数行の条件では、resultにTrueまたはFalseを設定する必要があります。"
 Only show and accept records allowed by the user's User Permissions.,ユーザーのユーザー権限で許可されたレコードのみを表示・受け付けます。
-Only standard (app-shipped) workspaces can be customized.,カスタマイズできるのは標準（アプリ提供）Workspaceのみです。
+Only standard (app-shipped) workspaces can be customized.,カスタマイズできるのは標準（アプリ提供）ワークスペースのみです。
 Only standard DocTypes are allowed to be customized from Customize Form.,標準のDocTypeだけがフォームのカスタマイズからカスタマイズできます。
 Only the Administrator can delete a standard DocType.,標準DocTypeを削除できるのは管理者（Administrator）のみです。
 Only the assignee can complete this to-do.,このToDoを完了できるのは担当者のみです。
@@ -5776,10 +5776,10 @@ Open template,テンプレートを開く
 Open the Desk,Deskを開く
 Open the app dock,アプリドックを開く
 Open the sign-in page,サインインページを開く
-"Open this board in the new Kanban experience. When off, the classic Kanban is used. Same List / Kanban route either way.",このボードを新しいKanbanで開きます。オフの場合はクラシックKanbanが使用されます。いずれの場合も一覧/Kanbanのルートは同じです。
+"Open this board in the new Kanban experience. When off, the classic Kanban is used. Same List / Kanban route either way.",このボードを新しいカンバンで開きます。オフの場合はクラシックカンバンが使用されます。いずれの場合も一覧/カンバンのルートは同じです。
 Open your authentication app on your mobile phone.,携帯電話で認証アプリを開きます。
 Open {0} (Security > API controls > Manage Third-Party App Access),{0}を開く（セキュリティ > APIの制御 > サードパーティ製アプリのアクセスを管理）
-Open {0} Workspace,{0} Workspaceを開く
+Open {0} Workspace,{0}ワークスペースを開く
 OpenAI-compatible endpoint,OpenAI互換エンドポイント
 OpenID Configuration,OpenID設定
 OpenID Configuration fetched successfully!,OpenID設定を取得しました。
@@ -5845,7 +5845,7 @@ Output Alias,出力エイリアス
 Overflow (hover +4 to see everyone),オーバーフロー（+4にポインターを重ねると全員を表示）
 Override Sidebar Position,サイドバー位置を上書き
 Override the agent's default model for this conversation. Empty falls back to the agent's model.,この会話でのエージェントのデフォルトモデルを上書きします。空欄の場合はエージェントのモデルを使用します。
-"Override whether the standard workspace is shown. ""Inherit"" keeps the app-shipped value.",標準Workspaceを表示するかどうかを上書きします。「継承」の場合はアプリ提供の値を維持します。
+"Override whether the standard workspace is shown. ""Inherit"" keeps the app-shipped value.",標準ワークスペースを表示するかどうかを上書きします。「継承」の場合はアプリ提供の値を維持します。
 Overrides,上書き
 Overrides the dock label for this module.,このモジュールのドックラベルを上書きします。
 Overwritten,上書き済み
@@ -5920,7 +5920,7 @@ Parameters,パラメーター
 Parent,親
 Parent DocType,親DocType
 Parent Document Type,親ドキュメントタイプ
-Parent Document Type is required to create a number card,Number Cardを作成するには親ドキュメントタイプが必要です
+Parent Document Type is required to create a number card,ナンバーカードを作成するには親ドキュメントタイプが必要です
 Parent Element Selector,親要素セレクター
 Parent Field,親フィールド
 Parent Field (Tree),親フィールド（ツリー）
@@ -5932,7 +5932,7 @@ Parent Page,親ページ
 Parent Step,親ステップ
 Parent Step Branch,親ステップの分岐
 Parent Table,親テーブル
-Parent document type is required to create a dashboard chart,Dashboard Chartを作成するには親ドキュメントタイプが必要です
+Parent document type is required to create a dashboard chart,ダッシュボードチャートを作成するには親ドキュメントタイプが必要です
 Parent is the name of the document to which the data will get added to.,Parentは、データが追加されるドキュメントの名前です。
 Parent {0} not found in file,親{0}がファイル内に見つかりません
 Parent-to-child or child-to-different-child grouping is not allowed.,親から子、または子から別の子へのグループ化はできません。
@@ -6088,7 +6088,7 @@ Please Set Chart,チャートを設定してください
 Please Update SMS Settings,SMS設定を更新してください
 Please add a subject to your email,メールに件名を追加してください。
 Please add a valid comment.,有効なコメントを追加してください。
-Please add at least one naming series.,Naming Seriesを少なくとも1つ追加してください。
+Please add at least one naming series.,採番シリーズを少なくとも1つ追加してください。
 Please adjust filters to include some data,データが含まれるようにフィルターを調整してください
 "Please allow Frappe to access Gmail for our team (one-time, about 2 minutes):",チームのためにFrappeによるGmailへのアクセスを許可してください（初回のみ、約2分）：
 Please ask your administrator to verify your sign-up,サインアップの確認を管理者に依頼してください
@@ -6097,7 +6097,7 @@ Please attach an image file to set HTML for Footer.,フッターのHTMLを設定
 Please attach an image file to set HTML for Letter Head.,レターヘッドのHTMLを設定するには、画像ファイルを添付してください。
 Please attach an import file or provide a Google Sheets URL.,インポートファイルを添付するか、Google SheetsのURLを入力してください。
 Please attach the package,パッケージを添付してください
-Please check the filter values set for Dashboard Chart: {},Dashboard Chartに設定されているフィルター値を確認してください：{}
+Please check the filter values set for Dashboard Chart: {},ダッシュボードチャートに設定されているフィルター値を確認してください：{}
 "Please check the value of ""Fetch From"" set for field {0}",フィールド{0}に設定されている「取得元（Fetch From）」の値を確認してください。
 Please check your email for verification,確認メールをご確認ください
 Please check your email login credentials.,メールのログイン認証情報を確認してください。
@@ -6348,7 +6348,7 @@ Providers and their models.,プロバイダーとそのモデルです。
 Public Files (MB),公開ファイル（MB）
 Public Files Backup:,公開ファイルのバックアップ：
 Public Policy URL must start with https://,公開ポリシーのURLはhttps://で始まる必要があります
-Published Web Forms,公開済みWeb Form
+Published Web Forms,公開済みWebフォーム
 Published Web Pages,公開済みWebページ
 Published version,公開済みバージョン
 Publishing Dates,公開期間
@@ -6628,7 +6628,7 @@ Removed from global search,グローバル検索から削除しました
 Rename Entry,エントリ名を変更
 Rename Fieldname,フィールド名の変更
 Rename chat,チャット名を変更
-Rename workspace,Workspace名を変更
+Rename workspace,ワークスペース名を変更
 Rename {0},{0}の名前を変更
 Renamed,名前を変更しました
 "Renamed files and replaced code in controllers, please check!",ファイルの名前を変更し、コントローラー内のコードを置き換えました。確認してください。
@@ -6666,7 +6666,7 @@ Reply to {0},{0}に返信
 Reply-To Addresses,Reply-Toアドレス
 Reply-To Addresses still include {0}. Change it to {1} as well?,Reply-Toアドレスにまだ{0}が含まれています。これも{1}に変更しますか？
 Report,レポート
-Report Builder,Report Builder
+Report Builder,レポートビルダー
 Report Column,レポート列
 Report Description,レポートの説明
 Report Document Error,レポートドキュメントのエラー
@@ -6676,7 +6676,7 @@ Report Hide,レポート非表示
 Report Information,レポート情報
 Report Manager,レポートマネージャー
 Report Name,レポート名
-"Report Name, Report Field and Fucntion are required to create a number card",Number Cardを作成するには、レポート名、レポートフィールド、関数が必要です
+"Report Name, Report Field and Fucntion are required to create a number card",ナンバーカードを作成するには、レポート名、レポートフィールド、関数が必要です
 Report Print,レポート印刷
 Report Ref DocType,レポート参照DocType
 Report Reference Doctype,レポート参照DocType
@@ -6722,7 +6722,7 @@ Request failed,リクエストに失敗しました
 Request for Account Deletion,アカウント削除のリクエスト
 Request read receipts for outgoing emails,送信メールの開封確認を要求
 Request to your server failed.,サーバーへのリクエストに失敗しました。
-Request via Web Form,Web Formで依頼
+Request via Web Form,Webフォームで依頼
 Requested Numbers,要求された番号
 Requests to internal network addresses are not permitted,内部ネットワークアドレスへのリクエストは許可されていません。
 Require Trusted Certificate,信頼済み証明書を要求
@@ -6770,8 +6770,8 @@ Response Headers,レスポンスヘッダー
 Response Type,応答タイプ
 Rest of the day,本日中
 Restore Original Permissions,元の権限に復元
-Restore Workspace,Workspaceの復元
-Restore Workspace Edits,Workspaceの編集を復元
+Restore Workspace,ワークスペースの復元
+Restore Workspace Edits,ワークスペースの編集を復元
 Restore again,再度復元
 Restore classic layout,クラシックレイアウトを復元
 "Restore the pre-upgrade layout of <b>{0}</b>? The layout becomes a site customization, so later layout changes from the app will not show until it is reset to standard.",<b>{0}</b>のアップグレード前のレイアウトを復元しますか？レイアウトはサイトのカスタマイズとなるため、標準にリセットするまで、以降のアプリによるレイアウト変更は表示されません。
@@ -6868,7 +6868,7 @@ Row #,行番号
 Row # {0}: Non administrator user can not set the role {1} to the custom doctype,{0}行目：管理者以外のユーザーはカスタムDocTypeにロール{1}を設定できません
 Row #{0},{0}行目
 Row #{0}:,{0}行目：
-"Row #{0}: a dock entry opens a Sidebar, a Workspace or a web address, not a {1}.",{0}行目：ドック項目で開けるのはサイドバー、Workspace、またはWebアドレスで、{1}は開けません。
+"Row #{0}: a dock entry opens a Sidebar, a Workspace or a web address, not a {1}.",{0}行目：ドック項目で開けるのはサイドバー、ワークスペース、またはWebアドレスで、{1}は開けません。
 Row #{0}: an entry on this dock needs an icon and a title of its own.,{0}行目：このドックの項目には独自のアイコンとタイトルが必要です。
 Row #{}: Fieldname is required,{}行目：フィールド名は必須です
 Row Actions,行のアクション
@@ -7175,7 +7175,7 @@ Select Filters,フィルターを選択
 Select Google Calendar to which event should be synced.,イベントを同期するGoogle Calendarを選択します。
 Select Google Contacts to which contact should be synced.,連絡先の同期先となるGoogle Contactsを選択してください。
 Select Group By...,グループ化を選択…
-Select Kanban,Kanbanを選択
+Select Kanban,カンバンを選択
 Select Language,言語を選択
 Select List View,一覧ビューを選択
 Select Mandatory,必須項目を選択
@@ -7191,7 +7191,7 @@ Select Transaction,取引を選択
 "Select Trusted and click Continue, then click Finish on the review screen",「信頼できる」を選択して「続行」をクリックし、確認画面で「完了」をクリックしてください
 "Select Trusted and click Continue, then click Finish on the review screen.",「信頼できる」を選択して「続行」をクリックし、確認画面で「完了」をクリックしてください。
 Select Workflow,ワークフローを選択
-Select Workspace,Workspaceを選択
+Select Workspace,ワークスペースを選択
 Select a Brand Image first.,先にブランド画像を選択してください。
 Select a Document Type to add field rules.,フィールドルールを追加するには、ドキュメントタイプを選択してください。
 Select a Document Type to upload a file or Google Sheet.,ファイルまたはGoogle Sheetsをアップロードするには、ドキュメントタイプを選択してください。
@@ -7358,7 +7358,7 @@ Set Dynamic Filters,動的フィルターを設定する
 Set Filters,フィルターを設定
 Set Filters for {0},{0}のフィルターを設定
 Set Level,レベルを設定
-Set Naming Series options on your transactions.,取引のNaming Seriesのオプションを設定します。
+Set Naming Series options on your transactions.,取引の採番シリーズのオプションを設定します。
 Set New Password,新しいパスワードを設定
 Set Number of Backups,バックアップ数を設定
 Set Password,パスワードを設定
@@ -7471,7 +7471,7 @@ Set the filters and generate a new one.,フィルターを設定して、新し�
 	""fieldtype"": ""Currency"",
 	""route_options"": {""from_date"": ""2023-05-23""},
 	""route"": [""query-report"", ""Permitted Documents For User""]
-}</code></pre>","Number Cardのデータを次の形式で返すホワイトリスト登録済み関数のパスを設定します：
+}</code></pre>","ナンバーカードのデータを次の形式で返すホワイトリスト登録済み関数のパスを設定します：
 
 <pre class=""small text-muted""><code>
 {
@@ -7488,7 +7488,7 @@ Set the filters and generate a new one.,フィルターを設定して、新し�
  ""fieldtype"": ""Currency"",
  ""route_options"": {""from_date"": ""2023-05-23""},
  ""route"": [""query-report"", ""Permitted Documents For User""]
-}</code></pre>","Number Cardのデータを次の形式で返すホワイトリスト登録済み関数のパスを設定します：
+}</code></pre>","ナンバーカードのデータを次の形式で返すホワイトリスト登録済み関数のパスを設定します：
 
 <pre class=""small text-muted""><code>
 {
@@ -7526,7 +7526,7 @@ Setup Approval Workflows,承認ワークフローの設定
 Setup Auto Email,自動メールを設定
 Setup Complete,セットアップ完了
 Setup Limited Access for a User,ユーザーのアクセス制限の設定
-Setup Naming Series,Naming Seriesの設定
+Setup Naming Series,採番シリーズの設定
 Setup Series for transactions,取引のシリーズ設定
 Setup Wizard,セットアップウィザード
 Setup a multi-step workflow for {0}.,{0}の多段階ワークフローを設定します。
@@ -7685,7 +7685,7 @@ Sidebar Menu,サイドバーメニュー
 Sidebar Moved,サイドバーが移動されました
 Sidebar Position,サイドバー位置
 Sidebar and Comments,サイドバーとコメント
-"Sidebar intent for a module, at either of the two layers a site has. `user` is what tells them apart: blank is the site layer, curated by a Workspace Manager and applying to everyone; a user's name is that person's own arrangement, which is applied on top and wins. The `Custom *` prefix elsewhere in this repo means site-owned override of app-shipped content, and this doctype knowingly overloads it: with the layers structurally identical there is nothing to gain from a second doctype, and `user` makes the layer unambiguous at a glance. Do not ""fix"" this by splitting it.",モジュールのサイドバー設定です。サイトには2つのレイヤーがあり、`user`で区別します。空欄はサイトレイヤーで、Workspaceマネージャーが管理し、全員に適用されます。ユーザー名が入っている場合はそのユーザー自身の並び順で、サイトレイヤーの上に適用されて優先されます。このリポジトリでは`Custom *`接頭辞はアプリ提供コンテンツに対するサイト側の上書きを意味しますが、このDocTypeは意図的にこれを流用しています。2つのレイヤーは構造的に同一なので2つ目のDocTypeを作る利点はなく、`user`によってレイヤーが一目で分かります。これを分割して「修正」しないでください。
+"Sidebar intent for a module, at either of the two layers a site has. `user` is what tells them apart: blank is the site layer, curated by a Workspace Manager and applying to everyone; a user's name is that person's own arrangement, which is applied on top and wins. The `Custom *` prefix elsewhere in this repo means site-owned override of app-shipped content, and this doctype knowingly overloads it: with the layers structurally identical there is nothing to gain from a second doctype, and `user` makes the layer unambiguous at a glance. Do not ""fix"" this by splitting it.",モジュールのサイドバー設定です。サイトには2つのレイヤーがあり、`user`で区別します。空欄はサイトレイヤーで、ワークスペースマネージャーが管理し、全員に適用されます。ユーザー名が入っている場合はそのユーザー自身の並び順で、サイトレイヤーの上に適用されて優先されます。このリポジトリでは`Custom *`接頭辞はアプリ提供コンテンツに対するサイト側の上書きを意味しますが、このDocTypeは意図的にこれを流用しています。2つのレイヤーは構造的に同一なので2つ目のDocTypeを作る利点はなく、`user`によってレイヤーが一目で分かります。これを分割して「修正」しないでください。
 Sidebar is no longer shipped with {0},サイドバーは{0}に含めて提供されなくなりました
 Sidebar reset for everyone,全員のサイドバーをリセットしました
 Sidebar reset to the site's,サイドバーをサイト全体の配置にリセットしました
@@ -7823,7 +7823,7 @@ Spam,スパム
 SparkPost,SparkPost
 Spawns actions in a background job,バックグラウンドジョブでアクションを実行します。
 Special Characters are not allowed,特殊文字は使用できません
-"Special Characters except '-', '#', '.', '/', '{{' and '}}' not allowed in naming series {0}","'-', '#', '.', '/', '{{' and '}}'以外の特殊文字は、Naming Series {0}では使用できません。"
+"Special Characters except '-', '#', '.', '/', '{{' and '}}' not allowed in naming series {0}","'-', '#', '.', '/', '{{' and '}}'以外の特殊文字は、採番シリーズ{0}では使用できません。"
 "Specify a custom timeout, default timeout is 1500 seconds",カスタムのタイムアウトを指定します。デフォルトのタイムアウトは1500秒です
 "Specify the domains or origins that are permitted to embed this form. Enter one domain per line (e.g., https://example.com). If no domains are specified, the form can only be embedded on the same origin.",このフォームの埋め込みを許可するドメインまたはオリジンを指定します。1行に1つのドメインを入力します（例：https://example.com）。ドメインを指定しない場合、フォームは同じオリジンにのみ埋め込むことができます。
 Splash Image,スプラッシュ画像
@@ -7842,8 +7842,8 @@ Stale Running Minutes,実行中停滞の判定時間（分）
 Standard DocType Settings Map can only be changed in Developer Mode.,標準のDocType設定マップは開発者モードでのみ変更できます。
 Standard DocType can not be deleted.,標準DocTypeは削除できません。
 "Standard DocType cannot have default print format, use Customize Form",標準DocTypeにはデフォルトの印刷フォーマットを設定できません。フォームのカスタマイズを使用してください
-Standard Kanban Boards can only be changed in developer mode,標準のKanban Boardは開発者モードでのみ変更できます
-Standard Kanban Boards can only be deleted in developer mode,標準のKanban Boardは開発者モードでのみ削除できます
+Standard Kanban Boards can only be changed in developer mode,標準のカンバンボードは開発者モードでのみ変更できます
+Standard Kanban Boards can only be deleted in developer mode,標準のカンバンボードは開発者モードでのみ削除できます
 Standard Not Set,標準が設定されていません
 Standard Permissions,標準権限
 Standard Print Format cannot be updated,標準の印刷フォーマットは更新できません。
@@ -7852,7 +7852,7 @@ Standard Report,標準レポート
 Standard Reports cannot be deleted,標準レポートは削除できません
 Standard Reports cannot be edited,標準レポートは編集できません
 Standard Sidebar Menu,標準サイドバーメニュー
-"Standard Web Forms can not be modified, duplicate the Web Form instead.",標準Web Formは変更できません。代わりにWeb Formを複製してください。
+"Standard Web Forms can not be modified, duplicate the Web Form instead.",標準Webフォームは変更できません。代わりにWebフォームを複製してください。
 Standard apps can only be edited in developer mode.,標準アプリは開発者モードでのみ編集できます。
 Standard is used when no default is set,デフォルトが設定されていない場合は「標準」が使用されます。
 Standard list layout {0} already exists with a similar name,似た名前の標準一覧レイアウト{0}がすでに存在します
@@ -7867,8 +7867,8 @@ Standard rich text editor with controls,コントロール付きの標準リッ�
 Standard roles cannot be disabled,標準ロールは無効にできません
 Standard roles cannot be renamed,標準ロールの名前は変更できません
 Standard user type {0} can not be deleted.,標準ユーザータイプ{0}は削除できません。
-Standard workspaces can't be edited directly. Your changes are saved as a customization.,標準Workspaceは直接編集できません。変更内容はカスタマイズとして保存されます。
-Standard workspaces cannot be deleted. Reset to standard instead.,標準Workspaceは削除できません。代わりに標準にリセットしてください。
+Standard workspaces can't be edited directly. Your changes are saved as a customization.,標準ワークスペースは直接編集できません。変更内容はカスタマイズとして保存されます。
+Standard workspaces cannot be deleted. Reset to standard instead.,標準ワークスペースは削除できません。代わりに標準にリセットしてください。
 Start Closed,折りたたんだ状態で開始
 Start Date Field,開始日フィールド
 Start Recording,記録を開始
@@ -8295,7 +8295,7 @@ The linked documents will be deleted in the background along with {0}. You will 
 "The meta image is unique image representing the content of the page. Images for this Card should be at least 280px in width, and at least 150px in height.",メタ画像は、ページのコンテンツを表す一意の画像です。このカードの画像は、幅が280ピクセル以上、高さが150ピクセル以上である必要があります。
 "The module this row is exported to and imported from. Its app decides which sidebars may add the type: Frappe's types go everywhere, another app's only to that app's sidebars.",この行のエクスポート先およびインポート元のモジュールです。モジュールのアプリによって、このタイプを追加できるサイドバーが決まります。Frappeのタイプはすべてのサイドバーに、その他のアプリのタイプはそのアプリのサイドバーにのみ追加できます。
 "The module this sidebar belongs to. Neither required nor unique: one module may own several sidebars, and which of them answers for the module itself is decided by the name -- the one called after the module -- rather than by a column here. May also be blank, which means the sidebar belongs to its app rather than to any one of the app's modules; such a sidebar is exported to the app's own folder and says which app in `app`.",このサイドバーが属するモジュールです。必須でも一意でもありません。1つのモジュールが複数のサイドバーを持つことができ、そのうちどれがモジュール自体を表すかは、ここの列ではなく名前（モジュール名と同じ名前のもの）で決まります。空欄も可能で、その場合サイドバーはアプリのいずれかのモジュールではなくアプリ自体に属します。このようなサイドバーはアプリ自体のフォルダーにエクスポートされ、どのアプリかは`app`に示されます。
-The module this workspace belongs to. Decides which module's dock entry and sidebar it appears under.,このWorkspaceが属するモジュールです。どのモジュールのドック項目とサイドバーに表示されるかを決定します。
+The module this workspace belongs to. Decides which module's dock entry and sidebar it appears under.,このワークスペースが属するモジュールです。どのモジュールのドック項目とサイドバーに表示されるかを決定します。
 The name that will appear in Google Calendar,Google Calendarに表示される名前です。
 The next generated name continues after this number.,次に生成される名前は、この番号の続きから採番されます。
 The next tour will start from where the user left off.,次回のツアーは、ユーザーが中断したところから開始されます。
@@ -8331,14 +8331,14 @@ The session's agent is disabled.,セッションのエージェントは無効�
 The session's owner is disabled.,セッションの所有者は無効になっています。
 The sidebar as this arrangement leaves it.,この配置を適用した後のサイドバーです。
 The sidebar this layer changes. Blank on layers stored before layers were keyed by sidebar: those apply to every sidebar of their module that has no layer of its own.,このレイヤーが変更するサイドバーです。レイヤーがサイドバー単位で管理されるようになる前に保存されたレイヤーでは空欄です。そのようなレイヤーは、独自のレイヤーを持たないそのモジュールのすべてのサイドバーに適用されます。
-"The site's editor.js block layout for this workspace, shown verbatim. Once set, the app's later changes to this workspace's layout stop reaching the site; roles, icon and visibility keep updating. Managed by the workspace editor.",このWorkspaceに対するサイトのeditor.jsブロックレイアウトで、そのまま表示されます。設定すると、以後アプリ側でこのWorkspaceのレイアウトが変更されてもサイトには反映されなくなります。ロール、アイコン、表示/非表示は引き続き更新されます。Workspaceエディターで管理されます。
+"The site's editor.js block layout for this workspace, shown verbatim. Once set, the app's later changes to this workspace's layout stop reaching the site; roles, icon and visibility keep updating. Managed by the workspace editor.",このワークスペースに対するサイトのeditor.jsブロックレイアウトで、そのまま表示されます。設定すると、以後アプリ側でこのワークスペースのレイアウトが変更されてもサイトには反映されなくなります。ロール、アイコン、表示/非表示は引き続き更新されます。ワークスペースエディターで管理されます。
 The size of the chat's text. The rest of Flow scales with it.,チャットの文字サイズです。Flowの他の部分もこれに合わせて拡大縮小されます。
 The step condition that skipped this step.,このステップをスキップさせたステップ条件です。
 The steps to follow.,実行する手順です。
 The system is being updated. Please refresh again after a few moments.,システムを更新中です。しばらくしてから再度更新してください。
 The system provides many pre-defined roles. You can add new roles to set finer permissions.,このシステムには多くの定義済みロールが用意されています。新しいロールを追加して、より細かく権限を設定できます。
 The target page does not belong to the selected app.,対象ページは選択したアプリに属していません。
-The title of a standard workspace is managed by the app.,標準Workspaceのタイトルはアプリによって管理されます。
+The title of a standard workspace is managed by the app.,標準ワークスペースのタイトルはアプリによって管理されます。
 The tool did not run: it waited too long for a background worker.,ツールは実行されませんでした：バックグラウンドワーカーの待機時間が長すぎました。
 The user can create a new Item but cannot edit existing items.,ユーザーは新しい品目を作成できますが、既存の品目は編集できません。
 The user can delete Draft / Cancelled documents.,ユーザーは下書き/取消済みのドキュメントを削除できます。
@@ -8351,11 +8351,11 @@ The user can view Sales Invoices but cannot modify any field values in them.,ユ
 "The user entered nothing, so nothing was saved.",ユーザーが何も入力しなかったため、何も保存されませんでした。
 "The value of the field {0} is too long in the {1} document. To resolve this issue, please reduce the value length or change the {0} field Type to Long Text using customize form, and then try again.",{1}ドキュメントのフィールド{0}の値が長すぎます。この問題を解決するには、値を短くするか、「フォームのカスタマイズ」で{0}フィールドのタイプをLong Textに変更してから、再度お試しください。
 The value you pasted was {0} characters long. Max allowed characters is {1}.,貼り付けた値は{0}文字です。入力できる最大文字数は{1}文字です。
-"The web form skips these pages, because they have no visible fields: {0}",表示可能なフィールドがないため、Web Formでは次のページがスキップされます：{0}
+"The web form skips these pages, because they have no visible fields: {0}",表示可能なフィールドがないため、Webフォームでは次のページがスキップされます：{0}
 The webhook will be triggered if this expression is true,この式がtrueの場合、webhookがトリガーされます
 The weight of the chat's text.,チャットの文字の太さです。
-The workspace list may not load. Please refresh the page.,Workspace一覧を読み込めない可能性があります。ページを再読み込みしてください。
-The workspace's place in the sidebar is not restored.,サイドバー内のWorkspaceの位置は復元されません。
+The workspace list may not load. Please refresh the page.,ワークスペース一覧を読み込めない可能性があります。ページを再読み込みしてください。
+The workspace's place in the sidebar is not restored.,サイドバー内のワークスペースの位置は復元されません。
 The {0} agent is missing. Create a Flow Model first to auto-provision it.,{0}エージェントがありません。自動作成するには、先にFlowモデルを作成してください。
 The {0} is already on auto repeat {1},{0}はすでに自動繰り返し{1}に設定されています。
 Theme Changed,テーマを変更しました
@@ -8370,7 +8370,7 @@ There are no rows to import in this file.,このファイルにはインポー�
 There are no upcoming events for you.,予定されているイベントはありません。
 "There are no {0} for this {1}, why don't you start one!",この{1}には{0}がありません。最初の投稿をしてみましょう！
 There are {0} with the same filters already in the queue:,同じフィルターを持つ{0}がすでにキューにあります：
-There can be only 10 pages in a Web Form,Web Formのページは最大10ページです
+There can be only 10 pages in a Web Form,Webフォームのページは最大10ページです
 There can be only one Fold in a form,フォームには折りたたみを1つしか配置できません
 There is already a section called {0}.,{0}という名前のセクションはすでに存在します。
 There is an error in your Address Template {0},住所テンプレート{0}にエラーがあります。
@@ -8404,10 +8404,10 @@ Third Party Apps,サードパーティアプリ
 Third Party Authentication,第三者認証
 This Currency is disabled. Enable to use in transactions,この通貨は無効になっています。取引で使用するには有効にしてください
 This DocType is deprecated and may be removed in a future release,このDocTypeは非推奨であり、今後のリリースで削除される可能性があります
-This Kanban Board will be private,このKanban Boardは、プライベートになります
+This Kanban Board will be private,このカンバンボードは、プライベートになります
 This PDF cannot be uploaded as it contains unsafe content.,このPDFには安全でないコンテンツが含まれているため、アップロードできません。
-This Web Form Request has already been used,このWeb Formリクエストはすでに使用されています
-This Web Form Request has expired,このWeb Formリクエストは有効期限が切れています
+This Web Form Request has already been used,このWebフォームリクエストはすでに使用されています
+This Web Form Request has expired,このWebフォームリクエストは有効期限が切れています
 This action does not support the selected trigger,このアクションは選択されたトリガーをサポートしていません。
 This action is irreversible. Do you wish to continue?,この操作は元に戻せません。続行しますか？
 This action is only allowed for {},この操作は{}にのみ許可されています
@@ -8494,7 +8494,7 @@ This is an automatically generated reply,これは自動的に生成された返
 "This is now deprecated, please use the `indexing_refresh_token_secret` field instead.",この項目は非推奨です。代わりに`indexing_refresh_token_secret`フィールドを使用してください。
 This is similar to a commonly used password.,これは、一般的に使用されるパスワードに似ています。
 This is the number of the last created transaction with this prefix,この接頭辞が付いた最新の取引番号です
-This label is already used by another {0} in this workspace.,このラベルは、このWorkspaceの別の{0}ですでに使用されています。
+This label is already used by another {0} in this workspace.,このラベルは、このワークスペースの別の{0}ですでに使用されています。
 This link has already been activated for verification.,このリンクは確認のために既に有効化されています。
 This link is invalid or expired. Please make sure you have pasted correctly.,このリンクは無効または期限切れです。正しく貼り付けられていることを確認してください
 This mailbox can't send email from other apps. Please use a work mailbox.,このメールボックスでは他のアプリからメールを送信できません。職場のメールボックスを使用してください。
@@ -8516,7 +8516,7 @@ This request has not yet been approved by the user.,このリクエストはま�
 This restores the classic layout backup and discards the converted layout. Continue?,クラシックレイアウトのバックアップを復元し、変換後のレイアウトを破棄します。続行しますか？
 This role does not have access to any pages.,このロールはどのページにもアクセスできません。
 This role does not have access to any reports.,このロールはどのレポートにもアクセスできません。
-This role does not have access to any workspaces.,このロールはどのWorkspaceにもアクセスできません。
+This role does not have access to any workspaces.,このロールはどのワークスペースにもアクセスできません。
 "This row *is* the entry, rather than an opinion about one a lower layer holds. Stored rather than inferred from the row carrying a body: under partial opinions a reference may carry an icon and no title, so body-presence stops telling the two apart -- and a reference to a row the app has since deleted would resurrect as a label-less button.",この行は下位レイヤーの項目に対する指定ではなく、それ自体が項目です。行が本体を持つかどうかから推測せずに保存します。部分的な指定では、参照がアイコンを持ちタイトルを持たない場合があり、本体の有無では両者を区別できなくなるためです。また、アプリがその後削除した行への参照が、ラベルのないボタンとして復活してしまうためです。
 This row has fewer cells than the header — check for missing commas or columns,この行のセル数がヘッダーより少なくなっています — カンマや列が欠けていないか確認してください
 This row has more cells than the header — check for extra commas or columns,この行のセル数がヘッダーより多くなっています — 余分なカンマや列がないか確認してください
@@ -8526,7 +8526,7 @@ This session is bound to agent {0} and cannot be switched.,このセッション
 "This sidebar is customized on this site, and that arrangement is applied on top of what you save here.",このサイドバーはこのサイトでカスタマイズされており、ここで保存した内容の上にその配置が適用されます。
 This sidebar was changed for everyone after you opened it. Reload it and make your change again.,このサイドバーは、開いた後に全員向けに変更されました。再読み込みして、もう一度変更してください。
 This site has no Print Designer formats.,このサイトにはPrint Designerのフォーマットがありません。
-"This site is in developer mode, so edits to standard workspaces belong to the app's JSON and there is nothing to restore.",このサイトは開発者モードのため、標準Workspaceへの編集はアプリのJSONに保存されます。復元する対象はありません。
+"This site is in developer mode, so edits to standard workspaces belong to the app's JSON and there is nothing to restore.",このサイトは開発者モードのため、標準ワークスペースへの編集はアプリのJSONに保存されます。復元する対象はありません。
 "This site is in read only mode, full functionality will be restored soon.",このサイトは読み取り専用モードです。まもなくすべての機能が復旧します。
 This site is in read-only mode - it is undergoing maintenance or being updated.,このサイトは読み取り専用モードです。メンテナンス中または更新中です。
 This site is running in developer mode. Any change made here will be updated in code.,このサイトは開発者モードで実行されています。ここで行った変更はコードに反映されます。
@@ -8545,9 +8545,9 @@ This will log out {0} from all other devices,これにより、{0}は他のす�
 This will permanently remove your data.,これにより、データが完全に削除されます。
 This will reset this tour and show it to all users. Are you sure?,このツアーをリセットし、すべてのユーザーに表示します。よろしいですか？
 "This will terminate the job immediately and might be dangerous, are you sure?",ジョブを直ちに終了します。危険な場合がありますが、よろしいですか？
-This workspace is hidden from other users. You can see it because you're a Workspace Manager.,このWorkspaceは他のユーザーには表示されません。あなたはWorkspaceマネージャーのため表示されています。
-"This workspace isn't in any app's sidebar, so it can only be found through search. Ask a Workspace Manager to add it to an app.",このWorkspaceはどのアプリのサイドバーにもないため、検索でのみ見つけることができます。Workspaceマネージャーにアプリへの追加を依頼してください。
-"This workspace isn't in any module's sidebar yet, so there's no way to navigate to it. Pick the module it belongs to.",このWorkspaceはまだどのモジュールのサイドバーにもないため、移動する手段がありません。所属するモジュールを選択してください。
+This workspace is hidden from other users. You can see it because you're a Workspace Manager.,このワークスペースは他のユーザーには表示されません。あなたはワークスペースマネージャーのため表示されています。
+"This workspace isn't in any app's sidebar, so it can only be found through search. Ask a Workspace Manager to add it to an app.",このワークスペースはどのアプリのサイドバーにもないため、検索でのみ見つけることができます。ワークスペースマネージャーにアプリへの追加を依頼してください。
+"This workspace isn't in any module's sidebar yet, so there's no way to navigate to it. Pick the module it belongs to.",このワークスペースはまだどのモジュールのサイドバーにもないため、移動する手段がありません。所属するモジュールを選択してください。
 This {0} account is out of credit.,この{0}アカウントのクレジットが不足しています。
 Thorough reasoning,入念な推論
 Thought,思考
@@ -8565,7 +8565,7 @@ Time Zones,タイムゾーン
 Time format,時刻形式
 Time in Queries,クエリ所要時間
 Time in seconds to retain QR code image on server. Min:<strong>240</strong>,サーバー上にQRコード画像を保持する時間（秒）です。最小：<strong>240</strong>
-Time series based on is required to create a dashboard chart,Dashboard Chartを作成するには「時系列の基準」が必要です
+Time series based on is required to create a dashboard chart,ダッシュボードチャートを作成するには「時系列の基準」が必要です
 Time {0} must be in format: {1},時刻{0}は次の形式で入力してください：{1}
 Time:,時刻：
 Timed Out,タイムアウト
@@ -8753,7 +8753,7 @@ Trim Table,テーブルの整理
 True,真
 Truncated to 5k characters.,"5,000文字に切り詰められます。"
 Try Again,再試行
-Try a Naming Series,Naming Seriesを試す
+Try a Naming Series,採番シリーズを試す
 Try a different word.,別の語句をお試しください。
 Try it,試してみる
 Try the new navigation,新しいナビゲーションを試す
@@ -8951,7 +8951,7 @@ Updating,更新中,Freeze message while updating a document
 Updating Email Queue Statuses. The emails will be picked up in the next scheduled run.,メールキューのステータスを更新しています。メールは次回のスケジュール実行で処理されます。
 Updating counter may lead to document name conflicts if not done properly,カウンターの更新を適切に行わないと、ドキュメント名が競合する可能性があります
 Updating global search,グローバル検索を更新中
-Updating naming series options,Naming Seriesのオプションを更新しています
+Updating naming series options,採番シリーズのオプションを更新しています
 Updating records,レコードを更新中
 Updating related fields...,関連フィールドを更新中…
 Updating search index,検索インデックスを更新しています
@@ -8981,7 +8981,7 @@ Use First Day of Period,期間の初日を使用
 Use HTML,HTMLを使用
 Use HTML editor,HTMLエディターを使用
 Use IMAP,IMAPを使用
-Use Kanban v2 (New Experience),Kanban v2を使用（新しい画面）
+Use Kanban v2 (New Experience),カンバンv2を使用（新しい画面）
 Use Number Format from Currency,通貨の数値書式を使用
 Use POST,POSTを使用
 Use POST for a Cloud Settings action.,クラウド設定の操作にはPOSTを使用してください。
@@ -9050,7 +9050,7 @@ User Social Login,ユーザーソーシャルログイン
 User Tags,ユーザータグ
 User Type,ユーザータイプ
 User Type Module,ユーザータイプモジュール
-User Workspaces,ユーザーWorkspace
+User Workspaces,ユーザーワークスペース
 User added.,ユーザーを追加しました。
 User asked for changes,ユーザーが変更を依頼しました
 User can login using Email id or Mobile number,ユーザーはメールアドレスまたは携帯電話番号でログインできます
@@ -9069,7 +9069,7 @@ User {0} cannot be disabled,ユーザー{0}を無効にすることはできま�
 User {0} cannot be renamed,ユーザー{0}の名前を変更できません
 User {0} does not have access to this document,ユーザー{0}はこのドキュメントにアクセスできません
 User {0} does not have doctype access via role permission for document {1},ユーザー{0}には、ドキュメント{1}に対するロール権限によるDocTypeアクセス権がありません
-User {0} does not have the permission to create a Workspace.,ユーザー{0}にはWorkspaceを作成する権限がありません。
+User {0} does not have the permission to create a Workspace.,ユーザー{0}にはワークスペースを作成する権限がありません。
 User {0} has requested for data deletion,ユーザー{0}がデータ削除を要求しました
 User {0} has started an impersonation session as you. <br><br><b>Reason provided:</b> {1},ユーザー{0}があなたとして代理ログインセッションを開始しました。<br><br><b>理由：</b>{1}
 User {0} impersonated as {1},ユーザー{0}が{1}として代理ログインしました
@@ -9083,7 +9083,7 @@ Users are only able to delete attached files if the document is either in draft 
 Users can upload a file first and write a document of this DocType from it.,ユーザーは先にファイルをアップロードし、そのファイルからこのDocTypeのドキュメントを作成できます。
 Users must be a list of string identifiers.,ユーザーは文字列IDのリストである必要があります。
 Users who have this role.,このロールを持つユーザーです。
-Users with any of these roles can see this workspace,これらのロールのいずれかを持つユーザーは、このWorkspaceを表示できます
+Users with any of these roles can see this workspace,これらのロールのいずれかを持つユーザーは、このワークスペースを表示できます
 Uses system's theme to switch between light and dark mode,システムのテーマを使用して、ライトモードとダークモードを切り替えます
 Using this console may allow attackers to impersonate you and steal your information. Do not enter or paste code that you do not understand.,このコンソールを使用すると、攻撃者があなたになりすまして情報を盗む可能性があります。わからないコードを入力したり貼り付けたりしないでください。
 Utilization,使用率
@@ -9095,7 +9095,7 @@ Validate SSL Certificate,SSL証明書を検証
 Validation Error,検証エラー
 Value + caption,値 + キャプション
 Value Based On,値の基準
-Value Based On field is required to create a dashboard chart,Dashboard Chartを作成するには「値の基準」フィールドが必要です
+Value Based On field is required to create a dashboard chart,ダッシュボードチャートを作成するには「値の基準」フィールドが必要です
 Value Changed,値変更フィールド
 Value Color,値の色
 Value Mappings,値のマッピング
@@ -9229,16 +9229,16 @@ WeasyPrint cannot render:,WeasyPrintでレンダリングできません：
 WeasyPrint cannot render: {0},WeasyPrintでレンダリングできません：{0}
 WeasyPrint is deprecated and cannot be selected for a new format. Use Chrome instead.,WeasyPrintは非推奨のため、新しいフォーマットでは選択できません。代わりにChromeを使用してください。
 WeasyPrint renderer unavailable,WeasyPrintレンダラーを利用できません
-Web Form,Web Form
-Web Form Field,Web Formフィールド
-Web Form Fields,Web Formフィールド
-Web Form List Column,Web Form一覧列
-Web Form Not Allowed,Web Formは許可されていません
-Web Form Request,Web Formリクエスト
-Web Form Request key is required,Web Formリクエストのキーが必要です
-Web Form Request link copied,Web Form依頼のリンクをコピーしました
-Web Form Values,Web Form値
-"Web Form {0} must be published, require a key and allow editing",Web Form {0}は、公開済み・キー必須・編集可能である必要があります
+Web Form,Webフォーム
+Web Form Field,Webフォームフィールド
+Web Form Fields,Webフォームフィールド
+Web Form List Column,Webフォーム一覧列
+Web Form Not Allowed,Webフォームは許可されていません
+Web Form Request,Webフォームリクエスト
+Web Form Request key is required,Webフォームリクエストのキーが必要です
+Web Form Request link copied,Webフォーム依頼のリンクをコピーしました
+Web Form Values,Webフォーム値
+"Web Form {0} must be published, require a key and allow editing",Webフォーム{0}は、公開済み・キー必須・編集可能である必要があります
 Web Page,Webページ
 Web Page Block,Webページブロック
 Web Page URL,WebページURL
@@ -9295,7 +9295,7 @@ Welcome Email Template,ウェルカムメールテンプレート
 Welcome URL,ウェルカムURL
 Welcome email sent,ウェルカムメールが送信されました。
 Welcome to the Portal,ポータルへようこそ
-Welcome to the {0} workspace,{0} Workspaceへようこそ
+Welcome to the {0} workspace,{0}ワークスペースへようこそ
 Welcome to {0},{0}へようこそ
 What agents have remembered.,エージェントが記憶した内容です。
 "What an item of this kind is, such as DocType, Report or View. Stored on `Sidebar Item.item_type`.",この種類の項目が何であるかを示します（DocType、レポート、ビューなど）。`Sidebar Item.item_type`に保存されます。
@@ -9322,7 +9322,7 @@ What would you like to build?,何を作成しますか？
 What would you like to do?,何をしますか？
 When,タイミング
 "When active, this map is used for its doctype. An active custom map overrides the standard one.",有効な場合、このマップが対象のDocTypeに使用されます。有効なカスタムマップは標準マップより優先されます。
-"When enabled this will allow guests to upload files to your application, You can enable this if you wish to collect files from user without having them to log in, for example in job applications web form.",有効にすると、ゲストがアプリケーションにファイルをアップロードできるようになります。たとえば求人応募のWeb Formなど、ユーザーにログインさせずにファイルを収集したい場合に有効にします。
+"When enabled this will allow guests to upload files to your application, You can enable this if you wish to collect files from user without having them to log in, for example in job applications web form.",有効にすると、ゲストがアプリケーションにファイルをアップロードできるようになります。たとえば求人応募のWebフォームなど、ユーザーにログインさせずにファイルを収集したい場合に有効にします。
 "When off, steps are grouped into one line.",オフの場合、ステップは1行にまとめて表示されます。
 "When role is 'assistant', the list of tool calls the model requested.",ロールが'assistant'の場合、モデルが要求したツール呼び出しのリストです。
 "When role is 'tool', the assistant tool_call.id this result answers.",ロールが'tool'の場合、この結果が応答するアシスタントのtool_call.idです。
@@ -9333,18 +9333,18 @@ Whether a site or a user may add an item of this kind to a sidebar.,サイトま
 "Which item this row is. On a shipped row, a fixed key the app gives it, such as `leads` or `public_views`: the row is then recognised by it whatever its label or link, so an app may rename a section without detaching what sites and users changed. Blank on a shipped row means it is recognised by its own columns, as before. On a `Custom Sidebar` row, the key of the item a reference names when its columns cannot: a fixed key, or the hash of an unlinked row's type and label.",この行がどの項目かを示します。アプリが提供する行では、`leads`や`public_views`など、アプリが付与する固定キーです。この場合、行はラベルやリンクに関係なくこのキーで識別されるため、アプリはサイトやユーザーによる変更を失うことなくセクション名を変更できます。アプリが提供する行で空欄の場合は、従来どおり行自身の列で識別されます。`Custom Sidebar`の行では、列で特定できない場合に参照が指す項目のキーで、固定キー、またはリンクのない行のタイプとラベルのハッシュです。
 Which lifecycle event of the target DocType fires this trigger.,対象DocTypeのどのライフサイクルイベントでこのトリガーを起動するかを指定します。
 "Which module's sidebar this layer arranges, for a layer stored before layers were keyed by sidebar. Set from the sidebar on a layer that has one.",レイヤーがサイドバー単位で管理されるようになる前に保存されたレイヤーについて、このレイヤーがどのモジュールのサイドバーを配置するかを示します。サイドバーが設定されたレイヤーでは、そのサイドバーから設定されます。
-Which module's sidebar this workspace appears in,このWorkspaceを表示するモジュールのサイドバー
+Which module's sidebar this workspace appears in,このワークスペースを表示するモジュールのサイドバー
 Which rule decides whether a user sees an item of this kind. Custom hands every item of the kind to the type's own `can_see`.,ユーザーにこの種類の項目を表示するかどうかを決めるルールです。「カスタム」では、この種類のすべての項目の判定をタイプ独自の`can_see`に任せます。
 Which timestamp to show in the card footer.,カードのフッターに表示するタイムスタンプです。
 Which view of the associated DocType should this shortcut take you to?,このショートカットで、関連するDocTypeのどの表示に移動するかを指定します。
 Whitelisted Methods,許可済みメソッド
-Who can see this workspace,このWorkspaceを表示できるユーザー
+Who can see this workspace,このワークスペースを表示できるユーザー
 "Who can use this agent directly; empty means every Flow User. As a sub-agent it works for anyone using an agent that has it. Disabling a role also drops it here, which can leave the agent open to every Flow User.",このエージェントを直接使用できるユーザーです。空欄の場合はすべてのFlowユーザーが使用できます。サブエージェントとしては、このエージェントを持つエージェントを使用するすべてのユーザーのために動作します。ロールを無効にするとここからも削除されるため、エージェントがすべてのFlowユーザーに開放される可能性があります。
 "Who can use this agent directly; empty means every Flow user. As a sub-agent it works for anyone using an agent that has it. Disabling a role also drops it here, which can leave the agent open to every Flow user.",このエージェントを直接使用できるユーザーです。空欄の場合はすべてのFlowユーザーが対象になります。サブエージェントとしては、このエージェントを含むエージェントを使用するすべてのユーザーに対して動作します。ロールを無効にするとここからも削除されるため、エージェントがすべてのFlowユーザーに公開される場合があります。
 "Who can use this model; empty means every Flow User. Others pick another model for agents that run on it, but a sub-agent on it works for anyone using its agent. Disabling a role also drops it here, which can leave the model open to every Flow User.",このモデルを使用できるユーザーです。空欄の場合はすべてのFlowユーザーが使用できます。それ以外のユーザーは、このモデルで動くエージェントに別のモデルを選択します。ただし、このモデルで動くサブエージェントは、その親エージェントを使用するすべてのユーザーのために動作します。ロールを無効にするとここからも削除されるため、モデルがすべてのFlowユーザーに開放される可能性があります。
 Who can use this model; empty means every Flow user. A sub-agent on it still works for anyone using its agent.,このモデルを使用できるユーザーです。空欄の場合はすべてのFlowユーザーが対象になります。このモデルを使用するサブエージェントは、その親エージェントを使用するすべてのユーザーに対して引き続き動作します。
 "Who else may view this conversation: only the people it is shared with, or every Flow user. Set from its Share dialog.",この会話を閲覧できる他のユーザーです。共有されたユーザーのみ、またはすべてのFlowユーザーを選択します。共有ダイアログで設定します。
-Who may customize this sidebar for everyone. Blank means Workspace Manager. An app sets it for a sidebar it draws itself.,全員向けにこのサイドバーをカスタマイズできるユーザーです。空欄の場合はWorkspaceマネージャーです。アプリが自ら描画するサイドバーでは、アプリがこの値を設定します。
+Who may customize this sidebar for everyone. Blank means Workspace Manager. An app sets it for a sidebar it draws itself.,全員向けにこのサイドバーをカスタマイズできるユーザーです。空欄の場合はワークスペースマネージャーです。アプリが自ら描画するサイドバーでは、アプリがこの値を設定します。
 Widget Color,ウィジェットの色
 Width (px),幅（px）
 Width in pixels,幅（ピクセル）
@@ -9395,28 +9395,28 @@ Workflows allow you to define custom rules for the approval process of a particu
 Working,処理中
 Working draft · not applied yet,作業中の下書き・未適用
 Working...,処理中…
-Workspace,Workspace
-Workspace <b>{0}</b> does not exist,Workspace<b>{0}</b>は存在しません
-Workspace Chart,Workspaceチャート
-Workspace Custom Block,Workspaceカスタムブロック
-Workspace Link,Workspaceリンク
-Workspace Manager,Workspaceマネージャー
-Workspace Number Card,Workspace Number Card
-Workspace Quick List,Workspaceクイックリスト
-Workspace Shortcut,Workspaceショートカット
-Workspace Sidebar,Workspaceサイドバー
-Workspace Sidebar Item,Workspaceサイドバー項目
-Workspace deleted,Workspaceを削除しました
-Workspace options,Workspaceオプション
-Workspace renamed,Workspace名を変更しました
-Workspace reset to standard,Workspaceを標準にリセットしました
-Workspace updated,Workspaceを更新しました
-Workspace {0} created,Workspace {0}を作成しました
-Workspace {0} deleted,Workspace {0}を削除しました
-Workspaces,Workspace
-Workspaces this role can access.,このロールがアクセスできるWorkspaceです。
-"Workspaces this site edited before the upgrade, as recorded in their version history. Restoring writes the edit as a customization, so the workspace shows it again at its usual address.",このサイトでアップグレード前に編集されたWorkspaceです（バージョン履歴の記録に基づきます）。復元すると編集内容がカスタマイズとして書き込まれ、Workspaceの通常のアドレスで再び表示されます。
-Workspaces whose sidebars were merged to build this one. Read by the module-split tool.,このサイドバーを構成するために統合された、サイドバーの元のWorkspaceです。モジュール分割ツールが読み取ります。
+Workspace,ワークスペース
+Workspace <b>{0}</b> does not exist,ワークスペース<b>{0}</b>は存在しません
+Workspace Chart,ワークスペースチャート
+Workspace Custom Block,ワークスペースカスタムブロック
+Workspace Link,ワークスペースリンク
+Workspace Manager,ワークスペースマネージャー
+Workspace Number Card,ワークスペースナンバーカード
+Workspace Quick List,ワークスペースクイックリスト
+Workspace Shortcut,ワークスペースショートカット
+Workspace Sidebar,ワークスペースサイドバー
+Workspace Sidebar Item,ワークスペースサイドバー項目
+Workspace deleted,ワークスペースを削除しました
+Workspace options,ワークスペースオプション
+Workspace renamed,ワークスペース名を変更しました
+Workspace reset to standard,ワークスペースを標準にリセットしました
+Workspace updated,ワークスペースを更新しました
+Workspace {0} created,ワークスペース{0}を作成しました
+Workspace {0} deleted,ワークスペース{0}を削除しました
+Workspaces,ワークスペース
+Workspaces this role can access.,このロールがアクセスできるワークスペースです。
+"Workspaces this site edited before the upgrade, as recorded in their version history. Restoring writes the edit as a customization, so the workspace shows it again at its usual address.",このサイトでアップグレード前に編集されたワークスペースです（バージョン履歴の記録に基づきます）。復元すると編集内容がカスタマイズとして書き込まれ、ワークスペースの通常のアドレスで再び表示されます。
+Workspaces whose sidebars were merged to build this one. Read by the module-split tool.,このサイドバーを構成するために統合された、サイドバーの元のワークスペースです。モジュール分割ツールが読み取ります。
 Would you like to publish this comment? This means it will become visible to website/portal users.,このコメントを公開しますか？公開すると、ウェブサイト/ポータルのユーザーに表示されます。
 Would you like to unpublish this comment? This means it will no longer be visible to website/portal users.,このコメントを非公開にしますか？非公開にすると、ウェブサイト/ポータルのユーザーには表示されなくなります。
 Would {0} {1} (not sent),{0} {1}を実行予定（未送信）
@@ -9474,7 +9474,7 @@ You are not allowed to select {0} {1},{0} {1}を選択することは許可さ�
 You are not allowed to send emails related to this document,このドキュメントに関連するメールを送信する権限がありません。
 You are not allowed to update attendance for another user.,他のユーザーの出欠を更新することはできません。
 You are not allowed to update global layouts,グローバルレイアウトを更新する権限がありません
-You are not allowed to update this Web Form Document,このWeb Formのドキュメントを更新する権限がありません
+You are not allowed to update this Web Form Document,このWebフォームのドキュメントを更新する権限がありません
 You are not allowed to update this layout,このレイアウトを更新する権限がありません
 You are not allowed to update this onboarding step,このオンボーディングステップを更新する権限がありません
 You are not authorized to undo this email,このメールを取り消す権限がありません
@@ -9501,7 +9501,7 @@ You can disable this {0} instead of deleting it.,削除する代わりに、こ�
 You can increase the limit from System Settings.,システム設定で上限を引き上げることができます。
 You can only attach files you uploaded.,添付できるのは、自分がアップロードしたファイルのみです。
 You can only change emails you scheduled,変更できるのは自分で予約したメールのみです
-You can only create a private workspace for yourself.,個人Workspaceは自分用にのみ作成できます。
+You can only create a private workspace for yourself.,個人ワークスペースは自分用にのみ作成できます。
 You can only edit your own replies.,編集できるのは自分の返信のみです。
 You can only insert images in Markdown fields,画像を挿入できるのはMarkdownフィールドのみです
 You can only print upto {0} documents at a time,一度に印刷できるドキュメントは{0}件までです
@@ -9520,7 +9520,7 @@ You can't set standard field {0} as virtual,標準フィールド{0}を仮想フ
 You cancelled this document,このドキュメントをキャンセルしました,Form timeline
 You cancelled this document {1},{1}でこのドキュメントをキャンセルしました,Form timeline
 You cannot add or edit input rows. Define props in the component's script instead.,入力行を追加・編集することはできません。代わりにコンポーネントのスクリプトでpropsを定義してください。
-You cannot create a dashboard chart from single DocTypes,シングルDocTypeからDashboard Chartを作成することはできません
+You cannot create a dashboard chart from single DocTypes,シングルDocTypeからダッシュボードチャートを作成することはできません
 You cannot share `{0}` on {1} `{2}` as you do not have `{0}` permission on `{1}`,{1}に対する`{0}`権限がないため、{1} `{2}`の`{0}`を共有できません
 You cannot unset 'Read Only' for field {0},フィールド{0}の「読み取り専用」設定を解除することはできません
 You changed the value of {0},{0}の値を変更しました
@@ -9534,7 +9534,7 @@ You created this document {0},{0}でこのドキュメントを作成しまし�
 You declined this action,この操作を拒否しました
 You do not have access to Cloud Settings for this site.,このサイトのクラウド設定にアクセスする権限がありません。
 You do not have access to this AI session,このAIセッションへのアクセス権がありません
-You do not have access to this workspace.,このWorkspaceへのアクセス権がありません。
+You do not have access to this workspace.,このワークスペースへのアクセス権がありません。
 You do not have enough permissions to access this resource. Please contact your manager to get access.,このリソースにアクセスする権限がありません。アクセス権を得るには管理者にお問い合わせください。
 You do not have enough permissions to complete the action,アクションを完了するための権限がありません
 You do not have import permission for {0},{0}のインポート権限がありません
@@ -9580,28 +9580,28 @@ You must add atleast one link.,少なくとも1つのリンクを追加してく
 You must be logged in to use this form.,このフォームを使用するにはログインが必要です。
 You must login to use this form,このフォームを使用するにはログインしてください
 You need the '{0}' permission on {1} {2} to perform this action.,この操作を実行するには、{1} {2}に対する「{0}」権限が必要です。
-You need the Workspace Manager role to create a workspace others can see.,他のユーザーが閲覧できるWorkspaceを作成するには、Workspaceマネージャーロールが必要です。
-You need the Workspace Manager role to delete this workspace.,このWorkspaceを削除するには、Workspaceマネージャーロールが必要です。
-You need the Workspace Manager role to edit this workspace.,このWorkspaceを編集するには、Workspaceマネージャーロールが必要です。
-You need the Workspace Manager role to make a workspace public.,Workspaceを公開するには、Workspaceマネージャーロールが必要です。
-You need the Workspace Manager role to manage this workspace.,このWorkspaceを管理するには、Workspaceマネージャーロールが必要です。
-You need the Workspace Manager role to move this workspace.,このWorkspaceを移動するには、Workspaceマネージャーロールが必要です。
-You need the Workspace Manager role to restore workspace edits.,Workspaceの編集を復元するには、Workspaceマネージャーロールが必要です。
-You need the Workspace Manager role to see pre-upgrade workspace edits.,アップグレード前のWorkspace編集を表示するには、Workspaceマネージャーロールが必要です。
+You need the Workspace Manager role to create a workspace others can see.,他のユーザーが閲覧できるワークスペースを作成するには、ワークスペースマネージャーロールが必要です。
+You need the Workspace Manager role to delete this workspace.,このワークスペースを削除するには、ワークスペースマネージャーロールが必要です。
+You need the Workspace Manager role to edit this workspace.,このワークスペースを編集するには、ワークスペースマネージャーロールが必要です。
+You need the Workspace Manager role to make a workspace public.,ワークスペースを公開するには、ワークスペースマネージャーロールが必要です。
+You need the Workspace Manager role to manage this workspace.,このワークスペースを管理するには、ワークスペースマネージャーロールが必要です。
+You need the Workspace Manager role to move this workspace.,このワークスペースを移動するには、ワークスペースマネージャーロールが必要です。
+You need the Workspace Manager role to restore workspace edits.,ワークスペースの編集を復元するには、ワークスペースマネージャーロールが必要です。
+You need the Workspace Manager role to see pre-upgrade workspace edits.,アップグレード前のワークスペース編集を表示するには、ワークスペースマネージャーロールが必要です。
 You need the {0} role to change this sidebar for everyone.,このサイドバーを全員向けに変更するには、{0}ロールが必要です。
 You need the {0} role to move this sidebar's layer for everyone.,このサイドバーのレイヤーを全員向けに移動するには、{0}ロールが必要です。
-You need to be Workspace Manager to change the dock for everyone.,全員のドックを変更するには、Workspaceマネージャーである必要があります。
-You need to be Workspace Manager to change this for everyone.,全員に対してこれを変更するには、Workspaceマネージャーである必要があります。
-You need to be Workspace Manager to delete a public workspace.,公開Workspaceを削除するには、Workspaceマネージャーである必要があります。
-You need to be Workspace Manager to edit this document,このドキュメントを編集するには、Workspaceマネージャーである必要があります。
-You need to be Workspace Manager to move this layer to another user.,このレイヤーを別のユーザーに移動するには、Workspaceマネージャーである必要があります。
-You need to be Workspace Manager to reset a workspace.,Workspaceをリセットするには、Workspaceマネージャーである必要があります。
-You need to be Workspace Manager to reset the dock for everyone.,全員のドックをリセットするには、Workspaceマネージャーである必要があります。
-You need to be Workspace Manager to reset this for everyone.,全員に対してこれをリセットするには、Workspaceマネージャーである必要があります。
-You need to be Workspace Manager to see the dock's site layer.,ドックのサイトレイヤーを表示するには、Workspaceマネージャーである必要があります。
-You need to be Workspace Manager to see the sidebar's site layer.,サイドバーのサイトレイヤーを表示するには、Workspaceマネージャーである必要があります。
+You need to be Workspace Manager to change the dock for everyone.,全員のドックを変更するには、ワークスペースマネージャーである必要があります。
+You need to be Workspace Manager to change this for everyone.,全員に対してこれを変更するには、ワークスペースマネージャーである必要があります。
+You need to be Workspace Manager to delete a public workspace.,公開ワークスペースを削除するには、ワークスペースマネージャーである必要があります。
+You need to be Workspace Manager to edit this document,このドキュメントを編集するには、ワークスペースマネージャーである必要があります。
+You need to be Workspace Manager to move this layer to another user.,このレイヤーを別のユーザーに移動するには、ワークスペースマネージャーである必要があります。
+You need to be Workspace Manager to reset a workspace.,ワークスペースをリセットするには、ワークスペースマネージャーである必要があります。
+You need to be Workspace Manager to reset the dock for everyone.,全員のドックをリセットするには、ワークスペースマネージャーである必要があります。
+You need to be Workspace Manager to reset this for everyone.,全員に対してこれをリセットするには、ワークスペースマネージャーである必要があります。
+You need to be Workspace Manager to see the dock's site layer.,ドックのサイトレイヤーを表示するには、ワークスペースマネージャーである必要があります。
+You need to be Workspace Manager to see the sidebar's site layer.,サイドバーのサイトレイヤーを表示するには、ワークスペースマネージャーである必要があります。
 You need to be a system user to access this page.,このページにアクセスするにはシステムユーザーである必要があります。
-You need to be in developer mode to edit a Standard Web Form,標準Web Formを編集するためには、開発者モードにする必要があります
+You need to be in developer mode to edit a Standard Web Form,標準Webフォームを編集するためには、開発者モードにする必要があります
 You need to be logged in and have System Manager Role to be able to access backups.,バックアップにアクセスするには、ログインしてシステムマネージャーロールを持っている必要があります。
 You need to be logged in to access this page,このページにアクセスするにはログインする必要があります
 You need to be logged in to access this {0}.,この{0}にアクセスするにはログインする必要があります。
@@ -9813,7 +9813,7 @@ nonce,nonce
 none,なし
 notified,通知済み
 now,今
-number card,Number Card
+number card,ナンバーカード
 of,/
 of {0},/ {0}
 on this server,このサーバー上
@@ -9953,7 +9953,7 @@ yyyy-mm-dd,yyyy-mm-dd
 {0} M,{0}か月
 {0} Map,{0}マップ
 {0} Name,{0}名
-{0} Naming Series,{0}のNaming Series
+{0} Naming Series,{0}の採番シリーズ
 {0} Not allowed to change {1} after submission from {2} to {3},{0} 確定後に{1}を{2}から{3}に変更することは許可されていません。
 {0} Permission for {1},{1}の{0}権限
 {0} Report,{0}レポート
@@ -10105,13 +10105,13 @@ yyyy-mm-dd,yyyy-mm-dd
 {0} is not a descendant of {1},{0}が{1}の下位ではない
 {0} is not a field of doctype {1},{0}はDocType{1}のフィールドではありません
 {0} is not a layer. A sidebar has a user layer and a site layer.,{0}はレイヤーではありません。サイドバーにはユーザーレイヤーとサイトレイヤーがあります。
-{0} is not a module you can assign a workspace to.,{0}はWorkspaceを割り当てられるモジュールではありません。
+{0} is not a module you can assign a workspace to.,{0}はワークスペースを割り当てられるモジュールではありません。
 {0} is not a module.,{0}はモジュールではありません。
 "{0} is not a path inside a page. Give a relative path, with no query or fragment.",{0}はページ内のパスではありません。クエリやフラグメントを含まない相対パスを指定してください。
 {0} is not a raw printing format.,{0}はRaw印刷フォーマットではありません。
 {0} is not a sidebar of {1}.,{0}は{1}のサイドバーではありません。
 {0} is not a sidebar.,{0}はサイドバーではありません。
-{0} is not a standard workspace.,{0}は標準Workspaceではありません。
+{0} is not a standard workspace.,{0}は標準ワークスペースではありません。
 {0} is not a sub-agent of {1}.,{0}は{1}のサブエージェントではありません。
 {0} is not a supported file type,{0}はサポートされていないファイル形式です
 {0} is not a table field,{0}はテーブルフィールドではありません
@@ -10302,10 +10302,10 @@ yyyy-mm-dd,yyyy-mm-dd
 {0} wasn't connected with one-click sign-in,{0}はワンクリックサインインで接続されていません
 {0} will be removed in version 17. Switch to Chrome.,{0}はバージョン17で削除されます。Chromeに切り替えてください。
 {0} with the role <strong>{1}</strong>,ロール<strong>{1}</strong>を持つ{0}
-"{0} workspace(s) have no module, so nothing can navigate to them. Give each one a module below.",{0}件のWorkspaceにモジュールがないため、移動する手段がありません。以下でそれぞれにモジュールを指定してください。
-"{0} workspace(s) in this module, which this site owns.",このモジュールには、このサイトが所有するWorkspaceが{0}件あります。
-"{0} workspace(s) in this module, which {1} ships.",このモジュールには、{1}が提供するWorkspaceが{0}件あります。
-"{0} workspace(s) name the module {1}, which doesn't exist on this site — nothing can navigate to them. Give each one a module below.",{0}件のWorkspaceが、このサイトに存在しないモジュール{1}を指定しているため、移動する手段がありません。以下でそれぞれにモジュールを指定してください。
+"{0} workspace(s) have no module, so nothing can navigate to them. Give each one a module below.",{0}件のワークスペースにモジュールがないため、移動する手段がありません。以下でそれぞれにモジュールを指定してください。
+"{0} workspace(s) in this module, which this site owns.",このモジュールには、このサイトが所有するワークスペースが{0}件あります。
+"{0} workspace(s) in this module, which {1} ships.",このモジュールには、{1}が提供するワークスペースが{0}件あります。
+"{0} workspace(s) name the module {1}, which doesn't exist on this site — nothing can navigate to them. Give each one a module below.",{0}件のワークスペースが、このサイトに存在しないモジュール{1}を指定しているため、移動する手段がありません。以下でそれぞれにモジュールを指定してください。
 {0} wrote:,{0}が書きました：
 {0} y,{0}年
 {0} {1} added,{0} {1}を追加しました
@@ -11355,7 +11355,7 @@ A machine or place where operations are done.,工程が実施される機械ま�
 "A marketing campaign, to see which leads and sales it brought in.",どの見込み客と販売につながったかを確認するためのマーケティングキャンペーンです。
 A meeting booked with a lead or customer.,見込み客または得意先と予約した打ち合わせです。
 "A meeting to review quality, with its agenda and minutes.",議題と議事録を伴う、品質をレビューするための会議です。
-A naming series conflict occurred while creating serial numbers. Please change the naming series for the item {0}.,シリアル番号の作成中にNaming Seriesの競合が発生しました。品目{0}のNaming Seriesを変更してください。
+A naming series conflict occurred while creating serial numbers. Please change the naming series for the item {0}.,シリアル番号の作成中に採番シリーズの競合が発生しました。品目{0}の採番シリーズを変更してください。
 A new appointment has been created for you with {0},{0}との新しい予約が作成されました
 A new fiscal year has been automatically created.,新しい会計年度が自動的に作成されました。
 A newer revision of this design already exists.,この設計の新しいリビジョンが既に存在します。
@@ -11507,7 +11507,7 @@ Account {0} does not belong to company {1},勘定科目{0}は会社{1}に属し�
 Account {0} does not belong to company: {1},勘定科目{0}は会社{1}に属していません。
 Account {0} does not exist,勘定科目{0}は存在しません。
 Account {0} does not exists,勘定科目{0}は存在しません。
-Account {0} does not exists in the dashboard chart {1},勘定科目{0}はDashboard Chart {1}に存在しません。
+Account {0} does not exists in the dashboard chart {1},勘定科目{0}はダッシュボードチャート{1}に存在しません。
 Account {0} does not match with Company {1} in Mode of Account: {2},勘定科目{0}は、支払方法{2}の会社{1}と一致しません。
 Account {0} doesn't belong to Company {1},勘定科目{0}は会社{1}に属していません。
 Account {0} exists in parent company {1}.,勘定科目{0}は親会社{1}に存在します。
@@ -12235,7 +12235,7 @@ Asset Movement,固定資産移動
 Asset Movement Item,固定資産移動品目
 Asset Movement record {0} created,固定資産移動レコード{0}を作成しました。
 Asset Name,固定資産名
-Asset Naming Series,固定資産のNaming Series
+Asset Naming Series,固定資産の採番シリーズ
 Asset Owner,固定資産所有者
 Asset Owner Company,固定資産所有会社
 Asset Quantity,固定資産数量
@@ -12856,7 +12856,7 @@ Buying Rate,購買単価
 Buying Settings,購買設定
 Buying and Selling,購買・販売
 "Buying must be checked, if Applicable For is selected as {0}",「適用先」に{0}が選択されている場合は、「購買」にチェックを入れる必要があります。
-"By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a> choose the 'Naming Series' option.",デフォルトでは、入力した仕入先名がそのまま仕入先の名前に設定されます。<a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a>で仕入先に名前を付ける場合は、「Naming Series」オプションを選択してください。
+"By default, the Supplier Name is set as per the Supplier Name entered. If you want Suppliers to be named by a <a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>Naming Series</a> choose the 'Naming Series' option.",デフォルトでは、入力した仕入先名がそのまま仕入先の名前に設定されます。<a href='https://docs.erpnext.com/docs/user/manual/en/setting-up/settings/naming-series' target='_blank'>採番シリーズ</a>で仕入先に名前を付ける場合は、「採番シリーズ」オプションを選択してください。
 By month,月別
 By-Product,副産物
 Bypass credit check at Sales Order,受注時の与信チェックをスキップ
@@ -14215,7 +14215,7 @@ Delete Dimension,ディメンションを削除
 Delete Permanently,完全に削除
 Delete Transactions,取引を削除
 Delete all the Transactions for {0},{0}のすべての取引を削除
-Deleted custom fields related to the dimension {0},ディメンション{0}に関連するCustom Fieldを削除しました。
+Deleted custom fields related to the dimension {0},ディメンション{0}に関連するカスタムフィールドを削除しました。
 "Deletes a company's transactions, keeping its masters.",マスターを残したまま、会社の取引を削除します。
 Deleting closing balance...,期末残高を削除しています…
 Deleting rule...,ルールを削除しています…
@@ -14866,7 +14866,7 @@ Example of a linked document: {0},関連ドキュメントの例：{0}
 "Example: ABCD.#####
 If series is set and Serial No is not mentioned in transactions, then automatic serial number will be created based on this series. If you always want to explicitly mention Serial Nos for this item. leave this blank.","例：ABCD.#####
 シリーズが設定され、取引でシリアル番号が指定されていない場合、このシリーズに基づいてシリアル番号が自動作成されます。この品目のシリアル番号を常に明示的に指定する場合は、空欄のままにしてください。"
-"Example: ABCD.#####. If series is set and Batch No is not mentioned in transactions, then automatic batch number will be created based on this series. If you always want to explicitly mention Batch No for this item, leave this blank. Note: this setting will take priority over the Naming Series Prefix in Stock Settings.",例：ABCD.#####。シリーズが設定され、取引でロット番号が指定されていない場合、このシリーズに基づいてロット番号が自動作成されます。この品目のロット番号を常に明示的に指定する場合は、空欄のままにしてください。注：この設定は在庫設定のNaming Series接頭辞より優先されます。
+"Example: ABCD.#####. If series is set and Batch No is not mentioned in transactions, then automatic batch number will be created based on this series. If you always want to explicitly mention Batch No for this item, leave this blank. Note: this setting will take priority over the Naming Series Prefix in Stock Settings.",例：ABCD.#####。シリーズが設定され、取引でロット番号が指定されていない場合、このシリーズに基づいてロット番号が自動作成されます。この品目のロット番号を常に明示的に指定する場合は、空欄のままにしてください。注：この設定は在庫設定の採番シリーズ接頭辞より優先されます。
 "Example: If the transaction amount is 200, then this will be calculated as {} = {}",例：取引金額が200の場合、{} = {}と計算されます。
 Example: Serial No {0} reserved in {1}.,例：シリアル番号{0}は{1}で引当済みです。
 Exceeds Pending Qty,保留中数量を超過
@@ -15530,7 +15530,7 @@ Has Serial No,シリアル番号あり
 Has Subcontracted,受託加工あり
 Has Unit Price Items,単価のみの品目あり
 Has Variants,バリアントあり
-Have default Naming Series for Batch ID?,ロットIDにデフォルトのNaming Seriesを使用
+Have default Naming Series for Batch ID?,ロットIDにデフォルトの採番シリーズを使用
 Head of Marketing and Sales,マーケティングおよび販売部長
 Header Text,ヘッダーテキスト
 Health Care,ヘルスケア
@@ -17136,9 +17136,9 @@ Name of Beneficiary,受益者名
 Name of new Account. Note: Please don't create accounts for Customers and Suppliers,新しい勘定科目の名前。注：得意先や仕入先ごとに勘定科目を作成しないでください。
 Name of the Monthly Distribution,月次配分の名前です。
 Named Place,指定場所
-Naming Series Prefix,Naming Series接頭辞
-Naming Series is mandatory,Naming Seriesは必須です。
-Naming Series options,Naming Seriesのオプション
+Naming Series Prefix,採番シリーズ接頭辞
+Naming Series is mandatory,採番シリーズは必須です。
+Naming Series options,採番シリーズのオプション
 Nanocoulomb,ナノクーロン
 Nanogram/Litre,ナノグラム/リットル
 Nanohertz,ナノヘルツ
@@ -18541,7 +18541,7 @@ Please generate the To Delete list before submitting,確定する前に削除リ
 Please import accounts against parent company or enable {} in company master.,親会社に対して勘定科目をインポートするか、会社マスターで{}を有効にしてください。
 Please make sure the employees above report to another Active employee.,上記の従業員の上長を別の有効な従業員に変更してください。
 Please make sure the file you are using has 'Parent Account' column present in the header.,使用するファイルのヘッダーに「Parent Account」列があることを確認してください。
-Please make sure you really want to delete all the transactions for {0}. Your master data will remain as it is. Naming series counters will not be reset. This action cannot be undone.,{0}のすべての取引を削除してもよいか確認してください。マスターデータはそのまま残ります。Naming Seriesのカウンターはリセットされません。この操作は元に戻せません。
+Please make sure you really want to delete all the transactions for {0}. Your master data will remain as it is. Naming series counters will not be reset. This action cannot be undone.,{0}のすべての取引を削除してもよいか確認してください。マスターデータはそのまま残ります。採番シリーズのカウンターはリセットされません。この操作は元に戻せません。
 Please mention 'Weight UOM' along with Weight.,重量と併せて「重量単位」を入力してください。
 Please mention '{0}' in Company: {1},会社{1}に「{0}」を設定してください。
 Please mention no of visits required,必要な訪問回数を入力してください
@@ -20341,7 +20341,7 @@ Row {0}: {1} {2} is linked to company {3}. Please select a document belonging to
 Row {0}: {1} {2} visits need an End Date of {3}. Change the End Date or the Number of Visits.,{0}行目：{2}の訪問{1}回には終了日{3}が必要です。終了日または訪問回数を変更してください。
 Row {0}: {2} Item {1} does not exist in {2} {3},{0}行目：{2}品目{1}は{2} {3}に存在しません。
 "Row {1}: Quantity ({0}) cannot be a fraction. To allow this, disable '{2}' in UOM {3}.",{1}行目：数量（{0}）を小数にすることはできません。許可するには、単位{3}で「{2}」を無効にしてください。
-Row {idx}: Asset Naming Series is mandatory for the auto creation of assets for item {item_code}.,{idx}行目：品目{item_code}の固定資産を自動作成するには、固定資産Naming Seriesが必須です。
+Row {idx}: Asset Naming Series is mandatory for the auto creation of assets for item {item_code}.,{idx}行目：品目{item_code}の固定資産を自動作成するには、固定資産採番シリーズが必須です。
 Row({0}): Outstanding Amount cannot be greater than actual Outstanding Amount {1} in {2},行（{0}）：未決済額は、{2}の実際の未決済額{1}より大きくすることはできません。
 Row({0}): {1} is already discounted in {2},行（{0}）：{1}はすでに{2}で割引されています
 Rows Added in {0},{0}に追加された行
@@ -20900,7 +20900,7 @@ Set Process Loss Item Quantity,工程ロス品目の数量を設定
 Set Project Status,プロジェクトステータスを設定
 Set Project and all Tasks to status {0}?,プロジェクトとすべてのタスクをステータス{0}に設定しますか？
 Set Reserve Warehouse,引当倉庫を設定
-Set Serial and Batch Bundle Naming Based on Naming Series,Naming Seriesに基づいてシリアル・ロットバンドルを命名
+Set Serial and Batch Bundle Naming Based on Naming Series,採番シリーズに基づいてシリアル・ロットバンドルを命名
 Set Source Warehouse,出庫元倉庫を設定
 Set Supplier,仕入先を設定
 Set Supplier for All Items,全品目に仕入先を設定
@@ -22179,7 +22179,7 @@ This verification link is invalid. Please book the appointment again.,この確�
 This was recalculated after earlier-dated entries changed,より前の日付のエントリが変更された後に再計算されました
 This will automatically run transaction matching rules on unreconciled transactions every hour.,未照合の取引に対して、取引マッチングルールを1時間ごとに自動実行します。
 "This will be appended to the Item Code of the variant. For example, if your abbreviation is ""SM"", and the item code is ""T-SHIRT"", the item code of the variant will be ""T-SHIRT-SM""",これはバリアントの品目コードに付加されます。例えば、略語が「SM」で品目コードが「T-SHIRT」の場合、バリアントの品目コードは「T-SHIRT-SM」になります。
-This will be applied if no naming series is configured in Item master,品目マスターにNaming Seriesが設定されていない場合に適用されます。
+This will be applied if no naming series is configured in Item master,品目マスターに採番シリーズが設定されていない場合に適用されます。
 This will be auto-populated if not set.,設定されていない場合は自動入力されます。
 "This will just suggest creating a new entry, and will not automatically create it.",新しい伝票の作成を提案するだけで、自動的には作成しません。
 This will restrict user access to other employee records,これにより、他の従業員レコードへのユーザーのアクセスが制限されます。
@@ -28744,7 +28744,7 @@ Set team,チームを設定
 Set ticket type,チケットタイプを設定
 Set type,タイプを設定
 Set up later,後で設定
-Set up your workspace in a few minutes.,数分でWorkspaceをセットアップできます。
+Set up your workspace in a few minutes.,数分でワークスペースをセットアップできます。
 Set weight,重みを設定
 Set weight for {0} articles,{0}件の記事の重みを設定
 "Set working days, hours, and holidays by selecting a predefined schedule or creating a new one.",定義済みのスケジュールを選択するか新規作成して、就業日、稼働時間、休日を設定します。
@@ -29289,7 +29289,7 @@ in,・
 is_merged === 0,is_merged === 0
 john.doe@example.com,例：john.doe@example.com
 just now,たった今
-kanban,Kanban
+kanban,カンバン
 list,一覧
 next day,翌日
 on {0} at {1},{0} {1}

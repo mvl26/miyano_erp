@@ -9376,7 +9376,7 @@ msgstr "顧客・仕入先が注文書や請求書でよく使う名称（例：
 #: miyano_erp/tbyt/doctype/tbyt_marketing_authorization/tbyt_marketing_authorization.json:32
 #: miyano_erp/tbyt/doctype/tbyt_regulatory_document/tbyt_regulatory_document.json:33
 msgid "Naming Series"
-msgstr "Naming Series"
+msgstr "採番シリーズ"
 
 # trang-thai: may-dich
 #: miyano_erp/vietnam_accounting/report/so_cai/so_cai.py:32
@@ -17283,7 +17283,7 @@ msgstr "マトリックスのRP-*ロールプロファイルがすべて存在"
 # trang-thai: may-dich
 #: miyano_erp/vietnam_accounting/go_live.py:278
 msgid "all VN naming series present"
-msgstr "ベトナムのNaming Seriesがすべて存在"
+msgstr "ベトナムの採番シリーズがすべて存在"
 
 # trang-thai: may-dich
 #: miyano_erp/vietnam_accounting/go_live.py:221
@@ -19229,7 +19229,7 @@ msgstr "Miyano レポート"
 # trang-thai: may-dich
 #: miyano_erp/modules.txt
 msgid "Miyano Workspace"
-msgstr "Miyano Workspace"
+msgstr "Miyano ワークスペース"
 
 # trang-thai: may-dich
 #: miyano_erp/modules.txt
@@ -19292,7 +19292,7 @@ msgstr "Webサイト"
 
 # trang-thai: may-dich
 msgid "Welcome Workspace"
-msgstr "ようこそWorkspace"
+msgstr "ようこそワークスペース"
 
 # trang-thai: may-dich
 msgid "Items and Pricing"
@@ -19464,7 +19464,7 @@ msgstr "Ravenユーザー"
 
 # trang-thai: may-dich
 msgid "Workspace Members"
-msgstr "Workspaceメンバー"
+msgstr "ワークスペースメンバー"
 
 # trang-thai: may-dich
 msgid "Message Reactions"
