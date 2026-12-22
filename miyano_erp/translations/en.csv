@@ -80,7 +80,7 @@ Chờ,Pending
 Sửa,Edit
 Từ chối,Reject
 Hủy,Cancel
-Hết hạn,Expiry Date
+Hết hạn,Expired
 Từng lần giao,Per Delivery
 Gộp theo kỳ,Consolidated by Period
 Telegram Bot Khach Hang,Telegram Customer Bot
@@ -1081,6 +1081,7 @@ Phụ trách,Person in Charge
 Chưa cập nhật,Not updated yet
 Sắp hết hạn,Expiring Soon,status
 Hết hạn,Expired,status
+Hết hạn,Expiry Date,expiry date
 Chưa ký,Not Signed,status
 Đã thanh lý,Terminated,status
 Tổng số,Total
