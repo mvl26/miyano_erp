@@ -43,7 +43,11 @@ frappe.ui.form.on("Item", {
 					frappe.model.can_write("Item Location Preference");
 				if (!duoc_gan) return;
 
-				frm.add_custom_button(__("Gán vị trí"), () => hop_gan(frm, gan), __("Vị trí kho"));
+				frm.add_custom_button(
+					__("Assign Location"),
+					() => hop_gan(frm, gan),
+					__("Warehouse Location")
+				);
 			});
 	},
 });
@@ -52,7 +56,9 @@ function hien_vi_tri(frm, gan) {
 	const esc = frappe.utils.escape_html;
 	if (!gan || !(gan.dong || []).length) {
 		frm.dashboard.set_headline_alert(
-			__("Mặt hàng này chưa gán vị trí cố định — tem in ra sẽ trống ô vị trí."),
+			__(
+				"This item has no fixed location assigned — printed labels will have a blank location field."
+			),
 			"orange"
 		);
 		return;
@@ -67,9 +73,9 @@ function hien_vi_tri(frm, gan) {
 		)
 		.join(" · ");
 	const lien_ket = `<a href="/app/item-location-preference/${encodeURIComponent(gan.name)}">${__(
-		"xem bản gán"
+		"view assignment"
 	)}</a>`;
-	frm.dashboard.set_headline_alert(__("Vị trí cố định: {0} · {1}", [ds, lien_ket]), "blue");
+	frm.dashboard.set_headline_alert(__("Fixed location: {0} · {1}", [ds, lien_ket]), "blue");
 }
 
 // Hộp thoại gán NHIỀU vị trí (22/09/2026 — chủ đầu tư: "1 item có thể gán nhiều vị
@@ -87,7 +93,7 @@ function hop_gan(frm, gan) {
 	const ds = ((gan && gan.dong) || []).map((x) => Object.assign({}, x));
 
 	const d = new frappe.ui.Dialog({
-		title: __("Vị trí cố định cho {0}", [frm.doc.item_name || frm.doc.name]),
+		title: __("Fixed Locations for {0}", [frm.doc.item_name || frm.doc.name]),
 		size: "large",
 		fields: [
 			{ fieldname: "bang", fieldtype: "HTML" },
@@ -95,14 +101,14 @@ function hop_gan(frm, gan) {
 				fieldname: "ghi_chu",
 				fieldtype: "HTML",
 				options: `<p class="text-muted small">${__(
-					"Một mặt hàng có thể giữ nhiều vị trí, kể cả ở kho khác. Gợi ý ô khi nhập hàng: ô trống trước (bất kể thuộc vị trí nào), hết ô trống mới dồn vào ô đang có chính mặt hàng này. Thứ tự chỉ dùng khi có nhiều ô trống cùng lúc."
+					"An item can have several locations, including in other warehouses. Bin suggestions when receiving: empty bins first (regardless of which location they belong to); only when no empty bins are left does stock go into bins that already hold this same item. The order is used only when several empty bins are available at the same time."
 				)}</p>`,
 			},
 		],
-		primary_action_label: __("Lưu"),
+		primary_action_label: __("Save"),
 		primary_action() {
 			if (!ds.length) {
-				frappe.msgprint(__("Cần ít nhất một vị trí."));
+				frappe.msgprint(__("At least one location is required."));
 				return;
 			}
 			frappe
@@ -110,12 +116,12 @@ function hop_gan(frm, gan) {
 					method: "miyano_erp.warehouse_operations.vitri.gan.gan_vi_tri_cho_mat_hang",
 					args: { vat_tu: frm.doc.name, vi_tri: ds.map((x) => x.vi_tri) },
 					freeze: true,
-					freeze_message: __("Đang gán vị trí…"),
+					freeze_message: __("Assigning locations…"),
 				})
 				.then(() => {
 					d.hide();
 					frappe.show_alert({
-						message: __("Đã lưu {0} vị trí.", [ds.length]),
+						message: __("Saved {0} locations.", [ds.length]),
 						indicator: "green",
 					});
 					frm.reload_doc();
@@ -123,7 +129,7 @@ function hop_gan(frm, gan) {
 			// Lỗi do `validate()` của bản gán ném ra và `frappe.call` tự hiện — không
 			// viết lại câu báo ở đây: máy chủ đã nêu đích danh dòng nào, đụng ai.
 		},
-		secondary_action_label: __("Thêm vị trí"),
+		secondary_action_label: __("Add Location", null, "miyano_erp"),
 		secondary_action() {
 			them_vi_tri();
 		},
@@ -132,7 +138,7 @@ function hop_gan(frm, gan) {
 	function ve() {
 		const $b = d.fields_dict.bang.$wrapper;
 		if (!ds.length) {
-			$b.html(`<p class="text-muted">${__("Chưa có vị trí nào — bấm Thêm vị trí.")}</p>`);
+			$b.html(`<p class="text-muted">${__("No locations yet — click Add Location.")}</p>`);
 			return;
 		}
 		const dong = ds
@@ -157,8 +163,8 @@ function hop_gan(frm, gan) {
 		$b.html(`
 			<table class="table table-bordered">
 				<thead><tr>
-					<th style="width:48px">#</th><th>${__("Vị trí")}</th><th>${__("Cấp")}</th>
-					<th>${__("Kho")}</th><th style="width:120px"></th>
+					<th style="width:48px">#</th><th>${__("Location", null, "miyano_erp")}</th><th>${__("Tier")}</th>
+					<th>${__("Warehouse")}</th><th style="width:120px"></th>
 				</tr></thead>
 				<tbody>${dong}</tbody>
 			</table>`);
@@ -176,22 +182,22 @@ function hop_gan(frm, gan) {
 
 	function them_vi_tri() {
 		const hoi_kho = new frappe.ui.Dialog({
-			title: __("Thêm vị trí — chọn kho"),
+			title: __("Add Location — Select Warehouse"),
 			fields: [
 				{
 					fieldname: "kho",
 					fieldtype: "Link",
 					options: "Warehouse",
-					label: __("Kho"),
+					label: __("Warehouse"),
 					reqd: 1,
 					default: ds.length ? ds[ds.length - 1].kho : null,
 					// Chỉ kho ĐÃ bật quản lý vị trí mới có cây vị trí. Chọn một kho
 					// chưa bật thì cây mở ra trống trơn và người dùng không biết vì sao.
 					get_query: () => ({ filters: { custom_quan_ly_vi_tri: 1, is_group: 0 } }),
-					description: __("Chỉ hiện kho đã bật quản lý vị trí."),
+					description: __("Only warehouses with location management enabled are shown."),
 				},
 			],
-			primary_action_label: __("Chọn trên cây vị trí"),
+			primary_action_label: __("Select from Location Tree"),
 			primary_action(v) {
 				hoi_kho.hide();
 				frappe.require(DUONG_CAY_VI_TRI, () => {
@@ -230,7 +236,13 @@ function hop_gan(frm, gan) {
 // Chỉ để HIỂN THỊ trong hộp thoại trước khi lưu: mã vị trí mỗi cấp thêm 2 ký tự
 // (`ma_vi_tri.TEN_CAP`, `MAU_CAP` — Khu 2 / Dãy 4 / Khoang 6 / Tầng 8 / Ô 10). Lưu
 // xong máy chủ tự tính lại `cap_do` từ chính mã, không tin giá trị này.
-const TEN_CAP = [__("Khu"), __("Dãy"), __("Khoang"), __("Tầng"), __("Ô")];
+const TEN_CAP = [
+	__("Zone"),
+	__("Aisle"),
+	__("Bay"),
+	__("Level", null, "Storage Location"),
+	__("Bin", null, "miyano_erp"),
+];
 function ten_cap(ma) {
 	return TEN_CAP[(ma || "").length / 2 - 1] || "";
 }

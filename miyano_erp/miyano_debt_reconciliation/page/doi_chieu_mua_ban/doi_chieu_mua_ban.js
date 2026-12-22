@@ -10,24 +10,24 @@ const DCMB_API =
 
 // [tiêu đề cột, hậu tố trường, kiểu]; mỗi khối bán / mua dùng chung danh sách này.
 const DCMB_KHOI = [
-	["Ngày HĐ", "ngay_hd", "ngay"],
-	["Tên hàng hóa (nguyên văn hóa đơn)", "ten_hang", "chu"],
-	["ĐVT", "dvt", "chu"],
-	["SL", "sl", "so"],
-	["Đơn giá (chưa VAT)", "don_gia", "gia"],
-	["Thành tiền (chưa VAT)", "thanh_tien", "tien"],
-	["Thuế suất", "thue_suat", "pt"],
-	["Tiền thuế", "tien_thue", "tien"],
-	["Tổng sau thuế", "tong", "tien"],
+	[__("Inv. Date"), "ngay_hd", "ngay"],
+	[__("Item Name (Verbatim from Invoice)"), "ten_hang", "chu"],
+	[__("Measurement Unit"), "dvt", "chu"],
+	[__("Qty", null, "short"), "sl", "so"],
+	[__("Unit Price (excl. VAT)"), "don_gia", "gia"],
+	[__("Amount (excl. VAT)"), "thanh_tien", "tien"],
+	[__("Tax Rate"), "thue_suat", "pt"],
+	[__("VAT Amount"), "tien_thue", "tien"],
+	[__("Total After Tax"), "tong", "tien"],
 ];
 
 // Khối ĐỐI CHIẾU, cùng thứ tự `COT_DOI_CHIEU` (bỏ hai cột mã chứng từ: trang hiện link ở cột số HĐ).
 const DCMB_DOI_CHIEU = [
-	["Tỷ lệ giá bán / mua", "ty_le_gia", "ty_le"],
-	["Chênh lệch giá (%)", "chenh_lech_pt", "pt"],
-	["Chênh lệch thành tiền", "chenh_lech_tien", "tien"],
-	["Trạng thái", "trang_thai", "trang_thai"],
-	["Ghi chú", "ghi_chu", "chu"],
+	[__("Sell / Buy Price Ratio"), "ty_le_gia", "ty_le"],
+	[__("Price Difference (%)"), "chenh_lech_pt", "pt"],
+	[__("Amount Difference"), "chenh_lech_tien", "tien"],
+	[__("Status"), "trang_thai", "trang_thai"],
+	[__("Remarks"), "ghi_chu", "chu"],
 ];
 
 // Ô bên bán giống nhau giữa các mảnh của một dòng bán: gộp bằng rowspan như file Excel.
@@ -48,7 +48,7 @@ const DCMB_LOC_TRANG_THAI = [
 frappe.pages["doi-chieu-mua-ban"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
-		title: __("Đối chiếu mua vào - bán ra"),
+		title: __("Purchase vs Sales Reconciliation"),
 		single_column: true,
 	});
 
@@ -61,50 +61,50 @@ frappe.pages["doi-chieu-mua-ban"].on_page_load = function (wrapper) {
 	page.fields = {
 		company: o({
 			fieldname: "company",
-			label: "Công ty",
+			label: __("Company"),
 			fieldtype: "Link",
 			options: "Company",
 			default: frappe.defaults.get_user_default("Company"),
 		}),
 		customer: o({
 			fieldname: "customer",
-			label: "Khách hàng",
+			label: __("Customer"),
 			fieldtype: "Link",
 			options: "Customer",
 		}),
 		from_date: o({
 			fieldname: "from_date",
-			label: "Từ ngày (HĐ đầu ra)",
+			label: __("From Date (Output Invoice)"),
 			fieldtype: "Date",
 			default: frappe.datetime.month_start(),
 		}),
 		to_date: o({
 			fieldname: "to_date",
-			label: "Đến ngày (HĐ đầu ra)",
+			label: __("To Date (Output Invoice)"),
 			fieldtype: "Date",
 			default: frappe.datetime.month_end(),
 		}),
 		supplier: o({
 			fieldname: "supplier",
-			label: "NCC",
+			label: __("Supplier", null, "short"),
 			fieldtype: "Link",
 			options: "Supplier",
 		}),
 		trang_thai: o({
 			fieldname: "trang_thai",
-			label: "Trạng thái",
+			label: __("Status"),
 			fieldtype: "Select",
 			options: DCMB_LOC_TRANG_THAI.join("\n"),
 		}),
 		ty_le_hd: o({
 			fieldname: "ty_le_hd",
-			label: "Tỷ lệ giá hợp đồng",
+			label: __("Contract Price Ratio"),
 			fieldtype: "Float",
 			default: 1.01,
 		}),
 	};
 
-	page.set_primary_action(__("Xuất Excel"), () => {
+	page.set_primary_action(__("Export to Excel"), () => {
 		const filters = dcmb_bo_loc(page);
 		if (!filters) return;
 		const url = `/api/method/${DCMB_API}.xuat?filters=${encodeURIComponent(
@@ -112,7 +112,7 @@ frappe.pages["doi-chieu-mua-ban"].on_page_load = function (wrapper) {
 		)}`;
 		window.open(frappe.urllib.get_full_url(url));
 	});
-	page.set_secondary_action(__("Tải lại"), () => dcmb_tai(page));
+	page.set_secondary_action(__("Reload"), () => dcmb_tai(page));
 
 	// append, không html(): page.main chứa sẵn .page-form (ô lọc) — ghi đè là mất bộ lọc.
 	$(`${DCMB_CSS}<div class="dcmb"></div>`).appendTo(page.main);
@@ -127,7 +127,9 @@ function dcmb_bo_loc(page, im_lang) {
 	}
 	if (!f.company || !f.customer || !f.from_date || !f.to_date) {
 		if (!im_lang)
-			frappe.msgprint(__("Chọn Công ty, Khách hàng và kỳ (Từ ngày / Đến ngày) trước."));
+			frappe.msgprint(
+				__("Select the Company, Customer and period (From Date / To Date) first.")
+			);
 		return null;
 	}
 	return f;
@@ -138,11 +140,13 @@ function dcmb_tai(page) {
 	const filters = dcmb_bo_loc(page, true);
 	if (!filters) {
 		khung.html(
-			`<p class="text-muted">${__("Chọn Khách hàng và kỳ để xem bảng đối chiếu.")}</p>`
+			`<p class="text-muted">${__(
+				"Select a customer and a period to view the reconciliation table."
+			)}</p>`
 		);
 		return;
 	}
-	khung.html(`<p class="text-muted">${__("Đang tải...")}</p>`);
+	khung.html(`<p class="text-muted">${__("Loading...")}</p>`);
 	frappe
 		.call(`${DCMB_API}.du_lieu_trang`, { filters })
 		.then((r) => khung.html(dcmb_tom_tat(r.message) + dcmb_bang(r.message)));
@@ -219,28 +223,34 @@ function dcmb_tom_tat(kq) {
 			nhan
 		)}</div><div class="so-lon">${gia_tri}</div></div>`;
 	return `<div class="dcmb-tom-tat">
-		${the("Doanh thu có đầu vào khớp", dcmb_o(tt.doanh_thu_co_dau_vao, "tien"))}
+		${the(__("Revenue with Matched Input"), dcmb_o(tt.doanh_thu_co_dau_vao, "tien"))}
 		${the(
-			"Doanh thu thiếu đầu vào",
+			__("Revenue Missing Input"),
 			dcmb_o(tt.doanh_thu_thieu_dau_vao, "tien"),
 			tt.doanh_thu_thieu_dau_vao > 0
 		)}
 		${the(
-			"Ghép trong cặp SO→PO",
-			`${tt.so_dong_theo_cap || 0} dòng · ${dcmb_o(tt.doanh_thu_theo_cap, "tien")}`
+			__("Matched within SO→PO Pair"),
+			`${__("{0} rows", [tt.so_dong_theo_cap || 0])} · ${dcmb_o(
+				tt.doanh_thu_theo_cap,
+				"tien"
+			)}`
 		)}
 		${the(
-			"Ghép theo mã hàng (thiếu liên kết)",
-			`${tt.so_dong_theo_ma || 0} dòng · ${dcmb_o(tt.doanh_thu_theo_ma, "tien")}`,
+			__("Matched by Item Code (Missing Link)"),
+			`${__("{0} rows", [tt.so_dong_theo_ma || 0])} · ${dcmb_o(
+				tt.doanh_thu_theo_ma,
+				"tien"
+			)}`,
 			tt.so_dong_theo_ma > 0
 		)}
 		${the(
-			"Tỷ lệ giá bình quân (đã ghép)",
+			__("Average Price Ratio (Matched)"),
 			tong.ty_le_gia == null ? "—" : dcmb_o(tong.ty_le_gia, "ty_le")
 		)}
-		${the("Chênh lệch (đã ghép)", dcmb_o(tong.chenh_lech_tien, "tien"))}
-		${the("Số HĐ bán / mua", `${tt.so_hd_ban || 0} / ${tt.so_hd_mua || 0}`)}
-		${the("Số dòng lệch (đã ghép)", tt.so_dong_lech || 0, tt.so_dong_lech > 0)}
+		${the(__("Difference (Matched)"), dcmb_o(tong.chenh_lech_tien, "tien"))}
+		${the(__("Sales / Purchase Invoices"), `${tt.so_hd_ban || 0} / ${tt.so_hd_mua || 0}`)}
+		${the(__("Rows with Discrepancy (Matched)"), tt.so_dong_lech || 0, tt.so_dong_lech > 0)}
 		<div class="dcmb-dem">${dem}</div>
 	</div>`;
 }
@@ -251,7 +261,7 @@ function dcmb_bang(kq) {
 	const tieu_de_khoi = (doi_tac, so_hd, mau) =>
 		[doi_tac, so_hd, ...DCMB_KHOI.map(([t]) => t)]
 			.map((t) => {
-				const dinh = t === DCMB_KHOI[1][0] && doi_tac === "KH" ? " dinh-ten" : "";
+				const dinh = t === DCMB_KHOI[1][0] && mau === "mau-kh" ? " dinh-ten" : "";
 				return `<th class="${mau}${dinh}">${__(t)}</th>`;
 			})
 			.join("");
@@ -271,7 +281,7 @@ function dcmb_bang(kq) {
 						const o = (k) => `<td class="so">${dcmb_o(r[k], "tien")}</td>`;
 						return `<tr class="tong">
 							<td class="dinh-stt"></td><td></td><td></td><td></td>
-							<td class="ten dinh-ten">${__("TỔNG CỘNG")}</td>
+							<td class="ten dinh-ten">${__("TOTAL")}</td>
 							<td></td><td></td><td></td>
 							${o("thanh_tien_ban")}<td></td>${o("tien_thue_ban")}${o("tong_ban")}
 							<td></td><td></td><td></td><td></td><td></td><td></td><td></td>
@@ -289,9 +299,9 @@ function dcmb_bang(kq) {
 						${gop(
 							`<td class="giua dinh-stt">${r.stt}${
 								r.manh
-									? `<div class="manh">${__("tách")} ${
-											r.manh.split("/")[1]
-									  }</div>`
+									? `<div class="manh">${__("split into {0}", [
+											r.manh.split("/")[1],
+									  ])}</div>`
 									: ""
 							}</td>`
 						)}
@@ -312,7 +322,7 @@ function dcmb_bang(kq) {
 				})
 				.join("")
 		: `<tr><td colspan="${so_cot}" class="giua text-muted">${__(
-				"Không có dòng nào khớp bộ lọc trong kỳ."
+				"No rows match the filters in this period."
 		  )}</td></tr>`;
 
 	return `<div class="dcmb-cuon">
@@ -323,16 +333,16 @@ function dcmb_bang(kq) {
 	)}<small>${frappe.utils.escape_html(kq.ghi_chu_ky || "")}</small></span></th></tr>
 				<tr class="khoi">
 					<th class="dinh-stt mau-ncc"></th>
-					<th class="mau-kh" colspan="${2 + DCMB_KHOI.length}">${__(
-		"KHÁCH HÀNG"
-	)} ${frappe.utils.escape_html(kq.ten_kh || "")}</th>
-					<th class="mau-ncc" colspan="${2 + DCMB_KHOI.length}">${__("NHÀ CUNG CẤP")}</th>
-					<th class="mau-dc" colspan="${DCMB_DOI_CHIEU.length}">${__("ĐỐI CHIẾU")}</th>
+					<th class="mau-kh" colspan="${2 + DCMB_KHOI.length}">${__("CUSTOMER")} ${frappe.utils.escape_html(
+		kq.ten_kh || ""
+	)}</th>
+					<th class="mau-ncc" colspan="${2 + DCMB_KHOI.length}">${__("SUPPLIER")}</th>
+					<th class="mau-dc" colspan="${DCMB_DOI_CHIEU.length}">${__("RECONCILIATION")}</th>
 				</tr>
 				<tr class="cot">
-					<th class="dinh-stt mau-ncc">${__("STT")}</th>
-					${tieu_de_khoi("KH", "Số HĐ đầu ra", "mau-kh")}
-					${tieu_de_khoi("NCC", "Số HĐ đầu vào", "mau-ncc")}
+					<th class="dinh-stt mau-ncc">${__("No.")}</th>
+					${tieu_de_khoi(__("Customer", null, "short"), __("Output Invoice No"), "mau-kh")}
+					${tieu_de_khoi(__("Supplier", null, "short"), __("Input Invoice No"), "mau-ncc")}
 					${DCMB_DOI_CHIEU.map(([t]) => `<th class="mau-dc">${__(t)}</th>`).join("")}
 				</tr>
 			</thead>

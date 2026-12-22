@@ -39,7 +39,7 @@ def chu_cua_nhanh(lft: int, rgt: int, tru_ten: str | None = None) -> dict | None
 	phải chặn trước (xem `ItemLocationPreference.kiem_tra_trong_cay`).
 	"""
 	if not lft or not rgt:
-		frappe.throw("chu_cua_nhanh() nhận toạ độ rỗng — nơi gọi phải chặn trước.")
+		frappe.throw(_("chu_cua_nhanh() received empty coordinates — the caller must block this first."))
 
 	dong = frappe.db.sql(
 		"""
@@ -89,7 +89,9 @@ def ton_khac_trong_nhanh(lft: int, rgt: int, vat_tu: str, gioi_han: int = 3) -> 
 	trôi khỏi định nghĩa "khác" ở đây.
 	"""
 	if not lft or not rgt:
-		frappe.throw("ton_khac_trong_nhanh() nhận toạ độ rỗng — nơi gọi phải chặn trước.")
+		frappe.throw(
+			_("ton_khac_trong_nhanh() received empty coordinates — the caller must block this first.")
+		)
 
 	return frappe.db.sql(
 		f"""
@@ -116,7 +118,9 @@ def dem_ton_khac_trong_nhanh(lft: int, rgt: int, vat_tu: str) -> int:
 	chạm tới hàm này nên không tốn thêm một round-trip DB nào ở đường nóng.
 	"""
 	if not lft or not rgt:
-		frappe.throw("dem_ton_khac_trong_nhanh() nhận toạ độ rỗng — nơi gọi phải chặn trước.")
+		frappe.throw(
+			_("dem_ton_khac_trong_nhanh() received empty coordinates — the caller must block this first.")
+		)
 
 	dong = frappe.db.sql(
 		f"""
@@ -305,7 +309,7 @@ def cay_chon_vi_tri(
 	nguyên giá trị đó) rồi mới ép `bool()`.
 	"""
 	if not vt.co_quyen(VAI_TRO_DUOC_XEM_CAY):
-		frappe.throw(_("Bạn không có quyền xem cây vị trí."), frappe.PermissionError)
+		frappe.throw(_("You do not have permission to view the location tree."), frappe.PermissionError)
 
 	# NHIỀU VỊ TRÍ (22/09/2026): `dang_co` là danh sách nút ĐANG nằm trong hộp thoại
 	# gán (kể cả dòng vừa thêm/bỏ mà chưa lưu). `cua_chinh_minh` = nút GIAO một nút
@@ -441,7 +445,7 @@ def gan_vi_tri_cho_mat_hang(vat_tu: str, vi_tri: str | list) -> dict:
 	ds = frappe.parse_json(vi_tri) if isinstance(vi_tri, str) else list(vi_tri or [])
 	ds = [v for v in ds if v]
 	if not ds:
-		frappe.throw(_("Cần ít nhất một vị trí."))
+		frappe.throw(_("At least one location is required."))
 	dong = [{"vi_tri": v} for v in ds]
 	if frappe.db.exists("Item Location Preference", vat_tu):
 		gan = frappe.get_doc("Item Location Preference", vat_tu)

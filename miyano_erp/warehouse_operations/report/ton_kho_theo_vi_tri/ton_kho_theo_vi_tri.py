@@ -183,12 +183,24 @@ def _dung_cay(dong_la: list[dict], dong_nhom: dict[str, dict]) -> list[dict]:
 
 def _cot():
 	return [
-		{"label": _("Ô"), "fieldname": "o", "fieldtype": "Link", "options": "Storage Location", "width": 160},
-		{"label": _("Tên ô"), "fieldname": "ten_o", "fieldtype": "Data", "width": 160},
-		{"label": _("Kho"), "fieldname": "kho", "fieldtype": "Link", "options": "Warehouse", "width": 160},
-		{"label": _("Mặt hàng"), "fieldname": "vat_tu", "fieldtype": "Link", "options": "Item", "width": 220},
 		{
-			"label": _("Mã lô"),
+			"label": _("Storage Bin"),
+			"fieldname": "o",
+			"fieldtype": "Link",
+			"options": "Storage Location",
+			"width": 160,
+		},
+		{"label": _("Bin Name"), "fieldname": "ten_o", "fieldtype": "Data", "width": 160},
+		{
+			"label": _("Warehouse"),
+			"fieldname": "kho",
+			"fieldtype": "Link",
+			"options": "Warehouse",
+			"width": 160,
+		},
+		{"label": _("Item"), "fieldname": "vat_tu", "fieldtype": "Link", "options": "Item", "width": 220},
+		{
+			"label": _("Batch ID"),
 			"fieldname": "so_lo",
 			"fieldtype": "Link",
 			"options": "Batch",
@@ -197,11 +209,11 @@ def _cot():
 		},
 		# Spec tách số lô 19/10/2026: cột Link giữ MÃ LÔ để nối/lọc, ẩn đi; người
 		# đọc thấy SỐ LÔ NCC ở cột ngay sau, đúng chỗ cột "Số lô" cũ.
-		{"label": _("Số lô"), "fieldname": "so_lo_hien_thi", "fieldtype": "Data", "width": 170},
-		{"label": _("Hạn dùng"), "fieldname": "expiry_date", "fieldtype": "Date", "width": 110},
-		{"label": _("Số lượng"), "fieldname": "so_luong", "fieldtype": "Float", "width": 110},
+		{"label": _("Batch No"), "fieldname": "so_lo_hien_thi", "fieldtype": "Data", "width": 170},
+		{"label": _("Expiration Date"), "fieldname": "expiry_date", "fieldtype": "Date", "width": 110},
+		{"label": _("Qty"), "fieldname": "so_luong", "fieldtype": "Float", "width": 110},
 		{
-			"label": _("Ô cha"),
+			"label": _("Parent Bin"),
 			"fieldname": "parent_o",
 			"fieldtype": "Link",
 			"options": "Storage Location",

@@ -85,7 +85,7 @@ if (frappe.boot.miyano_material_code) {
 				.map((item) => {
 					const url = frappe.utils.get_form_link("Item", item.item_code);
 					const blocked = item.same_brand
-						? ` — <b>${__("cùng thương hiệu (Brand), hệ thống sẽ chặn khi lưu")}</b>`
+						? ` — <b>${__("same Brand, the system will block saving")}</b>`
 						: "";
 					return `<li><a href="${url}" target="_blank">${esc(
 						item.item_code
@@ -95,7 +95,7 @@ if (frappe.boot.miyano_material_code) {
 				})
 				.join("");
 			return `<div class="mt-2">${__(
-				"Cảnh báo: mã hàng NCC này đã có ở vật tư khác. Kiểm tra xem có trùng vật tư không:"
+				"Warning: this supplier part number already exists on another material. Check whether this is a duplicate material:"
 			)}<ul class="mb-0">${rows}</ul></div>`;
 		},
 
@@ -131,7 +131,7 @@ if (frappe.boot.miyano_material_code) {
 					const missing = (preview.missing || []).slice();
 					if (!row)
 						missing.push(
-							__("Chưa chọn NCC mặc định (Default Supplier) ở bảng Supplier Items")
+							__("Default Supplier not selected in the Supplier Items table")
 						);
 					const similar = preview.similar || [];
 
@@ -142,36 +142,43 @@ if (frappe.boot.miyano_material_code) {
 							.join("");
 						html = `<div>${
 							following
-								? __("Mã vật tư đổi theo thông tin mới khi lưu. Còn thiếu:")
-								: __("Mã vật tư do hệ thống sinh khi lưu. Còn thiếu:")
+								? __(
+										"The material code will change to match the new details when saved. Still missing:"
+								  )
+								: __(
+										"The system generates the material code when saved. Still missing:"
+								  )
 						}<ul class="mb-0">${list}</ul></div>`;
 					} else {
 						let note = "";
 						if (preview.from_sequence) {
-							note = __("NCC không có mã hàng nên hệ thống cấp số thứ tự khi lưu.");
+							note = __(
+								"The supplier has no part number, so the system assigns a sequence number when saved."
+							);
 						} else if (!following) {
-							note = __("Hệ thống chốt mã khi lưu.");
+							note = __("The system finalizes the code when saved.");
 						}
 						if (preview.truncated) {
 							note +=
 								" " +
-								__("Mã hàng NCC dài hơn {0} ký tự nên chỉ lấy {0} ký tự đầu.", [
-									preview.part_length,
-								]);
+								__(
+									"The supplier part number is longer than {0} characters, so only the first {0} are used.",
+									[preview.part_length]
+								);
 						}
 						const code = `<b>${frappe.utils.escape_html(preview.code)}</b>`;
 						html = following
-							? `<div>${__("Mã vật tư sẽ đổi từ {0} thành {1} khi lưu.", [
-									`<b>${frappe.utils.escape_html(frm.doc.name)}</b>`,
-									code,
-							  ])} ${note}</div>`
-							: `<div>${__("Mã vật tư dự kiến:")} ${code}. ${note}</div>`;
+							? `<div>${__(
+									"The material code will change from {0} to {1} when saved.",
+									[`<b>${frappe.utils.escape_html(frm.doc.name)}</b>`, code]
+							  )} ${note}</div>`
+							: `<div>${__("Proposed material code:")} ${code}. ${note}</div>`;
 					}
 					// Trùng cả thương hiệu lẫn mã hàng NCC thì danh sách bên dưới đã nói lý do chặn.
 					const duplicate = similar.some((item) => item.same_brand);
 					if (preview.taken && !duplicate) {
 						html += `<div>${__(
-							"Mã này đã có vật tư khác dùng, hệ thống sẽ chặn khi lưu."
+							"This code is already used by another material; the system will block saving."
 						)}</div>`;
 					}
 					if (similar.length) html += this.similar_html(similar);

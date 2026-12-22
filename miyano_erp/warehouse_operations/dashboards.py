@@ -8,7 +8,9 @@ sổ vị trí gọi tên lô là `so_lo`.
 
 from frappe import _
 
-NHOM = "Vị trí kho"
+from miyano_erp.dich import N_
+
+NHOM = N_("Warehouse Location")
 
 
 def _them_nhom(data, items):

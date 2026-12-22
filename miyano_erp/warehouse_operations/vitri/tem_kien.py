@@ -106,7 +106,7 @@ def du_lieu_tem_kien(phieu: str, chi_chua_in: int = 1) -> list[dict]:
 					"F1": p.vat_tu,
 					"F2": ten_hang,
 					"F3": mot_kien,
-					"F4": _("Phiếu {0} · Kiện {1}/{2}").format(doc.name, i, tong),
+					"F4": _("Document {0} · Package {1}/{2}").format(doc.name, i, tong),
 					"F5": f"HSD {_dinh_dang_ngay(hsd)}" if hsd else "",
 					"F6": f"Lô {so_lo_hien_thi}" if p.so_lo else "",
 					"F7": khach or "",

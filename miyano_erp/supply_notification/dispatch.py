@@ -97,7 +97,7 @@ def _log_failure(point_code: str, doctype: str, docname: str, milestone: str, tr
 			milestone,
 			status=STATUS_FAILED,
 			triggered_by=triggered_by,
-			reason=_("Lỗi hệ thống khi gửi, xem Error Log."),
+			reason=_("System error while sending, see Error Log."),
 			remark=frappe.get_traceback()[-500:],
 		)
 	except Exception:
@@ -142,9 +142,9 @@ def over_hourly_cap(point) -> bool:
 
 def pause_point(point, sent_count: int):
 	"""Tự tạm dừng điểm vượt trần và báo cho quản trị thông báo."""
-	reason = _("Vượt trần {0} thư trong một giờ lúc {1}. Kiểm tra lại điều kiện trước khi bật lại.").format(
-		sent_count, frappe.utils.format_datetime(now_datetime())
-	)
+	reason = _(
+		"Exceeded the cap of {0} emails per hour at {1}. Check the conditions before enabling it again."
+	).format(sent_count, frappe.utils.format_datetime(now_datetime()))
 	frappe.db.set_value(POINT_DOCTYPE, point.name, {"enabled": 0, "paused_reason": reason})
 	registry.clear_cache()
 
@@ -163,7 +163,9 @@ def pause_point(point, sent_count: int):
 			"type": "Alert",
 			"document_type": POINT_DOCTYPE,
 			"document_name": point.name,
-			"subject": _("Điểm thông báo {0} đã tự tạm dừng vì vượt trần thư").format(point.name),
+			"subject": _("Notification point {0} paused itself after exceeding the email cap").format(
+				point.name
+			),
 			"from_user": frappe.session.user,
 		},
 	)
@@ -225,7 +227,7 @@ def attachments_for(point, doc) -> tuple[list[dict], str]:
 				message=f"{point.name} · {doc.doctype} {doc.name}\n\n{frappe.get_traceback()}",
 			)
 			if point.require_pdf:
-				return [], _("Không tạo được PDF theo mẫu in {0}.").format(point.print_format)
+				return [], _("Could not generate the PDF with Print Format {0}.").format(point.print_format)
 
 	if point.attach_document_files:
 		for row in frappe.get_all(
@@ -303,7 +305,7 @@ def send(point, doc, milestone: str, *, triggered_by: str | None = None, force: 
 			milestone,
 			status=STATUS_SKIPPED,
 			triggered_by=triggered_by,
-			reason=_("Điểm vượt trần thư mỗi giờ nên đã tự tạm dừng."),
+			reason=_("The point exceeded the hourly email cap and has paused itself."),
 		)
 
 	recipients = resolver.resolve(point, doc, triggered_by)
@@ -335,7 +337,7 @@ def send(point, doc, milestone: str, *, triggered_by: str | None = None, force: 
 		)
 		sent_email = True
 	elif point.send_email:
-		reasons.append(_("Không có người nhận nội bộ nào."))
+		reasons.append(_("There are no internal recipients."))
 
 	sent_inapp = False
 	if point.send_inapp and recipients.users:
@@ -434,6 +436,6 @@ def resend(log: str) -> str:
 
 	new_log = send(point, doc, row.milestone, triggered_by=frappe.session.user, force=True)
 	if not new_log:
-		frappe.throw(_("Không gửi lại được: điểm đang tắt hoặc tính năng thông báo đang tắt."))
+		frappe.throw(_("Cannot resend: the point is disabled or the notification feature is turned off."))
 
 	return new_log.name

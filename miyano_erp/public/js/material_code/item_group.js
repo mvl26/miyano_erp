@@ -15,7 +15,7 @@ frappe.ui.form.on("Item Group", {
 			.call("miyano_erp.miyano_material_code.item_code_rule.may_change_codes")
 			.then((r) => {
 				if (!r.message || frm.doc.name !== name) return;
-				frm.add_custom_button(__("Đổi mã nhóm (Change Item Group Code)"), () => {
+				frm.add_custom_button(__("Change Item Group Code"), () => {
 					frm.set_df_property("item_group_code", "read_only", 0);
 				});
 			});

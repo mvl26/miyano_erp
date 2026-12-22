@@ -54,7 +54,7 @@ def _kiem_tra_quyen():
 	`miyano_portal`) không có vai trò nào ở đây nên bị chặn.
 	"""
 	if not vt.co_quyen(VAI_TRO_DUOC_TRA_CUU):
-		frappe.throw(_("Bạn không có quyền tra cứu theo mã vạch."), frappe.PermissionError)
+		frappe.throw(_("You do not have permission to look up by barcode."), frappe.PermissionError)
 
 
 def _vi_tri_co_dinh(vat_tu: str) -> str | None:

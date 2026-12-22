@@ -140,16 +140,16 @@ class TestInvoiceDateIsTheIssueDate(IssueTestBase):
 	def test_the_date_change_is_explained_on_the_document(self):
 		self._backdate()
 		issue_invoice(self.fei.name, client=self._client(NOT_FOUND, self._signed_today()))
-		self.assertTrue(any("Ngày hóa đơn đổi từ" in text for text in self._comments()))
+		self.assertTrue(any("Invoice date changed from" in text for text in self._comments()))
 
 	def test_a_signing_date_that_still_differs_is_flagged(self):
 		"""Chỉ xảy ra sát nửa đêm — hóa đơn đã ra số, không sửa được, phải báo lại."""
 		issue_invoice(self.fei.name, client=self._client(NOT_FOUND, ISSUE_OK))  # ký 07/08/2026
-		self.assertTrue(any("Fast ký số ngày" in text for text in self._comments()))
+		self.assertTrue(any("Fast digitally signed on" in text for text in self._comments()))
 
 	def test_a_matching_signing_date_is_not_flagged(self):
 		issue_invoice(self.fei.name, client=self._client(NOT_FOUND, self._signed_today()))
-		self.assertFalse(any("Fast ký số ngày" in text for text in self._comments()))
+		self.assertFalse(any("Fast digitally signed on" in text for text in self._comments()))
 
 
 class TestSuccessfulIssuance(IssueTestBase):
@@ -243,7 +243,7 @@ class TestFailurePaths(IssueTestBase):
 		self.fei.reload()
 		self.assertEqual(self.fei.status, STATUS_ERROR)
 		self.assertEqual(self.fei.error_code, "836")
-		self.assertIn("Thiếu thông tin bắt buộc", self.fei.error_message)
+		self.assertIn("Required buyer information", self.fei.error_message)
 		self.assertFalse(self.fei.fast_invoice_no)
 
 	def test_timeout_lands_in_needs_reconciliation_not_error(self):

@@ -19,20 +19,20 @@
  ],
  "fields": [
   {
-   "description": "Mã trường theo ma trận Thông tư, ví dụ: cfs_giay_luu_hanh",
+   "description": "Field code from the Circular's matrix, for example: cfs_giay_luu_hanh",
    "fieldname": "document_key",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Mã chứng từ",
+   "label": "Document Code",
    "reqd": 1,
    "unique": 1
   },
   {
-   "description": "Tiền tố dùng đặt tên file, ví dụ: CFS, ISO13485, HDSD",
+   "description": "Prefix used in file names, for example: CFS, ISO13485, HDSD",
    "fieldname": "short_code",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Mã ngắn",
+   "label": "Short Code",
    "length": 16,
    "reqd": 1
   },
@@ -40,7 +40,7 @@
    "fieldname": "document_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Tên chứng từ",
+   "label": "Document Name",
    "reqd": 1
   },
   {
@@ -48,44 +48,44 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Tờ giấy này nói về chủ thể nào. Quyết định resolver tìm nó ở đâu.",
+   "description": "Which entity this document is about. Determines where the resolver looks for it.",
    "fieldname": "scope_level",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Cấp phạm vi",
+   "label": "Scope Level",
    "options": "Company\nOwner\nAuthorization\nBatch\nItem\nTransaction",
    "reqd": 1
   },
   {
    "default": "0",
-   "description": "Một tờ giấy phủ được nhiều đối tượng cùng cấp — ví dụ một CFS liệt kê 5 số lưu hành.",
+   "description": "One document can cover several entities at the same level — for example, one CFS listing 5 marketing authorization numbers.",
    "fieldname": "cho_phep_nhieu_pham_vi",
    "fieldtype": "Check",
-   "label": "Cho phép nhiều phạm vi"
+   "label": "Allow Multiple Scopes"
   },
   {
    "default": "0",
-   "description": "CHỈ là giá trị điền sẵn khi tạo chứng từ mới. Quyền quyết định có hạn hay không nằm ở trường Vô thời hạn trên từng bản ghi chứng từ.",
+   "description": "ONLY the value pre-filled when a new document is created. Whether a document expires is decided by the No Expiry field on each document record.",
    "fieldname": "mac_dinh_co_thoi_han",
    "fieldtype": "Check",
-   "label": "Mặc định có thời hạn"
+   "label": "Has Expiry by Default"
   },
   {
    "fieldname": "section_break_dt_1",
    "fieldtype": "Section Break",
-   "label": "Mức áp dụng theo phân loại"
+   "label": "Requirement Level by Classification"
   },
   {
-   "description": "Mỗi phân loại A/B/C/D đúng một dòng. Bộ Y tế sửa thông tư thì sửa ở đây, không phải sửa code.",
+   "description": "Exactly one row per classification A/B/C/D. When the Ministry of Health amends the Circular, update it here; no code change is needed.",
    "fieldname": "rules",
    "fieldtype": "Table",
-   "label": "Quy tắc",
+   "label": "Rules",
    "options": "TBYT Document Rule"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-21 09:00:00.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Document Type",
@@ -114,5 +114,6 @@
  "sort_order": "DESC",
  "states": [],
  "title_field": "document_name",
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }

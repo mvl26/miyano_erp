@@ -11,18 +11,18 @@
   "lan_doi_soat_cuoi", "ket_qua_doi_soat"
  ],
  "fields": [
-  {"fieldname": "kho", "fieldtype": "Link", "label": "Kho", "options": "Warehouse", "reqd": 1, "unique": 1, "in_list_view": 1},
-  {"fieldname": "trang_thai", "fieldtype": "Select", "label": "Trạng thái", "options": "Chưa bật\nĐang bật\nĐã tắt\nCần đồng bộ lại", "default": "Chưa bật", "read_only": 1, "in_list_view": 1},
+  {"fieldname": "kho", "fieldtype": "Link", "label": "Warehouse", "options": "Warehouse", "reqd": 1, "unique": 1, "in_list_view": 1},
+  {"fieldname": "trang_thai", "fieldtype": "Select", "label": "Status", "options": "Chưa bật\nĐang bật\nĐã tắt\nCần đồng bộ lại", "default": "Chưa bật", "read_only": 1, "in_list_view": 1},
   {"fieldname": "col_1", "fieldtype": "Column Break"},
-  {"fieldname": "o_chua_xep", "fieldtype": "Link", "label": "Ô \"Chưa xếp vị trí\"", "options": "Storage Location", "read_only": 1},
-  {"fieldname": "ngay_bat", "fieldtype": "Datetime", "label": "Bật lúc", "read_only": 1},
-  {"fieldname": "ngay_tat", "fieldtype": "Datetime", "label": "Tắt lúc", "read_only": 1},
-  {"fieldname": "sec_kq", "fieldtype": "Section Break", "label": "Kết quả lần chuyển đổi gần nhất"},
-  {"fieldname": "so_dong_chuyen_doi", "fieldtype": "Int", "label": "Số dòng đã ghi", "read_only": 1},
-  {"fieldname": "so_lo_chuyen_doi", "fieldtype": "Int", "label": "Số lô", "read_only": 1},
+  {"fieldname": "o_chua_xep", "fieldtype": "Link", "label": "\"Unassigned\" Bin", "options": "Storage Location", "read_only": 1},
+  {"fieldname": "ngay_bat", "fieldtype": "Datetime", "label": "Enabled On", "read_only": 1},
+  {"fieldname": "ngay_tat", "fieldtype": "Datetime", "label": "Disabled On", "read_only": 1},
+  {"fieldname": "sec_kq", "fieldtype": "Section Break", "label": "Last Conversion Result"},
+  {"fieldname": "so_dong_chuyen_doi", "fieldtype": "Int", "label": "Rows Written", "read_only": 1},
+  {"fieldname": "so_lo_chuyen_doi", "fieldtype": "Int", "label": "Batch No", "read_only": 1},
   {"fieldname": "col_2", "fieldtype": "Column Break"},
-  {"fieldname": "lan_doi_soat_cuoi", "fieldtype": "Datetime", "label": "Đối soát lần cuối", "read_only": 1},
-  {"fieldname": "ket_qua_doi_soat", "fieldtype": "Small Text", "label": "Kết quả đối soát", "read_only": 1}
+  {"fieldname": "lan_doi_soat_cuoi", "fieldtype": "Datetime", "label": "Last Reconciled On", "read_only": 1},
+  {"fieldname": "ket_qua_doi_soat", "fieldtype": "Small Text", "label": "Reconciliation Result", "read_only": 1}
  ],
  "index_web_pages_for_search": 0,
  "links": [],

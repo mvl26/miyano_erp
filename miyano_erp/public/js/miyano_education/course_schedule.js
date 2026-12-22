@@ -16,7 +16,7 @@ async function mvl_render_materials(frm) {
 		'" target="_blank">' +
 		esc(label || name) +
 		"</a>";
-	const typeLabel = { Article: "Bài giảng", Quiz: "Bài kiểm tra", Video: "Video" };
+	const typeLabel = { Article: __("Lesson"), Quiz: __("Quiz"), Video: "Video" };
 
 	try {
 		const course = await call("frappe.client.get", {
@@ -57,17 +57,22 @@ async function mvl_render_materials(frm) {
 
 		let html = '<div class="mvl-tailieu" style="padding:4px 0">';
 		html +=
-			'<div style="margin-bottom:6px"><b>Khóa học:</b> ' +
+			'<div style="margin-bottom:6px"><b>' +
+			__("Course:") +
+			"</b> " +
 			link("Course", course.name, course.course_name) +
 			"</div>";
-		if (!topics.length) html += '<div class="text-muted">Khóa học chưa có chủ đề nào.</div>';
+		if (!topics.length)
+			html += __('<div class="text-muted">This course has no topics yet.</div>');
 		topics.forEach((tp) => {
 			html +=
-				'<div style="margin:6px 0"><b>Chủ đề:</b> ' +
+				'<div style="margin:6px 0"><b>' +
+				__("Topic:") +
+				"</b> " +
 				link("Topic", tp.name, tp.topic_name || tp.name) +
 				'<ul style="margin:4px 0 0 0;padding-left:20px">';
 			const items = tp.topic_content || [];
-			if (!items.length) html += '<li class="text-muted">Chưa có nội dung</li>';
+			if (!items.length) html += __('<li class="text-muted">No content yet</li>');
 			items.forEach((c) => {
 				html +=
 					"<li>" +
@@ -79,8 +84,9 @@ async function mvl_render_materials(frm) {
 			html += "</ul></div>";
 		});
 		if (myFiles.length) {
-			html +=
-				'<div style="margin:6px 0"><b>Tệp đính kèm:</b><ul style="margin:4px 0 0 0;padding-left:20px">';
+			html += __(
+				'<div style="margin:6px 0"><b>Attachments:</b><ul style="margin:4px 0 0 0;padding-left:20px">'
+			);
 			myFiles.forEach((f) => {
 				html +=
 					'<li><a href="' +
@@ -96,11 +102,11 @@ async function mvl_render_materials(frm) {
 		$(frm.layout.wrapper).find(".mvl-tailieu-section").remove();
 		const sec = frm.dashboard.add_section(
 			html,
-			__("Tài liệu buổi học"),
+			__("Session Materials"),
 			"form-dashboard-section mvl-tailieu-section"
 		);
 		frm.dashboard.show();
 	} catch (e) {
-		console.error("Tài liệu buổi học", e);
+		console.error("Session Materials", e);
 	}
 }

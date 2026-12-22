@@ -11,6 +11,7 @@ Logic chép nguyên từ script gốc; `tests/kich_ban.py` chạy cùng kịch b
 """
 
 import frappe
+from frappe import _
 from frappe.utils import flt, nowdate
 
 
@@ -77,8 +78,9 @@ def po_tra_gia_theo_bang_gia(doc, method=None):
 			row.price_list_rate = 0
 			row.rate = 0
 			frappe.msgprint(
-				f"Chưa có giá mua của mã {row.item_code} trong bảng giá {doc.buying_price_list}. "
-				"Vui lòng nhập đơn giá.",
+				_("No buying price for item {0} in Price List {1}. Please enter the rate.").format(
+					row.item_code, doc.buying_price_list
+				),
 				indicator="orange",
 				alert=True,
 			)

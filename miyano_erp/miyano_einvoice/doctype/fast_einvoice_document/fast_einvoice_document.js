@@ -158,9 +158,10 @@ function apply_totals_lock(frm) {
 function render_override_banner(frm) {
 	if (!frm.doc.totals_manual_override) return;
 	frm.dashboard.add_comment(
-		__("Số tổng hợp đang GHI ĐÈ bằng tay — chứng từ không tự tính. Lý do: {0}", [
-			frm.doc.override_reason || __("(chưa ghi)"),
-		]),
+		__(
+			"Totals are being OVERRIDDEN manually — the document does not calculate them automatically. Reason: {0}",
+			[frm.doc.override_reason || __("(not provided)")]
+		),
 		"red",
 		true
 	);
@@ -182,14 +183,18 @@ function render_status_indicator(frm, state) {
 function render_environment(frm, state) {
 	if (!state.enabled) {
 		frm.dashboard.add_comment(
-			__("Tích hợp hóa đơn điện tử đang tắt trong Fast EInvoice Settings."),
+			__("E-invoice integration is disabled in Fast EInvoice Settings."),
 			"orange",
 			true
 		);
 		return;
 	}
 	if (state.is_test_mode) {
-		frm.dashboard.add_comment(__("Hệ thống đang chạy thử (TEST)."), "yellow", true);
+		frm.dashboard.add_comment(
+			__("The system is running in test mode (TEST)."),
+			"yellow",
+			true
+		);
 	}
 }
 
@@ -203,7 +208,7 @@ function render_validation(frm, state) {
 		.map((issue) => {
 			const blocking = issue.level === "block";
 			const colour = blocking ? "var(--red-500, #c0392b)" : "var(--orange-500, #d68910)";
-			const tag = blocking ? __("Chặn") : __("Cảnh báo");
+			const tag = blocking ? __("Blocking") : __("Warning");
 			return `
 				<tr>
 					<td style="white-space:nowrap;color:${colour}"><b>${tag}</b></td>
@@ -219,9 +224,9 @@ function render_validation(frm, state) {
 		<div class="fei-validation">
 			<table class="table table-bordered" style="margin-bottom:0">
 				<thead><tr>
-					<th style="width:90px">${__("Mức")}</th>
-					<th style="width:180px">${__("Trường")}</th>
-					<th>${__("Nội dung")}</th>
+					<th style="width:90px">${__("Level", null, "miyano_erp")}</th>
+					<th style="width:180px">${__("Field")}</th>
+					<th>${__("Content")}</th>
 				</tr></thead>
 				<tbody>${rows}</tbody>
 			</table>
@@ -229,7 +234,7 @@ function render_validation(frm, state) {
 
 	// `frm.dashboard` không có `wrapper` (v15 lẫn v16): lỗi ở đây làm `render_buttons` không chạy, form
 	// mất hết nút. `add_section` trả về thân của section vừa thêm.
-	const $section = $(frm.dashboard.add_section(html, __("Kiểm tra dữ liệu trước khi gửi Fast")));
+	const $section = $(frm.dashboard.add_section(html, __("Data Check Before Sending to Fast")));
 	$section.find("[data-fei-field]").on("click", function (event) {
 		event.preventDefault();
 		const field = $(this).data("fei-field");
@@ -242,11 +247,11 @@ function render_validation(frm, state) {
 
 function render_state_failure(frm) {
 	frm.dashboard.add_comment(
-		__("Chưa tải được trạng thái hóa đơn điện tử từ máy chủ. Bấm “Tải lại” để thử lại."),
+		__("Could not load the e-invoice status from the server. Click “Reload” to try again."),
 		"red",
 		true
 	);
-	frm.add_custom_button(__("Tải lại"), () => frm.reload_doc());
+	frm.add_custom_button(__("Reload"), () => frm.reload_doc());
 }
 
 function render_buttons(frm, state) {
@@ -261,8 +266,8 @@ function render_buttons(frm, state) {
 function button_group(button) {
 	// Đồng bộ lại nằm ngoài menu xổ: kế toán dùng nó thường xuyên khi sửa danh mục (Q7).
 	if (["issue", "cancel", "resync"].includes(button.name)) return null;
-	if (["create_adjustment", "create_replacement"].includes(button.name)) return __("Điều chỉnh");
-	return __("Hóa đơn điện tử");
+	if (["create_adjustment", "create_replacement"].includes(button.name)) return __("Adjustment");
+	return __("E-Invoice");
 }
 
 function run_button(frm, button) {
@@ -275,7 +280,7 @@ function run_button(frm, button) {
 
 // Cấp 1 — hộp thoại Có/Không.
 function confirm_level_one(frm, button) {
-	frappe.confirm(__("Thực hiện: <b>{0}</b>?", [button.label]), () =>
+	frappe.confirm(__("Proceed with <b>{0}</b>?", [button.label]), () =>
 		call_action(frm, button, {})
 	);
 }
@@ -289,7 +294,7 @@ function prompt_level_two(frm, button) {
 		fields,
 		(values) => call_action(frm, button, values),
 		button.label,
-		__("Thực hiện")
+		__("Execute")
 	);
 }
 
@@ -299,7 +304,7 @@ function level_two_fields(frm, button) {
 			return [
 				{
 					fieldname: "recipients",
-					label: __("Người nhận"),
+					label: __("Recipients"),
 					fieldtype: "Data",
 					reqd: 1,
 					default: frm.doc.email_deliver,
@@ -309,7 +314,7 @@ function level_two_fields(frm, button) {
 					fieldname: "note_html",
 					fieldtype: "HTML",
 					options: `<p class="text-muted">${__(
-						"Email sẽ ghi rõ đây là BẢN NHÁP, chưa có số hóa đơn và chưa có giá trị pháp lý."
+						"The email will clearly state that this is a DRAFT, with no invoice number and no legal validity."
 					)}</p>`,
 				},
 			];
@@ -317,11 +322,11 @@ function level_two_fields(frm, button) {
 			return [
 				{
 					fieldname: "feedback",
-					label: __("Khách yêu cầu sửa gì"),
+					label: __("Changes Requested by Customer"),
 					fieldtype: "Small Text",
 					reqd: 1,
 					description: __(
-						"Tối thiểu 10 ký tự. Nội dung được ghi nối vào lịch sử, không ghi đè."
+						"At least 10 characters. The text is appended to the history, not overwritten."
 					),
 				},
 			];
@@ -329,18 +334,18 @@ function level_two_fields(frm, button) {
 			return [
 				{
 					fieldname: "reason",
-					label: __("Vì sao phải ghi đè"),
+					label: __("Reason for Override"),
 					fieldtype: "Small Text",
 					reqd: 1,
 					description: __(
-						"Tối thiểu 10 ký tự. Ghi lại trên chứng từ để về sau giải thích được."
+						"At least 10 characters. Recorded on the document so it can be explained later."
 					),
 				},
 				{
 					fieldname: "hint",
 					fieldtype: "HTML",
 					options: `<p class="text-muted">${__(
-						"Chứng từ sẽ NGỪNG tự tính: sửa dòng hàng không còn làm đổi số tổng hợp. Phần kiểm tra dữ liệu sẽ báo cảnh báo cho tới khi bỏ ghi đè."
+						"The document will STOP calculating automatically: editing item lines will no longer change the totals. Data validation will show a warning until the override is removed."
 					)}</p>`,
 				},
 			];
@@ -348,13 +353,13 @@ function level_two_fields(frm, button) {
 			return [
 				{
 					fieldname: "approved_by",
-					label: __("Người bên khách hàng đã xác nhận"),
+					label: __("Confirmed By (Customer Side)"),
 					fieldtype: "Data",
 					reqd: 1,
 				},
 				{
 					fieldname: "channel",
-					label: __("Hình thức xác nhận"),
+					label: __("Confirmation Channel", null, "miyano_erp"),
 					fieldtype: "Select",
 					options: ["Email", "Điện thoại", "Văn bản", "Trực tiếp"].join("\n"),
 					default: "Email",
@@ -365,18 +370,18 @@ function level_two_fields(frm, button) {
 			return [
 				{
 					fieldname: "convert_name",
-					label: __("Tên người chuyển đổi"),
+					label: __("Name of Person Converting"),
 					fieldtype: "Data",
 					reqd: 1,
 					default: frappe.session.user_fullname,
-					description: __("Bản in giấy hợp lệ bắt buộc ghi tên này."),
+					description: __("A valid paper copy must show this name."),
 				},
 			];
 		case "send_invoice":
 			return [
 				{
 					fieldname: "recipients",
-					label: __("Người nhận"),
+					label: __("Recipients"),
 					fieldtype: "Data",
 					reqd: 1,
 					default: frm.doc.email_deliver,
@@ -386,17 +391,17 @@ function level_two_fields(frm, button) {
 					label: __("CC"),
 					fieldtype: "Data",
 					description: __(
-						"Hệ thống tự CC thêm hộp thư kế toán trong Fast EInvoice Settings."
+						"The system automatically CCs the accounting mailbox set in Fast EInvoice Settings."
 					),
 				},
 				...already_sent_note(frm),
 				{
 					fieldname: "via",
-					label: __("Gửi bằng"),
+					label: __("Send Via"),
 					fieldtype: "Select",
 					options: [
-						{ label: __("ERP tự gửi (khuyến nghị)"), value: "erp" },
-						{ label: __("Nhờ Fast gửi"), value: "fast" },
+						{ label: __("Send from ERP (Recommended)"), value: "erp" },
+						{ label: __("Have Fast Send It"), value: "fast" },
 					],
 					default: "erp",
 				},
@@ -405,7 +410,7 @@ function level_two_fields(frm, button) {
 			return [
 				{
 					fieldname: "adjustment_type",
-					label: __("Loại điều chỉnh"),
+					label: __("Adjustment Type"),
 					fieldtype: "Select",
 					options: [
 						"1 - Điều chỉnh giảm",
@@ -414,14 +419,14 @@ function level_two_fields(frm, button) {
 					].join("\n"),
 					reqd: 1,
 				},
-				{ fieldname: "reason", label: __("Lý do"), fieldtype: "Small Text", reqd: 1 },
-				{ fieldname: "minute_no", label: __("Số biên bản"), fieldtype: "Data" },
-				{ fieldname: "minute_date", label: __("Ngày biên bản"), fieldtype: "Date" },
+				{ fieldname: "reason", label: __("Reason"), fieldtype: "Small Text", reqd: 1 },
+				{ fieldname: "minute_no", label: __("Record No"), fieldtype: "Data" },
+				{ fieldname: "minute_date", label: __("Record Date"), fieldtype: "Date" },
 				{
 					fieldname: "hint",
 					fieldtype: "HTML",
 					options: `<p class="text-muted">${__(
-						"Hóa đơn điều chỉnh giảm: nhập số <b>âm</b> ở các dòng cần giảm."
+						"Decrease adjustment invoice: enter <b>negative</b> numbers on the lines to decrease."
 					)}</p>`,
 				},
 			];
@@ -429,17 +434,17 @@ function level_two_fields(frm, button) {
 			return [
 				{
 					fieldname: "reason",
-					label: __("Lý do thay thế"),
+					label: __("Replacement Reason"),
 					fieldtype: "Small Text",
 					reqd: 1,
 				},
-				{ fieldname: "minute_no", label: __("Số biên bản"), fieldtype: "Data" },
-				{ fieldname: "minute_date", label: __("Ngày biên bản"), fieldtype: "Date" },
+				{ fieldname: "minute_no", label: __("Record No"), fieldtype: "Data" },
+				{ fieldname: "minute_date", label: __("Record Date"), fieldtype: "Date" },
 				{
 					fieldname: "hint",
 					fieldtype: "HTML",
 					options: `<p class="text-muted">${__(
-						"Hóa đơn thay thế: nhập lại <b>toàn bộ</b> nội dung đúng."
+						"Replacement invoice: re-enter the <b>entire</b> correct content."
 					)}</p>`,
 				},
 			];
@@ -447,7 +452,7 @@ function level_two_fields(frm, button) {
 			return [
 				{
 					fieldname: "sales_invoice",
-					label: __("Hóa đơn bán"),
+					label: __("Sales Invoice", null, "miyano_erp"),
 					fieldtype: "Link",
 					options: "Sales Invoice",
 					reqd: 1,
@@ -459,7 +464,7 @@ function level_two_fields(frm, button) {
 					fieldname: "hint",
 					fieldtype: "HTML",
 					options: `<p class="text-muted">${__(
-						"Chỉ gắn được hóa đơn bán lập từ phiếu giao {0}. Key và số hóa đơn giữ nguyên.",
+						"Only a Sales Invoice created from Delivery Note {0} can be linked. The Key and invoice number stay the same.",
 						[frm.doc.delivery_note]
 					)}</p>`,
 				},
@@ -477,7 +482,7 @@ function already_sent_note(frm) {
 			fieldname: "already_sent",
 			fieldtype: "HTML",
 			options: `<div class="alert alert-warning">${__(
-				"Hóa đơn đã được gửi {0} lần, lần gần nhất lúc {1} tới {2}. Bấm Thực hiện là gửi LẠI cho khách.",
+				"The invoice has been sent {0} times, most recently at {1} to {2}. Clicking Execute sends it to the customer AGAIN.",
 				[
 					frm.doc.invoice_send_count,
 					frappe.datetime.str_to_user(frm.doc.invoice_sent_time),
@@ -496,12 +501,12 @@ function confirm_level_three(frm, button) {
 			? [
 					{
 						fieldname: "reason",
-						label: __("Lý do hủy"),
+						label: __("Cancellation Reason"),
 						fieldtype: "Small Text",
 						reqd: 1,
 					},
-					{ fieldname: "minute_no", label: __("Số biên bản"), fieldtype: "Data" },
-					{ fieldname: "minute_date", label: __("Ngày biên bản"), fieldtype: "Date" },
+					{ fieldname: "minute_no", label: __("Record No"), fieldtype: "Data" },
+					{ fieldname: "minute_date", label: __("Record Date"), fieldtype: "Date" },
 			  ]
 			: [];
 
@@ -513,7 +518,7 @@ function confirm_level_three(frm, button) {
 			...extra,
 			{
 				fieldname: "confirm_word",
-				label: __("Gõ chính xác {0} để xác nhận", [word]),
+				label: __("Type {0} exactly to confirm", [word]),
 				fieldtype: "Data",
 				reqd: 1,
 			},
@@ -521,7 +526,7 @@ function confirm_level_three(frm, button) {
 		primary_action_label: button.label,
 		primary_action(values) {
 			if ((values.confirm_word || "").trim().toUpperCase() !== word) {
-				frappe.msgprint(__("Chưa gõ đúng chữ {0}.", [word]));
+				frappe.msgprint(__("You have not typed the word {0} correctly.", [word]));
 				return;
 			}
 			delete values.confirm_word;
@@ -539,29 +544,32 @@ function summary_html(frm, button) {
 	const money = (value) => format_currency(value, doc.currency);
 
 	const rows = [
-		[__("Khách hàng"), doc.customer_name],
-		[__("Mã số thuế"), doc.customer_tax_code || "—"],
-		[__("Địa chỉ"), doc.address],
+		[__("Customer"), doc.customer_name],
+		[__("Tax ID"), doc.customer_tax_code || "—"],
+		[__("Address"), doc.address],
 		// Phát hành luôn đặt ngày hóa đơn bằng hôm nay (actions.refresh_before_send) — bảng
 		// xác nhận phải hiện đúng ngày sẽ in lên hóa đơn, không phải ngày điền sẵn.
 		[
-			__("Ngày hóa đơn"),
+			__("Invoice Date"),
 			frappe.datetime.str_to_user(
 				button.name === "issue" ? frappe.datetime.get_today() : doc.invoice_date
 			),
 		],
-		[__("Số dòng hàng"), `${(doc.lines || []).length} ${__("dòng")}`],
-		[__("Tiền hàng"), money(doc.amount)],
-		[__("Tiền thuế"), money(doc.tax_amount)],
-		[__("TỔNG THANH TOÁN"), `<b>${money(doc.total_amount)}</b>`],
-		[__("Bằng chữ"), doc.amount_in_words],
+		[__("No. of Item Rows"), `${(doc.lines || []).length} ${__("rows", null, "miyano_erp")}`],
+		[__("Goods Amount"), money(doc.amount)],
+		[__("VAT Amount"), money(doc.tax_amount)],
+		[__("TOTAL PAYABLE"), `<b>${money(doc.total_amount)}</b>`],
+		[__("In Words"), doc.amount_in_words],
 	];
 
 	if (button.name === "cancel") {
-		rows.push([__("Số hóa đơn"), doc.fast_invoice_no]);
-		rows.push([__("Lý do CQT từ chối"), doc.tax_feedback || "—"]);
+		rows.push([__("Invoice No"), doc.fast_invoice_no]);
+		rows.push([__("Tax Authority Rejection Reason"), doc.tax_feedback || "—"]);
 	} else {
-		rows.push([__("Khách duyệt"), doc.customer_approved_by || __("(bỏ qua bước duyệt)")]);
+		rows.push([
+			__("Customer Approval"),
+			doc.customer_approved_by || __("(approval step skipped)"),
+		]);
 	}
 
 	const body = rows
@@ -575,15 +583,19 @@ function summary_html(frm, button) {
 
 	const warning =
 		button.name === "cancel"
-			? __("Hủy xong không khôi phục được. Chỉ dùng cho hóa đơn bị Cơ quan Thuế từ chối.")
+			? __(
+					"Cancellation cannot be undone. Use only for invoices rejected by the tax authority."
+			  )
 			: __(
-					"Sau khi phát hành: hóa đơn được ký số HSM, cấp số chính thức và gửi lên Cơ quan Thuế. KHÔNG THỂ XÓA hoặc sửa. Muốn thay đổi phải lập hóa đơn điều chỉnh hoặc thay thế."
+					"After issue: the invoice is digitally signed with HSM, given an official number and sent to the tax authority. It CANNOT BE DELETED or edited. To change it, create an adjustment or replacement invoice."
 			  );
 
 	// Nhắc chạy thử ngay trong hộp xác nhận cấp 3: đây là chỗ cuối cùng còn dừng
 	// lại được, và người bấm cần biết số hóa đơn sắp tiêu là thật hay không.
 	const testing = frm.einvoice_state.is_test_mode
-		? `<div class="alert alert-warning"><b>${__("Hệ thống đang chạy thử (TEST).")}</b></div>`
+		? `<div class="alert alert-warning"><b>${__(
+				"The system is running in test mode (TEST)."
+		  )}</b></div>`
 		: "";
 
 	return `
@@ -599,7 +611,7 @@ function call_action(frm, button, args) {
 		method: button.method,
 		args: { fei: frm.doc.name, ...args },
 		freeze: true,
-		freeze_message: __("Đang xử lý…"),
+		freeze_message: __("Processing…"),
 		callback(response) {
 			const result = response.message || {};
 			if (result.message) {

@@ -13,15 +13,17 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import now_datetime
 
+from miyano_erp.dich import N_
+
 DOCTYPE = "Jira Settings"
 TIMEOUT = 20  # giây
 
 ERROR_MESSAGES = {
-	400: "Jira từ chối dữ liệu gửi sang.",
-	401: "Email hoặc API token không đúng, hoặc token đã hết hạn / bị thu hồi.",
-	403: "Tài khoản không có quyền truy cập tài nguyên này trên Jira.",
-	404: "Không tìm thấy trên Jira. Kiểm tra lại Jira Site URL.",
-	429: "Jira đang giới hạn tần suất gọi (rate limit). Thử lại sau ít phút.",
+	400: N_("Jira rejected the data sent."),
+	401: N_("The email or API token is incorrect, or the token has expired / been revoked."),
+	403: N_("The account does not have permission to access this resource on Jira."),
+	404: N_("Not found on Jira. Check the Jira Site URL."),
+	429: N_("Jira is rate limiting requests. Try again in a few minutes."),
 }
 
 
@@ -34,7 +36,7 @@ class JiraSettings(Document):
 		if self.site_url:
 			self.site_url = self.site_url.strip().rstrip("/")
 			if not self.site_url.startswith("https://"):
-				frappe.throw(_("Jira Site URL phải bắt đầu bằng https://"))
+				frappe.throw(_("Jira Site URL must start with https://"))
 		if self.auth_email:
 			self.auth_email = self.auth_email.strip()
 
@@ -42,7 +44,7 @@ class JiraSettings(Document):
 def get_settings() -> JiraSettings:
 	settings = frappe.get_cached_doc(DOCTYPE)
 	if not settings.enabled:
-		frappe.throw(_("Kết nối Jira chưa được bật trong Jira Settings."), JiraError)
+		frappe.throw(_("The Jira connection is not enabled in Jira Settings."), JiraError)
 	return settings
 
 
@@ -56,7 +58,7 @@ def jira_request(method: str, path: str, settings: JiraSettings | None = None, q
 	settings = settings or get_settings()
 	token = settings.get_password("api_token", raise_exception=False)
 	if not (settings.site_url and settings.auth_email and token):
-		_fail(_("Thiếu Jira Site URL, Account Email hoặc API Token."), quiet=quiet)
+		_fail(_("Jira Site URL, Account Email or API Token is missing."), quiet=quiet)
 
 	headers = {"Accept": "application/json", **kwargs.pop("headers", {})}
 	try:
@@ -69,12 +71,12 @@ def jira_request(method: str, path: str, settings: JiraSettings | None = None, q
 			**kwargs,
 		)
 	except requests.Timeout:
-		_fail(_("Hết thời gian chờ phản hồi từ Jira ({0} giây).").format(TIMEOUT), quiet=quiet)
+		_fail(_("Timed out waiting for a response from Jira ({0} seconds).").format(TIMEOUT), quiet=quiet)
 	except requests.RequestException as e:
-		_fail(_("Không kết nối được tới Jira: {0}").format(type(e).__name__), quiet=quiet)
+		_fail(_("Could not connect to Jira: {0}").format(type(e).__name__), quiet=quiet)
 
 	if not response.ok:
-		message = _(ERROR_MESSAGES.get(response.status_code) or "Jira trả về lỗi HTTP {0}.").format(
+		message = _(ERROR_MESSAGES.get(response.status_code) or N_("Jira returned HTTP error {0}.")).format(
 			response.status_code
 		)
 		detail = _error_detail(response)

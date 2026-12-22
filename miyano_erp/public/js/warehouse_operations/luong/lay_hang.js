@@ -46,8 +46,8 @@
 // chính luồng" (lô hết hạn, chưa quét lô, đã lấy đủ…) — những nhánh đó KHÔNG PHẢI
 // lỗi, là kết quả hợp lệ của một lượt quét, nên `quet()` LUÔN resolve cho chúng.
 
-function _dich(chu, doi_so) {
-	if (typeof __ === "function") return __(chu, doi_so);
+function _dich(chu, doi_so, ngu_canh) {
+	if (typeof __ === "function") return __(chu, doi_so, ngu_canh);
 	if (!doi_so) return chu;
 	return chu.replace(/\{(\d+)\}/g, (_, i) => (doi_so[i] !== undefined ? doi_so[i] : ""));
 }
@@ -122,40 +122,42 @@ const API_HOAN_TAT = _API + "hoan_tat";
 // (`vo.js::_dam()` và bản mirror của Desk) escape TOÀN BỘ TRƯỚC rồi mới đổi `**x**`
 // thành `<b>x</b>` CỦA RIÊNG NÓ, nên máy chủ không có cách nào nhét một thẻ thật
 // qua chuỗi này.
-const CAU_CHUA_CHON_PHIEU = "Chọn phiếu giao trước khi quét.";
+const CAU_CHUA_CHON_PHIEU = "Select a Delivery Note before scanning.";
 const CAU_LO_HET_HAN =
-	"CHẶN: lô **{0}** đã hết hạn ngày {1} — không lấy được trên PDA. Muốn xuất lô hết hạn " +
-	"thì thao tác trên form Phiếu giao hàng (máy tính).";
+	"BLOCKED: batch **{0}** expired on {1} — it cannot be picked on the PDA. To issue an expired batch, work on the Delivery Note form (on a computer).";
 // HSD tối thiểu khách yêu cầu (19/10/2026): máy chủ trả `duoi_han_khach`/`han_khach`
 // (quét) và `han_khach`/`khong_con_lo_dat_han`/`lo_dang_chot_duoi_han` (dòng) CHỈ khi
 // đơn có yêu cầu — không có thì các câu dưới đây không bao giờ hiện.
 const CAU_LO_DUOI_HAN_KHACH =
-	"CHẶN: lô **{0}** HSD {1} thấp hơn HSD khách yêu cầu (đến {2}) — lấy lô khác, hoặc " +
-	"nhờ kinh doanh ghi ngoại lệ trên đơn.";
-const CAU_HAN_KHACH = "Khách yêu cầu HSD đến {0}";
+	"BLOCKED: batch **{0}** expiry date {1} is earlier than the customer's required expiry date (at least {2}) — pick another batch, or ask Sales to record an exception on the order.";
+const CAU_HAN_KHACH = "Customer requires an expiry date of at least {0}";
 const CAU_KHONG_CON_LO_DAT_HAN =
-	"Không còn lô đạt HSD khách yêu cầu (đến {0}) — báo kinh doanh ghi ngoại lệ hoặc chờ hàng.";
+	"No remaining batch meets the customer's required expiry date (at least {0}) — ask Sales to record an exception, or wait for stock.";
 const CAU_LO_DANG_CHOT_DUOI_HAN =
-	"Lô {0} trên phiếu thấp hơn HSD khách yêu cầu (đến {1}) — đổi lô khác.";
-const CAU_PHIEU_VUA_DOI = "Phiếu vừa thay đổi — đang nạp lại.";
-const CAU_DA_LAY_DU = "Dòng này đã lấy đủ.";
-const CAU_CAN_QUET_LO = "{0} có quản lý lô — quét tem LÔ trên thùng, không quét mã hàng.";
-const CAU_KHONG_NHAN_RA = "Không nhận ra mã **{0}**, hoặc lô này không nằm trong phiếu.";
+	"Batch {0} on the document is below the customer's required expiry date (at least {1}) — change to another batch.";
+const CAU_PHIEU_VUA_DOI = "The document has just changed — reloading.";
+const CAU_DA_LAY_DU = "This row is fully picked.";
+const CAU_CAN_QUET_LO =
+	"{0} is batch-tracked — scan the BATCH label on the carton, not the item code.";
+const CAU_KHONG_NHAN_RA = "Code **{0}** not recognized, or this batch is not on the document.";
 const CAU_CHUA_QUET_LO =
-	"Quét tem LÔ (hoặc mã hàng, nếu mặt hàng không quản lý lô) trước, rồi mới quét tem ô.";
-const CAU_SO_LUONG_PHAI_DUONG = "Số lượng phải lớn hơn 0.";
-const CAU_DA_LAY = "Đã lấy **{0} {1}** {2} ở **{3}**";
-const CAU_O_CHI_CON = "Ô **{0}** chỉ còn **{1}** {2} — đã lấy {1}, quét ô khác cho phần còn lại.";
-const CAU_DA_CHUYEN_LO = "Đã chuyển sang lô **{0}**. Quét lại tem lô để lấy.";
-const CAU_DA_BO_LUOT = "Đã bỏ một lượt lấy.";
-const CAU_DA_GO_CHOT_THIEU = "Đã gỡ cờ chốt thiếu.";
-const CAU_DA_DUYET = "Đã duyệt **{0}**.";
-const CAU_DUYET_CO_THIEU = "Có {0} dòng lấy thiếu — xem ghi chú trên phiếu.";
-const CAU_PHIEU_DA_XONG = "Phiếu **{0}** đã {1} — không lấy hàng được nữa.";
-const CAU_LO_KHAC = "Lô **{0}** (HSD {1}) KHÁC lô đang chốt **{2}** (HSD {3}) của cùng mặt hàng.";
-const CAU_HAN_XA_HON = "Lô mới có hạn XA HƠN lô đang chốt — kiểm tra kỹ trước khi đổi.";
-const CAU_QUET_LAI_DE_DOI_LO = "Quét LẠI tem {0} để xác nhận, hoặc chạm nút bên dưới.";
-const NHAN_NUT_DOI_LO = "Đổi sang lô {0}";
+	"Scan the BATCH label (or the item code, if the item is not batch-tracked) first, then scan the bin label.";
+const CAU_SO_LUONG_PHAI_DUONG = "Quantity must be greater than 0.";
+const CAU_DA_LAY = "Picked **{0} {1}** {2} from **{3}**";
+const CAU_O_CHI_CON =
+	"Bin **{0}** has only **{1}** {2} left — picked {1}, scan another bin for the rest.";
+const CAU_DA_CHUYEN_LO = "Switched to batch **{0}**. Scan the batch label again to pick.";
+const CAU_DA_BO_LUOT = "One pick removed.";
+const CAU_DA_GO_CHOT_THIEU = "Short-pick flag removed.";
+const CAU_DA_DUYET = "Submitted **{0}**.";
+const CAU_DUYET_CO_THIEU = "{0} rows were short-picked — see the remarks on the document.";
+const CAU_PHIEU_DA_XONG = "Delivery Note **{0}** has been {1} — picking is no longer possible.";
+const CAU_LO_KHAC =
+	"Batch **{0}** (expiry {1}) DIFFERS from the locked batch **{2}** (expiry {3}) of the same item.";
+const CAU_HAN_XA_HON =
+	"The new batch expires LATER than the locked batch — check carefully before changing.";
+const CAU_QUET_LAI_DE_DOI_LO = "Scan label {0} AGAIN to confirm, or tap the button below.";
+const NHAN_NUT_DOI_LO = "Change to Batch {0}";
 // Nhãn RIÊNG cho ca TÁCH DÒNG (Task 5, mục dọn 1) — trước bản vá này nút LUÔN
 // mang chữ "Đổi sang lô {0}" bất kể `viec` là "doi_lo" hay "tach_dong", nên một
 // khi `viec` là "tach_dong" (đã lấy một phần lô cũ) thì chữ trên nút nói "đổi"
@@ -163,41 +165,47 @@ const NHAN_NUT_DOI_LO = "Đổi sang lô {0}";
 // nhãn khác nhau vì hai việc khác nhau về BẢN CHẤT chứng từ (đổi lô tại chỗ vs.
 // tách dòng cũ ra làm hai) dù cùng một hành vi "đổi sang lô X" trong mắt người
 // dùng — chữ nói đúng việc SẼ xảy ra, không chỉ đúng cảm giác chung chung.
-const NHAN_NUT_TACH_DONG = "Tách sang lô {0}";
-const CAU_LY_DO_KHONG_QUET_MAC_DINH = "Kho không quản lý vị trí — lấy tay, không cần quét.";
+const NHAN_NUT_TACH_DONG = "Split Row to Batch {0}";
+const CAU_LY_DO_KHONG_QUET_MAC_DINH =
+	"Warehouse has no location management — pick manually, no scanning needed.";
 const CAU_THIEU_TRONG_LO =
-	"Lô {0} chỉ còn {1} — lấy hết rồi quét tem lô khác cho phần còn lại {2}.";
-const CAU_THIEU_TRONG_KHO = "Kho chỉ còn {0} — lấy hết rồi báo thủ kho phần còn thiếu {1}.";
-const CAU_LO_NEN_LAY = "Nên lấy lô {0}";
-const CAU_LO_TREN_PHIEU_MUON_HON = "Lô trên phiếu hết hạn muộn hơn lô {0}";
-const CAU_BANNER_CHOT_THIEU = "Đã chốt thiếu bởi **{0}** lúc {1}.";
-const CAU_TEM_KIEN = "{0}/{1} kiện đã in tem";
-const CAU_TEM_KIEN_THIEU = "in ở máy tính (form phiếu giao › In tem kiện)";
+	"Batch {0} has only {1} left — pick all of it, then scan another batch label for the remaining {2}.";
+const CAU_THIEU_TRONG_KHO =
+	"The warehouse has only {0} left — pick all of it, then report the remaining shortage of {1} to the storekeeper.";
+const CAU_LO_NEN_LAY = "Suggested batch {0}";
+const CAU_LO_TREN_PHIEU_MUON_HON = "The batch on the document expires later than batch {0}";
+const CAU_BANNER_CHOT_THIEU = "Marked short by **{0}** at {1}.";
+const CAU_TEM_KIEN = "{0}/{1} packages labeled";
+const CAU_TEM_KIEN_THIEU = "print on a computer (Delivery Note form › Print Package Labels)";
 
 // Câu HỎI (nội dung hộp xác nhận). CHỮ THƯỜNG, KHÔNG `**`: hộp xác nhận của app
 // (`kho_pda/hop_thoai.js`) escape TOÀN BỘ `noi_dung` và KHÔNG diễn giải `**` —
 // đánh dấu ở đây sẽ hiện ra hai dấu sao trên màn PDA.
-const HOI_BO_LUOT = "Bỏ lượt lấy {0} {1} ở ô {2} khỏi phiếu?";
+const HOI_BO_LUOT = "Remove the pick of {0} {1} at bin {2} from the document?";
 // NHÃN NÚT của hộp xác nhận cũng là câu chữ — thuộc lớp luồng, cùng lẽ với
 // `lo_khac.nhan_nut`. Trước vòng sửa này hai lớp vẽ mỗi nơi tự gõ `__("Bỏ lượt")`
 // / `__("Chốt thiếu")` / `__("Duyệt phiếu")`, trong khi nhãn nút "Đổi sang lô …"
 // lại do luồng trả — một sự KHÔNG NHẤT QUÁN mà rule 2 sẽ soi đúng vào.
-const NHAN_BO_LUOT = "Bỏ lượt";
-const NHAN_CHOT_THIEU = "Chốt thiếu";
-const NHAN_DUYET_PHIEU = "Duyệt phiếu";
-const HOI_CHOT_THIEU = "Chốt {0} chỉ lấy được {1}/{2}? Phiếu giao sẽ hạ số lượng xuống.";
-const HOI_HOAN_TAT = "Duyệt phiếu giao {0}? Kho sẽ trừ đúng các ô vừa quét.";
-const BAO_LUOT_DA_BI_BO = "Lượt lấy này vừa bị bỏ ở nơi khác — màn hình đã nạp lại.";
-const BAO_DONG_DA_BIEN_MAT = "Dòng hàng này không còn trên phiếu — màn hình đã nạp lại.";
-const BAO_KHONG_CON_PHIEU = "Không còn phiếu nào đang mở.";
+const NHAN_BO_LUOT = "Remove Pick";
+const NHAN_CHOT_THIEU = "Mark Short";
+const NHAN_DUYET_PHIEU = "Submit Document";
+const HOI_CHOT_THIEU =
+	"Mark {0} short at {1}/{2} picked? The Delivery Note quantity will be reduced.";
+const HOI_HOAN_TAT =
+	"Submit Delivery Note {0}? Stock will be deducted from exactly the bins just scanned.";
+const BAO_LUOT_DA_BI_BO = "This pick was just removed elsewhere — the screen has been reloaded.";
+const BAO_DONG_DA_BIEN_MAT =
+	"This item row is no longer on the document — the screen has been reloaded.";
+const BAO_KHONG_CON_PHIEU = "No document is open anymore.";
 
 // Gợi ý dưới ô quét.
-const GOI_Y_CHON_KHO = "Chọn kho để bắt đầu";
-const GOI_Y_CHON_PHIEU = "Chọn phiếu giao để bắt đầu";
-const GOI_Y_QUET_LAI_DOI_LO = "Quét LẠI tem {0} để đổi lô";
-const GOI_Y_QUET_O_CHO_LO = "② Quét tem Ô cho lô {0}";
-const GOI_Y_QUET_O_CHO_HANG = "② Quét tem Ô cho {0}";
-const GOI_Y_QUET_LO = "① Quét tem LÔ (hoặc mã hàng, nếu mặt hàng không quản lý lô)";
+const GOI_Y_CHON_KHO = "Select a warehouse to start";
+const GOI_Y_CHON_PHIEU = "Select a Delivery Note to start";
+const GOI_Y_QUET_LAI_DOI_LO = "Scan label {0} AGAIN to change the batch";
+const GOI_Y_QUET_O_CHO_LO = "② Scan the BIN label for batch {0}";
+const GOI_Y_QUET_O_CHO_HANG = "② Scan the BIN label for {0}";
+const GOI_Y_QUET_LO =
+	"① Scan the BATCH label (or the item code, if the item is not batch-tracked)";
 
 function tao({ goi, ngay }) {
 	// Định dạng ngày cho NGƯỜI ĐỌC. Không tiêm thì trả nguyên văn chuỗi máy chủ
@@ -398,7 +406,9 @@ function tao({ goi, ngay }) {
 				...trang_thai(),
 				bao: _dich(CAU_PHIEU_DA_XONG, [
 					ten_phieu,
-					p.docstatus === 1 ? _dich("duyệt") : _dich("huỷ"),
+					p.docstatus === 1
+						? _dich("submitted", null, "miyano_erp")
+						: _dich("cancelled", null, "miyano_erp"),
 				]),
 				muc: "cam",
 			};
@@ -902,7 +912,7 @@ function tao({ goi, ngay }) {
 			cau_thieu_trong_lo: cau_thieu,
 			cau_lo_nen_lay: lo_nen
 				? _dich(CAU_LO_NEN_LAY, [_lo_ht(d, "lo_nen_lay")]) +
-				  (d.lo_nen_lay_hsd ? " · HSD " + _ngay(d.lo_nen_lay_hsd) : "")
+				  (d.lo_nen_lay_hsd ? " · " + _dich("Expiry {0}", [_ngay(d.lo_nen_lay_hsd)]) : "")
 				: null,
 			canh_bao_han:
 				lo_nen && d.lo_tren_phieu_muon_hon

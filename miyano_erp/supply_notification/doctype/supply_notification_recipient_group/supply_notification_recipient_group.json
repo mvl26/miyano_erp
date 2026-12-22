@@ -20,7 +20,7 @@
   {
    "fieldname": "group_name",
    "fieldtype": "Data",
-   "label": "Tên nhóm",
+   "label": "Group Name",
    "reqd": 1,
    "unique": 1,
    "in_list_view": 1
@@ -32,7 +32,7 @@
   {
    "fieldname": "disabled",
    "fieldtype": "Check",
-   "label": "Ngừng dùng",
+   "label": "Disabled",
    "default": "0",
    "in_list_view": 1,
    "in_standard_filter": 1
@@ -40,36 +40,36 @@
   {
    "fieldname": "member_section",
    "fieldtype": "Section Break",
-   "label": "Thành viên"
+   "label": "Members"
   },
   {
    "fieldname": "departments",
    "fieldtype": "Table",
-   "label": "Theo phòng ban",
+   "label": "By Department",
    "options": "Supply Notification Department",
-   "description": "Mọi nhân viên đang làm việc thuộc các phòng ban này (kể cả phòng con)."
+   "description": "All active employees in these departments (including sub-departments)."
   },
   {
    "fieldname": "users",
    "fieldtype": "Table",
-   "label": "Theo người cụ thể",
+   "label": "By Specific User",
    "options": "Supply Notification User"
   },
   {
    "fieldname": "fixed_emails",
    "fieldtype": "Small Text",
-   "label": "Email cố định",
-   "description": "Mỗi dòng hoặc mỗi dấu phẩy một địa chỉ. Email ngoài công ty chỉ dùng được ở điểm có bật kênh gửi ra ngoài."
+   "label": "Fixed Email",
+   "description": "One address per line, or separate addresses with commas. Emails outside the company can only be used in points that have the external channel enabled."
   },
   {
    "fieldname": "preview_section",
    "fieldtype": "Section Break",
-   "label": "Thành viên thực tế"
+   "label": "Actual Members"
   },
   {
    "fieldname": "member_preview",
    "fieldtype": "HTML",
-   "label": "Thành viên thực tế"
+   "label": "Actual Members"
   }
  ],
  "index_web_pages_for_search": 1,

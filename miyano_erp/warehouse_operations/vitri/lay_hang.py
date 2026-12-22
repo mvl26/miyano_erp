@@ -290,21 +290,21 @@ def chan_duyet_chua_lay(doc, method=None) -> None:
 			continue
 		if lay <= 0:
 			frappe.throw(
-				_("Dòng {0} ({1}) chưa lấy hàng — bấm Lấy hàng (quét lô, quét ô) trước khi duyệt.").format(
-					d.idx, d.item_code
-				),
-				title=_("Chưa lấy hàng"),
+				_(
+					"Row {0} ({1}) has not been picked — click Pick Items (scan batch, scan bin) before submitting."
+				).format(d.idx, d.item_code),
+				title=_("Not Picked"),
 			)
 		goi_y = (
-			_("Dòng này đã chốt thiếu — bấm Hoàn tất trên màn hình lấy hàng để hạ số lượng.")
+			_("This row has been marked short — click Complete on the picking screen to reduce the quantity.")
 			if d.name in thieu
-			else _("Lấy tiếp, hoặc chốt thiếu rồi bấm Hoàn tất trên màn hình lấy hàng.")
+			else _("Keep picking, or mark it short and then click Complete on the picking screen.")
 		)
 		frappe.throw(
-			_("Dòng {0} ({1}) mới lấy {2}/{3} {4}. {5}").format(
+			_("Row {0} ({1}) has only picked {2}/{3} {4}. {5}").format(
 				d.idx, d.item_code, flt(lay, 3), flt(_can_ton(d), 3), d.stock_uom, goi_y
 			),
-			title=_("Chưa lấy đủ hàng"),
+			title=_("Picking Incomplete"),
 		)
 
 	from miyano_erp.warehouse_operations.vitri.tem_kien import dem_kien
@@ -318,10 +318,9 @@ def chan_duyet_chua_lay(doc, method=None) -> None:
 		# nó hiện ra đúng lúc thủ kho đang bế tắc giữa kho.
 		frappe.throw(
 			_(
-				"Còn {0}/{1} kiện chưa in tem — in ở máy tính (form Phiếu giao hàng › In tem kiện), "
-				"dán tem lên hàng rồi duyệt."
+				"{0}/{1} packages still have no label printed — print them on a computer (Delivery Note form › Print Package Labels), stick the labels on the goods, then submit."
 			).format(tong - da_in, tong),
-			title=_("Chưa in đủ tem kiện"),
+			title=_("Package Labels Not All Printed"),
 		)
 
 
@@ -400,39 +399,37 @@ def kiem_phan_bo_khi_luu(doc, method=None):
 		if not dh:
 			frappe.throw(
 				_(
-					"Phân bổ vị trí dòng {0}: dòng hàng {1} không thuộc phiếu này (có thể đã bị "
-					"xoá). Mở lại trang Lấy hàng để quét lại."
+					"Location allocation row {0}: item row {1} does not belong to this document (it may have been deleted). Reopen the Pick Items page and scan again."
 				).format(p.idx, p.dong_hang)
 			)
 		if p.vat_tu != dh.item_code:
 			frappe.throw(
-				_("Phân bổ vị trí dòng {0}: mặt hàng {1} khác mặt hàng {2} của dòng hàng.").format(
+				_("Location allocation row {0}: item {1} differs from item {2} of the item row.").format(
 					p.idx, p.vat_tu, dh.item_code
 				)
 			)
 		if (p.so_lo or None) != (dh.get("batch_no") or None):
 			frappe.throw(
-				_("Phân bổ vị trí dòng {0}: lô {1} khác lô {2} của dòng hàng.").format(
+				_("Location allocation row {0}: batch {1} differs from batch {2} of the item row.").format(
 					p.idx, p.so_lo or "—", dh.get("batch_no") or "—"
 				)
 			)
 		if flt(p.so_luong) <= 0:
-			frappe.throw(_("Phân bổ vị trí dòng {0}: số lượng phải lớn hơn 0.").format(p.idx))
+			frappe.throw(_("Location allocation row {0}: quantity must be greater than 0.").format(p.idx))
 
 		thong_tin = frappe.db.get_value("Storage Location", p.o, ["kho", "is_group"], as_dict=True)
 		if not thong_tin:
-			frappe.throw(_("Phân bổ vị trí dòng {0}: ô {1} không tồn tại.").format(p.idx, p.o))
+			frappe.throw(_("Location allocation row {0}: bin {1} does not exist.").format(p.idx, p.o))
 		if thong_tin.kho != dh.warehouse:
 			frappe.throw(
-				_("Phân bổ vị trí dòng {0}: ô {1} không thuộc kho {2} của dòng hàng.").format(
-					p.idx, p.o, dh.warehouse
-				)
+				_(
+					"Location allocation row {0}: bin {1} does not belong to warehouse {2} of the item row."
+				).format(p.idx, p.o, dh.warehouse)
 			)
 		if thong_tin.is_group:
 			frappe.throw(
 				_(
-					"Phân bổ vị trí dòng {0}: {1} là nút nhóm (cấp Khu/Dãy/Khoang/Tầng), không "
-					"chứa hàng được."
+					"Location allocation row {0}: {1} is a group node (Zone/Aisle/Bay/Level) and cannot hold stock."
 				).format(p.idx, p.o)
 			)
 
@@ -463,12 +460,14 @@ def kiem_phan_bo_khi_luu(doc, method=None):
 			# phân bổ trỏ vào CÙNG (ô, vật tư, lô) này trên phiếu) — không bắt
 			# người đọc tự lấy tổng số lượng trừ số "chỉ còn" mới ra được số dư.
 			frappe.throw(
-				_("Phân bổ vị trí dòng {0}: ô {1} chỉ còn {2} của {3}{4}, đang xin cấp {5}.").format(
+				_(
+					"Location allocation row {0}: bin {1} has only {2} of {3}{4} left, but {5} is requested."
+				).format(
 					p.idx,
 					p.o,
 					flt(con, 3),
 					p.vat_tu,
-					_(", lô {0}").format(p.so_lo) if p.so_lo else "",
+					_(", batch {0}").format(p.so_lo) if p.so_lo else "",
 					flt(theo_o[khoa_o], 3),
 				)
 			)
@@ -478,8 +477,7 @@ def kiem_phan_bo_khi_luu(doc, method=None):
 		if tong > _can_ton(dh) + _SAI_SO:
 			frappe.throw(
 				_(
-					"Phân bổ vị trí cho {0}: tổng {1} vượt số lượng {2} của dòng hàng. Bỏ bớt dòng "
-					"phân bổ hoặc sửa số lượng trên phiếu."
+					"Location allocation for {0}: total {1} exceeds the item row quantity {2}. Remove some allocation rows or correct the quantity on the document."
 				).format(dh.item_code, flt(tong, 3), flt(_can_ton(dh), 3))
 			)
 
@@ -530,7 +528,9 @@ def _he_so_don_vi(vat_tu: str, don_vi: str) -> float:
 		if x["uom"] == don_vi:
 			return x["he_so"]
 	frappe.throw(
-		_("Mặt hàng {0} không khai đơn vị {1} — khai quy đổi trên mặt hàng trước.").format(vat_tu, don_vi)
+		_("Item {0} does not have UOM {1} defined — add the conversion on the item first.").format(
+			vat_tu, don_vi
+		)
 	)
 
 
@@ -543,8 +543,7 @@ def _chan_khong_tron(d, qty_moi: float) -> None:
 	if abs(qty_moi - round(qty_moi)) > 1e-6:
 		frappe.throw(
 			_(
-				"Dòng {0} bán theo {1}: số lấy thực phải tròn {1} (đang {2} {1}). Lấy thêm "
-				"hoặc bỏ bớt cho tròn."
+				"Row {0} is sold by {1}: the actual picked quantity must be a whole number of {1} (currently {2} {1}). Pick more or put some back to make it whole."
 			).format(d.idx, d.uom, flt(qty_moi, 3))
 		)
 
@@ -552,7 +551,7 @@ def _chan_khong_tron(d, qty_moi: float) -> None:
 def _kiem_tra_quyen():
 	"""`@frappe.whitelist()` một mình chỉ chặn khách vãng lai — xem `xep.py`."""
 	if not vt.co_quyen(VAI_TRO_DUOC_LAY):
-		frappe.throw(_("Bạn không có quyền lấy hàng theo vị trí."), frappe.PermissionError)
+		frappe.throw(_("You do not have permission to pick by location."), frappe.PermissionError)
 
 
 def _da_lay_theo_dong(doc) -> dict:
@@ -623,9 +622,9 @@ def _ly_do_khong_quet_dong(d) -> str | None:
 	sau.
 	"""
 	if not kho_co_quan_ly_vi_tri(d.warehouse):
-		return _("Kho không quản lý vị trí — lấy tay, không cần quét.")
+		return _("Warehouse has no location management — pick manually, no scanning needed.")
 	if not frappe.get_cached_value("Item", d.item_code, "is_stock_item"):
-		return _("Mặt hàng không quản lý tồn kho — lấy tay, không cần quét.")
+		return _("Item is not a stock item — pick manually, no scanning needed.")
 	# 22/09/2026: KHÔNG còn chặn dòng bán theo đơn vị khác đơn vị tồn — lấy hàng
 	# giờ đo bằng đơn vị tồn (`_can_ton`) và cho chọn đơn vị lúc lấy.
 	return None
@@ -693,7 +692,11 @@ def danh_sach_phieu_giao(kho: str | None = None) -> dict:
 		# nếu không kiểm ở đây, lộ khách hàng/số lượng/số lô của kho đó dù
 		# kho chưa từng bật quản lý vị trí (không có ý nghĩa nghiệp vụ để
 		# thủ kho "lấy theo vị trí" ở một kho không quản lý vị trí).
-		frappe.throw(_("Kho {0} chưa bật quản lý vị trí — không dùng được cho trang lấy hàng.").format(kho))
+		frappe.throw(
+			_(
+				"Location management is not enabled for warehouse {0} — it cannot be used on the picking page."
+			).format(kho)
+		)
 	if not kho:
 		kho = kho_ds[0] if len(kho_ds) == 1 else None
 
@@ -1360,7 +1363,7 @@ def quet_de_lay(phieu: str, ma: str, dong_hang: str | None = None) -> dict:
 def _dong_cua(doc, dong_hang):
 	d = next((x for x in doc.items if x.name == dong_hang), None)
 	if not d:
-		frappe.throw(_("Dòng hàng {0} không thuộc phiếu {1}.").format(dong_hang, doc.name))
+		frappe.throw(_("Item row {0} does not belong to document {1}.").format(dong_hang, doc.name))
 	return d
 
 
@@ -1380,9 +1383,7 @@ def _mo_de_ghi(phieu: str):
 	doc = frappe.get_doc("Delivery Note", phieu)
 	doc.check_permission("write")
 	if doc.docstatus != 0:
-		frappe.throw(
-			_("Phiếu giao {0} không còn ở trạng thái nháp — không lấy hàng tiếp được.").format(phieu)
-		)
+		frappe.throw(_("Delivery Note {0} is no longer a draft — picking cannot continue.").format(phieu))
 	return doc
 
 
@@ -1400,9 +1401,7 @@ def _chan_bundle_serial_batch(d):
 	if d.get("serial_and_batch_bundle"):
 		frappe.throw(
 			_(
-				"Dòng {0} ({1}) đã chốt lô bằng bảng Serial & Batch Bundle (Pick List, hoặc hộp "
-				"thoại chọn lô/serial) — trang Lấy hàng chưa hỗ trợ luồng này. Thao tác trực tiếp "
-				"trên form Phiếu giao hàng."
+				"Row {0} ({1}) already has its batch locked through a Serial & Batch Bundle (Pick List, or the batch/serial selection dialog) — the Pick Items page does not support this flow yet. Work directly on the Delivery Note form."
 			).format(d.idx, d.item_code)
 		)
 
@@ -1419,9 +1418,9 @@ def _luu_hoac_bao_xung_dot(doc):
 		doc.save()
 	except frappe.TimestampMismatchError:
 		frappe.throw(
-			_("Phiếu giao {0} vừa được người khác sửa. Màn hình sẽ nạp lại — quét lại lượt vừa rồi.").format(
-				doc.name
-			)
+			_(
+				"Delivery Note {0} was just modified by someone else. The screen will reload — scan your last pick again."
+			).format(doc.name)
 		)
 
 
@@ -1445,8 +1444,7 @@ def _chan_lo_het_han(so_lo: str | None) -> None:
 	if _da_het_han(hsd):
 		frappe.throw(
 			_(
-				"Lô {0} đã hết hạn ngày {1} — không ghi nhận lấy hàng qua trang này. Muốn xuất "
-				"lô hết hạn thì thao tác trực tiếp trên form Phiếu giao hàng (máy tính)."
+				"Batch {0} expired on {1} — picks cannot be recorded through this page. To issue an expired batch, work directly on the Delivery Note form (on a computer)."
 			).format(so_lo, formatdate(hsd))
 		)
 
@@ -1493,14 +1491,12 @@ def _chan_lo_duoi_han_khach(doc, d, so_lo: str | None) -> None:
 	if not hsd:
 		frappe.throw(
 			_(
-				"Lô {0} không có HSD — không đạt HSD khách yêu cầu (đến {1}) — lấy lô khác, hoặc "
-				"nhờ kinh doanh ghi ngoại lệ trên đơn."
+				"Batch {0} has no expiry date — it does not meet the customer's required expiry date (at least {1}) — pick another batch, or ask Sales to record an exception on the order."
 			).format(so_lo, formatdate(san, "dd/mm/yyyy"))
 		)
 	frappe.throw(
 		_(
-			"Lô {0} HSD {1} thấp hơn HSD khách yêu cầu (đến {2}) — lấy lô khác, hoặc nhờ kinh "
-			"doanh ghi ngoại lệ trên đơn."
+			"Batch {0} expiry date {1} is earlier than the customer's required expiry date (at least {2}) — pick another batch, or ask Sales to record an exception on the order."
 		).format(so_lo, formatdate(hsd, "dd/mm/yyyy"), formatdate(san, "dd/mm/yyyy"))
 	)
 
@@ -1563,7 +1559,7 @@ def ghi_da_lay(
 	so_lo = so_lo or None
 	so_luong = flt(so_luong)
 	if so_luong <= 0:
-		frappe.throw(_("Số lượng lấy phải lớn hơn 0."))
+		frappe.throw(_("Picked quantity must be greater than 0."))
 	_chan_lo_het_han(so_lo)
 
 	doc = _mo_de_ghi(phieu)
@@ -1578,7 +1574,7 @@ def ghi_da_lay(
 	_chan_bundle_serial_batch(d)
 	if (d.batch_no or None) != so_lo:
 		frappe.throw(
-			_("Dòng hàng đang chốt lô {0}, không phải {1}. Đổi lô trước khi ghi.").format(
+			_("The item row is locked to batch {0}, not {1}. Change the batch before recording.").format(
 				d.batch_no or "—", so_lo or "—"
 			)
 		)
@@ -1603,7 +1599,7 @@ def ghi_da_lay(
 		so_kien = max(1, cint(round(so_luong_lay))) if abs(he_so - 1) > _SAI_SO else 1
 	so_kien = cint(so_kien)
 	if so_kien < 1:
-		frappe.throw(_("Số kiện phải từ 1 trở lên."))
+		frappe.throw(_("Number of packages must be 1 or more."))
 
 	# Cộng dồn vào lượt cũ chỉ khi CÙNG ô, lô, đơn vị lấy VÀ mỗi kiện chứa CÙNG số
 	# lượng: tem kiện in `so_luong_lay / so_kien`. 2 Hộp + 1 Hộp (mỗi kiện 1 Hộp) gộp
@@ -1682,7 +1678,7 @@ def bo_dong_da_lay(phieu: str, ten_dong: str) -> dict:
 	con_lai = [p for p in bang if p.name != ten_dong]
 	if len(con_lai) == len(bang):
 		frappe.throw(
-			_("Dòng phân bổ {0} không tồn tại trên phiếu {1} — có thể đã bị bỏ trước đó.").format(
+			_("Allocation row {0} does not exist on document {1} — it may have been removed earlier.").format(
 				ten_dong, phieu
 			)
 		)
@@ -1706,15 +1702,15 @@ def doi_lo(phieu: str, dong_hang: str, so_lo_moi: str) -> dict:
 	da_lay = [p for p in doc.get(TEN_BANG_PHAN_BO) or [] if p.dong_hang == dong_hang]
 	if da_lay:
 		frappe.throw(
-			_("Dòng này đã ghi {0} lượt lấy cho lô {1}. Bỏ các lượt đó trước khi đổi lô.").format(
-				len(da_lay), d.batch_no
-			)
+			_(
+				"This row already has {0} picks recorded for batch {1}. Remove those picks before changing the batch."
+			).format(len(da_lay), d.batch_no)
 		)
 	if not frappe.db.exists("Batch", so_lo_moi):
-		frappe.throw(_("Lô {0} không tồn tại.").format(so_lo_moi))
+		frappe.throw(_("Batch {0} does not exist.").format(so_lo_moi))
 	chu = frappe.db.get_value("Batch", so_lo_moi, "item")
 	if chu != d.item_code:
-		frappe.throw(_("Lô {0} là lô của mặt hàng {1}, không phải {2}.").format(so_lo_moi, chu, d.item_code))
+		frappe.throw(_("Batch {0} belongs to item {1}, not {2}.").format(so_lo_moi, chu, d.item_code))
 	_chan_lo_duoi_han_khach(doc, d, so_lo_moi)
 	d.batch_no = so_lo_moi
 	_luu_hoac_bao_xung_dot(doc)
@@ -1757,22 +1753,22 @@ def tach_dong_theo_lo(phieu: str, dong_hang: str, so_lo_moi: str) -> dict:
 
 	if da <= _SAI_SO:
 		frappe.throw(
-			_("Dòng {0} ({1}) chưa lấy được gì của lô {2} — dùng 'Đổi lô' thay vì tách dòng.").format(
-				d.idx, d.item_code, d.batch_no or "—"
-			)
+			_(
+				"Row {0} ({1}) has nothing picked from batch {2} yet — use 'Change Batch' instead of splitting the row."
+			).format(d.idx, d.item_code, d.batch_no or "—")
 		)
 	if con_lai <= _SAI_SO:
 		frappe.throw(
-			_("Dòng {0} ({1}) đã lấy đủ {2}, không còn gì để tách.").format(
+			_("Row {0} ({1}) has already picked the full {2}; there is nothing left to split.").format(
 				d.idx, d.item_code, flt(_can_ton(d), 3)
 			)
 		)
 
 	if not frappe.db.exists("Batch", so_lo_moi):
-		frappe.throw(_("Lô {0} không tồn tại.").format(so_lo_moi))
+		frappe.throw(_("Batch {0} does not exist.").format(so_lo_moi))
 	chu = frappe.db.get_value("Batch", so_lo_moi, "item")
 	if chu != d.item_code:
-		frappe.throw(_("Lô {0} là lô của mặt hàng {1}, không phải {2}.").format(so_lo_moi, chu, d.item_code))
+		frappe.throw(_("Batch {0} belongs to item {1}, not {2}.").format(so_lo_moi, chu, d.item_code))
 	_chan_lo_duoi_han_khach(doc, d, so_lo_moi)
 
 	moi = {
@@ -1891,8 +1887,7 @@ def chot_thieu(phieu: str, dong_hang: str) -> dict:
 	if not kho_co_quan_ly_vi_tri(d.warehouse):
 		frappe.throw(
 			_(
-				"Dòng {0} ({1}) thuộc kho không quản lý vị trí — không cần (và không có tác dụng) "
-				"chốt thiếu trên trang này."
+				"Row {0} ({1}) is in a warehouse without location management — marking it short on this page is not needed (and has no effect)."
 			).format(d.idx, d.item_code)
 		)
 	danh_dau = _doc_chot_thieu(phieu)
@@ -1918,7 +1913,7 @@ def bo_chot_thieu(phieu: str, dong_hang: str) -> dict:
 	khoa = _khoa_chot_thieu(phieu)
 	danh_dau = _doc_chot_thieu(phieu)
 	if dong_hang not in danh_dau:
-		frappe.throw(_("Dòng {0} chưa được chốt thiếu — không có gì để gỡ.").format(dong_hang))
+		frappe.throw(_("Row {0} has not been marked short — there is nothing to undo.").format(dong_hang))
 	danh_dau.pop(dong_hang)
 	if danh_dau:
 		frappe.cache().set_value(khoa, danh_dau, expires_in_sec=_TTL_CHOT_THIEU)
@@ -1987,8 +1982,7 @@ def hoan_tat(phieu: str) -> dict:
 		if d.name not in thieu:
 			frappe.throw(
 				_(
-					"Dòng {0} ({1}) chưa lấy đủ: cần {2}, đã lấy {3}. Quét tiếp, hoặc bấm 'Chốt "
-					"thiếu' cho dòng đó."
+					"Row {0} ({1}) is not fully picked: needs {2}, picked {3}. Keep scanning, or click 'Mark Short' for that row."
 				).format(d.idx, d.item_code, flt(_can_ton(d), 3), flt(lay, 3))
 			)
 		if lay <= 0:
@@ -2001,9 +1995,7 @@ def hoan_tat(phieu: str) -> dict:
 			# còn phân bổ), hoặc bỏ dòng trên form ở máy tính (không phải PDA).
 			frappe.throw(
 				_(
-					"Dòng {0} ({1}) chưa lấy được gì — quét lấy cho dòng này, đổi lô nếu lấy "
-					"nhầm lô, hoặc bỏ dòng trên form Phiếu giao hàng (máy tính). Không chốt "
-					"thiếu 0 được."
+					"Row {0} ({1}) has nothing picked yet — scan picks for this row, change the batch if the wrong batch was picked, or remove the row on the Delivery Note form (on a computer). A row cannot be marked short at 0."
 				).format(d.idx, d.item_code)
 			)
 		# Important 2 (vòng sửa 1/5): CHỈ chặn ở đây, không chặn TOÀN BỘ hàm
@@ -2041,8 +2033,12 @@ def hoan_tat(phieu: str) -> dict:
 			# xoá luôn cả comment vừa `insert`, giữ đúng lời hứa "hỏng thì
 			# không để lại gì".
 			ghi_chu = "; ".join(
-				_("Lấy thiếu {0} {1}{2} — ô trống sớm hơn sổ, cần kiểm kê.").format(
-					flt(x["thieu"], 3), x["vat_tu"], f" lô {x['so_lo']}" if x["so_lo"] else ""
+				_(
+					"Short-picked {0} {1}{2} — the bin ran empty before the ledger says it should; a stock count is needed."
+				).format(
+					flt(x["thieu"], 3),
+					x["vat_tu"],
+					" " + _("lot {0}").format(x["so_lo"]) if x["so_lo"] else "",
 				)
 				for x in lay_thieu
 			)
@@ -2056,9 +2052,9 @@ def hoan_tat(phieu: str) -> dict:
 		# cộng đôi dữ liệu), chỉ đổi CÂU CHỮ cho thủ kho đọc hiểu được.
 		frappe.db.rollback(save_point=diem)
 		frappe.throw(
-			_("Phiếu giao {0} vừa được người khác sửa. Màn hình sẽ nạp lại — quét lại lượt vừa rồi.").format(
-				phieu
-			)
+			_(
+				"Delivery Note {0} was just modified by someone else. The screen will reload — scan your last pick again."
+			).format(phieu)
 		)
 	except Exception:
 		frappe.db.rollback(save_point=diem)

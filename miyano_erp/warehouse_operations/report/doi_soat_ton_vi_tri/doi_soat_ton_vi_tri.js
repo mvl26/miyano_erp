@@ -2,7 +2,7 @@ frappe.query_reports["Doi Soat Ton Vi Tri"] = {
 	filters: [
 		{
 			fieldname: "kho",
-			label: "Kho",
+			label: __("Warehouse"),
 			fieldtype: "Link",
 			options: "Warehouse",
 			reqd: 1,

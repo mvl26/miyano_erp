@@ -284,7 +284,7 @@ class TestTokenLifecycle(FrappeTestCase):
 		client = FastClient(transport=transport)
 		with self.assertRaises(frappe.ValidationError) as caught:
 			client.token()
-		self.assertIn("phân quyền phát hành", str(caught.exception))
+		self.assertIn("permission to issue invoices", str(caught.exception))
 
 
 class TestExcuteCommand(FrappeTestCase):
@@ -420,7 +420,7 @@ class TestDiagnosableFailures(FrappeTestCase):
 
 		message = str(caught.exception)
 		self.assertIn("Sai tên đăng nhập", message)
-		self.assertNotIn("không rõ lý do", message)
+		self.assertNotIn("unknown reason", message)
 
 	def test_http_error_from_fast_is_not_a_raw_stack_trace(self):
 		import requests

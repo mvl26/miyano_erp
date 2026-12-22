@@ -16,7 +16,7 @@ frappe.query_reports["Doi Chieu Mua Vao Ban Ra"] = {
 	filters: [
 		{
 			fieldname: "company",
-			label: __("Công ty"),
+			label: __("Company"),
 			fieldtype: "Link",
 			options: "Company",
 			default: frappe.defaults.get_user_default("Company"),
@@ -24,40 +24,40 @@ frappe.query_reports["Doi Chieu Mua Vao Ban Ra"] = {
 		},
 		{
 			fieldname: "customer",
-			label: __("Khách hàng"),
+			label: __("Customer"),
 			fieldtype: "Link",
 			options: "Customer",
 			reqd: 1,
 		},
 		{
 			fieldname: "from_date",
-			label: __("Từ ngày (HĐ đầu ra)"),
+			label: __("From Date (Output Invoice)"),
 			fieldtype: "Date",
 			default: frappe.datetime.month_start(),
 			reqd: 1,
 		},
 		{
 			fieldname: "to_date",
-			label: __("Đến ngày (HĐ đầu ra)"),
+			label: __("To Date (Output Invoice)"),
 			fieldtype: "Date",
 			default: frappe.datetime.month_end(),
 			reqd: 1,
 		},
 		{
 			fieldname: "supplier",
-			label: __("NCC"),
+			label: __("Supplier", null, "short"),
 			fieldtype: "Link",
 			options: "Supplier",
 		},
 		{
 			fieldname: "trang_thai",
-			label: __("Trạng thái"),
+			label: __("Status"),
 			fieldtype: "Select",
 			options: DCMB_TRANG_THAI.join("\n"),
 		},
 		{
 			fieldname: "ty_le_hd",
-			label: __("Tỷ lệ giá hợp đồng"),
+			label: __("Contract Price Ratio"),
 			fieldtype: "Float",
 			precision: 4,
 			default: 1.01,
@@ -74,7 +74,7 @@ frappe.query_reports["Doi Chieu Mua Vao Ban Ra"] = {
 	},
 
 	onload(report) {
-		report.page.add_inner_button(__("Xuất Excel theo mẫu"), () => {
+		report.page.add_inner_button(__("Export to Excel (Template)"), () => {
 			const filters = report.get_values();
 			if (!filters) return;
 			const url =

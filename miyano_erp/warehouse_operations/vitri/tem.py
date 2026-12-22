@@ -33,7 +33,7 @@ def _kiem_tra_quyen():
 	`Website User` (khách hàng cổng) không có vai trò nào ở đây nên bị chặn.
 	"""
 	if not vt.co_quyen(VAI_TRO_DUOC_IN_TEM):
-		frappe.throw(_("Bạn không có quyền in tem vị trí."), frappe.PermissionError)
+		frappe.throw(_("You do not have permission to print location labels."), frappe.PermissionError)
 
 
 @frappe.whitelist()
@@ -56,13 +56,13 @@ def danh_sach_tem(goc: str, so_ban=1) -> list[dict]:
 	try:
 		so_ban = int(so_ban or 1)
 	except (TypeError, ValueError):
-		frappe.throw(_("Số bản in phải là một số nguyên."))
+		frappe.throw(_("Number of copies must be an integer."))
 	if so_ban < 1:
-		frappe.throw(_("Số bản in phải từ 1 trở lên."))
+		frappe.throw(_("Number of copies must be 1 or more."))
 
 	moc = frappe.db.get_value("Storage Location", goc, ["lft", "rgt"], as_dict=True)
 	if not moc:
-		frappe.throw(_("Vị trí {0} không tồn tại.").format(goc))
+		frappe.throw(_("Location {0} does not exist.").format(goc))
 
 	# BẪY F8, đã trả giá một lần ở `fefo.py`. Bản ghi chưa hội tụ mang
 	# lft = rgt = 0; cho qua thì mệnh đề dưới thành `lft between 0 and 0`,
@@ -73,9 +73,7 @@ def danh_sach_tem(goc: str, so_ban=1) -> list[dict]:
 	if not moc.lft or not moc.rgt:
 		frappe.throw(
 			_(
-				"Vị trí {0} chưa nằm trong cây vị trí (chưa có toạ độ trong cây) nên không "
-				"in tem theo nhánh được. Lưu lại vị trí này để cây tính lại toạ độ, hoặc "
-				"chạy lại `bench migrate`, rồi thử lại."
+				"Location {0} is not yet in the location tree (it has no tree coordinates), so labels cannot be printed by branch. Save this location again so the tree recalculates its coordinates, or run `bench migrate` again, then try again."
 			).format(goc)
 		)
 
@@ -106,8 +104,7 @@ def danh_sach_tem(goc: str, so_ban=1) -> list[dict]:
 		# người vận hành tưởng đã in đủ cả nhánh.
 		frappe.throw(
 			_(
-				"Lần in này ra {0} tem ({1} ô × {2} bản), vượt trần {3}. Chọn một nhánh "
-				"nhỏ hơn, hoặc giảm số bản in."
+				"This print run would produce {0} labels ({1} bins × {2} copies), exceeding the limit of {3}. Choose a smaller branch, or reduce the number of copies."
 			).format(tong, len(dong), so_ban, TRAN_SO_TEM)
 		)
 

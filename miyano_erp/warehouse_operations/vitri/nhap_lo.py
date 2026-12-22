@@ -55,7 +55,9 @@ def _kiem_tra_quyen():
 	`miyano_portal`) không có vai trò nào trong tập này nên bị chặn.
 	"""
 	if not vt.co_quyen(VAI_TRO_DUOC_DUNG):
-		frappe.throw(_("Bạn không có quyền dùng chức năng nhập lô / in nhãn."), frappe.PermissionError)
+		frappe.throw(
+			_("You do not have permission to use batch entry / label printing."), frappe.PermissionError
+		)
 
 
 @frappe.whitelist()
@@ -111,7 +113,7 @@ def lay_dong_tu_phieu_nhap(phieu_nhap: str) -> list[dict]:
 			o, ly_do = (
 				None,
 				_(
-					"không gợi ý được cho {0} — xem Error Log. KHÔNG PHẢI mặt hàng chưa gán, đừng gán lại"
+					"could not suggest a location for {0} — see Error Log. This is NOT an unassigned item, do not assign it again"
 				).format(d.vat_tu),
 			)
 		d["o_goi_y"], d["ly_do_goi_y"] = o, ly_do

@@ -18,10 +18,10 @@
 	<table border="1" cellpadding="6" cellspacing="0" style="border-collapse: collapse;">
 		<thead>
 			<tr>
-				<th>{{ _("Mã vật tư") }}</th>
-				<th>{{ _("Tên hàng") }}</th>
-				<th>{{ _("Số lượng") }}</th>
-				<th>{{ _("ĐVT") }}</th>
+				<th>{{ _("Material Code") }}</th>
+				<th>{{ _("Goods Name") }}</th>
+				<th>{{ _("Qty") }}</th>
+				<th>{{ _("Measurement Unit") }}</th>
 			</tr>
 		</thead>
 		<tbody>
@@ -36,15 +36,15 @@
 		</tbody>
 	</table>
 	{% if hidden_items %}
-	<p><em>{{ _("... và {0} dòng nữa, xem đầy đủ trên chứng từ.").format(hidden_items) }}</em></p>
+	<p><em>{{ _("... and {0} more rows; see the full list on the document.").format(hidden_items) }}</em></p>
 	{% endif %}
 	{% endif %}
 
 	<p>
-		<a href="{{ doc_url }}">{{ _("Mở {0}").format(doc_label) }}</a>
+		<a href="{{ doc_url }}">{{ _("Open {0}").format(doc_label) }}</a>
 		{% if stock_url %}
 		&nbsp;·&nbsp;
-		<a href="{{ stock_url }}">{{ _("Mở báo cáo tồn kho") }}</a>
+		<a href="{{ stock_url }}">{{ _("Open Stock Report") }}</a>
 		{% endif %}
 	</p>
 

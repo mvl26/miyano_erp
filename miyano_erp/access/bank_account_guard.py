@@ -38,9 +38,9 @@ def validate(doc, method=None) -> None:
 		state = frappe.db.get_value("Bank Account", name, "workflow_state")
 		if state != APPROVED:
 			bad.append(
-				_("Tài khoản ngân hàng {0} chưa được duyệt (trạng thái: {1})").format(
-					frappe.bold(name), state or _("chưa gửi duyệt")
+				_("Bank account {0} has not been approved (state: {1})").format(
+					frappe.bold(name), state or _("not sent for approval")
 				)
 			)
 	if bad:
-		frappe.throw("<br>".join(bad), title=_("Tài khoản ngân hàng chưa duyệt"))
+		frappe.throw("<br>".join(bad), title=_("Bank Account Not Approved"))

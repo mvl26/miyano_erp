@@ -36,6 +36,8 @@ app_include_js = [
 	# trên form — trước đây trong `erpnext.bundle.js` / `help_links.js` của bản đã sửa.
 	"/assets/miyano_erp/js/miyano_core/raven_widget.js",
 	"/assets/miyano_erp/js/miyano_core/help_links.js",
+	# Nút chuyển chế độ xem: tên Report Builder đã lưu qua __() (Frappe v16 để nguyên chữ hoa đầu từ).
+	"/assets/miyano_erp/js/miyano_core/list_view_select.js",
 ]
 
 # include js, css files in header of web template
@@ -159,6 +161,8 @@ doctype_list_js = {
 	"Stock Entry": "public/js/miyano_buying_selling/stock_entry_list.js",
 	"Stock Reconciliation": "public/js/miyano_buying_selling/stock_reconciliation_list.js",
 	"Supplier Quotation": "public/js/miyano_buying_selling/supplier_quotation_list.js",
+	# Danh sách Role: tên vai trò qua __() (Frappe không dịch cột tên).
+	"Role": "public/js/miyano_core/role_list.js",
 }
 # doctype_tree_js = {"doctype" : "public/js/doctype_tree.js"}
 doctype_tree_js = {

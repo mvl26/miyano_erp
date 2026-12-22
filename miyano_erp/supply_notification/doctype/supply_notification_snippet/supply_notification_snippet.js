@@ -17,7 +17,7 @@ frappe.ui.form.on("Supply Notification Snippet", {
 			.then((r) => {
 				const points = r.message || [];
 				const html = points.length
-					? `<p>${__("Đang dùng ở")}: ${points
+					? `<p>${__("Used in")}: ${points
 							.map(
 								(p) =>
 									`<a href="/app/supply-notification-point/${encodeURIComponent(
@@ -25,14 +25,14 @@ frappe.ui.form.on("Supply Notification Snippet", {
 									)}">${p}</a>`
 							)
 							.join(", ")}</p>`
-					: `<p class="text-muted">${__("Chưa điểm nào dùng mẫu này.")}</p>`;
+					: `<p class="text-muted">${__("No point uses this snippet yet.")}</p>`;
 				frm.get_field("used_by").$wrapper.html(html);
 			});
 
-		frm.add_custom_button(__("Chèn vào điểm thông báo"), () =>
+		frm.add_custom_button(__("Insert into Notification Point"), () =>
 			frappe.msgprint({
-				title: __("Cách chèn"),
-				message: __("Dán đoạn này vào ô nội dung của điểm: {0}", [
+				title: __("How to Insert"),
+				message: __("Paste this into the content field of the point: {0}", [
 					`<code>{{ mau("${frappe.utils.escape_html(frm.doc.name)}") }}</code>`,
 				]),
 			})

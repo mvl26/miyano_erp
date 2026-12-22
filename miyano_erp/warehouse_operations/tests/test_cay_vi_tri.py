@@ -155,7 +155,7 @@ class TestCaySuyTuMa(FrappeTestCase):
 				ignore_permissions=True
 			)
 		thong_bao = str(cm.exception)
-		self.assertIn("kho", thong_bao.lower(), "thông báo phải nói về việc THIẾU kho")
+		self.assertIn("warehouse", thong_bao.lower(), "thông báo phải nói về việc THIẾU kho")
 		self.assertNotIn("None", thong_bao, "không được lộ chuỗi Python 'None' ra thông báo")
 
 
@@ -182,4 +182,4 @@ class TestKhongGhiSoVaoNutNhom(FrappeTestCase):
 				thoi_diem="2026-09-01 08:00:00",
 				company="Miyano Việt Nam",
 			)
-		self.assertIn("nhóm", str(ctx.exception).lower())
+		self.assertIn("group", str(ctx.exception).lower())

@@ -13,7 +13,7 @@
    "fieldname": "department",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Phòng ban",
+   "label": "Department",
    "options": "Department",
    "reqd": 1
   }

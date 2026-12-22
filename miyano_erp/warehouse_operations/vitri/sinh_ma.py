@@ -25,10 +25,10 @@ def _so_nguyen(ten: str, gia_tri) -> int:
 	try:
 		n = int(gia_tri)
 	except (TypeError, ValueError):
-		frappe.throw(_("{0} phải là số nguyên. Đã nhận: {1}").format(ten, gia_tri))
+		frappe.throw(_("{0} must be an integer. Received: {1}").format(ten, gia_tri))
 	toi_da = GIOI_HAN[ten]
 	if not 1 <= n <= toi_da:
-		frappe.throw(_("{0} phải nằm trong khoảng 1–{1}. Đã nhận: {2}.").format(ten, toi_da, n))
+		frappe.throw(_("{0} must be in the range 1–{1}. Received: {2}.").format(ten, toi_da, n))
 	return n
 
 
@@ -66,8 +66,8 @@ def _liet_ke(kho, khu, so_day, so_khoang_moi_day, so_tang_moi_khoang, so_o_moi_t
 @frappe.whitelist()
 def xem_truoc_sinh(kho, khu, so_day, so_khoang_moi_day, so_tang_moi_khoang, so_o_moi_tang) -> dict:
 	"""Liệt kê mã sẽ sinh và mã đã trùng. KHÔNG ghi gì."""
-	_kiem_tra_quyen("xem trước sinh", "mã ô")
-	_, kq = _liet_ke(kho, khu, so_day, so_khoang_moi_day, so_tang_moi_khoang, so_o_moi_tang)
+	_kiem_tra_quyen("preview_codes")
+	_ma, kq = _liet_ke(kho, khu, so_day, so_khoang_moi_day, so_tang_moi_khoang, so_o_moi_tang)
 	return kq
 
 
@@ -87,14 +87,13 @@ def sinh(kho, khu, so_day, so_khoang_moi_day, so_tang_moi_khoang, so_o_moi_tang)
 	ở đây rồi để vòng lặp ô lá chỉ còn `frappe.db.exists()` (không insert)
 	tránh lồng khoá không cần thiết trên một batch có thể hàng nghìn ô.
 	"""
-	_kiem_tra_quyen("sinh", "mã ô")
+	_kiem_tra_quyen("generate_codes")
 	ma, kq = _liet_ke(kho, khu, so_day, so_khoang_moi_day, so_tang_moi_khoang, so_o_moi_tang)
 
 	if kq["trung"]:
 		frappe.throw(
 			_(
-				"{0} mã ô đã tồn tại nên không sinh ô nào cả. Ví dụ: {1}. "
-				"Đổi khu hoặc kích thước rồi thử lại."
+				"{0} bin codes already exist, so no bins were generated. Example: {1}. Change the zone or the dimensions and try again."
 			).format(len(kq["trung"]), ", ".join(kq["trung"][:5]))
 		)
 

@@ -6,7 +6,10 @@ không chạy lại patch đó, nên phải sửa thẳng Custom Field đã cài
 
 import frappe
 
-MO_TA = "Số phiếu nhập (phần số cuối, VD MAT-PRE-2026-00027 → 00027) in to trên nhãn để gọi nhanh. Chỉ 'Batch Entry' đặt."
+MO_TA = (
+	"Receipt number (last digits, e.g. MAT-PRE-2026-00027 → 00027), printed large on the label for quick calling. "
+	"Set only by 'Batch Entry'."
+)
 
 
 def execute():

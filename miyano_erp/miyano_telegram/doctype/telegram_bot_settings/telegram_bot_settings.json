@@ -50,20 +50,20 @@
   {
    "fieldname": "sec_chung",
    "fieldtype": "Section Break",
-   "label": "Chung"
+   "label": "General"
   },
   {
    "default": "1",
-   "description": "Bỏ chọn để tạm dừng bot nhận \"xác nhận đơn\"",
+   "description": "Uncheck to temporarily stop the bot from accepting \"order confirmation\" messages",
    "fieldname": "bat_bot",
    "fieldtype": "Check",
-   "label": "Bot nhận đơn"
+   "label": "Bot Accepts Orders"
   },
   {
-   "description": "Bot đã hiểu sẵn: xác nhận đơn, em xác nhận đơn hàng, chốt đơn, xn đơn, lên đơn, confirm đơn...",
+   "description": "The bot already understands: xác nhận đơn, em xác nhận đơn hàng, chốt đơn, xn đơn, lên đơn, confirm đơn...",
    "fieldname": "cau_xac_nhan",
    "fieldtype": "Small Text",
-   "label": "Câu xác nhận đơn thêm (mỗi dòng một câu)"
+   "label": "Additional Order Confirmation Phrases (One per Line)"
   },
   {
    "fieldname": "col_chung",
@@ -73,32 +73,32 @@
    "default": "180",
    "fieldname": "phut_tim_file",
    "fieldtype": "Int",
-   "label": "Không Reply: lấy file khách gửi trong vòng (phút)"
+   "label": "Without Reply: Use Files the Customer Sent Within (Minutes)"
   },
   {
    "fieldname": "sec_so",
    "fieldtype": "Section Break",
-   "label": "Tạo SO"
+   "label": "Create SO"
   },
   {
    "fieldname": "cong_ty",
    "fieldtype": "Link",
-   "label": "Công ty",
+   "label": "Company",
    "options": "Company"
   },
   {
-   "description": "Để trống: lấy kho mặc định của mã hàng → Stock Settings",
+   "description": "Leave blank: use the item's default warehouse → Stock Settings",
    "fieldname": "kho_giao",
    "fieldtype": "Link",
-   "label": "Kho giao cố định",
+   "label": "Fixed Delivery Warehouse",
    "options": "Warehouse"
   },
   {
    "default": "3",
-   "description": "Khi đơn không ghi ngày cần giao",
+   "description": "When the order does not state a required delivery date",
    "fieldname": "so_ngay_giao",
    "fieldtype": "Int",
-   "label": "Số ngày giao mặc định"
+   "label": "Default Delivery Days"
   },
   {
    "fieldname": "col_so",
@@ -106,55 +106,55 @@
   },
   {
    "default": "1",
-   "description": "Bỏ chọn: bot chỉ lưu bản ghi đơn, nhân viên bấm \"Tạo SO từ bản ghi ERP\"",
+   "description": "Unchecked: the bot only saves the order record; an employee clicks \"Create SO from ERP Record\"",
    "fieldname": "tu_tao_so",
    "fieldtype": "Check",
-   "label": "Tự tạo SO nháp khi đủ khách + mã hàng"
+   "label": "Auto-Create Draft SO When Customer + Item Codes Are Found"
   },
   {
    "default": "60",
    "fieldname": "nguong_gan_dung",
    "fieldtype": "Percent",
-   "label": "Độ giống tối thiểu để tự điền mã gần đúng (%)"
+   "label": "Minimum Similarity to Auto-Fill an Approximate Code (%)"
   },
   {
    "default": "80",
    "fieldname": "nguong_doc_chac",
    "fieldtype": "Percent",
-   "label": "Độ chắc chắn khi đọc (%) – dưới mức này cảnh báo"
+   "label": "Reading Confidence (%) – Warn Below This Level"
   },
   {
    "default": "1",
    "fieldname": "hoc_ten_thuong_goi",
    "fieldtype": "Check",
-   "label": "Tự học tên thường gọi khi nhân viên xác nhận"
+   "label": "Auto-Learn Common Names When Employees Confirm"
   },
   {
    "fieldname": "sec_nhac",
    "fieldtype": "Section Break",
-   "label": "Nhắc việc & giờ làm"
+   "label": "Reminders & Working Hours"
   },
   {
    "default": "30",
    "fieldname": "nhac_file_phut",
    "fieldtype": "Int",
-   "label": "Nhắc file chưa ai xác nhận sau (phút)"
+   "label": "Remind About Unconfirmed Files After (Minutes)"
   },
   {
    "default": "60",
    "fieldname": "nhac_so_phut",
    "fieldtype": "Int",
-   "label": "Nhắc SO nháp chưa kiểm tra sau (phút)"
+   "label": "Remind About Unchecked Draft SOs After (Minutes)"
   },
   {
    "fieldname": "nguoi_truc_don",
    "fieldtype": "Data",
-   "label": "Người trực đơn (@username)"
+   "label": "On-Duty Order Handler (@username)"
   },
   {
    "fieldname": "nguoi_bao_them",
    "fieldtype": "Data",
-   "label": "Báo thêm khi quá hạn lần 2 (@username)"
+   "label": "Also Notify When Overdue a Second Time (@username)"
   },
   {
    "fieldname": "col_nhac",
@@ -164,35 +164,35 @@
    "default": "08:00:00",
    "fieldname": "gio_bat_dau",
    "fieldtype": "Time",
-   "label": "Giờ làm từ"
+   "label": "Working Hours From"
   },
   {
    "default": "17:30:00",
    "fieldname": "gio_ket_thuc",
    "fieldtype": "Time",
-   "label": "Giờ làm đến"
+   "label": "Working Hours To"
   },
   {
    "fieldname": "ngay_nghi",
    "fieldtype": "Small Text",
-   "label": "Ngày nghỉ lễ (mỗi dòng một ngày YYYY-MM-DD)"
+   "label": "Holidays (One Date per Line, YYYY-MM-DD)"
   },
   {
    "fieldname": "sec_mua",
    "fieldtype": "Section Break",
-   "label": "Mua hàng"
+   "label": "Purchasing"
   },
   {
    "default": "10",
    "fieldname": "po_gia_lech",
    "fieldtype": "Percent",
-   "label": "Cảnh báo giá PO lệch so với lần mua trước (%)"
+   "label": "Warn When PO Price Deviates from Last Purchase (%)"
   },
   {
    "default": "7",
    "fieldname": "po_ngay_giao",
    "fieldtype": "Int",
-   "label": "Số ngày cần hàng mặc định cho PO"
+   "label": "Default Required-By Days for PO"
   },
   {
    "fieldname": "col_mua",
@@ -200,75 +200,75 @@
   },
   {
    "default": "1",
-   "description": "MR được submit -> bot tìm NCC của từng mặt hàng và tạo PO nháp cho từng NCC",
+   "description": "MR submitted -> the bot finds the supplier of each item and creates a draft PO for each supplier",
    "fieldname": "tu_tao_po_mr",
    "fieldtype": "Check",
-   "label": "Tự tạo PO nháp từ Material Request (loại Mua hàng)"
+   "label": "Auto-Create Draft PO from Material Request (Purchase Type)"
   },
   {
    "default": "0",
-   "description": "0 = không kiểm",
+   "description": "0 = no check",
    "fieldname": "han_dung_chung",
    "fieldtype": "Int",
-   "label": "Hạn dùng còn tối thiểu – mức chung (tháng)"
+   "label": "Minimum Remaining Shelf Life – Default (Months)"
   },
   {
    "default": "1",
    "fieldname": "giao_tung_phan_chung",
    "fieldtype": "Check",
-   "label": "Giao ngay phần có hàng – mức chung"
+   "label": "Deliver In-Stock Portion Immediately – Default"
   },
   {
    "default": "Từng lần giao",
    "fieldname": "hoa_don_chung",
    "fieldtype": "Select",
-   "label": "Xuất hóa đơn – mức chung",
+   "label": "Invoicing – Default",
    "options": "Từng lần giao\nGộp theo kỳ"
   },
   {
    "fieldname": "sec_nhom",
    "fieldtype": "Section Break",
-   "label": "Nhóm Telegram"
+   "label": "Telegram Groups"
   },
   {
    "fieldname": "nhom",
    "fieldtype": "Table",
-   "label": "Nhóm Telegram",
+   "label": "Telegram Groups",
    "options": "Telegram Bot Nhom"
   },
   {
    "fieldname": "sec_nv",
    "fieldtype": "Section Break",
-   "label": "Nhân viên được xác nhận đơn"
+   "label": "Employees Allowed to Confirm Orders"
   },
   {
-   "description": "Để trống: ai trong nhóm đã đăng ký cũng xác nhận đơn được",
+   "description": "Leave blank: anyone in a registered group can confirm orders",
    "fieldname": "nhan_vien",
    "fieldtype": "Table",
-   "label": "Nhân viên",
+   "label": "Employee",
    "options": "Telegram Bot Nhan Vien"
   },
   {
    "fieldname": "sec_khach",
    "fieldtype": "Section Break",
-   "label": "Cấu hình riêng theo khách hàng"
+   "label": "Customer-Specific Settings"
   },
   {
    "fieldname": "khach_hang",
    "fieldtype": "Table",
-   "label": "Khách hàng",
+   "label": "Customer",
    "options": "Telegram Bot Khach Hang"
   },
   {
    "fieldname": "sec_ticket",
    "fieldtype": "Section Break",
-   "label": "Ticket Helpdesk tạo qua bot"
+   "label": "Helpdesk Tickets Created via Bot"
   },
   {
-   "description": "Đoạn cố định bot tự gắn vào mục F (vd: sửa trong mã nguồn, commit repo, deploy site test, comment kèm ảnh trước/sau). Dòng nào khớp cả Team, Loại và Từ khoá (ô trống = khớp mọi giá trị) thì được gắn.",
+   "description": "Fixed text the bot adds to section F automatically (e.g. fix in the source code, commit to the repo, deploy to the test site, comment with before/after screenshots). A row is added when it matches Team, Type and Keywords (blank cell = matches any value).",
    "fieldname": "ticket_mau",
    "fieldtype": "Table",
-   "label": "Yêu cầu chung theo team / loại / từ khoá",
+   "label": "Standard Requirements by Team / Type / Keyword",
    "options": "Telegram Bot Ticket Mau"
   }
  ],

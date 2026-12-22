@@ -54,14 +54,14 @@ class TestGoiY(_NenGoiY):
 		là phiếu xếp không mở nổi."""
 		o, ly_do, _tem_hong = goi_y_o(_mat_hang("_Test GoiY Chua Gan"), KHO)
 		self.assertIsNone(o)
-		self.assertIn("chưa gán", ly_do)
+		self.assertIn("no fixed location assigned", ly_do)
 
 	def test_o_trong_dau_tien(self):
 		_gan(self.vt, self.tang)
 		_ton("6B01020101", self.vt, 5)
 		o, ly_do, _tem_hong = goi_y_o(self.vt, KHO)
 		self.assertEqual(o, "6B01020102")
-		self.assertIn("trống", ly_do)
+		self.assertIn("empty", ly_do)
 
 	def test_theo_thu_tu_cay_chu_khong_phai_thu_tu_ten(self):
 		"""Dựng nhánh mà thứ tự `lft` KHÁC thứ tự chữ cái.
@@ -93,7 +93,7 @@ class TestGoiY(_NenGoiY):
 		_ton("6D01020101", v, 7)
 		o, ly_do, _tem_hong = goi_y_o(v, KHO)
 		self.assertEqual(o, "6D01020101")
-		self.assertIn("dồn", ly_do)
+		self.assertIn("consolidate", ly_do)
 
 	def test_day_thi_bao_day(self):
 		"""LỆCH BRIEF, có đo: brief đặt `_ton(o, self.vt_khac, 3)` TRƯỚC
@@ -114,7 +114,7 @@ class TestGoiY(_NenGoiY):
 			_ton(o, self.vt_khac, 3)
 		o, ly_do, _tem_hong = goi_y_o(v, KHO)
 		self.assertIsNone(o)
-		self.assertIn("đầy", ly_do)
+		self.assertIn("full", ly_do)
 
 	def test_o_trong_nhanh_ngung_dung_khong_bao_gio_duoc_goi_y(self):
 		"""Tắt cả một Khoang để sửa kệ. Ô bên dưới vẫn `disabled = 0` của
@@ -197,7 +197,7 @@ class TestPhieuXepDuocDienSan(_NenGoiY):
 		dong = [d for d in hang_chua_xep(KHO) if d["vat_tu"] == v]
 		self.assertEqual(len(dong), 1)
 		self.assertEqual(dong[0]["den_o"], "7B01020101")
-		self.assertIn("trống", dong[0]["ly_do_goi_y"])
+		self.assertIn("empty", dong[0]["ly_do_goi_y"])
 
 	def test_mat_hang_chua_gan_thi_den_o_van_trong(self):
 		"""CHỐT ÂM và là ca thật: phần lớn mặt hàng chưa gán. Một bản điền bừa
@@ -212,7 +212,7 @@ class TestPhieuXepDuocDienSan(_NenGoiY):
 		dong = [d for d in hang_chua_xep(KHO) if d["vat_tu"] == v]
 		self.assertEqual(len(dong), 1)
 		self.assertFalse(dong[0]["den_o"])
-		self.assertIn("chưa gán", dong[0]["ly_do_goi_y"])
+		self.assertIn("no fixed location assigned", dong[0]["ly_do_goi_y"])
 
 	def test_mot_mat_hang_loi_du_lieu_khong_lam_sap_ca_kho(self):
 		"""Ruling N (vòng sửa 1, review điều phối).
@@ -263,19 +263,19 @@ class TestPhieuXepDuocDienSan(_NenGoiY):
 		d_lanh = next(d for d in dong if d["vat_tu"] == lanh)
 		d_hong = next(d for d in dong if d["vat_tu"] == hong)
 		self.assertEqual(d_lanh["den_o"], "7C01020101")
-		self.assertIn("trống", d_lanh["ly_do_goi_y"])
+		self.assertIn("empty", d_lanh["ly_do_goi_y"])
 		self.assertFalse(d_hong["den_o"])
 		# Mục 5 (review tổng): câu chữ đổi từ "lỗi dữ liệu vị trí cho ..."
 		# (khẳng định SAI nguyên nhân — `except Exception` bắt cả lỗi lập
 		# trình, không riêng toạ độ hỏng) sang "không gợi ý được", nhưng vẫn
 		# phải giữ phần phân biệt rõ với "chưa gán" — hai việc cần hai hành
 		# động khác nhau của thủ kho (Ruling O).
-		self.assertIn("không gợi ý được", d_hong["ly_do_goi_y"])
+		self.assertIn("could not suggest", d_hong["ly_do_goi_y"])
 		# CHỐT bằng "đừng gán lại", KHÔNG phải "chưa gán": câu mới chứa cả
 		# cụm "KHÔNG PHẢI mặt hàng chưa gán" nên `assertIn("chưa gán", ...)`
 		# sẽ xanh dù ai đó lỡ xoá mất phần phân biệt — "đừng gán lại" chỉ
 		# xuất hiện ở nhánh lỗi dữ liệu/lỗi mã, khoá đúng thứ cần khoá.
-		self.assertIn("đừng gán lại", d_hong["ly_do_goi_y"])
+		self.assertIn("do not assign it again", d_hong["ly_do_goi_y"])
 
 
 class TestUuTienOInTem(_NenGoiY):
@@ -330,7 +330,7 @@ class TestUuTienOInTem(_NenGoiY):
 
 		o, ly_do, tem_hong = goi_y_o(v, KHO, lo)
 		self.assertEqual(o, "6B01020103")
-		self.assertIn("tem", ly_do)
+		self.assertIn("label", ly_do)
 		# Tem ĐÚNG — đây KHÔNG phải ca cần cảnh báo thủ kho.
 		self.assertFalse(tem_hong)
 
@@ -518,7 +518,7 @@ class TestNhieuNhanh(FrappeTestCase):
 		_ton(self.a1, v, 5)
 		o, ly_do, _hong = goi_y_o(v, KHO)
 		self.assertEqual(o, self.b1)
-		self.assertIn("ô trống đầu tiên trong " + self.tang_b, ly_do)
+		self.assertIn("first empty bin in " + self.tang_b, ly_do)
 
 	def test_nhieu_o_trong_thi_theo_thu_tu_dong_khong_theo_cay(self):
 		"""Dòng 1 là nhánh B (lft LỚN hơn), dòng 2 là nhánh A: cả hai còn trống →
@@ -537,7 +537,7 @@ class TestNhieuNhanh(FrappeTestCase):
 			_ton(o, v, 1)
 		o, ly_do, _hong = goi_y_o(v, KHO)
 		self.assertEqual(o, self.b1, "dồn theo thứ tự dòng: dòng 1 là nhánh B")
-		self.assertIn("dồn", ly_do)
+		self.assertIn("consolidate", ly_do)
 
 	def test_day_ca_hai_nhanh_bao_ten_moi_vi_tri(self):
 		v = _mat_hang("_Test GoiY NN Day")
@@ -547,7 +547,7 @@ class TestNhieuNhanh(FrappeTestCase):
 			_ton(o, self.khac, 1)
 		o, ly_do, _hong = goi_y_o(v, KHO)
 		self.assertIsNone(o)
-		self.assertIn("các vị trí đã gán", ly_do)
+		self.assertIn("assigned locations", ly_do)
 		self.assertIn(self.tang_a, ly_do)
 		self.assertIn(self.tang_b, ly_do)
 
@@ -575,4 +575,4 @@ class TestNhieuNhanh(FrappeTestCase):
 		frappe.db.set_value("Batch", lo, "custom_o_in_tem", self.b2)
 		o, ly_do, hong = goi_y_o(v, KHO, lo)
 		self.assertEqual((o, hong), (self.b2, False))
-		self.assertIn("tem", ly_do)
+		self.assertIn("label", ly_do)

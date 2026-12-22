@@ -256,38 +256,38 @@ class TestCodeGeneration(ItemCodeRuleCase):
 		other = make_supplier(f"{self.sfx}-2")
 		item = new_item(self.group, self.brand, [(self.supplier, "AAA1"), (other, "BBB2")])
 
-		self.assertRaisesRegex(ItemCodeRuleError, "NCC mặc định", item.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "Default Supplier", item.insert)
 
 	def test_two_default_suppliers_are_rejected(self):
 		other = make_supplier(f"{self.sfx}-2")
 		item = new_item(self.group, self.brand, [(self.supplier, "AAA1", 1), (other, "BBB2", 1)])
 
-		self.assertRaisesRegex(ItemCodeRuleError, "NCC mặc định", item.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "Default Supplier", item.insert)
 
 	def test_the_same_supplier_twice_is_rejected(self):
 		item = new_item(self.group, self.brand, [(self.supplier, "AAA1", 1), (self.supplier, "BBB2")])
 
-		self.assertRaisesRegex(ItemCodeRuleError, "hai dòng", item.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "two rows", item.insert)
 
 	def test_missing_brand_is_rejected(self):
 		item = new_item(self.group, None, [(self.supplier, self.pn)])
 
-		self.assertRaisesRegex(ItemCodeRuleError, r"Thương hiệu \(Brand\)", item.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, r"Brand not selected", item.insert)
 
 	def test_missing_supplier_is_rejected(self):
 		item = new_item(self.group, self.brand)
 
-		self.assertRaisesRegex(ItemCodeRuleError, "nhà cung cấp", item.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "No supplier entered", item.insert)
 
 	def test_group_without_a_code_is_rejected(self):
 		item = new_item(make_group(None), self.brand, [(self.supplier, self.pn)])
 
-		self.assertRaisesRegex(ItemCodeRuleError, "Mã nhóm", item.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "Item Group Code", item.insert)
 
 	def test_brand_without_a_code_is_rejected(self):
 		item = new_item(self.group, make_brand(None), [(self.supplier, self.pn)])
 
-		self.assertRaisesRegex(ItemCodeRuleError, r"Mã thương hiệu \(Brand Code\)", item.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, r"Brand Code", item.insert)
 
 	def test_code_uses_the_brand_code_not_the_brand_name(self):
 		brand = make_brand(self.brand_code2, f"_Test ICR Tên thương hiệu {self.sfx}")
@@ -310,7 +310,7 @@ class TestCodeGeneration(ItemCodeRuleCase):
 		with self.assertRaises(ItemCodeRuleError) as caught:
 			item.insert()
 
-		for part in ("Mã nhóm", "Thương hiệu (Brand)", "nhà cung cấp"):
+		for part in ("Item Group Code", "Brand not selected", "No supplier entered"):
 			self.assertIn(part, str(caught.exception))
 
 	def test_long_supplier_part_no_gives_its_first_11_characters(self):
@@ -318,7 +318,7 @@ class TestCodeGeneration(ItemCodeRuleCase):
 
 		self.assertEqual(item.name, self.code(self.long_part))
 		self.assertEqual(len(self.long_part), 11)
-		self.assertIn("11 ký tự đầu", messages())
+		self.assertIn("first 11", messages())
 
 	def test_long_supplier_part_no_is_stored_in_full(self):
 		item = new_item(self.group, self.brand, [(self.supplier, self.long_pn)]).insert()
@@ -331,7 +331,7 @@ class TestCodeGeneration(ItemCodeRuleCase):
 		item = new_item(self.group, self.brand, [(self.supplier, f"N-{self.tok}-12/34")]).insert()
 
 		self.assertEqual(item.name, self.code(f"N{self.tok}1234"))
-		self.assertNotIn("11 ký tự đầu", messages())
+		self.assertNotIn("first 11", messages())
 
 	def test_code_is_never_longer_than_22_characters(self):
 		item = new_item(self.group, self.brand, [(self.supplier, "N" * 40 + self.tok)]).insert()
@@ -347,20 +347,20 @@ class TestCodeGeneration(ItemCodeRuleCase):
 
 		self.assertNotIsInstance(caught.exception, DuplicateItemError)
 		self.assertIn(first.name, str(caught.exception))
-		self.assertIn("11 ký tự đầu", str(caught.exception))
+		self.assertIn("first 11", str(caught.exception))
 
 	def test_group_code_longer_than_3_characters_is_rejected(self):
 		# Chỉ có được khi mã nhóm đã nằm trong dữ liệu từ trước khi có giới hạn.
 		frappe.db.set_value("Item Group", self.group, "item_group_code", f"{self.group_code}X")
 		item = new_item(self.group, self.brand, [(self.supplier, self.pn)])
 
-		self.assertRaisesRegex(ItemCodeRuleError, "dài hơn 3 ký tự", item.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "longer than 3 characters", item.insert)
 
 	def test_brand_code_longer_than_6_characters_is_rejected(self):
 		frappe.db.set_value("Brand", self.brand, "brand_code", f"{self.brand_code}X")
 		item = new_item(self.group, self.brand, [(self.supplier, self.pn)])
 
-		self.assertRaisesRegex(ItemCodeRuleError, "dài hơn 6 ký tự", item.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "longer than 6 characters", item.insert)
 
 	def test_supplier_without_a_part_no_gets_a_sequence(self):
 		first = new_item(self.group, self.brand, [(self.supplier, None)]).insert()
@@ -419,7 +419,7 @@ class TestDuplicateDetection(ItemCodeRuleCase):
 		item.insert()
 
 		self.assertEqual(item.name, f"{self.group_code2}-{self.brand_code}-{self.long_part}")
-		self.assertNotIn("trùng vật tư", messages())
+		self.assertNotIn("duplicate material", messages())
 
 	def test_long_part_no_is_matched_in_full(self):
 		existing = new_item(self.group, self.brand, [(self.supplier, self.long_pn)]).insert()
@@ -453,7 +453,7 @@ class TestDuplicateDetection(ItemCodeRuleCase):
 
 		new_item(self.group, make_brand(self.brand_code2), [(self.supplier, f"Z{self.tok}")]).insert()
 
-		self.assertNotIn("Có thể trùng", str(frappe.get_message_log()))
+		self.assertNotIn("Possible Duplicate", str(frappe.get_message_log()))
 
 	def test_items_without_a_part_no_never_count_as_duplicates(self):
 		new_item(self.group, self.brand, [(self.supplier, None)]).insert()
@@ -510,7 +510,7 @@ class TestAfterCreation(ItemCodeRuleCase):
 
 		item.description = "Sửa sau khi bật quy tắc"
 
-		self.assertRaisesRegex(ItemCodeRuleError, "NCC mặc định", item.save)
+		self.assertRaisesRegex(ItemCodeRuleError, "Default Supplier", item.save)
 
 
 class TestRenameGuard(ItemCodeRuleCase):
@@ -519,7 +519,7 @@ class TestRenameGuard(ItemCodeRuleCase):
 		self.as_user(self.make_item_manager())
 
 		self.assertRaisesRegex(
-			ItemCodeRuleError, "đổi mã", frappe.rename_doc, "Item", item.name, f"_TEST-ICR-NEW-{self.sfx}"
+			ItemCodeRuleError, "rename", frappe.rename_doc, "Item", item.name, f"_TEST-ICR-NEW-{self.sfx}"
 		)
 
 	def test_item_manager_cannot_merge_rule_items(self):
@@ -528,7 +528,7 @@ class TestRenameGuard(ItemCodeRuleCase):
 		self.as_user(self.make_item_manager())
 
 		self.assertRaisesRegex(
-			ItemCodeRuleError, "đổi mã", frappe.rename_doc, "Item", first.name, second.name, merge=True
+			ItemCodeRuleError, "rename", frappe.rename_doc, "Item", first.name, second.name, merge=True
 		)
 
 	def test_designated_role_may_rename(self):
@@ -585,11 +585,11 @@ class TestMasterCodes(FrappeTestCase):
 	def test_brand_code_rejects_separators_and_accents(self):
 		for bad in (f"V-{self.sfx[:3]}", f"V {self.sfx[:3]}", f"Hã{self.sfx[:3]}"):
 			with self.subTest(code=bad):
-				self.assertRaisesRegex(frappe.ValidationError, "Mã thương hiệu", make_brand, bad)
+				self.assertRaisesRegex(frappe.ValidationError, "Brand Code", make_brand, bad)
 
 	def test_item_group_code_rejects_separators(self):
 		self.assertRaisesRegex(
-			frappe.ValidationError, "Mã nhóm", make_group, "H/C", f"_Test ICR G {self.sfx}"
+			frappe.ValidationError, "Item Group Code", make_group, "H/C", f"_Test ICR G {self.sfx}"
 		)
 
 	def test_brand_codes_differing_only_by_case_collide(self):
@@ -609,20 +609,20 @@ class TestMasterCodes(FrappeTestCase):
 		group.item_group_name = f"_Test ICR Group no code {self.sfx}"
 		group.parent_item_group = "All Item Groups"
 
-		self.assertRaisesRegex(ItemCodeRuleError, "Mã nhóm.*bắt buộc", group.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "Item Group Code.*required", group.insert)
 
 	def test_new_brand_must_have_a_code(self):
 		brand = frappe.new_doc("Brand")
 		brand.brand = f"_Test ICR Brand no code {self.sfx}"
 
-		self.assertRaisesRegex(ItemCodeRuleError, "Mã thương hiệu.*bắt buộc", brand.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "Brand Code.*required", brand.insert)
 
 	def test_a_code_of_spaces_does_not_count(self):
 		brand = frappe.new_doc("Brand")
 		brand.brand = f"_Test ICR Brand blank {self.sfx}"
 		brand.brand_code = "   "
 
-		self.assertRaisesRegex(ItemCodeRuleError, "bắt buộc", brand.insert)
+		self.assertRaisesRegex(ItemCodeRuleError, "required", brand.insert)
 
 	def test_codes_are_optional_outside_rule_mode(self):
 		use_naming_mode(self, "Item Code")
@@ -643,8 +643,8 @@ class TestMasterCodes(FrappeTestCase):
 		brand = frappe.get_doc("Brand", make_brand(None))
 		brand.description = "Chưa có mã"
 
-		self.assertRaisesRegex(ItemCodeRuleError, "Mã nhóm.*bắt buộc", group.save)
-		self.assertRaisesRegex(ItemCodeRuleError, "Mã thương hiệu.*bắt buộc", brand.save)
+		self.assertRaisesRegex(ItemCodeRuleError, "Item Group Code.*required", group.save)
+		self.assertRaisesRegex(ItemCodeRuleError, "Brand Code.*required", brand.save)
 
 		# Lần lưu hỏng đã đổi dấu thời gian trong bộ nhớ; nạp lại như người dùng mở lại form.
 		group.reload()
@@ -681,7 +681,7 @@ class TestMasterCodes(FrappeTestCase):
 		group = make_group(f"{code}XY")
 
 		self.assertEqual(self.group_code_of(group), code)
-		self.assertIn("3 ký tự đầu", messages())
+		self.assertIn("first 3", messages())
 
 	def test_group_code_of_3_characters_is_kept_as_is(self):
 		code = next_group_code()
@@ -690,7 +690,7 @@ class TestMasterCodes(FrappeTestCase):
 		group = make_group(code)
 
 		self.assertEqual(self.group_code_of(group), code)
-		self.assertNotIn("ký tự đầu", messages())
+		self.assertNotIn("the first", messages())
 
 	def test_group_code_is_cut_when_edited_too(self):
 		group = frappe.get_doc("Item Group", make_group(None))
@@ -713,13 +713,13 @@ class TestMasterCodes(FrappeTestCase):
 		brand = make_brand(f"{self.brand_code}1000")
 
 		self.assertEqual(self.brand_code_of(brand), self.brand_code)
-		self.assertIn("6 ký tự đầu", messages())
+		self.assertIn("first 6", messages())
 
 	def test_brand_code_of_6_characters_is_kept_as_is(self):
 		frappe.clear_messages()
 
 		self.assertEqual(self.brand_code_of(make_brand(self.brand_code)), self.brand_code)
-		self.assertNotIn("ký tự đầu", messages())
+		self.assertNotIn("the first", messages())
 
 	def test_brand_code_cut_down_to_one_already_taken_is_rejected(self):
 		make_brand(self.brand_code)
@@ -747,7 +747,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.as_item_manager()
 
 		self.assertRaisesRegex(
-			ItemCodeRuleError, "1 vật tư đang mang mã", self.set_group_code, self.group_code2
+			ItemCodeRuleError, "1 materials have this code", self.set_group_code, self.group_code2
 		)
 
 	def test_group_code_in_use_cannot_be_cleared(self):
@@ -766,7 +766,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.as_item_manager()
 
 		self.assertRaisesRegex(
-			ItemCodeRuleError, "không sửa được sau khi đã lưu", self.set_group_code, self.group_code2
+			ItemCodeRuleError, "cannot be changed after saving", self.set_group_code, self.group_code2
 		)
 
 	def test_privileged_user_fixes_a_group_code_nothing_carries_without_a_warning(self):
@@ -775,10 +775,10 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.set_group_code(self.group_code2)
 
 		self.assertEqual(frappe.db.get_value("Item Group", self.group, "item_group_code"), self.group_code2)
-		self.assertNotIn("Đã đổi mã", messages())
+		self.assertNotIn("Updated the codes", messages())
 
 	def test_nobody_may_clear_a_group_code(self):
-		self.assertRaisesRegex(ItemCodeRuleError, "bắt buộc", self.set_group_code, None)
+		self.assertRaisesRegex(ItemCodeRuleError, "required", self.set_group_code, None)
 
 	def test_only_privileged_users_are_offered_the_unlock(self):
 		self.assertTrue(item_code_rule.may_change_codes())
@@ -811,7 +811,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.assertFalse(frappe.db.exists("Item", item.name))
 		self.assertEqual(frappe.db.get_value("Item", renamed, "item_code"), renamed)
 		self.assertTrue(frappe.db.exists("Item", handmade.name))
-		self.assertIn("Đã đổi mã 1 vật tư", messages())
+		self.assertIn("Updated the codes of 1 materials", messages())
 
 	def test_group_code_change_is_refused_when_a_new_code_is_already_taken(self):
 		self.rule_item()
@@ -820,7 +820,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		with self.assertRaises(ItemCodeRuleError) as caught:
 			self.set_group_code(self.group_code2)
 
-		self.assertIn("sẽ trùng", str(caught.exception))
+		self.assertIn("would duplicate", str(caught.exception))
 		self.assertIn(taken.name, str(caught.exception))
 
 	def test_privileged_merge_moves_items_to_the_code_of_the_surviving_group(self):
@@ -850,7 +850,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		target = make_group(None)
 
 		self.assertRaisesRegex(
-			ItemCodeRuleError, "chưa có mã", frappe.rename_doc, "Item Group", self.group, target, merge=True
+			ItemCodeRuleError, "has no code", frappe.rename_doc, "Item Group", self.group, target, merge=True
 		)
 
 	def test_many_items_are_renamed_in_the_background(self):
@@ -869,7 +869,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.assertEqual(
 			enqueue.call_args.kwargs["plan"], {item.name: f"{self.group_code2}-{self.brand_code}-{self.pn}"}
 		)
-		self.assertIn("chế độ nền", messages())
+		self.assertIn("in the background", messages())
 
 	def test_background_renaming_skips_and_reports_an_item_that_fails(self):
 		good = self.rule_item()
@@ -889,7 +889,7 @@ class TestComponentLock(ItemCodeRuleCase):
 
 		self.assertEqual(failed, ["_TEST-ICR-KHONG-CO"])
 		self.assertTrue(frappe.db.exists("Item", plan[good.name]))
-		self.assertIn("1 vật tư chưa đổi được", notify.call_args.args[1])
+		self.assertIn("1 materials could not be changed", notify.call_args.args[1])
 
 	def test_group_code_is_not_locked_outside_rule_mode(self):
 		self.rule_item()
@@ -913,7 +913,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.as_item_manager()
 
 		self.assertRaisesRegex(
-			ItemCodeRuleError, "gộp", frappe.rename_doc, "Item Group", self.group, target, merge=True
+			ItemCodeRuleError, "Cannot merge", frappe.rename_doc, "Item Group", self.group, target, merge=True
 		)
 
 	# --- Mã thương hiệu ---
@@ -928,7 +928,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.as_item_manager()
 
 		self.assertRaisesRegex(
-			ItemCodeRuleError, "1 vật tư đang mang mã", self.set_brand_code, self.brand_code2
+			ItemCodeRuleError, "1 materials have this code", self.set_brand_code, self.brand_code2
 		)
 
 	def test_brand_code_in_use_cannot_be_cleared(self):
@@ -941,7 +941,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.as_item_manager()
 
 		self.assertRaisesRegex(
-			ItemCodeRuleError, "không sửa được sau khi đã lưu", self.set_brand_code, self.brand_code2
+			ItemCodeRuleError, "cannot be changed after saving", self.set_brand_code, self.brand_code2
 		)
 
 	def test_privileged_user_fixes_a_brand_code_nothing_carries_without_a_warning(self):
@@ -950,7 +950,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.set_brand_code(self.brand_code2)
 
 		self.assertEqual(frappe.db.get_value("Brand", self.brand, "brand_code"), self.brand_code2)
-		self.assertNotIn("Đã đổi mã", messages())
+		self.assertNotIn("Updated the codes", messages())
 
 	def test_other_brand_fields_stay_editable(self):
 		self.rule_item()
@@ -976,7 +976,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		renamed = f"{self.group_code}-{self.brand_code2}-{self.pn}"
 		self.assertFalse(frappe.db.exists("Item", item.name))
 		self.assertEqual(frappe.db.get_value("Item", renamed, "brand"), self.brand)
-		self.assertIn("Đã đổi mã 1 vật tư", messages())
+		self.assertIn("Updated the codes of 1 materials", messages())
 
 	def test_privileged_merge_moves_items_to_the_code_of_the_surviving_brand(self):
 		item = self.rule_item()
@@ -1011,7 +1011,7 @@ class TestComponentLock(ItemCodeRuleCase):
 		self.as_item_manager()
 
 		self.assertRaisesRegex(
-			ItemCodeRuleError, "gộp", frappe.rename_doc, "Brand", self.brand, target, merge=True
+			ItemCodeRuleError, "Cannot merge", frappe.rename_doc, "Brand", self.brand, target, merge=True
 		)
 
 
@@ -1035,7 +1035,7 @@ class TestCodeFollowsItem(ItemCodeRuleCase):
 		item.save()
 
 		self.assert_renamed(item, old, f"{self.group_code2}-{self.brand_code}-{self.pn}")
-		self.assertIn("Mã vật tư đã đổi từ", messages())
+		self.assertIn("Material code changed from", messages())
 
 	def test_changing_the_brand_changes_the_second_part(self):
 		item = self.rule_item()
@@ -1077,7 +1077,7 @@ class TestCodeFollowsItem(ItemCodeRuleCase):
 		item.save()
 
 		self.assertEqual(item.name, self.code(self.pn))
-		self.assertNotIn("Mã vật tư đã đổi", messages())
+		self.assertNotIn("Material code changed", messages())
 
 	def test_changing_only_the_case_of_the_part_no_renames(self):
 		item = self.rule_item()
@@ -1096,7 +1096,7 @@ class TestCodeFollowsItem(ItemCodeRuleCase):
 		item.save()
 
 		self.assertEqual(item.name, self.code(self.pn))
-		self.assertNotIn("Mã vật tư đã đổi", messages())
+		self.assertNotIn("Material code changed", messages())
 		self.assertFalse(hasattr(item, "localname"))
 
 	def test_the_form_is_told_the_old_name_so_it_can_follow(self):
@@ -1162,7 +1162,7 @@ class TestCodeFollowsItem(ItemCodeRuleCase):
 		item.save()
 
 		self.assertEqual(item.name, self.code(self.long_part))
-		self.assertIn("11 ký tự đầu", messages())
+		self.assertIn("first 11", messages())
 
 	def test_changing_into_another_items_brand_and_part_no_is_blocked(self):
 		existing = self.rule_item()
@@ -1185,7 +1185,7 @@ class TestCodeFollowsItem(ItemCodeRuleCase):
 		item.save()
 
 		self.assertEqual(item.name, self.code(self.pn))
-		self.assertIn("thương hiệu (Brand) khác", messages())
+		self.assertIn("different Brand", messages())
 
 	def test_an_item_never_counts_as_its_own_duplicate(self):
 		item = self.rule_item()
@@ -1194,7 +1194,7 @@ class TestCodeFollowsItem(ItemCodeRuleCase):
 
 		item.save()
 
-		self.assertNotIn("trùng vật tư", messages())
+		self.assertNotIn("duplicate material", messages())
 
 	def test_a_code_cut_down_to_one_already_taken_is_blocked(self):
 		first = self.rule_item(self.long_pn)
@@ -1210,7 +1210,7 @@ class TestCodeFollowsItem(ItemCodeRuleCase):
 		item = self.rule_item()
 		item.brand = None
 
-		self.assertRaisesRegex(ItemCodeRuleError, "Chưa đủ thông tin", item.save)
+		self.assertRaisesRegex(ItemCodeRuleError, "Not enough information", item.save)
 
 	def test_an_item_out_of_step_with_its_group_is_put_right_on_the_next_save(self):
 		item = self.rule_item()
@@ -1237,7 +1237,7 @@ class TestCodeFollowsItem(ItemCodeRuleCase):
 
 		self.assertEqual(item.name, f"_TEST-ICR-OLD-{self.sfx}-1")
 		self.assertEqual(item.item_group, other)
-		self.assertIn("mã đặt tay", messages())
+		self.assertIn("set manually", messages())
 
 	def test_a_handmade_code_shaped_like_a_rule_code_is_left_alone_too(self):
 		item = self.legacy_item(self.brand, item_code=f"TB-001-{self.tok}")

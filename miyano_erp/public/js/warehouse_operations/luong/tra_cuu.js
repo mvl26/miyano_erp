@@ -33,8 +33,8 @@
 // biến chưa từng khai báo (không ném lỗi như đọc thẳng `__`). Nhận thêm `doi_so`
 // (mảng) để khớp chữ ký `__(chu, doi_so)` của Frappe (thay `{0}` bằng phần tử tương
 // ứng) — cần cho `trang_thai_han()` bên dưới ("Còn {0} ngày").
-function _dich(chu, doi_so) {
-	if (typeof __ === "function") return __(chu, doi_so);
+function _dich(chu, doi_so, ngu_canh) {
+	if (typeof __ === "function") return __(chu, doi_so, ngu_canh);
 	if (!doi_so) return chu;
 	return chu.replace(/\{(\d+)\}/g, (_, i) => (doi_so[i] !== undefined ? doi_so[i] : ""));
 }
@@ -46,9 +46,15 @@ function _dich(chu, doi_so) {
 // nơi). Trả chuỗi ĐÃ DỊCH — gọi trực tiếp lúc vẽ, không cần lớp vẽ tự bọc `__()`
 // thêm lần nữa (khác `MO_TA_KHONG_RO` bên dưới, xem lý do ở đó).
 // `chon_lo` (spec tách số lô 19/10/2026): gõ tay một số lô mà nhiều lô mang nó.
-const _NHAN_LOAI = { lo: "Lô", vat_tu: "Vật tư", o: "Vị trí", kho: "Kho", chon_lo: "Chọn lô" };
+const _NHAN_LOAI = {
+	lo: "Batch",
+	vat_tu: "Material",
+	o: "Location",
+	kho: "Warehouse",
+	chon_lo: "Select Batch",
+};
 function nhan_loai(loai) {
-	return _dich(_NHAN_LOAI[loai] || "Không rõ");
+	return _dich(_NHAN_LOAI[loai] || "Unknown", null, "miyano_erp");
 }
 
 // Câu báo cho ca "không nhận ra" — MỘT nơi, không phải ba (soát xét vòng 1, P4:
@@ -59,9 +65,9 @@ function nhan_loai(loai) {
 // `bao`) nên xuất RAW (chưa dịch): hai lớp vẽ đã có sẵn thói quen tự bọc `__()`
 // quanh mọi chuỗi tĩnh khác của chúng, xuất raw để chúng làm y như vậy, không tạo
 // thêm một quy ước dịch thứ hai chỉ riêng cho một chuỗi.
-const CAU_KHONG_RO = "Không nhận ra mã này.";
+const CAU_KHONG_RO = "This code is not recognized.";
 const MO_TA_KHONG_RO =
-	"Không phải tem lô, tem vị trí, mã vật tư hay mã kho. Có thể vừa quét nhầm mã trên vỏ thùng.";
+	"Not a batch label, location label, material code or warehouse code. You may have scanned the wrong code on the carton.";
 
 // Ngưỡng + phân loại "cận date" — CHUYỂN từ lớp vẽ Desk vào đây (soát xét vòng 1,
 // P5: trước vòng sửa này chỉ Desk có, app quét CÙNG một lô lại không hiện hạn còn
@@ -91,10 +97,10 @@ function _trang_thai_han(hsd, hom_nay) {
 	if (!hsd) return { muc: "khong", chu: "" };
 	const con = _ngay_con_lai(hsd, hom_nay);
 	if (con === null) return { muc: "khong", chu: "" };
-	if (con < 0) return { muc: "het", chu: _dich("Hết hạn {0} ngày", [-con]) };
-	if (con === 0) return { muc: "het", chu: _dich("Hết hạn hôm nay") };
-	if (con <= NGAY_CAN_DATE) return { muc: "can", chu: _dich("Còn {0} ngày", [con]) };
-	return { muc: "con", chu: _dich("Còn {0} ngày", [con]) };
+	if (con < 0) return { muc: "het", chu: _dich("Expired {0} days ago", [-con]) };
+	if (con === 0) return { muc: "het", chu: _dich("Expires today") };
+	if (con <= NGAY_CAN_DATE) return { muc: "can", chu: _dich("{0} days left", [con]) };
+	return { muc: "con", chu: _dich("{0} days left", [con]) };
 }
 
 // Ngày MÁY TRẠM dạng `YYYY-MM-DD` — mặc định khi không ai tiêm `ngay`, cùng lẽ

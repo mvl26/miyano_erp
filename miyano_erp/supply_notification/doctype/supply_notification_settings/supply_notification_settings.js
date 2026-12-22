@@ -10,19 +10,23 @@ frappe.ui.form.on("Supply Notification Settings", {
 
 		if (frm.doc.test_mode) {
 			frm.dashboard.set_headline(
-				__("Đang bật Chế độ thử: mọi email chuyển về {0}. Đối tác không nhận được gì.", [
-					frappe.utils.escape_html(frm.doc.test_email || ""),
-				]),
+				__(
+					"Test Mode is on: all emails are redirected to {0}. Partners receive nothing.",
+					[frappe.utils.escape_html(frm.doc.test_email || "")]
+				),
 				"orange"
 			);
 		} else if (!frm.doc.enabled) {
-			frm.dashboard.set_headline(__("Tính năng thông báo đang tắt toàn bộ."), "red");
+			frm.dashboard.set_headline(
+				__("The notification feature is turned off entirely."),
+				"red"
+			);
 		}
 
-		frm.add_custom_button(__("Mở nhật ký gửi"), () =>
+		frm.add_custom_button(__("Open Dispatch Log"), () =>
 			frappe.set_route("List", "Supply Notification Dispatch Log")
 		);
-		frm.add_custom_button(__("Danh sách điểm thông báo"), () =>
+		frm.add_custom_button(__("Notification Point List"), () =>
 			frappe.set_route("List", "Supply Notification Point")
 		);
 	},

@@ -23,7 +23,7 @@ class TestValidateChanKhoTong(FrappeTestCase):
 		)
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			doc.insert(ignore_permissions=True)
-		self.assertIn("kho tổng", str(ctx.exception).lower())
+		self.assertIn("group warehouse", str(ctx.exception).lower())
 		self.assertFalse(
 			frappe.db.exists("Warehouse Location Setup", "All Warehouses - MYN"),
 			"validate() throw phải chặn insert, không được để lọt bản ghi.",

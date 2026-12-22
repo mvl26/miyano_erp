@@ -16,7 +16,7 @@
    "fieldname": "customer",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Khách hàng",
+   "label": "Customer",
    "options": "Customer",
    "reqd": 1
   },
@@ -24,21 +24,21 @@
    "fieldname": "han_dung_thang",
    "fieldtype": "Int",
    "in_list_view": 1,
-   "label": "Hạn dùng còn tối thiểu (tháng)"
+   "label": "Minimum Remaining Shelf Life (Months)"
   },
   {
    "default": "1",
    "fieldname": "giao_tung_phan",
    "fieldtype": "Check",
    "in_list_view": 1,
-   "label": "Giao ngay phần có hàng"
+   "label": "Deliver In-Stock Portion Immediately"
   },
   {
    "default": "Từng lần giao",
    "fieldname": "hoa_don",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Xuất hóa đơn",
+   "label": "Invoicing",
    "options": "Từng lần giao\nGộp theo kỳ"
   }
  ],

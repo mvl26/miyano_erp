@@ -5,6 +5,7 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from miyano_erp.dich import N_
 from miyano_erp.miyano_debt_reconciliation import constants as C
 
 
@@ -12,28 +13,28 @@ def _party_fields():
 	fields = [
 		{
 			"fieldname": "dr_section",
-			"label": "Đối chiếu công nợ",
+			"label": N_("Debt Reconciliation"),
 			"fieldtype": "Section Break",
 			"insert_after": "tax_id",
 			"collapsible": 1,
 		},
-		{"fieldname": "framework_contract_no", "label": "Số HĐ nguyên tắc", "fieldtype": "Data"},
-		{"fieldname": "framework_contract_date", "label": "Ngày HĐ nguyên tắc", "fieldtype": "Date"},
-		{"fieldname": "representative_name", "label": "Người đại diện", "fieldtype": "Data"},
+		{"fieldname": "framework_contract_no", "label": N_("Master Agreement No"), "fieldtype": "Data"},
+		{"fieldname": "framework_contract_date", "label": N_("Master Agreement Date"), "fieldtype": "Date"},
+		{"fieldname": "representative_name", "label": N_("Representative"), "fieldtype": "Data"},
 		{"fieldname": "dr_column_break", "fieldtype": "Column Break"},
-		{"fieldname": "representative_title", "label": "Chức vụ người đại diện", "fieldtype": "Data"},
+		{"fieldname": "representative_title", "label": N_("Representative Title"), "fieldtype": "Data"},
 		{
 			"fieldname": "reconciliation_email",
-			"label": "Email nhận đối chiếu",
+			"label": N_("Reconciliation Recipient Email"),
 			"fieldtype": "Data",
 			"options": "Email",
-			"description": "Để trống = dùng Email ID của đối tác",
+			"description": N_("Leave blank to use the party's Email ID"),
 		},
 		{
 			"fieldname": "exclude_reconciliation",
-			"label": "Loại trừ đối chiếu",
+			"label": N_("Exclude from Reconciliation"),
 			"fieldtype": "Check",
-			"description": "Không tự sinh biên bản đối chiếu công nợ hàng tháng",
+			"description": N_("Do not auto-generate monthly debt reconciliation statements"),
 		},
 	]
 	previous = None

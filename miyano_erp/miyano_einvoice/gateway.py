@@ -137,7 +137,7 @@ def _summarise_response(response):
 	"""Rút gọn nội dung file base64 thành mô tả độ dài (đặc tả C4)."""
 	message = response.message or ""
 	if len(message) > MAX_LOGGED_MESSAGE_CHARS:
-		message = _("<nội dung base64, {0} ký tự — không lưu toàn bộ>").format(len(message))
+		message = _("<base64 content, {0} characters — not stored in full>").format(len(message))
 	return json.dumps(
 		{"success": response.success, "message": message, "error_code": response.error_code},
 		ensure_ascii=False,

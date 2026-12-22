@@ -45,14 +45,14 @@
    "fieldtype": "Link",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Điểm thông báo",
+   "label": "Notification Point",
    "options": "Supply Notification Point",
    "reqd": 1
   },
   {
    "fieldname": "reference_doctype",
    "fieldtype": "Link",
-   "label": "Loại chứng từ",
+   "label": "Document Type",
    "options": "DocType",
    "reqd": 1
   },
@@ -60,7 +60,7 @@
    "fieldname": "reference_name",
    "fieldtype": "Dynamic Link",
    "in_list_view": 1,
-   "label": "Chứng từ",
+   "label": "Document",
    "options": "reference_doctype",
    "reqd": 1
   },
@@ -70,23 +70,23 @@
   },
   {
    "default": "submit",
-   "description": "submit, new, cancel, d7/d3/d1 (trước hạn), q1 (quá hạn), change:<trường>:<giá trị>, wf:<trạng thái>, manual.",
+   "description": "submit, new, cancel, d7/d3/d1 (before due date), q1 (overdue), change:<field>:<value>, wf:<state>, manual.",
    "fieldname": "milestone",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Mốc",
+   "label": "Milestone",
    "reqd": 1
   },
   {
    "fieldname": "trigger_event",
    "fieldtype": "Data",
-   "label": "Thời điểm bắn",
+   "label": "Trigger Event",
    "read_only": 1
   },
   {
    "fieldname": "sent_on",
    "fieldtype": "Datetime",
-   "label": "Thời điểm gửi"
+   "label": "Sent On"
   },
   {
    "default": "Sent",
@@ -94,20 +94,20 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Kết quả",
+   "label": "Result",
    "options": "Sent\nPartial\nSkipped\nFailed",
-   "description": "Partial = gửi được nội bộ nhưng đối tác (NCC/khách) không nhận được, xem ô Lý do."
+   "description": "Partial = sent internally, but the party (supplier/customer) did not receive it; see the Skip / Error Reason field."
   },
   {
    "fieldname": "channel_section",
    "fieldtype": "Section Break",
-   "label": "Kênh đã gửi"
+   "label": "Channels Used"
   },
   {
    "default": "0",
    "fieldname": "channel_email",
    "fieldtype": "Check",
-   "label": "Email nội bộ"
+   "label": "Internal Email"
   },
   {
    "default": "0",
@@ -119,7 +119,7 @@
    "default": "0",
    "fieldname": "channel_external",
    "fieldtype": "Check",
-   "label": "Email ra ngoài"
+   "label": "External Email"
   },
   {
    "fieldname": "column_break_channel",
@@ -128,7 +128,7 @@
   {
    "fieldname": "is_manual",
    "fieldtype": "Check",
-   "label": "Gửi thủ công",
+   "label": "Sent Manually",
    "default": "0",
    "read_only": 1,
    "in_standard_filter": 1
@@ -136,7 +136,7 @@
   {
    "fieldname": "test_mode",
    "fieldtype": "Check",
-   "label": "Gửi trong chế độ thử",
+   "label": "Sent in Test Mode",
    "default": "0",
    "read_only": 1,
    "in_standard_filter": 1
@@ -144,24 +144,24 @@
   {
    "fieldname": "triggered_by",
    "fieldtype": "Link",
-   "label": "Người bấm gửi",
+   "label": "Triggering User",
    "options": "User",
    "read_only": 1
   },
   {
    "fieldname": "recipient_section",
    "fieldtype": "Section Break",
-   "label": "Người nhận"
+   "label": "Recipients"
   },
   {
    "fieldname": "recipients",
    "fieldtype": "Small Text",
-   "label": "Người nhận nội bộ"
+   "label": "Internal Recipients"
   },
   {
    "fieldname": "external_recipients",
    "fieldtype": "Small Text",
-   "label": "Người nhận ngoài"
+   "label": "External Recipients"
   },
   {
    "fieldname": "cc",
@@ -178,62 +178,62 @@
   {
    "fieldname": "attachments",
    "fieldtype": "Small Text",
-   "label": "Tệp đính kèm",
+   "label": "Attachments",
    "read_only": 1
   },
   {
    "fieldname": "reason",
    "fieldtype": "Small Text",
-   "label": "Lý do bỏ qua / lỗi",
+   "label": "Skip / Error Reason",
    "read_only": 1
   },
   {
    "fieldname": "remark",
    "fieldtype": "Small Text",
-   "label": "Ghi chú"
+   "label": "Remarks"
   },
   {
    "fieldname": "content_section",
    "fieldtype": "Section Break",
-   "label": "Nội dung đã gửi",
+   "label": "Sent Content",
    "collapsible": 1,
-   "description": "Bản chụp đúng nội dung đã gửi ở lần này. Sửa mẫu về sau không làm đổi bản chụp này."
+   "description": "An exact snapshot of the content sent this time. Later edits to the template do not change this snapshot."
   },
   {
    "fieldname": "subject",
    "fieldtype": "Small Text",
-   "label": "Tiêu đề (nội bộ)",
+   "label": "Subject (Internal)",
    "read_only": 1
   },
   {
    "fieldname": "body",
    "fieldtype": "Text Editor",
-   "label": "Thân thư nội bộ",
+   "label": "Internal Email Body",
    "read_only": 1
   },
   {
    "fieldname": "inapp_message",
    "fieldtype": "Small Text",
-   "label": "Câu thông báo trong hệ thống",
+   "label": "In-App Notification Text",
    "read_only": 1
   },
   {
    "fieldname": "external_content_section",
    "fieldtype": "Section Break",
-   "label": "Nội dung gửi đối tác",
+   "label": "Content Sent to Party",
    "collapsible": 1,
    "depends_on": "external_subject"
   },
   {
    "fieldname": "external_subject",
    "fieldtype": "Small Text",
-   "label": "Tiêu đề (gửi đối tác)",
+   "label": "Subject (Sent to Party)",
    "read_only": 1
   },
   {
    "fieldname": "external_body",
    "fieldtype": "Text Editor",
-   "label": "Thân thư gửi đối tác",
+   "label": "Email Body Sent to Party",
    "read_only": 1
   }
  ],

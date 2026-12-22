@@ -11,7 +11,9 @@ qua một Link trỏ ngược (đặc tả Fast bản 3.0, mục C5). Bản erpn
 
 from frappe import _
 
-NHOM_HDDT = "Hóa đơn điện tử"
+from miyano_erp.dich import N_
+
+NHOM_HDDT = N_("E-Invoice")
 
 
 def sales_invoice(data):

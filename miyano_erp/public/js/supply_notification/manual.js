@@ -13,7 +13,7 @@
 
 frappe.provide("miyano_erp.supply_notification");
 
-const GROUP_LABEL = "Gửi thông báo";
+const GROUP_LABEL = __("Send Notification");
 
 miyano_erp.supply_notification.manual_doctypes = function () {
 	return (
@@ -70,7 +70,7 @@ function open_confirmation(frm, button) {
 		method: "miyano_erp.supply_notification.manual.get_confirmation",
 		args: { point: button.point, doctype: frm.doctype, docname: frm.doc.name },
 		freeze: true,
-		freeze_message: __("Đang chuẩn bị thư..."),
+		freeze_message: __("Preparing email..."),
 		callback(r) {
 			if (!r.message) return;
 			render_confirmation(frm, r.message);
@@ -83,7 +83,7 @@ function render_confirmation(frm, data) {
 		title: data.title,
 		size: "large",
 		fields: [{ fieldtype: "HTML", fieldname: "summary" }],
-		primary_action_label: __("Gửi"),
+		primary_action_label: __("Send"),
 		primary_action() {
 			dialog.hide();
 			send(frm, data.point);
@@ -107,13 +107,13 @@ function confirmation_html(data) {
 		html += `<div class="alert alert-warning"><ul class="mb-0">${items}</ul></div>`;
 	}
 
-	html += row(__("Gửi tới"), (data.to || []).join(", "));
+	html += row(__("Send To", null, "miyano_erp"), (data.to || []).join(", "));
 	html += row(__("CC"), (data.cc || []).join(", "));
 	html += row(__("BCC"), (data.bcc || []).join(", "));
-	html += row(__("Trả lời về"), data.reply_to);
-	html += row(__("Tệp đính kèm"), (data.attachments || []).join(", "));
-	html += row(__("Đã gửi"), data.summary || __("chưa gửi lần nào"));
-	html += row(__("Tiêu đề"), data.subject);
+	html += row(__("Reply To"), data.reply_to);
+	html += row(__("Attachments", null, "miyano_erp"), (data.attachments || []).join(", "));
+	html += row(__("Sent"), data.summary || __("not sent yet"));
+	html += row(__("Subject", null, "miyano_erp"), data.subject);
 
 	html += `<div class="border p-3 mt-2" style="background:#fff; max-height:400px; overflow:auto">${data.body}</div>`;
 
@@ -130,11 +130,11 @@ function send(frm, point) {
 		method: "miyano_erp.supply_notification.manual.send",
 		args: { point: point, doctype: frm.doctype, docname: frm.doc.name },
 		freeze: true,
-		freeze_message: __("Đang gửi..."),
+		freeze_message: __("Sending..."),
 		callback(r) {
 			if (!r.message) return;
 			frappe.show_alert({
-				message: __("Đã gửi tới {0}", [r.message.to || ""]),
+				message: __("Sent to {0}", [r.message.to || ""]),
 				indicator: "green",
 			});
 			frm.reload_doc();

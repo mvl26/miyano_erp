@@ -6,6 +6,8 @@ Giá trị ở đây đi thẳng vào payload gửi Fast nên là **mã của Fa
 nhãn hiển thị. Đổi một dòng ở đây là đổi dữ liệu gửi lên Cơ quan Thuế.
 """
 
+from miyano_erp.dich import N_
+
 # --- Vòng đời hóa đơn — bảng B2 của đặc tả.
 # Mã dẫn đầu để trạng thái sắp xếp đúng thứ tự vòng đời trên list view.
 STATUS_DRAFT = "01 - Nháp"
@@ -205,11 +207,11 @@ PROCESS_TYPE_CODES = (
 	PROCESS_TYPE_SPECIAL,
 )
 PROCESS_TYPE_LABELS = {
-	PROCESS_TYPE_GOODS: "Hàng hóa / dịch vụ",
-	PROCESS_TYPE_PROMOTION: "Khuyến mại",
-	PROCESS_TYPE_DISCOUNT: "Chiết khấu",
-	PROCESS_TYPE_NOTE: "Ghi chú",
-	PROCESS_TYPE_SPECIAL: "Hàng đặc trưng",
+	PROCESS_TYPE_GOODS: N_("Goods / services"),
+	PROCESS_TYPE_PROMOTION: N_("Promotion"),
+	PROCESS_TYPE_DISCOUNT: N_("Discount"),
+	PROCESS_TYPE_NOTE: N_("Note line"),
+	PROCESS_TYPE_SPECIAL: N_("Special goods"),
 }
 
 # Dòng chảy vào Tiền hàng và Tiền thuế của hóa đơn.

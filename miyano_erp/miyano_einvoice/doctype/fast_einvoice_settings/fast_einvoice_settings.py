@@ -5,15 +5,17 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import validate_email_address
 
+from miyano_erp.dich import N_
+
 # Thiếu bất kỳ trường nào trong đây thì không thể gọi Fast, nên không cho bật tích hợp.
 REQUIRED_TO_ENABLE = {
-	"api_url": "URL dịch vụ",
-	"client_code": "Mã doanh nghiệp",
-	"proxy_code": "Mã nhóm dịch vụ",
-	"unit_code": "Mã đơn vị",
-	"voucher_book": "Quyển hóa đơn",
+	"api_url": N_("Service URL"),
+	"client_code": N_("Business Code"),
+	"proxy_code": N_("Service Group Code"),
+	"unit_code": N_("Unit Code"),
+	"voucher_book": N_("Invoice Book"),
 	"api_user": "User API",
-	"api_password": "Mật khẩu",
+	"api_password": N_("Password"),
 }
 
 
@@ -35,10 +37,10 @@ class FastEInvoiceSettings(Document):
 		"""
 		if not self.enabled:
 			return
-		missing = [label for fieldname, label in REQUIRED_TO_ENABLE.items() if not self.get(fieldname)]
+		missing = [_(label) for fieldname, label in REQUIRED_TO_ENABLE.items() if not self.get(fieldname)]
 		if missing:
 			frappe.throw(
-				_("Chưa thể kích hoạt tích hợp Fast — còn thiếu: {0}").format(", ".join(missing)),
+				_("Cannot enable the Fast integration yet — missing: {0}").format(", ".join(missing)),
 				frappe.MandatoryError,
 			)
 
@@ -50,7 +52,9 @@ class FastEInvoiceSettings(Document):
 		"""
 		if self.get("auto_send_invoice") and not self.auto_download_pdf:
 			frappe.throw(
-				_("Bật “Tự tải PDF sau phát hành” trước — hệ thống chỉ tự gửi khi đã có PDF chính thức.")
+				_(
+					"Enable “Auto-Download PDF After Issue” first — the system only sends automatically once the official PDF is available."
+				)
 			)
 		from miyano_erp.miyano_einvoice.fast_settings import split_emails
 

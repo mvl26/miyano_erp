@@ -19,16 +19,16 @@ def columns():
 	return [
 		{
 			"fieldname": "address",
-			"label": _("Địa chỉ"),
+			"label": _("Address"),
 			"fieldtype": "Link",
 			"options": "Address",
 			"width": 240,
 		},
-		{"fieldname": "address_title", "label": _("Tên địa chỉ"), "fieldtype": "Data", "width": 200},
-		{"fieldname": "address_type", "label": _("Loại"), "fieldtype": "Data", "width": 110},
-		{"fieldname": "phone", "label": _("Điện thoại"), "fieldtype": "Data", "width": 140},
-		{"fieldname": "contact", "label": _("Người nhận"), "fieldtype": "Data", "width": 200},
-		{"fieldname": "missing", "label": _("Còn thiếu"), "fieldtype": "Data", "width": 220},
+		{"fieldname": "address_title", "label": _("Address Name"), "fieldtype": "Data", "width": 200},
+		{"fieldname": "address_type", "label": _("Type"), "fieldtype": "Data", "width": 110},
+		{"fieldname": "phone", "label": _("Phone"), "fieldtype": "Data", "width": 140},
+		{"fieldname": "contact", "label": _("Recipient"), "fieldtype": "Data", "width": 200},
+		{"fieldname": "missing", "label": _("Still Missing"), "fieldtype": "Data", "width": 220},
 	]
 
 
@@ -54,9 +54,9 @@ def rows(filters):
 		missing = []
 		# Địa chỉ của công ty không có chỗ khai người nhận — chỉ đòi điện thoại.
 		if not contact and not row.is_your_company_address:
-			missing.append(_("người nhận"))
+			missing.append(_("recipient"))
 		if not row.phone:
-			missing.append(_("điện thoại"))
+			missing.append(_("phone"))
 
 		if not missing:
 			continue

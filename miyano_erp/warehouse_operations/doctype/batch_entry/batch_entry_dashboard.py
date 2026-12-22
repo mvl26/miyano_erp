@@ -18,7 +18,7 @@ def get_data():
 			"Batch": ["items", "lo_da_tao"],
 		},
 		"transactions": [
-			{"label": _("Nhập kho"), "items": ["Purchase Receipt"]},
-			{"label": _("Lô đã tạo"), "items": ["Batch"]},
+			{"label": _("Stock Receipt"), "items": ["Purchase Receipt"]},
+			{"label": _("Created Batch"), "items": ["Batch"]},
 		],
 	}

@@ -22,7 +22,7 @@ def execute():
 		"Delivery Note Item",
 		{
 			"fieldname": "custom_vi_tri_lay",
-			"label": "Vị trí lấy",
+			"label": "Pick Location",
 			"fieldtype": "Small Text",
 			"read_only": 1,
 			"allow_on_submit": 1,
@@ -30,7 +30,7 @@ def execute():
 			"in_list_view": 1,
 			"columns": 2,
 			"insert_after": "warehouse",
-			"description": "Ô đã lấy hàng (mã in trên tem ô × số lượng theo đơn vị tồn kho).",
+			"description": "Bins picked from (bin label code × quantity in stock UOM).",
 		},
 	)
 	for ten, thuoc_tinh, gia_tri, kieu in (

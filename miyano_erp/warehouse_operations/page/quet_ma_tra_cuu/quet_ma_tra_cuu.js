@@ -31,7 +31,7 @@
 	frappe.pages["quet-ma-tra-cuu"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({
 			parent: wrapper,
-			title: __("Quét mã tra cứu"),
+			title: __("Barcode Lookup"),
 			single_column: true,
 		});
 		// Nạp lớp LUỒNG trước — brief đòi tường minh ("nạp file luồng ... trước khi
@@ -117,8 +117,8 @@
 			this.o_quet = new miyano_erp.warehouse_operations.OQuet({
 				cha: this.$goc.find(".qmtc-cho-o-quet"),
 				vung: this.$goc,
-				placeholder: __("Quét tem lô, tem vị trí…"),
-				goi_y: __("Bấm nút quét trên PDA và chiếu vào tem"),
+				placeholder: __("Scan a batch or location label…"),
+				goi_y: __("Press the scan button on the PDA and aim at the label"),
 				khi_quet: (ma) => this.tra_cuu(ma),
 			});
 
@@ -177,8 +177,8 @@
 			this.$ket_qua.html(`
 				<div class="qmtc-the qmtc-cho">
 					<div class="qmtc-cho-hinh">${frappe.utils.icon("scan", "xl")}</div>
-					<div class="qmtc-cho-chu">${__("Sẵn sàng quét")}</div>
-					<div class="qmtc-mo">${__("Tem lô · tem vị trí · mã vật tư · mã kho")}</div>
+					<div class="qmtc-cho-chu">${__("Ready to Scan")}</div>
+					<div class="qmtc-mo">${__("Batch label · location label · material code · warehouse code")}</div>
 				</div>`);
 		}
 
@@ -186,7 +186,7 @@
 			this.$ket_qua.html(`
 				<div class="qmtc-the qmtc-dang-tra">
 					<div class="qmtc-ma-to">${e(ma)}</div>
-					<div class="qmtc-mo">${__("Đang tra cứu…")}</div>
+					<div class="qmtc-mo">${__("Looking up…")}</div>
 					<div class="qmtc-thanh-cho"></div>
 				</div>`);
 		}
@@ -218,7 +218,7 @@
 			const ds = this._luong.lich_su();
 			if (!ds.length) return this.$lich_su.empty();
 			this.$lich_su.html(`
-				<div class="qmtc-tieu-de-muc">${__("Vừa quét")}</div>
+				<div class="qmtc-tieu-de-muc">${__("Recently Scanned")}</div>
 				${ds
 					.map((x) => {
 						const khong_thay = x.loai === "khong_ro";
@@ -252,7 +252,7 @@
 					<a class="qmtc-ma-to" href="${lien_ket("batch", d.so_lo)}">${e(d.so_lo_hien_thi || d.so_lo)}</a>
 					${
 						d.so_lo_hien_thi && d.so_lo_hien_thi !== d.so_lo
-							? `<div class="qmtc-mo">${__("Mã lô")} ${e(d.so_lo)}</div>`
+							? `<div class="qmtc-mo">${__("Batch ID")} ${e(d.so_lo)}</div>`
 							: ""
 					}
 					<div class="qmtc-ten-hang">${e(d.ten_hang || d.vat_tu)}</div>
@@ -261,32 +261,32 @@
 
 				<div class="qmtc-han muc-${han.muc}">
 					<div>
-						<div class="qmtc-nhan">${__("Hạn dùng")}</div>
-						<div class="qmtc-han-ngay">${d.hsd ? e(ngay(d.hsd)) : __("Không có")}</div>
+						<div class="qmtc-nhan">${__("Expiration Date")}</div>
+						<div class="qmtc-han-ngay">${d.hsd ? e(ngay(d.hsd)) : __("None")}</div>
 					</div>
 					${han.chu ? `<span class="qmtc-han-con">${e(han.chu)}</span>` : ""}
 				</div>
 
 				<div class="qmtc-luoi">
-					${o_luoi(__("Ngày SX"), d.ngay_san_xuat && ngay(d.ngay_san_xuat))}
-					${o_luoi(__("Ngày nhập"), d.ngay_nhap && ngay(d.ngay_nhap))}
-					${o_luoi(__("Số gói"), d.so_goi)}
+					${o_luoi(__("Manufacturing Date", null, "miyano_erp"), d.ngay_san_xuat && ngay(d.ngay_san_xuat))}
+					${o_luoi(__("Receipt Date"), d.ngay_nhap && ngay(d.ngay_nhap))}
+					${o_luoi(__("Call Number", null, "miyano_erp"), d.so_goi)}
 					${o_luoi(
-						__("Phiếu nhập"),
+						__("Purchase Receipt", null, "miyano_erp"),
 						d.so_phieu_nhap &&
 							`<a href="${lien_ket("purchase-receipt", d.so_phieu_nhap)}">${e(
 								d.so_phieu_nhap
 							)}</a>`,
 						true
 					)}
-					${o_luoi(__("Nhà cung cấp"), d.nha_cung_cap, false, true)}
+					${o_luoi(__("Supplier"), d.nha_cung_cap, false, true)}
 				</div>
 
 				<div class="qmtc-muc">
-					<div class="qmtc-tieu-de-muc">${__("Vị trí")}</div>
+					<div class="qmtc-tieu-de-muc">${__("Location", null, "miyano_erp")}</div>
 					<div class="qmtc-chip-hang">
-						${chip(__("Cố định"), d.vi_tri_co_dinh, "storage-location")}
-						${chip(__("Tem in"), d.o_in_tem, "storage-location")}
+						${chip(__("Fixed"), d.vi_tri_co_dinh, "storage-location")}
+						${chip(__("Printed Label"), d.o_in_tem, "storage-location")}
 					</div>
 					${
 						ton.length
@@ -303,14 +303,18 @@
 								${
 									ton.length > 1
 										? `<div class="qmtc-dong qmtc-tong"><span class="qmtc-dong-chinh">${__(
-												"Tổng"
+												"Total",
+												null,
+												"miyano_erp"
 										  )}</span><span class="qmtc-so">${so(tong)}${don_vi(
 												d.don_vi
 										  )}</span></div>`
 										: ""
 								}
 							</div>`
-							: `<div class="qmtc-trong">${__("Lô này chưa xếp vào ô nào")}</div>`
+							: `<div class="qmtc-trong">${__(
+									"This batch has not been put away in any bin"
+							  )}</div>`
 					}
 				</div>
 			</div>`;
@@ -330,12 +334,12 @@
 				</div>
 				<div class="qmtc-muc">
 					<div class="qmtc-chip-hang">
-						${chip(__("Vị trí cố định"), d.vi_tri_co_dinh, "storage-location", __("Chưa gán"))}
+						${chip(__("Fixed Location"), d.vi_tri_co_dinh, "storage-location", __("Not Assigned"))}
 					</div>
 				</div>
 				<div class="qmtc-muc">
 					<div class="qmtc-tieu-de-muc">
-						${d.co_lo ? __("Lô còn tồn · hạn gần trước") : __("Tồn theo ô")}
+						${d.co_lo ? __("Batches in Stock · Earliest Expiry First") : __("Stock by Bin")}
 						${lo.length ? `<span class="qmtc-tong-nho">${so(tong)} ${e(d.don_vi || "")}</span>` : ""}
 					</div>
 					${
@@ -345,7 +349,7 @@
 										dong_hang({ ...x, don_vi: d.don_vi }, { hien_lo: d.co_lo })
 									)
 									.join("")}</div>`
-							: `<div class="qmtc-trong">${__("Không còn tồn ở ô nào")}</div>`
+							: `<div class="qmtc-trong">${__("No stock left in any bin")}</div>`
 					}
 				</div>
 			</div>`;
@@ -354,8 +358,10 @@
 	function the_o(d) {
 		const hang = d.hang_trong_o || [];
 		const nhan = [
-			d.la_nhom ? `<span class="qmtc-co">${__("Nhóm ô")}</span>` : "",
-			d.ngung_dung ? `<span class="qmtc-co co-do">${__("Ngừng dùng")}</span>` : "",
+			d.la_nhom ? `<span class="qmtc-co">${__("Bin Group")}</span>` : "",
+			d.ngung_dung
+				? `<span class="qmtc-co co-do">${__("Disabled", null, "miyano_erp")}</span>`
+				: "",
 			d.loai_vi_tri ? `<span class="qmtc-co">${e(d.loai_vi_tri)}</span>` : "",
 		].join("");
 		const mh = d.mat_hang_co_dinh;
@@ -370,20 +376,20 @@
 					${nhan ? `<div class="qmtc-co-hang">${nhan}</div>` : ""}
 				</div>
 				<div class="qmtc-muc">
-					<div class="qmtc-tieu-de-muc">${__("Mặt hàng cố định")}</div>
+					<div class="qmtc-tieu-de-muc">${__("Assigned Items")}</div>
 					${
 						mh
 							? `<a class="qmtc-hop-hang" href="${lien_ket("item", mh.vat_tu)}">
 								<span class="qmtc-ten-hang">${e(mh.ten_hang || mh.vat_tu)}</span>
-								<span class="qmtc-mo">${e(mh.vat_tu)} · ${__("gán ở {0}", [e(mh.vi_tri)])}</span>
+								<span class="qmtc-mo">${e(mh.vat_tu)} · ${__("assigned to {0}", [e(mh.vi_tri)])}</span>
 							</a>`
 							: `<div class="qmtc-trong">${__(
-									"Chưa mặt hàng nào giữ vị trí này"
+									"No item holds this location yet"
 							  )}</div>`
 					}
 				</div>
 				<div class="qmtc-muc">
-					<div class="qmtc-tieu-de-muc">${__("Đang chứa")}</div>
+					<div class="qmtc-tieu-de-muc">${__("Contents")}</div>
 					${
 						hang.length
 							? `<div class="qmtc-bang">${hang
@@ -398,12 +404,12 @@
 							${
 								d.so_dong_hang > hang.length
 									? `<div class="qmtc-trong">${__(
-											"… và {0} dòng nữa — xem báo cáo Tồn kho theo vị trí",
+											"… and {0} more rows — see the Stock by Location report",
 											[d.so_dong_hang - hang.length]
 									  )}</div>`
 									: ""
 							}`
-							: `<div class="qmtc-trong">${__("Ô trống")}</div>`
+							: `<div class="qmtc-trong">${__("Empty bin")}</div>`
 					}
 				</div>
 			</div>`;
@@ -422,9 +428,11 @@
 						${
 							d.quan_ly_vi_tri
 								? `<span class="qmtc-co co-xanh">${__(
-										"Đang quản lý vị trí"
+										"Location Management Enabled"
 								  )}</span>`
-								: `<span class="qmtc-co">${__("Chưa bật quản lý vị trí")}</span>`
+								: `<span class="qmtc-co">${__(
+										"Location Management Not Enabled"
+								  )}</span>`
 						}
 					</div>
 				</div>
@@ -432,10 +440,10 @@
 					d.quan_ly_vi_tri
 						? `<div class="qmtc-thong-ke">
 							<div><div class="qmtc-so-to">${so(d.so_o)}</div><div class="qmtc-nhan">${__(
-								"ô đang dùng"
+								"active bins"
 						  )}</div></div>
 							<div><div class="qmtc-so-to">${so(d.so_o_co_hang)}</div><div class="qmtc-nhan">${__(
-								"ô có hàng"
+								"bins with stock"
 						  )}</div></div>
 						</div>`
 						: ""
@@ -466,7 +474,9 @@
 			<div class="qmtc-the">
 				<div class="qmtc-dau">
 					<span class="qmtc-nhan-loai loai-chon_lo">${nhan_loai("chon_lo")}</span>
-					<div class="qmtc-ten-hang">${__("{0} lô cùng số lô này — chọn đúng lô", [ds.length])}</div>
+					<div class="qmtc-ten-hang">${__("{0} batches share this batch number — select the right one", [
+						ds.length,
+					])}</div>
 				</div>
 				<div class="qmtc-bang">
 					${ds
@@ -478,7 +488,7 @@
 							<div class="qmtc-dong-lo">${e(x.so_lo_hien_thi || x.ma_lo)}</div>
 							<div class="qmtc-dong-phu">
 								<span>${e(x.vat_tu)} · ${e(x.ma_lo)}</span>
-								${x.hsd ? `<span class="qmtc-han-nho">HSD ${e(ngay(x.hsd))}</span>` : ""}
+								${x.hsd ? `<span class="qmtc-han-nho">${__("Expiry {0}", [e(ngay(x.hsd))])}</span>` : ""}
 							</div>
 						</div>
 					</div>`
@@ -492,10 +502,10 @@
 		return `
 			<div class="qmtc-the qmtc-khong-thay">
 				<div class="qmtc-cho-hinh">${frappe.utils.icon("search", "xl")}</div>
-				<div class="qmtc-cho-chu">${e(bao || __("Không nhận ra mã này."))}</div>
+				<div class="qmtc-cho-chu">${e(bao || __("This code is not recognized."))}</div>
 				<div class="qmtc-ma-to">${e(ma)}</div>
 				<div class="qmtc-mo">${__(
-					"Không phải tem lô, tem vị trí, mã vật tư hay mã kho. Có thể vừa quét nhầm mã trên vỏ thùng."
+					"Not a batch label, location label, material code or warehouse code. You may have scanned the wrong code on the carton."
 				)}</div>
 			</div>`;
 	}
@@ -511,7 +521,13 @@
 					${hien_lo ? `<div class="qmtc-dong-lo">${e(x.so_lo_hien_thi || x.so_lo)}</div>` : ""}
 					<div class="qmtc-dong-phu">
 						${hien_o ? `<span class="qmtc-ma-o">${e(x.o)}</span>` : ""}
-						${x.hsd ? `<span class="qmtc-han-nho muc-${han.muc}">HSD ${e(ngay(x.hsd))}</span>` : ""}
+						${
+							x.hsd
+								? `<span class="qmtc-han-nho muc-${han.muc}">${__("Expiry {0}", [
+										e(ngay(x.hsd)),
+								  ])}</span>`
+								: ""
+						}
 					</div>
 				</div>
 				<span class="qmtc-so">${so(x.so_luong)}${don_vi(x.don_vi)}</span>
@@ -560,7 +576,7 @@
 	function tieu_de_ngan(d) {
 		if (d.loai === "lo" || d.loai === "vat_tu") return d.ten_hang || d.vat_tu;
 		if (d.loai === "o") return d.kho;
-		if (d.loai === "chon_lo") return __("{0} lô", [(d.ds || []).length]);
+		if (d.loai === "chon_lo") return __("{0} batches", [(d.ds || []).length]);
 		if (d.loai === "kho") return d.ten_kho !== d.kho ? d.ten_kho : "";
 		return "";
 	}

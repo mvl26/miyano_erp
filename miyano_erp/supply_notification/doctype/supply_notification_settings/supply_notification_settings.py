@@ -17,14 +17,14 @@ SETTINGS_DOCTYPE = "Supply Notification Settings"
 class SupplyNotificationSettings(Document):
 	def validate(self):
 		if self.test_mode and not self.test_email:
-			frappe.throw(_("Bật chế độ thử thì phải điền địa chỉ email nhận thư thử."))
+			frappe.throw(_("When test mode is on, a test recipient email address is required."))
 
 		if self.reminder_hour is not None and not 0 <= self.reminder_hour <= 23:
-			frappe.throw(_("Giờ chạy hằng ngày phải nằm trong khoảng 0 đến 23."))
+			frappe.throw(_("The daily run hour must be between 0 and 23."))
 
 		for fieldname in ("max_item_rows", "toast_seconds", "sound_debounce_seconds"):
 			if self.get(fieldname) is not None and self.get(fieldname) < 0:
-				frappe.throw(_("{0} không được âm.").format(_(self.meta.get_label(fieldname))))
+				frappe.throw(_("{0} cannot be negative.").format(_(self.meta.get_label(fieldname))))
 
 	def on_update(self):
 		from miyano_erp.supply_notification import registry

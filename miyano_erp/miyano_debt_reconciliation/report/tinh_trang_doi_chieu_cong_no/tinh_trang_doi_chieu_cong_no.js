@@ -4,7 +4,7 @@ frappe.query_reports["Tinh Trang Doi Chieu Cong No"] = {
 	filters: [
 		{
 			fieldname: "company",
-			label: __("Công ty"),
+			label: __("Company"),
 			fieldtype: "Link",
 			options: "Company",
 			default: frappe.defaults.get_user_default("Company"),
@@ -12,7 +12,7 @@ frappe.query_reports["Tinh Trang Doi Chieu Cong No"] = {
 		},
 		{
 			fieldname: "from_date",
-			label: __("Từ ngày"),
+			label: __("From Date", null, "miyano_erp"),
 			fieldtype: "Date",
 			default: moment(frappe.datetime.add_months(frappe.datetime.get_today(), -1))
 				.startOf("month")
@@ -20,7 +20,7 @@ frappe.query_reports["Tinh Trang Doi Chieu Cong No"] = {
 		},
 		{
 			fieldname: "to_date",
-			label: __("Đến ngày"),
+			label: __("To Date", null, "miyano_erp"),
 			fieldtype: "Date",
 			default: moment(frappe.datetime.add_months(frappe.datetime.get_today(), -1))
 				.endOf("month")
@@ -28,13 +28,13 @@ frappe.query_reports["Tinh Trang Doi Chieu Cong No"] = {
 		},
 		{
 			fieldname: "party_type",
-			label: __("Loại đối tác"),
+			label: __("Party Type"),
 			fieldtype: "Select",
 			options: ["", "Supplier", "Customer"],
 		},
 		{
 			fieldname: "status",
-			label: __("Trạng thái"),
+			label: __("Status"),
 			fieldtype: "Select",
 			options: [
 				"",

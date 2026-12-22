@@ -56,40 +56,40 @@ def execute(filters=None):
 
 def _columns():
 	return [
-		{"label": _("Loại vấn đề"), "fieldname": "issue_type", "fieldtype": "Data", "width": 170},
+		{"label": _("Problem Type"), "fieldname": "issue_type", "fieldtype": "Data", "width": 170},
 		{
-			"label": _("Chứng từ HĐĐT"),
+			"label": _("E-Invoice Document"),
 			"fieldname": "fei_document",
 			"fieldtype": "Link",
 			"options": "Fast EInvoice Document",
 			"width": 150,
 		},
 		{
-			"label": _("Hóa đơn bán"),
+			"label": _("Sales Invoice", context="miyano_erp"),
 			"fieldname": "sales_invoice",
 			"fieldtype": "Link",
 			"options": "Sales Invoice",
 			"width": 170,
 		},
 		{
-			"label": _("Phiếu giao hàng"),
+			"label": _("Delivery Note"),
 			"fieldname": "delivery_note",
 			"fieldtype": "Link",
 			"options": "Delivery Note",
 			"width": 160,
 		},
 		{
-			"label": _("Khách hàng"),
+			"label": _("Customer"),
 			"fieldname": "customer",
 			"fieldtype": "Link",
 			"options": "Customer",
 			"width": 200,
 		},
-		{"label": _("Ngày"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
-		{"label": _("Số hóa đơn"), "fieldname": "invoice_no", "fieldtype": "Data", "width": 100},
-		{"label": _("Trạng thái"), "fieldname": "status", "fieldtype": "Data", "width": 160},
-		{"label": _("Tổng tiền"), "fieldname": "total_amount", "fieldtype": "Currency", "width": 130},
-		{"label": _("Ghi chú"), "fieldname": "note", "fieldtype": "Small Text", "width": 320},
+		{"label": _("Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
+		{"label": _("Invoice No"), "fieldname": "invoice_no", "fieldtype": "Data", "width": 100},
+		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 160},
+		{"label": _("Amount Total"), "fieldname": "total_amount", "fieldtype": "Currency", "width": 130},
+		{"label": _("Remarks"), "fieldname": "note", "fieldtype": "Small Text", "width": 320},
 	]
 
 
@@ -149,7 +149,7 @@ def _uninvoiced_sales_invoices(filters):
 			"invoice_no": "",
 			"status": "",
 			"total_amount": inv.grand_total,
-			"note": _("Đã ghi doanh thu nhưng chưa lập chứng từ hóa đơn điện tử."),
+			"note": _("Revenue has been posted but no e-invoice document has been created."),
 		}
 		for inv in invoices
 		if inv.name not in covered
@@ -230,8 +230,7 @@ def _unbilled_delivery_notes(filters):
 			"status": "",
 			"total_amount": note.grand_total,
 			"note": _(
-				"Đã giao hàng nhưng chưa lập hóa đơn bán — hóa đơn điện tử lập từ hóa đơn bán, "
-				"nên cần lập hóa đơn bán trong ngày giao hàng."
+				"Goods have been delivered but no Sales Invoice has been created — e-invoices are created from the Sales Invoice, so the Sales Invoice must be created on the delivery date."
 			),
 		}
 		for note in notes
@@ -259,7 +258,7 @@ def _tax_overdue(filters):
 			"invoice_no": doc.fast_invoice_no,
 			"status": doc.status,
 			"total_amount": doc.total_amount,
-			"note": _("Phát hành lúc {0} mà Cơ quan Thuế chưa phản hồi — liên hệ Fast.").format(
+			"note": _("Issued at {0} but the tax authority has not responded — contact Fast.").format(
 				doc.issued_time
 			),
 		}
@@ -274,9 +273,11 @@ def _errored(filters):
 	rows = []
 	for doc in _fei_rows(conditions):
 		if doc.status == STATUS_NEEDS_RECONCILE:
-			note = _("Đã gửi lệnh phát hành nhưng chưa rõ kết quả — BẮT BUỘC bấm Lấy dữ liệu từ Fast (370).")
+			note = _(
+				"The issue request was sent but the result is unknown — you MUST click Fetch Data from Fast (370)."
+			)
 		else:
-			note = doc.error_message or _("Phát hành không thành công.")
+			note = doc.error_message or _("Issuance failed.")
 		rows.append(
 			{
 				"issue_type": ISSUE_ERROR,

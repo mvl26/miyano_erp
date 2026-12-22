@@ -408,7 +408,7 @@ class TestBaoCaoDoiSoat(FrappeTestCase):
 		# ra cho item này (đúng — hai phép đo bắt hai lớp lỗi khác nhau, xem
 		# Critical 1b), nên lọc thêm theo LOẠI để chỉ khoá đúng dòng đang
 		# xét, không giả định nó là dòng DUY NHẤT.
-		lech_tong = [d for d in dong if d[2] == item and d[0] == "Lệch tồn"]
+		lech_tong = [d for d in dong if d[2] == item and d[0] == "Stock Mismatch"]
 		self.assertEqual(len(lech_tong), 1, f"phải ra đúng 1 dòng 'Lệch tồn' cho item này: {dong}")
 		# Chỉ số +1 từ 19/10/2026: cột `so_lo_hien_thi` chen ngay sau `so_lo`.
 		self.assertEqual(lech_tong[0][5], 3, "gia_tri_1 phải là tồn vị trí (3)")
@@ -451,7 +451,7 @@ class TestBaoCaoDoiSoat(FrappeTestCase):
 		# Kịch bản này cũng làm bộ đệm trôi khỏi sổ (chuyển 13 sang o_gan mà
 		# không ghi sổ) nên "Lệch bộ đệm" cũng lộ ra cho item này — lọc theo
 		# LOẠI để chỉ khoá đúng dòng "Ô âm" đang xét.
-		o_am_cua_item = [d for d in dong if d[2] == item and d[0] == "Ô âm"]
+		o_am_cua_item = [d for d in dong if d[2] == item and d[0] == "Negative Bin"]
 		self.assertEqual(len(o_am_cua_item), 1, f"phải ra đúng 1 dòng 'Ô âm': {dong}")
 		self.assertEqual(o_am_cua_item[0][1], o_chua_xep)
 		self.assertEqual(o_am_cua_item[0][5], -3)
@@ -624,7 +624,7 @@ class TestSoLoHienThiBaoCao(FrappeTestCase):
 
 	def _kiem_cot(self, cot):
 		theo_ten = {c["fieldname"]: c for c in cot}
-		self.assertEqual(theo_ten["so_lo_hien_thi"]["label"], "Số lô")
+		self.assertEqual(theo_ten["so_lo_hien_thi"]["label"], "Batch No")
 		self.assertEqual(theo_ten["so_lo"].get("hidden"), 1)
 		ten = [c["fieldname"] for c in cot]
 		self.assertEqual(ten.index("so_lo_hien_thi"), ten.index("so_lo") + 1)
@@ -666,7 +666,7 @@ class TestSoLoHienThiBaoCao(FrappeTestCase):
 		self._ton(self.chua_xep, -2)
 		cot, dong = execute({"kho": KHO})
 		self._kiem_cot(cot)
-		o_am = [d for d in self._dong_cua_lo(cot, dong) if d["loai"] == "Ô âm"]
+		o_am = [d for d in self._dong_cua_lo(cot, dong) if d["loai"] == "Negative Bin"]
 		self.assertEqual(len(o_am), 1)
 		self.assertEqual(o_am[0]["so_lo_hien_thi"], self.so)
 

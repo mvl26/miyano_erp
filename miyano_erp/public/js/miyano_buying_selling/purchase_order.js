@@ -131,7 +131,7 @@ frappe.ui.form.on("Purchase Order", {
 		);
 		if (noRate.length)
 			frappe.throw(
-				__("Đồ dùng văn phòng: nhập đơn giá theo hóa đơn nhà cung cấp cho dòng {0}", [
+				__("Office supplies: enter the rate from the supplier invoice for row(s) {0}", [
 					noRate.map((r) => r.idx).join(", "),
 				])
 			);
@@ -141,7 +141,7 @@ frappe.ui.form.on("Purchase Order", {
 		if (mixed.length)
 			frappe.throw(
 				__(
-					"Kho văn phòng chỉ dùng cho đồ dùng văn phòng (nhóm KVP-01..04). Kiểm tra dòng {0}",
+					"The office warehouse is only for office supplies (groups KVP-01..04). Check row(s) {0}",
 					[mixed.map((r) => r.idx).join(", ")]
 				)
 			);
@@ -192,11 +192,10 @@ frappe.ui.form.on("Purchase Order", {
 					await frappe.model.set_value(row.doctype, row.name, "rate", rate);
 					if (!rate) {
 						frappe.show_alert({
-							message:
-								"Chưa có giá mua của " +
-								row.item_code +
-								" trong " +
+							message: __("No buying price for {0} in {1}", [
+								row.item_code,
 								frm.doc.buying_price_list,
+							]),
 							indicator: "orange",
 						});
 					}
@@ -249,7 +248,7 @@ async function mvl_render_po_receipt_status(frm) {
 		fd.$wrapper.empty();
 		return;
 	}
-	fd.$wrapper.html('<div class="text-muted small">Đang tải tình trạng nhận hàng...</div>');
+	fd.$wrapper.html(__('<div class="text-muted small">Loading receipt status...</div>'));
 	const ids = frm.doc.items.map((d) => d.name);
 	let pr, pi;
 	try {
@@ -277,7 +276,9 @@ async function mvl_render_po_receipt_status(frm) {
 		]);
 	} catch (e) {
 		fd.$wrapper.html(
-			'<div class="text-muted small">Không tải được tình trạng nhận hàng (kiểm tra quyền xem Phiếu nhận / Hóa đơn mua).</div>'
+			__(
+				'<div class="text-muted small">Could not load the receipt status (check your permission to view Purchase Receipts / Purchase Invoices).</div>'
+			)
 		);
 		return;
 	}
@@ -360,23 +361,30 @@ async function mvl_render_po_receipt_status(frm) {
 	});
 	fd.$wrapper.html(
 		'<div style="margin-top:8px">' +
-			'<div class="control-label" style="font-weight:600;margin-bottom:6px">Tình trạng nhận hàng & hóa đơn</div>' +
+			__(
+				'<div class="control-label" style="font-weight:600;margin-bottom:6px">Receipt & Billing Status</div>'
+			) +
 			'<div style="overflow-x:auto"><table class="table table-bordered table-sm" style="margin:0;font-size:12px">' +
 			"<thead><tr>" +
-			'<th>#</th><th>Mặt hàng</th><th>ĐVT kho</th><th class="text-right">Đặt</th><th class="text-right">Đã nhận</th>' +
-			'<th class="text-right">Trả lại</th><th class="text-right">Còn phải nhận</th><th class="text-right">SL đã lập HĐ</th>' +
-			'<th class="text-right">Tiền đã lập HĐ</th><th>Phiếu nhận</th><th>Hóa đơn mua</th>' +
+			__(
+				'<th>#</th><th>Item</th><th>Stock UOM</th><th class="text-right">Ordered</th><th class="text-right">Received</th>'
+			) +
+			__(
+				'<th class="text-right">Returned</th><th class="text-right">To Receive</th><th class="text-right">Billed Qty</th>'
+			) +
+			__(
+				'<th class="text-right">Billed Amount</th><th>Purchase Receipt</th><th>Purchase Invoice</th>'
+			) +
 			"</tr></thead><tbody>" +
 			rows +
 			"</tbody></table></div>" +
-			'<div class="text-muted small" style="margin-top:6px">Đã nhận ' +
-			num(tRec) +
-			"/" +
-			num(tOrd) +
-			" (" +
-			format_number(frm.doc.per_received, null, 1) +
-			"%) · Đã lập HĐ " +
-			format_number(frm.doc.per_billed, null, 1) +
-			"% · Chỉ tính chứng từ đã submit.</div></div>"
+			'<div class="text-muted small" style="margin-top:6px">' +
+			__("Received {0}/{1} ({2}%) · Billed {3}% · Only submitted documents are counted.", [
+				num(tRec),
+				num(tOrd),
+				format_number(frm.doc.per_received, null, 1),
+				format_number(frm.doc.per_billed, null, 1),
+			]) +
+			"</div></div>"
 	);
 }

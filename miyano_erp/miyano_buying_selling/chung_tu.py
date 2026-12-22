@@ -7,6 +7,7 @@
 """
 
 import frappe
+from frappe import _
 from frappe.utils import getdate
 
 TRANG_THAI_DA_HUY = "Đã hủy"
@@ -27,11 +28,11 @@ def chan_duyet_hoa_don_mua_thieu_chung_tu(doc, method=None):
 		return
 	missing = []
 	if not (doc.bill_no or "").strip():
-		missing.append("Số hóa đơn NCC (Supplier Invoice No)")
+		missing.append(_("Supplier invoice number (Supplier Invoice No)"))
 	if not doc.bill_date:
-		missing.append("Ngày hóa đơn NCC (Supplier Invoice Date)")
+		missing.append(_("Supplier invoice date (Supplier Invoice Date)"))
 	elif doc.posting_date and getdate(doc.bill_date) > getdate(doc.posting_date):
-		missing.append("Ngày hóa đơn NCC hợp lệ (không được lớn hơn Posting Date)")
+		missing.append(_("A valid supplier invoice date (must not be later than Posting Date)"))
 	files = frappe.get_all(
 		"File",
 		filters={"attached_to_doctype": "Purchase Invoice", "attached_to_name": doc.name},
@@ -44,15 +45,15 @@ def chan_duyet_hoa_don_mua_thieu_chung_tu(doc, method=None):
 			has_invoice_file = True
 			break
 	if not has_invoice_file:
-		missing.append("File hóa đơn GTGT đính kèm (.pdf hoặc .xml)")
+		missing.append(_("Attached VAT invoice file (.pdf or .xml)"))
 	if not doc.payment_terms_template:
 		missing.append("Payment Terms Template")
 	if missing:
 		frappe.throw(
-			"Không thể Submit: vui lòng bổ sung "
-			+ ", ".join(missing)
-			+ " trước khi Submit hóa đơn mua hàng.",
-			title="Thiếu thông tin hóa đơn mua hàng",
+			_("Cannot submit: please provide {0} before submitting the Purchase Invoice.").format(
+				", ".join(missing)
+			),
+			title=_("Missing Purchase Invoice Information"),
 		)
 
 

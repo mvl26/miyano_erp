@@ -7,11 +7,11 @@
 frappe.pages["huong_dan_thong_bao"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
-		title: __("Hướng dẫn thiết lập thông báo"),
+		title: __("Notification Setup Guide"),
 		single_column: true,
 	});
 
-	page.set_secondary_action(__("Danh sách điểm"), () =>
+	page.set_secondary_action(__("Notification Point List", null, "miyano_erp"), () =>
 		frappe.set_route("List", "Supply Notification Point")
 	);
 
@@ -19,54 +19,53 @@ frappe.pages["huong_dan_thong_bao"].on_page_load = function (wrapper) {
 };
 
 function content() {
-	return `
-<div class="guide" style="max-width: 900px">
-	<h4>5 bước tạo một thông báo mới</h4>
+	return __(`<div class="guide" style="max-width: 900px">
+	<h4>5 steps to create a new notification</h4>
 	<ol>
-		<li><b>Chọn chứng từ và thời điểm</b> (thẻ 2). Ví dụ: <i>Phiếu nhập mua · Khi ghi sổ</i>.</li>
-		<li><b>Thêm điều kiện</b> nếu chỉ muốn bắn trong một số trường hợp. Ví dụ: <i>Kho = Kho Miyano</i>.</li>
-		<li><b>Chọn người nhận</b> (thẻ 3) rồi bấm <b>Xem trước người nhận</b> để thấy danh sách thật.</li>
-		<li><b>Soạn tiêu đề và thân email</b> (thẻ 5) bằng nút <b>Chèn trường / Chèn khối / Chèn mẫu</b>.</li>
-		<li><b>Lưu → Xem trước email với một chứng từ thật → Gửi thử cho tôi</b>, xong xuôi mới bật <b>Đang bật</b>.</li>
+		<li><b>Choose the document and the trigger</b> (tab 2). Example: <i>Purchase Receipt · Submit</i>.</li>
+		<li><b>Add conditions</b> if it should fire only in certain cases. Example: <i>Warehouse = Kho Miyano</i>.</li>
+		<li><b>Choose the recipients</b> (tab 3), then click <b>Preview Recipients</b> to see the actual list.</li>
+		<li><b>Write the subject and email body</b> (tab 5) with the <b>Insert Field / Insert Block / Insert Snippet</b> buttons.</li>
+		<li><b>Save → Preview Email with a real document → Send Test to Me</b>; only when all is well, tick <b>Enabled</b>.</li>
 	</ol>
 
-	<h4>Bốn ví dụ hoàn chỉnh</h4>
+	<h4>Four complete examples</h4>
 	<table class="table table-bordered">
-		<thead><tr><th>Muốn gì</th><th>Cấu hình</th></tr></thead>
+		<thead><tr><th>Goal</th><th>Configuration</th></tr></thead>
 		<tbody>
 			<tr>
-				<td>Báo kho khi có đơn bán mới</td>
-				<td>Đơn bán hàng · Khi ghi sổ · người nhận: phòng Kho · thân email có <code>{{ bang_mat_hang() }}</code></td>
+				<td>Notify the warehouse of a new Sales Order</td>
+				<td>Sales Order · Submit · recipients: Warehouse department · email body contains <code>{{ bang_mat_hang() }}</code></td>
 			</tr>
 			<tr>
-				<td>Nhắc hạn hoá đơn</td>
-				<td>Hoá đơn mua · Nhắc theo ngày · trường ngày <i>Hạn thanh toán</i> · mốc <code>-7, -3, -1</code> · điều kiện <i>Còn nợ &gt; 0</i></td>
+				<td>Remind of invoice due dates</td>
+				<td>Purchase Invoice · Date Reminder · date field <i>Due Date</i> · offsets <code>-7, -3, -1</code> · condition <i>Outstanding Amount &gt; 0</i></td>
 			</tr>
 			<tr>
-				<td>Báo theo bước duyệt</td>
-				<td>Phiếu thanh toán · Chuyển trạng thái duyệt · chọn trạng thái đích của quy trình đang bật</td>
+				<td>Notify at an approval step</td>
+				<td>Payment Entry · Workflow Transition · select the target state of the active workflow</td>
 			</tr>
 			<tr>
-				<td>Gửi đơn mua hàng cho NCC</td>
-				<td>Đơn mua hàng · Thủ công · nhãn nút <i>Gửi cho NCC</i> · chỉ bật kênh <i>Email ra ngoài</i> · người nhận: đầu mối liên hệ NCC · CC: người tạo</td>
+				<td>Send a Purchase Order to the supplier</td>
+				<td>Purchase Order · Manual · button label <i>Send to Supplier</i> · enable only the <i>External Email</i> channel · recipients: supplier contact person · CC: creator</td>
 			</tr>
 		</tbody>
 	</table>
 
-	<h4>Lỗi thường gặp</h4>
+	<h4>Common problems</h4>
 	<ul>
-		<li><b>Chọn phòng ban mà không ai nhận được:</b> nhân viên trong phòng chưa gắn tài khoản (<code>user_id</code>). Nút <i>Xem trước người nhận</i> báo rõ số người bị bỏ.</li>
-		<li><b>NCC/khách không nhận được thư:</b> đối tác chưa có email liên hệ. Xem báo cáo <i>Đối tác thiếu email liên hệ</i>.</li>
-		<li><b>Không thư nào đi:</b> scheduler đang tắt, hoặc <i>Cài đặt thông báo</i> đang tắt toàn bộ.</li>
-		<li><b>Thư chỉ về một địa chỉ lạ:</b> đang bật <b>Chế độ thử</b> trong Cài đặt thông báo.</li>
-		<li><b>Điểm tự tắt:</b> vượt trần thư mỗi giờ — xem ô <i>Lý do tạm dừng</i> trên điểm.</li>
+		<li><b>A department is selected but nobody receives anything:</b> the employees in that department have no linked user account (<code>user_id</code>). The <i>Preview Recipients</i> button shows how many people were skipped.</li>
+		<li><b>The supplier/customer does not receive the email:</b> the party has no contact email. See the <i>Parties Missing Contact Email</i> report.</li>
+		<li><b>No emails go out at all:</b> the scheduler is off, or notifications are turned off entirely in <i>Supply Notification Settings</i>.</li>
+		<li><b>Emails only go to one unfamiliar address:</b> <b>Test Mode</b> is on in Supply Notification Settings.</li>
+		<li><b>A point turned itself off:</b> it exceeded the hourly email cap — see the <i>Pause Reason</i> field on the point.</li>
 	</ul>
 
-	<h4>Ranh giới</h4>
+	<h4>What you can change yourself</h4>
 	<p class="text-muted">
-		Nghiệp vụ tự làm được: thêm điểm trên chứng từ có sẵn, đổi người nhận, đổi câu chữ, thêm điều kiện,
-		đổi mốc nhắc, đổi âm báo và giờ nhắc. Cần Dev khi muốn có <b>khối nội dung mới</b> (ví dụ bảng tuổi nợ)
-		hoặc một loại thời điểm chưa có.
+		Business users can do these on their own: add points on existing documents, change recipients, change the wording, add conditions,
+		change reminder offsets, change the notification sound and reminder time. A developer is needed for a <b>new content block</b> (for example a debt aging table)
+		or a trigger type that does not exist yet.
 	</p>
-</div>`;
+</div>`);
 }

@@ -28,9 +28,9 @@ class SupplyNotificationRecipientGroup(Document):
 		used_by = points_using(self.name)
 		if used_by:
 			frappe.throw(
-				_("Nhóm đang được dùng ở các điểm: {0}. Hãy gỡ khỏi các điểm đó trước khi xoá.").format(
-					", ".join(used_by)
-				)
+				_(
+					"The group is used in these points: {0}. Remove it from those points before deleting."
+				).format(", ".join(used_by))
 			)
 		registry.clear_cache()
 
@@ -41,7 +41,7 @@ class SupplyNotificationRecipientGroup(Document):
 	def _validate_not_empty(self):
 		if self.departments or self.users or (self.fixed_emails or "").strip():
 			return
-		frappe.throw(_("Nhóm phải có ít nhất một phòng ban, một người hoặc một email cố định."))
+		frappe.throw(_("The group must have at least one department, one user or one fixed email."))
 
 
 def points_using(group: str) -> list[str]:

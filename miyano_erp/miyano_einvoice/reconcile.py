@@ -14,6 +14,7 @@ import frappe
 from frappe import _
 from frappe.utils import getdate, now_datetime
 
+from miyano_erp.dich import N_
 from miyano_erp.miyano_einvoice.actions import ACTION_EXECUTE, FEI, _explain, _mirror_status
 from miyano_erp.miyano_einvoice.builder import stamp_source_documents
 from miyano_erp.miyano_einvoice.constants import (
@@ -30,11 +31,11 @@ from miyano_erp.miyano_einvoice.issue import ERROR_NOT_FOUND, METHOD_QUERY, pars
 
 # Các trường Fast là nguồn sự thật khi đối soát.
 COMPARED_FIELDS = (
-	("fast_invoice_no", "Số hóa đơn"),
-	("fast_pattern", "Mẫu số"),
-	("fast_serial", "Ký hiệu"),
-	("fast_key_search", "Mã tra cứu"),
-	("fast_signed_date", "Ngày phát hành"),
+	("fast_invoice_no", N_("Invoice No")),
+	("fast_pattern", N_("Invoice Template Code")),
+	("fast_serial", N_("Invoice Serial")),
+	("fast_key_search", N_("Lookup Code")),
+	("fast_signed_date", N_("Date Issued")),
 )
 
 
@@ -52,14 +53,14 @@ def refresh_from_fast(fei, client=None):
 		return result
 
 	fast = result.get("fast") or {}
-	summary = _("số {0}, ký hiệu {1}, mã tra cứu {2}").format(
+	summary = _("no. {0}, series {1}, lookup code {2}").format(
 		fast.get("fast_invoice_no") or "?", fast.get("fast_serial") or "?", fast.get("fast_key_search") or "?"
 	)
 	if result.get("applied"):
 		changed = ", ".join(row["label"] for row in result["differences"])
-		result["message"] = _("Đã cập nhật theo Fast ({0}): {1}.").format(changed, summary)
+		result["message"] = _("Updated from Fast ({0}): {1}.").format(changed, summary)
 	else:
-		result["message"] = _("Dữ liệu trên ERP đã khớp với Fast: {0}.").format(summary)
+		result["message"] = _("ERP data already matches Fast: {0}.").format(summary)
 	return result
 
 
@@ -74,7 +75,7 @@ def reconcile_invoice(fei, apply=False, client=None):
 		action=ACTION_EXECUTE,
 		method=METHOD_QUERY,
 		data={"key": doc.fast_key, "period": getdate(doc.invoice_date).strftime("%Y%m")},
-		purpose=_("Truy vấn đối soát hóa đơn"),
+		purpose=_("Invoice reconciliation query"),
 		client=client,
 	)
 
@@ -107,7 +108,7 @@ def _differences(doc, found):
 			continue
 		ours = doc.get(fieldname)
 		if str(ours or "") != str(theirs):
-			rows.append({"field": fieldname, "label": label, "erp": str(ours or ""), "fast": str(theirs)})
+			rows.append({"field": fieldname, "label": _(label), "erp": str(ours or ""), "fast": str(theirs)})
 	return rows
 
 
@@ -132,7 +133,7 @@ def _apply_from_fast(doc, found):
 	# Số hóa đơn vừa khôi phục từ Fast: file của chứng từ về đúng thư mục số hóa đơn.
 	move_invoice_files(doc.name)
 
-	doc.add_comment("Comment", _("Đã cập nhật thông tin hóa đơn theo kết quả truy vấn Fast."))
+	doc.add_comment("Comment", _("Invoice details updated from the Fast query result."))
 
 
 def _handle_not_found(doc, apply):
@@ -141,7 +142,7 @@ def _handle_not_found(doc, apply):
 	Với chứng từ đang treo ở "Cần đối soát" thì đây là tin tốt: lệnh phát hành
 	trước đó không tới nơi, đưa về Nháp để phát hành lại một cách an toàn.
 	"""
-	message = _("Fast chưa có hóa đơn nào với Key này — chứng từ chưa tiêu số hóa đơn.")
+	message = _("Fast has no invoice with this Key — the document has not used up an invoice number.")
 
 	if apply and doc.status == STATUS_NEEDS_RECONCILE:
 		frappe.db.set_value(
@@ -158,8 +159,12 @@ def _handle_not_found(doc, apply):
 		_mirror_status(doc.name, STATUS_DRAFT)
 		doc.add_comment(
 			"Comment",
-			_("Truy vấn Fast xác nhận hóa đơn chưa phát hành — đưa về Nháp, có thể phát hành lại."),
+			_(
+				"The Fast query confirms the invoice has not been issued — moved back to Draft; it can be issued again."
+			),
 		)
-		message = _("Xác nhận chưa phát hành. Chứng từ đã đưa về Nháp, có thể phát hành lại.")
+		message = _(
+			"Confirmed not issued. The document has been moved back to Draft and can be issued again."
+		)
 
 	return {"ok": True, "found": False, "applied": bool(apply), "differences": [], "message": message}

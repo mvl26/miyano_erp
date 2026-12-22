@@ -159,7 +159,7 @@ frappe.ui.form.on("Purchase Invoice", {
 		);
 		if (noRate.length)
 			frappe.throw(
-				__("Đồ dùng văn phòng: nhập đơn giá theo hóa đơn nhà cung cấp cho dòng {0}", [
+				__("Office supplies: enter the rate from the supplier invoice for row(s) {0}", [
 					noRate.map((r) => r.idx).join(", "),
 				])
 			);
@@ -169,7 +169,7 @@ frappe.ui.form.on("Purchase Invoice", {
 		if (mixed.length)
 			frappe.throw(
 				__(
-					"Kho văn phòng chỉ dùng cho đồ dùng văn phòng (nhóm KVP-01..04). Kiểm tra dòng {0}",
+					"The office warehouse is only for office supplies (groups KVP-01..04). Check row(s) {0}",
 					[mixed.map((r) => r.idx).join(", ")]
 				)
 			);

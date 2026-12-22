@@ -36,19 +36,19 @@
    "fieldtype": "Datetime",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Thời gian"
+   "label": "Time"
   },
   {
    "fieldname": "nguoi_dung",
    "fieldtype": "Data",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Tài khoản ERP"
+   "label": "ERP User"
   },
   {
    "fieldname": "ho_ten",
    "fieldtype": "Data",
-   "label": "Họ tên Telegram"
+   "label": "Telegram Full Name"
   },
   {
    "fieldname": "telegram_id",
@@ -58,7 +58,7 @@
   {
    "fieldname": "kenh",
    "fieldtype": "Select",
-   "label": "Kênh",
+   "label": "Channel",
    "options": "Chat riêng\nNhóm"
   },
   {
@@ -70,7 +70,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Loại",
+   "label": "Type",
    "options": "Hỏi đáp\nTra cứu ERP\nThao tác ghi\nTạo ticket\nTìm web\nĐăng nhập\nBấm nút"
   },
   {
@@ -78,61 +78,61 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Kết quả",
+   "label": "Result",
    "options": "Thành công\nLỗi\nKhông có quyền\nChờ xác nhận"
   },
   {
    "fieldname": "xac_nhan",
    "fieldtype": "Select",
    "in_standard_filter": 1,
-   "label": "Xác nhận",
+   "label": "Confirmation",
    "options": "\nKhông cần\nChờ\nĐồng ý\nSửa\nTừ chối\nHủy\nHết hạn"
   },
   {
    "fieldname": "chung_tu",
    "fieldtype": "Data",
-   "label": "Chứng từ / ticket"
+   "label": "Document / Ticket"
   },
   {
    "fieldname": "thoi_gian_phan_hoi",
    "fieldtype": "Float",
    "in_list_view": 1,
-   "label": "Thời gian phản hồi (giây)"
+   "label": "Response Time (Seconds)"
   },
   {
    "fieldname": "sec_nd",
    "fieldtype": "Section Break",
-   "label": "Nội dung"
+   "label": "Content"
   },
   {
    "fieldname": "cau_hoi",
    "fieldtype": "Small Text",
-   "label": "Câu hỏi / yêu cầu"
+   "label": "Question / Request"
   },
   {
    "fieldname": "cong_cu",
    "fieldtype": "Small Text",
-   "label": "Công cụ đã gọi"
+   "label": "Tools Called"
   },
   {
    "fieldname": "tra_loi",
    "fieldtype": "Text",
-   "label": "Trả lời của bot"
+   "label": "Bot Reply"
   },
   {
    "fieldname": "sec_cp",
    "fieldtype": "Section Break",
-   "label": "Chi phí API"
+   "label": "API Cost"
   },
   {
    "fieldname": "so_lan_goi",
    "fieldtype": "Int",
-   "label": "Số lượt gọi Claude"
+   "label": "Claude Call Count"
   },
   {
    "fieldname": "token_vao",
    "fieldtype": "Int",
-   "label": "Token vào"
+   "label": "Input Tokens"
   },
   {
    "fieldname": "col2",
@@ -141,17 +141,17 @@
   {
    "fieldname": "token_ra",
    "fieldtype": "Int",
-   "label": "Token ra"
+   "label": "Output Tokens"
   },
   {
    "fieldname": "tim_web",
    "fieldtype": "Int",
-   "label": "Số lần tìm/đọc web"
+   "label": "Web Search/Read Count"
   },
   {
    "fieldname": "mo_hinh",
    "fieldtype": "Data",
-   "label": "Mô hình"
+   "label": "Model"
   }
  ],
  "grid_page_length": 50,

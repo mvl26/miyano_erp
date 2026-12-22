@@ -50,7 +50,7 @@ class TestItemTable(FrappeTestCase):
 
 		body = content.build(point, order).body
 
-		self.assertIn("dòng nữa", body)
+		self.assertIn("more rows", body)
 
 	def test_document_without_the_table_renders_nothing(self):
 		point = fixtures.make_point(
@@ -76,7 +76,7 @@ class TestFactTable(FrappeTestCase):
 		body = content.build(point, invoice, milestone="d7").body
 
 		self.assertIn("Số còn nợ", body)
-		self.assertIn("7 ngày", body)
+		self.assertIn("7 days", body)
 
 	def test_overdue_milestone_reads_as_overdue(self):
 		point = fixtures.make_point(
@@ -87,7 +87,7 @@ class TestFactTable(FrappeTestCase):
 		)
 		invoice = fixtures.make_purchase_invoice(submit=False)
 
-		self.assertIn("quá hạn 2 ngày", content.build(point, invoice, milestone="q2").body)
+		self.assertIn("2 days overdue", content.build(point, invoice, milestone="q2").body)
 
 	def test_empty_rows_are_dropped(self):
 		point = fixtures.make_point(
@@ -132,7 +132,7 @@ class TestAddressAndSignature(FrappeTestCase):
 		self.assertIn("11813", body)
 		# Không còn dính chữ, không kéo theo Phone/Email của mẫu địa chỉ Frappe.
 		self.assertNotIn("11813Vietnam", body)
-		self.assertNotIn("Phone:", body)
+		self.assertNotIn("Phone: 0900", body)
 		self.assertNotIn("Email:", body)
 		# Điện thoại chỉ xuất hiện MỘT lần.
 		self.assertEqual(body.count("0900 000 000"), 1)
@@ -150,7 +150,7 @@ class TestAddressAndSignature(FrappeTestCase):
 		body = content.build(point, order).body
 
 		self.assertIn("Số 1 đường Thử", body)
-		self.assertIn("Người nhận:", body)
+		self.assertIn("Recipient:", body)
 		self.assertIn("0900 000 000", body)
 
 	def test_address_block_is_silent_when_the_document_has_no_address(self):

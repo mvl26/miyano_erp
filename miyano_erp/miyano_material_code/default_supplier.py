@@ -14,6 +14,7 @@ Bên fork các hàm này nằm trong `erpnext/stock/doctype/item_supplier/item_s
 """
 
 import frappe
+from frappe import _
 from frappe.utils import cint
 
 
@@ -123,7 +124,8 @@ def migrate_default_suppliers():
 			disagreeing.append(item_code)
 			frappe.get_doc("Item", item_code).add_comment(
 				"Info",
-				"NCC mặc định theo từng công ty, trước khi chuyển sang bảng Supplier Items: "
+				_("Default supplier per company, before moving to the Supplier Items table:")
+				+ " "
 				+ "; ".join(f"{row.company}: {row.default_supplier}" for row in old_rows),
 			)
 		supplier = old_rows[0].default_supplier

@@ -19,7 +19,10 @@ và được giữ đúng như thế.
 """
 
 import frappe
+from frappe import _
 from frappe.utils import flt
+
+from miyano_erp.dich import N_
 
 # Áp dụng cho chứng từ tạo từ 02/11/2026.
 HIEU_LUC = "2026-11-02"
@@ -37,41 +40,49 @@ CAU_HINH = {
 	"Purchase Order": {
 		"doi_tac": "supplier",
 		"loai_doi_tac": "Supplier",
-		"thieu_hop_dong": "Đơn mua hàng phải chọn Hợp đồng mua vào với nhà cung cấp (trừ đơn nhập Kho văn phòng).",
-		"sai_huong": "không phải hợp đồng mua vào.",
+		"thieu_hop_dong": N_(
+			"A purchase order must have a purchase contract with the supplier (except orders received into the office warehouse)."
+		),
+		"sai_huong": N_("Contract {0} is not a purchase contract."),
 	},
 	"Sales Order": {
 		"doi_tac": "customer",
 		"loai_doi_tac": "Customer",
-		"thieu_hop_dong": "Đơn bán hàng phải chọn Hợp đồng bán ra với khách hàng (trừ đơn Mua lẻ, Theo bảng giá, Theo báo giá hoặc đơn từ Client Portal).",
-		"sai_huong": "không phải hợp đồng bán ra.",
+		"thieu_hop_dong": N_(
+			"A sales order must have a sales contract with the customer (except Mua lẻ, Theo bảng giá and Theo báo giá orders and orders from the Client Portal)."
+		),
+		"sai_huong": N_("Contract {0} is not a sales contract."),
 	},
 	"Purchase Receipt": {
 		"doi_tac": "supplier",
 		"don": "Purchase Order",
 		"truong_don": "purchase_order",
-		"thieu_hop_dong": "Phiếu nhập không tạo từ đơn mua hàng phải chọn Hợp đồng mua vào (trừ hàng nhập Kho văn phòng).",
+		"thieu_hop_dong": N_(
+			"A purchase receipt not created from a purchase order must have a purchase contract (except goods received into the office warehouse)."
+		),
 		"kiem_doi_tac": True,
 	},
 	"Purchase Invoice": {
 		"doi_tac": "supplier",
 		"don": "Purchase Order",
 		"truong_don": "purchase_order",
-		"thieu_hop_dong": "Hóa đơn mua không tạo từ đơn mua hàng phải chọn Hợp đồng mua vào (trừ hàng nhập Kho văn phòng).",
+		"thieu_hop_dong": N_(
+			"A purchase invoice not created from a purchase order must have a purchase contract (except goods received into the office warehouse)."
+		),
 		"kiem_doi_tac": False,
 	},
 	"Delivery Note": {
 		"doi_tac": "customer",
 		"don": "Sales Order",
 		"truong_don": "against_sales_order",
-		"thieu_hop_dong": "Phiếu xuất không tạo từ đơn bán hàng phải chọn Hợp đồng bán ra.",
+		"thieu_hop_dong": N_("A delivery note not created from a sales order must have a sales contract."),
 		"kiem_doi_tac": True,
 	},
 	"Sales Invoice": {
 		"doi_tac": "customer",
 		"don": "Sales Order",
 		"truong_don": "sales_order",
-		"thieu_hop_dong": "Hóa đơn bán không tạo từ đơn bán hàng phải chọn Hợp đồng bán ra.",
+		"thieu_hop_dong": N_("A sales invoice not created from a sales order must have a sales contract."),
 		"kiem_doi_tac": False,
 	},
 }
@@ -125,7 +136,7 @@ def bat_buoc_tren_don(doc, method=None):
 					d.contract = cbo
 					break
 	if not d.contract:
-		frappe.throw(ch["thieu_hop_dong"])
+		frappe.throw(_(ch["thieu_hop_dong"]))
 	c = frappe.db.get_value(
 		"Contract",
 		d.contract,
@@ -133,9 +144,9 @@ def bat_buoc_tren_don(doc, method=None):
 		as_dict=True,
 	)
 	if not c:
-		frappe.throw("Hợp đồng " + d.contract + " không tồn tại.")
+		frappe.throw(_("Contract {0} does not exist.").format(d.contract))
 	if c.party_type != ch["loai_doi_tac"]:
-		frappe.throw("Hợp đồng " + d.contract + " " + ch["sai_huong"])
+		frappe.throw(_(ch["sai_huong"]).format(d.contract))
 	if c.contract_category not in LOAI_HANG_HOA:
 		return
 	bos = frappe.get_all("Blanket Order", filters={"contract": d.contract, "docstatus": 1}, pluck="name")
@@ -147,10 +158,9 @@ def bat_buoc_tren_don(doc, method=None):
 		bos.append(c.blanket_order)
 	if not bos:
 		frappe.throw(
-			"Hợp đồng "
-			+ d.contract
-			+ " chưa có thỏa thuận khung (Blanket Order) được duyệt. Đề nghị lập và duyệt thỏa thuận "
-			"khung cho hợp đồng trước khi đặt hàng."
+			_(
+				"Contract {0} has no approved Blanket Order. Please create and approve a Blanket Order for the contract before placing orders."
+			).format(d.contract)
 		)
 	if c.blanket_order in bos:
 		bos.remove(c.blanket_order)
@@ -189,18 +199,16 @@ def bat_buoc_tren_don(doc, method=None):
 			it.rate = r
 	if missing:
 		frappe.throw(
-			"Các mặt hàng chưa có trong thỏa thuận khung của hợp đồng "
-			+ d.contract
-			+ ": "
-			+ ", ".join(missing)
-			+ ". Đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng bổ sung vào thỏa thuận khung trước."
+			_(
+				"Items not yet in the Blanket Order of contract {0}: {1}. Please ask Management or the Head of Purchasing to add them to the Blanket Order first."
+			).format(d.contract, ", ".join(missing))
 		)
 	# Ô "HĐNT" của cổng khách hàng (miyano_portal) trên đơn bán: có thì điền theo dòng đầu.
 	if d.doctype == "Sales Order" and d.meta.has_field("custom_hdnt"):
 		d.custom_hdnt = d.items[0].blanket_order if d.items else d.custom_hdnt
 	if applied:
 		frappe.msgprint(
-			"Đã áp đơn giá theo thỏa thuận khung cho: " + ", ".join(applied), indicator="blue", alert=True
+			_("Applied Blanket Order rates to: {0}").format(", ".join(applied)), indicator="blue", alert=True
 		)
 
 
@@ -225,18 +233,15 @@ def khoa_gia_khung_tren_don(doc, method=None):
 				exp = flt(r) * flt(it.conversion_factor or 1)
 				if abs(flt(it.rate) - exp) > 0.5:
 					wrong.append(
-						it.item_code
-						+ " (đang "
-						+ frappe.utils.fmt_money(it.rate)
-						+ ", giá khung "
-						+ frappe.utils.fmt_money(exp)
-						+ ")"
+						_("{0} (currently {1}, Blanket Order rate {2})").format(
+							it.item_code, frappe.utils.fmt_money(it.rate), frappe.utils.fmt_money(exp)
+						)
 					)
 	if wrong:
 		frappe.throw(
-			"Đơn giá phải theo thỏa thuận khung: "
-			+ "; ".join(wrong)
-			+ ". Muốn đổi giá, đề nghị Ban lãnh đạo hoặc Trưởng bộ phận mua hàng điều chỉnh thỏa thuận khung."
+			_(
+				"Rates must follow the Blanket Order: {0}. To change prices, please ask Management or the Head of Purchasing to adjust the Blanket Order."
+			).format("; ".join(wrong))
 		)
 
 
@@ -250,9 +255,9 @@ def kiem_tra_tren_don(doc, method=None):
 			bos.add(it.blanket_order)
 	if len(bos) > 1:
 		frappe.throw(
-			"Các dòng hàng đang chọn nhiều thỏa thuận khung khác nhau ("
-			+ ", ".join(sorted(bos))
-			+ "). Mỗi đơn chỉ theo một thỏa thuận khung / một hợp đồng."
+			_(
+				"The item rows reference several different Blanket Orders ({0}). Each order can follow only one Blanket Order / one contract."
+			).format(", ".join(sorted(bos)))
 		)
 	if len(bos) == 1:
 		bo_name = next(iter(bos))
@@ -261,58 +266,56 @@ def kiem_tra_tren_don(doc, method=None):
 		)
 		if bo:
 			if bo.docstatus != 1:
-				frappe.throw("Thỏa thuận khung " + bo_name + " chưa được duyệt.")
+				frappe.throw(_("Blanket Order {0} has not been approved.").format(bo_name))
 			if bo.to_date and frappe.utils.getdate(d.transaction_date) > frappe.utils.getdate(bo.to_date):
 				frappe.throw(
-					"Thỏa thuận khung "
-					+ bo_name
-					+ " đã hết hạn ngày "
-					+ frappe.utils.formatdate(bo.to_date)
-					+ ". Không đặt hàng theo khung này nữa."
+					_(
+						"Blanket Order {0} expired on {1}. No more orders can be placed under this Blanket Order."
+					).format(bo_name, frappe.utils.formatdate(bo.to_date))
 				)
 			if bo.contract:
 				if d.contract and d.contract != bo.contract:
 					frappe.throw(
-						"Thỏa thuận khung "
-						+ bo_name
-						+ " thuộc hợp đồng "
-						+ bo.contract
-						+ ", khác với hợp đồng đang chọn trên đơn."
+						_(
+							"Blanket Order {0} belongs to contract {1}, which differs from the contract selected on the order."
+						).format(bo_name, bo.contract)
 					)
 				d.contract = bo.contract
-	_kiem_hop_dong(d, "đơn hàng này", "đơn hàng mới")
+	_kiem_hop_dong(d, la_don=True)
 
 
 def kiem_tra_tren_hoa_don(doc, method=None):
 	"""Trường Hợp đồng: đúng đối tác, còn hiệu lực, chưa thanh lý."""
-	_kiem_hop_dong(doc, "chứng từ này", "chứng từ mới")
+	_kiem_hop_dong(doc, la_don=False)
 
 
-def _kiem_hop_dong(d, ten_chung_tu: str, ten_chung_tu_moi: str):
+def _kiem_hop_dong(d, la_don: bool):
 	if not d.contract:
 		return
 	c = frappe.db.get_value(
 		"Contract", d.contract, ["party_name", "status", "termination_date", "docstatus"], as_dict=True
 	)
 	if not c or c.docstatus == 2:
-		frappe.throw("Hợp đồng " + d.contract + " không tồn tại hoặc đã hủy.")
+		frappe.throw(_("Contract {0} does not exist or has been cancelled.").format(d.contract))
 	if c.party_name != d.get(CAU_HINH[d.doctype]["doi_tac"]):
-		frappe.throw(
-			"Hợp đồng "
-			+ d.contract
-			+ " thuộc đối tác "
-			+ (c.party_name or "")
-			+ ", không khớp với "
-			+ ten_chung_tu
-			+ "."
+		cau = (
+			_("Contract {0} belongs to party {1}, which does not match this order.")
+			if la_don
+			else _("Contract {0} belongs to party {1}, which does not match this document.")
 		)
+		frappe.throw(cau.format(d.contract, c.party_name or ""))
 	if c.termination_date and frappe.utils.getdate(c.termination_date) <= frappe.utils.getdate(
 		frappe.utils.today()
 	):
-		frappe.throw("Hợp đồng " + d.contract + " đã thanh lý, không gắn được " + ten_chung_tu_moi + ".")
+		cau = (
+			_("Contract {0} has been terminated and cannot be linked to new orders.")
+			if la_don
+			else _("Contract {0} has been terminated and cannot be linked to new documents.")
+		)
+		frappe.throw(cau.format(d.contract))
 	if c.status != "Active":
 		frappe.msgprint(
-			"Hợp đồng " + d.contract + " đang ở trạng thái " + c.status + ".", indicator="orange", alert=True
+			_("Contract {0} has status {1}.").format(d.contract, c.status), indicator="orange", alert=True
 		)
 
 
@@ -334,19 +337,27 @@ def ke_thua_tu_don(doc, method=None):
 					cs.add(oc)
 			if len(cs) > 1:
 				frappe.throw(
-					"Các dòng thuộc nhiều hợp đồng khác nhau ("
-					+ ", ".join(sorted(cs))
-					+ "). Mỗi chứng từ chỉ theo một hợp đồng, vui lòng tách chứng từ."
+					_(
+						"The rows belong to several different contracts ({0}). Each document can follow only one contract; please split the document."
+					).format(", ".join(sorted(cs)))
 				)
 			if len(cs) == 1:
 				oc = next(iter(cs))
 				if d.contract and d.contract != oc:
-					frappe.throw("Hợp đồng " + d.contract + " khác với hợp đồng " + oc + " của đơn hàng gốc.")
+					frappe.throw(
+						_("Contract {0} differs from contract {1} of the original order.").format(
+							d.contract, oc
+						)
+					)
 				d.contract = oc
 		else:
 			if not _duoc_mien(d) and not d.contract:
-				frappe.throw(ch["thieu_hop_dong"])
+				frappe.throw(_(ch["thieu_hop_dong"]))
 	if ch["kiem_doi_tac"] and d.contract:
 		cp = frappe.db.get_value("Contract", d.contract, "party_name")
 		if cp and cp != d.get(ch["doi_tac"]):
-			frappe.throw("Hợp đồng " + d.contract + " thuộc đối tác " + cp + ", không khớp với chứng từ này.")
+			frappe.throw(
+				_("Contract {0} belongs to party {1}, which does not match this document.").format(
+					d.contract, cp
+				)
+			)

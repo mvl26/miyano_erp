@@ -18,6 +18,7 @@ sửa sau cùng chạy trước). Đổi thứ tự là đổi thông báo lỗi
 """
 
 import frappe
+from frappe import _
 from frappe.model.naming import make_autoname
 
 AUTONAME = "category_prefix.-.YYYY.-.###"
@@ -46,7 +47,7 @@ def truoc_khi_tao(doc, method=None):
 	"""Bắt buộc Loại hợp đồng, lấy tiền tố đánh số."""
 	d = doc
 	if not d.contract_category:
-		frappe.throw("Vui lòng chọn Loại hợp đồng trước khi lưu.")
+		frappe.throw(_("Please select a Contract Category before saving."))
 	cat = frappe.db.get_value(
 		"Contract Category",
 		d.contract_category,
@@ -54,7 +55,7 @@ def truoc_khi_tao(doc, method=None):
 		as_dict=True,
 	)
 	if not cat or cat.disabled:
-		frappe.throw("Loại hợp đồng này đã ngừng sử dụng.")
+		frappe.throw(_("This contract category has been disabled."))
 	d.category_prefix = cat.prefix
 	d.contract_group = cat.contract_group
 	if not d.reminder_days:
@@ -77,27 +78,27 @@ def gan_thoa_thuan_khung(doc, method=None):
 			as_dict=True,
 		)
 		if not bo or bo.docstatus != 1:
-			frappe.throw("Thỏa thuận khung " + d.blanket_order + " chưa được duyệt hoặc đã hủy.")
+			frappe.throw(
+				_("Blanket Order {0} has not been approved or has been cancelled.").format(d.blanket_order)
+			)
 		if d.party_type == "Supplier":
 			if bo.blanket_order_type != "Purchasing" or bo.supplier != d.party_name:
 				frappe.throw(
-					"Thỏa thuận khung "
-					+ d.blanket_order
-					+ " không phải thỏa thuận mua của nhà cung cấp "
-					+ (d.party_name or "")
-					+ "."
+					_("Blanket Order {0} is not a purchasing Blanket Order of supplier {1}.").format(
+						d.blanket_order, d.party_name or ""
+					)
 				)
 		elif d.party_type == "Customer":
 			if bo.blanket_order_type != "Selling" or bo.customer != d.party_name:
 				frappe.throw(
-					"Thỏa thuận khung "
-					+ d.blanket_order
-					+ " không phải thỏa thuận bán của khách hàng "
-					+ (d.party_name or "")
-					+ "."
+					_("Blanket Order {0} is not a selling Blanket Order of customer {1}.").format(
+						d.blanket_order, d.party_name or ""
+					)
 				)
 		if bo.contract and bo.contract != d.name:
-			frappe.throw("Thỏa thuận khung " + d.blanket_order + " đã thuộc hợp đồng " + bo.contract + ".")
+			frappe.throw(
+				_("Blanket Order {0} already belongs to contract {1}.").format(d.blanket_order, bo.contract)
+			)
 		frappe.db.set_value("Blanket Order", d.blanket_order, "contract", d.name, update_modified=False)
 	if not d.is_new() and d.has_value_changed("blanket_order"):
 		prev = frappe.db.get_value("Contract", d.name, "blanket_order")
@@ -136,21 +137,24 @@ def kiem_tra_khi_luu(doc, method=None):
 				and d.has_value_changed("contract_category")
 			):
 				frappe.msgprint(
-					"Loại hợp đồng này thường dùng cho đối tác "
-					+ cat.default_party_type
-					+ ", đang chọn "
-					+ (d.party_type or ""),
+					_(
+						"This contract category is normally used for party type {0}, but you selected {1}"
+					).format(cat.default_party_type, d.party_type or ""),
 					indicator="orange",
 					alert=True,
 				)
 	if (d.document_kind or "Hợp đồng") != "Hợp đồng" and not d.parent_contract:
-		frappe.throw("Phụ lục / biên bản phải chọn Hợp đồng cha / hợp đồng gốc.")
+		frappe.throw(_("An annex / record must have a Parent Contract / Original Contract selected."))
 	if d.parent_contract and d.parent_contract == d.name:
-		frappe.throw("Hợp đồng cha không được là chính nó.")
+		frappe.throw(_("The parent contract cannot be the contract itself."))
 	if d.parent_contract:
 		p = frappe.db.get_value("Contract", d.parent_contract, ["party_name", "is_group"], as_dict=True)
 		if p and p.party_name and d.party_name and p.party_name != d.party_name:
-			frappe.throw("Hợp đồng cha thuộc đối tác " + p.party_name + ", khác với đối tác của văn bản này.")
+			frappe.throw(
+				_(
+					"The parent contract belongs to party {0}, which differs from the party of this document."
+				).format(p.party_name)
+			)
 		if p and not p.is_group:
 			frappe.db.set_value("Contract", d.parent_contract, "is_group", 1, update_modified=False)
 	if (
@@ -159,16 +163,18 @@ def kiem_tra_khi_luu(doc, method=None):
 		and not d.legacy_import
 		and (d.is_new() or d.has_value_changed("is_signed"))
 	):
-		frappe.throw("Phải đính kèm Bản scan đã ký trước khi tick Đã ký.")
+		frappe.throw(_("You must attach the Signed Scan before ticking Signed."))
 	if d.start_date and d.end_date and frappe.utils.getdate(d.end_date) < frappe.utils.getdate(d.start_date):
-		frappe.throw("Ngày kết thúc phải sau ngày bắt đầu.")
+		frappe.throw(_("The end date must be after the start date."))
 	if d.termination_date and frappe.utils.getdate(d.termination_date) <= frappe.utils.getdate(
 		frappe.utils.today()
 	):
 		d.status = "Inactive"
 	if d.party_type == "Employee" and d.is_new():
 		frappe.msgprint(
-			"Hợp đồng lao động nên tạo ở mục Hợp đồng lao động (HR) để bảo mật thông tin lương.",
+			_(
+				"Employment contracts should be created under Employment Contract (HR) to keep salary information confidential."
+			),
 			indicator="orange",
 			alert=True,
 		)
@@ -188,8 +194,9 @@ def kiem_tra_khi_luu(doc, method=None):
 			)
 			if not bo:
 				frappe.throw(
-					"Hợp đồng khung cần có Thỏa thuận khung (Blanket Order) đã duyệt trước khi tick Đã ký. "
-					"Lưu hợp đồng, bấm Tạo thỏa thuận khung, duyệt rồi quay lại ký."
+					_(
+						"A framework contract needs an approved Blanket Order before Signed can be ticked. Save the contract, click Create Blanket Order, approve it, then come back to sign."
+					)
 				)
 
 
@@ -219,7 +226,12 @@ def quyen_sua_theo_nhom(doc, method=None):
 		ok = True
 	if not ok:
 		frappe.throw(
-			"Bạn không có quyền sửa hợp đồng thuộc nhóm " + g + " (" + (d.contract_type or "") + ")."
+			_("You do not have permission to edit contracts in group")
+			+ " "
+			+ g
+			+ " ("
+			+ (d.contract_type or "")
+			+ ")."
 		)
 
 

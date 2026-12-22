@@ -30,7 +30,7 @@
 	frappe.pages["xep-hang-pda"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({
 			parent: wrapper,
-			title: __("Xếp hàng vào ô"),
+			title: __("Put Away Items"),
 			single_column: true,
 		});
 		// Nạp lớp LUỒNG trước — constructor bên dưới gọi
@@ -93,7 +93,7 @@
 			this.o_quet = new miyano_erp.warehouse_operations.OQuet({
 				cha: this.$goc.find(".xh-cho-o-quet"),
 				vung: this.$goc,
-				placeholder: __("Quét tem…"),
+				placeholder: __("Scan a label…"),
 				goi_y: "",
 				khi_quet: (ma) => this.quet(ma),
 			});
@@ -231,12 +231,12 @@
 			const d = (this.st.dong || []).find((x) => x.name === ten_dong);
 			if (!d) return;
 			hoi({
-				noi_dung: __("Bỏ dòng <b>{0}</b> · {1} → {2} khỏi phiếu?", [
+				noi_dung: __("Remove row <b>{0}</b> · {1} → {2} from the document?", [
 					e(d.so_lo_hien_thi || d.so_lo || d.ten_hang),
 					so(d.so_luong),
 					e(d.den_o),
 				]),
-				nhan: __("Bỏ dòng"),
+				nhan: __("Remove Row"),
 				khi_dong_y: () =>
 					this._luong
 						.xoa_dong(ten_dong)
@@ -264,10 +264,10 @@
 			const so_dong = this.st.phieu.dong.length;
 			hoi({
 				noi_dung: __(
-					"Ghi phiếu <b>{0}</b> ({1} dòng) vào sổ vị trí? Sau khi ghi, tồn theo ô đổi ngay.",
+					"Post document <b>{0}</b> ({1} rows) to the location ledger? Once posted, stock by bin changes immediately.",
 					[e(ten), so_dong]
 				),
-				nhan: __("Ghi phiếu"),
+				nhan: __("Post Document"),
 				khi_dong_y: () => {
 					this.dang_gui = true;
 					this._luong
@@ -287,7 +287,7 @@
 								kq.bao,
 								kq.muc,
 								`/app/location-transfer/${encodeURIComponent(kq.ten)}`,
-								__("Xem phiếu")
+								__("View Document")
 							);
 							this.ve();
 						})
@@ -352,13 +352,15 @@
 			const $d = this.$goc.find(".xh-dau-trang");
 			if (!this.st.kho_ds.length) {
 				$d.html(
-					`<div class="xh-bao muc-cam">${__("Chưa kho nào bật quản lý vị trí.")}</div>`
+					`<div class="xh-bao muc-cam">${__(
+						"No warehouse has location management enabled yet."
+					)}</div>`
 				);
 				return;
 			}
 			if (!this.st.kho) {
 				$d.html(`
-					<div class="xh-tieu-de-muc">${__("Chọn kho")}</div>
+					<div class="xh-tieu-de-muc">${__("Select Warehouse")}</div>
 					<div class="xh-chon-kho-ds">
 						${this.st.kho_ds
 							.map(
@@ -374,17 +376,19 @@
 			const doi_kho =
 				this.st.kho_ds.length > 1 && !this.st.cho
 					? `<button type="button" class="xh-lien-ket-nho xh-chon-kho" data-kho="">${__(
-							"Đổi"
+							"Change",
+							null,
+							"miyano_erp"
 					  )}</button>`
 					: "";
 			const phieu = this.st.phieu
 				? `<a class="xh-ma-phieu" href="/app/location-transfer/${encodeURIComponent(
 						this.st.phieu.name
 				  )}">${e(this.st.phieu.name)}</a>`
-				: `<span class="xh-mo">${__("phiếu mới")}</span>`;
+				: `<span class="xh-mo">${__("new document")}</span>`;
 			$d.html(`
 				<div class="xh-kho">
-					<span class="xh-mo">${__("Kho")}</span> <b>${e(this.st.kho)}</b> ${doi_kho}
+					<span class="xh-mo">${__("Warehouse")}</span> <b>${e(this.st.kho)}</b> ${doi_kho}
 					<span class="xh-cham">·</span> ${phieu}
 				</div>`);
 		}
@@ -401,18 +405,22 @@
 			if (o.dang_cho_quet) {
 				$k.html(`
 					<div class="xh-the xh-the-dat-o">
-						<span class="xh-nhan-loai loai-o">${__("Đang chờ quét ô")}</span>
+						<span class="xh-nhan-loai loai-o">${__("Waiting for Bin Scan")}</span>
 						<div class="xh-ma-to">${e(o.so_lo_hien_thi || o.so_lo || o.ten_hang)}</div>
-						<div class="xh-mo">${__("Quét tem Ô muốn đặt lên tem lô này.")}</div>
-						<button type="button" class="xh-lien-ket-nho xh-huy-dat-o">${__("Huỷ")}</button>
+						<div class="xh-mo">${__("Scan the label of the bin to set on this batch label.")}</div>
+						<button type="button" class="xh-lien-ket-nho xh-huy-dat-o">${__(
+							"Cancel",
+							null,
+							"miyano_erp"
+						)}</button>
 					</div>`);
 				return;
 			}
 			$k.html(`
 				<div class="xh-the xh-the-dat-o">
-					<span class="xh-nhan-loai loai-o">${__("Chưa có ô trên tem")}</span>
+					<span class="xh-nhan-loai loai-o">${__("No Label Bin")}</span>
 					<div class="xh-ma-to">${e(o.so_lo_hien_thi || o.so_lo || o.ten_hang)}</div>
-					<button type="button" class="xh-nut-trong-bao xh-dat-o-tem">${__("Đặt ô trên tem")}</button>
+					<button type="button" class="xh-nut-trong-bao xh-dat-o-tem">${__("Set Label Bin")}</button>
 				</div>`);
 		}
 
@@ -427,7 +435,7 @@
 					<button type="button" class="xh-nguon ${n.o === c.tu_o ? "dang-chon" : ""}" data-o="${e(n.o)}">
 						${
 							n.la_o_chua_xep
-								? `<span>${__("Chưa xếp")}</span>`
+								? `<span>${__("Unassigned", null, "miyano_erp")}</span>`
 								: `<span class="xh-ma">${e(n.ma_in_nhan || n.o)}</span>`
 						}
 						<span class="xh-nguon-sl">${so(n.con_xep_duoc)}</span>
@@ -438,12 +446,16 @@
 			const g = c.goi_y || {};
 			const goi_y = g.den_o
 				? `<div class="xh-goi-y">
-						<div class="xh-nhan">${g.theo_tem ? __("Xếp vào ô trên tem — bắt buộc") : __("Ô gợi ý")}</div>
+						<div class="xh-nhan">${
+							g.theo_tem
+								? __("Put Away in Label Bin — Required")
+								: __("Suggested Bin")
+						}</div>
 						<div class="xh-goi-y-o">${e(g.ma_in_nhan || g.den_o)}</div>
 						${g.ly_do ? `<div class="xh-mo">${e(g.ly_do)}</div>` : ""}
 					</div>`
 				: `<div class="xh-goi-y trong">
-						<div class="xh-nhan">${__("Chưa có ô gợi ý — quét tem ô định xếp")}</div>
+						<div class="xh-nhan">${__("No suggested bin — scan the label of the bin you intend to use")}</div>
 						${g.ly_do ? `<div class="xh-mo">${e(g.ly_do)}</div>` : ""}
 					</div>`;
 			const n = (c.nguon || []).find((x) => x.o === c.tu_o);
@@ -451,26 +463,28 @@
 				<div class="xh-the">
 					<div class="xh-the-dau">
 						<div class="xh-dong-tren">
-							<span class="xh-nhan-loai">${c.so_lo ? __("Lô") : __("Hàng không lô")}</span>
-							<button type="button" class="xh-lien-ket-nho xh-bo-lo">${__("Bỏ lô này")}</button>
+							<span class="xh-nhan-loai">${c.so_lo ? __("Batch") : __("Non-Batch Item")}</span>
+							<button type="button" class="xh-lien-ket-nho xh-bo-lo">${__("Drop This Batch")}</button>
 						</div>
 						${c.so_lo ? `<div class="xh-ma-to">${e(c.so_lo_hien_thi || c.so_lo)}</div>` : ""}
 						<div class="xh-ten-hang">${e(c.ten_hang)}</div>
 						<div class="xh-mo">${e(c.vat_tu)}${
-				c.hsd ? " · HSD " + e(frappe.datetime.str_to_user(c.hsd)) : ""
+				c.hsd ? " · " + __("Expiry {0}", [e(frappe.datetime.str_to_user(c.hsd))]) : ""
 			}</div>
 					</div>
 
 					<div class="xh-muc">
 						<div class="xh-tieu-de-muc">${
-							c.nguon.length > 1 ? __("Lấy từ ô — chạm để đổi") : __("Lấy từ ô")
+							c.nguon.length > 1
+								? __("From Bin — Tap to Change")
+								: __("From Bin", null, "miyano_erp")
 						}</div>
 						<div class="xh-nguon-ds">${nguon}</div>
 					</div>
 
 					<div class="xh-muc">
-						<div class="xh-tieu-de-muc">${__("Số lượng xếp")}${
-				n ? ` <span class="xh-mo">· ${__("tối đa {0}", [so(n.con_xep_duoc)])}</span>` : ""
+						<div class="xh-tieu-de-muc">${__("Put-Away Qty")}${
+				n ? ` <span class="xh-mo">· ${__("max {0}", [so(n.con_xep_duoc)])}</span>` : ""
 			}</div>
 						<div class="xh-so-luong-hang">
 							<button type="button" class="xh-cong-tru" data-buoc="-1">−</button>
@@ -490,7 +504,7 @@
 			const dong = this.st.dong || [];
 			if (!dong.length) return $ds.empty();
 			$ds.html(`
-				<div class="xh-tieu-de-muc xh-tieu-de-ds">${__("Trên phiếu · {0} dòng", [dong.length])}</div>
+				<div class="xh-tieu-de-muc xh-tieu-de-ds">${__("On Document · {0} rows", [dong.length])}</div>
 				${dong
 					.slice()
 					.reverse()
@@ -501,14 +515,18 @@
 							<div class="xh-dong-ten">${e(d.ten_hang || d.vat_tu)}</div>
 							${d.so_lo ? `<div class="xh-dong-lo">${e(d.so_lo_hien_thi || d.so_lo)}</div>` : ""}
 							<div class="xh-dong-duong">
-								${d.tu_o_chua_xep ? `<span>${__("Chưa xếp")}</span>` : `<span class="xh-ma">${e(d.tu_o)}</span>`}
+								${
+									d.tu_o_chua_xep
+										? `<span>${__("Unassigned", null, "miyano_erp")}</span>`
+										: `<span class="xh-ma">${e(d.tu_o)}</span>`
+								}
 								<span class="xh-mui-ten">→</span>
 								<b>${e(d.den_o)}</b>
 							</div>
 						</div>
 						<div class="xh-dong-sl">${so(d.so_luong)}<small>${e(d.don_vi || "")}</small></div>
 						<button type="button" class="xh-xoa-dong" data-dong="${e(d.name)}" title="${__(
-							"Bỏ dòng"
+							"Remove Row"
 						)}">×</button>
 					</div>`
 					)
@@ -521,7 +539,7 @@
 			if (!so_dong) return $c.empty();
 			$c.html(`
 				<button type="button" class="btn btn-primary xh-hoan-tat">
-					${__("Hoàn tất phiếu · {0} dòng", [so_dong])}
+					${__("Complete Document · {0} rows", [so_dong])}
 				</button>`);
 		}
 	}
@@ -538,14 +556,14 @@
 	function hoi({ noi_dung, nhan, khi_dong_y, khi_dong }) {
 		let da_dong_y = false;
 		const d = new frappe.ui.Dialog({
-			title: __("Xác nhận"),
+			title: __("Confirm"),
 			primary_action_label: nhan,
 			primary_action: () => {
 				da_dong_y = true;
 				d.hide();
 				khi_dong_y();
 			},
-			secondary_action_label: __("Không"),
+			secondary_action_label: __("No"),
 			secondary_action: () => d.hide(),
 		});
 		d.$body.append(`<p class="xh-hoi">${noi_dung}</p>`);

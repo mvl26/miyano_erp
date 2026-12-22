@@ -130,21 +130,21 @@
   {
    "fieldname": "link_section",
    "fieldtype": "Section Break",
-   "label": "Liên kết"
+   "label": "Links"
   },
   {
    "fieldname": "source_doctype",
    "fieldtype": "Select",
-   "label": "Loại chứng từ nguồn",
+   "label": "Source Document Type",
    "options": "Sales Invoice\nDelivery Note (v2)",
    "reqd": 1,
    "read_only": 1,
-   "description": "Đặt một lần lúc tạo, không sửa được."
+   "description": "Set once at creation; cannot be changed."
   },
   {
    "fieldname": "sales_invoice",
    "fieldtype": "Link",
-   "label": "Hóa đơn bán (ERP)",
+   "label": "Sales Invoice (ERP)",
    "options": "Sales Invoice",
    "no_copy": 1,
    "in_list_view": 1,
@@ -152,25 +152,25 @@
    "read_only": 1,
    "search_index": 1,
    "mandatory_depends_on": "eval:doc.source_doctype=='Sales Invoice'",
-   "description": "Chứng từ nguồn của hóa đơn gốc (bản 3.0). Một hóa đơn bán có thể gồm nhiều phiếu giao."
+   "description": "Source document of the original invoice (version 3.0). One Sales Invoice can cover several Delivery Notes."
   },
   {
    "fieldname": "delivery_note",
    "fieldtype": "Link",
    "in_list_view": 0,
-   "label": "Phiếu giao hàng",
+   "label": "Delivery Note",
    "options": "Delivery Note",
    "search_index": 1,
    "read_only": 1,
    "no_copy": 1,
    "depends_on": "eval:doc.delivery_note",
-   "description": "Chỉ có ở bản ghi lập theo bản 2.0 (nguồn phiếu giao)."
+   "description": "Only on records created under version 2.0 (Delivery Note source)."
   },
   {
    "fieldname": "customer",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Khách hàng",
+   "label": "Customer",
    "options": "Customer",
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
@@ -185,7 +185,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Trạng thái",
+   "label": "Status",
    "options": "01 - Nháp\n02 - Đã xem nháp\n03 - Chờ khách duyệt\n04 - Khách đã duyệt\n05 - Đang phát hành\n06 - Đã phát hành\n07 - Đã gửi khách\n08 - CQT chấp nhận\n09 - CQT từ chối\n10 - Đã điều chỉnh\n11 - Đã thay thế\n12 - Đã hủy nội bộ\n98 - Cần đối soát\n99 - Lỗi",
    "read_only": 1,
    "reqd": 1,
@@ -193,11 +193,11 @@
   },
   {
    "default": "0",
-   "description": "Hệ thống tự đặt theo trạng thái (bảng B2).",
+   "description": "Set automatically by the system based on the status (table B2).",
    "fieldname": "is_edit_locked",
    "fieldtype": "Check",
    "hidden": 1,
-   "label": "Đã khóa sửa",
+   "label": "Edit Locked",
    "read_only": 1,
    "no_copy": 1
   },
@@ -206,7 +206,7 @@
    "fieldname": "invoice_type",
    "fieldtype": "Select",
    "in_standard_filter": 1,
-   "label": "Loại chứng từ",
+   "label": "Invoice Type",
    "options": "Hóa đơn gốc\nHóa đơn điều chỉnh\nHóa đơn thay thế",
    "reqd": 1,
    "read_only": 1
@@ -216,12 +216,12 @@
    "depends_on": "eval:doc.invoice_type && doc.invoice_type != 'Hóa đơn gốc'",
    "fieldname": "lineage_section",
    "fieldtype": "Section Break",
-   "label": "Điều chỉnh / thay thế"
+   "label": "Adjustment / Replacement"
   },
   {
    "fieldname": "original_document",
    "fieldtype": "Link",
-   "label": "Hóa đơn gốc",
+   "label": "Original Invoice",
    "options": "Fast EInvoice Document",
    "read_only": 1,
    "no_copy": 1
@@ -229,14 +229,14 @@
   {
    "fieldname": "adjustment_type",
    "fieldtype": "Select",
-   "label": "Loại điều chỉnh",
+   "label": "Adjustment Type",
    "options": "1 - Điều chỉnh giảm\n2 - Điều chỉnh tăng\n3 - Điều chỉnh thông tin",
    "read_only": 1
   },
   {
    "fieldname": "adjustment_reason",
    "fieldtype": "Small Text",
-   "label": "Lý do điều chỉnh / thay thế",
+   "label": "Adjustment / Replacement Reason",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
@@ -246,19 +246,19 @@
   {
    "fieldname": "minute_no",
    "fieldtype": "Data",
-   "label": "Số biên bản",
+   "label": "Record No",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "fieldname": "minute_date",
    "fieldtype": "Date",
-   "label": "Ngày biên bản",
+   "label": "Record Date",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "fieldname": "amended_from_fei",
    "fieldtype": "Link",
-   "label": "Đã được thay thế / điều chỉnh bởi",
+   "label": "Replaced / Adjusted By",
    "options": "Fast EInvoice Document",
    "read_only": 1,
    "no_copy": 1
@@ -266,23 +266,23 @@
   {
    "fieldname": "buyer_section",
    "fieldtype": "Section Break",
-   "label": "Thông tin hóa đơn & người mua"
+   "label": "Invoice & Buyer Details"
   },
   {
-   "description": "Sinh một lần khi tạo bản ghi và không bao giờ đổi (đặc tả A4).",
+   "description": "Generated once when the record is created and never changes (spec A4).",
    "fieldname": "fast_key",
    "fieldtype": "Data",
-   "label": "Key (mã chống trùng)",
+   "label": "Key (Deduplication Code)",
    "length": 32,
    "read_only": 1,
    "no_copy": 1
   },
   {
-   "description": "Luôn bằng ngày phát hành — hệ thống tự đặt về hôm nay mỗi lần lưu, xem nháp và phát hành.",
+   "description": "Always equals the issue date — the system resets it to today on every save, draft preview and issue.",
    "fieldname": "invoice_date",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Ngày hóa đơn",
+   "label": "Invoice Date",
    "read_only": 1,
    "reqd": 1,
    "no_copy": 1
@@ -290,37 +290,37 @@
   {
    "fieldname": "customer_code",
    "fieldtype": "Data",
-   "label": "Mã khách hàng",
+   "label": "Customer Code",
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
   },
   {
-   "description": "Tên người đi mua, tối đa 100 ký tự.",
+   "description": "Name of the person making the purchase, up to 100 characters.",
    "fieldname": "buyer",
    "fieldtype": "Data",
-   "label": "Người mua hàng",
+   "label": "Buyer",
    "length": 100,
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "fieldname": "customer_name",
    "fieldtype": "Data",
-   "label": "Tên đơn vị mua",
+   "label": "Buyer Company Name",
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
   },
   {
    "fieldname": "customer_tax_code",
    "fieldtype": "Data",
-   "label": "Mã số thuế",
+   "label": "Tax ID",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "default": "1",
-   "description": "1 = doanh nghiệp (có MST) · 0 = cá nhân",
+   "description": "1 = business (has tax ID) · 0 = individual",
    "fieldname": "customer_type",
    "fieldtype": "Select",
-   "label": "Đối tượng",
+   "label": "Buyer Type",
    "options": "1\n0",
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
@@ -330,17 +330,17 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Lấy địa chỉ xuất hóa đơn của khách, KHÔNG lấy địa chỉ giao hàng.",
+   "description": "Use the customer's billing address, NOT the shipping address.",
    "fieldname": "address",
    "fieldtype": "Data",
-   "label": "Địa chỉ",
+   "label": "Address",
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
   },
   {
    "fieldname": "phone_number",
    "fieldtype": "Data",
-   "label": "Điện thoại",
+   "label": "Phone",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
@@ -350,32 +350,32 @@
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
-   "description": "Đúng 9 hoặc 12 chữ số, hoặc để trống.",
+   "description": "Exactly 9 or 12 digits, or leave blank.",
    "fieldname": "id_card_no",
    "fieldtype": "Data",
-   "label": "Số CCCD",
+   "label": "Citizen ID No",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "fieldname": "passport_no",
    "fieldtype": "Data",
-   "label": "Số hộ chiếu",
+   "label": "Passport No",
    "length": 20,
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
-   "description": "Dùng cho khách là đơn vị công lập.",
+   "description": "Used for customers that are public sector units.",
    "fieldname": "buyer_unit",
    "fieldtype": "Data",
-   "label": "Mã ĐVQHNS",
+   "label": "Budget Relationship Unit Code",
    "length": 7,
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
-   "description": "Nhiều email cách nhau bằng dấu phẩy.",
+   "description": "Separate multiple emails with commas.",
    "fieldname": "email_deliver",
    "fieldtype": "Data",
-   "label": "Email nhận hóa đơn",
+   "label": "Invoice Recipient Email",
    "length": 256,
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
@@ -383,25 +383,25 @@
   {
    "fieldname": "payment_section",
    "fieldtype": "Section Break",
-   "label": "Thanh toán"
+   "label": "Payment"
   },
   {
    "fieldname": "bank_account",
    "fieldtype": "Data",
-   "label": "Số tài khoản",
+   "label": "Bank Account No",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "fieldname": "bank_name",
    "fieldtype": "Data",
-   "label": "Ngân hàng",
+   "label": "Bank",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "default": "CK",
    "fieldname": "payment_method",
    "fieldtype": "Select",
-   "label": "Hình thức thanh toán",
+   "label": "Payment Method",
    "options": "TM\nCK\nTM/CK",
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
@@ -414,7 +414,7 @@
    "default": "VND",
    "fieldname": "currency",
    "fieldtype": "Link",
-   "label": "Loại tiền",
+   "label": "Currency",
    "options": "Currency",
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
@@ -423,49 +423,49 @@
    "default": "1",
    "fieldname": "exchange_rate",
    "fieldtype": "Float",
-   "label": "Tỷ giá",
+   "label": "Exchange Rate",
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
   },
   {
    "fieldname": "lines_section",
    "fieldtype": "Section Break",
-   "label": "Hàng hóa, dịch vụ"
+   "label": "Goods and Services"
   },
   {
-   "description": "Tính chất: 1 = Hàng hóa / dịch vụ · 2 = Khuyến mại · 3 = Chiết khấu · 4 = Ghi chú · 5 = Hàng đặc trưng. Dòng 1, 3, 5 cộng vào Tiền hàng và Tiền thuế; dòng 2 chỉ vào ô Tiền khuyến mại; dòng 4 không cộng gì. Dòng chiết khấu nhập số âm. Thành tiền và Tiền thuế do hệ thống tự tính từ Số lượng, Đơn giá, Chiết khấu, Thuế suất.",
+   "description": "Line type: 1 = Goods / services · 2 = Promotion · 3 = Discount · 4 = Note line · 5 = Special goods. Lines of type 1, 3 and 5 add to Goods Amount and VAT Amount; type 2 lines go only to the Promotion Amount field; type 4 lines add nothing. Enter discount lines as negative numbers. Amount and VAT Amount are calculated by the system from Qty, Unit Price, Discount and Tax Rate.",
    "fieldname": "lines",
    "fieldtype": "Table",
-   "label": "Dòng hàng",
+   "label": "Item Rows",
    "options": "Fast EInvoice Line",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "fieldname": "totals_section",
    "fieldtype": "Section Break",
-   "label": "Tổng hợp"
+   "label": "Totals"
   },
   {
    "default": "0",
-   "description": "Chỉ dùng khi số công thức tính ra không dùng được (ví dụ chốt số theo biên bản với Fast). Bật lên là chứng từ NGỪNG tự tính và các ô tổng hợp mở ra cho gõ tay.",
+   "description": "Use only when the calculated figures cannot be used (for example, figures agreed in a record with Fast). When enabled, the document STOPS calculating automatically and the totals fields open for manual entry.",
    "fieldname": "totals_manual_override",
    "fieldtype": "Check",
-   "label": "Ghi đè số tổng hợp bằng tay",
+   "label": "Manually Override Totals",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "depends_on": "eval:doc.totals_manual_override",
-   "description": "Bắt buộc — vì sao số trên chứng từ khác số công thức tính ra.",
+   "description": "Required — why the figures on the document differ from the calculated figures.",
    "fieldname": "override_reason",
    "fieldtype": "Small Text",
-   "label": "Lý do ghi đè",
+   "label": "Override Reason",
    "mandatory_depends_on": "eval:doc.totals_manual_override",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
   {
    "fieldname": "amount",
    "fieldtype": "Currency",
-   "label": "Tiền hàng (chưa thuế)",
+   "label": "Goods Amount (Before Tax)",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override"
@@ -473,7 +473,7 @@
   {
    "fieldname": "total_amount",
    "fieldtype": "Currency",
-   "label": "Tổng thanh toán",
+   "label": "Total Payable",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override"
@@ -486,7 +486,7 @@
    "default": "10",
    "fieldname": "tax_rate",
    "fieldtype": "Select",
-   "label": "Thuế suất",
+   "label": "Tax Rate",
    "options": "0\n5\n8\n10\n-1\n-2\n-8\n-9",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override",
    "reqd": 1
@@ -494,7 +494,7 @@
   {
    "fieldname": "tax_amount",
    "fieldtype": "Currency",
-   "label": "Tiền thuế GTGT",
+   "label": "VAT Amount",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override"
@@ -506,7 +506,7 @@
   {
    "fieldname": "tax_amount_free",
    "fieldtype": "Currency",
-   "label": "Tiền thuế: không chịu thuế",
+   "label": "VAT Amount: Non-Taxable",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override"
@@ -514,7 +514,7 @@
   {
    "fieldname": "tax_amount_0",
    "fieldtype": "Currency",
-   "label": "Tiền thuế: 0%",
+   "label": "VAT Amount: 0%",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override"
@@ -522,7 +522,7 @@
   {
    "fieldname": "tax_amount_5",
    "fieldtype": "Currency",
-   "label": "Tiền thuế: 5%",
+   "label": "VAT Amount: 5%",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override"
@@ -530,7 +530,7 @@
   {
    "fieldname": "tax_amount_10",
    "fieldtype": "Currency",
-   "label": "Tiền thuế: 10%",
+   "label": "VAT Amount: 10%",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override"
@@ -539,12 +539,12 @@
    "collapsible": 1,
    "fieldname": "deduction_section",
    "fieldtype": "Section Break",
-   "label": "Chiết khấu & giảm trừ"
+   "label": "Discounts & Deductions"
   },
   {
    "fieldname": "discount_amount",
    "fieldtype": "Currency",
-   "label": "Tiền chiết khấu",
+   "label": "Discount Amount",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override"
@@ -552,7 +552,7 @@
   {
    "fieldname": "promotion_amount",
    "fieldtype": "Currency",
-   "label": "Tiền khuyến mại",
+   "label": "Promotion Amount",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override"
@@ -564,7 +564,7 @@
   {
    "fieldname": "deduction_amount",
    "fieldtype": "Currency",
-   "label": "Giảm trừ không chịu thuế",
+   "label": "Non-Taxable Deduction",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked"
@@ -572,7 +572,7 @@
   {
    "fieldname": "deduction_amount_other",
    "fieldtype": "Currency",
-   "label": "Giảm trừ khác",
+   "label": "Other Deduction",
    "options": "currency",
    "precision": "0",
    "read_only_depends_on": "eval:doc.is_edit_locked"
@@ -582,10 +582,10 @@
    "fieldtype": "Section Break"
   },
   {
-   "description": "Hệ thống tự sinh theo loại tiền; sai từ khóa loại tiền là lỗi 152.",
+   "description": "Generated by the system based on the currency; a wrong currency keyword causes error 152.",
    "fieldname": "amount_in_words",
    "fieldtype": "Data",
-   "label": "Số tiền bằng chữ",
+   "label": "Amount in Words",
    "read_only_depends_on": "eval:doc.is_edit_locked || !doc.totals_manual_override",
    "reqd": 1
   },
@@ -596,17 +596,17 @@
   {
    "fieldname": "human_name",
    "fieldtype": "Data",
-   "label": "Người phát hành",
+   "label": "Issuer",
    "length": 128,
    "read_only_depends_on": "eval:doc.is_edit_locked",
    "reqd": 1
   },
   {
    "default": "1",
-   "description": "1 = cột tiền chi tiết đã trừ chiết khấu.",
+   "description": "1 = the line amount column is net of discount.",
    "fieldname": "release_type",
    "fieldtype": "Select",
-   "label": "Kiểu cột tiền",
+   "label": "Amount Column Type",
    "options": "1",
    "read_only_depends_on": "eval:doc.is_edit_locked"
   },
@@ -614,7 +614,7 @@
    "collapsible": 1,
    "fieldname": "external_section",
    "fieldtype": "Section Break",
-   "label": "Trường mở rộng"
+   "label": "Extended Fields"
   },
   {
    "fieldname": "external_1",
@@ -662,33 +662,33 @@
   {
    "fieldname": "approval_section",
    "fieldtype": "Section Break",
-   "label": "Quy trình duyệt của khách hàng"
+   "label": "Customer Approval Process"
   },
   {
    "fieldname": "draft_pdf",
    "fieldtype": "Attach",
-   "label": "File PDF nháp",
+   "label": "Draft PDF File",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "draft_pdf_time",
    "fieldtype": "Datetime",
-   "label": "Thời điểm tạo nháp",
+   "label": "Draft Created On",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "draft_sent_to",
    "fieldtype": "Data",
-   "label": "Đã gửi nháp tới",
+   "label": "Draft Sent To",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "draft_sent_time",
    "fieldtype": "Datetime",
-   "label": "Thời điểm gửi nháp",
+   "label": "Draft Sent On",
    "read_only": 1,
    "no_copy": 1
   },
@@ -696,7 +696,7 @@
    "default": "0",
    "fieldname": "draft_send_count",
    "fieldtype": "Int",
-   "label": "Số lần gửi nháp",
+   "label": "Draft Send Count",
    "read_only": 1,
    "no_copy": 1
   },
@@ -705,33 +705,33 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Lịch sử phản hồi, ghi nối tiếp — không ghi đè.",
+   "description": "Feedback history, appended — never overwritten.",
    "fieldname": "customer_feedback",
    "fieldtype": "Text",
-   "label": "Ý kiến khách hàng",
+   "label": "Customer Feedback",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "customer_approved_by",
    "fieldtype": "Data",
-   "label": "Người xác nhận khách duyệt",
+   "label": "Customer Approval Confirmed By",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "customer_approved_time",
    "fieldtype": "Datetime",
-   "label": "Thời điểm khách duyệt",
+   "label": "Customer Approved On",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "default": "0",
-   "description": "Tăng mỗi lần quay về trạng thái Nháp từ 02/03/04.",
+   "description": "Increases each time the status returns to Draft from 02/03/04.",
    "fieldname": "revision_count",
    "fieldtype": "Int",
-   "label": "Số lần sửa",
+   "label": "Revision Count",
    "read_only": 1,
    "no_copy": 1
   },
@@ -739,42 +739,42 @@
    "depends_on": "eval:doc.fast_key_search || doc.fast_invoice_no",
    "fieldname": "result_section",
    "fieldtype": "Section Break",
-   "label": "Kết quả từ Fast"
+   "label": "Result from Fast"
   },
   {
    "fieldname": "fast_key_search",
    "fieldtype": "Data",
-   "label": "keySearch (khóa API, không phải mã tra cứu)",
+   "label": "keySearch (API Key, Not the Lookup Code)",
    "read_only": 1,
    "no_copy": 1,
-   "description": "Khóa kỹ thuật Fast trả về để gọi API (tải PDF…). Mã khách nhập trên trang tra cứu là trường “Mã tra cứu in trên hóa đơn”."
+   "description": "Technical key returned by Fast for API calls (downloading the PDF…). The code customers enter on the lookup page is the “Lookup Code Printed on Invoice” field."
   },
   {
    "fieldname": "fast_invoice_no",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Số hóa đơn",
+   "label": "Invoice No",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "fast_pattern",
    "fieldtype": "Data",
-   "label": "Mẫu số",
+   "label": "Invoice Template Code",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "fast_serial",
    "fieldtype": "Data",
-   "label": "Ký hiệu",
+   "label": "Invoice Series",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "fast_signed_date",
    "fieldtype": "Date",
-   "label": "Ngày phát hành",
+   "label": "Issue Date",
    "read_only": 1,
    "no_copy": 1
   },
@@ -785,7 +785,7 @@
   {
    "fieldname": "issued_by",
    "fieldtype": "Link",
-   "label": "Người phát hành",
+   "label": "Issued By",
    "options": "User",
    "read_only": 1,
    "no_copy": 1
@@ -793,53 +793,53 @@
   {
    "fieldname": "issued_time",
    "fieldtype": "Datetime",
-   "label": "Thời điểm phát hành",
+   "label": "Issued On",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "official_pdf",
    "fieldtype": "Attach",
-   "label": "PDF chính thức",
+   "label": "Official PDF",
    "read_only": 1,
    "no_copy": 1
   },
   {
-   "description": "Link công khai tới PDF chính thức — gửi cho khách xem, ai có link đều mở được. Có sau khi PDF tải về (khoảng 1 phút sau phát hành).",
+   "description": "Public link to the official PDF — send it to the customer to view; anyone with the link can open it. Available after the PDF is downloaded (about 1 minute after issue).",
    "fieldname": "public_pdf_url",
    "fieldtype": "Data",
-   "label": "Link xem hóa đơn",
+   "label": "Invoice View Link",
    "options": "URL",
    "read_only": 1,
    "no_copy": 1
   },
   {
-   "description": "Hệ thống tự đọc từ PDF chính thức; không đọc được thì chép tay từ PDF.",
+   "description": "Read automatically from the official PDF; if that fails, copy it from the PDF by hand.",
    "fieldname": "fast_lookup_code",
    "fieldtype": "Data",
-   "label": "Mã tra cứu in trên hóa đơn",
+   "label": "Lookup Code Printed on Invoice",
    "no_copy": 1
   },
   {
-   "description": "Hệ thống tự đọc từ PDF chính thức; không đọc được thì chép tay từ PDF.",
+   "description": "Read automatically from the official PDF; if that fails, copy it from the PDF by hand.",
    "fieldname": "fast_lookup_url",
    "fieldtype": "Data",
-   "label": "Trang tra cứu",
+   "label": "Lookup Page",
    "no_copy": 1,
    "options": "URL"
   },
   {
    "depends_on": "eval:doc.fast_invoice_no",
-   "description": "Không bắt buộc. API Fast chưa có lệnh tải XML; khách tự tải XML trên trang tra cứu. Đã đính ở đây thì email gửi khách kèm theo.",
+   "description": "Optional. The Fast API has no command to download the XML yet; customers download the XML themselves from the lookup page. If attached here, it is included in the email sent to the customer.",
    "fieldname": "official_xml",
    "fieldtype": "Attach",
-   "label": "XML hóa đơn",
+   "label": "Invoice XML",
    "no_copy": 1
   },
   {
    "fieldname": "converted_pdf",
    "fieldtype": "Attach",
-   "label": "PDF chuyển đổi",
+   "label": "Converted PDF",
    "read_only": 1,
    "no_copy": 1
   },
@@ -847,12 +847,12 @@
    "collapsible": 1,
    "fieldname": "delivery_section",
    "fieldtype": "Section Break",
-   "label": "Gửi hóa đơn cho khách"
+   "label": "Send Invoice to Customer"
   },
   {
    "fieldname": "invoice_sent_to",
    "fieldtype": "Data",
-   "label": "Đã gửi hóa đơn tới",
+   "label": "Invoice Sent To",
    "read_only": 1,
    "no_copy": 1
   },
@@ -863,7 +863,7 @@
   {
    "fieldname": "invoice_sent_time",
    "fieldtype": "Datetime",
-   "label": "Thời điểm gửi",
+   "label": "Sent On",
    "read_only": 1,
    "no_copy": 1
   },
@@ -871,7 +871,7 @@
    "default": "0",
    "fieldname": "invoice_send_count",
    "fieldtype": "Int",
-   "label": "Số lần gửi",
+   "label": "Send Count",
    "read_only": 1,
    "no_copy": 1
   },
@@ -880,21 +880,21 @@
    "fieldname": "auto_send_stopped",
    "fieldtype": "Check",
    "hidden": 1,
-   "label": "Đã thôi tự gửi",
+   "label": "Auto-Send Stopped",
    "no_copy": 1,
    "read_only": 1,
-   "description": "Hệ thống đã thôi tự gửi hóa đơn này (không đọc được mã tra cứu, chờ mã CQT quá lâu hoặc gửi lỗi nhiều lần) — gửi tay bằng nút Gửi hóa đơn cho khách."
+   "description": "The system has stopped auto-sending this invoice (lookup code could not be read, waited too long for the tax authority code, or sending failed repeatedly) — send it manually with the Send Invoice to Customer button."
   },
   {
    "fieldname": "tax_section",
    "fieldtype": "Section Break",
-   "label": "Cơ quan Thuế"
+   "label": "Tax Authority"
   },
   {
    "fieldname": "tax_status",
    "fieldtype": "Select",
    "in_standard_filter": 1,
-   "label": "Trạng thái CQT",
+   "label": "Tax Authority Status",
    "options": "\nChờ CQT\n3 - Chấp nhận\n4 - Từ chối",
    "read_only": 1,
    "no_copy": 1
@@ -902,7 +902,7 @@
   {
    "fieldname": "tax_verification_code",
    "fieldtype": "Data",
-   "label": "Mã CQT cấp",
+   "label": "Tax Authority Code",
    "read_only": 1,
    "no_copy": 1
   },
@@ -913,14 +913,14 @@
   {
    "fieldname": "tax_feedback",
    "fieldtype": "Small Text",
-   "label": "Phản hồi CQT",
+   "label": "Tax Authority Response",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "tax_checked_time",
    "fieldtype": "Datetime",
-   "label": "Lần kiểm tra CQT gần nhất",
+   "label": "Last Tax Authority Check",
    "read_only": 1,
    "no_copy": 1
   },
@@ -928,19 +928,19 @@
    "depends_on": "eval:doc.error_code || doc.cancel_reason",
    "fieldname": "error_section",
    "fieldtype": "Section Break",
-   "label": "Lỗi & hủy"
+   "label": "Errors & Cancellation"
   },
   {
    "fieldname": "error_code",
    "fieldtype": "Data",
-   "label": "Mã lỗi",
+   "label": "Error Code",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "error_message",
    "fieldtype": "Small Text",
-   "label": "Thông báo lỗi",
+   "label": "Error Message",
    "read_only": 1,
    "no_copy": 1
   },
@@ -951,14 +951,14 @@
   {
    "fieldname": "cancel_reason",
    "fieldtype": "Small Text",
-   "label": "Lý do hủy nội bộ",
+   "label": "Internal Cancellation Reason",
    "read_only": 1,
    "no_copy": 1
   },
   {
    "fieldname": "cancelled_time",
    "fieldtype": "Datetime",
-   "label": "Thời điểm hủy",
+   "label": "Cancelled On",
    "read_only": 1,
    "no_copy": 1
   }

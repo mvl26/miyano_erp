@@ -134,12 +134,12 @@ class TestKiemTraDoDai(FrappeTestCase):
 		tự rồi thử lại, mà số lô cắt bớt là số lô SAI dán lên hàng.
 		"""
 		try:
-			kiem_tra_do_dai("A" * 20, "lô")
+			kiem_tra_do_dai("A" * 20, "batch")
 		except frappe.ValidationError as e:
 			cau = str(e)
-			self.assertIn("20 ký tự", cau)  # đang có
-			self.assertIn("13 ký tự", cau)  # được tối đa
-			self.assertIn("không in được", cau)
+			self.assertIn("20 characters", cau)  # đang có
+			self.assertIn("13 characters", cau)  # được tối đa
+			self.assertIn("cannot be printed", cau)
 		else:
 			self.fail("phải throw")
 
@@ -182,8 +182,8 @@ class TestKiemSoLoKhiNhap(FrappeTestCase):
 
 		kq = kiem_so_lo("240311(9A-12 21G)")
 		self.assertEqual(kq["so_ky_tu"], 17)
-		self.assertIn("13 ký tự nếu có chữ", kq["loi"])
-		self.assertIn("không in được", kq["loi"])
+		self.assertIn("13 characters if it contains letters", kq["loi"])
+		self.assertIn("cannot be printed", kq["loi"])
 
 	def test_vua_gioi_han_thi_khong_bao(self):
 		from miyano_erp.warehouse_operations.vitri.ma_vach import kiem_so_lo
@@ -212,7 +212,7 @@ class TestKiemSoLoKhiNhap(FrappeTestCase):
 
 		cau = kiem_so_lo("240311(9A-12 21G)")["loi"]
 		with self.assertRaises(frappe.ValidationError) as ctx:
-			kiem_tra_do_dai("240311(9A-12 21G)", "lô")
+			kiem_tra_do_dai("240311(9A-12 21G)", "batch")
 		self.assertEqual(str(ctx.exception), cau)
 
 

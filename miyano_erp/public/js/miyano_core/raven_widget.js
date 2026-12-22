@@ -85,8 +85,8 @@
 				<div id="mvl-raven-head">
 					<span>Raven Chat</span>
 					<span class="acts">
-						<button type="button" data-act="expand" title="${__("Mở toàn trang")}">&#8599;</button>
-						<button type="button" data-act="close" title="${__("Đóng")} (Esc)">&#10005;</button>
+						<button type="button" data-act="expand" title="${__("Open Full Page")}">&#8599;</button>
+						<button type="button" data-act="close" title="${__("Close")} (Esc)">&#10005;</button>
 					</span>
 				</div>
 				<iframe id="mvl-raven-frame" title="Raven Chat"></iframe>
@@ -120,7 +120,7 @@
 		frappe.ui.keys.add_shortcut({
 			shortcut: SHORTCUT,
 			action: () => open(!is_open()),
-			description: __("Mở/đóng Raven Chat"),
+			description: __("Toggle Raven Chat"),
 			ignore_inputs: true,
 		});
 

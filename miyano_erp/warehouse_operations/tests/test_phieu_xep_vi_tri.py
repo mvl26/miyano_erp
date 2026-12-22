@@ -168,7 +168,7 @@ class TestPhepKiemCoBan(_BoKiemOTem, FrappeTestCase):
 		thì K10 ("lô không thuộc mặt hàng") nổ thay và bài vẫn xanh — xanh vì
 		một lý do hoàn toàn khác với thứ nó mang tên.
 		"""
-		with self.assertRaisesRegex(frappe.ValidationError, "không quản lý lô"):
+		with self.assertRaisesRegex(frappe.ValidationError, "not batch-tracked"):
 			_phieu(self._dong(vat_tu=self.vt_khong_lo)).insert(ignore_permissions=True)
 
 	def test_lo_khong_thuoc_mat_hang_bi_tu_choi(self):
@@ -197,7 +197,7 @@ class TestPhepKiemCoBan(_BoKiemOTem, FrappeTestCase):
 				"so_luong": 5,
 			}
 		]
-		with self.assertRaisesRegex(frappe.ValidationError, "chưa bật quản lý vị trí"):
+		with self.assertRaisesRegex(frappe.ValidationError, "Location management is not enabled"):
 			_phieu(dong, kho=khac).insert(ignore_permissions=True)
 
 	def test_phieu_hop_le_luu_va_duyet_duoc(self):
@@ -415,7 +415,7 @@ class TestNhanhNgungDung(_BoKiemOTem, FrappeTestCase):
 	def test_xep_vao_o_dang_tat_bi_chan(self):
 		frappe.db.set_value("Storage Location", self.b, "disabled", 1)
 		_nap(self.a, self.vt, self.lo, 20)
-		with self.assertRaisesRegex(frappe.ValidationError, "Ngừng dùng"):
+		with self.assertRaisesRegex(frappe.ValidationError, "Disabled"):
 			self._p(self.a, self.b).insert(ignore_permissions=True)
 
 	def test_xep_vao_o_duoi_nhanh_da_tat_cung_bi_chan(self):
@@ -428,7 +428,7 @@ class TestNhanhNgungDung(_BoKiemOTem, FrappeTestCase):
 		_nap(self.a, self.vt, self.lo, 20)
 		# Dùng b2 chứ không dùng b: b là ô mà bài khác tắt trực tiếp, nên nếu
 		# lỡ còn sót cờ thì bài này lại xanh vì lý do khác.
-		with self.assertRaisesRegex(frappe.ValidationError, "Ngừng dùng"):
+		with self.assertRaisesRegex(frappe.ValidationError, "Disabled"):
 			self._p(self.a, self.b2).insert(ignore_permissions=True)
 
 	def test_lay_RA_khoi_o_dang_tat_van_duoc(self):
@@ -774,5 +774,5 @@ class TestLayHangChuaXep(_BoKiemOTem, FrappeTestCase):
 		# còn rơi sang ô khác (ô `d` mà `goi_y_o` tính ra) — để trống và nói phải
 		# đổi ô trên tem, in lại tem. Cờ `tem_hong` vẫn đúng như trước.
 		self.assertIsNone(dong[v_hong]["den_o"], "tem hỏng: không được tự xếp sang ô khác ô trên tem")
-		self.assertIn("Đổi ô trên tem", dong[v_hong]["ly_do_goi_y"])
+		self.assertIn("Change Label Bin", dong[v_hong]["ly_do_goi_y"])
 		self.assertTrue(dong[v_hong]["tem_hong"], "tem của lô này đã không dùng được nữa")

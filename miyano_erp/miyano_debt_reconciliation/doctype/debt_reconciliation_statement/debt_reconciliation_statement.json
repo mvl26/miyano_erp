@@ -72,7 +72,7 @@
    "fieldname": "company",
    "fieldtype": "Link",
    "in_standard_filter": 1,
-   "label": "Công ty",
+   "label": "Company",
    "options": "Company",
    "remember_last_selected_value": 1,
    "reqd": 1
@@ -82,7 +82,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Loại đối tác",
+   "label": "Party Type",
    "options": "Supplier\nCustomer",
    "reqd": 1
   },
@@ -90,7 +90,7 @@
    "fieldname": "party",
    "fieldtype": "Dynamic Link",
    "in_standard_filter": 1,
-   "label": "Đối tác",
+   "label": "Party",
    "options": "party_type",
    "reqd": 1,
    "search_index": 1
@@ -100,7 +100,7 @@
    "fieldtype": "Data",
    "in_global_search": 1,
    "in_list_view": 1,
-   "label": "Tên đối tác",
+   "label": "Party Name",
    "read_only": 1
   },
   {
@@ -112,21 +112,21 @@
    "fieldname": "from_date",
    "fieldtype": "Date",
    "in_list_view": 1,
-   "label": "Kỳ từ ngày",
+   "label": "Period From",
    "reqd": 1,
    "search_index": 1
   },
   {
    "fieldname": "to_date",
    "fieldtype": "Date",
-   "label": "Kỳ đến ngày",
+   "label": "Period To",
    "reqd": 1
   },
   {
    "default": "Today",
    "fieldname": "posting_date",
    "fieldtype": "Date",
-   "label": "Ngày lập",
+   "label": "Posting Date",
    "reqd": 1
   },
   {
@@ -135,10 +135,10 @@
    "label": ""
   },
   {
-   "description": "In ở ô \"Số:\" trên bản giấy — không phải ID bản ghi, các biên bản cùng tháng cùng số (D17)",
+   "description": "Printed in the \"No.:\" box on the paper copy — not the record ID; statements of the same month share the same number (D17)",
    "fieldname": "statement_no",
    "fieldtype": "Data",
-   "label": "Số biên bản",
+   "label": "Statement No",
    "read_only": 1
   },
   {
@@ -148,7 +148,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Trạng thái",
+   "label": "Status",
    "no_copy": 1,
    "options": "Nháp\nĐã duyệt\nĐã gửi\nLỗi gửi\nĐã đối soát khớp\nChênh lệch\nĐã xác nhận\nĐã hủy",
    "read_only": 1,
@@ -159,20 +159,20 @@
    "fieldname": "creation_source",
    "fieldtype": "Select",
    "in_standard_filter": 1,
-   "label": "Nguồn tạo",
+   "label": "Creation Source",
    "options": "Thủ công\nTự động",
    "read_only": 1
   },
   {
    "fieldname": "response_deadline",
    "fieldtype": "Date",
-   "label": "Hạn phản hồi & nhận bản ký",
+   "label": "Response & Signed Copy Deadline",
    "read_only": 1
   },
   {
    "fieldname": "amended_from",
    "fieldtype": "Link",
-   "label": "Sửa đổi từ",
+   "label": "Amended From",
    "no_copy": 1,
    "options": "Debt Reconciliation Statement",
    "print_hide": 1,
@@ -181,40 +181,40 @@
   {
    "fieldname": "section_party",
    "fieldtype": "Section Break",
-   "label": "Đối tác & căn cứ"
+   "label": "Party & Basis"
   },
   {
    "fieldname": "party_tax_id",
    "fieldtype": "Data",
-   "label": "MST đối tác",
+   "label": "Party Tax ID",
    "read_only": 1
   },
   {
    "fieldname": "party_address",
    "fieldtype": "Small Text",
-   "label": "Địa chỉ đối tác",
+   "label": "Party Address",
    "read_only": 1
   },
   {
    "fieldname": "party_phone",
    "fieldtype": "Data",
-   "label": "Điện thoại đối tác",
+   "label": "Party Phone",
    "read_only": 1
   },
   {
    "fieldname": "party_representative",
    "fieldtype": "Data",
-   "label": "Đại diện đối tác"
+   "label": "Party Representative"
   },
   {
    "fieldname": "party_representative_title",
    "fieldtype": "Data",
-   "label": "Chức vụ đại diện đối tác"
+   "label": "Party Representative Job Title"
   },
   {
    "fieldname": "reconciliation_email",
    "fieldtype": "Data",
-   "label": "Email gửi đối chiếu",
+   "label": "Reconciliation Email",
    "options": "Email"
   },
   {
@@ -225,49 +225,49 @@
   {
    "fieldname": "framework_contract_no",
    "fieldtype": "Data",
-   "label": "Số HĐ nguyên tắc"
+   "label": "Master Agreement No"
   },
   {
    "fieldname": "framework_contract_date",
    "fieldtype": "Date",
-   "label": "Ngày HĐ nguyên tắc"
+   "label": "Master Agreement Date"
   },
   {
    "fieldname": "company_representative",
    "fieldtype": "Data",
-   "label": "Đại diện Miyano",
+   "label": "Miyano Representative",
    "reqd": 1
   },
   {
    "fieldname": "company_representative_title",
    "fieldtype": "Data",
-   "label": "Chức vụ đại diện Miyano"
+   "label": "Miyano Representative Job Title"
   },
   {
    "fieldname": "missing_party_warning",
    "fieldtype": "Small Text",
-   "label": "Cảnh báo",
+   "label": "Warning",
    "read_only": 1
   },
   {
-   "description": "Số liệu lấy từ GL Entry bằng nút \"Lấy số liệu từ sổ\"; mọi số là số dương, chiều dư ghi riêng (D9)",
+   "description": "Figures are fetched from GL Entry with the \"Fetch Figures from Ledger\" button; all amounts are positive and the balance side is recorded separately (D9)",
    "fieldname": "section_figures",
    "fieldtype": "Section Break",
-   "label": "Số liệu"
+   "label": "Figures"
   },
   {
    "fieldname": "opening_principal",
    "fieldtype": "Currency",
-   "label": "Dư đầu kỳ — gốc",
+   "label": "Opening Balance — Principal",
    "options": "Company:company:default_currency",
    "precision": "0",
    "read_only": 1
   },
   {
-   "description": "Nhập tay; chỉ khi dư đầu kỳ ở chiều còn nợ (D12)",
+   "description": "Entered manually; only when the opening balance shows an amount still owed (D12)",
    "fieldname": "opening_interest",
    "fieldtype": "Currency",
-   "label": "Dư đầu kỳ — lãi quá hạn",
+   "label": "Opening Balance — Overdue Interest",
    "non_negative": 1,
    "options": "Company:company:default_currency",
    "precision": "0"
@@ -276,7 +276,7 @@
    "default": "Bằng 0",
    "fieldname": "opening_direction",
    "fieldtype": "Select",
-   "label": "Chiều dư đầu kỳ",
+   "label": "Opening Balance Side",
    "options": "Dư Nợ\nDư Có\nBằng 0",
    "read_only": 1
   },
@@ -288,7 +288,7 @@
   {
    "fieldname": "debit_in_period",
    "fieldtype": "Currency",
-   "label": "Phát sinh Nợ — gốc",
+   "label": "Debit Movement — Principal",
    "options": "Company:company:default_currency",
    "precision": "0",
    "read_only": 1
@@ -296,16 +296,16 @@
   {
    "fieldname": "credit_in_period",
    "fieldtype": "Currency",
-   "label": "Phát sinh Có — gốc",
+   "label": "Credit Movement — Principal",
    "options": "Company:company:default_currency",
    "precision": "0",
    "read_only": 1
   },
   {
-   "description": "Nhập tay; NCC cộng vào Phát sinh Có, KH cộng vào Phát sinh Nợ (D18)",
+   "description": "Entered manually; for suppliers it is added to Credit Movement, for customers to Debit Movement (D18)",
    "fieldname": "interest_in_period",
    "fieldtype": "Currency",
-   "label": "Lãi quá hạn phát sinh",
+   "label": "Overdue Interest in Period",
    "non_negative": 1,
    "options": "Company:company:default_currency",
    "precision": "0"
@@ -319,7 +319,7 @@
    "fieldname": "closing_balance",
    "fieldtype": "Currency",
    "in_list_view": 1,
-   "label": "Dư cuối kỳ",
+   "label": "Period-End Balance",
    "options": "Company:company:default_currency",
    "precision": "0",
    "read_only": 1
@@ -329,20 +329,20 @@
    "fieldname": "balance_direction",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Chiều dư cuối kỳ",
+   "label": "Closing Balance Side",
    "options": "Dư Nợ\nDư Có\nBằng 0",
    "read_only": 1
   },
   {
    "fieldname": "figures_fetched_on",
    "fieldtype": "Datetime",
-   "label": "Thời điểm lấy số liệu",
+   "label": "Figures Fetched On",
    "read_only": 1
   },
   {
    "fieldname": "amount_in_words",
    "fieldtype": "Small Text",
-   "label": "Số tiền bằng chữ",
+   "label": "Amount in Words",
    "read_only": 1
   },
   {
@@ -350,13 +350,13 @@
    "depends_on": "eval:doc.docstatus>0",
    "fieldname": "section_send",
    "fieldtype": "Section Break",
-   "label": "Gửi"
+   "label": "Sending"
   },
   {
    "allow_on_submit": 1,
    "fieldname": "sent_on",
    "fieldtype": "Datetime",
-   "label": "Thời điểm gửi",
+   "label": "Sent On",
    "no_copy": 1,
    "read_only": 1
   },
@@ -364,7 +364,7 @@
    "allow_on_submit": 1,
    "fieldname": "sent_pdf",
    "fieldtype": "Attach",
-   "label": "PDF đã gửi",
+   "label": "Sent PDF",
    "no_copy": 1,
    "read_only": 1
   },
@@ -387,7 +387,7 @@
    "allow_on_submit": 1,
    "fieldname": "send_error",
    "fieldtype": "Small Text",
-   "label": "Lỗi gửi",
+   "label": "Send Error",
    "no_copy": 1,
    "read_only": 1
   },
@@ -396,14 +396,14 @@
    "depends_on": "eval:doc.docstatus>0",
    "fieldname": "section_confirm",
    "fieldtype": "Section Break",
-   "label": "Xác nhận"
+   "label": "Confirmation"
   },
   {
    "allow_on_submit": 1,
    "default": "Chưa phản hồi",
    "fieldname": "partner_response",
    "fieldtype": "Select",
-   "label": "Phản hồi đối soát",
+   "label": "Reconciliation Response",
    "no_copy": 1,
    "options": "Chưa phản hồi\nKhớp\nChưa khớp",
    "read_only": 1
@@ -412,7 +412,7 @@
    "allow_on_submit": 1,
    "fieldname": "responded_on",
    "fieldtype": "Date",
-   "label": "Ngày phản hồi",
+   "label": "Response Date",
    "no_copy": 1,
    "read_only": 1
   },
@@ -421,7 +421,7 @@
    "default": "Thủ công",
    "fieldname": "confirmed_via",
    "fieldtype": "Select",
-   "label": "Kênh xác nhận",
+   "label": "Confirmation Channel",
    "no_copy": 1,
    "options": "Thủ công\nPortal",
    "read_only": 1
@@ -435,7 +435,7 @@
    "allow_on_submit": 1,
    "fieldname": "confirmation_method",
    "fieldtype": "Select",
-   "label": "Cách xác nhận",
+   "label": "Confirmation Method",
    "no_copy": 1,
    "options": "\nC1 - Bản cứng\nC2 - Ký điện tử",
    "read_only": 1
@@ -444,7 +444,7 @@
    "allow_on_submit": 1,
    "fieldname": "signed_copy",
    "fieldtype": "Attach",
-   "label": "Bản xác nhận có ký",
+   "label": "Signed Confirmation Copy",
    "no_copy": 1,
    "read_only": 1
   },
@@ -452,7 +452,7 @@
    "allow_on_submit": 1,
    "fieldname": "confirmed_on",
    "fieldtype": "Date",
-   "label": "Ngày xác nhận",
+   "label": "Confirmation Date",
    "no_copy": 1,
    "read_only": 1
   },
@@ -461,13 +461,13 @@
    "depends_on": "eval:doc.dispute_note || doc.status=='Chênh lệch'",
    "fieldname": "section_dispute",
    "fieldtype": "Section Break",
-   "label": "Chênh lệch"
+   "label": "Discrepancy"
   },
   {
    "allow_on_submit": 1,
    "fieldname": "dispute_amount",
    "fieldtype": "Currency",
-   "label": "Số theo đối tác",
+   "label": "Party's Amount",
    "no_copy": 1,
    "options": "Company:company:default_currency",
    "precision": "0",
@@ -477,7 +477,7 @@
    "allow_on_submit": 1,
    "fieldname": "dispute_note",
    "fieldtype": "Small Text",
-   "label": "Diễn giải chênh lệch",
+   "label": "Difference Explanation",
    "no_copy": 1,
    "read_only": 1
   },
@@ -490,7 +490,7 @@
    "allow_on_submit": 1,
    "fieldname": "dispute_resolution",
    "fieldtype": "Small Text",
-   "label": "Kết quả xử lý",
+   "label": "Resolution",
    "no_copy": 1
   }
  ],

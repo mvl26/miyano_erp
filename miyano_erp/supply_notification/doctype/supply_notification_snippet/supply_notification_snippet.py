@@ -21,7 +21,7 @@ class SupplyNotificationSnippet(Document):
 	def validate(self):
 		from miyano_erp.supply_notification import context
 
-		context.validate_syntax(self.content, _("Nội dung mẫu"))
+		context.validate_syntax(self.content, _("Snippet Content"))
 
 	def on_update(self):
 		from miyano_erp.supply_notification import registry
@@ -34,9 +34,9 @@ class SupplyNotificationSnippet(Document):
 		used_by = points_using(self.name)
 		if used_by:
 			frappe.throw(
-				_("Mẫu đang được dùng ở các điểm: {0}. Hãy gỡ khỏi các điểm đó trước khi xoá.").format(
-					", ".join(used_by)
-				)
+				_(
+					"The snippet is used in these points: {0}. Remove it from those points before deleting."
+				).format(", ".join(used_by))
 			)
 		registry.clear_cache()
 

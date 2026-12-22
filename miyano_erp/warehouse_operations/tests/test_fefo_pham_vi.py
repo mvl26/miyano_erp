@@ -148,7 +148,7 @@ class TestTatNutChaThiTatCaNhanh(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			chon_o_xuat(KHO, self.item, None, 5)
 		loi = str(ctx.exception)
-		self.assertIn("ngừng dùng", loi.lower())
+		self.assertIn("disabled bins", loi.lower())
 		self.assertIn("9Z18010101", loi, "phải nêu đích danh ô đang giữ hàng")
 		self.assertNotIn(
 			"9W18010101",
@@ -186,7 +186,7 @@ class TestTatNutChaThiTatCaNhanh(FrappeTestCase):
 		loi = str(ctx.exception)
 		self.assertIn("9Z18010101", loi, "tiền đề: ô lá (đang bật) vẫn bị liệt kê")
 		self.assertIn(
-			"nút cha",
+			"parent node",
 			loi.lower(),
 			"câu khuyên phải nói rõ có thể do một nút cha đang tắt, không thì người "
 			"đọc mở ô ra thấy nó vẫn bật rồi bế tắc",
@@ -287,7 +287,7 @@ class TestPhamViGioiHanTrongNhanh(FrappeTestCase):
 	def test_pham_vi_khong_ton_tai_bao_loi_tieng_viet(self):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			chon_o_xuat(KHO, self.item, None, 5, pham_vi="9Z9999")
-		self.assertIn("không tồn tại", str(ctx.exception).lower())
+		self.assertIn("does not exist", str(ctx.exception).lower())
 		self.assertNotIn("Traceback", str(ctx.exception))
 		self.assertNotIn("None", str(ctx.exception))
 
@@ -339,12 +339,12 @@ class TestPhamViApDungCaHaiTruyVan(FrappeTestCase):
 			"thông báo của một lệnh gọi chỉ xin xuất trong phạm vi khác",
 		)
 		self.assertNotIn(
-			"ngừng dùng",
+			"disabled",
 			loi.lower(),
 			"trong PHẠM VI được hỏi không có ô nào ngừng dùng giữ hàng — phải là "
 			"câu 'không đủ hàng' thông thường, không phải câu nhắc ô ngừng dùng",
 		)
-		self.assertIn("thiếu", loi.lower())
+		self.assertIn("short by", loi.lower())
 		self.assertIn(
 			"9Z1802",
 			loi,
@@ -352,7 +352,7 @@ class TestPhamViApDungCaHaiTruyVan(FrappeTestCase):
 			"không để người đọc hiểu nhầm 2/5 là số liệu toàn kho",
 		)
 		self.assertIn(
-			"phạm vi",
+			"scope",
 			loi.lower(),
 			"phải nói rõ đây là thiếu hàng TRONG PHẠM VI, không phải toàn kho",
 		)
@@ -380,7 +380,7 @@ class TestPhamViApDungCaHaiTruyVan(FrappeTestCase):
 				chon_o_xuat(KHO, item, None, 5, pham_vi="9T1802")
 			loi = str(ctx.exception)
 			self.assertIn(
-				"ngừng dùng",
+				"disabled bins",
 				loi.lower(),
 				"ô ngừng dùng giữ hàng NẰM TRONG phạm vi -> phải là câu 'ngừng dùng', "
 				"không phải câu 'không đủ hàng' chung chung",
@@ -392,7 +392,7 @@ class TestPhamViApDungCaHaiTruyVan(FrappeTestCase):
 				"đọc như toàn kho dù co/can đã bị lọc theo pham_vi",
 			)
 			self.assertIn(
-				"phạm vi",
+				"scope",
 				loi.lower(),
 				"phải nói rõ số liệu này chỉ tính TRONG phạm vi, không phải toàn kho",
 			)
@@ -440,6 +440,6 @@ class TestPhamViNgoaiCayKhongDuocGioiHanSai(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			chon_o_xuat(KHO, self.item, None, 4, pham_vi=self.trong_pham_vi)
 		loi = str(ctx.exception)
-		self.assertIn("cây vị trí", loi.lower())
+		self.assertIn("location tree", loi.lower())
 		self.assertNotIn("Traceback", loi)
 		self.assertNotIn("None", loi)

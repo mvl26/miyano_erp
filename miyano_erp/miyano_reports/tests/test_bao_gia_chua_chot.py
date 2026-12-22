@@ -42,6 +42,32 @@ COT_GOC = [
 	"Giá trị:Currency:140",
 	"Người lập:Link/User:160",
 ]
+# Script Report trả cột dạng dict: nhãn là chuỗi gốc tiếng Anh dịch lúc chạy (site test lang=en),
+# `fieldname` vẫn là scrub(nhãn tiếng Việt) của COT_GOC để cột đã lưu của người dùng còn khớp.
+NHAN_COT = [
+	"Quotation",
+	"Customer",
+	"Counterparty",
+	"Quotation Date",
+	"Valid Till",
+	"Days Waiting",
+	"Status",
+	"Approval Step",
+	"Value",
+	"Prepared By",
+]
+
+
+def _cot_moi(goc, nhan):
+	ten, kieu, rong = goc.split(":")
+	kieu, _gach, tuy_chon = kieu.partition("/")
+	cot = {"label": nhan, "fieldtype": kieu, "width": int(rong), "fieldname": frappe.scrub(ten)}
+	if tuy_chon:
+		cot["options"] = tuy_chon
+	return cot
+
+
+COT_MOI = [_cot_moi(goc, nhan) for goc, nhan in zip(COT_GOC, NHAN_COT, strict=True)]
 
 
 def _bao_cao():
@@ -129,7 +155,7 @@ class TestBaoGiaChuaChot(FrappeTestCase):
 	def test_khong_co_workflow_thi_bo_cot_buoc_duyet(self):
 		with patch.object(_bao_cao(), "co_buoc_duyet", return_value=False):
 			cot, du_lieu = _bao_cao().execute({"company": CONG_TY})
-		self.assertEqual(cot, [c for c in COT_GOC if not c.startswith("Bước duyệt")])
+		self.assertEqual(cot, [c for c in COT_MOI if c["fieldname"] != frappe.scrub("Bước duyệt")])
 		self.assertEqual(
 			du_lieu,
 			[
@@ -182,7 +208,7 @@ class TestBaoGiaChuaChot(FrappeTestCase):
 			patch.object(frappe.db, "sql", side_effect=ghi_lai),
 		):
 			cot, du_lieu = _bao_cao().execute({"company": CONG_TY})
-		self.assertEqual(cot, COT_GOC)
+		self.assertEqual(cot, COT_MOI)
 		self.assertIn("q.workflow_state", cau_sql[0])
 		self.assertEqual([r[0] for r in du_lieu], ["BGCC-2", "BGCC-1", "BGCC-3"])
 		self.assertTrue(all(len(r) == len(COT_GOC) and r[7] is None for r in du_lieu))
@@ -191,7 +217,7 @@ class TestBaoGiaChuaChot(FrappeTestCase):
 		if not frappe.get_meta("Quotation").has_field("workflow_state"):
 			self.skipTest("Quotation không có workflow_state: câu SQL gốc không chạy được trên site này")
 		cot, du_lieu = _bao_cao().execute({"company": CONG_TY})
-		self.assertEqual(cot, COT_GOC)
+		self.assertEqual(cot, COT_MOI)
 		self.assertEqual(du_lieu, frappe.db.sql(SQL_GOC, {"company": CONG_TY}, as_list=True))
 
 	def test_chay_qua_man_hinh_bao_cao(self):

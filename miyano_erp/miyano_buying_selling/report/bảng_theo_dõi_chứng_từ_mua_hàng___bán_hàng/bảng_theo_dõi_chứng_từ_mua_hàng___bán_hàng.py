@@ -10,6 +10,7 @@ khách hàng) được đọc khi site có trường đó; site không có thì 
 """
 
 import frappe
+from frappe import _
 
 
 def cot_nguon_don() -> str:
@@ -27,7 +28,8 @@ def execute(filters=None):
 	}
 	view = f.get("view") or "Tất cả"
 	lang = str(frappe.db.get_value("User", frappe.session.user, "language") or "vi")
-	en = lang.startswith("en")
+	# Không phải tiếng Việt thì dùng nhánh tiếng Anh; chữ tiếng Anh qua _() để dịch tiếp (tiếng Nhật).
+	en = not lang.startswith("vi")
 	VIEWS = {
 		"All": "Tất cả",
 		"Not completed": "Chưa hoàn tất",
@@ -38,47 +40,47 @@ def execute(filters=None):
 	}
 	view = VIEWS.get(view, view)
 	TR = [
-		["Đơn mua hàng còn nháp", "Purchase order still draft"],
-		["Đơn mua hàng treo ", "Purchase order open "],
-		[" ngày chưa nhập kho", " days without receipt"],
+		["Đơn mua hàng còn nháp", _("Purchase order still draft")],
+		["Đơn mua hàng treo ", _("Purchase order open") + " "],
+		[" ngày chưa nhập kho", " " + _("days without receipt")],
 		[
 			"Phiếu nhập còn nháp dù đã có HĐ mua",
-			"Purchase receipt still draft though purchase invoice exists",
+			_("Purchase receipt still draft though purchase invoice exists"),
 		],
-		["Đã nhập kho, chưa có HĐ mua", "Received, no purchase invoice yet"],
-		["Quá hạn trả NCC", "Supplier payment overdue"],
-		["Lệch đơn mua hàng/HĐ mua ", "Purchase order vs purchase invoice differs by "],
-		["Đơn bán hàng còn nháp", "Sale order still draft"],
-		["Đã giao, chưa xuất HĐ bán", "Delivered, no sales invoice yet"],
-		["Quá hạn thu", "Customer payment overdue"],
+		["Đã nhập kho, chưa có HĐ mua", _("Received, no purchase invoice yet")],
+		["Quá hạn trả NCC", _("Supplier payment overdue")],
+		["Lệch đơn mua hàng/HĐ mua ", _("Purchase order vs purchase invoice differs by") + " "],
+		["Đơn bán hàng còn nháp", _("Sale order still draft")],
+		["Đã giao, chưa xuất HĐ bán", _("Delivered, no sales invoice yet")],
+		["Quá hạn thu", _("Customer payment overdue")],
 	]
 	CL = {
-		"Ngày": "Date",
-		"NCC": "Supplier",
-		"Khách": "Customer",
-		"Giá mua": "Purchase Amount",
-		"Giá bán": "Sales Amount",
-		"Đơn mua hàng": "Purchase Order",
-		"Nhập kho": "Purchase Receipt",
-		"HĐ mua": "Purchase Invoice",
-		"ĐN thanh toán": "Payment Request",
-		"Trả tiền": "Supplier Payment",
-		"Nợ NCC": "Payable",
-		"Hạn trả": "Payment Due",
-		"Nguồn đơn": "Order Source",
-		"Phiếu giao": "Delivery Note",
-		"HĐ bán": "Sales Invoice",
-		"HĐĐT": "E-Invoice",
-		"Thu tiền": "Customer Payment",
-		"Còn phải thu": "Receivable",
-		"Hạn thu": "Collection Due",
-		"Cảnh báo": "Alerts",
-		"Số dòng": "Rows",
-		"Dòng có cảnh báo": "Rows with alerts",
-		"Tổng giá trị đơn mua hàng (chưa VAT)": "Total purchase order value (excl. VAT)",
-		"Tổng giá trị đơn mua hàng (gồm VAT)": "Total purchase order value (incl. VAT)",
-		"Còn nợ NCC": "Payable to suppliers",
-		"Phải thu quá hạn": "Overdue receivable",
+		"Ngày": _("Date"),
+		"NCC": _("Supplier"),
+		"Khách": _("Customer"),
+		"Giá mua": _("Purchase Amount"),
+		"Giá bán": _("Sales Amount"),
+		"Đơn mua hàng": _("Purchase Order"),
+		"Nhập kho": _("Purchase Receipt"),
+		"HĐ mua": _("Purchase Invoice"),
+		"ĐN thanh toán": _("Payment Request"),
+		"Trả tiền": _("Supplier Payment"),
+		"Nợ NCC": _("Payable"),
+		"Hạn trả": _("Payment Due"),
+		"Nguồn đơn": _("Order Source"),
+		"Phiếu giao": _("Delivery Note"),
+		"HĐ bán": _("Sales Invoice"),
+		"HĐĐT": _("E-Invoice"),
+		"Thu tiền": _("Customer Payment"),
+		"Còn phải thu": _("Receivable"),
+		"Hạn thu": _("Collection Due"),
+		"Cảnh báo": _("Alerts"),
+		"Số dòng": _("Rows"),
+		"Dòng có cảnh báo": _("Rows with alerts"),
+		"Tổng giá trị đơn mua hàng (chưa VAT)": _("Total purchase order value (excl. VAT)"),
+		"Tổng giá trị đơn mua hàng (gồm VAT)": _("Total purchase order value (incl. VAT)"),
+		"Còn nợ NCC": _("Payable to suppliers"),
+		"Phải thu quá hạn": _("Overdue receivable"),
 	}
 
 	def q(sql, params):
@@ -430,7 +432,9 @@ def execute(filters=None):
 			for pr in TR:
 				atext = atext.replace(pr[0], pr[1])
 			row["src"] = (
-				(row.get("src") or "").replace("Nội bộ", "Internal").replace("Mua nhập kho", "Stock purchase")
+				(row.get("src") or "")
+				.replace("Nội bộ", _("Internal"))
+				.replace("Mua nhập kho", _("Stock purchase"))
 			)
 		row["alert"] = atext
 		row["pis"] = pis
@@ -494,7 +498,7 @@ def execute(filters=None):
 	if exporting:
 		draft_tag = " (nháp)"
 		if en:
-			draft_tag = " (draft)"
+			draft_tag = " " + _("(draft)")
 		for r in rows:
 			for k in ["mr", "po", "pr", "pi", "prq", "pe", "so", "dn", "si", "fei", "rc"]:
 				v = r.get(k)
@@ -515,8 +519,8 @@ def execute(filters=None):
 	mr_label = "Yêu cầu mua"
 	mr_width = 110
 	if en:
-		so_label = "Sale order"
-		mr_label = "Material Request (Purchase)"
+		so_label = _("Sale order")
+		mr_label = _("Material Request (Purchase)")
 		mr_width = 200
 
 	columns = [
@@ -591,7 +595,7 @@ def execute(filters=None):
 				"labels": [rv_label.get(x[0]) or x[0] for x in rv_sorted],
 				"datasets": [
 					{
-						"name": "Sales revenue by customer (incl. VAT)"
+						"name": _("Sales revenue by customer (incl. VAT)")
 						if en
 						else "Doanh thu bán hàng theo khách hàng (gồm VAT)",
 						"values": [x[1] for x in rv_sorted],
@@ -620,7 +624,12 @@ def execute(filters=None):
 				+ "%</td></tr>"
 			)
 		rv_head = (
-			["Customer", "Sale orders", "Sales revenue (incl. VAT)", "Share"]
+			[
+				_("Customer"),
+				_("Sale orders"),
+				_("Sales revenue (incl. VAT)"),
+				_("Share", context="Percentage of total"),
+			]
 			if en
 			else ["Khách hàng", "Số đơn bán", "Doanh thu (gồm VAT)", "Tỷ trọng"]
 		)
@@ -641,7 +650,7 @@ def execute(filters=None):
 	summary.append(
 		{
 			"value": rv_total,
-			"label": "Sales revenue (incl. VAT)" if en else "Doanh thu bán hàng (gồm VAT)",
+			"label": _("Sales revenue (incl. VAT)") if en else "Doanh thu bán hàng (gồm VAT)",
 			"datatype": "Currency",
 			"indicator": "Blue",
 		}

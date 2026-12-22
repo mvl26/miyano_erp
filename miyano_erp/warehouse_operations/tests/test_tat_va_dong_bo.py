@@ -105,7 +105,7 @@ class TestChanBatThangLai(FrappeTestCase):
 		tat(KHO)
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			bat(KHO)
-		self.assertIn("đồng bộ lại", str(ctx.exception).lower())
+		self.assertIn("resync", str(ctx.exception).lower())
 
 
 class TestDongBoLai(FrappeTestCase):
@@ -213,8 +213,8 @@ class TestDongBoLaiChuaTungBat(FrappeTestCase):
 		# _kiem_tra_da_tung_bat với traceback thô bị lộ ra từ ghi_dong_so.
 		# Phải so nội dung thông báo để khoá đúng nhánh mong muốn.
 		self.assertNotIsInstance(ctx.exception, frappe.exceptions.LinkValidationError)
-		self.assertIn("chưa từng bật", str(ctx.exception).lower())
-		self.assertNotIn("chứng từ", str(ctx.exception).lower())
+		self.assertIn("has never been enabled", str(ctx.exception).lower())
+		self.assertNotIn("could not find", str(ctx.exception).lower())
 
 		self.assertEqual(
 			frappe.db.count("Location Ledger Entry", {"kho": KHO}),
@@ -247,7 +247,7 @@ class TestDongBoLaiChuaTungBat(FrappeTestCase):
 			dong_bo_lai(KHO)
 
 		self.assertNotIsInstance(ctx.exception, frappe.exceptions.LinkValidationError)
-		self.assertIn("chưa từng bật", str(ctx.exception).lower())
+		self.assertIn("has never been enabled", str(ctx.exception).lower())
 		self.assertFalse(
 			vk.kho_co_quan_ly_vi_tri(KHO),
 			"bị chặn thì cờ quản lý vị trí không được bật",
@@ -403,12 +403,12 @@ class TestDongBoLaiOAmKhongTuSua(FrappeTestCase):
 
 		thong_bao = str(ctx.exception).lower()
 		self.assertIn(
-			"âm",
+			"negative",
 			thong_bao,
 			f"thông báo phải nêu rõ vấn đề là Ô ÂM, không phải câu chung chung: {ctx.exception}",
 		)
 		self.assertNotIn(
-			"0 dòng lệch",
+			"0 rows differ",
 			thong_bao,
 			"không được đọc như thể không có gì lệch trong khi RPC vừa throw thật",
 		)

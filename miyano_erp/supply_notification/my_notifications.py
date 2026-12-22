@@ -13,19 +13,20 @@ của **chính họ**.
 import frappe
 from frappe import _
 
+from miyano_erp.dich import N_
 from miyano_erp.supply_notification import constants, registry, resolver
 
 OPT_OUT_DOCTYPE = "Supply Notification Opt Out"
 POINT_DOCTYPE = "Supply Notification Point"
 
 TRIGGER_LABELS = {
-	constants.NEW: "Khi tạo mới",
-	constants.SUBMIT: "Khi ghi sổ",
-	constants.CANCEL: "Khi huỷ",
-	constants.VALUE_CHANGE: "Khi một trường đổi giá trị",
-	constants.WORKFLOW_TRANSITION: "Khi chuyển trạng thái duyệt",
-	constants.DATE_REMINDER: "Nhắc theo ngày",
-	constants.MANUAL: "Khi có người bấm gửi",
+	constants.NEW: N_("On Create"),
+	constants.SUBMIT: N_("On Submit"),
+	constants.CANCEL: N_("On Cancel"),
+	constants.VALUE_CHANGE: N_("On Field Value Change"),
+	constants.WORKFLOW_TRANSITION: N_("On Approval State Change"),
+	constants.DATE_REMINDER: N_("Date Reminder"),
+	constants.MANUAL: N_("When Someone Clicks Send"),
 }
 
 
@@ -69,10 +70,10 @@ def set_subscription(point: str, receive: int | str = 1) -> dict:
 	receive = int(receive)
 
 	if not frappe.db.exists(POINT_DOCTYPE, point):
-		frappe.throw(_("Không có điểm thông báo {0}.").format(point))
+		frappe.throw(_("Notification point {0} does not exist.").format(point))
 
 	if not frappe.db.get_value(POINT_DOCTYPE, point, "allow_opt_out"):
-		frappe.throw(_("Điểm {0} là thông báo bắt buộc, không tắt được.").format(point))
+		frappe.throw(_("Point {0} is a mandatory notification and cannot be turned off.").format(point))
 
 	# H6: miễn kiểm quyền — chỉ đọc/ghi dòng opt-out của CHÍNH người gọi (user = session.user).
 	existing = frappe.get_all(OPT_OUT_DOCTYPE, filters={"user": user, "point": point}, pluck="name")

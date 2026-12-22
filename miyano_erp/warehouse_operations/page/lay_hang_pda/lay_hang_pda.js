@@ -26,7 +26,7 @@
 	frappe.pages["lay-hang-pda"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({
 			parent: wrapper,
-			title: __("Lấy hàng"),
+			title: __("Pick Items"),
 			single_column: true,
 		});
 		// Nạp lớp LUỒNG trước — constructor bên dưới gọi
@@ -113,7 +113,7 @@
 			this.o_quet = new miyano_erp.warehouse_operations.OQuet({
 				cha: this.$goc.find(".lh-cho-o-quet"),
 				vung: this.$goc,
-				placeholder: __("Quét tem…"),
+				placeholder: __("Scan a label…"),
 				goi_y: "",
 				khi_quet: (ma) => this.quet(ma),
 			});
@@ -321,7 +321,7 @@
 						noi_dung: e(h.cau),
 						// NHÃN NÚT cũng là câu chữ của LUỒNG (`h.nhan`), cùng lẽ với
 						// `lo_khac.nhan_nut` — trang không tự gõ nữa.
-						nhan: h.nhan || __("Đồng ý"),
+						nhan: h.nhan || __("Confirm", null, "miyano_erp"),
 						khi_dong_y: () =>
 							lam()
 								.then((kq) => {
@@ -392,7 +392,7 @@
 						kq.bao,
 						kq.muc,
 						`/app/delivery-note/${encodeURIComponent(kq.ten)}`,
-						__("Xem phiếu")
+						__("View Document")
 					)
 			);
 		}
@@ -441,13 +441,15 @@
 			const $d = this.$goc.find(".lh-dau-trang");
 			if (this.st.khong_co_kho) {
 				$d.html(
-					`<div class="lh-bao muc-cam">${__("Chưa kho nào bật quản lý vị trí.")}</div>`
+					`<div class="lh-bao muc-cam">${__(
+						"No warehouse has location management enabled yet."
+					)}</div>`
 				);
 				return;
 			}
 			if (this.st.hien_chon_kho) {
 				$d.html(`
-					<div class="lh-tieu-de-muc">${__("Chọn kho")}</div>
+					<div class="lh-tieu-de-muc">${__("Select Warehouse")}</div>
 					<div class="lh-chon-kho-ds">
 						${this.st.kho_ds
 							.map(
@@ -462,12 +464,14 @@
 			}
 			const doi_kho = this.st.hien_doi_kho
 				? `<button type="button" class="lh-lien-ket-nho lh-chon-kho" data-kho="">${__(
-						"Đổi"
+						"Change",
+						null,
+						"miyano_erp"
 				  )}</button>`
 				: "";
 			const ve_ds = this.st.phieu
 				? `<button type="button" class="lh-lien-ket-nho lh-ve-danh-sach">${__(
-						"← Danh sách"
+						"← List"
 				  )}</button>`
 				: "";
 			const phieu = this.st.phieu
@@ -479,7 +483,7 @@
 				: "";
 			$d.html(`
 				<div class="lh-kho">
-					<span class="lh-mo">${__("Kho")}</span> <b>${e(this.st.kho)}</b> ${doi_kho}
+					<span class="lh-mo">${__("Warehouse")}</span> <b>${e(this.st.kho)}</b> ${doi_kho}
 					${phieu}
 					${ve_ds}
 				</div>`);
@@ -497,13 +501,13 @@
 			if (!ds.length) {
 				$t.html(
 					`<div class="lh-bao muc-xam">${__(
-						"Không có phiếu giao nào đang chờ lấy ở kho này."
+						"No Delivery Notes are waiting to be picked in this warehouse."
 					)}</div>`
 				);
 				return;
 			}
 			$t.html(`
-				<div class="lh-tieu-de-muc">${__("Phiếu đang chờ lấy · {0}", [ds.length])}</div>
+				<div class="lh-tieu-de-muc">${__("Documents Awaiting Picking · {0}", [ds.length])}</div>
 				<div class="lh-ds-phieu">
 					${ds
 						.map(
@@ -513,10 +517,14 @@
 								<span class="lh-ma-phieu">${e(p.name)}</span>
 								<span class="lh-mp-sl">${so(p.da_lay)}/${so(p.can_lay)}</span>
 							</div>
-							<div class="lh-mo">${e(p.khach_hang || "")} · ${so(p.so_dong)} ${__("dòng")}</div>
+							<div class="lh-mo">${e(p.khach_hang || "")} · ${so(p.so_dong)} ${__(
+								"rows",
+								null,
+								"miyano_erp"
+							)}</div>
 							${
 								(p.nguoi_dang_lay || []).length
-									? `<div class="lh-mp-dang-lay">${__("{0} đang lấy", [
+									? `<div class="lh-mp-dang-lay">${__("Being picked by {0}", [
 											e(p.nguoi_dang_lay.join(", ")),
 									  ])}</div>`
 									: ""
@@ -549,8 +557,8 @@
 				<div class="lh-the">
 					<div class="lh-the-dau">
 						<div class="lh-dong-tren">
-							<span class="lh-nhan-loai">${c.so_lo ? __("Đang lấy lô") : __("Đang lấy hàng (không lô)")}</span>
-							<button type="button" class="lh-lien-ket-nho lh-bo-lo">${__("Bỏ lô này")}</button>
+							<span class="lh-nhan-loai">${c.so_lo ? __("Picking Batch") : __("Picking Item (No Batch)")}</span>
+							<button type="button" class="lh-lien-ket-nho lh-bo-lo">${__("Drop This Batch")}</button>
 						</div>
 						${
 							c.so_lo
@@ -560,7 +568,7 @@
 					</div>
 					${this.html_chon_don_vi(c)}
 					<div class="lh-muc">
-						<div class="lh-tieu-de-muc">${__("Số lượng lấy")}${c.don_vi ? ` · ${e(c.don_vi)}` : ""}</div>
+						<div class="lh-tieu-de-muc">${__("Pick Qty")}${c.don_vi ? ` · ${e(c.don_vi)}` : ""}</div>
 						<div class="lh-so-luong-hang">
 							<button type="button" class="lh-cong-tru" data-buoc="-1">−</button>
 							<input type="number" class="lh-so-luong" inputmode="decimal" min="0" step="any"
@@ -569,7 +577,7 @@
 						</div>
 					</div>
 					<div class="lh-muc">
-						<div class="lh-tieu-de-muc">${__("Số kiện (số tem)")}</div>
+						<div class="lh-tieu-de-muc">${__("No. of Packages (Labels)")}</div>
 						<div class="lh-so-luong-hang">
 							<button type="button" class="lh-kien-cong-tru" data-buoc="-1">−</button>
 							<span class="lh-so-kien">${e(c.so_kien)}</span>
@@ -585,7 +593,7 @@
 			if (!c.hien_chon_don_vi) return "";
 			return `
 				<div class="lh-muc">
-					<div class="lh-tieu-de-muc">${__("Đơn vị")}</div>
+					<div class="lh-tieu-de-muc">${__("UOM", null, "miyano_erp")}</div>
 					<div class="lh-chon-don-vi-ds">
 						${c.don_vi_chon
 							.map(
@@ -606,7 +614,7 @@
 		html_dong_hang() {
 			const dong = this.st.dong || [];
 			return `
-				<div class="lh-tieu-de-muc lh-tieu-de-ds">${__("Các dòng hàng · {0}", [dong.length])}</div>
+				<div class="lh-tieu-de-muc lh-tieu-de-ds">${__("Item Rows · {0}", [dong.length])}</div>
 				${dong.map((d) => this.html_mot_dong(d)).join("")}`;
 		}
 
@@ -624,7 +632,9 @@
 							<div class="lh-dong-ten">${e(d.ten_hang)}</div>
 							<div class="lh-dong-sl">${so(d.da_lay)}/${so(d.can_lay)}<small>${e(d.don_vi || "")}</small></div>
 						</div>
-						<div class="lh-mo">${e(d.vat_tu)}${d.so_lo ? " · lô " + e(d.so_lo_hien_thi || d.so_lo) : ""}</div>
+						<div class="lh-mo">${e(d.vat_tu)}${
+					d.so_lo ? " · " + __("batch {0}", [e(d.so_lo_hien_thi || d.so_lo)]) : ""
+				}</div>
 						<div class="lh-mo">${e(d.ly_do_khong_quet)}</div>
 					</div>`;
 			}
@@ -633,14 +643,14 @@
 				? `<div class="lh-chot-banner">
 						<div>${_dam(d.banner_chot_thieu)}</div>
 						<button type="button" class="lh-bo-chot-thieu" data-dong="${e(d.dong_hang)}">${__(
-						"Bỏ chốt thiếu"
+						"Unmark Short"
 				  )}</button>
 					</div>`
 				: "";
 
 			const goi_y = d.o_nen_lay.length
 				? `<div class="lh-goi-y-ds">
-						<span class="lh-nhan">${__("Nên lấy")}</span>
+						<span class="lh-nhan">${__("Pick From")}</span>
 						${d.o_nen_lay
 							.map(
 								(g) =>
@@ -663,11 +673,11 @@
 								(p) => `
 							<div class="lh-da-lay-dong">
 								<span class="lh-ma">${e(p.ma_in_nhan || p.o)}</span>
-								<span class="lh-da-lay-sl">${so(p.so_luong_lay)} ${e(p.don_vi_lay)} · ${__("{0} kiện", [
+								<span class="lh-da-lay-sl">${so(p.so_luong_lay)} ${e(p.don_vi_lay)} · ${__("{0} packages", [
 									p.so_kien,
 								])}${p.so_kien_da_in >= p.so_kien ? " ✓" : ""}</span>
 								<button type="button" class="lh-bo-luot" data-luot="${e(p.name)}" title="${__(
-									"Bỏ lượt"
+									"Remove Pick"
 								)}">×</button>
 							</div>`
 							)
@@ -692,7 +702,7 @@
 
 			const nut_chot_thieu = d.hien_nut_chot_thieu
 				? `<button type="button" class="lh-chot-thieu" data-dong="${e(d.dong_hang)}">${__(
-						"Chốt thiếu"
+						"Mark Short"
 				  )}</button>`
 				: "";
 
@@ -708,9 +718,9 @@
 					: ""
 			}</div>
 					</div>
-					<div class="lh-mo">${e(d.vat_tu)}${d.so_lo ? " · lô " + e(d.so_lo_hien_thi || d.so_lo) : ""}${
-				d.hsd_chu ? " · HSD " + e(d.hsd_chu) : ""
-			}</div>
+					<div class="lh-mo">${e(d.vat_tu)}${
+				d.so_lo ? " · " + __("batch {0}", [e(d.so_lo_hien_thi || d.so_lo)]) : ""
+			}${d.hsd_chu ? " · " + __("Expiry {0}", [e(d.hsd_chu)]) : ""}</div>
 					${han_khach}
 					${lo_nen}
 					${chot}
@@ -732,7 +742,7 @@
 				: "";
 			$c.html(
 				`${tem}<button type="button" class="btn btn-primary lh-hoan-tat">${__(
-					"Hoàn tất phiếu"
+					"Complete Document"
 				)}</button>`
 			);
 		}
@@ -750,14 +760,14 @@
 	function hoi({ noi_dung, nhan, khi_dong_y, khi_dong }) {
 		let da_dong_y = false;
 		const d = new frappe.ui.Dialog({
-			title: __("Xác nhận"),
+			title: __("Confirm"),
 			primary_action_label: nhan,
 			primary_action: () => {
 				da_dong_y = true;
 				d.hide();
 				khi_dong_y();
 			},
-			secondary_action_label: __("Không"),
+			secondary_action_label: __("No"),
 			secondary_action: () => d.hide(),
 		});
 		d.$body.append(`<p class="lh-hoi">${noi_dung}</p>`);

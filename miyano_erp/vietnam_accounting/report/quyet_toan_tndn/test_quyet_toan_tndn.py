@@ -71,7 +71,7 @@ class TestQuyetToanTNDN(FrappeTestCase):
 
 	def test_cit_summary_ties_to_gl(self):
 		v = self._run()
-		self.assertEqual(v["Chi phí thuế TNDN hiện hành"], 2_000_000)
-		self.assertEqual(v["Thuế TNDN phải nộp phát sinh trong kỳ"], 2_000_000)
-		self.assertEqual(v["Thuế TNDN đã nộp"], 1_200_000)
-		self.assertEqual(v["Thuế TNDN còn phải nộp cuối kỳ"], 800_000)
+		self.assertEqual(v["Current CIT expense"], 2_000_000)
+		self.assertEqual(v["CIT payable arising during the period"], 2_000_000)
+		self.assertEqual(v["CIT paid"], 1_200_000)
+		self.assertEqual(v["Closing CIT payable"], 800_000)

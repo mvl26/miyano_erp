@@ -52,7 +52,7 @@ class TestPublishing(FrappeTestCase):
 
 	def test_missing_email_marks_send_failed_then_resend(self):
 		doc = self.make("Customer", dr=200_000)
-		self.assertIn("chưa có email", doc.missing_party_warning)
+		self.assertIn("has no reconciliation email", doc.missing_party_warning)
 		doc.submit()
 		doc.reload()
 		self.assertEqual(doc.status, C.STATUS_SEND_FAILED)

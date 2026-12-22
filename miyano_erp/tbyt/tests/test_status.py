@@ -230,6 +230,6 @@ class TestItemStatus(FrappeTestCase):
 		item.save(ignore_permissions=True)
 		messages = frappe.get_message_log()
 		self.assertTrue(
-			any("chứng từ" in str(m).lower() for m in messages),
+			any("documents" in str(m).lower() for m in messages),
 			"Phải có cảnh báo thiếu chứng từ trong message log",
 		)

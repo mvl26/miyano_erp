@@ -69,7 +69,7 @@ class TestXemTruoc(FrappeTestCase):
 	def test_kho_tong_bi_chan(self):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			xem_truoc("All Warehouses - MYN")
-		self.assertIn("kho tổng", str(ctx.exception).lower())
+		self.assertIn("group warehouse", str(ctx.exception).lower())
 
 	def test_kho_da_bat_thi_bao(self):
 		frappe.db.set_value("Warehouse", "Stores - MYN", "custom_quan_ly_vi_tri", 1)
@@ -160,7 +160,7 @@ class TestXemTruoc(FrappeTestCase):
 		kq = xem_truoc(KHO_THU)
 		self.assertTrue(kq["canh_bao"], "phải có cảnh báo vì bài vừa nhập hàng KHÔNG lô vào kho thử")
 		self.assertTrue(
-			any("không quản lý lô" in c and "Chưa xếp vị trí" in c for c in kq["canh_bao"]),
+			any("non-batch" in c and "Unassigned" in c for c in kq["canh_bao"]),
 			kq["canh_bao"],
 		)
 
@@ -191,6 +191,6 @@ class TestXemTruoc(FrappeTestCase):
 		dong_cua_item = [d for d in kq["dong"] if d["vat_tu"] == item]
 		self.assertEqual(dong_cua_item, [{"vat_tu": item, "so_lo": None, "so_luong": -5.0}])
 		self.assertTrue(
-			any("ÂM" in c for c in kq["canh_bao"]),
+			any("NEGATIVE" in c for c in kq["canh_bao"]),
 			kq["canh_bao"],
 		)

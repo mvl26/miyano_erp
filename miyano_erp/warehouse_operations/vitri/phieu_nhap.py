@@ -20,12 +20,13 @@ import frappe
 from frappe import _
 from frappe.utils import escape_html
 
+from miyano_erp.dich import N_
 from miyano_erp.warehouse_operations.vitri.kho import kho_co_quan_ly_vi_tri
 
 #: Nhãn nút trên phiếu nhập. Là hằng số chứ không phải chuỗi rải rác, vì câu báo
 #: chặn duyệt phải nêu ĐÚNG tên nút người dùng nhìn thấy — lệch một chữ là thủ
 #: kho đi tìm một nút không tồn tại.
-NHAN_NUT_NHAP_LO = "Nhập lô & in nhãn"
+NHAN_NUT_NHAP_LO = N_("Enter Batches & Print Labels")
 
 
 def _lo_qua_phieu_nhap_lo(ten_dong: list[str]) -> dict[str, str]:
@@ -120,7 +121,7 @@ def _liet_ke_go_tay(dong_go_tay: list[dict]) -> str:
 	# trên mã vạch) — nhúng nguyên văn là một lỗ XSS lưu trữ nằm ngay trên màn hình
 	# của thủ kho khác mở cùng phiếu.
 	return ", ".join(
-		_("dòng {0} ({1}: '{2}')").format(d["idx"], escape_html(d["item_code"]), escape_html(d["batch_no"]))
+		_("row {0} ({1}: '{2}')").format(d["idx"], escape_html(d["item_code"]), escape_html(d["batch_no"]))
 		for d in dong_go_tay
 	)
 
@@ -136,36 +137,34 @@ def _cau_bao(phieu_nhap: str, cd: dict) -> str:
 		return ""
 
 	if cd["docstatus"] == 1:
-		cau = _("Phiếu nhập {0} đã duyệt nên không khai lô được nữa.").format(phieu_nhap)
+		cau = _("Purchase Receipt {0} is already submitted, so batches can no longer be declared.").format(
+			phieu_nhap
+		)
 		if cd["dong_go_tay"]:
 			cau += " " + _(
-				"Số lô trên phiếu này được gõ thẳng trên phiếu nhập, không qua phiếu nhập lô: {0}. "
-				"Vì vậy lô đó không có tem, và số lô có thể không phải số lô của nhà cung cấp."
+				"The batch numbers on this document were typed directly on the Purchase Receipt, not through a Batch Entry: {0}. So those batches have no labels, and the batch numbers may not be the supplier's batch numbers."
 			).format(_liet_ke_go_tay(cd["dong_go_tay"]))
 		return cau
 
 	if cd["docstatus"] == 2:
-		return _("Phiếu nhập {0} đã huỷ.").format(phieu_nhap)
+		return _("Purchase Receipt {0} has been cancelled.").format(phieu_nhap)
 
 	if cd["dong_go_tay"]:
 		return _(
-			"Các dòng sau đã có số lô gõ thẳng trên phiếu nhập, không qua phiếu nhập lô: {0}. "
-			"Xoá số lô trên các dòng đó rồi bấm '{1}' — kho đã bật quản lý vị trí sẽ không cho "
-			"duyệt phiếu nhập với số lô gõ tay."
-		).format(_liet_ke_go_tay(cd["dong_go_tay"]), NHAN_NUT_NHAP_LO)
+			"The following rows have batch numbers typed directly on the Purchase Receipt, not through a Batch Entry: {0}. Delete the batch numbers on those rows, then click '{1}' — a warehouse with location management enabled does not allow submitting a Purchase Receipt with manually typed batch numbers."
+		).format(_liet_ke_go_tay(cd["dong_go_tay"]), _(NHAN_NUT_NHAP_LO))
 
 	if cd["dong_khong_lo"] and not cd["phieu_nhap_lo"]:
 		return _(
-			"Không mặt hàng nào trên phiếu nhập {0} bật 'Có lô'. Muốn khai lô cho mặt hàng nào "
-			"thì mở form mặt hàng đó, bật 'Có lô' rồi lưu trước."
+			"No item on Purchase Receipt {0} has 'Has Batch No' enabled. To declare batches for an item, open that item's form, enable 'Has Batch No' and save it first."
 		).format(phieu_nhap)
 
 	if cd["phieu_nhap_lo"]:
-		return _("Mọi dòng có lô của phiếu nhập {0} đã khai lô qua phiếu nhập lô: {1}.").format(
-			phieu_nhap, ", ".join(cd["phieu_nhap_lo"])
-		)
+		return _(
+			"All batch rows of Purchase Receipt {0} have been declared through Batch Entry: {1}."
+		).format(phieu_nhap, ", ".join(cd["phieu_nhap_lo"]))
 
-	return _("Phiếu nhập {0} không có dòng hàng nào.").format(phieu_nhap)
+	return _("Purchase Receipt {0} has no item rows.").format(phieu_nhap)
 
 
 def chan_lo_go_tay_khi_duyet(doc, method=None):
@@ -201,18 +200,16 @@ def chan_lo_go_tay_khi_duyet(doc, method=None):
 	chi_tiet = "<br>".join(
 		# `escape_html`: `frappe.throw` hiện qua hộp thoại render HTML, còn số lô là
 		# chữ người dùng gõ — xem `_liet_ke_go_tay`.
-		_("Dòng {0} — {1}: chưa có số lô").format(d.idx, escape_html(d.item_code))
+		_("Row {0} — {1}: batch number missing").format(d.idx, escape_html(d.item_code))
 		if not d.batch_no
-		else _("Dòng {0} — {1}: số lô '{2}' được gõ tay, không qua phiếu nhập lô").format(
+		else _("Row {0} — {1}: batch number '{2}' was typed manually, not through a Batch Entry").format(
 			d.idx, escape_html(d.item_code), escape_html(d.batch_no)
 		)
 		for d in sai
 	)
 	frappe.throw(
 		_(
-			"Kho đã bật quản lý vị trí: số lô phải được khai qua phiếu nhập lô để có tem và "
-			"giữ đúng số lô của nhà cung cấp.<br><br>{0}<br><br>"
-			"Xoá số lô gõ tay (nếu có), lưu phiếu, rồi bấm nút <b>{1}</b> ở đầu phiếu nhập."
+			"The warehouse has location management enabled: batch numbers must be declared through a Batch Entry so that they get labels and keep the supplier's batch numbers.<br><br>{0}<br><br>Delete any manually typed batch numbers, save the document, then click the <b>{1}</b> button at the top of the Purchase Receipt."
 		).format(chi_tiet, NHAN_NUT_NHAP_LO),
-		title=_("Chưa khai lô qua phiếu nhập lô"),
+		title=_("Batches Not Declared via Batch Entry"),
 	)

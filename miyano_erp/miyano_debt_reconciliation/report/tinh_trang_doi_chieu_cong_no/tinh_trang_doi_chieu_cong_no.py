@@ -18,23 +18,38 @@ def execute(filters=None):
 def get_columns():
 	return [
 		{
-			"label": _("Biên bản"),
+			"label": _("Statement"),
 			"fieldname": "name",
 			"fieldtype": "Link",
 			"options": C.DOCTYPE,
 			"width": 150,
 		},
-		{"label": _("Loại"), "fieldname": "party_type", "fieldtype": "Data", "width": 90},
-		{"label": _("Đối tác"), "fieldname": "party_name", "fieldtype": "Data", "width": 220},
-		{"label": _("Kỳ"), "fieldname": "to_date", "fieldtype": "Date", "width": 95},
-		{"label": _("Dư cuối kỳ"), "fieldname": "closing_balance", "fieldtype": "Currency", "width": 140},
-		{"label": _("Chiều dư"), "fieldname": "balance_direction", "fieldtype": "Data", "width": 80},
-		{"label": _("Trạng thái"), "fieldname": "status", "fieldtype": "Data", "width": 130},
-		{"label": _("Phản hồi"), "fieldname": "partner_response", "fieldtype": "Data", "width": 110},
-		{"label": _("Hạn phản hồi"), "fieldname": "response_deadline", "fieldtype": "Date", "width": 105},
-		{"label": _("Quá hạn"), "fieldname": "overdue", "fieldtype": "Check", "width": 70},
-		{"label": _("Số theo đối tác"), "fieldname": "dispute_amount", "fieldtype": "Currency", "width": 130},
-		{"label": _("Diễn giải chênh lệch"), "fieldname": "dispute_note", "fieldtype": "Data", "width": 200},
+		{"label": _("Type"), "fieldname": "party_type", "fieldtype": "Data", "width": 90},
+		{"label": _("Party"), "fieldname": "party_name", "fieldtype": "Data", "width": 220},
+		{"label": _("Period"), "fieldname": "to_date", "fieldtype": "Date", "width": 95},
+		{
+			"label": _("Period-End Balance"),
+			"fieldname": "closing_balance",
+			"fieldtype": "Currency",
+			"width": 140,
+		},
+		{"label": _("Balance Side"), "fieldname": "balance_direction", "fieldtype": "Data", "width": 80},
+		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 130},
+		{"label": _("Response"), "fieldname": "partner_response", "fieldtype": "Data", "width": 110},
+		{
+			"label": _("Response Deadline"),
+			"fieldname": "response_deadline",
+			"fieldtype": "Date",
+			"width": 105,
+		},
+		{"label": _("Overdue"), "fieldname": "overdue", "fieldtype": "Check", "width": 70},
+		{"label": _("Party's Amount"), "fieldname": "dispute_amount", "fieldtype": "Currency", "width": 130},
+		{
+			"label": _("Difference Explanation"),
+			"fieldname": "dispute_note",
+			"fieldtype": "Data",
+			"width": 200,
+		},
 	]
 
 
@@ -92,12 +107,12 @@ def get_summary(data):
 	overdue = sum(r.overdue for r in data)
 	rate = round(confirmed * 100.0 / sent, 1) if sent else 0
 	return [
-		{"label": _("Tổng biên bản"), "value": total, "datatype": "Int"},
-		{"label": _("Đã gửi"), "value": sent, "datatype": "Int", "indicator": "Blue"},
-		{"label": _("Đã xác nhận"), "value": confirmed, "datatype": "Int", "indicator": "Green"},
-		{"label": _("Tỷ lệ xác nhận (%)"), "value": rate, "datatype": "Float", "indicator": "Green"},
-		{"label": _("Chênh lệch"), "value": disputed, "datatype": "Int", "indicator": "Orange"},
-		{"label": _("Quá hạn"), "value": overdue, "datatype": "Int", "indicator": "Red"},
+		{"label": _("Total Statements"), "value": total, "datatype": "Int"},
+		{"label": _("Sent"), "value": sent, "datatype": "Int", "indicator": "Blue"},
+		{"label": _("Confirmed"), "value": confirmed, "datatype": "Int", "indicator": "Green"},
+		{"label": _("Confirmation Rate (%)"), "value": rate, "datatype": "Float", "indicator": "Green"},
+		{"label": _("Difference"), "value": disputed, "datatype": "Int", "indicator": "Orange"},
+		{"label": _("Overdue"), "value": overdue, "datatype": "Int", "indicator": "Red"},
 	]
 
 
@@ -110,7 +125,7 @@ def get_chart(data):
 	return {
 		"data": {
 			"labels": list(counts),
-			"datasets": [{"name": _("Số biên bản"), "values": list(counts.values())}],
+			"datasets": [{"name": _("Number of Statements"), "values": list(counts.values())}],
 		},
 		"type": "bar",
 	}

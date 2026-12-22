@@ -15,27 +15,27 @@
    "fieldname": "device_class",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Phân loại",
+   "label": "Classification",
    "options": "A\nB\nC\nD",
    "reqd": 1
   },
   {
    "columns": 2,
-   "description": "BB = bắt buộc · BB* = bắt buộc có điều kiện · NC = nên có · TH = theo trường hợp · KHONG_AP_DUNG = không áp dụng.",
+   "description": "BB = mandatory · BB* = conditionally mandatory · NC = recommended · TH = case by case · KHONG_AP_DUNG = not applicable.",
    "fieldname": "level",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Mức",
+   "label": "Level",
    "options": "BB\nBB*\nNC\nTH\nKHONG_AP_DUNG",
    "reqd": 1
   },
   {
    "columns": 6,
-   "description": "Chỉ dùng cho mức BB*. Biểu thức Python đánh giá trên bối cảnh số lưu hành, ví dụ: not miyano_la_chu_so_huu and hang_nhap_khau",
+   "description": "Only for level BB*. A Python expression evaluated in the marketing authorization context, for example: not miyano_la_chu_so_huu and hang_nhap_khau",
    "fieldname": "condition",
    "fieldtype": "Small Text",
    "in_list_view": 1,
-   "label": "Điều kiện"
+   "label": "Condition"
   }
  ],
  "index_web_pages_for_search": 1,

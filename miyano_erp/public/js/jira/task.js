@@ -21,7 +21,7 @@ miyano_erp.jira.setup_buttons = function (frm) {
 
 		if (frm.doc.jira_issue_key) {
 			frm.add_custom_button(
-				__("Mở {0}", [frm.doc.jira_issue_key]),
+				__("Open {0}", [frm.doc.jira_issue_key]),
 				() => {
 					window.open(frm.doc.jira_issue_url, "_blank");
 				},
@@ -29,7 +29,7 @@ miyano_erp.jira.setup_buttons = function (frm) {
 			);
 			if (!defaults.can_use) return;
 			frm.add_custom_button(
-				__("Làm mới trạng thái"),
+				__("Refresh Status"),
 				() => {
 					frappe
 						.call({
@@ -39,7 +39,7 @@ miyano_erp.jira.setup_buttons = function (frm) {
 						})
 						.then((res) => {
 							frappe.show_alert({
-								message: __("Trạng thái Jira: {0}", [res.message.status]),
+								message: __("Jira status: {0}", [res.message.status]),
 								indicator: "green",
 							});
 							frm.reload_doc();
@@ -52,10 +52,10 @@ miyano_erp.jira.setup_buttons = function (frm) {
 
 		if (!defaults.can_use || !frm.perm[0] || !frm.perm[0].write) return;
 		frm.add_custom_button(
-			__("Tạo issue Jira"),
+			__("Create Jira Issue"),
 			() => {
 				const dialog = new frappe.ui.Dialog({
-					title: __("Tạo issue Jira"),
+					title: __("Create Jira Issue"),
 					fields: [
 						{
 							fieldname: "project_key",
@@ -67,21 +67,21 @@ miyano_erp.jira.setup_buttons = function (frm) {
 						{
 							fieldtype: "HTML",
 							options: `<p class="text-muted small">${__(
-								"Chỉ gửi sang Jira: tiêu đề, mô tả, hạn kết thúc dự kiến và mức ưu tiên."
+								"Only the subject, description, expected end date and priority are sent to Jira."
 							)}</p><p class="text-muted small">${
 								defaults.personal_account
-									? __("Issue được tạo bằng tài khoản Jira của bạn.")
+									? __("The issue will be created with your Jira account.")
 									: defaults.require_personal_account
 									? __(
-											'Bạn chưa khai tài khoản Jira cá nhân. <a href="/app/jira-account/new">Khai tại đây</a> rồi tạo lại.'
+											'You have not set up a personal Jira account. <a href="/app/jira-account/new">Set it up here</a> and then try again.'
 									  )
 									: __(
-											'Bạn chưa khai tài khoản Jira cá nhân nên issue sẽ ghi dưới tài khoản chung. <a href="/app/jira-account/new">Khai tài khoản của bạn</a>.'
+											'You have not set up a personal Jira account, so the issue will be created under the shared account. <a href="/app/jira-account/new">Set up your account</a>.'
 									  )
 							}</p>`,
 						},
 					],
-					primary_action_label: __("Tạo"),
+					primary_action_label: __("Create"),
 					primary_action(values) {
 						dialog.hide();
 						frappe
@@ -93,14 +93,14 @@ miyano_erp.jira.setup_buttons = function (frm) {
 									project_key: values.project_key,
 								},
 								freeze: true,
-								freeze_message: __("Đang tạo issue trên Jira..."),
+								freeze_message: __("Creating issue in Jira..."),
 							})
 							.then((res) => {
 								const msg = res.message;
 								frappe.show_alert({
 									message: msg.reused
-										? __("Đã gắn lại issue có sẵn {0}", [msg.key])
-										: __("Đã tạo issue {0}", [msg.key]),
+										? __("Re-linked existing issue {0}", [msg.key])
+										: __("Created issue {0}", [msg.key]),
 									indicator: "green",
 								});
 								frm.reload_doc();

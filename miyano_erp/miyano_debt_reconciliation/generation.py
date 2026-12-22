@@ -45,7 +45,9 @@ def build_statement(company, party_type, party, from_date, to_date, source, tota
 	cache = frappe.cache()
 	key = _lock_key(party_type, party, from_date)
 	if not cache.set(key, 1, nx=True, ex=LOCK_TTL):
-		frappe.throw(_("Biên bản của {0} đang được tạo bởi tiến trình khác, thử lại sau.").format(party))
+		frappe.throw(
+			_("The statement for {0} is being created by another process; try again later.").format(party)
+		)
 	try:
 		existing = find_existing(party_type, party, from_date, to_date)
 		if existing:
@@ -125,7 +127,7 @@ def generate_for_period(company, from_date, to_date, party_type=None, parties=No
 				row["error"] = str(e) or e.__class__.__name__
 				result["failed"].append(row)
 				frappe.log_error(
-					title=_("Sinh biên bản đối chiếu công nợ lỗi: {0}").format(party),
+					title=_("Debt reconciliation statement generation failed: {0}").format(party),
 					reference_doctype=C.DOCTYPE,
 				)
 	return result
@@ -137,7 +139,7 @@ def generate_statements(from_date, to_date, party_type, parties=None, company=No
 	frappe.only_for((C.MANAGER_ROLE, C.USER_ROLE))
 	frappe.has_permission(C.DOCTYPE, "create", throw=True)
 	if party_type not in ("Supplier", "Customer"):
-		frappe.throw(_("Chọn Loại đối tác."))
+		frappe.throw(_("Select a Party Type."))
 	company = company or frappe.defaults.get_user_default("Company")
 	parties = frappe.parse_json(parties) if isinstance(parties, str) else parties
 	parties = [p for p in (parties or []) if p]
@@ -189,7 +191,9 @@ def notify_summary(result, from_date, to_date, users=None):
 	recipients = users or get_reminder_recipients()
 	if not recipients:
 		return
-	subject = _("Sinh biên bản đối chiếu công nợ kỳ {0} - {1}: tạo {2}, đã có {3}, lỗi {4}").format(
+	subject = _(
+		"Debt reconciliation statements for {0} - {1}: {2} created, {3} already existed, {4} failed"
+	).format(
 		frappe.utils.formatdate(from_date),
 		frappe.utils.formatdate(to_date),
 		len(result["created"]),

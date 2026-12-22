@@ -323,7 +323,7 @@ class TestBatTonAm(FrappeTestCase):
 
 		kq_xem_truoc = xem_truoc(KHO)
 		self.assertTrue(
-			any("THẤT BẠI" in c for c in kq_xem_truoc["canh_bao"]),
+			any("WILL FAIL" in c for c in kq_xem_truoc["canh_bao"]),
 			f"cảnh báo phải nói ĐÚNG hành vi hiện tại (bật sẽ thất bại), không hứa "
 			f"'sẽ mang số âm ngay từ đầu' như trước Critical 1b: {kq_xem_truoc['canh_bao']}",
 		)

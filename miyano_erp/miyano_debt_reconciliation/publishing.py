@@ -21,9 +21,9 @@ def send_statement(name):
 
 	email = (doc.reconciliation_email or "").strip()
 	if not email:
-		return mark_failed(doc, _("Đối tác chưa có email nhận đối chiếu."))
+		return mark_failed(doc, _("The party has no reconciliation email."))
 	if not validate_email_address(email):
-		return mark_failed(doc, _("Email nhận đối chiếu không đúng định dạng: {0}").format(email))
+		return mark_failed(doc, _("Invalid reconciliation email format: {0}").format(email))
 
 	try:
 		# get_print thay vì attach_print: attach_print trả HTML khi Print Settings tắt "gửi dạng PDF"
@@ -47,7 +47,7 @@ def send_statement(name):
 			reference_name=doc.name,
 		)
 	except Exception as e:
-		frappe.log_error(title=_("Gửi biên bản đối chiếu công nợ lỗi: {0}").format(doc.name))
+		frappe.log_error(title=_("Failed to send debt reconciliation statement: {0}").format(doc.name))
 		return mark_failed(doc, str(e) or e.__class__.__name__)
 
 	doc.db_set(
@@ -59,18 +59,18 @@ def send_statement(name):
 			"send_error": None,
 		}
 	)
-	doc.add_comment("Info", _("Đã gửi biên bản tới {0}").format(email))
+	doc.add_comment("Info", _("Statement sent to {0}").format(email))
 
 
 def mark_failed(doc, error):
 	from miyano_erp.miyano_debt_reconciliation.generation import get_reminder_recipients, make_notification
 
 	doc.db_set({"status": C.STATUS_SEND_FAILED, "send_error": error})
-	doc.add_comment("Info", _("Lỗi gửi: {0}").format(error))
+	doc.add_comment("Info", _("Send error: {0}").format(error))
 	recipients = {doc.owner, frappe.session.user, *get_reminder_recipients()} - {"Administrator", "Guest"}
 	make_notification(
 		list(recipients),
-		_("Biên bản {0} ({1}) lỗi gửi: {2}").format(doc.name, doc.party_name, error),
+		_("Statement {0} ({1}) failed to send: {2}").format(doc.name, doc.party_name, error),
 		document_name=doc.name,
 	)
 
@@ -87,10 +87,10 @@ def render_email(doc, settings):
 		template = frappe.get_cached_doc("Email Template", template_name)
 		body = template.response_html if template.use_html else template.response
 		return frappe.render_template(template.subject, context), frappe.render_template(body or "", context)
-	subject = _("Biên bản đối chiếu công nợ tháng {0} - {1}").format(
+	subject = _("Debt reconciliation statement for month {0} - {1}").format(
 		frappe.utils.getdate(doc.to_date).strftime("%m/%Y"), doc.company
 	)
-	return subject, _("Kính gửi {0}, vui lòng xem biên bản đính kèm.").format(doc.party_name)
+	return subject, _("Dear {0}, please see the attached statement.").format(doc.party_name)
 
 
 def get_sender(settings):
@@ -118,7 +118,7 @@ def bulk_approve(names):
 			frappe.db.savepoint("dr_bulk_approve")
 			doc = frappe.get_doc(C.DOCTYPE, name)
 			if doc.docstatus != 0:
-				raise frappe.ValidationError(_("Không còn ở trạng thái Nháp"))
+				raise frappe.ValidationError(_("No longer in Draft status"))
 			doc.submit()
 			result["ok"].append(name)
 		except Exception as e:

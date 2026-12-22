@@ -347,7 +347,7 @@ class TestReconcile(TaxStatusBase):
 
 		same = envelope(1, '{"invoiceNo":"2","serial":"1C26TMY","keySearch":"KS-ABC-123"}')
 		result = refresh_from_fast(self.fei.name, client=self._client(same))
-		self.assertIn("khớp", result["message"])
+		self.assertIn("already matches", result["message"])
 
 	def test_applying_never_pulls_a_tax_verdict_back_to_issued(self):
 		"""CQT đã chấp nhận thì giữ 08 — kéo về 06 là mất quyền điều chỉnh/thay thế."""

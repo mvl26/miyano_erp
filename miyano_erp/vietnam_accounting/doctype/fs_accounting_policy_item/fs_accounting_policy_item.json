@@ -17,13 +17,13 @@
    "fieldname": "policy_no",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "S\u1ed1 TT"
+   "label": "No."
   },
   {
    "fieldname": "policy_name",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Ch\u00ednh s\u00e1ch k\u1ebf to\u00e1n",
+   "label": "Accounting Policy",
    "reqd": 1
   },
   {
@@ -31,17 +31,17 @@
    "fieldname": "applicable",
    "fieldtype": "Check",
    "in_list_view": 1,
-   "label": "C\u00f3 \u00e1p d\u1ee5ng"
+   "label": "Applicable"
   },
   {
    "fieldname": "selected_option",
    "fieldtype": "Small Text",
-   "label": "Ph\u01b0\u01a1ng \u00e1n \u00e1p d\u1ee5ng"
+   "label": "Option Applied"
   },
   {
    "fieldname": "description",
    "fieldtype": "Small Text",
-   "label": "Di\u1ec5n gi\u1ea3i b\u1ed5 sung"
+   "label": "Additional Explanation"
   }
  ],
  "grid_page_length": 50,

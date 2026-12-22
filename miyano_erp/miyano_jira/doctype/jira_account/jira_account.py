@@ -31,7 +31,7 @@ KHONG_Y_KIEN: bool | None = True if int(frappe.__version__.split(".")[0]) >= 16 
 class JiraAccount(Document):
 	def validate(self):
 		if self.user != frappe.session.user and frappe.session.user != "Administrator":
-			frappe.throw(_("Chỉ được khai tài khoản Jira cho chính mình."), frappe.PermissionError)
+			frappe.throw(_("You can only set up a Jira account for yourself."), frappe.PermissionError)
 		if self.auth_email:
 			self.auth_email = self.auth_email.strip()
 
@@ -77,7 +77,9 @@ def get_user_settings(user: str | None = None):
 		return PersonalSettings(settings, frappe.get_doc(DOCTYPE, name))
 	if settings.get("require_personal_account"):
 		frappe.throw(
-			_("Bạn chưa khai tài khoản Jira cá nhân. Vào Jira Account, nhập email và API token của bạn."),
+			_(
+				"You have not set up a personal Jira account. Go to Jira Account and enter your email and API token."
+			),
 			JiraError,
 		)
 	return settings

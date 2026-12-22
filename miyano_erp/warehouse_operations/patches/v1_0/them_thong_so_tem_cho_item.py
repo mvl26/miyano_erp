@@ -17,10 +17,10 @@ def execute():
 		"Item",
 		{
 			"fieldname": "custom_thong_so_tem",
-			"label": "Thông số in trên tem",
+			"label": "Label Print Specs",
 			"fieldtype": "Data",
 			"length": 60,
 			"insert_after": "description",
-			"description": "Ô F4 nhãn lô, ví dụ '7Fr – Loop 10cm – HD 200cm'. Tối đa 60 ký tự.",
+			"description": "Cell F4 of the batch label, e.g. '7Fr – Loop 10cm – HD 200cm'. Max 60 characters.",
 		},
 	)

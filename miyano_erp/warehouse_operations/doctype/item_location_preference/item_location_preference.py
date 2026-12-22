@@ -38,7 +38,7 @@ from miyano_erp.warehouse_operations.vitri.ma_vi_tri import TEN_CAP, cap_do
 class ItemLocationPreference(Document):
 	def validate(self):
 		if not self.get("vi_tri_gan"):
-			frappe.throw(_("Bản gán phải có ít nhất một vị trí."))
+			frappe.throw(_("The assignment must have at least one location."))
 		nut_cua_dong = []
 		for d in self.vi_tri_gan:
 			# `_dong`/`nut` là dòng đang xét — các phép kiểm con đọc hai thuộc tính
@@ -57,7 +57,7 @@ class ItemLocationPreference(Document):
 
 	def _loi(self, cau: str):
 		"""`frappe.throw` kèm tiền tố "Dòng N: " — thủ kho sửa đúng dòng, không đoán."""
-		frappe.throw(_("Dòng {0}: ").format(self._dong.idx) + cau)
+		frappe.throw(_("Row {0}:").format(self._dong.idx) + " " + cau)
 
 	def kiem_tra_tu_long_nhau(self, nut_cua_dong):
 		"""Hai dòng của CÙNG bản gán không được giao nhau (trùng nút, hoặc nút này
@@ -73,8 +73,7 @@ class ItemLocationPreference(Document):
 				if na.lft <= nb.rgt and na.rgt >= nb.lft:
 					frappe.throw(
 						_(
-							"Dòng {0} ({1}) trùng hoặc lồng với dòng {2} ({3}) — mỗi nhánh chỉ gán "
-							"một lần. Bỏ một trong hai dòng."
+							"Row {0} ({1}) duplicates or is nested with row {2} ({3}) — each branch can be assigned only once. Remove one of the two rows."
 						).format(b.idx, b.vi_tri, a.idx, a.vi_tri)
 					)
 
@@ -86,7 +85,7 @@ class ItemLocationPreference(Document):
 			as_dict=True,
 		)
 		if not nut:
-			self._loi(_("Vị trí {0} không tồn tại.").format(self._dong.vi_tri))
+			self._loi(_("Location {0} does not exist.").format(self._dong.vi_tri))
 		return nut
 
 	def kiem_tra_trong_cay(self):
@@ -104,9 +103,7 @@ class ItemLocationPreference(Document):
 		if not self.nut.lft or not self.nut.rgt:
 			self._loi(
 				_(
-					"Vị trí {0} chưa có toạ độ trong cây vị trí nên chưa gán được. "
-					"Mở vị trí đó và lưu lại để cây tính lại toạ độ, hoặc chạy "
-					"`bench migrate`, rồi thử lại."
+					"Location {0} has no coordinates in the location tree yet, so it cannot be assigned. Open that location and save it so the tree recalculates its coordinates, or run `bench migrate`, then try again."
 				).format(self._dong.vi_tri)
 			)
 
@@ -115,13 +112,12 @@ class ItemLocationPreference(Document):
 		# TỰ theo nút (`validate`), không ai khai tay nên không có gì để lệch. Chỉ còn
 		# hỏi kho CỦA NÚT đã bật quản lý vị trí chưa.
 		if not kho_co_quan_ly_vi_tri(self.nut.kho):
-			self._loi(_("Kho {0} chưa bật quản lý vị trí.").format(self.nut.kho))
+			self._loi(_("Location management is not enabled for warehouse {0}.").format(self.nut.kho))
 
 		if self.nut.la_o_chua_xep:
 			self._loi(
 				_(
-					"{0} là ô hệ thống (hàng chờ xếp), không phải kệ thật — không gán "
-					"mặt hàng vào đó được. Chọn một ô hoặc tầng trên cây vị trí."
+					"{0} is a system bin (goods waiting for put-away), not a real rack — items cannot be assigned to it. Choose a bin or level in the location tree."
 				).format(self._dong.vi_tri)
 			)
 
@@ -129,8 +125,7 @@ class ItemLocationPreference(Document):
 		if tat:
 			self._loi(
 				_(
-					"Vị trí {0} đang ngừng dùng (do chính nó hoặc do {1} ở trên nó). "
-					"Gợi ý sẽ trỏ vào chỗ không ai được đụng tới. Bật lại rồi gán."
+					"Location {0} is disabled (by itself or through {1} above it). Suggestions would point to a place nobody is allowed to touch. Enable it again, then assign."
 				).format(self._dong.vi_tri, tat)
 			)
 
@@ -155,14 +150,14 @@ class ItemLocationPreference(Document):
 			return
 
 		if chu.vi_tri == self._dong.vi_tri:
-			quan_he = _("đã được gán cho")
+			quan_he = _("is already assigned to")
 		elif chu.lft <= self.nut.lft and chu.rgt >= self.nut.rgt:
-			quan_he = _("nằm trong nhánh {0} đã được gán cho").format(chu.vi_tri)
+			quan_he = _("is inside branch {0}, which is already assigned to").format(chu.vi_tri)
 		else:
-			quan_he = _("bao trùm {0} đã được gán cho").format(chu.vi_tri)
+			quan_he = _("contains {0}, which is already assigned to").format(chu.vi_tri)
 
 		self._loi(
-			_("Vị trí {0} {1} mặt hàng {2}. Mỗi ô chỉ thuộc về một mặt hàng.").format(
+			_("Location {0} {1} item {2}. Each bin belongs to only one item.").format(
 				self._dong.vi_tri, quan_he, chu.vat_tu
 			)
 		)
@@ -194,11 +189,10 @@ class ItemLocationPreference(Document):
 		# riêng, không `limit`); đường thành công (không chồng) không chạm
 		# tới nó nên không tốn thêm round-trip DB nào ở đường nóng.
 		tong = dem_ton_khac_trong_nhanh(self.nut.lft, self.nut.rgt, self.vat_tu)
-		them = _(" … và {0} ô nữa").format(tong - GIOI_HAN) if tong > GIOI_HAN else ""
+		them = " " + _("… and {0} more bins").format(tong - GIOI_HAN) if tong > GIOI_HAN else ""
 		self._loi(
 			_(
-				"Trong nhánh {0} đang có hàng của mặt hàng khác:\n\n{1}{2}\n\n"
-				"Chuyển những ô đó đi bằng phiếu chuyển vị trí rồi gán lại."
+				"Branch {0} currently holds stock of other items:\n\n{1}{2}\n\nMove the stock out of those bins with a Location Transfer, then assign again."
 			).format(self._dong.vi_tri, "\n".join(ke), them)
 		)
 

@@ -32,7 +32,7 @@
 	frappe.pages["dat-o-hang-loat"].on_page_load = function (wrapper) {
 		const page = frappe.ui.make_app_page({
 			parent: wrapper,
-			title: __("Đặt ô trên tem hàng loạt"),
+			title: __("Bulk Set Label Bins"),
 			single_column: true,
 		});
 		// Nạp lớp LUỒNG trước — constructor bên dưới gọi
@@ -69,7 +69,7 @@
 		dung() {
 			this.chon_kho = this.page.add_field({
 				fieldname: "kho",
-				label: __("Kho"),
+				label: __("Warehouse"),
 				fieldtype: "Link",
 				options: "Warehouse",
 				get_query: () => ({
@@ -89,7 +89,7 @@
 					this.nap(kho);
 				},
 			});
-			this.page.set_primary_action(__("Đặt ô cho dòng đã chọn"), () => this.dat());
+			this.page.set_primary_action(__("Set Label Bin for Selected Rows"), () => this.dat());
 			this.$goc = $(`
 				<div class="dohl">
 					<div class="dohl-mo-dau text-muted"></div>
@@ -212,11 +212,11 @@
 							<th style="width: 34px"><input type="checkbox" class="dohl-chon-het" ${
 								this.st.dong.every((d) => d.chon) ? "checked" : ""
 							}></th>
-							<th>${__("Số lô")}</th>
-							<th>${__("Mặt hàng")}</th>
-							<th class="text-right">${__("Tồn")}</th>
-							<th>${__("Đang ở ô")}</th>
-							<th style="width: 260px">${__("Ô trên tem")}</th>
+							<th>${__("Batch No")}</th>
+							<th>${__("Item")}</th>
+							<th class="text-right">${__("Qty on Hand")}</th>
+							<th>${__("Current Bin")}</th>
+							<th style="width: 260px">${__("Label Bin")}</th>
 						</tr>
 					</thead>
 					<tbody></tbody>
@@ -230,7 +230,9 @@
 				}></td>
 						<td><b>${e(d.so_lo_hien_thi || d.so_lo)}</b>${
 					d.hsd
-						? `<div class="dohl-mo">HSD ${e(frappe.datetime.str_to_user(d.hsd))}</div>`
+						? `<div class="dohl-mo">${__("Expiry {0}", [
+								e(frappe.datetime.str_to_user(d.hsd)),
+						  ])}</div>`
 						: ""
 				}</td>
 						<td>${e(d.ten_hang || "")}<div class="dohl-mo">${e(d.vat_tu)}</div></td>
@@ -250,7 +252,7 @@
 						fieldtype: "Link",
 						options: "Storage Location",
 						fieldname: `o_${i}`,
-						placeholder: d.ly_do || __("Chọn ô"),
+						placeholder: d.ly_do || __("Select Bin"),
 						get_query: () => ({
 							filters: {
 								kho: this.st.kho,
@@ -381,12 +383,12 @@
 
 		hoi_in(xong, tieu_de) {
 			const d = new frappe.ui.Dialog({
-				title: tieu_de || __("Đã đặt ô cho {0} lô", [xong.length]),
+				title: tieu_de || __("Label Bin Set for {0} Batches", [xong.length]),
 				fields: [
 					{
 						fieldtype: "HTML",
 						options: `<p>${__(
-							"Tem cũ trên thùng chưa có ô này. In tem mới và dán lên thùng, nếu không thủ kho vẫn không biết xếp vào đâu."
+							"The old labels on the cartons do not show this bin. Print new labels and stick them on the cartons, otherwise storekeepers still will not know where to put the goods away."
 						)}</p><ul>${xong
 							.map(
 								(x) =>
@@ -399,7 +401,7 @@
 							.join("")}</ul>`,
 					},
 				],
-				primary_action_label: __("In tem {0} lô", [xong.length]),
+				primary_action_label: __("Print Labels for {0} Batches", [xong.length]),
 				primary_action: () => {
 					d.hide();
 					frappe.require(DUONG_IN_NHAN, () => {
@@ -408,7 +410,7 @@
 						);
 					});
 				},
-				secondary_action_label: __("Để sau"),
+				secondary_action_label: __("Later"),
 				secondary_action: () => d.hide(),
 			});
 			d.show();

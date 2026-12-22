@@ -14,11 +14,12 @@ import frappe
 from frappe import _
 from frappe.utils import flt
 
+from miyano_erp.dich import N_
 from miyano_erp.vietnam_accounting.utils import get_account_balances
 
-VERIFY_NOTE = _(
-	"⚠️ Bản nháp — Tổng hợp từ TK 3335; chi tiết theo nhân viên lấy từ Salary Slip "
-	"(hrms) khi có. Kế toán kiểm tra trước khi nộp 05/QTT-TNCN."
+# Dịch lúc chạy: _() ở cấp module chỉ dịch một lần theo ngôn ngữ của lần nạp đầu.
+VERIFY_NOTE = N_(
+	"⚠️ Draft — Aggregated from account 3335; per-employee details are taken from Salary Slip (hrms) when available. The accountant must check before filing 05/QTT-TNCN."
 )
 
 PIT_ACCOUNT = "3335"
@@ -26,17 +27,17 @@ PIT_ACCOUNT = "3335"
 
 def execute(filters=None):
 	filters = frappe._dict(filters or {})
-	return get_columns(), get_data(filters), VERIFY_NOTE
+	return get_columns(), get_data(filters), _(VERIFY_NOTE)
 
 
 def get_columns():
 	return [
-		{"label": _("Chỉ tiêu"), "fieldname": "chi_tieu", "fieldtype": "Data", "width": 340},
-		{"label": _("Số tiền"), "fieldname": "so_tien", "fieldtype": "Currency", "width": 160},
-		{"label": _("Mã NV"), "fieldname": "employee", "fieldtype": "Data", "width": 120},
-		{"label": _("Nhân viên"), "fieldname": "employee_name", "fieldtype": "Data", "width": 180},
-		{"label": _("Thu nhập"), "fieldname": "thu_nhap", "fieldtype": "Currency", "width": 140},
-		{"label": _("TNCN khấu trừ"), "fieldname": "tncn", "fieldtype": "Currency", "width": 140},
+		{"label": _("Line Item"), "fieldname": "chi_tieu", "fieldtype": "Data", "width": 340},
+		{"label": _("Amount"), "fieldname": "so_tien", "fieldtype": "Currency", "width": 160},
+		{"label": _("Employee Code"), "fieldname": "employee", "fieldtype": "Data", "width": 120},
+		{"label": _("Employee"), "fieldname": "employee_name", "fieldtype": "Data", "width": 180},
+		{"label": _("Income"), "fieldname": "thu_nhap", "fieldtype": "Currency", "width": 140},
+		{"label": _("PIT Withheld"), "fieldname": "tncn", "fieldtype": "Currency", "width": 140},
 	]
 
 
@@ -53,10 +54,10 @@ def get_data(filters):
 	closing = -sum(x.closing for x in pit)  # còn phải nộp cuối kỳ
 
 	rows = [
-		{"chi_tieu": _("Thuế TNCN còn phải nộp đầu kỳ"), "so_tien": opening},
-		{"chi_tieu": _("Thuế TNCN đã khấu trừ trong kỳ"), "so_tien": withheld},
-		{"chi_tieu": _("Thuế TNCN đã nộp Ngân sách Nhà nước"), "so_tien": paid},
-		{"chi_tieu": _("Thuế TNCN còn phải nộp cuối kỳ"), "so_tien": closing, "is_total": 1},
+		{"chi_tieu": _("Opening PIT payable"), "so_tien": opening},
+		{"chi_tieu": _("PIT withheld during the period"), "so_tien": withheld},
+		{"chi_tieu": _("PIT paid to the State Budget"), "so_tien": paid},
+		{"chi_tieu": _("Closing PIT payable"), "so_tien": closing, "is_total": 1},
 	]
 	rows += get_employee_rows(filters)
 	return rows
@@ -111,5 +112,5 @@ def get_employee_rows(filters):
 		entry["thu_nhap"] += flt(slip.gross_pay)
 		entry["tncn"] += tax_by_slip.get(slip.name, 0.0)
 
-	header = {"chi_tieu": _("— Chi tiết theo nhân viên (từ payroll) —"), "is_section": 1}
+	header = {"chi_tieu": _("— Details by employee (from payroll) —"), "is_section": 1}
 	return [header, *sorted(by_employee.values(), key=lambda r: r["employee"])]

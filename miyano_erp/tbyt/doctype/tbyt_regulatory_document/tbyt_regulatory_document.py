@@ -65,7 +65,7 @@ class TBYTRegulatoryDocument(Document):
 		expected = SCOPE_DOCTYPE.get(scope_level)
 		if not expected:
 			frappe.throw(
-				_("Loại chứng từ {0} ở cấp {1} không gắn được vào bản ghi nào.").format(
+				_("Document type {0} has scope level {1}, which cannot be attached to any record.").format(
 					self.document_type, scope_level
 				)
 			)
@@ -81,17 +81,19 @@ class TBYTRegulatoryDocument(Document):
 		"""
 		if not cint(self.khong_thoi_han) and not self.ngay_het_han:
 			frappe.throw(
-				_("Chưa tích Vô thời hạn thì bắt buộc phải điền Ngày hết hạn."),
+				_("Expiry Date is required when No Expiry is not checked."),
 				frappe.MandatoryError,
 			)
 
 	def _validate_expiry_is_unambiguous(self):
 		if cint(self.khong_thoi_han) and self.ngay_het_han:
-			frappe.throw(_("Đã tích Vô thời hạn thì không được điền Ngày hết hạn. Bỏ một trong hai."))
+			frappe.throw(
+				_("Expiry Date cannot be filled in when No Expiry is checked. Remove one of the two.")
+			)
 
 	def _validate_date_order(self):
 		if self.ngay_cap and self.ngay_het_han and getdate(self.ngay_het_han) < getdate(self.ngay_cap):
-			frappe.throw(_("Ngày hết hạn không được trước Ngày cấp."))
+			frappe.throw(_("Expiry Date cannot be before Issue Date."))
 
 	def _set_status(self):
 		self.trang_thai = compute_document_status(
@@ -105,7 +107,7 @@ class TBYTRegulatoryDocument(Document):
 		allows_many = frappe.db.get_value("TBYT Document Type", self.document_type, "cho_phep_nhieu_pham_vi")
 		if not cint(allows_many) and len(self.pham_vi) > 1:
 			frappe.throw(
-				_("Loại chứng từ {0} chỉ nhận một phạm vi, đang khai {1}.").format(
+				_("Document type {0} accepts only one scope, but {1} are entered.").format(
 					self.document_type, len(self.pham_vi)
 				)
 			)
@@ -114,7 +116,7 @@ class TBYTRegulatoryDocument(Document):
 		seen = set()
 		for row in self.pham_vi:
 			if row.scope_name in seen:
-				frappe.throw(_("Đối tượng {0} bị khai hai lần trong bảng phạm vi.").format(row.scope_name))
+				frappe.throw(_("Entity {0} is entered twice in the scope table.").format(row.scope_name))
 			seen.add(row.scope_name)
 
 	def _validate_single_owner(self):
@@ -133,7 +135,9 @@ class TBYTRegulatoryDocument(Document):
 		}
 		if len(owners) > 1:
 			frappe.throw(
-				_("Các số lưu hành trong bảng phạm vi thuộc {0} chủ sở hữu khác nhau.").format(len(owners))
+				_(
+					"The marketing authorization numbers in the scope table belong to {0} different owners."
+				).format(len(owners))
 			)
 
 	def _validate_no_duplicate_scope(self):
@@ -175,8 +179,7 @@ class TBYTRegulatoryDocument(Document):
 			if clash:
 				frappe.throw(
 					_(
-						"{0} của {1} đã có bản ghi còn hiệu lực: {2}. "
-						"Nếu đây là bản gia hạn, hãy khai nó ở trường Thay thế cho."
+						"{0} for {1} already has an active record: {2}. If this is a renewal, enter that record in the Replaces field."
 					).format(self.document_type, row.scope_name, clash[0][0])
 				)
 
@@ -187,7 +190,7 @@ class TBYTRegulatoryDocument(Document):
 		nó — nên tờ giấy vừa nhập biến mất khỏi phân giải ngay khi lưu xong.
 		"""
 		if self.thay_the_cho and self.thay_the_cho == self.name:
-			frappe.throw(_("Một bản ghi không thể là bản thay thế của chính nó."))
+			frappe.throw(_("A record cannot replace itself."))
 
 	def _supersede_previous(self):
 		"""Khai Thay thế cho là đủ — bản cũ tự rút lui, không cần thao tác hai bước."""

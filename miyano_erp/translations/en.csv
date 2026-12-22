@@ -1,0 +1,1326 @@
+Thương mại,Commercial
+Nhân sự,Human Resources
+Vận hành văn phòng,Office Operations
+Công nợ theo hợp đồng,Receivables and Payables by Contract
+Lịch hết hạn và thanh toán hợp đồng,Contract Expiry and Payment Schedule
+Sổ đăng ký hợp đồng,Contract Register
+Tiến độ hợp đồng khung,Framework Contract Progress
+Hợp đồng,Contract
+Lô hàng sắp hết hạn,Batches Expiring Soon
+Bảng theo dõi chứng từ Mua hàng - Bán hàng,Purchase - Sales Document Tracker
+Nháp,Draft
+Đã duyệt,Approved
+Đã gửi,Sent
+Lỗi gửi,Send Error
+Đã đối soát khớp,Reconciled - Matched
+Chênh lệch,Difference
+Đã xác nhận,Confirmed
+Đã hủy,Cancelled
+Thủ công,Manual
+Tự động,Automatic
+Dư Nợ,Debit Balance
+Dư Có,Credit Balance
+Bằng 0,Zero Balance
+Chưa phản hồi,Awaiting Response
+Khớp,Matched
+Chưa khớp,Not Matched
+C1 - Bản cứng,C1 - Hard Copy
+C2 - Ký điện tử,C2 - E-signature
+Doi Chieu Mua Vao Ban Ra,Purchase vs Sales Reconciliation
+Doi Chieu Tong Cong No,Overall Debt Reconciliation
+Tinh Trang Doi Chieu Cong No,Debt Reconciliation Status
+Đối chiếu công nợ,Debt Reconciliation
+01 - Nháp,01 - Draft
+02 - Đã xem nháp,02 - Draft Previewed
+03 - Chờ khách duyệt,03 - Awaiting Customer Approval
+04 - Khách đã duyệt,04 - Customer Approved
+05 - Đang phát hành,05 - Issuing
+06 - Đã phát hành,06 - Issued
+07 - Đã gửi khách,07 - Sent to Customer
+08 - CQT chấp nhận,08 - Accepted by Tax Authority
+09 - CQT từ chối,09 - Rejected by Tax Authority
+10 - Đã điều chỉnh,10 - Adjusted
+11 - Đã thay thế,11 - Replaced
+12 - Đã hủy nội bộ,12 - Internally Cancelled
+98 - Cần đối soát,98 - Needs Reconciliation
+99 - Lỗi,99 - Error
+Hóa đơn gốc,Original Invoice
+Hóa đơn điều chỉnh,Adjustment Invoice
+Hóa đơn thay thế,Replacement Invoice
+1 - Điều chỉnh giảm,1 - Decrease Adjustment
+2 - Điều chỉnh tăng,2 - Increase Adjustment
+3 - Điều chỉnh thông tin,3 - Information Adjustment
+Chờ CQT,Awaiting Tax Authority
+3 - Chấp nhận,3 - Accepted
+4 - Từ chối,4 - Rejected
+Đang gửi,Sending
+Thành công,Success
+Lỗi,Error
+Quý,Quarter
+Tháng,Month
+Doi Soat Hoa Don Dien Tu,E-invoice Reconciliation
+Vat Tu Chua Co NCC Mac Dinh,Materials Without Default Supplier
+Đạt,Passed
+Không đạt,Failed
+Báo giá chưa chốt,Pending Quotations
+Chat riêng,Private Chat
+Nhóm,Group
+Hỏi đáp,Q&A
+Tra cứu ERP,ERP Lookup
+Thao tác ghi,Write Action
+Tạo ticket,Create Ticket
+Tìm web,Web Search
+Đăng nhập,Login
+Bấm nút,Button Click
+Không có quyền,No Permission
+Chờ xác nhận,Awaiting Confirmation
+Không cần,Not Required
+Chờ,Pending
+Đồng ý,Confirm
+Sửa,Edit
+Từ chối,Reject
+Hủy,Cancel
+Hết hạn,Expiry Date
+Từng lần giao,Per Delivery
+Gộp theo kỳ,Consolidated by Period
+Telegram Bot Khach Hang,Telegram Customer Bot
+Khách hàng,Customer
+Nội bộ,Internal
+Kế toán,Accounting
+Nhà cung cấp,Supplier
+Đã đọc,Read
+Không đọc được,Unreadable
+Telegram Tai Lieu,Telegram Document
+Khớp chính xác,Exact Match
+Gần đúng – cần kiểm tra,Approximate – Needs Review
+Nhân viên chọn,Selected by Staff
+Telegram Tai Lieu Hang,Telegram Document Item
+Trong danh sách,In List
+Không trong danh sách,Not In List
+Có giá trị,Is Set
+Trống,Is Empty
+Chứa,Contains
+Quản trị thông báo,Notification Administrator
+Mua hàng,Purchasing
+Bán hàng,Sales
+Khác,Other
+Mặc định,Default
+Chính (xanh),Primary (Blue)
+Cảnh báo (vàng),Warning (Yellow)
+Nguy hiểm (đỏ),Danger (Red)
+Đã ghi sổ,Submitted
+Cả hai,Both
+VÀ,AND
+HOẶC,OR
+Không đặt,Not Set
+Người tạo chứng từ,Document Creator
+Người bấm gửi,Triggering User
+Email cố định,Fixed Email
+Người tạo,Creator
+Ngoài,External
+Số lưu hành hết hiệu lực,Marketing Authorization Invalid
+Chưa có số lưu hành,No Marketing Authorization Yet
+Có chứng từ hết hạn,Has Expired Documents
+Thiếu chứng từ bắt buộc,Missing Required Documents
+Sắp hết hạn,Expiring Soon
+Đủ hồ sơ mặt hàng,Item Documentation Complete
+Số công bố tiêu chuẩn,Standards Declaration Number
+Số đăng ký lưu hành,Registration Number
+Đang đăng ký,Under Registration
+Còn hiệu lực,Valid
+Hết hiệu lực,Expired
+Bị thu hồi,Revoked
+Đã thay thế,Replaced
+Tinh Trang Ho So TBYT,Medical Device Documentation Status
+Báo cáo năm,Annual Report
+Báo cáo giữa niên độ,Interim Report
+Hoàn thành,Completed
+Cổ phần,Joint Stock
+Hợp danh,Partnership
+Tư nhân,Private Enterprise
+Có thể so sánh được,Comparable
+Không thể so sánh được,Not Comparable
+Công ty con,Subsidiary
+"Công ty liên doanh, liên kết",Joint Venture or Associate
+Đơn vị trực thuộc,Dependent Unit
+Bao Cao KQHDKD B02,Income Statement (B02-DN)
+Bao Cao Luu Chuyen Tien Te B03,Cash Flow Statement (B03-DN)
+Bao Cao Tinh Hinh Tai Chinh B01,Statement of Financial Position (B01-DN)
+So Chi Tiet Cong No,Party Subsidiary Ledger
+So Quy Tien Mat,Cash Book
+So Tien Gui Ngan Hang,Bank Deposit Book
+To Khai Thue GTGT 01,VAT Return (01/GTGT)
+Lưu trữ,Storage
+Soạn hàng,Picking
+Chưa bật,Not Enabled
+Đang bật,Enabled
+Đã tắt,Disabled
+Cần đồng bộ lại,Needs Resync
+Quản lý kho,Warehouse Management
+Quét mã tra cứu,Barcode Lookup
+Đặt ô trên tem hàng loạt,Bulk Set Label Bins
+Lấy hàng,Pick Items
+Xếp hàng vào ô,Put Away Items
+Hằng ngày,Daily Operations
+Thiết lập,Setup
+Báo cáo,Reports
+Tồn kho theo vị trí,Stock by Location
+Hàng chưa xếp vị trí,Stock in Unassigned Bin
+Đối soát tồn vị trí,Location Stock Reconciliation
+Hàng nằm sai vị trí,Misplaced Stock
+Sổ vị trí,Location Ledger
+Nhập lô,Batch Entry
+Xếp / chuyển vị trí,Put Away / Relocate
+Ô kệ,Storage Location
+Bật quản lý vị trí,Enable Location Management
+Sinh mã ô,Generate Bin Codes
+Gán vị trí cố định,Assign Fixed Location
+Vị trí kho,Warehouse Location
+"Giá kệ, ô kệ và sổ tồn theo từng ô. Mở rộng của <b>Warehouse</b>.","Racks, rack bins and the per-bin stock ledger. An extension of <b>Warehouse</b>."
+Hướng dẫn thiết lập thông báo,Notification Setup Guide
+Thông báo của tôi,My Notifications
+"<div class=""alert alert-info"">Mỗi điểm là một loại thông báo. <b>Tắt</b> thay vì xoá để giữ lịch sử gửi.</div>","<div class=""alert alert-info"">Each point is one type of notification. <b>Disable</b> a point instead of deleting it, to keep its sending history.</div>"
+"<div class=""alert alert-info"">Chọn chứng từ, thời điểm bắn và điều kiện. Ví dụ: <b>Yêu cầu vật tư · Ghi sổ · Loại yêu cầu = Purchase</b>.</div>","<div class=""alert alert-info"">Choose the document, the trigger event and the conditions. Example: <b>Material Request · Submit · Purpose = Purchase</b>.</div>"
+"<div class=""alert alert-info"">Dùng nút <b>Xem trước người nhận</b> ở thanh công cụ để thấy danh sách thật và cảnh báo trước khi bật điểm.</div>","<div class=""alert alert-info"">Use the <b>Preview Recipients</b> button in the toolbar to see the actual list and any warnings before enabling the point.</div>"
+"<div class=""alert alert-info"">Email gửi ra ngoài không bao giờ chứa đường dẫn vào hệ thống, và luôn gửi tách riêng khỏi email nội bộ.</div>","<div class=""alert alert-info"">External emails never contain links into the system, and they are always sent separately from internal emails.</div>"
+"<div class=""alert alert-info"">Luôn <b>xem trước với một chứng từ thật</b> và <b>gửi thử cho tôi</b> trước khi bật điểm.</div>","<div class=""alert alert-info"">Always <b>preview with a real document</b> and use <b>Send Test to Me</b> before enabling the point.</div>"
+Nhật ký,Logs
+Nguồn chiến dịch & Marketing,Campaign Source & Marketing
+Kênh,Channel
+Hội nghị - Hội thảo,Conference - Seminar
+Giới thiệu,Referral
+Phân khúc SPD,SPD Segment
+Phòng khám / PKĐK,Clinic / Polyclinic
+Tổng thầu VTYT,Medical Supplies General Contractor
+Bệnh viện,Hospital
+Vai trò trong mua sắm,Procurement Role
+Người sử dụng,End User
+Trưởng khoa / phòng,Head of Department
+Phòng Vật tư - TTB,Materials & Equipment Department
+Phòng TCKT,Finance & Accounting Department
+Ban Giám đốc,Board of Directors
+Chủ DN / Giám đốc tổng thầu,Business Owner / General Contractor Director
+Điểm lead,Lead Score
+Đồng ý xử lý dữ liệu cá nhân,Personal Data Processing Consent
+Có thể trùng với,Possible Duplicate Of
+Nhu cầu khách để lại,Customer's Stated Needs
+UTM term (từ khóa),UTM term (keyword)
+ID lead bên ngoài (FB/Zalo),External Lead ID (FB/Zalo)
+Trang đích,Landing Page
+Thông tin chiến dịch,Campaign Details
+Là chiến dịch tổng,Is Master Campaign
+Chiến dịch cha,Parent Campaign
+Đa kênh,Multichannel
+Phân khúc mục tiêu,Target Segment
+Đa phân khúc,Multi-Segment
+Trạng thái chiến dịch,Campaign Status
+Lên kế hoạch,Planned
+Đang chạy,Running
+Tạm dừng,Paused
+Kết thúc,Ended
+Người phụ trách,Person in Charge
+Ngày bắt đầu,Start Date
+Ngày kết thúc,End Date
+Mã UTM campaign,UTM Campaign Code
+Giá trị utm_campaign gắn trên link quảng cáo. Lead có utm_campaign trùng mã này sẽ tự gắn vào chiến dịch.,The utm_campaign value attached to ad links. Leads whose utm_campaign matches this code are linked to the campaign automatically.
+Landing page / Link quảng cáo,Landing Page / Ad Link
+Ngân sách & KPI,Budget & KPI
+Ngân sách (VNĐ),Budget (VND)
+Chi phí thực tế (VNĐ),Actual Cost (VND)
+Cập nhật hằng tuần từ trình quản lý quảng cáo,Updated weekly from the ads manager
+KPI số lead,Lead Count KPI
+KPI số cơ hội,Opportunity Count KPI
+KPI doanh thu (VNĐ),Revenue KPI (VND)
+Loại hợp đồng,Contract Category
+Nhóm hợp đồng,Contract Group
+Loại văn bản,Document Type
+Phụ lục,Annex
+Biên bản nghiệm thu,Acceptance Record
+Biên bản thanh lý,Termination Record
+Văn bản khác,Other Document
+Tiền tố,Prefix
+Bộ phận phụ trách,Department in Charge
+Hướng (tự tính theo đối tác),Direction (Auto-Set from Party)
+Mua vào,Purchasing
+Bán ra,Selling
+Thỏa thuận khung (Blanket Order),Blanket Order
+Tự liên kết khi Thỏa thuận khung có chọn hợp đồng này được duyệt,Linked automatically when a Blanket Order that selects this contract is approved
+Tiến độ thực hiện hợp đồng khung,Framework Contract Fulfillment Progress
+Địa chỉ đối tác,Party Address
+Danh sách liên hệ của đối tác,Party Contacts
+Bản scan đã ký,Signed Scan
+Bắt buộc đính kèm trước khi tick Đã ký,Must be attached before ticking Signed
+Nhập từ dữ liệu cũ (không có bản scan),Imported from Legacy Data (No Scan)
+Đánh dấu bởi bước chuyển đổi dữ liệu; hợp đồng mới không dùng,Set by the data migration step; not used for new contracts
+Nhắc trước khi hết hạn (ngày),Remind Before Expiry (Days)
+Ngày thanh lý / chấm dứt,Termination Date
+Lý do thanh lý / chấm dứt,Termination Reason
+Loại hợp đồng (cũ),Contract Type (Legacy)
+Hợp đồng dịch vụ,Service Contract
+Hợp đồng mua bán,Sales and Purchase Contract
+Phụ lục hợp đồng,Contract Annex
+Biên bản,Minutes
+Hợp đồng nguyên tắc,Master Agreement
+Số hợp đồng (trên giấy),Contract No (on Paper)
+Tiêu đề / nội dung chính,Title / Main Subject
+Tiền tệ,Currency
+Giá trị hợp đồng (gồm VAT),Contract Value (Incl. VAT)
+Thuế suất VAT (%),VAT Rate (%)
+Đã xuất hóa đơn,Billed Amount
+Đã thanh toán,Paid Amount
+Còn phải thanh toán,Outstanding Amount
+Giá trị chưa xuất hóa đơn,Unbilled Amount
+Thanh toán định kỳ,Recurring Payment
+Hợp đồng thanh toán định kỳ,Recurring Payment Contract
+Kỳ thanh toán,Payment Frequency
+Hàng tháng,Monthly
+Hàng quý,Quarterly
+6 tháng,6 Months
+Hàng năm,Yearly
+Số tiền mỗi kỳ,Amount per Period
+Cố định,Fixed
+Biến động,Variable
+Số tiền mỗi kỳ (gồm VAT),Amount per Period (Incl. VAT)
+Ngày đến hạn trong kỳ (1–31),Due Day in Period (1–31)
+Nhắc trước ngày đến hạn (ngày),Remind Before Due Date (Days)
+Tự động gia hạn khi hết hạn,Auto-Renew on Expiry
+Thời hạn mỗi lần gia hạn,Renewal Term
+1 năm,1 Year
+2 năm,2 Years
+3 năm,3 Years
+Hợp đồng cha / hợp đồng gốc,Parent Contract / Original Contract
+"Phụ lục, biên bản, hợp đồng con theo hợp đồng khung chọn hợp đồng gốc ở đây","For annexes, records and child contracts under a framework contract, select the original contract here"
+Lý do điều chỉnh,Adjustment Reason
+"Bắt buộc nhập khi điều chỉnh hợp đồng khung đã duyệt (thêm/bớt mặt hàng, đổi giá, số lượng, ngày hết hạn). Nội dung được lưu vào nhật ký bình luận sau khi lưu.","Required when adjusting an approved framework contract (adding or removing items, changing prices, quantities or the expiry date). The text is recorded in the comment log after saving."
+Chỉ chọn hợp đồng đang hiệu lực của đúng đối tác,Select only an active contract of the same party
+Loại đối tác,Party Type
+Đối tác,Party
+Quản lý hợp đồng,Contract Management
+Số ngày tới,Days Ahead
+Ẩn HĐLĐ,Hide Employment Contracts
+Loại,Type
+Báo cáo ngày của Sales,Sales Daily Report
+Mã Lead,Lead ID
+Tên khách hàng,Customer Name
+Trạng thái,Status
+Khu vực,Territory
+Ngày tạo,Creation Date
+Helpdesk - Phân tích theo đội,Helpdesk - Analysis by Team
+Đội,Team
+Tổng ticket,Total Tickets
+Đang mở,Open
+Chờ phản hồi,Awaiting Response
+Đã xử lý,Resolved
+Phản hồi đầu TB (giờ),Avg First Response (Hours)
+Xử lý TB (giờ),Avg Resolution (Hours)
+Trễ SLA,SLA Breaches
+Tỷ lệ trễ SLA,SLA Breach Rate
+Từ ngày,From Date
+Đến ngày,To Date
+Helpdesk - Phân tích theo người xử lý,Helpdesk - Analysis by Agent
+Người xử lý,Agent
+Doanh thu & lợi nhuận gộp theo khách hàng,Revenue & Gross Profit by Customer
+Công ty,Company
+Nhóm KH,Customer Group
+Số hóa đơn,Invoice No
+Giá vốn,Cost
+Lợi nhuận gộp,Gross Profit
+Biên LN gộp (%),Gross Margin (%)
+Công nợ hiện tại,Current Outstanding
+Doanh thu & lợi nhuận gộp theo mặt hàng,Revenue & Gross Profit by Item
+Mã hàng,Item No.
+Tên hàng,Goods Name
+Nhóm hàng,Item Group
+Số lượng,Qty
+Giá bán BQ,Avg Selling Rate
+Giá vốn BQ,Avg Cost Rate
+Số KH mua,No. of Customers
+Kho - Nhập xuất tồn theo kỳ,"Stock - In, Out & Balance by Period"
+Mã VT,Item Code
+Tên vật tư,Item Name
+ĐVT,Measurement Unit
+Tồn đầu kỳ,Opening Qty
+Nhập mua,Purchased Qty
+Xuất bán,Sold Qty
+Khác (+/-),Other Qty (+/-)
+Tồn cuối kỳ,Closing Qty
+GT tồn đầu,Opening Value
+GT nhập mua,Purchased Value
+GT xuất bán,Sold Value
+GT khác,Other Value
+GT tồn cuối,Closing Value
+Giá vốn BQ cuối kỳ,Closing Avg Unit Cost
+Kỳ,Period
+Mã / tên vật tư,Material Code / Name
+Gồm Kho văn phòng,Include Office Warehouse
+Tháng này,This Month
+Tháng trước,Last Month
+Quý này,This Quarter
+Quý trước,Last Quarter
+Năm nay,This Year
+Năm trước,Last Year
+Tất cả,All
+Tùy chọn,Custom
+Kho - Đối soát đặt hàng theo vật tư,Stock - Order Reconciliation by Material
+Số lần đặt,Order Count
+Tổng SL,Total Qty
+Tổng giá trị,Total Value
+Giá thấp nhất,Lowest Price
+Giá cao nhất,Highest Price
+Giá bình quân,Average Price
+Lần cuối,Last Order Date
+Giá lần cuối,Last Price
+Còn chờ giao/nhận,Pending Delivery/Receipt
+Loại đơn,Order Type
+Khách hàng đặt (SO),Customer Orders (SO)
+Đặt nhà cung cấp (PO),Supplier Orders (PO)
+Kho - Lô hàng sắp hết hạn,Stock - Batches Nearing Expiry
+Lô,Batch
+Tồn lô,Batch Qty
+Còn (ngày),Days Left
+Cảnh báo,Warning
+Ngày SX,Manufacturing Date
+Giá trị ước tính,Estimated Value
+Hết hạn trong (ngày),Expires Within (Days)
+Kho - Tồn kho theo nhóm hàng,Stock - Stock Balance by Item Group
+Số mặt hàng,Item Count
+Tổng SL tồn,Total Stock Qty
+Giá trị tồn,Stock Value
+Tỷ trọng %,Share %
+Kho - Top vật tư xuất kho,Stock - Top Issued Materials
+SL xuất,Issued Qty
+Giá trị xuất,Issued Value
+Số phiếu,Document Count
+Số KH,Customer Count
+Mua hàng - Hóa đơn phải trả,Buying - Payable Invoices
+Hóa đơn,Invoice
+Ngày,Date
+Số HĐ GTGT,VAT Invoice No
+Ngày HĐ GTGT,VAT Invoice Date
+Hạn thanh toán,Due Date
+Tổng tiền,Amount Total
+Đã trả,Paid Amount
+Còn phải trả,Outstanding Amount
+Điều kiện chi,Payment Eligibility
+Trạng thái ERP,ERP Status
+Đơn mua,Purchase Order
+Nhóm NCC,Supplier Group
+Tình trạng,Status
+12 tháng gần nhất,Last 12 Months
+Đủ điều kiện chi,Eligible for Payment
+Quá hạn,Overdue
+Đến hạn trong 7 ngày,Due in 7 Days
+Đến hạn trong 30 ngày,Due in 30 Days
+Thiếu HĐ GTGT,Missing VAT Invoice
+Mua hàng - Công nợ phải trả theo NCC,Buying - Accounts Payable by Supplier
+Số HĐ,Invoice Count
+Tổng phải trả,Total Payable
+Chưa đến hạn,Not Due
+Đến hạn 7 ngày,Due in 7 Days
+Quá hạn 1-30,Overdue 1-30 Days
+Quá hạn 31-60,Overdue 31-60 Days
+Quá hạn 61-90,Overdue 61-90 Days
+Quá hạn >90,Overdue >90 Days
+Đủ ĐK chi,Eligible for Payment
+Hạn sớm nhất,Earliest Due Date
+Mua hàng - Mua hàng theo nhóm hàng,Buying - Purchases by Item Group
+Số dòng,Line Count
+Giá trị mua,Purchase Amount
+Số NCC,Supplier Count
+Mua hàng - So sánh giá mua giữa NCC,Buying - Purchase Price Comparison Across Suppliers
+Lần mua,Purchase Count
+Giá TB,Avg Price
+Thấp nhất,Lowest
+Cao nhất,Highest
+Giá mua cuối,Last Purchase Price
+Ngày mua cuối,Last Purchase Date
+Giá TB tốt nhất,Best Avg Price
+Chênh so NCC tốt nhất %,Diff vs Best Supplier %
+Tiết kiệm tiềm năng,Potential Savings
+Chỉ vật tư có từ 2 NCC,Only Materials with 2+ Suppliers
+HD - Thống kê phiếu theo nhân viên,Helpdesk - Ticket Statistics by Employee
+Quản lý dự án,Project Management
+Nguồn hàng & Mua hàng,Sourcing & Purchasing
+Vận hành & Kho vận,Operations & Logistics
+Pháp chế Tuân thủ,Legal & Compliance
+Tài chính Kế toán,Finance & Accounting
+Nhân sự & Hành chính,HR & Administration
+Nhân viên,Employee
+Tổng phiếu,Total Tickets
+Đã phản hồi,Replied
+Đã giải quyết,Resolved
+Đã đóng,Closed
+Tồn trên 7 ngày,Open Over 7 Days
+Quá hạn hoàn thành,Past Completion Deadline
+Tỷ lệ giải quyết,Resolution Rate
+TG giải quyết TB ngày,Avg Resolution Time (Days)
+HD - Xu hướng phiếu theo tuần,Helpdesk - Weekly Ticket Trend
+Tuần bắt đầu,Week Starting
+Phiếu mới,New Tickets
+Chênh lệch tồn,Backlog Change
+Doanh thu & lợi nhuận gộp theo tháng,Revenue & Gross Profit by Month
+Doanh thu & lợi nhuận gộp theo nhóm hàng,Revenue & Gross Profit by Item Group
+Số mã hàng,Item Count
+Hóa đơn quá hạn thanh toán,Overdue Sales Invoices
+Ngày HĐ,Inv. Date
+Số ngày quá hạn,Overdue Days
+Nhóm tuổi nợ,Ageing Bucket
+Tổng HĐ,Invoice Total
+Còn phải thu,Outstanding Receivable
+Người lập,Prepared By
+Lead theo nguồn & trạng thái,Leads by Source & Status
+Nguồn,Source
+Số Lead,Lead Count
+Mới 30 ngày,New (30 Days)
+Đã chuyển đổi,Converted
+Lead đầu,First Lead
+Lead mới nhất,Latest Lead
+Đơn hàng chưa giao / chưa xuất hóa đơn,Undelivered / Unbilled Sales Orders
+Đơn hàng,Sales Order
+Ngày đặt,Order Date
+Hẹn giao,Delivery Date
+Ngày quá hẹn,Days Late
+Đã giao (%),% Delivered
+Đã xuất HĐ (%),% Billed
+Giá trị,Value
+Giá trị chưa giao,Undelivered Value
+Giá trị chưa xuất HĐ,Unbilled Value
+Kho - Lịch sử giao dịch vật tư,Stock - Material Transaction History
+Số chứng từ,Voucher No
+Đơn giá,Unit Price
+Thành tiền,Amount
+Loại chứng từ,Document Type
+Đơn hàng bán,Sales Order
+Phiếu giao hàng,Delivery Note
+Đơn mua hàng,Purchase Order
+Phiếu nhập kho,Purchase Receipt
+Kho - Biến động giá vật tư,Stock - Material Price Trends
+Số CT,Document Count
+Giá kỳ trước,Previous Period Price
+% thay đổi,% Change
+Loại giá,Price Type
+Cả mua và bán,Purchase and Selling Prices
+Giá mua,Purchase Price
+Giá bán,Selling Price
+Kho - Tra cứu vật tư,Stock - Material Lookup
+Tồn thực tế,Actual Qty
+Đặt bán chờ giao,Reserved Qty
+Đặt mua chờ nhận,Ordered Qty
+Dự kiến,Projected Qty
+Nhập cuối,Last Receipt Date
+NCC nhập cuối,Last Supplier
+Giá nhập cuối,Last Receipt Price
+Xuất cuối,Last Delivery Date
+KH xuất cuối,Last Customer
+Giá xuất cuối,Last Delivery Price
+Lần nhập 12T,Receipts (12M)
+Lần xuất 12T,Deliveries (12M)
+Số KH đã mua,Customers Who Bought
+Giá bán niêm yết,List Selling Price
+Kho - Nhập xuất theo tháng,Stock - Receipts & Deliveries by Month
+Số phiếu nhập,Receipt Count
+Số phiếu xuất,Delivery Count
+Số mặt hàng nhập,Received Item Count
+Số mặt hàng xuất,Delivered Item Count
+Mua hàng - Tuổi nợ phải trả,Purchasing - Payables Aging
+Phải trả,Payable
+Mua hàng - Mua & thanh toán theo tháng,Purchasing - Purchases & Payments by Month
+Đặt mua PO,Ordered (PO)
+Nhận hàng,Goods Received
+Hóa đơn mua,Purchase Invoice
+Hóa đơn - đã chi,Invoiced - Paid
+Số PO,PO Count
+Số lần nhận,Receipt Count
+Số lần chi,Payment Count
+Số NCC đặt,Suppliers Ordered From
+Mua hàng - Mua hàng theo nhà cung cấp,Purchasing - Purchases by Supplier
+Giá trị PO,PO Value
+PO gần nhất,Last PO Date
+Giá trị nhận,Received Value
+Giá trị hóa đơn,Invoiced Value
+Còn phải trả (hiện tại),Outstanding Payable (Current)
+Quá hạn (hiện tại),Overdue (Current)
+Giao đúng hạn %,On-Time Delivery %
+Lead time TB (ngày),Avg Lead Time (Days)
+Mua hàng - Giao hàng & lead time theo tháng,Purchasing - Delivery & Lead Time by Month
+Dòng PO,PO Lines
+Đã nhận,Received
+Đúng hạn,On Time
+Tỷ lệ đúng hạn %,On-Time Rate %
+Trễ TB (ngày),Avg Delay (Days)
+Chưa nhận & quá hạn,Not Received & Overdue
+Mua hàng - Yêu cầu mua chờ xử lý,Purchasing - Pending Purchase Requests
+Yêu cầu,Request
+Ngày YC,Request Date
+Cần có trước,Required By
+Chờ (ngày),Waiting (Days)
+SL yêu cầu,Requested Qty
+Đã đặt,Ordered
+Còn phải đặt,Qty to Order
+Kho nhận,Target Warehouse
+Tồn dự kiến tại kho,Projected Qty in Warehouse
+NCC mặc định,Default Supplier
+Báo giá còn HL,Valid Supplier Quotations
+Người yêu cầu,Requestor
+Khách hàng – lần mua cuối & nguy cơ rời bỏ,Customers – Last Purchase & Churn Risk
+Mua lần đầu,First Purchase
+Mua lần cuối,Last Purchase
+Số ngày chưa mua,Days Since Last Purchase
+Số HĐ (12 tháng),Invoice Count (12 Months)
+Doanh thu 12 tháng,Revenue (12 Months)
+Công nợ,Receivables
+Đánh giá,Assessment
+Giao hàng đúng hạn theo tháng,On-Time Delivery by Month
+Số đơn,Order Count
+Đã giao xong,Fully Delivered
+Tỷ lệ đúng hạn (%),On-Time Rate (%)
+Đặt → giao BQ (ngày),Avg Order → Delivery (Days)
+Số ngày chậm BQ,Avg Days Late
+Giá trị đơn,Order Value
+Chi tiết hóa đơn bán hàng,Sales Invoice Details
+Chi tiết bán hàng theo mặt hàng,Sales Details by Item
+Chu kỳ đơn hàng & giao hàng đúng hạn,Order Cycle & On-Time Delivery
+Giao lần đầu,First Delivery
+Kết quả giao,Delivery Outcome
+Ngày chậm,Days Late
+Đặt → giao (ngày),Order → Delivery (Days)
+Giao → HĐ (ngày),Delivery → Invoice (Days)
+Tồn kho & tốc độ bán hàng,Stock & Sales Velocity
+Tồn kho,Stock Qty
+Bán 90 ngày,Sold (90 Days)
+Bán 12 tháng,Sold (12 Months)
+Ngày tồn còn lại,Days of Stock Left
+Bán lần cuối,Last Sale
+Tính chất phiếu,Ticket Category
+"Yêu cầu phần mềm: lỗi, tính năng, tự động hóa. Công việc nghiệp vụ: việc được giao thực hiện trên ERP.","Software request: bugs, features, automation. Business task: work assigned to be carried out in the ERP."
+Yêu cầu phần mềm,Software Request
+Công việc nghiệp vụ,Business Task
+Chuẩn hóa dữ liệu,Data Standardization
+Quy chế – Quy trình,Policies – Procedures
+Phân hệ ERP,ERP Module
+Nguồn phát sinh,Request Source
+Chỉ đạo BGĐ,Board Directive
+Người dùng đề xuất,User Suggestion
+Phát hiện khi rà soát,Found During Review
+Khách hàng – NCC,Customer – Supplier
+Hạn hoàn thành,Completion Deadline
+Thời gian xử lý (giây),Handling Time (seconds)
+Đếm từ lúc tạo phiếu đến khi Resolved/Closed. Cập nhật mỗi giờ.,Counted from ticket creation until Resolved/Closed. Updated every hour.
+Thời gian xử lý,Handling Time
+Liên kết ERP,ERP Links
+Dự án,Project
+Khách hàng (ERPNext),Customer (ERPNext)
+Bảo hành,Warranty
+Phiếu bảo trì,Maintenance Visit
+Tình trạng bảo hành/AMC,Warranty / AMC Status
+Hết hạn bảo hành,Warranty Expiry Date
+Hết hạn AMC,AMC Expiry Date
+"Đơn mua, NCC, hóa đơn mua, hợp đồng NCC","Purchase orders, suppliers, purchase invoices, supplier contracts"
+"Báo giá, đơn bán, khách hàng, công nợ phải thu","Quotations, sales orders, customers, accounts receivable"
+Kho vận,Warehouse & Logistics
+"Nhập xuất kho, kiểm kê, mã hàng, vị trí kho","Stock receipts and issues, stock counts, item codes, warehouse locations"
+"Bút toán, thanh toán, ngân hàng, hóa đơn điện tử","Journal entries, payments, banking, e-invoices"
+"Hồ sơ NV, hợp đồng LĐ, chấm công, lương, cơ cấu tổ chức","Employee records, employment contracts, attendance, payroll, organization structure"
+Dự án & Công việc,Projects & Tasks
+Quản lý hợp đồng bán/mua/nguyên tắc,"Management of sales, purchase and master agreement contracts"
+Helpdesk & Cơ sở kiến thức,Helpdesk & Knowledge Base
+"Phiếu hỗ trợ, bài viết KB","Support tickets, KB articles"
+Truyền thông nội bộ,Internal Communications
+"Thông báo, chat, mạng xã hội nội bộ","Announcements, chat, internal social network"
+Hệ thống & Phân quyền,System & Permissions
+"Người dùng, phân quyền, cấu hình, tích hợp","Users, permissions, configuration, integrations"
+Không thuộc phân hệ nào ở trên,Not part of any module above
+Issue từ Jira,Jira Issues
+Issue đang mở,Open Issues
+{} đang mở,{} Open
+Task đã đẩy sang Jira,Tasks Pushed to Jira
+Cài đặt Jira,Jira Settings
+Tài khoản Jira của tôi,My Jira Account
+Issue mới cập nhật,Recently Updated Issues
+Task gắn Jira,Tasks Linked to Jira
+Đối chiếu mua vào - bán ra,Purchase vs Sales Reconciliation
+Biên bản đối chiếu công nợ,Debt Reconciliation Statement
+Cài đặt đối chiếu công nợ,Debt Reconciliation Settings
+Tình trạng đối chiếu công nợ,Debt Reconciliation Status
+Đối chiếu tổng biên bản vs số dư TK,Statement Totals vs Account Balance
+Sổ chi tiết công nợ,Party Subsidiary Ledger
+Tình trạng đối chiếu,Reconciliation Status
+Đối chiếu tổng vs sổ,Totals vs Ledger
+Cài đặt đối chiếu,Reconciliation Settings
+Biên bản kỳ trước,Previous Period Statements
+Đã gửi (chờ phản hồi),Sent (Awaiting Response)
+Quá hạn phản hồi,Response Overdue
+Phím tắt,Shortcuts
+Biên lợi nhuận gộp theo tháng (%),Gross Margin by Month (%)
+Doanh thu theo nhóm hàng (12 tháng),Revenue by Item Group (12 Months)
+Doanh thu theo nhóm khách hàng (12 tháng),Revenue by Customer Group (12 Months)
+Doanh thu theo tháng,Revenue by Month
+Giá trị đơn hàng theo tháng,Sales Order Value by Month
+Kho: Giá trị nhập mua theo kỳ,Stock: Purchase Receipt Value by Period
+Kho: Giá trị tồn theo kho,Stock: Inventory Value by Warehouse
+Kho: Giá trị tồn theo nhóm hàng,Stock: Inventory Value by Item Group
+Kho: Giá trị xuất bán theo kỳ,Stock: Delivery Note Value by Period
+Kho: Nhập – xuất theo tháng (giá trị),Stock: Receipts – Issues by Month (Value)
+"Kho: Số lần khách đặt hàng (SO, năm nay)","Stock: Order Count by Customer (SO, This Year)"
+"Kho: Số lần đặt nhà cung cấp (PO, năm nay)","Stock: Order Count by Supplier (PO, This Year)"
+Kho: Số phiếu giao hàng theo kỳ,Stock: Delivery Note Count by Period
+Kho: Số phiếu nhập kho theo kỳ,Stock: Purchase Receipt Count by Period
+Kho: Top 10 vật tư xuất bán (năm nay),Stock: Top 10 Materials Sold (This Year)
+Kho: Top khách hàng theo giá trị giao hàng (năm nay),Stock: Top Customers by Delivery Value (This Year)
+Kho: Top nhà cung cấp theo giá trị nhập (năm nay),Stock: Top Suppliers by Receipt Value (This Year)
+Lead mới theo tháng,New Leads by Month
+Lead theo trạng thái,Leads by Status
+Lợi nhuận gộp theo nhóm hàng (12 tháng),Gross Profit by Item Group (12 Months)
+Mua hàng: Cơ cấu mua theo nhóm hàng (năm nay),Purchasing: Purchase Mix by Item Group (This Year)
+Mua hàng: Giá trị đặt mua theo tháng,Purchasing: Purchase Order Value by Month
+Mua hàng: Lead time PO → nhận hàng theo tháng (ngày),Purchasing: PO → Receipt Lead Time by Month (Days)
+Mua hàng: Phải trả theo NCC (top 10),Purchasing: Payables by Supplier (Top 10)
+Mua hàng: Số PO theo NCC (năm nay),Purchasing: PO Count by Supplier (This Year)
+Mua hàng: Top 10 NCC theo hóa đơn mua (năm nay),Purchasing: Top 10 Suppliers by Purchase Invoice (This Year)
+Mua hàng: Trạng thái đơn mua (năm nay),Purchasing: Purchase Order Status (This Year)
+Mua hàng: Tuổi nợ phải trả,Purchasing: Payables Ageing
+Mua hàng: Tỷ lệ giao đúng hạn theo tháng (%),Purchasing: On-Time Delivery Rate by Month (%)
+Mua hàng: Đã chi trả NCC theo tháng,Purchasing: Paid to Suppliers by Month
+Mua hàng: Đặt mua – Hóa đơn – Thanh toán theo tháng,Purchasing: Orders – Invoices – Payments by Month
+Thu tiền từ khách hàng theo tháng,Collections from Customers by Month
+Top 10 khách hàng (12 tháng),Top 10 Customers (12 Months)
+Tuổi nợ phải thu theo khách hàng,Receivables Ageing by Customer
+Tình trạng đơn hàng (12 tháng),Sales Order Status (12 Months)
+Tỷ lệ giao hàng đúng hạn theo tháng (%),On-Time Delivery Rate by Month (%)
+Quản trị Kho,Stock Management
+Quản trị Mua hàng,Purchasing Management
+Quản trị bán hàng,Sales Management
+Báo giá đang mở,Open Quotations
+Công nợ phải thu,Accounts Receivable
+Doanh thu năm nay,Revenue This Year
+Doanh thu tháng này,Revenue This Month
+Giá trị đơn chờ giao,Value of Orders to Deliver
+Hóa đơn quá hạn,Overdue Invoices
+Hóa đơn tháng này,Invoices This Month
+Kho: Dòng tồn (vật tư × kho),Stock: Lines in Stock (Item × Warehouse)
+Kho: Giá trị tồn kho,Stock: Stock Value
+Kho: Giá trị đơn mua hàng năm nay (chưa VAT),Stock: Purchase Order Value This Year (Excl. VAT)
+Kho: Lô hết hạn trong 6 tháng,Stock: Batches Expiring Within 6 Months
+Kho: Lô đã hết hạn còn tồn,Stock: Expired Batches Still in Stock
+Kho: Nhập mua năm nay,Stock: Purchase Receipts This Year
+Kho: Nhập mua tháng này,Stock: Purchase Receipts This Month
+Kho: PO chờ nhận hàng,Stock: POs to Receive
+Kho: SO chờ giao hàng,Stock: SOs to Deliver
+Kho: Vật tư dự kiến âm (thiếu hàng),Stock: Items with Negative Projected Qty (Shortage)
+Kho: Xuất bán năm nay,Stock: Sales Deliveries This Year
+Kho: Xuất bán tháng này,Stock: Sales Deliveries This Month
+Lead mới tháng này,New Leads This Month
+Lợi nhuận gộp năm nay,Gross Profit This Year
+Lợi nhuận gộp tháng này,Gross Profit This Month
+Mua hàng: Báo giá NCC còn hiệu lực,Buying: Valid Supplier Quotations
+Mua hàng: Hóa đơn mua tháng này,Buying: Purchase Invoices This Month
+Mua hàng: HĐ chưa có số HĐ GTGT,Buying: Invoices Missing VAT Invoice No
+Mua hàng: PO chờ hóa đơn,Buying: POs to Bill
+Mua hàng: PO chờ nhận hàng,Buying: POs to Receive
+Mua hàng: PO giao trễ,Buying: Late PO Deliveries
+Mua hàng: Phải trả quá hạn,Buying: Overdue Payables
+Mua hàng: Tổng phải trả NCC,Buying: Total Payable to Suppliers
+Mua hàng: Yêu cầu mua chờ đặt,Buying: Material Requests to Order
+Mua hàng: Đã chi trả NCC tháng này,Buying: Paid to Suppliers This Month
+Mua hàng: Đặt mua năm nay,Buying: Ordered This Year
+Mua hàng: Đặt mua tháng này,Buying: Ordered This Month
+Mua hàng: Đến hạn trả trong 7 ngày,Buying: Payables Due Within 7 Days
+Nợ quá hạn,Overdue Receivables
+Tiền thu từ khách tháng này,Received from Customers This Month
+Đơn chờ Miyano xác nhận,Orders Awaiting Miyano Confirmation
+Đơn chờ giao,Orders to Deliver
+Đơn giao quá hẹn,Orders Past Delivery Date
+Đơn hàng mới tháng này,New Orders This Month
+Ngân hàng,Bank
+Tài khoản ngân hàng,Bank Account
+Đối soát ngân hàng,Bank Clearance
+Công cụ đối soát ngân hàng,Bank Reconciliation Tool
+Báo cáo đối chiếu ngân hàng,Bank Reconciliation Statement
+Thiết lập Plaid,Plaid Settings
+Danh mục tài khoản kế toán,Chart of Accounts
+Phím tắt của bạn,Your Shortcuts
+Yêu cầu gọi hàng,Material Request
+Yêu cầu báo giá,Request for Quotation
+Báo giá nhà cung cấp,Supplier Quotation
+Hàng hóa & định giá,Items & Pricing
+Mặt hàng,Item
+Nhóm mặt hàng,Item Group
+Giá mặt hàng,Item Price
+Bảng giá,Price List
+Gói sản phẩm,Product Bundle
+Chương trình khuyến mãi,Promotional Scheme
+Quy tắc định giá,Pricing Rule
+Dashboard Quản trị Mua hàng,Purchasing Management Dashboard
+Hóa đơn phải trả,Payable Invoices
+Công nợ phải trả theo NCC,Payables by Supplier
+Mua hàng theo nhà cung cấp,Purchases by Supplier
+Mua hàng theo nhóm hàng,Purchases by Item Group
+Mua & thanh toán theo tháng,Purchases & Payments by Month
+Giao hàng & lead time theo tháng,Delivery & Lead Time by Month
+So sánh giá mua giữa NCC,Purchase Price Comparison by Supplier
+Yêu cầu mua chờ xử lý,Pending Purchase Requests
+Tuổi nợ phải trả,Payables Ageing
+Đặt mua tháng này,Purchase Orders This Month
+Đặt mua năm nay,Purchase Orders This Year
+Hóa đơn mua tháng này,Purchase Invoices This Month
+Đã chi trả NCC tháng này,Paid to Suppliers This Month
+Tổng phải trả NCC,Total Payable to Suppliers
+Phải trả quá hạn,Overdue Payables
+Đến hạn trả trong 7 ngày,Payables Due in 7 Days
+HĐ chưa có số HĐ GTGT,Invoices Without VAT Invoice No
+PO chờ nhận hàng,POs Awaiting Receipt
+PO giao trễ,Late POs
+PO chờ hóa đơn,POs Awaiting Invoice
+Yêu cầu mua chờ đặt,Purchase Requests Awaiting Order
+Đặt mua – Hóa đơn – Thanh toán theo tháng,Orders – Invoices – Payments by Month
+Phải trả theo NCC (top 10),Payables by Supplier (Top 10)
+Top 10 NCC theo hóa đơn mua (năm nay),Top 10 Suppliers by Purchase Invoices (This Year)
+Cơ cấu mua theo nhóm hàng (năm nay),Purchase Mix by Item Group (This Year)
+Chỉ số mua hàng &amp; thanh toán NCC,Purchasing &amp; Supplier Payment Metrics
+Dashboard &amp; báo cáo quản trị mua hàng,Purchasing Dashboard &amp; Management Reports
+Biểu đồ mua hàng,Purchasing Charts
+Doanh số theo tỉnh,Sales by Province
+Rà soát và hành động,Review and Action
+Không tuân thủ,Non Conformance
+Rà soát chất lượng,Quality Review
+Hành động chất lượng,Quality Action
+Giao dịch bán hàng,Sales Transactions
+Báo giá,Quotation
+Đơn bán hàng,Sales Order
+Hợp đồng khung,Blanket Order
+Hóa đơn bán hàng,Sales Invoice
+Phiếu thu/chi,Payment Entry
+Khách hàng & đội bán hàng,Customers & Sales Team
+Nhóm khách hàng,Customer Group
+Liên hệ,Contact
+Địa chỉ,Address
+Khách hàng tiềm năng (Lead),Lead
+Chiến dịch,Campaign
+Nhân viên bán hàng,Sales Person
+Mặt hàng & giá,Items & Prices
+Quy tắc giá,Pricing Rule
+Bộ sản phẩm,Product Bundle
+Quy tắc vận chuyển,Shipping Rule
+Doanh số & lợi nhuận,Sales & Profit
+Pipeline & khách hàng,Pipeline & Customers
+Giao hàng & tồn kho,Delivery & Stock
+Báo cáo phân tích chuẩn,Standard Analytics Reports
+Phân tích bán hàng,Sales Analytics
+Phân tích đơn bán hàng,Sales Order Analysis
+Phễu bán hàng,Sales Funnel
+Xu hướng báo giá,Quotation Trends
+Xu hướng đơn bán hàng,Sales Order Trends
+Xu hướng phiếu giao hàng,Delivery Note Trends
+Xu hướng hóa đơn bán hàng,Sales Invoice Trends
+Lịch sử bán theo mặt hàng,Item-wise Sales History
+Tổng hợp giao dịch theo nhân viên bán hàng,Sales Person-wise Transaction Summary
+Chênh lệch chỉ tiêu nhân viên bán hàng theo nhóm hàng,Sales Person Target Variance Based On Item Group
+Chênh lệch chỉ tiêu khu vực theo nhóm hàng,Territory Target Variance Based On Item Group
+Thu hút & giữ chân khách hàng,Customer Acquisition and Loyalty
+Khách hàng không hoạt động,Inactive Customers
+Khách hàng chưa có giao dịch,Customers Without Any Sales Transactions
+Hạn mức tín dụng khách hàng,Customer Credit Balance
+Mặt hàng trong đơn bán chưa có yêu cầu mua hàng,Pending SO Items For Purchase Request
+Địa chỉ & liên hệ,Addresses & Contacts
+Cài đặt bán hàng,Selling Settings
+Mẫu thuế bán hàng,Sales Taxes and Charges Template
+Mẫu điều khoản & điều kiện,Terms and Conditions Template
+Mẫu điều khoản thanh toán,Payment Terms Template
+Nguồn lead,Lead Source
+Dashboard quản trị bán hàng,Sales Management Dashboard
+{} chờ giao,{} To Deliver
+Chỉ số bán hàng,Sales Metrics
+Biểu đồ,Charts
+Truy cập nhanh,Quick Access
+Nghiệp vụ,Transactions
+Báo cáo quản trị,Management Reports
+Báo cáo phân tích &amp; thiết lập,Analytics Reports &amp; Setup
+Cảnh báo hạn dùng,Expiry Alerts
+Giao dịch tồn kho,Stock Transactions
+Bút toán kho,Stock Entry
+Phiếu nhập mua,Purchase Receipt
+Danh sách lấy hàng,Pick List
+Chuyến giao hàng,Delivery Trip
+Thiết lập kho,Stock Settings
+Đơn vị tính (UOM),Unit of Measure (UOM)
+Cài đặt biến thể mặt hàng,Item Variant Settings
+Thương hiệu,Brand
+Thuộc tính mặt hàng,Item Attribute
+Hệ số chuyển đổi đơn vị tính,UOM Conversion Factor
+Số sê-ri và lô,Serial No and Batch
+Số sê-ri,Serial No
+Biên bản lắp đặt,Installation Note
+Hết hạn hợp đồng dịch vụ theo số sê-ri,Serial No Service Contract Expiry
+Trạng thái số sê-ri,Serial No Status
+Hết hạn bảo hành theo số sê-ri,Serial No Warranty Expiry
+Hỗ trợ,Support
+Dữ liệu và báo cáo,Data and Reports
+Người dùng,Users
+Báo cáo &amp; Danh mục,Reports &amp; Masters
+Vấn đề,Tickets
+Danh sách vấn đề,Ticket List
+Lịch,Calendar
+Công việc của tôi,My Tasks
+Công việc của tôi ,My Tasks 
+Dự án và công việc,Projects and Tasks
+Dashboard Quản trị Kho,Stock Management Dashboard
+Tra cứu vật tư,Item Lookup
+Đối soát đặt hàng theo vật tư,Order Reconciliation by Item
+Lịch sử giao dịch vật tư,Item Transaction History
+Biến động giá vật tư,Item Price Changes
+Nhập xuất tồn theo kỳ,"Receipts, Issues and Balance by Period"
+Nhập xuất theo tháng,Receipts and Issues by Month
+Top vật tư xuất kho,Top Issued Items
+Tồn kho theo nhóm hàng,Stock by Item Group
+Stock Balance (chuẩn),Stock Balance (Standard)
+Stock Ledger (chuẩn),Stock Ledger (Standard)
+Giá trị tồn kho,Stock Value
+Vật tư thiếu hàng,Items Short of Stock
+Lô hết hạn trong 6 tháng,Batches Expiring in 6 Months
+Lô đã hết hạn còn tồn,Expired Batches in Stock
+Nhập mua tháng này,Purchase Receipts This Month
+Xuất bán tháng này,Deliveries This Month
+SO chờ giao hàng,SOs Awaiting Delivery
+Nhập – xuất theo tháng,Receipts – Issues by Month
+Giá trị tồn theo kho,Stock Value by Warehouse
+Giá trị tồn theo nhóm hàng,Stock Value by Item Group
+Top 10 vật tư xuất bán,Top 10 Items Sold
+Top khách hàng,Top Customers
+Top nhà cung cấp,Top Suppliers
+Chỉ số kho,Stock KPIs
+Tra cứu &amp; đối soát,Lookup &amp; Reconciliation
+Hồ sơ TBYT,Medical Device Documentation
+Là thiết bị / vật tư y tế,Is Medical Device / Supply
+Mặc định lấy theo nhóm hàng khi tạo mới; sửa tay được.,Defaults from the item group when the item is created; can be changed manually.
+Số lưu hành,Marketing Authorization Number
+Chưa được Cục cấp số thì vẫn chọn được bản ghi ở trạng thái Đang đăng ký.,"If the authority has not issued the number yet, you can still select a record with status Under Registration."
+Phân loại TBYT,Medical Device Classification
+Suy từ số lưu hành — không nhập tay để hai mặt hàng cùng số không thể khai lệch loại.,"Derived from the marketing authorization number — not entered manually, so two items with the same number cannot be declared with different classes."
+Tình trạng hồ sơ,Documentation Status
+"Chỉ xét hồ sơ cấp mặt hàng. Chứng từ theo lô (CQ, CO) xem ở Batch và trong báo cáo.","Only item-level documents are considered. Batch-level documents (CQ, CO) are shown on the Batch and in the report."
+Bộ chứng từ,Document Set
+Là nhóm thiết bị y tế,Is Medical Device Group
+Mặt hàng thuộc nhóm này mặc định là thiết bị / vật tư y tế và cần hồ sơ pháp lý TBYT.,Items in this group are medical devices / supplies by default and require medical device regulatory documents.
+Loại phiếu,Receipt Type
+Phụ lục thông số kĩ thuật,Technical Specifications Annex
+"Đơn bán mà PO này phục vụ, dùng cho báo cáo Bảng theo dõi chứng từ Mua hàng - Bán hàng khi liên kết gốc theo mặt hàng bị thiếu hoặc không còn đúng.",The Sales Order this PO serves. Used by the Purchase - Sales Document Tracking report when the item-level source link is missing or no longer correct.
+Tình trạng nhận hàng & hóa đơn,Receipt & Invoice Status
+Phản hồi NCC,Supplier Response
+NCC đã phản hồi,Supplier Responded
+"Tự tích khi NCC trả lời email PO. Nếu NCC phản hồi qua điện thoại/Zalo/kênh khác, người phụ trách tích tay để hệ thống không nhắc.","Ticked automatically when the supplier replies to the PO email. If the supplier responds by phone, Zalo or another channel, the person in charge ticks it manually so the system does not send reminders."
+Kênh phản hồi,Response Channel
+Điện thoại,Phone
+Thời gian phản hồi,Response Time
+Ghi chú phản hồi,Response Notes
+Đã nhắc NCC phản hồi,Supplier Reminded to Respond
+Thuế suất (%),Tax Rate (%)
+Tự tính khi lưu PO (Server Script). Dùng cho email gửi NCC.,Calculated automatically when the PO is saved (Server Script). Used in emails to suppliers.
+Đơn giá (gồm VAT),Rate (Incl. VAT)
+Thành tiền (gồm VAT),Amount (Incl. VAT)
+Tên viết tắt,Short Name
+"Tên gọi ngắn của khách hàng, dùng để hiển thị/tìm kiếm. Ví dụ: PK Minh Tâm","Short name of the customer, used for display and search. Example: PK Minh Tam"
+Tài khoản yêu cầu,Requested By (User)
+Tên người yêu cầu,Requester Name
+Thời hạn thanh toán,Payment Due Date
+Tổng tiền trước thuế,Amount Before Tax
+Đơn giá trước thuế,Rate Before Tax
+Mô tả,Description
+Đang hoạt động,Is Active
+Ngày dự kiến bắt đầu,Expected Start Date
+Ngày dự kiến kết thúc,Expected End Date
+Mức độ ưu tiên,Priority
+Khoa/phòng,Department
+Thông tin chi tiết về khách hàng,Customer Details
+Trung tâm chi phí mặc định,Default Cost Center
+"Dự án sẽ hiển thị trên website cho những người dùng này
+","Project will be accessible on the website to these users
+"
+Bảng công,Timesheet
+Thời gian dự kiến (tính theo giờ),Expected Time (in hours)
+Các công việc phụ thuộc,Dependent Tasks
+Là mẫu,Is Template
+Chi tiết về nhân viên,Employee Details
+Tổng số giờ tính phí,Total Billed Hours
+Tổng số tiền tính phí (VND),Total Billable Amount (VND)
+Có tính phí,Is Billable
+Đúng giá HĐ,Matches Blanket Order Rate
+Kế toán HĐĐT,E-invoice Accountant
+Kế toán trưởng HĐĐT,E-invoice Chief Accountant
+MVL Khóa sửa,MVL Edit Lock
+Chờ TP,Pending Manager Approval
+Chờ BGĐ,Pending Board Approval
+Duyệt,Approve
+Gửi duyệt,Send for Approval
+Chờ KD-TP,Pending Sales Manager
+Chờ KTT,Pending Chief Accountant
+Ghi sổ,Submit
+Chờ trưởng kho,Pending Warehouse Manager
+Chờ TBP,Pending Department Head Approval
+Chờ HCNS,Pending HR Approval
+Chờ COO duyệt,Pending COO Approval
+COO đã duyệt,COO Approved
+Đã ra QĐ,Decision Issued
+Hoàn tất,Complete
+Ra QĐ,Issue Decision
+HSD tối thiểu khi xuất (tháng),Minimum Remaining Shelf Life at Issue (Months)
+Ghi đè ngưỡng của Nhóm hàng. Để trống = lấy theo Nhóm hàng.,Overrides the Item Group threshold. Leave blank = use the Item Group value.
+Lô hàng có hạn dùng còn lại dưới số tháng này sẽ được cảnh báo để ưu tiên xuất bán. Để trống = lấy theo nhóm cha (mặc định 6 tháng).,Batches whose remaining shelf life is below this number of months are flagged so they are sold first. Leave blank = use the parent group's value (default 6 months).
+Bang Can Doi So Phat Sinh,Trial Balance (VAS)
+Quyet Toan TNCN,Personal Income Tax Finalization
+Quyet Toan TNDN,Corporate Income Tax Finalization
+So Cai,General Ledger (VAS)
+So Chi Tiet Nguyen Te,Foreign Currency Subsidiary Ledger
+So Chi Tiet Tai Khoan,Account Subsidiary Ledger
+So Nhat Ky Chung,General Journal
+Thuyet Minh BCTC B09,Notes to the Financial Statements (B09-DN)
+Dia Chi Giao Hang Thieu Nguoi Nhan,Delivery Addresses Missing Recipient
+Doi Tac Thieu Email Lien He,Parties Missing Contact Email
+Doi Soat Ton Vi Tri,Location Stock Reconciliation
+Hang Chua Xep Vi Tri,Stock in Unassigned Bin
+Hang Nam Sai Vi Tri,Stock in Wrong Location
+Ton Kho Theo Vi Tri,Stock by Location
+Telegram Bot Nhom,Telegram Group Bot
+Phan He ERP,ERP Module
+Kho,Warehouse
+Chưa khớp (mọi loại),Not Matched (all types)
+Thiếu đầu vào,Missing Purchase Invoice
+Lệch giá,Price Difference
+Lệch thuế suất,Tax Rate Difference
+Lệch ĐVT,UOM Difference
+Trả hàng,Return
+Chưa xuất hóa đơn,E-Invoice Not Issued
+"Đã giao, chưa lập hóa đơn bán","Delivered, No Sales Invoice"
+Chờ CQT quá 24 giờ,Awaiting Tax Authority > 24h
+Lỗi / cần đối soát,Error / Needs Reconciliation
+"<span class=""h4""><b>Quản lý hợp đồng</b></span>","<span class=""h4""><b>Contract Management</b></span>"
+"<span class=""h4""><b>Vị trí kho</b></span>","<span class=""h4""><b>Warehouse Locations</b></span>"
+"<span class=""h4""><b>Đối chiếu công nợ</b></span>","<span class=""h4""><b>Debt Reconciliation</b></span>"
+"<span class=""h4"">Phím tắt</span>","<span class=""h4"">Shortcuts</span>"
+Duyệt hợp đồng khung,Framework Contract Approver
+Bếp ăn,Canteen
+Duyệt giá Himedic,Himedic Price Approval
+Báo cáo quản trị hợp đồng,Contract Management Report
+Năm bắt đầu,Start Year
+Làm mới,Refresh
+Đơn vị: triệu đồng,Unit: million VND
+Hợp đồng lao động,Employment Contracts
+Hợp đồng khác,Other Contract
+"(dịch vụ, thuê nhà, điện/nước/internet, khoán việc…)","(services, office lease, utilities/internet, piecework…)"
+Chưa có dữ liệu,No data yet
+Không có mục cần xử lý,Nothing to handle
+{0} ngày,{0} days
+Đang tải dữ liệu...,Loading data...
+Cập nhật lúc {0},Updated at {0}
+Giá trị tính theo văn bản loại Hợp đồng (không cộng phụ lục),Values count documents of kind Contract only (annexes not added)
+Công nợ lấy từ hóa đơn mua/bán đã duyệt có gắn hợp đồng,Balances come from submitted purchase/sales invoices linked to a contract
+HĐ hiệu lực,Active Contracts
+Tổng số HĐ,Total Contracts
+(chưa rõ),(unknown)
+Chưa gắn,Not linked
+Mua vào (nhà cung cấp),Purchasing (suppliers)
+Bán ra (khách hàng),Selling (customers)
+Xem danh sách,View list
+HĐ khung,Framework Contracts
+Giá trị HĐ,Contract Value
+Còn lại chưa thực hiện,Remaining Unfulfilled
+Tiến độ hợp đồng khung (đã đặt / hạn mức),Framework contract progress (ordered / limit)
+Đã dùng,Used
+Chưa có hợp đồng khung,No framework contracts yet
+Sắp hết hạn trong 90 ngày,Expiring within 90 days
+Top nhà cung cấp theo giá trị HĐ,Top suppliers by contract value
+Công nợ phải trả,Accounts Payable
+Top khách hàng theo giá trị HĐ,Top customers by contract value
+(chưa phân loại),(uncategorized)
+Ngày {0},Day {0}
+Chi định kỳ quy đổi / tháng,Recurring spend per month
+Hết hạn ≤ 60 ngày,Expiring ≤ 60 days
+Giá trị theo loại hợp đồng (số HĐ),Value by contract category (number of contracts)
+Chi phí định kỳ,Recurring Costs
+Số tiền,Amount
+Hạn TT,Payment Due
+Khung này chỉ hiển thị với người có quyền xem Sổ hợp đồng lao động.,This panel is shown only to users who can view the Employment Contract register.
+Hết hạn HĐ,Contract expiry
+Kết thúc thử việc,End of probation
+Sắp hết hạn ≤ 60 ngày,Expiring ≤ 60 days
+Sắp hết thử việc ≤ 30 ngày,Probation ending ≤ 30 days
+Đã hết hạn,Expired
+Theo loại hợp đồng,By contract type
+Cần xử lý,To handle
+Việc,Action
+Hạn,Due
+Mở Sổ hợp đồng lao động,Open the Employment Contract register
+Còn hiệu lực,Active,status
+"Tìm theo mã, tiêu đề, đối tác, số hợp đồng...","Search by code, title, party, contract number..."
+Tạo nhanh:,Quick create:
++ Hợp đồng mua,+ Purchase Contract
++ HĐ khung mua,+ Purchase Framework Contract
++ Hợp đồng bán,+ Sales Contract
++ HĐ khung bán,+ Sales Framework Contract
++ HĐ dịch vụ,+ Service Contract
++ HĐ văn phòng,+ Office Lease
++ HĐ lao động (HR),+ Employment Contract (HR)
+Sổ HĐLĐ,Employment Contract Register
+Thỏa thuận khung,Blanket Orders
+Danh mục loại HĐ,Contract Categories
+Báo cáo:,Reports:
+Lịch hết hạn và thanh toán 90 ngày,90-day Expiry and Payment Schedule
+Chưa ký,Not Signed
+Đã thanh lý,Terminated
+Nhóm: tất cả,Group: all
+Hướng: tất cả,Direction: all
+Loại hợp đồng: tất cả,Contract category: all
+Loại văn bản: tất cả,Document type: all
+Phụ trách: tất cả,Person in charge: all
+Xuất Excel,Export to Excel
+Mã,Code
+Tiêu đề,Title
+Văn bản,Document
+Ngày ký,Signed On
+Phụ trách,Person in Charge
+0 hợp đồng,0 contracts
+Chưa cập nhật,Not updated yet
+Sắp hết hạn,Expiring Soon,status
+Hết hạn,Expired,status
+Chưa ký,Not Signed,status
+Đã thanh lý,Terminated,status
+Tổng số,Total
+Không có hợp đồng phù hợp,No matching contracts
+thuộc {0},under {0}
+{0} / {1} hợp đồng,{0} / {1} contracts
+Không tải được dữ liệu hợp đồng,Could not load contract data
+Số HĐ,Contract No.,Contract
+Hướng,Direction
+Hợp đồng cha,Parent Contract
+Bắt đầu,Start
+"⚙ Khối kỹ thuật: hiển thị số liệu trên biểu đồ (tiền làm tròn triệu). Khối này tự ẩn khi xem, chỉ hiện khi chỉnh sửa workspace.","⚙ Technical block: shows values on charts (amounts rounded to millions). Hidden while viewing, shown only while editing the workspace."
+{0} tr,{0}M
+Tải lại,Reload
+Tạo mới,New
+Công việc tôi giao,Tasks I Assigned
+Đang tải...,Loading...
+Xem tất cả,View all
+Không có công việc nào.,No tasks.
+(Không tên),(Untitled)
+Dự án: {0},Project: {0}
+Chưa gán,Not assigned
+Hết hạn: {0},Due: {0}
+Trạng thái: {0},Status: {0}
+Không xác định,Unknown
+Tiến độ: {0}%,Progress: {0}%
+Lỗi khi tải công việc.,Error loading tasks.
+Công việc bị quá hạn,Overdue Tasks
+Danh sách công việc,Task List
+Danh sách dự án,Project List
+Công việc quá hạn,Overdue Tasks
+Công việc hôm nay,Today's Tasks
+Công việc trong tuần,This Week's Tasks
+📄 Xuất Excel,📄 Export to Excel
+-- Chọn dự án --,-- Select project --
+-- Người giao --,-- Assigned by --
+-- Người được giao --,-- Assigned to --
+Công việc cần làm hôm nay,Tasks due today
+Bắt đầu: {0},Start: {0}
+Kết thúc: {0},End: {0}
+Người giao: {0},Assigned by: {0}
+Người được giao: {0},Assigned to: {0}
+Tên công việc,Task Name
+Kết thúc,End,Task
+Người giao,Assigned By
+Người được giao,Assigned To
+Không xác định tab đang chọn.,Could not determine the selected tab.
+Không có dữ liệu để xuất Excel.,No data to export to Excel.
+Không có,None
+Không có công việc phù hợp.,No matching tasks.
+Không tìm thấy công việc phù hợp.,No matching tasks found.
+Hạn: {0},Due: {0}
+Lỗi khi tải dữ liệu.,Error loading data.
+Đang chuyển sang,Redirecting to
+Báo cáo công việc trễ hạn,Overdue Task Report
+Biểu đồ tổng quan,Overview Charts
+Danh sách mẫu dự án,Project Templates
+Tạo mới mẫu dự án,New Project Template
+Tạo dự án mới,New Project
+Đang mở Raven…,Opening Raven…
+Bản kết quả phân loại thiết bị y tế,Medical Device Classification Result
+Phiếu tiếp nhận hồ sơ công bố tiêu chuẩn áp dụng,Acknowledgement of Applicable Standards Declaration
+Giấy chứng nhận đăng ký lưu hành,Marketing Authorization Certificate
+Giấy phép nhập khẩu,Import License
+Mẫu nhãn hàng hóa lưu hành tại Việt Nam,Product Label Sample for Circulation in Vietnam
+Hướng dẫn sử dụng bằng tiếng Việt,Instructions for Use in Vietnamese
+"Thông tin cơ sở bảo hành, điều kiện và thời gian bảo hành","Warranty Provider, Terms and Period"
+Giấy chứng nhận xuất xứ (CO),Certificate of Origin (CO)
+Giấy chứng nhận chất lượng (CQ) của từng lô,Certificate of Quality (CQ) per Batch
+Kết quả kiểm định an toàn và tính năng kỹ thuật,Safety and Technical Performance Inspection Result
+"Tài liệu kỹ thuật phục vụ sửa chữa, bảo dưỡng",Technical Documents for Repair and Maintenance
+Giấy ủy quyền của chủ sở hữu TBYT,Authorization Letter from the Medical Device Owner
+Giấy xác nhận đủ điều kiện bảo hành,Warranty Eligibility Confirmation
+Giấy chứng nhận lưu hành tự do (CFS),Certificate of Free Sale (CFS)
+Giấy chứng nhận ISO 13485 của cơ sở sản xuất,ISO 13485 Certificate of the Manufacturer
+Tài liệu mô tả tóm tắt kỹ thuật tiếng Việt / Hồ sơ kỹ thuật chung ASEAN (CSDT),Vietnamese Technical Summary / ASEAN Common Submission Dossier Template (CSDT)
+Giấy chứng nhận hợp chuẩn / Giấy chứng nhận hợp quy,Certificate of Conformity to Standards / Technical Regulations
+IVD: Giấy chứng nhận đánh giá chất lượng,IVD: Quality Assessment Certificate
+Thông tin niêm yết giá,Price Listing Information
+Hồ sơ kê khai giá,Price Declaration Dossier
+Hồ sơ phân phối,Distribution Dossier
+Phiếu tiếp nhận công bố đủ điều kiện mua bán TBYT,Acknowledgement of Medical Device Trading Eligibility Declaration
+Giấy ủy quyền nhập khẩu của chủ sở hữu số lưu hành,Import Authorization Letter from the Marketing Authorization Holder
+Đơn bán hàng · Ghi sổ,Sales Order · Submit
+Yêu cầu vật tư · Ghi sổ,Material Request · Submit
+Đơn mua hàng · Ghi sổ,Purchase Order · Submit
+Phiếu nhập mua · Ghi sổ,Purchase Receipt · Submit
+Hoá đơn mua · Ghi sổ,Purchase Invoice · Submit
+Hoá đơn mua · Nhắc hạn thanh toán,Purchase Invoice · Payment Due Reminder
+Phiếu giao hàng · Ghi sổ,Delivery Note · Submit
+Hoá đơn bán · Nhắc hạn thu tiền,Sales Invoice · Collection Due Reminder
+Yêu cầu thanh toán (chi NCC) · Ghi sổ,Payment Request (Pay Supplier) · Submit
+Thanh toán (chi NCC) · Ghi sổ,Payment (Pay Supplier) · Submit
+Yêu cầu thanh toán (thu khách) · Ghi sổ,Payment Request (Collect from Customer) · Submit
+Thu tiền (khách) · Ghi sổ,Payment Received (Customer) · Submit
+Đơn mua hàng · Gửi NCC,Purchase Order · Send to Supplier
+Chân email Miyano,Miyano Email Footer
+Quy định giao nhận hàng hoá,Goods Delivery and Receipt Rules
+Hotline Miyano,Miyano Hotline
+Hợp đồng khung mua hàng,Purchase Framework Contract
+Hợp đồng mua bán (mua vào),Purchase Contract (Buying)
+Hợp đồng khung bán hàng,Sales Framework Contract
+Hợp đồng mua bán (bán ra),Sales Contract (Selling)
+Hợp đồng dịch vụ mua vào,Service Contract (Buying)
+Hợp đồng dịch vụ bán ra,Service Contract (Selling)
+Hợp đồng khoán việc / cộng tác viên,Piecework / Freelancer Contract
+Hợp đồng thuê nhà / văn phòng,Premises / Office Lease Contract
+Hợp đồng điện / nước / internet,Electricity / Water / Internet Contract
+Công nợ theo NCC,Payables by Supplier
+Biến động giá,Price Trend
+Biến động giá (Kho),Price Trend (Stock)
+Lịch sử giao dịch,Transaction History
+So sánh giá mua,Purchase Price Comparison
+Xem lịch sử chi tiết,View Detailed History
+Đối soát đặt hàng,Order Reconciliation
+(Chưa gán đội),(No Team)
+(Chưa ghi nguồn),(No Source)
+Dưới 30 ngày,Under 30 Days
+Dưới 90 ngày,Under 90 Days
+Dưới 180 ngày,Under 180 Days
+Trên 180 ngày,Over 180 Days
+Quá hạn – cần chi ngay,Overdue – Pay Now
+Đến hạn hôm nay – đủ ĐK chi,Due Today – Eligible for Payment
+Quá hạn 1-30 ngày,Overdue 1-30 Days
+Quá hạn 31-60 ngày,Overdue 31-60 Days
+Quá hạn 61-90 ngày,Overdue 61-90 Days
+Quá hạn >90 ngày,Overdue >90 Days
+Chưa mua,Never Purchased
+Nguy cơ cao (>180 ngày),High Risk (>180 Days)
+Cần theo dõi (>90 ngày),Watch (>90 Days)
+Giao chậm,Delivered Late
+Quá hạn chưa giao,"Overdue, Not Delivered"
+Đóng,Closed
+Đang xử lý,In Progress
+Tồn không bán (12 tháng),No Sales (12 Months)
+Bán chậm (0 trong 90 ngày),Slow-Moving (0 in 90 Days)
+Hết hàng – có nhu cầu,Out of Stock – In Demand
+Sắp hết (<30 ngày),Running Low (<30 Days)
+Bình thường,Normal
+Mua,Purchase
+Bán,Sale
+Giá mua BQ,Avg. Purchase Price
+Đang bán,Selling
+Đối tác bán hàng,Sales Partner
+Xác nhận thanh toán,Confirm Payment
+Chưa thanh toán,Unpaid
+BCTC TT99 - Miyano Việt Nam,Financial Statements TT99 - Miyano Vietnam
+Miyano - Xác nhận đơn hàng,Miyano - Order Confirmation
+Miyano - Yêu cầu báo giá,Miyano - Quotation Request
+Giấy thanh toán tiền tạm ứng,Advance Settlement Form
+Giấy đi đường ( quản lý tạo cho nhân viên),Travel Pass (created by manager for employee)
+Giấy đề nghị tạm ứng,Advance Request Form
+Giấy đề nghị đi công tác,Business Trip Request Form
+Giấy đề nghị đi công tác 2.0,Business Trip Request Form 2.0
+HĐLĐ Miyano,Miyano Employment Contract
+Mẫu in lương,Salary Print Template
+Quyết định của ban giám đốc,Board of Directors' Decision
+Biên bản kiểm kê MVL,MVL Stock Count Record
+Miyano - Hoá đơn,Miyano - Invoice
+Miyano - Phiếu giao hàng,Miyano - Delivery Note
+Miyano - Phiếu xuất kho (02-VT),Miyano - Goods Issue Note (02-VT)
+Miyano - Phiếu xuất kho giao hàng DN (V4),Miyano - Goods Issue Note for Business Delivery (V4)
+Miyano - Phiếu xuất kho kiêm BBBG (V4),Miyano - Goods Issue and Handover Note (V4)
+Mẫu báo giá Miyano,Miyano Quotation Template
+PHIẾU NHẬP KHO,GOODS RECEIPT NOTE
+PHIẾU NHẬP KHO - MUA HÀNG,GOODS RECEIPT NOTE - PURCHASE
+Phiếu chi (02-TT),Payment Voucher (02-TT)
+Phiếu mua hàng MVL,MVL Purchase Order
+Phiếu mua hàng Miyano,Miyano Purchase Order
+Phiếu nhập kho (01-VT),Goods Receipt Note (01-VT)
+Phiếu thu (01-TT),Receipt Voucher (01-TT)
+Phiếu xuất kho (02-VT),Goods Issue Note (02-VT)
+BCTC TT99 - KQKD - Miyano Việt Nam,Financial Statements TT99 - Income Statement - Miyano Vietnam
+Báo cáo Kết quả Hoạt động Kinh doanh - TT99,Income Statement - TT99
+Báo cáo Tình hình Tài chính - TT99,Statement of Financial Position - TT99
+Báo cáo lưu chuyển tiền tệ - TT99,Cash Flow Statement - TT99
+Bảng theo dõi chứng từ MH-BH (thử doanh thu KH),Purchase-Sales Document Tracker (customer revenue trial)
+Kho - Tồn kho & hạn dùng,Stock - Stock & Expiry
+Kho - Tồn kho & hạn dùng (có giá mua),Stock - Stock & Expiry (with Purchase Price)
+Theo dõi chứng từ PO - SO,PO - SO Document Tracking
+Thuyết minh BCTC - Mục V (B09-DN),Notes to Financial Statements - Section V (B09-DN)
+Thuyết minh BCTC - Mục VII (B09-DN),Notes to Financial Statements - Section VII (B09-DN)
+Thuyết minh BCTC - Mục VIII (B09-DN),Notes to Financial Statements - Section VIII (B09-DN)
+Sổ quỹ bếp ăn,Canteen Fund Book
+Suất ăn hôm nay,Today's Meals
+Thống kê suất ăn trưa theo tháng,Monthly Lunch Statistics
+Mạng nội bộ,Intranet
+Nhân sự Miyano,Miyano HR
+Quy trình thủ tục bệnh viện,Hospital Procedures
+ĐMKTKT,Technical Cost Norms (ĐMKTKT)
+Tồn kho & hạn dùng,Stock & Expiry
+Đồ dùng văn phòng,Office Supplies
+Thong Bao,Notifications
+Khẩn,Urgent
+Quy định - Chính sách,Regulations - Policies
+Sự kiện - Đào tạo,Events - Training
+Thông báo chung,General Announcement
+Thông báo phát hành theo tháng,Announcements Published by Month
+Thông báo theo loại,Announcements by Type
+Mới phát hành gần đây,Recently Published
+Thông báo nội bộ,Internal Announcements
+Báo cáo thông báo (bảng),Announcement Report (table)
+Bản nháp chờ phát hành,Drafts Awaiting Publication
+Gửi nhân viên cụ thể,Send to Specific Employees
+Gửi theo phòng ban,Send by Department
+Gửi toàn công ty,Send to Whole Company
+Mở Mạng nội bộ,Open Intranet
+Nhật ký email đã gửi,Sent Email Log
+Soạn thông báo mới,New Announcement
+Thông báo chính thức (email),Official Announcements (email)
+Tìm kiếm bài đăng,Search Posts
+Tất cả thông báo đã phát hành,All Published Announcements
+Đồng nghiệp,Colleagues
+Phát hành trong tháng này,Published This Month
+Thông báo khẩn,Urgent Announcements
+Tổng thông báo đã phát hành,Total Published Announcements
+Danh sách lô,Batch List
+Tồn kho & hạn dùng (có giá mua),Stock & Expiry (with Purchase Price)
+Chi thực tế tháng này,Actual Spending This Month
+Định mức chi tháng này,Spending Allowance This Month
+Suất ăn theo ngày,Meals by Day
+Phản hồi tổng hợp công việc hằng ngày,Daily Work Summary Replies
+Báo cáo theo tháng,Monthly Report
+Báo ăn trên điện thoại,Meal Registration on Phone
+Cài đặt định mức & người nhận,Allowance & Recipient Settings
+Danh sách báo ăn,Meal Registration List
+Danh sách phiếu thu/chi quỹ,Fund Receipt/Payment List
+Lập phiếu chi quỹ,New Fund Payment
+Phiếu suất ăn hằng ngày,Daily Meal Count
+Chi quỹ tháng này,Fund Spending This Month
+Tồn quỹ bếp ăn,Canteen Fund Balance
+Điều chỉnh báo hôm nay,Today's Meal Adjustments
+Nhật ký gửi,Send Log
+Đã thanh toán,Paid,Payment Entry
+HD - Phiếu theo tính chất,HD - Tickets by Category
+HD - Phiếu theo mức ưu tiên,HD - Tickets by Priority
+HD - Phiếu theo người yêu cầu,HD - Tickets by Requester
+HD - Phiếu đang mở theo phân hệ ERP,HD - Open Tickets by ERP Module
+HD - Phiếu theo nhân viên xử lý,HD - Tickets by Assignee
+HD - Ticket mới theo tháng,HD - New Tickets by Month
+HD - Ticket theo loại,HD - Tickets by Type
+HD - Ticket theo trạng thái,HD - Tickets by Status
+HD - Ticket theo đội,HD - Tickets by Team

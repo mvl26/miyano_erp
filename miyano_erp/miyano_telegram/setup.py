@@ -8,6 +8,8 @@ Hai field này đã có sẵn trên site `miyano` (tạo trên giao diện). Gi�
 
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from miyano_erp.dich import N_
+
 MODULE = "Miyano Telegram"
 
 CUSTOM_FIELDS = {
@@ -17,17 +19,21 @@ CUSTOM_FIELDS = {
 			"fieldtype": "Data",
 			"label": "Telegram ID",
 			"insert_after": "full_name",
-			"description": "Bot Telegram dùng để nhận ra người gửi đơn thuộc công ty nào.",
+			"description": N_(
+				"Used by the Telegram bot to tell which company the sender of an order belongs to."
+			),
 		},
 	],
 	"Item": [
 		{
 			"fieldname": "custom_ten_hay_goi",
 			"fieldtype": "Small Text",
-			"label": "Tên hay gọi",
+			"label": N_("Common Names"),
 			"insert_after": "item_name",
 			"in_global_search": 1,
-			"description": "Các tên khách hàng / nhà cung cấp hay ghi trên đơn, hoá đơn (VD: Cup, Thùng cup). Cách nhau bằng dấu phẩy. Bot Telegram dùng để khớp tên hàng.",
+			"description": N_(
+				"Names customers / suppliers often write on orders and invoices (e.g. Cup, Thùng cup). Separate with commas. The Telegram bot uses them to match item names."
+			),
 		},
 	],
 }

@@ -38,6 +38,7 @@ import frappe
 from frappe import _
 from frappe.utils import flt, now_datetime, nowdate
 
+from miyano_erp.dich import N_
 from miyano_erp.warehouse_operations.vitri import vai_tro as vt
 from miyano_erp.warehouse_operations.vitri.doi_soat import NGUONG_SAI_SO, doi_soat_kho, ton_kho_theo_lo
 from miyano_erp.warehouse_operations.vitri.kho import (
@@ -64,7 +65,19 @@ CHUNG_TU_CHUYEN_DOI = "Warehouse Location Setup"
 VAI_TRO_DUOC_XU_LY_VI_TRI = {"Stock Manager"}
 
 
-def _kiem_tra_quyen(thao_tac: str = "xem", doi_tuong: str = "thông tin chuyển đổi vị trí kho"):
+# Mỗi thao tác một câu đầy đủ (tiếng Nhật không ghép được "quyền {động từ} {đối tượng}").
+# Dịch lúc chạy: N_() chỉ đánh dấu, _() ở chỗ báo lỗi.
+CAU_KHONG_CO_QUYEN = {
+	"view": N_("You do not have permission to view warehouse location conversion information."),
+	"enable": N_("You do not have permission to enable warehouse location conversion."),
+	"disable": N_("You do not have permission to disable warehouse location conversion."),
+	"resync": N_("You do not have permission to resync warehouse location conversion."),
+	"preview_codes": N_("You do not have permission to preview bin code generation."),
+	"generate_codes": N_("You do not have permission to generate bin codes."),
+}
+
+
+def _kiem_tra_quyen(thao_tac: str = "view"):
 	"""Chặn người không có vai trò quản lý kho/vị trí.
 
 	`Website User` (khách hàng cổng) không có vai trò nào trong danh sách
@@ -91,7 +104,7 @@ def _kiem_tra_quyen(thao_tac: str = "xem", doi_tuong: str = "thông tin chuyển
 	"""
 	if not vt.co_quyen(VAI_TRO_DUOC_XU_LY_VI_TRI):
 		frappe.throw(
-			_("Bạn không có quyền {0} {1}.").format(thao_tac, doi_tuong),
+			_(CAU_KHONG_CO_QUYEN[thao_tac]),
 			frappe.PermissionError,
 		)
 
@@ -110,17 +123,19 @@ def _mo_ta_loi_doi_soat(kq: dict) -> str:
 	phan = []
 	if kq["dong_lech"]:
 		phan.append(
-			_("{0} dòng lệch TỔNG so với tồn kho (dòng đầu: {1})").format(
+			_("{0} rows differ in TOTAL from the stock balance (first rows: {1})").format(
 				kq["so_dong_lech"], frappe.as_json(kq["dong_lech"][:3])
 			)
 		)
 	if kq["o_am"]:
 		phan.append(
-			_("{0} Ô đang mang tồn ÂM (ô đầu: {1})").format(len(kq["o_am"]), frappe.as_json(kq["o_am"][:3]))
+			_("{0} bins hold NEGATIVE stock (first bins: {1})").format(
+				len(kq["o_am"]), frappe.as_json(kq["o_am"][:3])
+			)
 		)
 	if kq["lech_bo_dem"]:
 		phan.append(
-			_("{0} dòng bộ đệm trôi khỏi sổ (dòng đầu: {1})").format(
+			_("{0} cache rows have drifted from the ledger (first rows: {1})").format(
 				len(kq["lech_bo_dem"]), frappe.as_json(kq["lech_bo_dem"][:3])
 			)
 		)
@@ -140,8 +155,7 @@ def kiem_tra_khong_phai_kho_tong(kho):
 	if frappe.db.get_value("Warehouse", kho, "is_group"):
 		frappe.throw(
 			_(
-				"{0} là kho tổng, không chứa hàng thật nên không bật quản lý vị trí được. "
-				"Chọn một kho cụ thể."
+				"{0} is a group warehouse and holds no physical stock, so location management cannot be enabled for it. Choose a specific warehouse."
 			).format(kho)
 		)
 
@@ -188,20 +202,19 @@ def _kiem_tra_da_tung_bat(kho):
 	if trang_thai not in ("Đang bật", "Đã tắt", "Cần đồng bộ lại"):
 		frappe.throw(
 			_(
-				'Kho {0} chưa từng bật quản lý vị trí. Chạy chức năng "Bật" trước, '
-				'"Đồng bộ lại" chỉ dùng cho kho đã từng bật.'
+				'Location management has never been enabled for warehouse {0}. Run "Enable" first; "Resync" is only for warehouses that have been enabled before.'
 			).format(kho)
 		)
 
 
 def _kiem_tra_kho(kho, cho_phep_da_bat=False):
 	if not frappe.db.exists("Warehouse", kho):
-		frappe.throw(_("Không tìm thấy kho {0}.").format(kho))
+		frappe.throw(_("Warehouse {0} not found.").format(kho))
 
 	kiem_tra_khong_phai_kho_tong(kho)
 
 	if not cho_phep_da_bat and kho_co_quan_ly_vi_tri(kho):
-		frappe.throw(_("Kho {0} đã bật quản lý vị trí rồi.").format(kho))
+		frappe.throw(_("Location management is already enabled for warehouse {0}.").format(kho))
 
 	# Task 13: chặn bật thẳng lại từ "Đã tắt"/"Cần đồng bộ lại". Trong lúc
 	# tắt, kho vẫn xuất nhập bình thường (hook bỏ qua vì `custom_quan_ly_
@@ -216,8 +229,7 @@ def _kiem_tra_kho(kho, cho_phep_da_bat=False):
 	if not cho_phep_da_bat and trang_thai in ("Đã tắt", "Cần đồng bộ lại"):
 		frappe.throw(
 			_(
-				"Kho {0} từng bật rồi tắt. Trong lúc tắt kho vẫn xuất nhập nên tồn theo vị trí "
-				'đã lệch — phải chạy "Đồng bộ lại" trước, không bật thẳng được.'
+				'Warehouse {0} was enabled and then disabled. While it was disabled, stock kept moving in and out, so stock by location is out of sync — run "Resync" first; it cannot be enabled directly.'
 			).format(kho)
 		)
 
@@ -245,7 +257,7 @@ def _ton_hien_co(kho) -> list[dict]:
 @frappe.whitelist()
 def xem_truoc(kho) -> dict:
 	"""Liệt kê những gì việc bật SẼ ghi. Không ghi gì cả."""
-	_kiem_tra_quyen("xem")
+	_kiem_tra_quyen("view")
 	_kiem_tra_kho(kho)
 	dong = _ton_hien_co(kho)
 
@@ -253,9 +265,9 @@ def xem_truoc(kho) -> dict:
 	khong_lo = [d for d in dong if not d["so_lo"]]
 	if khong_lo:
 		canh_bao.append(
-			_('{0} dòng là hàng không quản lý lô — sẽ vào ô "Chưa xếp vị trí" không kèm số lô.').format(
-				len(khong_lo)
-			)
+			_(
+				'{0} rows are non-batch items — they will go into the "Unassigned" bin without a batch number.'
+			).format(len(khong_lo))
 		)
 	am = [d for d in dong if d["so_luong"] < 0]
 	if am:
@@ -270,9 +282,7 @@ def xem_truoc(kho) -> dict:
 		# mà cả đợt review này được lập ra để đóng.
 		canh_bao.append(
 			_(
-				"{0} dòng đang có tồn ÂM. BẬT SẼ THẤT BẠI nếu không xử lý tồn âm "
-				"trước — từ khi có kiểm tra ô âm, hệ thống không còn cho phép ô "
-				'"Chưa xếp vị trí" mang số âm ngay từ đầu.'
+				'{0} rows have NEGATIVE stock. ENABLING WILL FAIL unless the negative stock is resolved first — since the negative-bin check was added, the system no longer allows the "Unassigned" bin to start with a negative quantity.'
 			).format(len(am))
 		)
 
@@ -299,7 +309,7 @@ def bat(kho) -> dict:
 	`System Manager` + `Stock Manager`, KHÔNG có `Stock User`: bật/tắt là
 	thao tác thiết lập, không phải vận hành hằng ngày).
 	"""
-	_kiem_tra_quyen("bật")
+	_kiem_tra_quyen("enable")
 	_kiem_tra_kho(kho)
 	dong = _ton_hien_co(kho)
 	diem_luu = "truoc_khi_bat"
@@ -349,7 +359,7 @@ def bat(kho) -> dict:
 		kq = doi_soat_kho(kho)
 		if not kq["khop"]:
 			frappe.throw(
-				_("Bật quản lý vị trí thất bại: {0}. Kho được giữ nguyên như trước.").format(
+				_("Enabling location management failed: {0}. The warehouse has been left as it was.").format(
 					_mo_ta_loi_doi_soat(kq)
 				)
 			)
@@ -366,7 +376,7 @@ def bat(kho) -> dict:
 				"so_dong_chuyen_doi": len(dong),
 				"so_lo_chuyen_doi": len({d["so_lo"] for d in dong if d["so_lo"]}),
 				"lan_doi_soat_cuoi": luc,
-				"ket_qua_doi_soat": _("Khớp"),
+				"ket_qua_doi_soat": _("Matched"),
 			},
 		)
 
@@ -450,7 +460,7 @@ def tao_o_chua_xep(kho) -> str:
 		{
 			"doctype": "Storage Location",
 			"ma_o": ma,
-			"ten_o": _("Chưa xếp vị trí"),
+			"ten_o": _("Not Yet Located"),
 			"kho": kho,
 			"cap_do": "Ô",
 			"la_o_chua_xep": 1,
@@ -481,10 +491,10 @@ def tat(kho) -> dict:
 	là dòng đầu tiên, cùng lý do và cùng bộ vai trò đã áp dụng cho `bat()`
 	(xem docstring module và `_kiem_tra_quyen`).
 	"""
-	_kiem_tra_quyen("tắt")
+	_kiem_tra_quyen("disable")
 	_kiem_tra_kho(kho, cho_phep_da_bat=True)
 	if not kho_co_quan_ly_vi_tri(kho):
-		frappe.throw(_("Kho {0} chưa bật quản lý vị trí.").format(kho))
+		frappe.throw(_("Location management is not enabled for warehouse {0}.").format(kho))
 
 	frappe.db.set_value("Warehouse", kho, "custom_quan_ly_vi_tri", 0)
 	xoa_cache_kho(kho)
@@ -523,7 +533,7 @@ def dong_bo_lai(kho) -> dict:
 	tiếp (không phải chạy lại chính RPC này). Khoá bằng
 	`test_tat_va_dong_bo.TestDongBoLaiOAmKhongTuSua`.
 	"""
-	_kiem_tra_quyen("đồng bộ lại")
+	_kiem_tra_quyen("resync")
 	_kiem_tra_kho(kho, cho_phep_da_bat=True)
 	_kiem_tra_da_tung_bat(kho)
 
@@ -555,10 +565,7 @@ def dong_bo_lai(kho) -> dict:
 	if not kq["khop"]:
 		frappe.throw(
 			_(
-				"Đồng bộ lại đã ghi bù xong phần chênh tổng, nhưng vẫn còn: {0}. "
-				'Bút toán bù vào "Chưa xếp vị trí" KHÔNG sửa được ô âm hay bộ đệm '
-				"trôi khỏi sổ — cần kiểm tra dữ liệu trực tiếp (vd. Dựng lại tồn vị "
-				"trí) trước khi thử lại."
+				'Resync has posted adjustments for the total differences, but these remain: {0}. Adjustment entries into "Unassigned" CANNOT fix negative bins or a cache that has drifted from the ledger — check the data directly (e.g. rebuild location stock) before trying again.'
 			).format(_mo_ta_loi_doi_soat(kq))
 		)
 
@@ -580,7 +587,7 @@ def dong_bo_lai(kho) -> dict:
 			"so_dong_chuyen_doi": len(lech),
 			"so_lo_chuyen_doi": len({d["so_lo"] for d in lech if d["so_lo"]}),
 			"lan_doi_soat_cuoi": luc,
-			"ket_qua_doi_soat": _("Khớp sau khi đồng bộ lại"),
+			"ket_qua_doi_soat": _("Matched after resync"),
 		},
 	)
 

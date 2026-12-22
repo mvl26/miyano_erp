@@ -68,7 +68,7 @@ def pull_issues(settings=None) -> dict:
 	settings = settings or get_settings()
 	keys = project_keys(settings)
 	if not keys:
-		frappe.throw(_("Chưa khai báo project cần đồng bộ (Sync Project Keys hoặc Default Project Key)."))
+		frappe.throw(_("No project to sync has been set (Sync Project Keys or Default Project Key)."))
 
 	started = now_datetime()
 	jql = build_jql(keys, settings.get("last_issue_sync"), started)

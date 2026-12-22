@@ -44,12 +44,12 @@ class TestVatTuChuaCoNCCMacDinh(FrappeTestCase):
 		row = self.rows()[item.name]
 
 		self.assertEqual(row["supplier_rows"], 2)
-		self.assertIn("chưa chọn", row["reason"])
+		self.assertIn("no Default Supplier selected", row["reason"])
 
 	def test_item_without_suppliers_is_listed(self):
 		item = self.item()
 
-		self.assertIn("Chưa khai", self.rows()[item.name]["reason"])
+		self.assertIn("No supplier", self.rows()[item.name]["reason"])
 
 	def test_item_with_a_default_supplier_row_is_not_listed(self):
 		item = self.item([(self.supplier, "AAA1", 1), (self.other, "BBB2")])

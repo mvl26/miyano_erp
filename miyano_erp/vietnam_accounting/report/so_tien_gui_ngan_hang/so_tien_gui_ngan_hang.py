@@ -23,20 +23,20 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": _("Ngày"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
+		{"label": _("Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
 		{
-			"label": _("Số chứng từ"),
+			"label": _("Voucher No"),
 			"fieldname": "voucher_no",
 			"fieldtype": "Dynamic Link",
 			"options": "voucher_type",
 			"width": 160,
 		},
-		{"label": _("Diễn giải"), "fieldname": "remarks", "fieldtype": "Data", "width": 220},
-		{"label": _("Tài khoản"), "fieldname": "account", "fieldtype": "Data", "width": 150},
-		{"label": _("TK đối ứng"), "fieldname": "against", "fieldtype": "Data", "width": 120},
-		{"label": _("Gửi vào"), "fieldname": "thu", "fieldtype": "Currency", "width": 130},
-		{"label": _("Rút ra"), "fieldname": "chi", "fieldtype": "Currency", "width": 130},
-		{"label": _("Còn lại"), "fieldname": "balance", "fieldtype": "Currency", "width": 130},
+		{"label": _("Narration"), "fieldname": "remarks", "fieldtype": "Data", "width": 220},
+		{"label": _("Ledger Account"), "fieldname": "account", "fieldtype": "Data", "width": 150},
+		{"label": _("Contra Account"), "fieldname": "against", "fieldtype": "Data", "width": 120},
+		{"label": _("Deposits"), "fieldname": "thu", "fieldtype": "Currency", "width": 130},
+		{"label": _("Withdrawals"), "fieldname": "chi", "fieldtype": "Currency", "width": 130},
+		{"label": _("Remaining"), "fieldname": "balance", "fieldtype": "Currency", "width": 130},
 	]
 
 

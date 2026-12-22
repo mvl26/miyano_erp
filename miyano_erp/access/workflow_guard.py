@@ -231,7 +231,7 @@ def before_validate(doc, method=None) -> None:
 	if old_row is None or old_row.allow_edit in frappe.get_roles():
 		return
 	if _content_changed(doc, before, workflow, _state_row(workflow, new_state)):
-		frappe.throw(_("Phiếu đang ở trạng thái {0}, không được sửa nội dung.").format(old_state))
+		frappe.throw(_("The document is in state {0}; its content cannot be edited.").format(old_state))
 
 
 # -- R-23, R-16, H10: a state change must be a real transition on the doc being saved -------------
@@ -272,12 +272,12 @@ def _approved_a_step(doc, user: str) -> bool:
 
 def _check_h10(doc, user: str) -> None:
 	if doc.owner == user:
-		frappe.throw(_("Không được tự duyệt chứng từ do chính mình lập."), frappe.PermissionError)
+		frappe.throw(_("You cannot approve a document you created yourself."), frappe.PermissionError)
 	if _employee_user(doc) == user:
-		frappe.throw(_("Không được tự duyệt chứng từ của chính mình."), frappe.PermissionError)
+		frappe.throw(_("You cannot approve your own document."), frappe.PermissionError)
 	if not doc.is_new() and _approved_a_step(doc, user):
 		frappe.throw(
-			_("Bạn đã duyệt một bước trước trên chứng từ này; bước này phải do người khác duyệt."),
+			_("You approved an earlier step on this document; this step must be approved by someone else."),
 			frappe.PermissionError,
 		)
 
@@ -298,7 +298,7 @@ def validate(doc, method=None) -> None:
 	target = _state_row(workflow, new_state)
 	if target is None or cint(target.doc_status) != cint(doc.docstatus):
 		frappe.throw(
-			_("Trạng thái {0} không khớp với thao tác đang làm trên chứng từ.").format(new_state),
+			_("State {0} does not match the action being performed on the document.").format(new_state),
 			frappe.PermissionError,
 		)
 
@@ -317,12 +317,12 @@ def validate(doc, method=None) -> None:
 	if not any(is_transition_condition_satisfied(t, doc) for t in candidates):
 		if candidates:
 			reason = _(
-				"điều kiện của bước {0} sai trên giá trị hiện tại của chứng từ (đã tính lại khi lưu)"
+				"the condition of step {0} is not met by the document's current values (recalculated on save)"
 			).format(", ".join(dict.fromkeys(t.action for t in candidates)))
 		else:
-			reason = _("vai trò của bạn không có bước duyệt này")
+			reason = _("your role does not have this approval step")
 		frappe.throw(
-			_("Không có bước duyệt hợp lệ từ {0} sang {1}: {2}.").format(old_state, new_state, reason),
+			_("No valid approval step from {0} to {1}: {2}.").format(old_state, new_state, reason),
 			frappe.PermissionError,
 		)
 
@@ -367,9 +367,9 @@ def before_submit(doc, method=None) -> None:
 	):
 		return
 	frappe.throw(
-		_("Phải duyệt qua quy trình: bạn không có bước duyệt nào để ghi sổ thẳng từ trạng thái {0}.").format(
-			old_state
-		),
+		_(
+			"Approval through the workflow is required: you have no approval step to submit directly from state {0}."
+		).format(old_state),
 		frappe.PermissionError,
 	)
 

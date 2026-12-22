@@ -15,7 +15,7 @@ frappe.ui.form.on("Brand", {
 			.call("miyano_erp.miyano_material_code.item_code_rule.may_change_codes")
 			.then((r) => {
 				if (!r.message || frm.doc.name !== name) return;
-				frm.add_custom_button(__("Đổi mã thương hiệu (Change Brand Code)"), () => {
+				frm.add_custom_button(__("Change Brand Code"), () => {
 					frm.set_df_property("brand_code", "read_only", 0);
 				});
 			});

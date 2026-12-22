@@ -129,7 +129,7 @@ class TestCauTruc(FrappeTestCase):
 
 	def test_hoa_don_ban_co_nhom_hddt(self):
 		data = frappe.get_meta("Sales Invoice").get_dashboard_data()
-		nhom = [t for t in data.transactions if t.get("label") == "Hóa đơn điện tử"]
+		nhom = [t for t in data.transactions if t.get("label") == "E-Invoice"]
 		self.assertEqual(len(nhom), 1)
 		self.assertEqual(nhom[0]["items"], ["Fast EInvoice Document"])
 

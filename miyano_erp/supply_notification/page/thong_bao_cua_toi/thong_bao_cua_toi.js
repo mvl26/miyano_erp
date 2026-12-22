@@ -7,14 +7,14 @@
 frappe.pages["thong_bao_cua_toi"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
 		parent: wrapper,
-		title: __("Thông báo của tôi"),
+		title: __("My Notifications"),
 		single_column: true,
 	});
 
 	page.main.html(
-		`<div class="my-notifications"><p class="text-muted">${__("Đang tải...")}</p></div>`
+		`<div class="my-notifications"><p class="text-muted">${__("Loading...")}</p></div>`
 	);
-	page.set_primary_action(__("Tải lại"), () => load(page));
+	page.set_primary_action(__("Reload"), () => load(page));
 
 	load(page);
 };
@@ -30,7 +30,7 @@ function render(page, rows) {
 
 	if (!rows.length) {
 		container.html(
-			`<p>${__("Bạn chưa nằm trong danh sách nhận của điểm thông báo nào.")}</p>`
+			`<p>${__("You are not on the recipient list of any notification point.")}</p>`
 		);
 		return;
 	}
@@ -41,17 +41,19 @@ function render(page, rows) {
 				? `<input type="checkbox" data-point="${frappe.utils.escape_html(row.point)}" ${
 						row.opted_out ? "" : "checked"
 				  }>`
-				: `<span class="text-muted" title="${__("Thông báo bắt buộc xử lý")}">${__(
-						"bắt buộc"
-				  )}</span>`;
+				: `<span class="text-muted" title="${__(
+						"Notification that requires action"
+				  )}">${__("required")}</span>`;
 
 			const note = row.only_as_owner
-				? `<div class="text-muted small">${__("chỉ khi bạn là người tạo chứng từ")}</div>`
+				? `<div class="text-muted small">${__(
+						"only when you are the document creator"
+				  )}</div>`
 				: "";
 
 			return `<tr>
 				<td>${frappe.utils.escape_html(row.point)}</td>
-				<td>${frappe.utils.escape_html(row.title)}${note}</td>
+				<td>${frappe.utils.escape_html(__(row.title))}${note}</td>
 				<td>${frappe.utils.escape_html(row.doctype_label)}</td>
 				<td>${frappe.utils.escape_html(row.trigger)}</td>
 				<td class="text-center">${control}</td>
@@ -63,11 +65,11 @@ function render(page, rows) {
 		<table class="table table-bordered">
 			<thead>
 				<tr>
-					<th>${__("Mã")}</th>
-					<th>${__("Thông báo")}</th>
-					<th>${__("Chứng từ")}</th>
-					<th>${__("Khi nào")}</th>
-					<th class="text-center">${__("Nhận")}</th>
+					<th>${__("Code")}</th>
+					<th>${__("Notification")}</th>
+					<th>${__("Document", null, "miyano_erp")}</th>
+					<th>${__("When", null, "miyano_erp")}</th>
+					<th class="text-center">${__("Receive", null, "miyano_erp")}</th>
 				</tr>
 			</thead>
 			<tbody>${body}</tbody>
@@ -82,7 +84,9 @@ function render(page, rows) {
 			args: { point: point, receive: receive },
 			callback() {
 				frappe.show_alert({
-					message: receive ? __("Sẽ nhận lại {0}", [point]) : __("Đã tắt {0}", [point]),
+					message: receive
+						? __("You will receive {0} again", [point])
+						: __("Turned off {0}", [point]),
 					indicator: "blue",
 				});
 			},

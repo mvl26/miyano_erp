@@ -48,7 +48,7 @@ function set_party_tax_code(frm) {
 			} else {
 				frm.set_value("custom_party_tax_code", "");
 				frappe.show_alert({
-					message: __("Không tìm thấy MST. Kiểm tra fieldname MST trên {0}", [
+					message: __("Tax ID not found. Check the tax ID fieldname on {0}", [
 						frm.doc.party_type,
 					]),
 					indicator: "orange",
@@ -69,7 +69,7 @@ function set_period_display(frm) {
 
 	if (frm.doc.end_date < frm.doc.start_date) {
 		frm.set_value("period", "");
-		frappe.msgprint(__("Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu."));
+		frappe.msgprint(__("The end date must be on or after the start date."));
 		return;
 	}
 
@@ -147,7 +147,7 @@ frappe.ui.form.on("Contract", {
 				const cat = (r && r.message) || {};
 				if (cat.is_framework && !frm.doc.blanket_order) {
 					frm.add_custom_button(
-						__("Tạo thỏa thuận khung"),
+						__("Create Blanket Order"),
 						() => {
 							const isBuy = frm.doc.party_type === "Supplier";
 							frappe.new_doc("Blanket Order", {
@@ -158,41 +158,41 @@ frappe.ui.form.on("Contract", {
 								contract: frm.doc.name,
 							});
 						},
-						__("Tạo")
+						__("Create")
 					);
 				}
 				if (cat.is_recurring || frm.doc.is_recurring) {
 					frm.add_custom_button(
-						__("Tạo hóa đơn nháp kỳ này"),
+						__("Create Draft Invoice for This Period"),
 						() => frm.trigger("make_recurring_invoice"),
-						__("Tạo")
+						__("Create")
 					);
 				}
 			});
 		if (frm.doc.status === "Active" && frm.doc.party_type === "Supplier") {
 			frm.add_custom_button(
-				__("Đơn mua hàng"),
+				__("Purchase Order"),
 				() =>
 					frappe.new_doc("Purchase Order", {
 						supplier: frm.doc.party_name,
 						contract: frm.doc.name,
 					}),
-				__("Tạo")
+				__("Create")
 			);
 		}
 		if (frm.doc.status === "Active" && frm.doc.party_type === "Customer") {
 			frm.add_custom_button(
-				__("Đơn bán hàng"),
+				__("Sales Order"),
 				() =>
 					frappe.new_doc("Sales Order", {
 						customer: frm.doc.party_name,
 						contract: frm.doc.name,
 					}),
-				__("Tạo")
+				__("Create")
 			);
 		}
 		frm.add_custom_button(
-			__("Phụ lục"),
+			__("Annex"),
 			() =>
 				frappe.new_doc("Contract", {
 					party_type: frm.doc.party_type,
@@ -203,10 +203,10 @@ frappe.ui.form.on("Contract", {
 					contract_manager: frm.doc.contract_manager,
 					department: frm.doc.department,
 				}),
-			__("Tạo")
+			__("Create")
 		);
 		if (frm.doc.end_date && !frm.doc.termination_date) {
-			frm.add_custom_button(__("Gia hạn"), () => frm.trigger("renew_contract"));
+			frm.add_custom_button(__("Renew"), () => frm.trigger("renew_contract"));
 		}
 	},
 	renew_contract(frm) {
@@ -220,11 +220,11 @@ frappe.ui.form.on("Contract", {
 			"3 năm": 36,
 		};
 		const d = new frappe.ui.Dialog({
-			title: __("Gia hạn hợp đồng"),
+			title: __("Renew Contract"),
 			fields: [
 				{
 					fieldname: "term",
-					label: "Thời hạn gia hạn",
+					label: __("Renewal Term"),
 					fieldtype: "Select",
 					options: ["1 năm", "2 năm", "3 năm", "6 tháng", "Hàng quý", "Hàng tháng"].join(
 						"\n"
@@ -232,10 +232,10 @@ frappe.ui.form.on("Contract", {
 					default: frm.doc.renewal_term || "1 năm",
 					reqd: 1,
 				},
-				{ fieldname: "new_end", label: "Ngày hết hạn mới", fieldtype: "Date" },
-				{ fieldname: "reason", label: "Ghi chú", fieldtype: "Small Text" },
+				{ fieldname: "new_end", label: __("New Expiry Date"), fieldtype: "Date" },
+				{ fieldname: "reason", label: __("Remarks"), fieldtype: "Small Text" },
 			],
-			primary_action_label: __("Gia hạn"),
+			primary_action_label: __("Renew"),
 			primary_action(v) {
 				const months = termMap[v.term] || 12;
 				const newEnd = v.new_end || frappe.datetime.add_months(frm.doc.end_date, months);
@@ -257,9 +257,10 @@ frappe.ui.form.on("Contract", {
 				);
 				frm.save().then(() => {
 					frappe.msgprint(
-						__("Đã gia hạn đến {0}. Nhớ lập Phụ lục gia hạn và đính kèm bản ký.", [
-							frappe.datetime.str_to_user(newEnd),
-						])
+						__(
+							"Extended to {0}. Remember to create an extension annex and attach the signed copy.",
+							[frappe.datetime.str_to_user(newEnd)]
+						)
 					);
 				});
 				d.hide();
@@ -269,7 +270,7 @@ frappe.ui.form.on("Contract", {
 	},
 	make_recurring_invoice(frm) {
 		if (frm.doc.party_type !== "Supplier") {
-			frappe.msgprint(__("Chỉ áp dụng cho hợp đồng mua vào / dịch vụ định kỳ."));
+			frappe.msgprint(__("This only applies to purchase / recurring service contracts."));
 			return;
 		}
 		const amt = frm.doc.recurring_amount || 0;
@@ -296,7 +297,7 @@ frappe.ui.form.on("Contract", {
 				frappe.show_alert(
 					{
 						message: __(
-							"Đã tạo hóa đơn nháp. Chọn Mã hàng/Tài khoản chi phí, kiểm tra rồi Lưu. Để tự lặp hằng kỳ: sau khi duyệt, vào Tạo → Lặp lại tự động."
+							"Draft invoice created. Select the Item Code/Expense Account, review it, then Save. To repeat it automatically every period: after approval, go to Create → Auto Repeat."
 						),
 						indicator: "green",
 					},
@@ -355,19 +356,61 @@ frappe.ui.form.on("Contract", {
 					})
 					.join("");
 				const pct = tv ? (tu / tv) * 100 : 0;
-				wrap.html(`<div class="form-group"><label class="control-label">Tiến độ thực hiện theo thỏa thuận khung <a href="/app/blanket-order/${
+				wrap.html(`<div class="form-group"><label class="control-label">${__(
+					"Progress Against Blanket Order",
+					null,
+					"Blanket Order progress"
+				)} <a href="/app/blanket-order/${frm.doc.blanket_order}">${
 					frm.doc.blanket_order
-				}">${frm.doc.blanket_order}</a></label>
-          <table class="table table-bordered table-sm" style="font-size:12px"><thead><tr><th>Mặt hàng</th><th class="text-right">SL khung</th><th class="text-right">Đơn giá</th><th class="text-right">Đã đặt</th><th class="text-right">Còn lại</th><th>% SL</th><th class="text-right">Giá trị đã đặt</th></tr></thead>
-          <tbody>${
-				rows ||
-				'<tr><td colspan="7" class="text-muted">Thỏa thuận khung chưa có mặt hàng</td></tr>'
-			}</tbody>
-          <tfoot><tr><th>Tổng</th><th class="text-right">${tq}</th><th></th><th class="text-right">${to}</th><th class="text-right">${
+				}</a></label>
+				<table class="table table-bordered table-sm" style="font-size:12px"><thead><tr><th>${__(
+					"Item",
+					null,
+					"Blanket Order progress"
+				)}</th><th class="text-right">${__(
+					"Blanket Qty",
+					null,
+					"Blanket Order progress"
+				)}</th><th class="text-right">${__(
+					"Rate",
+					null,
+					"Blanket Order progress"
+				)}</th><th class="text-right">${__(
+					"Ordered",
+					null,
+					"Blanket Order progress"
+				)}</th><th class="text-right">${__(
+					"Remaining",
+					null,
+					"Blanket Order progress"
+				)}</th><th>${__(
+					"% Qty",
+					null,
+					"Blanket Order progress"
+				)}</th><th class="text-right">${__(
+					"Ordered Value",
+					null,
+					"Blanket Order progress"
+				)}</th></tr></thead>
+				<tbody>${
+					rows ||
+					'<tr><td colspan="7" class="text-muted">' +
+						__("The Blanket Order has no items", null, "Blanket Order progress") +
+						"</td></tr>"
+				}</tbody>
+				<tfoot><tr><th>${__(
+					"Total",
+					null,
+					"Blanket Order progress"
+				)}</th><th class="text-right">${tq}</th><th></th><th class="text-right">${to}</th><th class="text-right">${
 					tq - to
 				}</th><th><span class="indicator-pill ${
 					pct >= 100 ? "red" : pct >= 80 ? "orange" : "green"
-				}">${pct.toFixed(0)}% giá trị</span></th><th class="text-right">${fmt(tu)} / ${fmt(
+				}">${__(
+					"{0}% of value",
+					[pct.toFixed(0)],
+					"Blanket Order progress"
+				)}</span></th><th class="text-right">${fmt(tu)} / ${fmt(
 					tv
 				)}</th></tr></tfoot></table></div>`);
 			},
@@ -489,7 +532,7 @@ function mvl_party_render(frm) {
 		return;
 	}
 	fld.$wrapper.html(
-		'<div class="text-muted small">' + __("Đang tải thông tin liên hệ…") + "</div>"
+		'<div class="text-muted small">' + __("Loading contact information…") + "</div>"
 	);
 	mvl_party_load(frm).then((info) => {
 		if (info) mvl_party_draw(frm, info);
@@ -505,26 +548,26 @@ function mvl_party_draw(frm, info) {
 
 	h +=
 		'<div style="font-weight:600;margin:4px 0">' +
-		__("Người liên hệ") +
+		__("Contact Person") +
 		" (" +
 		info.contacts.length +
 		")</div>";
 	if (!info.contacts.length) {
 		h +=
 			'<div class="text-muted">' +
-			__("Đối tác chưa có người liên hệ.") +
+			__("The party has no contacts yet.") +
 			' <a href="#" data-act="new-contact">' +
-			__("Thêm người liên hệ") +
+			__("Add Contact", null, "miyano_erp") +
 			"</a></div>";
 	} else {
 		h +=
 			'<table class="table table-bordered table-sm" style="margin-bottom:6px"><thead><tr>' +
 			"<th>" +
-			__("Họ tên") +
+			__("Full Name", null, "miyano_erp") +
 			"</th><th>" +
-			__("Chức vụ") +
+			__("Job Title", null, "miyano_erp") +
 			"</th><th>" +
-			__("Điện thoại") +
+			__("Phone") +
 			"</th><th>Email</th><th></th></tr></thead><tbody>";
 		info.contacts.forEach((c, i) => {
 			const phones = [c.mobile_no, c.phone]
@@ -543,7 +586,7 @@ function mvl_party_draw(frm, info) {
 				"</a>" +
 				(c.is_primary_contact
 					? ' <span class="indicator-pill green" style="font-size:10px">' +
-					  __("Chính") +
+					  __("Primary") +
 					  "</span>"
 					: "") +
 				"</td>" +
@@ -561,7 +604,7 @@ function mvl_party_draw(frm, info) {
 					? '<a href="#" data-act="pick-contact" data-i="' +
 					  i +
 					  '">' +
-					  __("Chọn") +
+					  __("Select") +
 					  "</a>"
 					: is_cur
 					? "✓"
@@ -573,12 +616,12 @@ function mvl_party_draw(frm, info) {
 
 	h +=
 		'<div style="font-weight:600;margin:4px 0">' +
-		__("Địa chỉ") +
+		__("Address") +
 		" (" +
 		info.addresses.length +
 		")</div>";
 	if (!info.addresses.length) {
-		h += '<div class="text-muted">' + __("Đối tác chưa có địa chỉ.") + "</div>";
+		h += '<div class="text-muted">' + __("The party has no addresses yet.") + "</div>";
 	} else {
 		h += '<table class="table table-bordered table-sm" style="margin-bottom:6px"><tbody>';
 		info.addresses.forEach((a, i) => {
@@ -592,7 +635,7 @@ function mvl_party_draw(frm, info) {
 				"</a>" +
 				(a.is_primary_address
 					? ' <span class="indicator-pill green" style="font-size:10px">' +
-					  __("Chính") +
+					  __("Primary") +
 					  "</span>"
 					: "") +
 				"</td>" +
@@ -609,7 +652,7 @@ function mvl_party_draw(frm, info) {
 					? '<a href="#" data-act="pick-address" data-i="' +
 					  i +
 					  '">' +
-					  __("Chọn") +
+					  __("Select") +
 					  "</a>"
 					: is_cur
 					? "✓"

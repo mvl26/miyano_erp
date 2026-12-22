@@ -75,7 +75,7 @@ class TestRangBuocKho(_CoTienDeKho):
 	def test_khong_nhan_warehouse_nhom(self):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			_tao_o("9Z01010202", kho="All Warehouses - MYN")
-		self.assertIn("kho tổng", str(ctx.exception).lower())
+		self.assertIn("group warehouse", str(ctx.exception).lower())
 
 
 class TestKhoaMaO(_CoTienDeKho):
@@ -126,13 +126,13 @@ class TestKhoaOChuaXep(_CoTienDeKho):
 		o.disabled = 1
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			o.save(ignore_permissions=True)
-		self.assertIn("chưa xếp vị trí", str(ctx.exception).lower())
+		self.assertIn("unassigned", str(ctx.exception).lower())
 
 	def test_khong_xoa_duoc_o_chua_xep(self):
 		o = _tao_o("TEST-CX-TRASH", la_o_chua_xep=1)
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			frappe.delete_doc("Storage Location", o.name, ignore_permissions=True)
-		self.assertIn("chưa xếp vị trí", str(ctx.exception).lower())
+		self.assertIn("unassigned", str(ctx.exception).lower())
 		self.assertTrue(frappe.db.exists("Storage Location", o.name), "phải còn nguyên sau khi bị chặn xoá")
 
 	def test_o_thuong_van_vo_hieu_hoa_duoc(self):

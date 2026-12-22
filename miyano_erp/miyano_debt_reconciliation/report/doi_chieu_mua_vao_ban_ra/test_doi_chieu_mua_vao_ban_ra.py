@@ -258,7 +258,7 @@ class TestDoiChieuMuaVaoBanRa(FrappeTestCase):
 		self.assertEqual(r["stt"], 1)
 		self.assertEqual(r["so_hd_ban"], "")
 		self.assertEqual(r["sales_invoice"], si.name)
-		self.assertIn("Chưa có số HĐĐT", r["ghi_chu"])
+		self.assertIn("No e-invoice number yet", r["ghi_chu"])
 		self.assertEqual(r["trang_thai"], "Khớp")
 		self.assertEqual(r["ty_le_gia"], 1.01)
 		self.assertEqual(r["chenh_lech_tien"], 10000)
@@ -289,7 +289,7 @@ class TestDoiChieuMuaVaoBanRa(FrappeTestCase):
 		self.assertEqual(len(dong), 1)
 		r = dong[0]
 		self.assertEqual((r["trang_thai"], r["so_hd_mua"], r["theo_ma"]), ("Khớp", "00022001", 1))
-		self.assertIn("Ghép theo mã hàng – thiếu liên kết SO→PO", r["ghi_chu"])  # noqa: RUF001
+		self.assertIn("Matched by item code – missing SO→PO link", r["ghi_chu"])  # noqa: RUF001
 		self.assertEqual(tong["tom_tat"]["so_dong_theo_ma"], 1)
 
 	def test_ghep_theo_ma_hd_ban_khong_qua_so(self):
@@ -298,7 +298,7 @@ class TestDoiChieuMuaVaoBanRa(FrappeTestCase):
 		_pi(_po_tay(self.supplier, 2, 50000, self.hom_nay, ma), 2, "00022002", self.hom_nay)
 		dong, _tong = _du_lieu(customer=self.customer)
 		self.assertEqual(dong[0]["trang_thai"], "Khớp")
-		self.assertIn("Ghép theo mã hàng – HĐ bán không qua SO", dong[0]["ghi_chu"])  # noqa: RUF001
+		self.assertIn("Matched by item code – sales invoice not created from SO", dong[0]["ghi_chu"])  # noqa: RUF001
 
 	def test_pi_cua_so_da_xuat_hd_khong_ghep_theo_ma(self):
 		# PI thuộc chuỗi của một SO đã xuất HĐ bán (khách khác, tháng sau) không được đem cho
@@ -326,7 +326,7 @@ class TestDoiChieuMuaVaoBanRa(FrappeTestCase):
 		dong, _tong = _du_lieu(customer=self.customer)
 		self.assertEqual(len(dong), 1)
 		self.assertEqual((dong[0]["trang_thai"], dong[0]["so_hd_mua"]), ("Khớp", "00022004"))
-		self.assertIn("Ghép theo mã hàng – thiếu liên kết SO→PO", dong[0]["ghi_chu"])  # noqa: RUF001
+		self.assertIn("Matched by item code – missing SO→PO link", dong[0]["ghi_chu"])  # noqa: RUF001
 
 	def test_ghep_trong_cap_so_po_khi_dong_po_mat_lien_ket(self):
 		ma = self._ma()
@@ -340,8 +340,8 @@ class TestDoiChieuMuaVaoBanRa(FrappeTestCase):
 		r = dong[0]
 		self.assertEqual((r["trang_thai"], r["so_hd_mua"], r.get("theo_cap")), ("Khớp", "00022006", 1))
 		self.assertIsNone(r.get("theo_ma"))
-		self.assertIn(f"Ghép trong cặp SO→PO ({so.name} → {po.name})", r["ghi_chu"])
-		self.assertNotIn("thiếu liên kết", r["ghi_chu"])
+		self.assertIn(f"Matched within SO→PO pair ({so.name} → {po.name})", r["ghi_chu"])
+		self.assertNotIn("missing SO→PO link", r["ghi_chu"])
 		self.assertEqual((tong["tom_tat"]["so_dong_theo_cap"], tong["tom_tat"]["so_dong_theo_ma"]), (1, 0))
 
 	def test_ghep_trong_cap_khi_dong_po_them_tay(self):
@@ -355,7 +355,7 @@ class TestDoiChieuMuaVaoBanRa(FrappeTestCase):
 		dong, tong = _du_lieu(customer=self.customer)
 		self.assertEqual([r["trang_thai"] for r in dong], ["Khớp", "Khớp"])
 		self.assertEqual([r.get("theo_cap") for r in dong], [None, 1])
-		self.assertIn(f"Ghép trong cặp SO→PO ({so.name} → {po.name})", dong[1]["ghi_chu"])
+		self.assertIn(f"Matched within SO→PO pair ({so.name} → {po.name})", dong[1]["ghi_chu"])
 		self.assertEqual((tong["tom_tat"]["so_dong_theo_cap"], tong["tom_tat"]["so_dong_theo_ma"]), (1, 0))
 
 	def test_pi_du_phong_khong_ghep_lai_o_ky_sau(self):
@@ -426,8 +426,8 @@ class TestDoiChieuMuaVaoBanRa(FrappeTestCase):
 		r = _du_lieu(customer=self.customer)[0][0]
 		self.assertEqual(r["so_hd_mua"], "")
 		self.assertTrue(r["purchase_invoice"])
-		self.assertIn("Thiếu số HĐ NCC", r["ghi_chu"])
-		self.assertIn("ngoài kỳ", r["ghi_chu"])
+		self.assertIn("Missing supplier invoice number", r["ghi_chu"])
+		self.assertIn("outside period", r["ghi_chu"])
 
 	def test_tra_hang(self):
 		from erpnext.controllers.sales_and_purchase_return import make_return_doc
@@ -440,7 +440,7 @@ class TestDoiChieuMuaVaoBanRa(FrappeTestCase):
 		r = next(d for d in dong if d["tra_hang"])
 		self.assertEqual(r["trang_thai"], "Trả hàng")
 		self.assertEqual(r["tra_cho"], si.name)
-		self.assertIn(f"Trả lại HĐ {si.name}", r["ghi_chu"])
+		self.assertIn(f"Return against invoice {si.name}", r["ghi_chu"])
 		self.assertEqual(r["sl_ban"], -2)
 		self.assertEqual(tong["tom_tat"]["dem"]["Trả hàng"], 1)
 

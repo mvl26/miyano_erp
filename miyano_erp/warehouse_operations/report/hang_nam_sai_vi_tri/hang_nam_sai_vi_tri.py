@@ -50,17 +50,23 @@ def execute(filters=None):
 
 def _cot():
 	return [
-		{"label": _("Ô"), "fieldname": "o", "fieldtype": "Link", "options": "Storage Location", "width": 160},
-		{"label": _("Mã trên nhãn"), "fieldname": "ma_in_nhan", "fieldtype": "Data", "width": 130},
 		{
-			"label": _("Mặt hàng đang nằm"),
+			"label": _("Storage Bin"),
+			"fieldname": "o",
+			"fieldtype": "Link",
+			"options": "Storage Location",
+			"width": 160,
+		},
+		{"label": _("Label Code"), "fieldname": "ma_in_nhan", "fieldtype": "Data", "width": 130},
+		{
+			"label": _("Item in Bin"),
 			"fieldname": "vat_tu_dang_co",
 			"fieldtype": "Link",
 			"options": "Item",
 			"width": 200,
 		},
 		{
-			"label": _("Mã lô"),
+			"label": _("Batch ID"),
 			"fieldname": "so_lo",
 			"fieldtype": "Link",
 			"options": "Batch",
@@ -68,17 +74,17 @@ def _cot():
 			"hidden": 1,
 		},
 		# Spec tách số lô 19/10/2026: người đọc thấy số lô NCC, cột Link ẩn giữ mã.
-		{"label": _("Số lô"), "fieldname": "so_lo_hien_thi", "fieldtype": "Data", "width": 150},
-		{"label": _("Số lượng"), "fieldname": "so_luong", "fieldtype": "Float", "width": 100},
+		{"label": _("Batch No"), "fieldname": "so_lo_hien_thi", "fieldtype": "Data", "width": 150},
+		{"label": _("Qty"), "fieldname": "so_luong", "fieldtype": "Float", "width": 100},
 		{
-			"label": _("Đã gán cho"),
+			"label": _("Assigned To", context="miyano_erp"),
 			"fieldname": "vat_tu_da_gan",
 			"fieldtype": "Link",
 			"options": "Item",
 			"width": 200,
 		},
 		{
-			"label": _("Nút gán"),
+			"label": _("Assigned Node"),
 			"fieldname": "nut_gan",
 			"fieldtype": "Link",
 			"options": "Storage Location",

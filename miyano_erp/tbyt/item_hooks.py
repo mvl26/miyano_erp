@@ -25,7 +25,7 @@ def require_authorization_for_medical_item(doc, method=None):
 	if doc.get("so_luu_hanh"):
 		return
 	frappe.throw(
-		_("Mặt hàng là thiết bị y tế thì bắt buộc phải có Số lưu hành."),
+		_("A medical device item must have a Marketing Authorization Number."),
 		frappe.MandatoryError,
 	)
 
@@ -71,7 +71,9 @@ def warn_about_missing_documents(doc, method=None):
 		# trước khi phân giải luôn — không có gì để liệt kê thì đừng tốn truy vấn.
 		doc.tinh_trang_ho_so = get_item_status(doc.name, item=snapshot)
 		frappe.msgprint(
-			"Số lưu hành chưa được cấp (đang đăng ký). Hồ sơ chứng từ sẽ kiểm khi có số chính thức.",
+			_(
+				"Marketing authorization number not yet granted (registration in progress). Documents will be checked once the official number is issued."
+			),
 			indicator="orange",
 			alert=True,
 		)
@@ -84,7 +86,11 @@ def warn_about_missing_documents(doc, method=None):
 
 	lines = []
 	if auth_status in (AUTH_STATUS_EXPIRED, AUTH_STATUS_REVOKED):
-		lines.append(f"<b style='color:var(--red-600)'>Số lưu hành đang ở trạng thái “{auth_status}”.</b>")
+		lines.append(
+			_(
+				"<b style='color:var(--red-600)'>The marketing authorization number has status “{0}”.</b>"
+			).format(auth_status)
+		)
 
 	expired = [r for r in rows if r["is_required"] and r["trang_thai"] == DOC_STATUS_EXPIRED]
 	missing_bb = [r for r in rows if not r["document"] and r["level"] == LEVEL_BB]
@@ -93,22 +99,26 @@ def warn_about_missing_documents(doc, method=None):
 
 	if expired:
 		names = ", ".join(r["document_name"] for r in expired)
-		lines.append(f"<b style='color:var(--red-600)'>Chứng từ đã hết hạn:</b> {names}")
+		lines.append(_("<b style='color:var(--red-600)'>Expired documents:</b> {0}").format(names))
 	if missing_bb:
 		names = ", ".join(r["document_name"] for r in missing_bb)
-		lines.append(f"<b style='color:var(--red-600)'>Thiếu chứng từ bắt buộc:</b> {names}")
+		lines.append(_("<b style='color:var(--red-600)'>Missing required documents:</b> {0}").format(names))
 	if missing_star:
 		names = ", ".join(r["document_name"] for r in missing_star)
-		lines.append(f"<b style='color:var(--orange-600)'>Thiếu chứng từ bắt buộc có điều kiện:</b> {names}")
+		lines.append(
+			_("<b style='color:var(--orange-600)'>Missing conditionally required documents:</b> {0}").format(
+				names
+			)
+		)
 	if missing_nc:
 		names = ", ".join(r["document_name"] for r in missing_nc)
-		lines.append(f"<span style='color:var(--blue-600)'>Nên bổ sung:</span> {names}")
+		lines.append(_("<span style='color:var(--blue-600)'>Recommended to add:</span> {0}").format(names))
 
 	# Gộp một hộp thoại duy nhất — bốn msgprint liên tiếp sẽ dội vào mặt người dùng.
 	if lines:
 		frappe.msgprint(
 			"<br>".join(lines),
-			title="Hồ sơ pháp lý TBYT chưa đầy đủ",
+			title=_("Incomplete Medical Device Regulatory Documents"),
 			indicator="red" if (expired or missing_bb) else "orange",
 		)
 
@@ -131,9 +141,8 @@ def warn_about_untracked_medical_group(doc) -> None:
 		return
 	frappe.msgprint(
 		_(
-			"Nhóm hàng {0} là nhóm thiết bị y tế, nhưng mặt hàng này không được đánh dấu "
-			"là thiết bị y tế — hồ sơ pháp lý của nó KHÔNG được theo dõi."
+			"Item group {0} is a medical device group, but this item is not marked as a medical device — its regulatory documents are NOT tracked."
 		).format(doc.item_group),
-		title=_("Mặt hàng nằm ngoài diện theo dõi hồ sơ"),
+		title=_("Item Not Covered by Document Tracking"),
 		indicator="orange",
 	)

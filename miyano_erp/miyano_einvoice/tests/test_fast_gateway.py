@@ -24,7 +24,7 @@ LOG = "Fast EInvoice Log"
 class TestErrorCatalogue(FrappeTestCase):
 	def test_known_code_is_explained_in_vietnamese(self):
 		described = describe_error("835")
-		self.assertIn("đã được phát hành trước đó", described.message)
+		self.assertIn("was already issued earlier", described.message)
 		self.assertTrue(described.hint)
 
 	def test_codes_sharing_a_row_share_an_explanation(self):
@@ -52,7 +52,7 @@ class TestErrorCatalogue(FrappeTestCase):
 		self.assertFalse(is_retryable_error("835"))
 
 	def test_line_length_errors_point_at_the_data(self):
-		self.assertIn("quá dài", describe_error("812").message)
+		self.assertIn("too long", describe_error("812").message)
 
 
 class TestGatewayLogging(FrappeTestCase):
@@ -108,7 +108,7 @@ class TestGatewayLogging(FrappeTestCase):
 		self.assertFalse(response.success)
 		self.assertEqual(log.status, "Lỗi")
 		self.assertEqual(log.error_code, "836")
-		self.assertIn("Thiếu thông tin bắt buộc", log.error_message)
+		self.assertIn("Required buyer information", log.error_message)
 
 	def test_timeout_is_logged_before_the_exception_escapes(self):
 		"""Kể cả khi timeout vẫn phải có dấu vết — đây là ca nguy hiểm nhất."""

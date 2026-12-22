@@ -276,6 +276,13 @@
    "property": "description",
    "value": "Learn about Common Party",
    "property_type": "Text"
+  },
+  {
+   "doc_type": "Print Format",
+   "field_name": null,
+   "property": "translated_doctype",
+   "value": "1",
+   "property_type": "Check"
   }
  ]
 }

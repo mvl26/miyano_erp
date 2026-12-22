@@ -127,7 +127,7 @@ class TestConfirmation(FrappeTestCase):
 		box = manual.get_confirmation(point.name, "Purchase Order", order.name)
 
 		self.assertTrue(box["blocked"])
-		self.assertTrue(any("chưa có email" in warning for warning in box["warnings"]))
+		self.assertTrue(any("has no contact email" in warning for warning in box["warnings"]))
 
 	def test_confirmation_warns_about_an_address_without_a_receiver(self):
 		point = make_send_to_supplier_point(address_field="shipping_address")
@@ -138,7 +138,7 @@ class TestConfirmation(FrappeTestCase):
 
 		box = manual.get_confirmation(point.name, "Purchase Order", order.name)
 
-		self.assertTrue(any("người nhận" in warning for warning in box["warnings"]))
+		self.assertTrue(any("recipient" in warning for warning in box["warnings"]))
 
 	def test_company_address_does_not_ask_for_a_receiver(self):
 		"""Địa chỉ của công ty không có chỗ khai người nhận — đừng cảnh báo mãi."""
@@ -167,8 +167,8 @@ class TestConfirmation(FrappeTestCase):
 		mine = [warning for warning in box["warnings"] if address in warning]
 
 		self.assertEqual(len(mine), 1)
-		self.assertIn("điện thoại", mine[0])
-		self.assertNotIn("người nhận", mine[0])
+		self.assertIn("phone", mine[0])
+		self.assertNotIn("recipient", mine[0])
 
 
 class TestSending(FrappeTestCase):
@@ -182,7 +182,7 @@ class TestSending(FrappeTestCase):
 
 		self.assertEqual(first["count"], 1)
 		self.assertEqual(second["count"], 2)
-		self.assertIn("Đã gửi 2 lần", second["summary"])
+		self.assertIn("Sent 2 times", second["summary"])
 
 		logs = frappe.get_all(
 			"Supply Notification Dispatch Log",

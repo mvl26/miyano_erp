@@ -158,13 +158,16 @@ def _create_child(
 	if not can_amend(parent):
 		frappe.throw(
 			_(
-				"Chỉ điều chỉnh hoặc thay thế được hóa đơn đã được Cơ quan Thuế chấp nhận. "
-				"Hóa đơn {0} đang ở trạng thái {1}, trạng thái CQT: {2}."
-			).format(parent.name, parent.status, parent.tax_status or _("chưa kiểm tra"))
+				"Only invoices accepted by the tax authority can be adjusted or replaced. Invoice {0} is in status {1}, tax authority status: {2}."
+			).format(parent.name, parent.status, parent.tax_status or _("not checked"))
 		)
 
 	if not (reason or "").strip():
-		frappe.throw(_("Nhập lý do điều chỉnh / thay thế — đây là căn cứ giải trình với Cơ quan Thuế."))
+		frappe.throw(
+			_(
+				"Enter the reason for the adjustment / replacement — it is the basis for explanations to the tax authority."
+			)
+		)
 
 	_assert_no_live_child(parent)
 
@@ -209,7 +212,7 @@ def _create_child(
 	child.insert()
 
 	parent.add_comment(
-		"Comment", _("Đã lập {0} {1}: {2}").format(invoice_type.lower(), child.name, reason.strip())
+		"Comment", _("Created {0} {1}: {2}").format(invoice_type.lower(), child.name, reason.strip())
 	)
 	return child.name
 
@@ -223,7 +226,7 @@ def _assert_no_live_child(parent):
 	)
 	if existing:
 		frappe.throw(
-			_("Hóa đơn {0} đã có chứng từ điều chỉnh/thay thế đang xử lý: {1} ({2}).").format(
+			_("Invoice {0} already has an adjustment/replacement document in progress: {1} ({2}).").format(
 				parent.name, existing[0].name, existing[0].status
 			)
 		)

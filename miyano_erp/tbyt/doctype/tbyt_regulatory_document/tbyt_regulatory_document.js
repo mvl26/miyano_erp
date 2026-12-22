@@ -48,21 +48,21 @@ function apply_scope_doctype(frm) {
 
 function set_scope_hint(frm, target) {
 	const NAMES = {
-		Company: __("Công ty"),
-		Manufacturer: __("Chủ sở hữu (hãng)"),
-		"TBYT Marketing Authorization": __("Số lưu hành"),
-		Batch: __("Lô hàng"),
-		Item: __("Mặt hàng"),
+		Company: __("Company"),
+		Manufacturer: __("Owner (Manufacturer)"),
+		"TBYT Marketing Authorization": __("Marketing Authorization Number"),
+		Batch: __("Batch", null, "miyano_erp"),
+		Item: __("Item"),
 	};
 	const field = frm.fields_dict.pham_vi;
 	if (!field) return;
 	field.df.description = target
 		? __(
-				"Tờ giấy này cấp cho: chọn {0}. Một tờ ghi tên nhiều đối tượng thì thêm nhiều dòng — vẫn là một bản ghi.",
+				"This document is issued to: select {0}. If one document names several entities, add several rows — it is still one record.",
 				[`<b>${NAMES[target] || target}</b>`]
 		  )
 		: __(
-				"Chọn Loại chứng từ trước — ô bên dưới sẽ tự biết cần chọn Công ty, Chủ sở hữu, Số lưu hành, Lô hàng hay Mặt hàng."
+				"Select the Document Type first — the field below will then know whether to pick a Company, Owner, Marketing Authorization Number, Batch or Item."
 		  );
 	frm.refresh_field("pham_vi");
 }

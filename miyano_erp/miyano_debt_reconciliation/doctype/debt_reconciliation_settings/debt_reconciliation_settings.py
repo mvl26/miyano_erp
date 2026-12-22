@@ -16,5 +16,7 @@ class DebtReconciliationSettings(Document):
 			value = cint(self.get(fieldname))
 			if not low <= value <= high:
 				frappe.throw(
-					_("{0} phải nằm trong khoảng {1}-{2}.").format(self.meta.get_label(fieldname), low, high)
+					_("{0} must be in the range {1} to {2}.").format(
+						self.meta.get_label(fieldname), low, high
+					)
 				)

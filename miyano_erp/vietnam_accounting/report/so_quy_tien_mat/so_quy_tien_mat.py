@@ -23,19 +23,24 @@ def execute(filters=None):
 
 def get_columns():
 	return [
-		{"label": _("Ngày"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
+		{"label": _("Date"), "fieldname": "posting_date", "fieldtype": "Date", "width": 100},
 		{
-			"label": _("Số phiếu"),
+			"label": _("Slip No"),
 			"fieldname": "voucher_no",
 			"fieldtype": "Dynamic Link",
 			"options": "voucher_type",
 			"width": 160,
 		},
-		{"label": _("Diễn giải"), "fieldname": "remarks", "fieldtype": "Data", "width": 240},
-		{"label": _("TK đối ứng"), "fieldname": "against", "fieldtype": "Data", "width": 120},
-		{"label": _("Thu"), "fieldname": "thu", "fieldtype": "Currency", "width": 130},
-		{"label": _("Chi"), "fieldname": "chi", "fieldtype": "Currency", "width": 130},
-		{"label": _("Tồn quỹ"), "fieldname": "balance", "fieldtype": "Currency", "width": 130},
+		{"label": _("Narration"), "fieldname": "remarks", "fieldtype": "Data", "width": 240},
+		{"label": _("Contra Account"), "fieldname": "against", "fieldtype": "Data", "width": 120},
+		{"label": _("Receipts"), "fieldname": "thu", "fieldtype": "Currency", "width": 130},
+		{
+			"label": _("Payments", context="miyano_erp"),
+			"fieldname": "chi",
+			"fieldtype": "Currency",
+			"width": 130,
+		},
+		{"label": _("Cash Balance"), "fieldname": "balance", "fieldtype": "Currency", "width": 130},
 	]
 
 

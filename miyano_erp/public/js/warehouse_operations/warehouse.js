@@ -14,15 +14,15 @@ frappe.ui.form.on("Warehouse", {
 	refresh(frm) {
 		if (frm.is_new() || frm.doc.is_group) return;
 
-		const nhom = __("Vị trí kho");
+		const nhom = __("Warehouse Location");
 
 		if (!frm.doc.custom_quan_ly_vi_tri) {
-			frm.add_custom_button(__("Bật quản lý vị trí"), () => mo_thiet_lap(frm), nhom);
+			frm.add_custom_button(__("Enable Location Management"), () => mo_thiet_lap(frm), nhom);
 			return;
 		}
 
 		frm.add_custom_button(
-			__("Ô kệ của kho"),
+			__("Warehouse Rack Bins"),
 			() => {
 				frappe.set_route("List", "Storage Location", { kho: frm.doc.name });
 			},
@@ -30,9 +30,9 @@ frappe.ui.form.on("Warehouse", {
 		);
 
 		[
-			[__("Tồn kho theo vị trí"), "Ton Kho Theo Vi Tri"],
-			[__("Hàng chưa xếp vị trí"), "Hang Chua Xep Vi Tri"],
-			[__("Đối soát tồn vị trí"), "Doi Soat Ton Vi Tri"],
+			[__("Stock by Location"), "Ton Kho Theo Vi Tri"],
+			[__("Stock in Unassigned Bin"), "Hang Chua Xep Vi Tri"],
+			[__("Location Stock Reconciliation"), "Doi Soat Ton Vi Tri"],
 		].forEach(([nhan, bao_cao]) => {
 			frm.add_custom_button(
 				nhan,
@@ -43,7 +43,7 @@ frappe.ui.form.on("Warehouse", {
 			);
 		});
 
-		frm.add_custom_button(__("Thiết lập vị trí"), () => mo_thiet_lap(frm), nhom);
+		frm.add_custom_button(__("Location Setup"), () => mo_thiet_lap(frm), nhom);
 	},
 });
 

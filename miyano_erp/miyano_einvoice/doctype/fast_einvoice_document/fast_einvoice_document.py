@@ -176,9 +176,9 @@ class FastEInvoiceDocument(Document):
 		if not self.official_xml:
 			return
 		if not self.fast_invoice_no:
-			frappe.throw(_("Hóa đơn chưa phát hành (chưa có số) nên chưa có XML để đính kèm."))
+			frappe.throw(_("The invoice has not been issued (no number yet), so there is no XML to attach."))
 		if not self.official_xml.split("?")[0].lower().endswith(".xml"):
-			frappe.throw(_("File XML hóa đơn phải có đuôi .xml."))
+			frappe.throw(_("The invoice XML file must have the .xml extension."))
 
 	def _refuse_duplicate_record(self):
 		"""Một lần bán, một hóa đơn, một bản ghi — không bao giờ có bản ghi thứ hai.
@@ -193,9 +193,7 @@ class FastEInvoiceDocument(Document):
 		if self.fast_invoice_no or self.fast_key_search or self.status in (*ISSUED_STATUSES, STATUS_ISSUING):
 			frappe.throw(
 				_(
-					"Không tạo được bản ghi hóa đơn mới mang sẵn số hóa đơn / trạng thái đã phát hành "
-					"(số {0}, trạng thái {1}). Hóa đơn chỉ lập từ hóa đơn bán, hoặc lập điều chỉnh / "
-					"thay thế từ hóa đơn gốc."
+					"Cannot create a new invoice record that already carries an invoice number / issued status (no. {0}, status {1}). Invoices are created only from a Sales Invoice, or as an adjustment / replacement of an original invoice."
 				).format(self.fast_invoice_no or "—", self.status or "—"),
 				frappe.DuplicateEntryError,
 			)
@@ -205,8 +203,7 @@ class FastEInvoiceDocument(Document):
 			if clash:
 				frappe.throw(
 					_(
-						"Key {0} đã thuộc về chứng từ {1} ({2}). Mỗi hóa đơn một Key — bản ghi thứ "
-						"hai cùng Key là hóa đơn trùng."
+						"Key {0} already belongs to document {1} ({2}). One Key per invoice — a second record with the same Key is a duplicate invoice."
 					).format(self.fast_key, clash.name, clash.status),
 					frappe.DuplicateEntryError,
 				)
@@ -222,7 +219,7 @@ class FastEInvoiceDocument(Document):
 
 			if live := live_invoice_for(self.sales_invoice):
 				frappe.throw(
-					_("Hóa đơn bán {0} đã có chứng từ HĐĐT {1} ({2}).").format(
+					_("Sales Invoice {0} already has e-invoice document {1} ({2}).").format(
 						self.sales_invoice, live.name, live.status
 					),
 					frappe.DuplicateEntryError,
@@ -241,7 +238,7 @@ class FastEInvoiceDocument(Document):
 			)
 			if live:
 				frappe.throw(
-					_("Phiếu giao {0} đã có chứng từ HĐĐT {1} ({2}).").format(
+					_("Delivery Note {0} already has e-invoice document {1} ({2}).").format(
 						self.delivery_note, live.name, live.status
 					),
 					frappe.DuplicateEntryError,
@@ -285,8 +282,7 @@ class FastEInvoiceDocument(Document):
 		if (self.status in ISSUED_STATUSES or self.fast_invoice_no) and not self.is_duplicate_copy():
 			frappe.throw(
 				_(
-					"Hóa đơn {0} đã phát hành (số {1}) nên không xóa được — đây là chứng từ pháp lý. "
-					"Cần sửa nội dung thì lập hóa đơn điều chỉnh hoặc thay thế."
+					"Invoice {0} has been issued (no. {1}), so it cannot be deleted — it is a legal document. To change its content, create an adjustment or replacement invoice."
 				).format(self.name, self.fast_invoice_no or self.status),
 				frappe.PermissionError,
 			)
@@ -395,7 +391,7 @@ class FastEInvoiceDocument(Document):
 
 		if not (self.override_reason or "").strip():
 			frappe.throw(
-				_("Ghi đè số tổng hợp bằng tay thì phải ghi lý do."),
+				_("A reason is required when overriding the totals manually."),
 				frappe.MandatoryError,
 			)
 
@@ -411,7 +407,7 @@ class FastEInvoiceDocument(Document):
 		if before and before.fast_key and before.fast_key != self.fast_key:
 			frappe.throw(
 				_(
-					"Không được đổi Key ({0}) sau khi bản ghi đã tồn tại — đây là mã chống phát hành trùng."
+					"Key ({0}) cannot be changed once the record exists — it is the code that prevents duplicate issuing."
 				).format(before.fast_key)
 			)
 
@@ -424,14 +420,17 @@ class FastEInvoiceDocument(Document):
 		đơn bán vào bản ghi bản 2.0 phải đi qua `link_sales_invoice`, có kiểm tra.
 		"""
 		if not self.source_doctype:
-			frappe.throw(_("Chứng từ HĐĐT phải có Loại chứng từ nguồn."), frappe.MandatoryError)
+			frappe.throw(_("An e-invoice document must have a Source Document Type."), frappe.MandatoryError)
 		if self.source_doctype == SOURCE_SALES_INVOICE and not self.sales_invoice:
 			frappe.throw(
-				_("Hóa đơn điện tử lập từ hóa đơn bán phải gắn hóa đơn bán (Sales Invoice)."),
+				_("An e-invoice created from a Sales Invoice must be linked to that Sales Invoice."),
 				frappe.MandatoryError,
 			)
 		if self.source_doctype == SOURCE_DELIVERY_NOTE_V2 and not self.delivery_note:
-			frappe.throw(_("Bản ghi lập theo bản 2.0 phải còn phiếu giao nguồn."), frappe.MandatoryError)
+			frappe.throw(
+				_("A record created under version 2.0 must still have its source Delivery Note."),
+				frappe.MandatoryError,
+			)
 
 		if self.is_new():
 			return
@@ -446,7 +445,7 @@ class FastEInvoiceDocument(Document):
 		]
 		if changed:
 			frappe.throw(
-				_("Không được đổi chứng từ nguồn ({0}) sau khi bản ghi đã tồn tại.").format(
+				_("The source document ({0}) cannot be changed once the record exists.").format(
 					", ".join(changed)
 				)
 			)
@@ -458,19 +457,19 @@ class FastEInvoiceDocument(Document):
 
 		missing = []
 		if not self.original_document:
-			missing.append(_("Hóa đơn gốc"))
+			missing.append(_("Original Invoice"))
 		if not self.adjustment_reason:
-			missing.append(_("Lý do điều chỉnh / thay thế"))
+			missing.append(_("Adjustment / Replacement Reason"))
 		if self.invoice_type == INVOICE_TYPE_ADJUSTMENT and not self.adjustment_type:
-			missing.append(_("Loại điều chỉnh"))
+			missing.append(_("Adjustment Type"))
 		if missing:
 			frappe.throw(
-				_("{0} cần có: {1}").format(self.invoice_type, ", ".join(missing)),
+				_("{0} requires: {1}").format(self.invoice_type, ", ".join(missing)),
 				frappe.MandatoryError,
 			)
 
 		if self.original_document == self.name:
-			frappe.throw(_("Hóa đơn không thể điều chỉnh hoặc thay thế chính nó."))
+			frappe.throw(_("An invoice cannot adjust or replace itself."))
 
 	def _guard_locked_data(self):
 		"""Chặn sửa dữ liệu khi hóa đơn đã rời khỏi vùng còn sửa được (bảng B2).
@@ -490,12 +489,11 @@ class FastEInvoiceDocument(Document):
 
 		changed = [f for f in PROTECTED_MASTER_FIELDS if mine_master.get(f) != their_master.get(f)]
 		if mine_lines != their_lines:
-			changed.append(_("dòng hàng"))
+			changed.append(_("item lines"))
 		if changed:
 			frappe.throw(
 				_(
-					"Hóa đơn đang ở trạng thái <b>{0}</b> nên không sửa được dữ liệu ({1}). "
-					"Muốn thay đổi phải lập hóa đơn điều chỉnh hoặc thay thế."
+					"The invoice is in status <b>{0}</b>, so its data cannot be edited ({1}). To make changes, create an adjustment or replacement invoice."
 				).format(before.status, ", ".join(changed))
 			)
 

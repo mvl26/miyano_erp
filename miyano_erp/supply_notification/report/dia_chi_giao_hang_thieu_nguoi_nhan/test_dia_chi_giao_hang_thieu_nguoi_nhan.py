@@ -16,8 +16,8 @@ class TestDiaChiGiaoHangThieuNguoiNhan(FrappeTestCase):
 		rows = {row["address"]: row for row in execute()[1]}
 
 		self.assertIn(address, rows)
-		self.assertIn("người nhận", rows[address]["missing"])
-		self.assertIn("điện thoại", rows[address]["missing"])
+		self.assertIn("recipient", rows[address]["missing"])
+		self.assertIn("phone", rows[address]["missing"])
 
 	def test_address_with_contact_and_phone_is_not_listed(self):
 		address = fixtures.ensure_address(
@@ -40,4 +40,4 @@ class TestDiaChiGiaoHangThieuNguoiNhan(FrappeTestCase):
 
 		rows = {row["address"]: row for row in execute()[1]}
 
-		self.assertEqual(rows[address]["missing"], "điện thoại")
+		self.assertEqual(rows[address]["missing"], "phone")

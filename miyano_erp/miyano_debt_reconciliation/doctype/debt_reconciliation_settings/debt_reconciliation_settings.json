@@ -34,27 +34,27 @@
   {
    "fieldname": "section_generation",
    "fieldtype": "Section Break",
-   "label": "Sinh biên bản"
+   "label": "Statement Generation"
   },
   {
    "default": "1",
    "fieldname": "auto_generate",
    "fieldtype": "Check",
-   "label": "Tự động sinh đầu tháng"
+   "label": "Auto-Generate at Start of Month"
   },
   {
    "default": "1",
    "description": "1–28",
    "fieldname": "generation_day",
    "fieldtype": "Int",
-   "label": "Ngày sinh"
+   "label": "Generation Day"
   },
   {
    "default": "10",
-   "description": "0–23; job chạy trong khung giờ này",
+   "description": "0–23; the job runs within this hour",
    "fieldname": "generation_hour",
    "fieldtype": "Int",
-   "label": "Giờ sinh"
+   "label": "Generation Hour"
   },
   {
    "fieldname": "column_break_generation",
@@ -63,70 +63,70 @@
   },
   {
    "default": "6",
-   "description": "Ngày của tháng liền sau kỳ đối chiếu (D10)",
+   "description": "Day of the month following the reconciliation period (D10)",
    "fieldname": "response_deadline_day",
    "fieldtype": "Int",
-   "label": "Ngày hạn phản hồi & nhận bản ký"
+   "label": "Response & Signed Copy Due Day"
   },
   {
    "default": "331",
    "fieldname": "payable_account_number",
    "fieldtype": "Data",
-   "label": "Số TK phải trả"
+   "label": "Payable Account Number"
   },
   {
    "default": "131",
    "fieldname": "receivable_account_number",
    "fieldtype": "Data",
-   "label": "Số TK phải thu"
+   "label": "Receivable Account Number"
   },
   {
    "fieldname": "section_company",
    "fieldtype": "Section Break",
-   "label": "Thông tin Miyano trên biên bản"
+   "label": "Miyano Details on Statement"
   },
   {
    "default": "CÔNG TY TNHH MIYANO VIỆT NAM",
    "fieldname": "company_legal_name",
    "fieldtype": "Data",
-   "label": "Tên công ty in trên biên bản"
+   "label": "Company Name Printed on Statement"
   },
   {
    "default": "Số 20, Khu C17, ngõ 264/63, đường Ngọc Thụy, Phường Bồ Đề, Thành phố Hà Nội, Việt Nam",
    "fieldname": "company_address",
    "fieldtype": "Small Text",
-   "label": "Địa chỉ trụ sở"
+   "label": "Head Office Address"
   },
   {
    "default": "0988806848",
    "fieldname": "company_phone",
    "fieldtype": "Data",
-   "label": "Điện thoại"
+   "label": "Phone"
   },
   {
    "default": "0109529507",
-   "description": "Dùng khi Company chưa khai báo MST",
+   "description": "Used when the Company has no tax ID set",
    "fieldname": "company_tax_id",
    "fieldtype": "Data",
-   "label": "Mã số thuế"
+   "label": "Tax ID"
   },
   {
    "default": "Bà Đoàn Ngọc Anh",
    "fieldname": "company_representative",
    "fieldtype": "Data",
-   "label": "Đại diện Miyano"
+   "label": "Miyano Representative"
   },
   {
    "default": "Giám đốc vận hành",
    "fieldname": "company_representative_title",
    "fieldtype": "Data",
-   "label": "Chức vụ"
+   "label": "Job Title"
   },
   {
    "default": "Ms Hà 0949.723.444",
    "fieldname": "contact_line",
    "fieldtype": "Data",
-   "label": "Dòng liên hệ"
+   "label": "Contact Line"
   },
   {
    "fieldname": "column_break_company",
@@ -137,13 +137,13 @@
    "default": "LK21. N03 Ngõ 1 Phố Lâm Hạ, Phường Bồ Đề, Thành phố Hà Nội, Việt Nam",
    "fieldname": "hard_copy_address",
    "fieldtype": "Small Text",
-   "label": "Địa chỉ nhận bản cứng (VPGD)"
+   "label": "Hard Copy Receiving Address (Business Office)"
   },
   {
    "default": "mvl.invoices2024@gmail.com",
    "fieldname": "company_email",
    "fieldtype": "Data",
-   "label": "Email in trên biên bản",
+   "label": "Email Printed on Statement",
    "options": "Email"
   },
   {
@@ -152,16 +152,16 @@
    "label": "Email"
   },
   {
-   "description": "Để trống = hộp thư gửi mặc định của hệ thống",
+   "description": "Blank = the system's default outgoing email account",
    "fieldname": "sender_email_account",
    "fieldtype": "Link",
-   "label": "Hộp thư gửi",
+   "label": "Sender Email Account",
    "options": "Email Account"
   },
   {
    "fieldname": "email_template",
    "fieldtype": "Link",
-   "label": "Mẫu email",
+   "label": "Email Template",
    "options": "Email Template"
   },
   {
@@ -170,16 +170,16 @@
    "label": ""
   },
   {
-   "description": "Mỗi dòng một địa chỉ",
+   "description": "One address per line",
    "fieldname": "cc_emails",
    "fieldtype": "Small Text",
-   "label": "Email CC nội bộ"
+   "label": "Internal CC Emails"
   },
   {
-   "description": "Mỗi dòng một địa chỉ email",
+   "description": "One email address per line",
    "fieldname": "reminder_recipients",
    "fieldtype": "Small Text",
-   "label": "Người nhận nhắc hạn & tóm tắt"
+   "label": "Deadline Reminder & Summary Recipients"
   }
  ],
  "issingle": 1,

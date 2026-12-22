@@ -79,9 +79,7 @@ def kiem_tra_dang_o_chua_xep(kho: str, ten: str) -> None:
 	if not dung_dang:
 		frappe.throw(
 			_(
-				'Ô {0} không đúng dạng ô "Chưa xếp vị trí" của kho {1} (sai kho, không '
-				"đánh dấu ô gom hàng, là ô nhóm, hoặc đã bị vô hiệu hoá). Kiểm tra lại ô "
-				"này trước khi tiếp tục."
+				'Bin {0} is not a valid "Unassigned" bin for warehouse {1} (wrong warehouse, not flagged as the holding bin, a group node, or disabled). Check this bin before continuing.'
 			).format(ten, kho)
 		)
 

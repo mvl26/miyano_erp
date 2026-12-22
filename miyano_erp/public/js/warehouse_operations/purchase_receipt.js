@@ -15,8 +15,8 @@
 // chặn duyệt phiếu bảo người dùng "bấm nút <tên này>", lệch một chữ là thủ kho đi
 // tìm một nút không tồn tại. `warehouse_operations/tests/test_giao_dien.py` khoá việc đó.
 
-const NHAN_NUT_NHAP_LO = "Nhập lô & in nhãn";
-const NHAN_NUT_XEP = "Xếp hàng lên kệ";
+const NHAN_NUT_NHAP_LO = "Enter Batches & Print Labels";
+const NHAN_NUT_XEP = "Put Away to Racks";
 const PHUONG_THUC_CHAN_DOAN =
 	"miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_doan_phieu_nhap";
 const PHUONG_THUC_TIEN_DO = "miyano_erp.warehouse_operations.vitri.luong_nhap.tien_do_nhap_kho";
@@ -54,7 +54,7 @@ frappe.ui.form.on("Purchase Receipt", {
 					const cd = r.message || {};
 					const phieu = cd.phieu_nhap_lo || [];
 					if (!phieu.length) return;
-					frm.add_custom_button(__("Xem phiếu nhập lô"), () => {
+					frm.add_custom_button(__("View Batch Entry"), () => {
 						if (phieu.length === 1) {
 							frappe.set_route("Form", "Batch Entry", phieu[0]);
 						} else {
@@ -104,13 +104,16 @@ function hien_tien_do(frm, t) {
 	switch (t.trang_thai) {
 		case "can_khai_lo":
 			chu = __(
-				"Còn {0} dòng chưa khai lô — bấm <b>{1}</b> để gõ số lô nhà cung cấp và in tem.",
-				[t.dong_can_khai, e(NHAN_NUT_NHAP_LO)]
+				"{0} rows still need batches — click <b>{1}</b> to enter the supplier batch numbers and print labels.",
+				[t.dong_can_khai, e(__(NHAN_NUT_NHAP_LO))]
 			);
 			mau = "orange";
 			break;
 		case "khai_du_cho_duyet":
-			chu = __("Đã khai lô đủ các dòng ({0}) — bấm <b>Submit</b> để ghi kho.", [kho]);
+			chu = __(
+				"Batches have been declared for all rows ({0}) — click <b>Submit</b> to post the stock.",
+				[kho]
+			);
 			break;
 		case "cho_xep":
 			// Ô "Chưa xếp vị trí" là ô DÙNG CHUNG của kho: con số này là tồn của
@@ -118,17 +121,17 @@ function hien_tien_do(frm, t) {
 			// của phiếu nhập khác thì nó tính chung. Câu chữ vì thế không hứa
 			// "đúng bằng số của phiếu này".
 			chu = __(
-				"Hàng đã vào kho nhưng còn <b>{0}</b> đang ở ô <b>Chưa xếp vị trí</b> — bấm <b>{1}</b>.",
-				[so(t.tong_chua_xep), e(NHAN_NUT_XEP)]
+				"The goods are in stock, but <b>{0}</b> are still in the <b>Unassigned</b> bin — click <b>{1}</b>.",
+				[so(t.tong_chua_xep), e(__(NHAN_NUT_XEP))]
 			);
 			mau = "orange";
 			break;
 		case "da_xep":
-			chu = __("Đã xếp hết lên kệ — không còn gì ở ô Chưa xếp vị trí.");
+			chu = __("Everything has been put away — nothing is left in the Unassigned bin.");
 			mau = "green";
 			break;
 		case "da_huy":
-			chu = __("Phiếu đã huỷ.");
+			chu = __("The document has been cancelled.");
 			mau = "red";
 			break;
 	}
@@ -138,7 +141,7 @@ function hien_tien_do(frm, t) {
 	$(`
 		<div class="vtk-luong-nhap" style="margin-bottom: var(--margin-md);">
 			<div class="d-flex align-items-center" style="gap: 8px;">
-				<span class="indicator-pill ${mau}">${__("Luồng nhập kho")}</span>
+				<span class="indicator-pill ${mau}">${__("Receiving Flow")}</span>
 				<span class="small">${chu}</span>
 			</div>
 		</div>
@@ -157,18 +160,18 @@ function xep_len_ke(frm, t) {
 	if (kho_ds.length === 1) return mo_phieu_xep(kho_ds[0]);
 
 	const d = new frappe.ui.Dialog({
-		title: __("Xếp hàng lên kệ"),
+		title: __("Put Away to Racks"),
 		fields: [
 			{
 				fieldtype: "Select",
 				fieldname: "kho",
-				label: __("Kho"),
+				label: __("Warehouse"),
 				options: kho_ds.join("\n"),
 				default: kho_ds[0],
 				reqd: 1,
 			},
 		],
-		primary_action_label: __("Mở phiếu xếp"),
+		primary_action_label: __("Open Location Transfer"),
 		primary_action: (v) => {
 			d.hide();
 			mo_phieu_xep(v.kho);
@@ -204,7 +207,7 @@ function nhap_lo(frm) {
 
 				if (!cd.dong_can_khai) {
 					frappe.msgprint({
-						title: __("Không có dòng nào cần khai lô"),
+						title: __("No rows need batch declaration"),
 						message: cd.cau_bao,
 						indicator: (cd.dong_go_tay || []).length ? "orange" : "blue",
 					});

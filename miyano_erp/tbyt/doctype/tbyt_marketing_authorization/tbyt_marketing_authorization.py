@@ -46,12 +46,12 @@ class TBYTMarketingAuthorization(Document):
 			return
 		if not self.ngay_cap:
 			frappe.throw(
-				_("Ngày cấp là bắt buộc khi Trạng thái không phải Đang đăng ký."), frappe.MandatoryError
+				_("Issue Date is required when Status is not Under Registration."), frappe.MandatoryError
 			)
 		if not cint(self.khong_thoi_han) and not self.ngay_het_han:
 			frappe.throw(
 				_(
-					"Ngày hết hạn là bắt buộc khi Trạng thái không phải Đang đăng ký và chưa tích Vô thời hạn."
+					"Expiry Date is required when Status is not Under Registration and No Expiry is not checked."
 				),
 				frappe.MandatoryError,
 			)
@@ -59,11 +59,13 @@ class TBYTMarketingAuthorization(Document):
 	def _validate_expiry_is_unambiguous(self):
 		"""Vô thời hạn và có ngày hết hạn là hai khẳng định trái nhau."""
 		if cint(self.khong_thoi_han) and self.ngay_het_han:
-			frappe.throw(_("Đã tích Vô thời hạn thì không được điền Ngày hết hạn. Bỏ một trong hai."))
+			frappe.throw(
+				_("Expiry Date cannot be filled in when No Expiry is checked. Remove one of the two.")
+			)
 
 	def _validate_date_order(self):
 		if self.ngay_cap and self.ngay_het_han and getdate(self.ngay_het_han) < getdate(self.ngay_cap):
-			frappe.throw(_("Ngày hết hạn không được trước Ngày cấp."))
+			frappe.throw(_("Expiry Date cannot be before Issue Date."))
 
 	def is_usable(self) -> bool:
 		"""Số lưu hành đang cho phép lưu thông hàng hóa hay không."""

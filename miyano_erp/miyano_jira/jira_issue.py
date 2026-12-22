@@ -97,13 +97,13 @@ def create_jira_issue(doctype: str, name: str, project_key: str | None = None):
 	# khóa dòng để hai lần bấm cùng lúc không cùng tạo issue
 	existing_key = frappe.db.get_value(doctype, name, "jira_issue_key", for_update=True)
 	if existing_key:
-		frappe.throw(_("{0} {1} đã có issue Jira {2}.").format(_(doctype), name, existing_key))
+		frappe.throw(_("{0} {1} already has Jira issue {2}.").format(_(doctype), name, existing_key))
 
 	project_key = cstr(project_key or doc.get("jira_project_key") or settings.default_project_key)
 	project_key = project_key.strip().upper()
 	if not project_key:
 		frappe.throw(
-			_("Chưa chọn Jira Project Key (nhập trên chứng từ hoặc đặt mặc định trong Jira Settings).")
+			_("No Jira Project Key selected (enter it on the document or set a default in Jira Settings).")
 		)
 
 	label = make_label(doctype, name)
@@ -126,7 +126,7 @@ def refresh_jira_status(doctype: str, name: str):
 	doc = frappe.get_doc(doctype, name)
 	doc.check_permission("read")
 	if not doc.get("jira_issue_key"):
-		frappe.throw(_("Chứng từ chưa có issue Jira."))
+		frappe.throw(_("The document has no Jira issue yet."))
 
 	settings = get_user_settings()
 	data = jira_request("GET", f"/rest/api/3/issue/{doc.jira_issue_key}?fields=status", settings=settings)
@@ -222,7 +222,7 @@ def _html_to_text(html: str | None) -> str:
 
 def _check_source(doctype: str):
 	if doctype not in SOURCES:
-		frappe.throw(_("Chưa hỗ trợ tạo issue Jira cho {0}.").format(_(doctype)))
+		frappe.throw(_("Creating Jira issues for {0} is not supported yet.").format(_(doctype)))
 
 
 def _create(fields: dict, settings) -> dict:
@@ -293,6 +293,6 @@ def _link(doc, key: str, status: str, settings, project_key: str, created: bool)
 		},
 		update_modified=False,
 	)
-	action = _("Đã tạo issue Jira") if created else _("Đã gắn lại issue Jira có sẵn")
-	account = settings.auth_email if getattr(settings, "personal", False) else _("tài khoản chung")
+	action = _("Created Jira issue") if created else _("Re-linked existing Jira issue")
+	account = settings.auth_email if getattr(settings, "personal", False) else _("shared account")
 	doc.add_comment("Info", f"{action} {key} ({frappe.session.user}, Jira: {account})")

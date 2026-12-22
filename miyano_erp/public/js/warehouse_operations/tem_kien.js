@@ -34,18 +34,16 @@ miyano_erp.warehouse_operations.tem_kien = (function () {
 					.then((tem) => {
 						if (!tem || !tem.length) {
 							frappe.show_alert({
-								message: __("Không còn kiện nào chưa in tem."),
+								message: __("No packages left without a label."),
 								indicator: "blue",
 							});
 							return xong(null);
 						}
 						if (!miyano_erp.warehouse_operations.tem_lo.in_xap(tem)) {
 							frappe.msgprint({
-								title: __("Trình duyệt chặn cửa sổ in"),
+								title: __("Browser Blocked the Print Window"),
 								message: __(
-									"Chưa in được tem kiện: trình duyệt không cho mở cửa sổ mới. " +
-										"Cho phép pop-up cho trang này rồi bấm lại. Chưa kiện nào được " +
-										"đánh dấu đã in."
+									"Package labels could not be printed: the browser blocked the new window. Allow pop-ups for this page, then click again. No package has been marked as printed."
 								),
 								indicator: "red",
 							});
@@ -56,11 +54,10 @@ miyano_erp.warehouse_operations.tem_kien = (function () {
 							.xcall(M_DANH_DAU, { phieu, dong_phan_bo: dong })
 							.then((kq) => {
 								frappe.show_alert({
-									message: __("Đã in {0} tem kiện · {1}/{2} kiện có tem", [
-										tem.length,
-										kq.so_kien_da_in,
-										kq.tong_kien,
-									]),
+									message: __(
+										"Printed {0} package labels · {1}/{2} packages labeled",
+										[tem.length, kq.so_kien_da_in, kq.tong_kien]
+									),
 									indicator: "green",
 								});
 								xong(kq);

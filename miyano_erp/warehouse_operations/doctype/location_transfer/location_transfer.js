@@ -18,10 +18,10 @@ frappe.ui.form.on("Location Transfer", {
 	refresh(frm) {
 		frm.__cho_o = null;
 		if (frm.doc.docstatus !== 0) return;
-		frm.add_custom_button(__("Xếp trên PDA"), () => frappe.set_route("xep-hang-pda"));
+		frm.add_custom_button(__("Put Away on PDA"), () => frappe.set_route("xep-hang-pda"));
 		tu_dong_lay_neu_can(frm);
 		if (!frm.doc.kho) return;
-		frm.add_custom_button(__("Lấy hàng chưa xếp"), () => lay_hang_chua_xep(frm));
+		frm.add_custom_button(__("Get Stock to Put Away"), () => lay_hang_chua_xep(frm));
 	},
 
 	quet_tem(frm) {
@@ -29,7 +29,10 @@ frappe.ui.form.on("Location Transfer", {
 		if (!ma) return;
 		frm.set_value("quet_tem", "");
 		if (!frm.doc.kho) {
-			frappe.show_alert({ message: __("Chọn kho trước khi quét."), indicator: "orange" });
+			frappe.show_alert({
+				message: __("Select a warehouse before scanning."),
+				indicator: "orange",
+			});
 			return;
 		}
 		frappe
@@ -44,7 +47,10 @@ frappe.ui.form.on("Location Transfer", {
 		if (frm.doc.items && frm.doc.items.length) {
 			frm.clear_table("items");
 			frm.refresh_field("items");
-			frappe.show_alert({ message: __("Đã xoá các dòng vì đổi kho."), indicator: "orange" });
+			frappe.show_alert({
+				message: __("Rows cleared because the warehouse was changed."),
+				indicator: "orange",
+			});
 		}
 		// Đến từ nút "Xếp hàng lên kệ": kho được điền SAU `refresh` (Frappe áp
 		// `route_options` rồi mới chạy trigger), nên chỗ đổ dòng thật nằm ở đây.
@@ -87,8 +93,8 @@ function lay_hang_chua_xep(frm, tuy_chon) {
 			let dong = r.message || [];
 			if (!dong.length) {
 				frappe.msgprint({
-					title: __("Không có hàng chưa xếp"),
-					message: __("Kho {0} không còn hàng nào ở ô 'Chưa xếp vị trí'.", [
+					title: __("No Stock to Put Away"),
+					message: __("Warehouse {0} has no stock left in the 'Unassigned' bin.", [
 						frm.doc.kho,
 					]),
 					indicator: "green",
@@ -100,7 +106,9 @@ function lay_hang_chua_xep(frm, tuy_chon) {
 			dong = dong.filter((d) => !(d.so_lo && !d.den_o));
 			if (bi_chan.length) {
 				frappe.msgprint({
-					title: __("{0} lô chưa xếp được — cần in lại tem", [bi_chan.length]),
+					title: __("{0} batches cannot be put away — labels need reprinting", [
+						bi_chan.length,
+					]),
 					indicator: "red",
 					message:
 						"<ul>" +
@@ -125,12 +133,10 @@ function lay_hang_chua_xep(frm, tuy_chon) {
 			if (!dong.length) {
 				if (bo_qua.length) {
 					frappe.msgprint({
-						title: __("Chưa xếp tự động được dòng nào"),
+						title: __("No Rows Could Be Put Away Automatically"),
 						indicator: "orange",
 						message: __(
-							"Kho {0} còn {1} dòng chờ xếp, nhưng chưa dòng nào có ô đến (mặt hàng chưa " +
-								"gán vị trí, hoặc lô chưa có ô trên tem). Gán vị trí cho mặt hàng, hoặc " +
-								"bấm 'Lấy hàng chưa xếp' rồi điền ô bằng tay.",
+							"Warehouse {0} still has {1} rows waiting to be put away, but none of them has a destination bin (the item has no assigned location, or the batch has no bin on its label). Assign a location to the item, or click 'Get Stock to Put Away' and fill in the bins manually.",
 							[frm.doc.kho, bo_qua.length]
 						),
 					});
@@ -149,7 +155,9 @@ function lay_hang_chua_xep(frm, tuy_chon) {
 			});
 			frm.refresh_field("items");
 			frappe.show_alert({
-				message: __("Đã lấy {0} dòng — ô đến theo tem lô.", [dong.length]),
+				message: __("Fetched {0} rows — destination bins follow the batch labels.", [
+					dong.length,
+				]),
 				indicator: "blue",
 			});
 
@@ -161,22 +169,22 @@ function lay_hang_chua_xep(frm, tuy_chon) {
 			const tom_tat_theo_ly_do = (ds) => {
 				const theo_ly_do = {};
 				ds.forEach((d) => {
-					const ly_do = d.ly_do_goi_y || __("không rõ lý do");
+					const ly_do = d.ly_do_goi_y || __("unknown reason");
 					theo_ly_do[ly_do] = (theo_ly_do[ly_do] || 0) + 1;
 				});
 				return Object.keys(theo_ly_do)
-					.map((ly_do) => __("{0} dòng ({1})", [theo_ly_do[ly_do], ly_do]))
+					.map((ly_do) => __("{0} rows ({1})", [theo_ly_do[ly_do], ly_do]))
 					.join(", ");
 			};
 
 			if (chua_co_goi_y.length) {
 				frappe.show_alert({
 					message: chi_dong_xep_duoc
-						? __("Bỏ qua {0} dòng chưa có ô đến: {1}. Thêm tay nếu cần xếp luôn.", [
-								chua_co_goi_y.length,
-								tom_tat_theo_ly_do(chua_co_goi_y),
-						  ])
-						: __("{0} dòng chưa có gợi ý: {1}.", [
+						? __(
+								"Skipped {0} rows without a destination bin: {1}. Add them manually if they need to be put away now.",
+								[chua_co_goi_y.length, tom_tat_theo_ly_do(chua_co_goi_y)]
+						  )
+						: __("{0} rows have no suggestion: {1}.", [
 								chua_co_goi_y.length,
 								tom_tat_theo_ly_do(chua_co_goi_y),
 						  ]),
@@ -192,12 +200,14 @@ function lay_hang_chua_xep(frm, tuy_chon) {
 function nhan_ma(frm, kq, ma) {
 	const e = frappe.utils.escape_html;
 	if (!kq || !kq.loai) {
-		frappe.show_alert({ message: __("Không nhận ra mã {0}.", [e(ma)]), indicator: "red" });
+		frappe.show_alert({ message: __("Code {0} not recognized.", [e(ma)]), indicator: "red" });
 		return;
 	}
 	if (kq.loai === "can_quet_lo") {
 		frappe.show_alert({
-			message: __("{0} có quản lý lô — quét tem LÔ, không phải mã hàng.", [e(kq.vat_tu)]),
+			message: __("{0} is batch-tracked — scan the BATCH label, not the item code.", [
+				e(kq.vat_tu),
+			]),
 			indicator: "orange",
 		});
 		return;
@@ -211,7 +221,7 @@ function nhan_lo(frm, kq) {
 	const t = kq.o_tem || {};
 	if (t.kiem && t.loi) {
 		frappe.msgprint({
-			title: __("Không xếp được lô {0}", [e(kq.so_lo)]),
+			title: __("Cannot put away batch {0}", [e(kq.so_lo)]),
 			indicator: "red",
 			message: e(t.loi),
 		});
@@ -220,7 +230,7 @@ function nhan_lo(frm, kq) {
 	if (!(kq.nguon || []).length) {
 		frappe.show_alert({
 			message: __(
-				"{0}{1}: không còn hàng nào để xếp ở kho này (hoặc đã lên hết phiếu xếp PDA của bạn).",
+				"{0}{1}: nothing is left to put away in this warehouse (or it is all already on your PDA put-away documents).",
 				[e(kq.vat_tu), kq.so_lo ? " · " + e(kq.so_lo) : ""]
 			),
 			indicator: "orange",
@@ -242,7 +252,7 @@ function nhan_lo(frm, kq) {
 	const con = nguon ? flt(nguon.con_xep_duoc) - da_len : 0;
 	if (tu_o && con <= 0) {
 		frappe.show_alert({
-			message: __("{0}{1} đã lên phiếu hết số đang có ở ô {2}.", [
+			message: __("{0}{1}: the full quantity in bin {2} is already on the document.", [
 				e(kq.vat_tu),
 				kq.so_lo ? " · " + e(kq.so_lo) : "",
 				e(tu_o),
@@ -263,15 +273,16 @@ function nhan_lo(frm, kq) {
 	frappe.show_alert({
 		message: tu_o
 			? t.kiem
-				? __("Đã thêm {0} · lô {1}. Quét tem ô {2} để xác nhận.", [
+				? __("Added {0} · batch {1}. Scan the label of bin {2} to confirm.", [
 						e(kq.ten_hang),
 						e(kq.so_lo),
 						e(t.ma_in_nhan || t.o),
 				  ])
-				: __("Đã thêm {0}. Quét tem ô đến.", [e(kq.ten_hang)])
-			: __("Đã thêm {0} — lô đang ở nhiều ô, chọn 'Từ ô' và số lượng trên dòng.", [
-					e(kq.ten_hang),
-			  ]),
+				: __("Added {0}. Scan the destination bin label.", [e(kq.ten_hang)])
+			: __(
+					"Added {0} — the batch is in several bins; select 'From Bin' and the quantity on the row.",
+					[e(kq.ten_hang)]
+			  ),
 		indicator: "blue",
 	});
 }
@@ -282,7 +293,7 @@ function nhan_o(frm, kq) {
 	const r = cho && (frm.doc.items || []).find((x) => x.name === cho.dong);
 	if (!r) {
 		frappe.show_alert({
-			message: __("Quét tem LÔ trước, rồi mới quét tem ô."),
+			message: __("Scan the BATCH label first, then the bin label."),
 			indicator: "orange",
 		});
 		return;
@@ -290,23 +301,23 @@ function nhan_o(frm, kq) {
 	if (cho.kiem) {
 		if (kq.ma_o !== cho.den_o) {
 			frappe.msgprint({
-				title: __("Sai ô"),
+				title: __("Wrong Bin"),
 				indicator: "red",
 				message: __(
-					"Ô {0} không phải ô in trên tem lô {1}. Tem ghi ô <b>{2}</b> — xếp đúng ô đó.",
+					"Bin {0} is not the bin printed on the label of batch {1}. The label shows bin <b>{2}</b> — put it away in that bin.",
 					[e(kq.ma_in_nhan || kq.ma_o), e(r.so_lo), e(cho.ma_in_nhan || cho.den_o)]
 				),
 			});
 			return;
 		}
 		frappe.show_alert({
-			message: __("Đúng ô {0}.", [e(kq.ma_in_nhan || kq.ma_o)]),
+			message: __("Correct bin {0}.", [e(kq.ma_in_nhan || kq.ma_o)]),
 			indicator: "green",
 		});
 	} else {
 		frappe.model.set_value(r.doctype, r.name, "den_o", kq.ma_o);
 		frappe.show_alert({
-			message: __("Đến ô {0}.", [e(kq.ma_in_nhan || kq.ma_o)]),
+			message: __("Destination bin set to {0}.", [e(kq.ma_in_nhan || kq.ma_o)]),
 			indicator: "green",
 		});
 	}

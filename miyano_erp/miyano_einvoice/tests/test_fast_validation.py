@@ -457,7 +457,7 @@ class TestNothingBlocksMoreThanFastDoes(FrappeTestCase):
 	def test_every_blocking_rule_names_a_real_fast_error_or_a_business_reason(self):
 		for rule, text in self._blocking_points():
 			with self.subTest(rule=rule):
-				cites_fast = bool(re.search(r"lỗi \d{3,5}", text))
+				cites_fast = bool(re.search(r"error \d{3,5}", text))
 				self.assertTrue(
 					cites_fast or rule in self.ERP_BUSINESS_RULES,
 					f"Quy tắc {rule} chặn mà không nói Fast từ chối ở đâu. Hoặc dẫn mã lỗi Fast "

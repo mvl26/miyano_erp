@@ -104,7 +104,7 @@ class TestChanDoanPhieuNhap(FrappeTestCase):
 		cd = chan_doan_phieu_nhap(pr.name)
 		self.assertEqual(cd["dong_khong_lo"], 1)
 		self.assertEqual(cd["dong_can_khai"], 0)
-		self.assertIn("Có lô", cd["cau_bao"])
+		self.assertIn("Has Batch No", cd["cau_bao"])
 
 	def test_tra_ve_phieu_nhap_lo_nhap_dang_co(self):
 		"""Nút trên phiếu nhập phải MỞ LẠI phiếu nháp đang có, không tạo phiếu thứ

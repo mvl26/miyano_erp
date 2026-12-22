@@ -12,17 +12,17 @@
   "sec_ghi_chu", "ghi_chu", "amended_from"
  ],
  "fields": [
-  {"fieldname": "naming_series", "fieldtype": "Select", "label": "Sê-ri", "options": "PNL-.YYYY.-", "default": "PNL-.YYYY.-", "reqd": 1, "print_hide": 1},
-  {"fieldname": "phieu_nhap", "fieldtype": "Link", "label": "Phiếu nhập", "options": "Purchase Receipt", "reqd": 1, "set_only_once": 1, "in_list_view": 1},
-  {"fieldname": "cong_ty", "fieldtype": "Link", "label": "Công ty", "options": "Company", "read_only": 1, "fetch_from": "phieu_nhap.company"},
+  {"fieldname": "naming_series", "fieldtype": "Select", "label": "Series", "options": "PNL-.YYYY.-", "default": "PNL-.YYYY.-", "reqd": 1, "print_hide": 1},
+  {"fieldname": "phieu_nhap", "fieldtype": "Link", "label": "Purchase Receipt", "options": "Purchase Receipt", "reqd": 1, "set_only_once": 1, "in_list_view": 1},
+  {"fieldname": "cong_ty", "fieldtype": "Link", "label": "Company", "options": "Company", "read_only": 1, "fetch_from": "phieu_nhap.company"},
   {"fieldname": "col_1", "fieldtype": "Column Break"},
-  {"fieldname": "ngay", "fieldtype": "Date", "label": "Ngày nhập", "read_only": 1, "fetch_from": "phieu_nhap.posting_date"},
-  {"fieldname": "nha_cung_cap", "fieldtype": "Link", "label": "Nhà cung cấp", "options": "Supplier", "read_only": 1, "fetch_from": "phieu_nhap.supplier", "in_list_view": 1},
-  {"fieldname": "sec_dong", "fieldtype": "Section Break", "label": "Dòng hàng"},
-  {"fieldname": "items", "fieldtype": "Table", "label": "Dòng hàng", "options": "Batch Entry Item", "reqd": 1},
+  {"fieldname": "ngay", "fieldtype": "Date", "label": "Receipt Date", "read_only": 1, "fetch_from": "phieu_nhap.posting_date"},
+  {"fieldname": "nha_cung_cap", "fieldtype": "Link", "label": "Supplier", "options": "Supplier", "read_only": 1, "fetch_from": "phieu_nhap.supplier", "in_list_view": 1},
+  {"fieldname": "sec_dong", "fieldtype": "Section Break", "label": "Item Rows"},
+  {"fieldname": "items", "fieldtype": "Table", "label": "Item Rows", "options": "Batch Entry Item", "reqd": 1},
   {"fieldname": "sec_ghi_chu", "fieldtype": "Section Break"},
-  {"fieldname": "ghi_chu", "fieldtype": "Small Text", "label": "Ghi chú"},
-  {"fieldname": "amended_from", "fieldtype": "Link", "label": "Sửa từ", "options": "Batch Entry", "read_only": 1, "no_copy": 1, "print_hide": 1}
+  {"fieldname": "ghi_chu", "fieldtype": "Small Text", "label": "Remarks"},
+  {"fieldname": "amended_from", "fieldtype": "Link", "label": "Amended From", "options": "Batch Entry", "read_only": 1, "no_copy": 1, "print_hide": 1}
  ],
  "index_web_pages_for_search": 1,
  "is_submittable": 1,

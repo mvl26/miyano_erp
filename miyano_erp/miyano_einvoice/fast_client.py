@@ -138,7 +138,7 @@ def parse_response(raw):
 	try:
 		root = ET.fromstring(raw)
 	except ET.ParseError:
-		response.message = _("Phản hồi từ Fast không đọc được (không phải XML): {0}").format(_snippet(raw))
+		response.message = _("Could not read the response from Fast (not XML): {0}").format(_snippet(raw))
 		return response
 
 	result_text, fault = None, None
@@ -155,7 +155,9 @@ def parse_response(raw):
 		response.message = (
 			unescape(fault)
 			if fault
-			else _("Phản hồi không đúng cấu trúc của Fast. Nội dung nhận được: {0}").format(_snippet(raw))
+			else _("The response does not match Fast's structure. Content received: {0}").format(
+				_snippet(raw)
+			)
 		)
 		return response
 
@@ -210,14 +212,13 @@ def _http_failure(exc):
 
 	if status and status < 500:
 		return frappe.ValidationError(
-			_("Fast từ chối request (HTTP {0}){1}. Kiểm tra URL dịch vụ và tài khoản API.").format(
+			_("Fast rejected the request (HTTP {0}){1}. Check the Service URL and the API account.").format(
 				status, detail
 			)
 		)
 	return FastTimeout(
 		_(
-			"Fast trả lỗi máy chủ (HTTP {0}){1}. Nếu lệnh vừa gửi là phát hành, "
-			"phải truy vấn (370) trước khi thao tác tiếp."
+			"Fast returned a server error (HTTP {0}){1}. If the request just sent was an issue request, you must run a query (370) before doing anything else."
 		).format(status or "?", detail)
 	)
 
@@ -274,8 +275,7 @@ class FastClient:
 		except (requests.Timeout, requests.ConnectionError) as exc:
 			raise FastTimeout(
 				_(
-					"Không kết nối được tới Fast tại {0} ({1}). Nếu lệnh vừa gửi là phát hành, "
-					"phải truy vấn (370) trước khi thao tác tiếp."
+					"Could not connect to Fast at {0} ({1}). If the request just sent was an issue request, you must run a query (370) before doing anything else."
 				).format(self.settings.api_url, exc)
 			) from exc
 		except requests.HTTPError as exc:
@@ -357,16 +357,13 @@ class FastClient:
 	def _raise_auth_error(self, fast_reply):
 		frappe.throw(
 			_(
-				"Không đăng nhập được vào Fast bằng user API <b>{0}</b>.<br>Fast trả về: {1}"
-				"<br><br>Kiểm tra <b>User API</b>, <b>Mật khẩu</b> và <b>URL dịch vụ</b> "
-				"({2}) trong Fast EInvoice Settings. Nếu là user thường, cần được phân "
-				"quyền phát hành hóa đơn trên portal Fast."
+				"Could not log in to Fast with API user <b>{0}</b>.<br>Fast returned: {1}<br><br>Check <b>API User</b>, <b>Password</b> and <b>Service URL</b> ({2}) in Fast EInvoice Settings. If this is a regular user, it must be granted permission to issue invoices on the Fast portal."
 			).format(
-				self.settings.api_user or _("(chưa điền)"),
-				(fast_reply or _("(kết quả rỗng)")).strip() or _("(kết quả rỗng)"),
+				self.settings.api_user or _("(not set)"),
+				(fast_reply or _("(empty response)")).strip() or _("(empty response)"),
 				self.settings.api_url,
 			),
-			title=_("Không lấy được token"),
+			title=_("Could not get token"),
 		)
 
 	# --- Lệnh nghiệp vụ ---------------------------------------------------

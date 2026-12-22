@@ -19,7 +19,9 @@ class TBYTDocumentType(Document):
 		seen = set()
 		for row in self.rules:
 			if row.device_class in seen:
-				frappe.throw(_("Phân loại {0} bị khai hai lần trong bảng quy tắc.").format(row.device_class))
+				frappe.throw(
+					_("Classification {0} is entered twice in the rules table.").format(row.device_class)
+				)
 			seen.add(row.device_class)
 
 	def _validate_condition_belongs_to_bb_star(self):
@@ -27,9 +29,9 @@ class TBYTDocumentType(Document):
 		for row in self.rules:
 			if row.condition and row.level != LEVEL_BB_STAR:
 				frappe.throw(
-					_("Dòng phân loại {0}: điều kiện chỉ dùng cho mức {1}, không dùng cho mức {2}.").format(
-						row.device_class, LEVEL_BB_STAR, row.level
-					)
+					_(
+						"Classification row {0}: a condition is only used for level {1}, not for level {2}."
+					).format(row.device_class, LEVEL_BB_STAR, row.level)
 				)
 
 	def level_for(self, device_class: str) -> tuple[str | None, str | None]:

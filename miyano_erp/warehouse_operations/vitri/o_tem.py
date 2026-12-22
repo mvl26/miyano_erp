@@ -54,16 +54,16 @@ def _ly_do_o_khong_dung_duoc(o: str, vat_tu: str, kho: str | None) -> str | None
 		"Storage Location", o, ["name", "kho", "is_group", "la_o_chua_xep"], as_dict=True
 	)
 	if not sl:
-		return _("ô {0} không còn tồn tại").format(o)
+		return _("bin {0} no longer exists").format(o)
 	if kho and sl.kho != kho:
-		return _("ô {0} thuộc kho {1}, không phải kho {2}").format(o, sl.kho, kho)
+		return _("bin {0} belongs to warehouse {1}, not warehouse {2}").format(o, sl.kho, kho)
 	if sl.is_group:
-		return _("{0} là nút nhóm, không chứa hàng được").format(o)
+		return _("{0} is a group node and cannot hold stock").format(o)
 	if sl.la_o_chua_xep:
-		return _("{0} là ô Chưa xếp, không phải chỗ để hàng").format(o)
+		return _("{0} is the Unassigned bin, not a place to store goods").format(o)
 	nut_tat = nhanh_bi_tat(o)
 	if nut_tat:
-		return _("ô {0} đang Ngừng dùng (vì {1})").format(o, nut_tat)
+		return _("bin {0} is Disabled (because of {1})").format(o, nut_tat)
 	khac = frappe.db.sql(
 		"""
 		select lb.vat_tu from `tabLocation Balance` lb
@@ -73,7 +73,7 @@ def _ly_do_o_khong_dung_duoc(o: str, vat_tu: str, kho: str | None) -> str | None
 		{"o": o, "vat_tu": vat_tu},
 	)
 	if khac:
-		return _("ô {0} đang chứa mặt hàng khác ({1})").format(o, khac[0][0])
+		return _("bin {0} holds another item ({1})").format(o, khac[0][0])
 	return None
 
 
@@ -100,7 +100,7 @@ def kiem_o_tem(vat_tu: str, so_lo: str | None, kho: str | None = None) -> dict:
 			# lẫn form máy tính (phải tự mở lô) — nên không chỉ đường theo một
 			# màn hình cụ thể.
 			"loi": _(
-				"Lô {0} chưa có ô trên tem — đặt ô trên tem, in lại tem và dán lên thùng, rồi mới xếp được."
+				"Batch {0} has no bin on its label yet — set the label bin, reprint the label and stick it on the carton before it can be put away."
 			).format(so_lo),
 		}
 	ly_do = _ly_do_o_khong_dung_duoc(o, vat_tu, kho)
@@ -110,8 +110,7 @@ def kiem_o_tem(vat_tu: str, so_lo: str | None, kho: str | None = None) -> dict:
 		"kiem": True,
 		"chua_co_o": False,
 		"loi": _(
-			'Ô trên tem lô {0} không dùng được nữa: {1}. Trưởng kho mở lô, bấm "Đổi ô trên '
-			'tem" rồi in lại tem.'
+			'The label bin of batch {0} can no longer be used: {1}. The warehouse manager should open the batch, click "Change Label Bin" and reprint the label.'
 		).format(so_lo, ly_do)
 		if ly_do
 		else None,
@@ -126,16 +125,18 @@ def chan_neu_sai_o(vat_tu: str, so_lo: str | None, kho: str, den_o: str, tien_to
 	if not t["kiem"]:
 		return
 	if t["loi"]:
-		frappe.throw(f"{tien_to}{t['loi']}", title=_("Không xếp được"))
+		frappe.throw(f"{tien_to}{t['loi']}", title=_("Cannot Put Away"))
 	if den_o != t["o"]:
 		frappe.throw(
-			_("{0}Ô {1} không phải ô in trên tem lô {2}. Tem ghi ô {3} — xếp đúng ô đó.").format(
+			_(
+				"{0}Bin {1} is not the bin printed on the label of batch {2}. The label shows bin {3} — put it away in that bin."
+			).format(
 				tien_to,
 				frappe.db.get_value("Storage Location", den_o, "ma_in_nhan") or den_o,
 				so_lo,
 				t["ma_in_nhan"] or t["o"],
 			),
-			title=_("Sai ô"),
+			title=_("Wrong Bin"),
 		)
 
 
@@ -150,7 +151,7 @@ def thong_tin_o_tem(so_lo: str) -> dict:
 	"""
 	vai_tro = set(frappe.get_roles())
 	if not vt.co_quyen(VAI_TRO_DAT_O | {"Item Manager"}, vai_tro):
-		frappe.throw(_("Bạn không có quyền xem ô trên tem lô."), frappe.PermissionError)
+		frappe.throw(_("You do not have permission to view batch label bins."), frappe.PermissionError)
 	lo = frappe.get_doc("Batch", so_lo)
 	o_hien = lo.get("custom_o_in_tem")
 	kho = _kho_cua_lo(lo)
@@ -202,28 +203,28 @@ def doi_o_tren_tem(so_lo: str, o_moi: str, ly_do: str | None = None) -> dict:
 	vai_tro = set(frappe.get_roles())
 	if not vt.co_quyen(VAI_TRO_DOI_O if o_cu else VAI_TRO_DAT_O, vai_tro):
 		frappe.throw(
-			_("Chỉ trưởng kho (Stock Manager) được đổi ô đã in trên tem lô.")
+			_("Only the warehouse manager (Stock Manager) can change the bin printed on a batch label.")
 			if o_cu
-			else _("Bạn không có quyền đặt ô trên tem lô."),
+			else _("You do not have permission to set the bin on batch labels."),
 			frappe.PermissionError,
 		)
 	if o_moi == o_cu:
-		frappe.throw(_("Ô mới trùng ô đang in trên tem."))
+		frappe.throw(_("The new bin is the same as the bin currently printed on the label."))
 	kho = frappe.db.get_value("Storage Location", o_moi, "kho")
 	if not kho or not kho_co_quan_ly_vi_tri(kho):
-		frappe.throw(_("Ô {0} không thuộc kho nào đang quản lý vị trí.").format(o_moi))
+		frappe.throw(_("Bin {0} does not belong to any warehouse with location management.").format(o_moi))
 	ly_do_hong = _ly_do_o_khong_dung_duoc(o_moi, lo.item, kho)
 	if ly_do_hong:
-		frappe.throw(_("Không đặt ô {0} lên tem được: {1}.").format(o_moi, ly_do_hong))
+		frappe.throw(_("Cannot set bin {0} on the label: {1}.").format(o_moi, ly_do_hong))
 
 	frappe.db.set_value("Batch", so_lo, "custom_o_in_tem", o_moi)
 	if o_cu:
-		cau = _("Đổi ô trên tem: {0} → {1}.").format(_nhan(o_cu), _nhan(o_moi))
+		cau = _("Label bin changed: {0} → {1}.").format(_nhan(o_cu), _nhan(o_moi))
 	else:
-		cau = _("Đặt ô trên tem: {0}.").format(_nhan(o_moi))
+		cau = _("Label bin set: {0}.").format(_nhan(o_moi))
 	if ly_do:
-		cau += " " + _("Lý do: {0}").format(frappe.utils.escape_html(ly_do))
-	lo.add_comment("Comment", cau + " " + _("Nhớ in lại tem và dán thay tem cũ."))
+		cau += " " + _("Reason: {0}").format(frappe.utils.escape_html(ly_do))
+	lo.add_comment("Comment", cau + " " + _("Remember to reprint the label and replace the old one."))
 	return {"o": o_moi, "ma_in_nhan": _nhan(o_moi), "o_cu": o_cu}
 
 
@@ -258,7 +259,7 @@ def lo_chua_co_o(kho: str) -> list[dict]:
 	"""
 	_kiem_quyen_dat_o()
 	if not kho_co_quan_ly_vi_tri(kho):
-		frappe.throw(_("Kho {0} chưa bật quản lý vị trí.").format(kho))
+		frappe.throw(_("Location management is not enabled for warehouse {0}.").format(kho))
 
 	dong = frappe.db.sql(
 		"""
@@ -288,7 +289,7 @@ def lo_chua_co_o(kho: str) -> list[dict]:
 				frappe.log_error(
 					title=cat_tieu_de(f"vi_tri_kho: lo_chua_co_o goi_y_o loi ({d.vat_tu}/{d.so_lo})")
 				)
-				o, ly_do = None, _("không gợi ý được cho {0} — xem Error Log").format(d.vat_tu)
+				o, ly_do = None, _("could not suggest a location for {0} — see Error Log").format(d.vat_tu)
 			bo_nho[khoa] = (o, ly_do)
 		d["o_de_xuat"], d["ly_do"] = bo_nho[khoa]
 		d["ma_in_nhan_de_xuat"] = _nhan(d["o_de_xuat"])
@@ -314,7 +315,7 @@ def dat_o_hang_loat(dong) -> dict:
 		so_lo = (d.get("so_lo") or "").strip()
 		o = (d.get("o") or "").strip()
 		if not so_lo or not o:
-			loi.append({"so_lo": so_lo, "loi": _("chưa chọn ô")})
+			loi.append({"so_lo": so_lo, "loi": _("no bin selected")})
 			continue
 		diem = f"vi_tri_kho_dat_o_hang_loat_{i}"
 		frappe.db.savepoint(diem)
@@ -322,7 +323,9 @@ def dat_o_hang_loat(dong) -> dict:
 			if frappe.db.get_value("Batch", so_lo, "custom_o_in_tem"):
 				# Người khác vừa đặt trong lúc màn hình này đang mở. Không ghi đè:
 				# đổi ô đã có là việc của trưởng kho, từng lô, có lý do.
-				frappe.throw(_("lô đã có ô trên tem (người khác vừa đặt) — nạp lại danh sách"))
+				frappe.throw(
+					_("the batch already has a label bin (someone else just set it) — reload the list")
+				)
 			doi_o_tren_tem(so_lo, o)
 			xong.append({"so_lo": so_lo, "o": o, "ma_in_nhan": _nhan(o)})
 		except Exception as e:
@@ -334,4 +337,4 @@ def dat_o_hang_loat(dong) -> dict:
 
 def _kiem_quyen_dat_o():
 	if not vt.co_quyen(VAI_TRO_DAT_O):
-		frappe.throw(_("Bạn không có quyền đặt ô trên tem lô."), frappe.PermissionError)
+		frappe.throw(_("You do not have permission to set the bin on batch labels."), frappe.PermissionError)

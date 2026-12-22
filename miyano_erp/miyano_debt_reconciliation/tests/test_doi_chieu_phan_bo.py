@@ -215,7 +215,7 @@ class TestNhomVaTong(unittest.TestCase):
 		)
 		self.assertEqual([r["manh"] for r in data], ["1/2", "2/2", "", ""])
 		self.assertNotIn("_ghi_chu", data[0])
-		self.assertEqual(data[2]["_ghi_chu"], ["Dòng HĐ mua chia cho 2 dòng bán"])
+		self.assertEqual(data[2]["_ghi_chu"], ["Purchase invoice line split across 2 sales lines"])
 
 	def test_tong_chi_tinh_ty_le_tren_dong_da_ghep(self):
 		data = [
@@ -354,7 +354,7 @@ class TestGhepTheoMaQuyDoi(unittest.TestCase):
 	def test_hang_0_dong_khong_lech_gia(self):
 		r = danh_gia(_dong(gia_ban=0, gia_mua=0))
 		self.assertEqual(r["trang_thai"], KHOP)
-		self.assertIn("Hàng 0 đồng", r["_ghi_chu"])
+		self.assertIn("Zero-value item", r["_ghi_chu"])
 
 	def test_khac_dvt_cung_don_vi_kho_so_theo_don_vi_kho(self):
 		r = {
@@ -369,7 +369,7 @@ class TestGhepTheoMaQuyDoi(unittest.TestCase):
 		}
 		danh_gia(r)
 		self.assertEqual(r["trang_thai"], KHOP)
-		self.assertIn("Quy đổi 1 hộp = 30 Test", r["_ghi_chu"])
+		self.assertIn("UOM conversion 1 hộp = 30 Test", r["_ghi_chu"])
 
 	def test_khac_don_vi_kho_van_lech_dvt(self):
 		r = {**_dong(), "dvt_ban": "Test", "dvt_mua": "hộp", "_dvt_kho_ban": "Test", "_dvt_kho_mua": "hộp"}

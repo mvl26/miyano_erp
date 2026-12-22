@@ -24,28 +24,28 @@
    "fieldname": "ten_nhom",
    "fieldtype": "Data",
    "in_list_view": 1,
-   "label": "Tên nhóm"
+   "label": "Group Name"
   },
   {
    "default": "Nội bộ",
    "fieldname": "loai",
    "fieldtype": "Select",
    "in_list_view": 1,
-   "label": "Loại nhóm",
+   "label": "Group Type",
    "options": "Khách hàng\nNội bộ\nKế toán\nNhà cung cấp"
   },
   {
    "fieldname": "customer",
    "fieldtype": "Link",
    "in_list_view": 1,
-   "label": "Khách hàng gắn với nhóm",
+   "label": "Customer Linked to Group",
    "options": "Customer"
   },
   {
-   "description": "Bot dùng tài khoản ERP của người này để xử lý đơn trong nhóm",
+   "description": "The bot uses this person's ERP account to process orders in the group",
    "fieldname": "tg_dang_ky",
    "fieldtype": "Data",
-   "label": "Telegram ID người đăng ký"
+   "label": "Registrant Telegram ID"
   }
  ],
  "grid_page_length": 50,

@@ -16,6 +16,7 @@ import hashlib
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from miyano_erp.dich import N_
 from miyano_erp.miyano_einvoice.constants import STATUSES
 
 
@@ -257,7 +258,7 @@ def _make_sales_invoice_fields():
 				dict(
 					fieldname="fast_einvoice_section",
 					fieldtype="Section Break",
-					label="Hóa đơn điện tử",
+					label=N_("E-Invoice"),
 					insert_after="amended_from",
 					collapsible=1,
 					depends_on="eval:doc.docstatus > 0",
@@ -265,7 +266,7 @@ def _make_sales_invoice_fields():
 				dict(
 					fieldname="fast_invoice_no",
 					fieldtype="Data",
-					label="Số HĐĐT",
+					label=N_("E-Invoice No"),
 					insert_after="fast_einvoice_section",
 					read_only=1,
 					no_copy=1,
@@ -274,7 +275,7 @@ def _make_sales_invoice_fields():
 				dict(
 					fieldname="fast_einvoice_status",
 					fieldtype="Select",
-					label="Trạng thái HĐĐT",
+					label=N_("E-Invoice Status"),
 					options=EINVOICE_STATUS_OPTIONS,
 					insert_after="fast_invoice_no",
 					read_only=1,
@@ -289,22 +290,22 @@ def _make_sales_invoice_fields():
 				dict(
 					fieldname="fast_key_search",
 					fieldtype="Data",
-					label="Mã tra cứu",
+					label=N_("Lookup Code"),
 					insert_after="fast_einvoice_column",
 					read_only=1,
 					no_copy=1,
 					hidden=1,
-					description="Bản sao dự phòng của keySearch, phòng khi chứng từ HĐĐT bị xóa.",
+					description=N_("Backup copy of keySearch in case the e-invoice document is deleted."),
 				),
 				dict(
 					fieldname="fast_einvoice_pdf_url",
 					fieldtype="Data",
 					options="URL",
-					label="Link xem hóa đơn",
+					label=N_("Invoice View Link"),
 					insert_after="fast_key_search",
 					read_only=1,
 					no_copy=1,
-					description="Link công khai tới PDF hóa đơn chính thức — gửi được cho khách.",
+					description=N_("Public link to the official invoice PDF — can be sent to the customer."),
 				),
 			]
 		},
@@ -324,7 +325,7 @@ def _make_delivery_note_fields():
 				dict(
 					fieldname="fast_einvoice_section",
 					fieldtype="Section Break",
-					label="Hóa đơn điện tử",
+					label=N_("E-Invoice"),
 					insert_after="is_return",
 					collapsible=1,
 					hidden=1,
@@ -332,7 +333,7 @@ def _make_delivery_note_fields():
 				dict(
 					fieldname="fast_einvoice",
 					fieldtype="Link",
-					label="Chứng từ HĐĐT",
+					label=N_("E-Invoice Document"),
 					options="Fast EInvoice Document",
 					insert_after="fast_einvoice_section",
 					read_only=1,
@@ -342,7 +343,7 @@ def _make_delivery_note_fields():
 				dict(
 					fieldname="fast_invoice_no",
 					fieldtype="Data",
-					label="Số hóa đơn điện tử",
+					label=N_("E-Invoice Number"),
 					insert_after="fast_einvoice",
 					read_only=1,
 					no_copy=1,
@@ -357,7 +358,7 @@ def _make_delivery_note_fields():
 				dict(
 					fieldname="fast_einvoice_status",
 					fieldtype="Select",
-					label="Trạng thái HĐĐT",
+					label=N_("E-Invoice Status"),
 					options=EINVOICE_STATUS_OPTIONS,
 					insert_after="fast_einvoice_column",
 					read_only=1,
@@ -367,18 +368,18 @@ def _make_delivery_note_fields():
 				dict(
 					fieldname="fast_key_search",
 					fieldtype="Data",
-					label="Mã tra cứu",
+					label=N_("Lookup Code"),
 					insert_after="fast_einvoice_status",
 					read_only=1,
 					no_copy=1,
 					hidden=1,
-					description="Bản sao dự phòng của keySearch, phòng khi chứng từ HĐĐT bị xóa.",
+					description=N_("Backup copy of keySearch in case the e-invoice document is deleted."),
 				),
 				dict(
 					fieldname="fast_einvoice_pdf_url",
 					fieldtype="Data",
 					options="URL",
-					label="Link xem hóa đơn",
+					label=N_("Invoice View Link"),
 					insert_after="fast_key_search",
 					read_only=1,
 					no_copy=1,

@@ -51,13 +51,8 @@ def cap_do(ma: str) -> int:
 			return i + 1
 	frappe.throw(
 		_(
-			"Mã vị trí không đúng chuẩn: {0}\n\n"
-			"Ô chứa hàng phải đúng 10 ký tự, không dấu gạch, theo thứ tự "
-			"[Khu 2][Dãy 2][Khoang 2][Tầng 2][Ô 2] — ví dụ {1} "
-			"(khu 1B, dãy 01, khoang 04, tầng 03, ô 02).\n"
-			"Nút nhóm là tiền tố của mã đó: 1B / 1B01 / 1B0104 / 1B010403.\n"
-			"Dãy, Khoang và Ô nhận 01–99; Tầng nhận 01–09."
-		).format(ma or "(trống)", VI_DU)
+			"Invalid location code: {0}\n\nA storage bin must be exactly 10 characters, without dashes, in the order [Zone 2][Aisle 2][Bay 2][Level 2][Bin 2] — for example {1} (zone 1B, aisle 01, bay 04, level 03, bin 02).\nGroup nodes are prefixes of that code: 1B / 1B01 / 1B0104 / 1B010403.\nAisle, Bay and Bin accept 01–99; Level accepts 01–09."
+		).format(ma or _("(blank)"), VI_DU)
 	)
 
 
@@ -66,7 +61,7 @@ def phan_tich_ma(ma: str) -> dict:
 	khop = MAU_MA.match(ma or "")
 	if not khop:
 		cap_do(ma)  # ném lỗi có thông báo đầy đủ
-		frappe.throw(_("Mã {0} là nút nhóm, không phải ô chứa hàng.").format(ma))
+		frappe.throw(_("Code {0} is a group node, not a storage bin.").format(ma))
 	return {
 		"khu": ma[0:2],
 		"day": ma[2:4],

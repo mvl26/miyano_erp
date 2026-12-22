@@ -111,7 +111,7 @@ class TestValidate(FrappeTestCase):
 		be = _phieu_nhap_lo(pr, [self._dong(dong_phieu_nhap=pr.items[0].name, kho=kho_thuong)])
 		with self.assertRaises(frappe.ValidationError) as ngu_canh:
 			be.insert(ignore_permissions=True)
-		self.assertIn("trước", str(ngu_canh.exception))
+		self.assertIn("BEFORE", str(ngu_canh.exception))
 
 	def test_hai_dong_cung_mot_dong_phieu_nhap_thi_chan(self):
 		"""Spec §5.4 — một dòng phiếu nhập = một lô."""
@@ -381,7 +381,7 @@ class TestSubmit(FrappeTestCase):
 		# `on_cancel`, theo đúng tiền lệ `assertIn("trước", ...)` ở trên.
 		with self.assertRaises(frappe.ValidationError) as ngu_canh:
 			be.cancel()
-		self.assertIn("không huỷ phiếu nhập lô được", str(ngu_canh.exception))
+		self.assertIn("the Batch Entry cannot be cancelled", str(ngu_canh.exception))
 
 		# Chặn phải xảy ra TRƯỚC khi gỡ batch_no — dòng phiếu nhập còn nguyên.
 		self.assertEqual(
@@ -733,7 +733,7 @@ class TestApiMayChu(FrappeTestCase):
 
 		self.assertEqual(len(dong), 1)
 		self.assertEqual(dong[0]["o_goi_y"], o)
-		self.assertIn("trống", dong[0]["ly_do_goi_y"])
+		self.assertIn("empty", dong[0]["ly_do_goi_y"])
 
 	def test_lay_dong_khong_no_khi_mot_mat_hang_hong_du_lieu_gan(self):
 		"""Ruling N của khối B, áp lại ở đây: lỗi của MỘT mặt hàng không được làm

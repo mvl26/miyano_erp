@@ -52,8 +52,7 @@ def ghi_dong_so(
 	if frappe.db.get_value("Storage Location", o, "is_group"):
 		frappe.throw(
 			_(
-				"{0} là nút nhóm (cấp Khu/Dãy/Khoang/Tầng), không chứa hàng được. "
-				"Chỉ ô lá 10 ký tự mới giữ hàng."
+				"{0} is a group node (Zone/Aisle/Bay/Level) and cannot hold stock. Only 10-character leaf bins hold stock."
 			).format(o)
 		)
 	dong = frappe.get_doc(

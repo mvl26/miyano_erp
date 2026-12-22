@@ -28,7 +28,7 @@
  "fields": [
   {
    "fieldname": "category_name",
-   "label": "Tên loại hợp đồng",
+   "label": "Contract Category Name",
    "fieldtype": "Data",
    "reqd": 1,
    "unique": 1,
@@ -36,15 +36,15 @@
   },
   {
    "fieldname": "prefix",
-   "label": "Tiền tố đánh số",
+   "label": "Numbering Prefix",
    "fieldtype": "Data",
    "reqd": 1,
-   "description": "Ví dụ HDK-M. Số hệ thống sẽ là Tiền tố-Năm-Số thứ tự",
+   "description": "For example HDK-M. The system number will be Prefix-Year-Sequence Number",
    "in_list_view": 1
   },
   {
    "fieldname": "contract_group",
-   "label": "Nhóm hợp đồng",
+   "label": "Contract Group",
    "fieldtype": "Select",
    "options": "Thương mại\nNhân sự\nVận hành văn phòng",
    "reqd": 1,
@@ -53,7 +53,7 @@
   },
   {
    "fieldname": "default_party_type",
-   "label": "Đối tác mặc định",
+   "label": "Default Party Type",
    "fieldtype": "Select",
    "options": "\nCustomer\nSupplier\nEmployee",
    "in_list_view": 1
@@ -64,42 +64,42 @@
   },
   {
    "fieldname": "is_framework",
-   "label": "Là hợp đồng khung (bắt buộc gắn Thỏa thuận khung)",
+   "label": "Is Framework Contract (Blanket Order Required)",
    "fieldtype": "Check",
    "default": "0"
   },
   {
    "fieldname": "requires_items",
-   "label": "Có danh mục hàng hóa",
+   "label": "Has Item List",
    "fieldtype": "Check",
    "default": "0"
   },
   {
    "fieldname": "is_recurring",
-   "label": "Thanh toán định kỳ",
+   "label": "Recurring Payment",
    "fieldtype": "Check",
    "default": "0"
   },
   {
    "fieldname": "disabled",
-   "label": "Ngừng sử dụng",
+   "label": "Disabled",
    "fieldtype": "Check",
    "default": "0"
   },
   {
    "fieldname": "sb2",
-   "label": "Thiết lập mặc định",
+   "label": "Default Settings",
    "fieldtype": "Section Break"
   },
   {
    "fieldname": "reminder_days",
-   "label": "Nhắc trước khi hết hạn (ngày)",
+   "label": "Remind Before Expiry (Days)",
    "fieldtype": "Int",
    "default": "30"
   },
   {
    "fieldname": "default_manager",
-   "label": "Người phụ trách mặc định",
+   "label": "Default Person in Charge",
    "fieldtype": "Link",
    "options": "Employee"
   },
@@ -109,13 +109,13 @@
   },
   {
    "fieldname": "contract_template",
-   "label": "Mẫu điều khoản",
+   "label": "Terms Template",
    "fieldtype": "Link",
    "options": "Contract Template"
   },
   {
    "fieldname": "print_format",
-   "label": "Mẫu in",
+   "label": "Print Format",
    "fieldtype": "Link",
    "options": "Print Format"
   },
@@ -125,13 +125,13 @@
   },
   {
    "fieldname": "description",
-   "label": "Mô tả / phạm vi áp dụng",
+   "label": "Description / Scope",
    "fieldtype": "Small Text"
   }
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-04 10:00:00.000000",
+ "modified": "2026-12-16 20:00:00.000000",
  "modified_by": "Administrator",
  "module": "Contract Management",
  "name": "Contract Category",
@@ -263,5 +263,6 @@
  "sort_field": "modified",
  "sort_order": "DESC",
  "states": [],
- "track_changes": 1
+ "track_changes": 1,
+ "translated_doctype": 1
 }

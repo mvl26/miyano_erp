@@ -66,7 +66,7 @@ class TestThuyetMinhBCTC(FrappeTestCase):
 		self.assertIn("VND", all_text)  # đơn vị tiền tệ
 
 		figures = {r["chi_tieu"]: r.get("gia_tri") for r in data if r.get("gia_tri") is not None}
-		self.assertEqual(figures["Doanh thu bán hàng và cung cấp dịch vụ"], 10_000_000)
-		self.assertEqual(figures["Giá vốn hàng bán"], 6_000_000)
-		self.assertEqual(figures["Tiền và các khoản tương đương tiền"], 10_000_000)
-		self.assertEqual(figures["Hàng tồn kho"], 3_000_000)
+		self.assertEqual(figures["Revenue from sales of goods and rendering of services"], 10_000_000)
+		self.assertEqual(figures["Cost of Goods Sold"], 6_000_000)
+		self.assertEqual(figures["Cash and cash equivalents"], 10_000_000)
+		self.assertEqual(figures["Inventories"], 3_000_000)

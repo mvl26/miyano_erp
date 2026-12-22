@@ -97,13 +97,13 @@ def sent_history(point_name: str, doctype: str, docname: str) -> dict:
 	last = rows[0]
 	return {
 		"count": len(rows),
-		"summary": _("Đã gửi {0} lần – lần cuối {1} bởi {2} tới {3}").format(
+		"summary": _("Sent {0} times – last on {1} by {2} to {3}").format(
 			len(rows),
 			format_datetime(last.sent_on),
 			frappe.get_cached_value("User", last.triggered_by, "full_name")
 			if last.triggered_by
-			else _("hệ thống"),
-			last.external_recipients or _("người nhận nội bộ"),
+			else _("system"),
+			last.external_recipients or _("internal recipients"),
 		),
 	}
 
@@ -139,16 +139,20 @@ def get_confirmation(point: str, doctype: str, docname: str) -> dict:
 
 	if point_doc.notify_external and not recipients.external:
 		blocked = True
-		warnings.append(_("Nhà cung cấp / khách hàng trên chứng từ chưa có email liên hệ nên chưa gửi được."))
+		warnings.append(
+			_("The supplier / customer on the document has no contact email, so it cannot be sent yet.")
+		)
 
 	if point_doc.send_email and not recipients.emails:
-		warnings.append(_("Không có người nhận nội bộ nào."))
+		warnings.append(_("There are no internal recipients."))
 
 	warnings.extend(_missing_address_warnings(point_doc, doc))
 
 	if get_settings().test_mode:
 		warnings.append(
-			_("Đang bật Chế độ thử: thư sẽ về {0}, đối tác không nhận gì.").format(get_settings().test_email)
+			_("Test Mode is on: emails will go to {0}; the partner receives nothing.").format(
+				get_settings().test_email
+			)
 		)
 
 	scope = context.SCOPE_EXTERNAL if point_doc.notify_external else context.SCOPE_INTERNAL
@@ -185,7 +189,7 @@ def _missing_address_warnings(point, doc) -> list[str]:
 
 	address = doc.get(point.address_field)
 	if not address:
-		return [_("Chứng từ chưa chọn địa chỉ giao hàng.")]
+		return [_("No delivery address is selected on the document.")]
 
 	from miyano_erp.supply_notification import blocks
 
@@ -196,17 +200,19 @@ def _missing_address_warnings(point, doc) -> list[str]:
 		if frappe.db.get_value("Address", address, "phone"):
 			return []
 		return [
-			_("Địa chỉ giao hàng {0} của công ty chưa có điện thoại — email sẽ không có số liên hệ.").format(
-				address
-			)
+			_(
+				"The company's delivery address {0} has no phone number — the email will have no contact number."
+			).format(address)
 		]
 
 	rendered = str(blocks.delivery_address(point, doc.as_dict()))
-	if _("Người nhận:") in rendered:
+	if _("Recipient:") in rendered:
 		return []
 
 	return [
-		_("Địa chỉ giao hàng {0} chưa gắn người nhận — email sẽ không có dòng người nhận.").format(address)
+		_("Delivery address {0} has no linked recipient — the email will have no recipient line.").format(
+			address
+		)
 	]
 
 
@@ -216,12 +222,12 @@ def send(point: str, doctype: str, docname: str) -> dict:
 	point_doc, doc = _load(point, doctype, docname)
 
 	if not get_settings().enabled:
-		frappe.throw(_("Tính năng thông báo đang tắt trong Cài đặt thông báo."))
+		frappe.throw(_("Notifications are turned off in Supply Notification Settings."))
 
 	if point_doc.notify_external:
 		recipients, note = resolver.external_emails(point_doc, doc)
 		if not recipients:
-			frappe.throw(note or _("Chưa có email người nhận ngoài."))
+			frappe.throw(note or _("No external recipient email."))
 
 	log = dispatch.send(
 		point_doc,
@@ -232,7 +238,7 @@ def send(point: str, doctype: str, docname: str) -> dict:
 	)
 
 	if not log:
-		frappe.throw(_("Không gửi được: điểm thông báo đang tắt."))
+		frappe.throw(_("Cannot send: the notification point is disabled."))
 
 	return {
 		"log": log.name,
@@ -247,28 +253,28 @@ def _load(point: str, doctype: str, docname: str):
 	point_doc = frappe.get_doc("Supply Notification Point", point)
 
 	if point_doc.trigger_event != constants.MANUAL:
-		frappe.throw(_("Điểm {0} không phải loại gửi thủ công.").format(point))
+		frappe.throw(_("Point {0} is not a manual-send point.").format(point))
 
 	if not point_doc.enabled:
-		frappe.throw(_("Điểm {0} đang tắt.").format(point))
+		frappe.throw(_("Point {0} is disabled.").format(point))
 
 	if point_doc.reference_doctype != doctype:
-		frappe.throw(_("Điểm {0} không dùng cho {1}.").format(point, _(doctype)))
+		frappe.throw(_("Point {0} is not for {1}.").format(point, _(doctype)))
 
 	doc = frappe.get_doc(doctype, docname)
 	doc.check_permission("read")
 
 	if not docstatus_allowed(point_doc, doc):
 		frappe.throw(
-			_("Chứng từ đang ở trạng thái không được gửi ({0} chỉ gửi khi: {1}).").format(
+			_("The document is in a status that does not allow sending ({0} only sends when: {1}).").format(
 				point_doc.button_label or point_doc.title, point_doc.manual_docstatus
 			)
 		)
 
 	if not conditions.match(point_doc, doc):
-		frappe.throw(_("Chứng từ không thoả điều kiện của điểm {0}.").format(point))
+		frappe.throw(_("The document does not meet the conditions of point {0}.").format(point))
 
 	if not can_press(point_doc, doc):
-		raise frappe.PermissionError(_("Bạn không có quyền bấm gửi trên chứng từ này."))
+		raise frappe.PermissionError(_("You do not have permission to send from this document."))
 
 	return point_doc, doc

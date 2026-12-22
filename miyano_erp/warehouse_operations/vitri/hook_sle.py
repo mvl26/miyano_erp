@@ -263,13 +263,11 @@ def _chan_ton_am_phan_bo(sle, so_lo, phan_bo):
 		if con < 0:
 			frappe.throw(
 				_(
-					"Ô {0} không đủ hàng: mặt hàng {1}{2} sẽ còn {3} sau phiếu {4}. Có thể "
-					"hàng đã bị lấy đi nơi khác giữa lúc quét và lúc duyệt — mở lại trang Lấy "
-					"hàng để quét lại."
+					"Bin {0} does not have enough stock: item {1}{2} would be left at {3} after document {4}. The stock may have been taken elsewhere between scanning and submitting — reopen the Pick Items page and scan again."
 				).format(
 					p["o"],
 					sle.item_code,
-					_(", lô {0}").format(so_lo) if so_lo else "",
+					_(", batch {0}").format(so_lo) if so_lo else "",
 					con,
 					sle.voucher_no,
 				)
@@ -363,13 +361,11 @@ def _phan_bo_da_khai(sle, so_lo, can_xuat) -> list[dict] | None:
 		)
 		frappe.throw(
 			_(
-				"Phiếu giao {0}: dòng {1}{2} có bảng phân bổ vị trí nhưng không dòng nào khớp "
-				"đúng dòng hàng/lô đang ghi. Mở lại trang Lấy hàng để quét lại, hoặc xoá phân bổ "
-				"của dòng này để hệ tự chọn ô theo hạn dùng."
+				"Delivery Note {0}: row {1}{2} has a location allocation table, but no allocation row exactly matches the item row/batch being posted. Reopen the Pick Items page and scan again, or delete this row's allocations so the system picks bins by expiry date."
 			).format(
 				sle.voucher_no,
 				sle.item_code,
-				_(", lô {0}").format(so_lo) if so_lo else "",
+				_(", batch {0}").format(so_lo) if so_lo else "",
 			)
 		)
 
@@ -377,8 +373,7 @@ def _phan_bo_da_khai(sle, so_lo, can_xuat) -> list[dict] | None:
 		if flt(d["so_luong"]) <= 0:
 			frappe.throw(
 				_(
-					"Phiếu giao {0}: dòng phân bổ tại ô {1} có số lượng {2} không hợp lệ — "
-					"phải lớn hơn 0. Sửa hoặc xoá dòng phân bổ này ở trang Lấy hàng."
+					"Delivery Note {0}: the allocation row at bin {1} has an invalid quantity {2} — it must be greater than 0. Edit or delete this allocation row on the Pick Items page."
 				).format(sle.voucher_no, d["o"], flt(d["so_luong"], 3))
 			)
 
@@ -395,13 +390,11 @@ def _phan_bo_da_khai(sle, so_lo, can_xuat) -> list[dict] | None:
 		)
 		frappe.throw(
 			_(
-				"Phiếu giao {0}: dòng {1}{2} phân bổ {3} (ô {4}) nhưng xuất {5}. Mở lại trang "
-				"Lấy hàng để quét tiếp, hoặc xoá phân bổ của dòng này để hệ tự chọn ô theo hạn "
-				"dùng."
+				"Delivery Note {0}: row {1}{2} has {3} allocated (bins {4}) but issues {5}. Reopen the Pick Items page to continue scanning, or delete this row's allocations so the system picks bins by expiry date."
 			).format(
 				sle.voucher_no,
 				sle.item_code,
-				_(", lô {0}").format(so_lo) if so_lo else "",
+				_(", batch {0}").format(so_lo) if so_lo else "",
 				flt(tong, 3),
 				cac_o,
 				flt(can_xuat, 3),
@@ -416,8 +409,7 @@ def _bat_buoc_o_chua_xep(kho):
 	if not o:
 		frappe.throw(
 			_(
-				'Kho {0} bật quản lý vị trí nhưng chưa có ô "Chưa xếp vị trí". '
-				"Chạy lại chức năng bật quản lý vị trí cho kho này."
+				'Warehouse {0} has location management enabled but has no "Unassigned" bin. Run the enable location management function again for this warehouse.'
 			).format(kho)
 		)
 	return o

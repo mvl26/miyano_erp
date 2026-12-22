@@ -198,11 +198,11 @@ class TestButtonsFollowTheStateTable(FormStateBase):
 		"""Tự gửi để hóa đơn ở 08 chứ không lên 07 — nút phải nói rõ là gửi LẠI, tránh khách nhận hai mail."""
 		frappe.db.set_value(FEI, self.fei, "invoice_send_count", 1)
 		labels = {b["name"]: b["label"] for b in get_form_state(self._at(STATUS_TAX_ACCEPTED))["buttons"]}
-		self.assertEqual(labels["send_invoice"], "Gửi lại hóa đơn cho khách")
+		self.assertEqual(labels["send_invoice"], "Resend Invoice to Customer")
 
 	def test_a_never_sent_invoice_says_send(self):
 		labels = {b["name"]: b["label"] for b in get_form_state(self._at(STATUS_ISSUED))["buttons"]}
-		self.assertEqual(labels["send_invoice"], "Gửi hóa đơn cho khách")
+		self.assertEqual(labels["send_invoice"], "Send Invoice to Customer")
 
 	def _at(self, status):
 		frappe.db.set_value(FEI, self.fei, "status", status)
@@ -392,7 +392,7 @@ class TestSalesInvoiceState(FormStateBase):
 		frappe.db.set_value("Sales Invoice", si.name, "is_opening", "Yes")
 		state = get_sales_invoice_state(si.name)
 		self.assertFalse(state["can_create"])
-		self.assertIn("số dư đầu kỳ", state["reason"])
+		self.assertIn("opening balance", state["reason"])
 
 	def test_an_invoice_that_already_has_a_live_einvoice_cannot(self):
 		si = make_sales_invoice()
@@ -441,7 +441,7 @@ class TestDeliveryNoteIsViewOnly(FormStateBase):
 		state = get_delivery_note_state(dn.name)
 		self.assertNotIn("can_create", state)
 		self.assertEqual(state["documents"], [])
-		self.assertIn("hóa đơn bán", state["message"])
+		self.assertIn("Sales Invoice", state["message"])
 
 	def test_the_einvoice_is_found_through_the_sales_invoice(self):
 		dn = make_delivery_note()
@@ -473,4 +473,4 @@ class TestLinkSalesInvoiceButton(FormStateBase):
 		"""Mục 7.2: một nút "Đồng bộ lại từ chứng từ nguồn" cho cả hóa đơn bán lẫn phiếu giao bản 2.0."""
 		for name in (self.fei, make_legacy_fei()):
 			labels = {b["name"]: b["label"] for b in get_form_state(name)["buttons"]}
-			self.assertEqual(labels["resync"], "Đồng bộ lại từ chứng từ nguồn")
+			self.assertEqual(labels["resync"], "Resync from Source Document")

@@ -122,7 +122,7 @@ class TestGeneration(FrappeTestCase):
 		self.assertEqual({r["party"] for r in result["created"]}, {a, b, idle})
 		idle_doc = frappe.get_doc(C.DOCTYPE, next(r["name"] for r in result["created"] if r["party"] == idle))
 		self.assertEqual(idle_doc.creation_source, C.SOURCE_MANUAL)
-		self.assertIn("không có số dư", idle_doc.missing_party_warning)
+		self.assertIn("has no balance", idle_doc.missing_party_warning)
 
 		auto = generation.generate_for_period(self.company, FROM, TO, party_type="Customer")
 		self.assertFalse(self.names_for(auto, "created", {a, b, idle}))

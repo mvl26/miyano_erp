@@ -52,10 +52,10 @@ frappe.provide("miyano_erp.warehouse_operations");
 							autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
 							enterkeyhint="search" placeholder="${frappe.utils.escape_html(placeholder || "")}" />
 						<button type="button" class="oq-nut oq-nut-ban-phim" title="${__(
-							"Gõ tay"
+							"Type Manually"
 						)}">${HINH_BAN_PHIM}</button>
 						<button type="button" class="oq-nut oq-nut-camera" title="${__(
-							"Quét bằng camera"
+							"Scan with Camera"
 						)}">${HINH_MAY_ANH}</button>
 					</div>
 					<div class="oq-goi-y"></div>
@@ -105,7 +105,9 @@ frappe.provide("miyano_erp.warehouse_operations");
 		}
 
 		dat_goi_y(chu, kieu) {
-			this.$goi_y.text(this.go_tay ? __("Gõ mã rồi bấm Enter") : chu || this.goi_y_mac_dinh);
+			this.$goi_y.text(
+				this.go_tay ? __("Type the code, then press Enter") : chu || this.goi_y_mac_dinh
+			);
 			this.$goc.toggleClass("nhan-manh", kieu === "nhan-manh");
 			this.chu_goi_y = chu;
 			this.kieu_goi_y = kieu;

@@ -71,7 +71,11 @@ class DebtReconciliationStatement(Document):
 
 	def before_submit(self):
 		if not self.figures_fetched_on:
-			frappe.throw(_('Chưa lấy số liệu từ sổ — bấm "Lấy số liệu từ sổ" trước khi duyệt.'))
+			frappe.throw(
+				_(
+					'Figures have not been fetched from the ledger — click "Fetch Figures from Ledger" before approving.'
+				)
+			)
 		self.status = C.STATUS_APPROVED
 
 	def on_submit(self):
@@ -91,16 +95,20 @@ class DebtReconciliationStatement(Document):
 		from_date, to_date = getdate(self.from_date), getdate(self.to_date)
 		# R-c: kỳ tròn tháng — nếu sau này cho kỳ lẻ thì chỉ bỏ kiểm tra này
 		if from_date != get_first_day(from_date) or to_date != get_last_day(from_date):
-			frappe.throw(_("Kỳ đối chiếu phải tròn một tháng: từ ngày 01 đến ngày cuối cùng của cùng tháng."))
+			frappe.throw(
+				_(
+					"The reconciliation period must be one full month: from day 01 to the last day of the same month."
+				)
+			)
 
 	def validate_duplicate(self):
 		existing = find_existing(self.party_type, self.party, self.from_date, self.to_date, exclude=self.name)
 		if existing:
 			frappe.throw(
 				_(
-					"Đối tác {0} đã có biên bản {1} cho kỳ này. Mỗi đối tác mỗi kỳ chỉ có 1 biên bản chưa Hủy."
+					"Party {0} already has statement {1} for this period. Each party can have only 1 statement per period that is not Cancelled."
 				).format(frappe.bold(self.party), frappe.utils.get_link_to_form(C.DOCTYPE, existing)),
-				title=_("Đã có biên bản"),
+				title=_("Statement Already Exists"),
 			)
 
 	def set_defaults(self):
@@ -123,7 +131,7 @@ class DebtReconciliationStatement(Document):
 			self.interest_in_period,
 		)
 		if result.interest_errors:
-			frappe.throw("<br>".join(result.interest_errors), title=_("Lãi quá hạn không hợp lệ"))
+			frappe.throw("<br>".join(result.interest_errors), title=_("Invalid Overdue Interest"))
 		self.opening_direction = result.opening_direction
 		self.closing_balance = result.closing_balance
 		self.balance_direction = result.balance_direction
@@ -136,15 +144,15 @@ class DebtReconciliationStatement(Document):
 	def set_warnings(self):
 		warnings = []
 		if not self.reconciliation_email:
-			warnings.append(_("Đối tác chưa có email nhận đối chiếu."))
+			warnings.append(_("The party has no reconciliation email."))
 		if not self.framework_contract_no:
-			warnings.append(_('Đối tác chưa có số HĐ nguyên tắc (bản in để "…").'))
+			warnings.append(_('The party has no master agreement number (the print shows "…").'))
 		if self.figures_fetched_on and not (
 			self.closing_balance or self.debit_in_period or self.credit_in_period
 		):
-			warnings.append(_("Đối tác không có số dư và không có phát sinh trong kỳ."))
+			warnings.append(_("The party has no balance and no activity in the period."))
 		if frappe.db.get_value(self.party_type, self.party, "exclude_reconciliation"):
-			warnings.append(_('Đối tác đang bật "Loại trừ đối chiếu".'))
+			warnings.append(_('The party has "Exclude from Reconciliation" enabled.'))
 		self.missing_party_warning = "\n".join(warnings)
 
 	# ------------------------------------------------------------- party & số liệu
@@ -186,7 +194,11 @@ class DebtReconciliationStatement(Document):
 	def fetch_figures(self):
 		"""Nút "Lấy số liệu từ sổ" — bấm lại bao nhiêu lần cũng được khi còn Nháp (R-e)."""
 		if self.docstatus != 0:
-			frappe.throw(_("Chỉ lấy lại số liệu khi biên bản còn Nháp; muốn đổi phải Hủy rồi Sửa đổi."))
+			frappe.throw(
+				_(
+					"Figures can only be fetched again while the statement is Draft; to change them, Cancel and then Amend."
+				)
+			)
 		self.check_permission("write")
 		self.set_party_details()
 		totals = figures.get_gl_totals(
@@ -212,18 +224,18 @@ class DebtReconciliationStatement(Document):
 	def apply_action(self, action, **data):
 		C.require_manager()
 		if self.docstatus != 1:
-			frappe.throw(_("Chỉ thao tác được trên biên bản đã duyệt."))
+			frappe.throw(_("This action is only allowed on approved statements."))
 		if action not in ACTIONS:
-			frappe.throw(_("Thao tác không hợp lệ: {0}").format(action))
+			frappe.throw(_("Invalid action: {0}").format(action))
 		from_states, to_state = ACTIONS[action]
 		if self.status not in from_states:
 			frappe.throw(
-				_("Không thể thực hiện thao tác này khi biên bản đang ở trạng thái {0}.").format(
+				_("This action cannot be performed while the statement is in status {0}.").format(
 					frappe.bold(self.status)
 				)
 			)
 		getattr(self, f"_action_{action}")(to_state, frappe._dict(data))
-		self.add_comment("Info", _("Chuyển trạng thái: {0}").format(to_state))
+		self.add_comment("Info", _("Status changed: {0}").format(to_state))
 		return self.status
 
 	def _action_resend(self, to_state, data):
@@ -247,9 +259,9 @@ class DebtReconciliationStatement(Document):
 
 	def _action_respond_mismatch(self, to_state, data):
 		if not data.get("dispute_note") or data.get("dispute_amount") in (None, ""):
-			frappe.throw(_("Chênh lệch bắt buộc có Số theo đối tác và Diễn giải chênh lệch."))
+			frappe.throw(_("A difference requires Amount per Party and Difference Explanation."))
 		if frappe.utils.flt(data.dispute_amount) < 0:
-			frappe.throw(_("Số theo đối tác phải là số dương (D9)."))
+			frappe.throw(_("Amount per Party must be a positive number (D9)."))
 		self.db_set(
 			{
 				"status": to_state,
@@ -262,9 +274,9 @@ class DebtReconciliationStatement(Document):
 
 	def _action_confirm(self, to_state, data):
 		if data.get("confirmation_method") not in (C.CONFIRM_HARD_COPY, C.CONFIRM_E_SIGN):
-			frappe.throw(_("Chọn Cách xác nhận (C1 - Bản cứng hoặc C2 - Ký điện tử)."))
+			frappe.throw(_("Select a Confirmation Method (C1 - Hard Copy or C2 - E-signature)."))
 		if not data.get("signed_copy"):
-			frappe.throw(_("Đính kèm Bản xác nhận có ký trước khi chuyển Đã xác nhận."))
+			frappe.throw(_("Attach the Signed Confirmation before moving to Confirmed."))
 		values = {
 			"status": to_state,
 			"confirmation_method": data.confirmation_method,

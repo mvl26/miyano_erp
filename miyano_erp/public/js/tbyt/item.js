@@ -50,14 +50,21 @@ function erpnext_render_tbyt_dossier(frm) {
 
 function erpnext_tbyt_dossier_html(data) {
 	if (!data.rows.length) {
-		return `<div class="text-muted">${__("Chưa xác định được bộ chứng từ.")}</div>`;
+		return `<div class="text-muted">${__(
+			"The document set has not been determined yet."
+		)}</div>`;
 	}
 
-	const level_label = { BB: "Bắt buộc", "BB*": "BB có điều kiện", NC: "Nên có", TH: "Bổ sung" };
+	const level_label = {
+		BB: __("Mandatory"),
+		"BB*": __("Conditionally Mandatory"),
+		NC: __("Recommended"),
+		TH: __("Supplementary"),
+	};
 	const body = data.rows
 		.map((row) => {
 			const expiry = row.khong_thoi_han
-				? __("Vô thời hạn")
+				? __("No Expiry")
 				: row.ngay_het_han
 				? frappe.datetime.str_to_user(row.ngay_het_han)
 				: "—";
@@ -68,9 +75,9 @@ function erpnext_tbyt_dossier_html(data) {
 						row.trang_thai === "Còn hiệu lực" ? "green" : "red"
 				  }">${row.trang_thai}</span>`
 				: row.is_supplementary
-				? `<span class="indicator-pill gray">${__("Bổ sung khi cần")}</span>`
+				? `<span class="indicator-pill gray">${__("Add When Needed")}</span>`
 				: `<span class="indicator-pill ${row.is_required ? "red" : "gray"}">${__(
-						"Chưa có"
+						"Not Provided"
 				  )}</span>`;
 			const link = row.document
 				? `<a href="/app/tbyt-regulatory-document/${encodeURIComponent(
@@ -85,10 +92,10 @@ function erpnext_tbyt_dossier_html(data) {
 			const action = row.can_intake
 				? `<button type="button" class="btn btn-xs btn-primary" data-tbyt-intake
 						data-document-key="${frappe.utils.escape_html(row.document_key)}">
-						${__("Nộp giấy")}</button>`
+						${__("Submit Papers")}</button>`
 				: "";
 			return `<tr>
-				<td>${frappe.utils.escape_html(row.document_name)}</td>
+				<td>${frappe.utils.escape_html(__(row.document_name))}</td>
 				<td>${level_label[row.level] || row.level}</td>
 				<td>${row.scope_level}</td>
 				<td>${link}</td>
@@ -100,13 +107,19 @@ function erpnext_tbyt_dossier_html(data) {
 		.join("");
 
 	return `
-		<div class="mb-2"><b>${__("Tình trạng")}:</b> ${data.status || "—"}
-			${data.missing ? `· <span class="text-danger">${__("Thiếu")} ${data.missing}</span>` : ""}</div>
+		<div class="mb-2"><b>${__("Status", null, "miyano_erp")}:</b> ${data.status || "—"}
+			${data.missing ? `· <span class="text-danger">${__("Missing")} ${data.missing}</span>` : ""}</div>
 		<table class="table table-bordered table-sm">
 			<thead><tr>
-				<th>${__("Chứng từ")}</th><th>${__("Mức")}</th><th>${__("Cấp lưu")}</th>
-				<th>${__("Số hiệu")}</th><th>${__("Hết hạn")}</th><th>${__("Trạng thái")}</th>
-				<th>${__("Hành động")}</th>
+				<th>${__("Document", null, "miyano_erp")}</th><th>${__("Level", null, "miyano_erp")}</th><th>${__(
+		"Scope Level",
+		null,
+		"miyano_erp"
+	)}</th>
+				<th>${__("Document Number")}</th><th>${__("Expiry Date", null, "miyano_erp")}</th><th>${__(
+		"Status"
+	)}</th>
+				<th>${__("Actions", null, "miyano_erp")}</th>
 			</tr></thead>
 			<tbody>${body}</tbody>
 		</table>`;
@@ -143,9 +156,11 @@ function erpnext_open_tbyt_intake_dialog(frm, document_key) {
 			const ctx = r.message;
 			if (!ctx) {
 				frappe.msgprint({
-					title: __("Không nộp được"),
+					title: __("Cannot Upload Document"),
 					indicator: "red",
-					message: __("Không xác định được chủ thể để nộp chứng từ này cho mặt hàng."),
+					message: __(
+						"Could not determine which entity this document should be uploaded for from this item."
+					),
 				});
 				return;
 			}
@@ -168,43 +183,46 @@ function erpnext_tbyt_intake_explain_html(ctx) {
 
 function erpnext_show_tbyt_intake_dialog(frm, document_key, ctx) {
 	const dialog = new frappe.ui.Dialog({
-		title: __("Nộp chứng từ") + ": " + (ctx.document_name || document_key),
+		title:
+			__("Upload Document", null, "miyano_erp") +
+			": " +
+			(__(ctx.document_name) || document_key),
 		fields: [
 			{
 				fieldname: "explain_html",
 				fieldtype: "HTML",
 				options: erpnext_tbyt_intake_explain_html(ctx),
 			},
-			{ fieldname: "so_hieu", fieldtype: "Data", label: __("Số hiệu") },
+			{ fieldname: "so_hieu", fieldtype: "Data", label: __("Document Number") },
 			{ fieldname: "lookup_html", fieldtype: "HTML" },
 			{
 				fieldname: "ngay_cap",
 				fieldtype: "Date",
-				label: __("Ngày cấp"),
+				label: __("Issue Date", null, "miyano_erp"),
 				reqd: 1,
 				default: frappe.datetime.get_today(),
 			},
 			{
 				fieldname: "khong_thoi_han",
 				fieldtype: "Check",
-				label: __("Vô thời hạn"),
+				label: __("No Expiry"),
 				default: ctx.mac_dinh_co_thoi_han ? 0 : 1,
 			},
 			{
 				fieldname: "ngay_het_han",
 				fieldtype: "Date",
-				label: __("Ngày hết hạn"),
+				label: __("Expiry Date"),
 				depends_on: "eval:!doc.khong_thoi_han",
 				mandatory_depends_on: "eval:!doc.khong_thoi_han",
 			},
 			{
 				fieldname: "file_url",
 				fieldtype: "Attach",
-				label: __("Tệp đính kèm"),
+				label: __("Attachments", null, "miyano_erp"),
 				reqd: 1,
 			},
 		],
-		primary_action_label: __("Tạo mới"),
+		primary_action_label: __("Create New"),
 		primary_action(values) {
 			frappe.call({
 				method: "miyano_erp.tbyt.intake.create_document_for_item",
@@ -222,11 +240,11 @@ function erpnext_show_tbyt_intake_dialog(frm, document_key, ctx) {
 					if (!r.message) return;
 					erpnext_apply_tbyt_intake_result(frm, r.message);
 					dialog.hide();
-					frappe.show_alert({ message: __("Đã nộp chứng từ."), indicator: "green" });
+					frappe.show_alert({ message: __("Document uploaded."), indicator: "green" });
 				},
 			});
 		},
-		secondary_action_label: __("Mở biểu mẫu đầy đủ"),
+		secondary_action_label: __("Open Full Form"),
 		secondary_action() {
 			// Ca hiếm cần trường mà hộp thoại không có (ví dụ Thay thế cho khi gia
 			// hạn). get_values(true) lấy những gì đã gõ mà KHÔNG bắt buộc phải hợp lệ
@@ -326,7 +344,7 @@ function erpnext_bind_tbyt_so_hieu_lookup(dialog, frm, document_key) {
 					erpnext_apply_tbyt_intake_result(frm, r.message);
 					dialog.hide();
 					frappe.show_alert({
-						message: __("Đã gắn chứng từ cho mặt hàng."),
+						message: __("Document linked to the item."),
 						indicator: "green",
 					});
 				},
@@ -344,20 +362,22 @@ function erpnext_tbyt_lookup_html(results) {
 		.map((row) => {
 			const name = frappe.utils.escape_html(row.name);
 			const document_name = frappe.utils.escape_html(
-				row.document_name || row.document_type || ""
+				__(row.document_name || row.document_type || "")
 			);
 			const scope_summary = frappe.utils.escape_html(row.scope_summary || "");
 			const trang_thai = frappe.utils.escape_html(row.trang_thai || "");
 
 			let action;
 			if (row.already_covers_item) {
-				action = `<div class="text-muted">${__("Mặt hàng này đã có sẵn tờ này")}</div>`;
+				action = `<div class="text-muted">${__(
+					"This item already has this document"
+				)}</div>`;
 			} else if (row.allows_multi) {
 				action = `<button type="button" class="btn btn-xs btn-primary" data-tbyt-attach
-						data-document-name="${name}">${__("Gắn tờ này cho mặt hàng")}</button>`;
+						data-document-name="${name}">${__("Link This Document to the Item")}</button>`;
 			} else {
 				action = `<div class="text-muted">${__(
-					"Loại này chỉ nhận một phạm vi. Nếu đây đúng là cùng một tờ giấy phủ nhiều chủ thể, báo quản trị xem loại chứng từ có cần cho phép nhiều phạm vi không."
+					"This type accepts only one scope. If this really is one document covering several entities, ask an administrator whether the document type should allow multiple scopes."
 				)}</div>`;
 			}
 
@@ -368,5 +388,7 @@ function erpnext_tbyt_lookup_html(results) {
 		})
 		.join("");
 
-	return `<div class="mb-2"><b>${__("Số hiệu này đã có trong hệ thống")}</b></div>${rows}`;
+	return `<div class="mb-2"><b>${__(
+		"This document number already exists in the system"
+	)}</b></div>${rows}`;
 }

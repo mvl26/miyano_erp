@@ -26,7 +26,7 @@ from miyano_erp.miyano_einvoice.tests.test_fixtures import LOOKUP_CODE, make_sal
 
 FEI = "Fast EInvoice Document"
 LOG = "Fast EInvoice Log"
-NOTICE = "[HĐĐT] Cần gửi tay"
+NOTICE = "[E-invoice] Invoice"
 
 
 class BrokenMailer:
@@ -145,7 +145,7 @@ class TestAutoSendHappyPath(AutoSendBase):
 		comments = frappe.get_all(
 			"Comment", filters={"reference_doctype": FEI, "reference_name": self.fei.name}, pluck="content"
 		)
-		self.assertTrue(any("Hệ thống đã tự gửi" in (c or "") for c in comments))
+		self.assertTrue(any("The system automatically sent" in (c or "") for c in comments))
 
 	def test_skips_without_email(self):
 		self._set(email_deliver="")
@@ -184,7 +184,9 @@ class TestAutoSendGuards(AutoSendBase):
 		comments = frappe.get_all(
 			"Comment", filters={"reference_doctype": FEI, "reference_name": self.fei.name}, pluck="content"
 		)
-		self.assertEqual(sum("Không đọc được mã tra cứu từ PDF —" in (c or "") for c in comments), 1)
+		self.assertEqual(
+			sum("Could not read the lookup code from the PDF —" in (c or "") for c in comments), 1
+		)
 
 	def test_waits_for_the_tax_code(self):
 		self._with_pdf()

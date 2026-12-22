@@ -73,7 +73,7 @@ def preview_draft(fei, client=None):
 	"""
 	check_enabled()
 	doc = frappe.get_doc(FEI, fei)
-	_assert_status(doc, DRAFT_PREVIEW_STATUSES, _("xem bản nháp"))
+	_assert_status(doc, DRAFT_PREVIEW_STATUSES, _("preview the draft"))
 	refresh_before_send(doc)
 
 	response = call_fast(
@@ -81,7 +81,7 @@ def preview_draft(fei, client=None):
 		action=ACTION_PREVIEW,
 		method=METHOD_INVOICE,
 		data=build_payload(doc),
-		purpose=_("Xem bản nháp PDF"),
+		purpose=_("Preview Draft PDF"),
 		client=client,
 	)
 
@@ -133,7 +133,7 @@ def refresh_before_send(doc):
 	if previous and previous != getdate(doc.invoice_date):
 		doc.add_comment(
 			"Comment",
-			_("Ngày hóa đơn đổi từ {0} sang {1} — ngày hóa đơn luôn bằng ngày phát hành.").format(
+			_("Invoice date changed from {0} to {1} — the invoice date is always the issue date.").format(
 				_dmy(previous), _dmy(doc.invoice_date)
 			),
 		)
@@ -145,7 +145,7 @@ def _dmy(value):
 
 def _assert_status(doc, allowed, what):
 	if doc.status not in allowed:
-		frappe.throw(_("Hóa đơn đang ở trạng thái {0} nên không {1} được.").format(doc.status, what))
+		frappe.throw(_("The invoice is in status {0}, so you cannot {1}.").format(doc.status, what))
 
 
 def _explain(response):
@@ -216,17 +216,17 @@ def send_draft_to_customer(fei, recipients=None, cc=None, subject=None, message=
 	"""
 	check_enabled()
 	doc = frappe.get_doc(FEI, fei)
-	_assert_status(doc, DRAFT_SEND_STATUSES, _("gửi bản nháp"))
+	_assert_status(doc, DRAFT_SEND_STATUSES, _("send the draft"))
 
 	if not doc.draft_pdf:
-		frappe.throw(_("Chưa có bản nháp PDF — bấm “Xem bản nháp” trước khi gửi cho khách."))
+		frappe.throw(_("No draft PDF yet — click “Preview Draft PDF” before sending to the customer."))
 
 	to = _recipient_list(recipients or doc.email_deliver)
 	if not to:
-		frappe.throw(_("Chưa có email người nhận."))
+		frappe.throw(_("No recipient email."))
 
 	rendered = _render_template(DRAFT_TEMPLATE, doc, subject, message)
-	log = _open_email_log(doc, _("Gửi bản nháp cho khách hàng"), to)
+	log = _open_email_log(doc, _("Send Draft to Customer"), to)
 
 	(mailer or frappe.sendmail)(
 		recipients=to,
@@ -251,7 +251,7 @@ def send_draft_to_customer(fei, recipients=None, cc=None, subject=None, message=
 	)
 	_close_email_log(log, ok=True)
 	_mirror_status(doc.name, STATUS_AWAITING_CUSTOMER)
-	doc.add_comment("Comment", _("Đã gửi bản nháp hóa đơn tới {0}.").format(", ".join(to)))
+	doc.add_comment("Comment", _("Sent the draft invoice to {0}.").format(", ".join(to)))
 	return {"ok": True, "recipients": to}
 
 
@@ -264,14 +264,14 @@ def record_customer_feedback(fei, feedback):
 	"""
 	check_enabled()
 	doc = frappe.get_doc(FEI, fei)
-	_assert_status(doc, {STATUS_AWAITING_CUSTOMER}, _("ghi nhận ý kiến khách"))
+	_assert_status(doc, {STATUS_AWAITING_CUSTOMER}, _("record customer feedback"))
 
 	feedback = (feedback or "").strip()
 	if len(feedback) < MIN_FEEDBACK_LENGTH:
 		frappe.throw(
-			_("Ghi rõ khách yêu cầu sửa gì (tối thiểu {0} ký tự) — đây là căn cứ để sửa hóa đơn.").format(
-				MIN_FEEDBACK_LENGTH
-			)
+			_(
+				"Describe what the customer wants changed (at least {0} characters) — this is the basis for correcting the invoice."
+			).format(MIN_FEEDBACK_LENGTH)
 		)
 
 	stamp = _("[{0} — {1}] {2}").format(
@@ -290,7 +290,7 @@ def record_customer_feedback(fei, feedback):
 		update_modified=False,
 	)
 	_mirror_status(doc.name, STATUS_DRAFT)
-	doc.add_comment("Comment", _("Khách yêu cầu sửa: {0}").format(feedback))
+	doc.add_comment("Comment", _("Customer requested changes: {0}").format(feedback))
 	return {"ok": True}
 
 
@@ -307,12 +307,12 @@ def enable_manual_override(fei, reason):
 	để lại dấu vết giải thích được.
 	"""
 	doc = frappe.get_doc(FEI, fei)
-	_assert_status(doc, EDITABLE_STATUSES, _("ghi đè số tổng hợp"))
+	_assert_status(doc, EDITABLE_STATUSES, _("override the totals"))
 
 	reason = (reason or "").strip()
 	if len(reason) < MIN_OVERRIDE_REASON_LENGTH:
 		frappe.throw(
-			_("Ghi rõ vì sao phải ghi đè số tổng hợp (tối thiểu {0} ký tự).").format(
+			_("State why the totals must be overridden (at least {0} characters).").format(
 				MIN_OVERRIDE_REASON_LENGTH
 			)
 		)
@@ -320,12 +320,11 @@ def enable_manual_override(fei, reason):
 	doc.totals_manual_override = 1
 	doc.override_reason = reason
 	doc.save()
-	doc.add_comment("Comment", _("Bật ghi đè số tổng hợp: {0}").format(reason))
+	doc.add_comment("Comment", _("Totals override enabled: {0}").format(reason))
 	return {
 		"ok": True,
 		"message": _(
-			"Chứng từ đã NGỪNG tự tính. Các ô tổng hợp giờ nhập tay và không đổi khi sửa dòng hàng. "
-			"Phần kiểm tra dữ liệu sẽ báo cảnh báo cho tới khi bỏ ghi đè."
+			"The document has STOPPED auto-calculating. The total fields are now entered manually and do not change when item lines are edited. The data check will show a warning until the override is removed."
 		),
 	}
 
@@ -334,13 +333,13 @@ def enable_manual_override(fei, reason):
 def disable_manual_override(fei):
 	"""Bỏ ghi đè và tính lại toàn bộ số tổng hợp từ dòng hàng."""
 	doc = frappe.get_doc(FEI, fei)
-	_assert_status(doc, EDITABLE_STATUSES, _("bỏ ghi đè số tổng hợp"))
+	_assert_status(doc, EDITABLE_STATUSES, _("remove the totals override"))
 
 	doc.totals_manual_override = 0
 	doc.override_reason = None
 	doc.save()
-	doc.add_comment("Comment", _("Bỏ ghi đè số tổng hợp — đã tính lại từ dòng hàng."))
-	return {"ok": True, "message": _("Đã tính lại số tổng hợp từ dòng hàng.")}
+	doc.add_comment("Comment", _("Totals override removed — recalculated from the item lines."))
+	return {"ok": True, "message": _("Recalculated the totals from the item lines.")}
 
 
 @frappe.whitelist()
@@ -352,11 +351,11 @@ def mark_customer_approved(fei, approved_by, channel="Email"):
 	"""
 	check_enabled()
 	doc = frappe.get_doc(FEI, fei)
-	_assert_status(doc, {STATUS_AWAITING_CUSTOMER}, _("ghi nhận khách duyệt"))
+	_assert_status(doc, {STATUS_AWAITING_CUSTOMER}, _("record customer approval"))
 
 	approved_by = (approved_by or "").strip()
 	if not approved_by:
-		frappe.throw(_("Ghi rõ tên người bên khách hàng đã xác nhận duyệt bản nháp."))
+		frappe.throw(_("Enter the name of the person at the customer who confirmed approval of the draft."))
 
 	frappe.db.set_value(
 		FEI,
@@ -371,7 +370,7 @@ def mark_customer_approved(fei, approved_by, channel="Email"):
 	_mirror_status(doc.name, STATUS_CUSTOMER_APPROVED)
 	doc.add_comment(
 		"Comment",
-		_("Khách hàng đã duyệt bản nháp — xác nhận bởi {0} qua {1}.").format(approved_by, channel),
+		_("The customer approved the draft — confirmed by {0} via {1}.").format(approved_by, channel),
 	)
 	return {"ok": True}
 
@@ -467,7 +466,7 @@ def download_official_pdf(fei, client=None):
 		action=ACTION_EXECUTE,
 		method=METHOD_OFFICIAL_PDF,
 		data={"key": doc.fast_key_search},
-		purpose=_("Tải PDF chính thức"),
+		purpose=_("Download Official PDF"),
 		client=client,
 	)
 	if not response.success:
@@ -485,8 +484,7 @@ def download_official_pdf(fei, client=None):
 		doc.add_comment(
 			"Comment",
 			_(
-				"Không đọc được mã tra cứu từ PDF — chép mã từ PDF vào trường “Mã tra cứu in trên hóa đơn” "
-				"rồi gửi tay."
+				"Could not read the lookup code from the PDF — copy the code from the PDF into the “Lookup Code Printed on Invoice” field, then send manually."
 			),
 		)
 
@@ -554,7 +552,9 @@ def download_converted_pdf(fei, convert_name=None, client=None):
 
 	convert_name = (convert_name or "").strip()
 	if not convert_name:
-		frappe.throw(_("Nhập tên người chuyển đổi — bản in giấy bắt buộc ghi tên này."))
+		frappe.throw(
+			_("Enter the name of the person converting the invoice — the paper copy must show this name.")
+		)
 
 	_assert_pdf_throttle()
 
@@ -563,7 +563,7 @@ def download_converted_pdf(fei, convert_name=None, client=None):
 		action=ACTION_EXECUTE,
 		method=METHOD_CONVERTED_PDF,
 		data={"key": doc.fast_key_search, "convertName": convert_name},
-		purpose=_("Tải PDF chuyển đổi"),
+		purpose=_("Download Converted PDF"),
 		client=client,
 	)
 	if not response.success:
@@ -668,8 +668,7 @@ def _assert_signing_finished(doc):
 	if wait:
 		frappe.throw(
 			_(
-				"Hóa đơn vừa phát hành — Fast cần khoảng 1 phút để ký số xong mới có PDF. "
-				"Vui lòng đợi {0} giây rồi tải. Hệ thống cũng sẽ tự tải khi PDF sẵn sàng."
+				"The invoice was just issued — Fast needs about 1 minute to finish digitally signing before the PDF is available. Please wait {0} seconds, then download. The system will also download it automatically when the PDF is ready."
 			).format(wait)
 		)
 
@@ -683,9 +682,7 @@ def _explain_pdf_failure(response):
 	"""
 	if not response.error_code and not (response.message or "").strip():
 		return _(
-			"Fast chưa trả về PDF — hóa đơn có thể đang được ký số (HSM). "
-			"Đợi khoảng 10 giây rồi tải lại; nếu vẫn lỗi, bấm Lấy dữ liệu từ Fast (370) để "
-			"kiểm tra tình trạng hóa đơn trên Fast."
+			"Fast has not returned the PDF — the invoice may still be being digitally signed (HSM). Wait about 10 seconds and download again; if it still fails, click Fetch Data from Fast (370) to check the invoice status on Fast."
 		)
 	return _explain(response)
 
@@ -693,10 +690,12 @@ def _explain_pdf_failure(response):
 def _pdf_ready_document(fei):
 	check_enabled()
 	doc = frappe.get_doc(FEI, fei)
-	_assert_status(doc, PDF_STATUSES, _("tải PDF"))
+	_assert_status(doc, PDF_STATUSES, _("download the PDF"))
 	if not doc.fast_key_search:
 		frappe.throw(
-			_("Chứng từ chưa có mã tra cứu (keySearch) — bấm Lấy dữ liệu từ Fast (370) để lấy về trước.")
+			_(
+				"The document has no lookup code (keySearch) yet — click Fetch Data from Fast (370) to retrieve it first."
+			)
 		)
 	_assert_signing_finished(doc)
 	return doc
@@ -715,9 +714,9 @@ def _assert_pdf_throttle():
 	elapsed = time_diff_in_seconds(now_datetime(), get_datetime(last))
 	if elapsed < PDF_THROTTLE_SECONDS:
 		frappe.throw(
-			_("Vui lòng đợi {0} giây rồi tải lại — Fast giới hạn khoảng cách giữa hai lần tải PDF.").format(
-				int(PDF_THROTTLE_SECONDS - elapsed) + 1
-			)
+			_(
+				"Please wait {0} seconds and download again — Fast enforces a minimum interval between two PDF downloads."
+			).format(int(PDF_THROTTLE_SECONDS - elapsed) + 1)
 		)
 
 
@@ -754,11 +753,11 @@ def send_invoice_to_customer(
 	"""
 	check_enabled()
 	doc = frappe.get_doc(FEI, fei)
-	_assert_status(doc, INVOICE_SEND_STATUSES, _("gửi hóa đơn cho khách"))
+	_assert_status(doc, INVOICE_SEND_STATUSES, _("send the invoice to the customer"))
 
 	to = _recipient_list(recipients or doc.email_deliver)
 	if not to:
-		frappe.throw(_("Chưa có email người nhận."))
+		frappe.throw(_("No recipient email."))
 
 	if via == "fast":
 		return _send_invoice_via_fast(doc, to, client)
@@ -776,7 +775,7 @@ def _send_invoice_via_erp(doc, to, cc, subject, message, mailer, sender=None, pu
 	job tự gửi đếm được số lần hỏng.
 	"""
 	if not doc.official_pdf:
-		frappe.throw(_("Chưa có PDF chính thức để gửi khách — bấm “Tải PDF chính thức” trước."))
+		frappe.throw(_("No official PDF to send to the customer yet — click “Download Official PDF” first."))
 
 	from miyano_erp.miyano_einvoice.invoice_email import cc_for, email_context, sender_for
 
@@ -788,7 +787,7 @@ def _send_invoice_via_erp(doc, to, cc, subject, message, mailer, sender=None, pu
 
 	# Log mở trước khi dựng nội dung: mẫu email bị sửa hỏng cũng là một lần gửi lỗi
 	# (mục 6.2) và phải được đếm, không chỉ lỗi của mailer.
-	log = _open_email_log(doc, purpose or _("Gửi hóa đơn chính thức cho khách"), to)
+	log = _open_email_log(doc, purpose or _("Send Official Invoice to Customer"), to)
 	try:
 		rendered = _render_template(
 			ISSUED_TEMPLATE, doc, subject, message, extra_context={"hd": email_context(doc, settings, sender)}
@@ -813,14 +812,14 @@ def _send_invoice_via_erp(doc, to, cc, subject, message, mailer, sender=None, pu
 
 def _send_invoice_via_fast(doc, to, client):
 	if not doc.fast_key_search:
-		frappe.throw(_("Chứng từ chưa có mã tra cứu (keySearch)."))
+		frappe.throw(_("The document has no lookup code (keySearch) yet."))
 
 	response = call_fast(
 		doc,
 		action=ACTION_EXECUTE,
 		method=METHOD_FAST_EMAIL,
 		data={"key": doc.fast_key_search, "email": ", ".join(to)},
-		purpose=_("Nhờ Fast gửi hóa đơn cho khách"),
+		purpose=_("Have Fast Send Invoice to Customer"),
 		client=client,
 	)
 	if not response.success:
@@ -848,8 +847,8 @@ def _mark_invoice_sent(doc, to, auto=False):
 	if values.get("status"):
 		_mirror_status(doc.name, STATUS_SENT)
 	message = (
-		_("Hệ thống đã tự gửi hóa đơn chính thức tới {0}.")
+		_("The system automatically sent the official invoice to {0}.")
 		if auto
-		else _("Đã gửi hóa đơn chính thức tới {0}.")
+		else _("Sent the official invoice to {0}.")
 	)
 	doc.add_comment("Comment", message.format(", ".join(to)))

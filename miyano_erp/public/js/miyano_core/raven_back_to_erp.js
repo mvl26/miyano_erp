@@ -20,7 +20,7 @@
 	const RETURN_KEY = "mvl_raven_return_url";
 	const HOME = "/app/home";
 	const ID = "mvl-back-to-erp";
-	const LABEL = "Về Miyano ERP";
+	const LABEL = __("Back to Miyano ERP");
 
 	// Raven mở trong widget (iframe) thì người dùng vẫn đang ở ERP, không cần nút
 	if (window.self !== window.top) return;

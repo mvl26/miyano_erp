@@ -237,7 +237,7 @@ class TestIntake(FrappeTestCase):
 		with self.assertRaises(frappe.ValidationError) as ctx:
 			attach_existing_to_item(item_b.name, doc.name)
 
-		self.assertIn("chỉ nhận một phạm vi", str(ctx.exception))
+		self.assertIn("accepts only one scope", str(ctx.exception))
 
 	def test_attach_rejects_different_owner(self):
 		owner_a = make_manufacturer(f"_Test TBYT Hang OWNERA-{self.suffix}")

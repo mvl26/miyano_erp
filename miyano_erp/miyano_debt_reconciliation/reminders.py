@@ -56,11 +56,11 @@ def send_due_reminders(date=None):
 		)
 		return f"<p><b>{title} ({len(rows)})</b></p><ul>{items}</ul>"
 
-	subject = _("Nhắc hạn đối chiếu công nợ {0}: {1} chưa phản hồi, {2} chưa có bản ký").format(
+	subject = _("Debt reconciliation reminder {0}: {1} awaiting response, {2} without a signed copy").format(
 		frappe.utils.formatdate(date), len(no_response), len(unsigned)
 	)
-	message = block(_("Chưa phản hồi đối soát"), no_response) + block(
-		_("Đã đối soát khớp nhưng chưa nhận bản ký"), unsigned
+	message = block(_("Awaiting reconciliation response"), no_response) + block(
+		_("Reconciled and matched but signed copy not received"), unsigned
 	)
 	frappe.sendmail(recipients=recipients, subject=subject, message=message)
 	make_notification(recipients, subject, message)

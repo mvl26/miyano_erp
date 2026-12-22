@@ -31,7 +31,7 @@ frappe.ui.form.on("TBYT Marketing Authorization", {
 			return;
 		}
 
-		frm.add_custom_button(__("Tải chứng từ lên"), () => {
+		frm.add_custom_button(__("Upload Documents"), () => {
 			// `frappe.route_options` không sống nổi tới `onload` của form đích: Frappe
 			// tự đặt nó về null ngay trong `frappe.model.get_new_doc()` (create_new.js),
 			// TRƯỚC khi trang New render và bắn onload — chỉ trường khớp tên field thật
@@ -67,7 +67,7 @@ frappe.ui.form.on("TBYT Marketing Authorization", {
 				if (!rows.length) {
 					$(wrapper).html(
 						`<div class="text-muted">${__(
-							"Chưa có chứng từ nào gắn vào số lưu hành này."
+							"No documents are linked to this marketing authorization number yet."
 						)}</div>`
 					);
 					return;
@@ -78,7 +78,7 @@ frappe.ui.form.on("TBYT Marketing Authorization", {
 						const documentType = frappe.utils.escape_html(row.document_type || "");
 						const soHieu = frappe.utils.escape_html(row.so_hieu || "");
 						const hetHan = row.khong_thoi_han
-							? __("Vô thời hạn")
+							? __("No Expiry")
 							: frappe.utils.escape_html(
 									frappe.datetime.str_to_user(row.ngay_het_han) || ""
 							  );
@@ -100,10 +100,10 @@ frappe.ui.form.on("TBYT Marketing Authorization", {
 					<table class="table table-bordered">
 						<thead>
 							<tr>
-								<th>${__("Loại chứng từ")}</th>
-								<th>${__("Số hiệu")}</th>
-								<th>${__("Hết hạn")}</th>
-								<th>${__("Trạng thái")}</th>
+								<th>${__("Document Type", null, "miyano_erp")}</th>
+								<th>${__("Document Number")}</th>
+								<th>${__("Expiry Date", null, "miyano_erp")}</th>
+								<th>${__("Status")}</th>
 							</tr>
 						</thead>
 						<tbody>${body}</tbody>

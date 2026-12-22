@@ -86,7 +86,7 @@ def goi_y_o(vat_tu: str, kho: str, so_lo: str | None = None) -> tuple[str | None
 		as_dict=True,
 	)
 	if not gan:
-		return None, _("mặt hàng chưa gán vị trí cố định"), False
+		return None, _("item has no fixed location assigned"), False
 
 	for g in gan:
 		_chan_toa_do_rong(g, vat_tu)
@@ -128,8 +128,10 @@ def goi_y_o(vat_tu: str, kho: str, so_lo: str | None = None) -> tuple[str | None
 				dict(tham_so, o_tem=o_tem),
 			)
 			if dung_duoc:
-				return o_tem, _("theo ô đã in trên tem của lô {0}").format(so_lo), False
-			ly_do_tem = _("tem của lô {0} in ô {1} nhưng ô đó không xếp được nữa").format(so_lo, o_tem)
+				return o_tem, _("based on the bin printed on the label of batch {0}").format(so_lo), False
+			ly_do_tem = _(
+				"the label of batch {0} shows bin {1}, but that bin can no longer be used for put-away"
+			).format(so_lo, o_tem)
 
 	return _goi_y_trong_vung(ung_vien, thu_tu_sql, tham_so, ly_do_tem, gan, _nhanh_chua)
 
@@ -141,8 +143,7 @@ def _chan_toa_do_rong(g, vat_tu: str) -> None:
 		# nguồn, không trả về im lặng — gợi ý sai thì thủ kho tin theo.
 		frappe.throw(
 			_(
-				"Vị trí {0} gán cho mặt hàng {1} chưa có toạ độ trong cây nên không "
-				"gợi ý được. Lưu lại vị trí đó, hoặc chạy `bench migrate`."
+				"Location {0} assigned to item {1} has no tree coordinates yet, so no suggestion can be made. Save that location again, or run `bench migrate`."
 			).format(g.vi_tri, vat_tu)
 		)
 
@@ -170,7 +171,7 @@ def _goi_y_trong_vung(ung_vien, thu_tu_sql, tham_so, ly_do_tem, gan, _nhanh_chua
 	)
 	if trong:
 		o = trong[0][0]
-		return o, _ly_do(_("ô trống đầu tiên trong {0}").format(_nhanh_chua(o))), tem_hong
+		return o, _ly_do(_("first empty bin in {0}").format(_nhanh_chua(o))), tem_hong
 
 	# Không còn ô trống ở BẤT KỲ nhánh nào → dồn vào ô đang chứa CHÍNH mặt hàng
 	# này (phương án (b), chủ đầu tư chốt 15/09). Không có nhánh này thì gán vào
@@ -189,13 +190,13 @@ def _goi_y_trong_vung(ung_vien, thu_tu_sql, tham_so, ly_do_tem, gan, _nhanh_chua
 		tham_so,
 	)
 	if cung_hang:
-		return cung_hang[0][0], _ly_do(_("dồn vào ô đang có hàng cùng mặt hàng")), tem_hong
+		return cung_hang[0][0], _ly_do(_("consolidate into a bin already holding the same item")), tem_hong
 
 	tong = frappe.db.sql(f"select count(*) {ung_vien}", tham_so)[0][0]
 	ten = ", ".join(g.vi_tri for g in gan)
 	cau = (
-		_("vùng {0} đã đầy: {1}/{1} ô đang chứa hàng khác").format(ten, tong)
+		_("area {0} is full: {1}/{1} bins hold other items").format(ten, tong)
 		if len(gan) == 1
-		else _("các vị trí đã gán ({0}) đã đầy: {1}/{1} ô đang chứa hàng khác").format(ten, tong)
+		else _("the assigned locations ({0}) are full: {1}/{1} bins hold other items").format(ten, tong)
 	)
 	return None, _ly_do(cau), tem_hong

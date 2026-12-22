@@ -4,7 +4,7 @@ frappe.query_reports["So Chi Tiet Cong No"] = {
 	filters: [
 		{
 			fieldname: "company",
-			label: __("Công ty"),
+			label: __("Company"),
 			fieldtype: "Link",
 			options: "Company",
 			default: frappe.defaults.get_user_default("Company"),
@@ -12,26 +12,26 @@ frappe.query_reports["So Chi Tiet Cong No"] = {
 		},
 		{
 			fieldname: "from_date",
-			label: __("Từ ngày"),
+			label: __("From Date", null, "miyano_erp"),
 			fieldtype: "Date",
 			default: frappe.datetime.month_start(frappe.datetime.get_today()),
 			reqd: 1,
 		},
 		{
 			fieldname: "to_date",
-			label: __("Đến ngày"),
+			label: __("To Date", null, "miyano_erp"),
 			fieldtype: "Date",
 			default: frappe.datetime.get_today(),
 			reqd: 1,
 		},
 		{
 			fieldname: "party_type",
-			label: __("Loại đối tác"),
+			label: __("Party Type"),
 			fieldtype: "Select",
 			options: [
 				{ value: "", label: "" },
-				{ value: "Supplier", label: __("Nhà cung cấp (331)") },
-				{ value: "Customer", label: __("Khách hàng (131)") },
+				{ value: "Supplier", label: __("Supplier (331)") },
+				{ value: "Customer", label: __("Customer (131)") },
 			],
 			on_change() {
 				frappe.query_report.set_filter_value("party", "");
@@ -39,7 +39,7 @@ frappe.query_reports["So Chi Tiet Cong No"] = {
 		},
 		{
 			fieldname: "party",
-			label: __("Đối tác"),
+			label: __("Party"),
 			fieldtype: "Dynamic Link",
 			options: "party_type",
 			depends_on: "eval:doc.party_type",

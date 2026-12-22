@@ -122,9 +122,8 @@ class LocationTransfer(Document):
 			if con < 0:
 				frappe.throw(
 					_(
-						"Ô {0} không đủ hàng: mặt hàng {1}{2} sẽ còn {3} sau phiếu này. "
-						"Kiểm lại số lượng trên các dòng lấy hàng từ ô đó."
-					).format(o, vat_tu, _(", lô {0}").format(so_lo) if so_lo else "", con)
+						"Bin {0} does not have enough stock: item {1}{2} would be left at {3} after this document. Recheck the quantities on the rows that take stock from that bin."
+					).format(o, vat_tu, _(", batch {0}").format(so_lo) if so_lo else "", con)
 				)
 
 	def kiem_tra_kho(self):
@@ -132,41 +131,38 @@ class LocationTransfer(Document):
 		if not kho_co_quan_ly_vi_tri(self.kho):
 			frappe.throw(
 				_(
-					"Kho {0} chưa bật quản lý vị trí nên không có sổ vị trí để ghi. "
-					"Bật ở màn hình Warehouse Location Setup trước."
+					"Location management is not enabled for warehouse {0}, so there is no location ledger to post to. Enable it in Warehouse Location Setup first."
 				).format(self.kho)
 			)
 
 	def kiem_tra_cac_dong(self):
 		if not self.items:
-			frappe.throw(_("Phiếu phải có ít nhất một dòng."))
+			frappe.throw(_("The document must have at least one row."))
 		for d in self.items:
 			self._kiem_mot_dong(d)
 
 	def _kiem_mot_dong(self, d):
-		vi_tri = _("Dòng {0}").format(d.idx)
+		vi_tri = _("Row {0}", context="miyano_erp").format(d.idx)
 
 		# K7. `so_luong` cố ý KHÔNG đặt `reqd = 1` trong JSON: để `reqd` thì
 		# Frappe ném MandatoryError cho giá trị 0 TRƯỚC khi tới đây, và phép
 		# kiểm này không còn sở hữu ca đó — một đột biến đổi `<= 0` thành
 		# `< 0` sẽ lọt mà bài test vẫn xanh.
 		if flt(d.so_luong) <= 0:
-			frappe.throw(_("{0}: Số lượng phải lớn hơn 0.").format(vi_tri))
+			frappe.throw(_("{0}: Qty must be greater than 0.").format(vi_tri))
 
 		if d.tu_o == d.den_o:
-			frappe.throw(_("{0}: Từ ô và Đến ô đang trùng nhau.").format(vi_tri))
+			frappe.throw(_("{0}: From Bin and To Bin are the same.").format(vi_tri))
 
-		for truong, o in ((_("Từ ô"), d.tu_o), (_("Đến ô"), d.den_o)):
+		for truong, o in ((_("From Bin"), d.tu_o), (_("To Bin"), d.den_o)):
 			thong_tin = frappe.db.get_value("Storage Location", o, ["kho", "is_group"], as_dict=True)
 			if not thong_tin:
-				frappe.throw(_("{0}: Vị trí {1} không tồn tại.").format(vi_tri, o))
+				frappe.throw(_("{0}: Location {1} does not exist.").format(vi_tri, o))
 			# K2 — xem docstring đầu file: đây là điều kiện giữ bất biến §3.
 			if thong_tin.kho != self.kho:
 				frappe.throw(
 					_(
-						"{0}: {1} {2} thuộc kho {3}, không phải {4}. Phiếu này chỉ chuyển "
-						"giữa các ô TRONG một kho — đổi kho là việc của phiếu chuyển kho "
-						"ERPNext."
+						"{0}: {1} {2} belongs to warehouse {3}, not {4}. This document only moves stock between bins WITHIN one warehouse — moving stock to another warehouse is done with an ERPNext Stock Entry."
 					).format(vi_tri, truong, o, thong_tin.kho, self.kho)
 				)
 
@@ -174,7 +170,7 @@ class LocationTransfer(Document):
 		# đây thì người dùng sửa được lúc phiếu còn là nháp.
 		if frappe.db.get_value("Storage Location", d.den_o, "is_group"):
 			frappe.throw(
-				_("{0}: {1} là nút nhóm (cấp Khu/Dãy/Khoang/Tầng), không chứa hàng được.").format(
+				_("{0}: {1} is a group node (Zone/Aisle/Bay/Level) and cannot hold stock.").format(
 					vi_tri, d.den_o
 				)
 			)
@@ -194,8 +190,7 @@ class LocationTransfer(Document):
 		if nut_tat:
 			frappe.throw(
 				_(
-					"{0}: không xếp hàng vào {1} được vì {2} đang Ngừng dùng. Bật lại {2}, "
-					"hoặc chọn ô khác. (Lấy hàng RA khỏi ô đang Ngừng dùng thì vẫn được.)"
+					"{0}: cannot put stock into {1} because {2} is Disabled. Enable {2} again, or choose another bin. (Taking stock OUT of a Disabled bin is still allowed.)"
 				).format(vi_tri, d.den_o, nut_tat)
 			)
 
@@ -214,20 +209,18 @@ class LocationTransfer(Document):
 		if co_lo and not d.so_lo:
 			frappe.throw(
 				_(
-					"{0}: Mặt hàng {1} có quản lý lô nên bắt buộc chọn số lô. Bỏ trống sẽ "
-					"ghi một dòng sổ không khớp lô nào — lô nguồn không giảm, còn ô đích "
-					"mọc một dòng tồn ma."
+					"{0}: Item {1} is batch-tracked, so a batch number is required. Leaving it blank would post a ledger row that matches no batch — the source batch would not decrease, and the destination bin would get a phantom stock row."
 				).format(vi_tri, d.vat_tu)
 			)
 		if not co_lo and d.so_lo:
 			frappe.throw(
-				_("{0}: Mặt hàng {1} không quản lý lô, phải bỏ trống Số lô.").format(vi_tri, d.vat_tu)
+				_("{0}: Item {1} is not batch-tracked, so Batch No must be left blank.").format(
+					vi_tri, d.vat_tu
+				)
 			)
 		if d.so_lo:
 			chu = frappe.db.get_value("Batch", d.so_lo, "item")
 			if chu != d.vat_tu:
 				frappe.throw(
-					_("{0}: Lô {1} là lô của mặt hàng {2}, không phải {3}.").format(
-						vi_tri, d.so_lo, chu, d.vat_tu
-					)
+					_("{0}: Batch {1} belongs to item {2}, not {3}.").format(vi_tri, d.so_lo, chu, d.vat_tu)
 				)

@@ -11,6 +11,7 @@
 """
 
 import frappe
+from frappe import _
 from frappe.utils import flt
 
 VAI_TRO_DUYET = "Duyệt hợp đồng khung"
@@ -36,45 +37,45 @@ def kiem_tra_hop_dong(doc, method=None):
 		as_dict=True,
 	)
 	if not c or c.docstatus == 2:
-		frappe.throw("Hợp đồng " + d.contract + " không tồn tại hoặc đã hủy.")
+		frappe.throw(_("Contract {0} does not exist or has been cancelled.").format(d.contract))
 	party = d.supplier if d.blanket_order_type == "Purchasing" else d.customer
 	if c.party_name != party:
 		frappe.throw(
-			"Hợp đồng "
-			+ d.contract
-			+ " thuộc đối tác "
-			+ (c.party_name or "")
-			+ ", khác với đối tác của thỏa thuận khung."
+			_("Contract {0} belongs to party {1}, which differs from the party of the Blanket Order.").format(
+				d.contract, c.party_name or ""
+			)
 		)
 	if (d.blanket_order_type == "Purchasing" and c.party_type != "Supplier") or (
 		d.blanket_order_type == "Selling" and c.party_type != "Customer"
 	):
 		frappe.throw(
-			"Loại thỏa thuận khung (" + d.blanket_order_type + ") không khớp với hướng của hợp đồng."
+			_("The Blanket Order type ({0}) does not match the direction of the contract.").format(
+				d.blanket_order_type
+			)
 		)
 	if c.termination_date:
-		frappe.throw("Hợp đồng " + d.contract + " đã thanh lý.")
+		frappe.throw(_("Contract {0} has been terminated.").format(d.contract))
 	if (
 		c.start_date
 		and d.from_date
 		and frappe.utils.getdate(d.from_date) < frappe.utils.getdate(c.start_date)
 	):
 		frappe.throw(
-			"Ngày bắt đầu thỏa thuận khung phải từ ngày hiệu lực hợp đồng ("
-			+ frappe.utils.formatdate(c.start_date)
-			+ ")."
+			_("The Blanket Order start date must be on or after the contract effective date ({0}).").format(
+				frappe.utils.formatdate(c.start_date)
+			)
 		)
 	if c.end_date and d.to_date and frappe.utils.getdate(d.to_date) > frappe.utils.getdate(c.end_date):
 		frappe.throw(
-			"Ngày kết thúc thỏa thuận khung không được sau ngày hết hạn hợp đồng ("
-			+ frappe.utils.formatdate(c.end_date)
-			+ ")."
+			_("The Blanket Order end date cannot be after the contract expiry date ({0}).").format(
+				frappe.utils.formatdate(c.end_date)
+			)
 		)
 	if c.contract_category and not frappe.db.get_value(
 		"Contract Category", c.contract_category, "is_framework"
 	):
 		frappe.msgprint(
-			"Hợp đồng " + d.contract + " không thuộc loại hợp đồng khung.", indicator="orange", alert=True
+			_("Contract {0} is not a framework contract.").format(d.contract), indicator="orange", alert=True
 		)
 	other = frappe.get_all(
 		"Blanket Order",
@@ -83,11 +84,9 @@ def kiem_tra_hop_dong(doc, method=None):
 	)
 	if other:
 		frappe.throw(
-			"Hợp đồng "
-			+ d.contract
-			+ " đã gắn thỏa thuận khung "
-			+ other[0]
-			+ " đang hiệu lực. Mỗi hợp đồng khung chỉ gắn một thỏa thuận khung."
+			_(
+				"Contract {0} is already linked to Blanket Order {1}, which is in effect. Each framework contract can be linked to only one Blanket Order."
+			).format(d.contract, other[0])
 		)
 
 
@@ -123,12 +122,12 @@ def kiem_soat_dieu_chinh_sau_duyet(doc, method=None):
 	kept = []
 	for it in d.items:
 		if not it.item_code:
-			frappe.throw("Dòng " + str(it.idx) + ": chưa chọn mặt hàng.")
+			frappe.throw(_("Row {0}: no item selected.").format(it.idx))
 		if it.item_code in seen:
-			frappe.throw("Mặt hàng " + it.item_code + " bị lặp trong hợp đồng khung.")
+			frappe.throw(_("Item {0} is duplicated in the framework contract.").format(it.item_code))
 		seen.append(it.item_code)
 		if flt(it.rate) <= 0:
-			frappe.throw("Mặt hàng " + it.item_code + ": đơn giá phải lớn hơn 0.")
+			frappe.throw(_("Item {0}: rate must be greater than 0.").format(it.item_code))
 		o = old.get(it.name)
 		if o:
 			kept.append(it.name)
@@ -136,73 +135,62 @@ def kiem_soat_dieu_chinh_sau_duyet(doc, method=None):
 			if o.item_code != it.item_code:
 				if ordered > 0:
 					frappe.throw(
-						"Dòng "
-						+ str(it.idx)
-						+ ": mặt hàng "
-						+ o.item_code
-						+ " đã có đơn đặt ("
-						+ str(ordered)
-						+ "), không được đổi sang mã khác. Hãy thêm dòng mới."
+						_(
+							"Row {0}: item {1} already has orders ({2}), so it cannot be changed to another item code. Add a new row instead."
+						).format(it.idx, o.item_code, ordered)
 					)
-				changes.append("Đổi mã " + o.item_code + " → " + it.item_code)
+				changes.append(_("Changed item code {0} → {1}").format(o.item_code, it.item_code))
 			if flt(it.qty) and flt(it.qty) < ordered:
 				frappe.throw(
-					"Mặt hàng "
-					+ it.item_code
-					+ ": số lượng "
-					+ str(flt(it.qty))
-					+ " nhỏ hơn số lượng đã đặt "
-					+ str(ordered)
-					+ "."
+					_("Item {0}: quantity {1} is less than the ordered quantity {2}.").format(
+						it.item_code, flt(it.qty), ordered
+					)
 				)
 			if flt(o.qty) != flt(it.qty):
-				changes.append(it.item_code + ": số lượng " + str(flt(o.qty)) + " → " + str(flt(it.qty)))
+				changes.append(_("{0}: quantity {1} → {2}").format(it.item_code, flt(o.qty), flt(it.qty)))
 			if flt(o.rate) != flt(it.rate):
 				changes.append(
-					it.item_code
-					+ ": đơn giá "
-					+ frappe.utils.fmt_money(o.rate)
-					+ " → "
-					+ frappe.utils.fmt_money(it.rate)
+					_("{0}: rate {1} → {2}").format(
+						it.item_code, frappe.utils.fmt_money(o.rate), frappe.utils.fmt_money(it.rate)
+					)
 				)
 		else:
 			changes.append(
-				"Thêm "
-				+ it.item_code
-				+ " (SL "
-				+ str(flt(it.qty))
-				+ ", giá "
-				+ frappe.utils.fmt_money(it.rate)
-				+ ")"
+				_("Added {0} (Qty {1}, rate {2})").format(
+					it.item_code, flt(it.qty), frappe.utils.fmt_money(it.rate)
+				)
 			)
 	for n in old:
 		if n not in kept:
 			o = old[n]
 			if flt(o.ordered_qty) > 0:
 				frappe.throw(
-					"Không được bỏ mặt hàng "
-					+ o.item_code
-					+ " vì đã có đơn đặt "
-					+ str(flt(o.ordered_qty))
-					+ "."
+					_("Cannot remove item {0} because it already has an ordered quantity of {1}.").format(
+						o.item_code, flt(o.ordered_qty)
+					)
 				)
-			changes.append("Bỏ " + o.item_code)
+			changes.append(_("Removed {0}").format(o.item_code))
 	if str(old_to or "") != str(d.to_date or ""):
 		changes.append(
-			"Ngày hết hạn " + frappe.utils.formatdate(old_to) + " → " + frappe.utils.formatdate(d.to_date)
+			_("Expiry date {0} → {1}").format(
+				frappe.utils.formatdate(old_to), frappe.utils.formatdate(d.to_date)
+			)
 		)
 	if changes:
 		if u != "Administrator" and VAI_TRO_DUYET not in roles:
 			frappe.throw(
-				"Chỉ Ban lãnh đạo hoặc Trưởng bộ phận mua hàng (vai trò "
-				+ VAI_TRO_DUYET
-				+ ") mới được điều chỉnh hợp đồng khung đã duyệt."
+				_(
+					"Only Management or the Head of Purchasing (role {0}) can adjust an approved framework contract."
+				).format(VAI_TRO_DUYET)
 			)
 		reason = (d.get("ly_do_dieu_chinh") or "").strip()
 		if not reason:
-			frappe.throw("Vui lòng nhập Lý do điều chỉnh trước khi lưu thay đổi hợp đồng khung.")
+			frappe.throw(
+				_("Please enter the Adjustment Reason before saving changes to the framework contract.")
+			)
 		text = (
-			"<b>Điều chỉnh hợp đồng khung</b> — lý do: "
+			_("<b>Framework contract adjustment</b> — reason:")
+			+ " "
 			+ frappe.utils.escape_html(reason)
 			+ "<br>"
 			+ "<br>".join(["• " + frappe.utils.escape_html(c) for c in changes])
