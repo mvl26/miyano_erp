@@ -80,3 +80,5 @@ miyano_erp.warehouse_operations.patches.v1_0.mau_ma_sinh_o_tieng_anh
 miyano_erp.patches.v1_0.dich_khoi_html
 # Báo cáo gieo sẵn: nhãn do SQL sinh ra + tên dãy biểu đồ qua __() (chỉ báo cáo còn đúng bản gieo).
 miyano_erp.miyano_reports.patches.v1_0.dich_nhan_bao_cao_gieo
+# Khối HTML Hợp đồng: cột "Hết hạn" (ngày hết hạn) có bản dịch riêng, khác trạng thái "Hết hạn"; cột "Blanket Order" qua __().
+miyano_erp.contract_management.patches.v1_0.dich_cot_het_han

@@ -255,13 +255,58 @@ _SUA_KHOI_HTML_V16 = (
 )
 
 
-def sua_script_khoi_html_v16(script: str) -> str | None:
-	"""Script sau khi sửa; None nếu script không còn đúng các đoạn gốc (đã sửa, hoặc ai đó đã đổi)."""
-	for cu, moi, so_lan in _SUA_KHOI_HTML_V16:
+def _thay_dung_so_lan(script: str, cac_doan) -> str | None:
+	"""Thay từng đoạn (cũ, mới, số lần); None nếu một đoạn cũ không xuất hiện đúng số lần."""
+	for cu, moi, so_lan in cac_doan:
 		if script.count(cu) != so_lan:
 			return None
 		script = script.replace(cu, moi)
 	return script
+
+
+def sua_script_khoi_html_v16(script: str) -> str | None:
+	"""Script sau khi sửa; None nếu script không còn đúng các đoạn gốc (đã sửa, hoặc ai đó đã đổi)."""
+	return _thay_dung_so_lan(script, _SUA_KHOI_HTML_V16)
+
+
+# Cột "Hết hạn" trong bảng của hai khối là ngày hết hạn. "Hết hạn" không ngữ cảnh là trạng thái (Hợp đồng,
+# Tài liệu pháp lý TBYT, Bot Miyano Log): tiếng Nhật 期限切れ, tiếng Anh Expired. Tiêu đề cột mang ngữ cảnh
+# "expiry date" để có bản dịch riêng (有効期限 / Expiry Date); người dùng tiếng Việt vẫn thấy "Hết hạn".
+# Tiêu đề cột "Blanket Order" qua __() như tên DocType ở chỗ khác. `sua_script_cot_het_han` áp lên script
+# đang có (patch `v1_0.dich_cot_het_han`); JSON trong `du_lieu/` đã mang sẵn bản sửa.
+KHOI_HTML_DANH_SACH = "Block list contract"
+_COT_HET_HAN = '__("Hết hạn", null, "expiry date")'
+_SUA_COT_HET_HAN = {
+	KHOI_HTML_TONG_HOA_DON: (
+		(
+			'rowsTable([__("Hợp đồng"), "Blanket Order", __("Đã dùng"), __("Hết hạn")], fwRows)',
+			f'rowsTable([__("Hợp đồng"), __("Blanket Order"), __("Đã dùng"), {_COT_HET_HAN}], fwRows)',
+			1,
+		),
+		(
+			'rowsTable([__("Hợp đồng"), __("Đối tác"), __("Hết hạn")], expRows)',
+			f'rowsTable([__("Hợp đồng"), __("Đối tác"), {_COT_HET_HAN}], expRows)',
+			1,
+		),
+		(
+			'rowsTable([__("Hợp đồng"), __("Loại"), __("Hết hạn")], expO)',
+			f'rowsTable([__("Hợp đồng"), __("Loại"), {_COT_HET_HAN}], expO)',
+			1,
+		),
+	),
+	KHOI_HTML_DANH_SACH: (
+		(
+			'__("Ngày ký"), __("Bắt đầu"), __("Hết hạn"), __("Giá trị")',
+			f'__("Ngày ký"), __("Bắt đầu"), {_COT_HET_HAN}, __("Giá trị")',
+			1,
+		),
+	),
+}
+
+
+def sua_script_cot_het_han(ten: str, script: str) -> str | None:
+	"""Script của khối `ten` sau khi sửa; None nếu script không còn đúng các đoạn cũ (đã sửa, hoặc đã đổi)."""
+	return _thay_dung_so_lan(script, _SUA_COT_HET_HAN[ten])
 
 
 def gieo_khoi_html():

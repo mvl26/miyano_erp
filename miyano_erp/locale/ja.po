@@ -24231,6 +24231,12 @@ msgstr "期限切れ"
 
 # trang-thai: may-dich
 #. Data value stored in Vietnamese, shown via translation
+msgctxt "expiry date"
+msgid "Hết hạn"
+msgstr "有効期限"
+
+# trang-thai: may-dich
+#. Data value stored in Vietnamese, shown via translation
 msgctxt "status"
 msgid "Chưa ký"
 msgstr "未署名"
