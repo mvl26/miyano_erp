@@ -949,7 +949,7 @@ msgstr "ドキュメントのフィールド、または組み込み変数名（
 #. Notification Condition'
 #: miyano_erp/supply_notification/doctype/supply_notification_condition/supply_notification_condition.json:21
 msgid "A document field. For a child table field, write it as items.item_group."
-msgstr "ドキュメントのフィールド。子テーブルのフィールドは items.item_group の形式で記入します。"
+msgstr "ドキュメントのフィールド。Child Tableのフィールドは items.item_group の形式で記入します。"
 
 # trang-thai: may-dich
 #: miyano_erp/contract_management/hop_dong.py:198
@@ -3480,7 +3480,7 @@ msgstr "条件{0}行目：演算子が無効です。"
 #: miyano_erp/supply_notification/doctype/supply_notification_point/supply_notification_point.py:197
 #, python-brace-format
 msgid "Condition row {0}: {1} is not a child table of {2}."
-msgstr "条件{0}行目：{1}は{2}の子テーブルではありません。"
+msgstr "条件{0}行目：{1}は{2}のChild Tableではありません。"
 
 # trang-thai: may-dich
 #: miyano_erp/public/js/tbyt/item.js:60
@@ -4927,7 +4927,7 @@ msgstr "説明 / 適用範囲"
 #: miyano_erp/supply_notification/doctype/supply_notification_settings/supply_notification_settings.json:203
 #: miyano_erp/supply_notification/doctype/supply_notification_snippet/supply_notification_snippet.json:100
 msgid "Desk User"
-msgstr "デスクユーザー"
+msgstr "Deskユーザー"
 
 # trang-thai: may-dich
 #: miyano_erp/warehouse_operations/doctype/location_transfer/location_transfer.js:320
@@ -8337,7 +8337,7 @@ msgstr "ロット管理しない品目の場合は空白のままにします"
 #. Notification Point'
 #: miyano_erp/supply_notification/doctype/supply_notification_point/supply_notification_point.json:304
 msgid "Leave blank to match every document. Child table fields are written as items.item_group and match when at least one row matches."
-msgstr "空白の場合はすべてのドキュメントが対象になります。子テーブルのフィールドは items.item_group の形式で記入し、少なくとも1行が一致すれば条件を満たします。"
+msgstr "空白の場合はすべてのドキュメントが対象になります。Child Tableのフィールドは items.item_group の形式で記入し、少なくとも1行が一致すれば条件を満たします。"
 
 # trang-thai: may-dich
 #. Description of the 'Only When Changed To' (Data) field in DocType 'Supply
@@ -9349,7 +9349,7 @@ msgstr "変換担当者名"
 #. Notification Point'
 #: miyano_erp/supply_notification/doctype/supply_notification_point/supply_notification_point.json:551
 msgid "Name of the child table used for the bang_mat_hang block."
-msgstr "bang_mat_hang ブロックで使用する子テーブルの名前。"
+msgstr "bang_mat_hang ブロックで使用するChild Tableの名前。"
 
 # trang-thai: may-dich
 #. Description of the 'Item Row' (Data) field in DocType 'Location Allocation'
@@ -9376,7 +9376,7 @@ msgstr "顧客・仕入先が注文書や請求書でよく使う名称（例：
 #: miyano_erp/tbyt/doctype/tbyt_marketing_authorization/tbyt_marketing_authorization.json:32
 #: miyano_erp/tbyt/doctype/tbyt_regulatory_document/tbyt_regulatory_document.json:33
 msgid "Naming Series"
-msgstr "採番シリーズ"
+msgstr "Naming Series"
 
 # trang-thai: may-dich
 #: miyano_erp/vietnam_accounting/report/so_cai/so_cai.py:32
@@ -17283,7 +17283,7 @@ msgstr "マトリックスのRP-*ロールプロファイルがすべて存在"
 # trang-thai: may-dich
 #: miyano_erp/vietnam_accounting/go_live.py:278
 msgid "all VN naming series present"
-msgstr "ベトナムの採番シリーズがすべて存在"
+msgstr "ベトナムのNaming Seriesがすべて存在"
 
 # trang-thai: may-dich
 #: miyano_erp/vietnam_accounting/go_live.py:221
@@ -18165,7 +18165,7 @@ msgstr "{0}には値「{1}」がありません。次のいずれかを選択し
 #: miyano_erp/supply_notification/doctype/supply_notification_point/supply_notification_point.py:119
 #, python-brace-format
 msgid "{0} is a child table; notifications cannot be set on it directly."
-msgstr "{0}は子テーブルのため、直接通知を設定できません。"
+msgstr "{0}はChild Tableのため、直接通知を設定できません。"
 
 # trang-thai: may-dich
 #: miyano_erp/warehouse_operations/vitri/so.py:55
@@ -19204,7 +19204,7 @@ msgstr "期限アラート"
 # trang-thai: may-dich
 #: miyano_erp/modules.txt
 msgid "Miyano Helpdesk"
-msgstr "Miyano ヘルプデスク"
+msgstr "Miyano Helpdesk"
 
 # trang-thai: may-dich
 #: miyano_erp/modules.txt
@@ -19229,7 +19229,7 @@ msgstr "Miyano レポート"
 # trang-thai: may-dich
 #: miyano_erp/modules.txt
 msgid "Miyano Workspace"
-msgstr "Miyano ワークスペース"
+msgstr "Miyano Workspace"
 
 # trang-thai: may-dich
 #: miyano_erp/modules.txt
@@ -19292,7 +19292,7 @@ msgstr "Webサイト"
 
 # trang-thai: may-dich
 msgid "Welcome Workspace"
-msgstr "ようこそワークスペース"
+msgstr "ようこそWorkspace"
 
 # trang-thai: may-dich
 msgid "Items and Pricing"
@@ -19464,7 +19464,7 @@ msgstr "Ravenユーザー"
 
 # trang-thai: may-dich
 msgid "Workspace Members"
-msgstr "ワークスペースメンバー"
+msgstr "Workspaceメンバー"
 
 # trang-thai: may-dich
 msgid "Message Reactions"
@@ -23506,7 +23506,7 @@ msgstr "税率（%）"
 # trang-thai: may-dich
 #. Data value stored in Vietnamese, shown via translation
 msgid "Tự tính khi lưu PO (Server Script). Dùng cho email gửi NCC."
-msgstr "発注書の保存時に自動計算されます（サーバースクリプト）。仕入先へのメールで使用されます。"
+msgstr "発注書の保存時に自動計算されます（Server Script）。仕入先へのメールで使用されます。"
 
 # trang-thai: may-dich
 #. Data value stored in Vietnamese, shown via translation
