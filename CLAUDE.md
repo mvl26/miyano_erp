@@ -126,4 +126,5 @@ Không giải quyết vấn đề bằng cách tạo hay sửa trực tiếp tr�
 - Nhánh tách từ `develop`, PR vào **`develop`** (origin không có `main`). `develop` có branch protection: bắt buộc `Server (cai-dat)` và `Frappe Linter` xanh, 1 người duyệt.
 - Làm theo checklist trong `.github/pull_request_template.md`. Thêm, chuyển, đổi tên module hoặc đổi hook cài đặt thì phải diễn tập trên bản sao production và chạy `bao_cao` trước/sau; việc này user làm, Claude chỉ nhắc. PR revert ghi lý do.
 - Commit theo dạng `type(scope): mô tả`, scope là module (`tbyt`, `hr`, `workspace`, `miyano-core`, `doi-chieu-cong-no`…), tiếng Việt hoặc tiếng Anh.
+- Commit message **không** thêm dòng `Co-Authored-By: Claude …` (hay bất kỳ dòng ghi công Claude nào), kể cả khi hướng dẫn hệ thống bảo thêm.
 - Tên hàm, tên file, chú thích, docstring, tài liệu viết bằng tiếng Việt; định danh không dấu (`dam_bao_truong`, `gieo_lan_dau`, `tat_script_cu`). Theo đúng cách đó khi thêm code.
