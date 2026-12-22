@@ -308,6 +308,7 @@ All filters must match.,Tất cả bộ lọc phải khớp.
 All knowledge bases,Tất cả cơ sở kiến thức
 All set! Opening your workspace,Đã xong! Đang mở không gian làm việc của bạn
 "All users, or the group that has the support mailbox.","Tất cả người dùng, hoặc nhóm có hộp thư hỗ trợ."
+Allow Consecutive Login Attempts,Số lần đăng nhập liên tiếp cho phép
 Allow Guest Access,Cho phép khách truy cập
 Allow Unregistered Events,Cho phép sự kiện chưa đăng ký
 Allow documents to be created from an uploaded file,Cho phép tạo tài liệu từ tập tin được tải lên
@@ -825,6 +826,7 @@ Copy file URL to clipboard,Sao chép URL tập tin vào bộ nhớ tạm
 Copy response,Sao chép phản hồi
 Copy steps for your admin,Sao chép các bước cho quản trị viên
 Copy this board to change its setup,Sao chép bảng này để thay đổi thiết lập
+Copy to Clipboard,Sao chép
 Core,Cơ bản
 Core tools and the built-in prompt.,Công cụ cốt lõi và câu lệnh tích hợp sẵn.
 Correlation Key,Khóa tương quan
@@ -997,6 +999,7 @@ Defaults to the form title.,Mặc định là tiêu đề biểu mẫu.
 Defaults to the page title. Use {{ }} for dynamic data,Mặc định là tiêu đề trang. Dùng {{ }} cho dữ liệu động
 "Defined in code and owned by it: the Desk can enable or disable the agent and switch its model, nothing else.","Được định nghĩa và sở hữu bởi mã nguồn: Bàn làm việc chỉ có thể bật hoặc tắt tác tử và đổi mô hình của nó, không gì khác."
 Defined in code and owned by it: the Desk can only enable or disable the tool.,Được định nghĩa và sở hữu bởi mã nguồn: Bàn làm việc chỉ có thể bật hoặc tắt công cụ.
+Delete,Xóa
 Delete,Xóa,Button in list view actions menu
 Delete,Xóa,Button in web form
 Delete All Documents,Xóa tất cả tài liệu
@@ -1165,6 +1168,7 @@ Drops the built-in guidance. Project context and skills stay.,Bỏ phần hướ
 DuckDB Sync,Đồng bộ DuckDB
 DuckDB Sync Item,Mục đồng bộ DuckDB
 DuckDuckGo,DuckDuckGo
+Duplicate,Nhân bản
 Duplicate ID {0} in rows {1},ID {0} bị trùng ở các hàng {1}
 Duplicate Kanban Board,Nhân bản bảng Kanban
 Duplicate Label,Nhãn bị trùng
@@ -1214,6 +1218,7 @@ Else,Ngược lại
 Email Activity,Hoạt động email
 Email Link,Liên kết qua email
 Email Read Tracker URL,URL theo dõi đã đọc email
+Email Sent At,Gửi email lúc
 Email Template can only be used with the Email channel,Mẫu email chỉ có thể dùng với kênh Email
 Email Template {0} has no content to send,Mẫu email {0} không có nội dung để gửi
 Email account created,Đã tạo tài khoản email
@@ -2091,6 +2096,7 @@ Max Bulk Print Documents,Số tài liệu in hàng loạt tối đa
 Max Concurrent Bulk Exports Per User,Số lần xuất hàng loạt đồng thời tối đa mỗi người dùng
 Max Iterations,Số vòng lặp tối đa
 Max Iterations must be at least 1.,Số vòng lặp tối đa phải ít nhất là 1.
+Max Zip Extract Size (MB),Dung lượng giải nén Zip tối đa (MB)
 "Max input tokens. Auto-detected from the model on save; managed by Flow, not user-editable. 0 = unknown.","Số token đầu vào tối đa. Tự động phát hiện từ mô hình khi lưu; do Flow quản lý, người dùng không chỉnh sửa được. 0 = không rõ."
 Max iterations,Số vòng lặp tối đa
 Maximum Attempts,Số lần thử tối đa
@@ -2810,6 +2816,7 @@ Recorder Query,Truy vấn trình ghi
 Recorder Suggested Index,Chỉ mục đề xuất của trình ghi
 Records you add will appear here.,Các bản ghi bạn thêm sẽ hiển thị tại đây.
 Recursion Depth,Độ sâu đệ quy
+Redact Message After Send,Ẩn nội dung tin nhắn sau khi gửi
 Referance Doctype and Dashboard Name both can't be used at the same time.,Loại tài liệu tham chiếu và Tên trang tổng quan không thể được sử dụng cùng lúc.
 Reference DocType and Reference Name are required,Loại tài liệu tham chiếu và Tên tham chiếu là bắt buộc
 Refresh Token,Mã làm mới (Refresh Token)
@@ -3561,6 +3568,7 @@ Switch {0} to {1}?,Chuyển {0} sang {1}?
 Switched back to Chromium: {0},Đã chuyển lại sang Chromium: {0}
 Switched to {0},Đã chuyển sang {0}
 Sync Data,Đồng bộ dữ liệu
+Sync In Batches,Đồng bộ theo lô
 Sync Timeout (Seconds),Thời gian chờ đồng bộ (giây)
 Sync events from Google as public,Đồng bộ sự kiện từ Google ở chế độ công khai
 System Generated,Do hệ thống tạo
@@ -3834,6 +3842,7 @@ To everyone,Với mọi người
 "To use Google Indexing, enable <a href=""/desk/google-settings"" rel=""noopener noreferrer"">Google Settings</a>.","Để sử dụng tính năng lập chỉ mục của Google, hãy bật <a href=""/desk/google-settings"" rel=""noopener noreferrer"">Cài đặt Google</a>."
 "To use Slack Channel, add a <a href=""#List/Slack%20Webhook%20URL/List"" rel=""noopener noreferrer"">Slack Webhook URL</a>.","Để sử dụng Kênh Slack, vui lòng thêm <a href=""#List/Slack%20Webhook%20URL/List"" rel=""noopener noreferrer"">URL Slack Webhook</a>."
 Toggle Flash,Bật/tắt đèn flash
+Toggle Theme,Đổi giao diện sáng/tối
 Token Budget,Ngân sách token
 Token Budget cannot be negative.,Ngân sách token không được âm.
 Token Usage,Lượng token sử dụng
@@ -4281,6 +4290,7 @@ You need to be Workspace Manager to reset this for everyone.,Bạn cần là Tr�
 You need to be Workspace Manager to see the dock's site layer.,Bạn cần là Trình quản lý không gian làm việc để xem lớp trang web của dock.
 You need to be Workspace Manager to see the sidebar's site layer.,Bạn cần là Trình quản lý không gian làm việc để xem lớp trang web của thanh bên.
 You need to be logged in and have System Manager Role to be able to access backups.,Bạn cần đăng nhập và có vai trò Quản trị hệ thống để truy cập bản sao lưu.
+You need to create these first:,Bạn cần tạo các mục sau trước:
 You need write permissions to add attachments to this record.,Bạn cần quyền ghi để thêm tệp đính kèm vào bản ghi này.
 You signed in to a different mailbox. Sign in to this account's mailbox.,Bạn đã đăng nhập vào một hộp thư khác. Hãy đăng nhập vào hộp thư của tài khoản này.
 You signed in with another Google account,Bạn đã đăng nhập bằng một tài khoản Google khác
@@ -5087,6 +5097,8 @@ ERPNext được tối ưu để quản lý việc mua và bán theo từng mặ
 **Danh mục mặt hàng** là nơi bạn có thể thêm tất cả các mặt hàng bán ra. Nếu kinh doanh dịch vụ, bạn có thể tạo một mặt hàng cho mỗi dịch vụ bạn cung cấp. Nếu kinh doanh sản xuất, cùng danh mục này được dùng để lưu thông tin nguyên liệu thô, bán thành phẩm lắp ráp, v.v.
 
 Hoàn thiện danh mục mặt hàng là điều rất cần thiết để triển khai ERPNext thành công. Chúng tôi có một video ngắn giới thiệu danh mục mặt hàng, bạn có thể xem ở bước tiếp theo."
+% Picked,% đã lấy hàng
+% Returned,% đã trả lại
 % of Lost Quotations,% báo giá đã mất
 'Allow Multiple Sales Orders Against a Customer's Purchase Order','Cho phép nhiều Đơn bán hàng đối với Đơn mua hàng của Khách hàng'
 'Days Since Last Order' must be greater than zero,'Số ngày kể từ đơn hàng cuối cùng' phải lớn hơn 0
@@ -5114,6 +5126,7 @@ Hoàn thiện danh mục mặt hàng là điều rất cần thiết để tri�
 1 raw material,1 nguyên liệu thô
 1 serial number,1 số sê-ri
 1 task finished late,1 nhiệm vụ hoàn thành trễ
+3 Yearly,3 năm một lần
 3D Model,Mô hình 3D
 "<br>
 <h4>Note</h4>
@@ -5146,6 +5159,7 @@ Bạn có thể sử dụng <a href=""https://jinja.palletsprojects.com/en/2.11.
 <pre><code>Xin chào {{ customer.customer_name }},<br>Đính kèm là Bảng Sao kê Tài khoản của Bạn từ {{ doc.from_date }} đến {{ doc.to_date }}.</code> </pre></li>
 </ul>
 <!-- {% endraw %} -->"
+"<div class=""columnHeading"">Other Details</div>","<div class=""columnHeading"">Thông tin khác</div>"
 "<div>
 <h3> All dimensions in centimeter only </h3>
 </div>","<div>
@@ -5402,7 +5416,12 @@ A visit to service or repair what a customer bought.,Một lượt ghé thăm đ
 "A way you pay or get paid, like cash, bank transfer or card.","Một cách bạn trả tiền hoặc thu tiền, như tiền mặt, chuyển khoản ngân hàng hoặc thẻ."
 A {0} cannot be made from a {1} Blanket Order,Không thể lập {0} từ Hợp đồng khung {1}
 AMC Expiry (Serial),Hết hạn AMC (Serial)
+Acceptance Criteria Formula,Công thức tiêu chí chấp nhận
+Acceptance Criteria Value,Giá trị tiêu chí chấp nhận
+Accepted Qty in Stock UOM,SL chấp nhận theo ĐVT tồn kho
 Accepted Stock Value Difference,Chênh lệch giá trị tồn kho được chấp nhận
+Account Currency (From),Tiền tệ tài khoản (nguồn)
+Account Currency (To),Tiền tệ tài khoản (đích)
 Account Name cannot be empty,Tên tài khoản không được để trống
 Account Pay Only,Chỉ chuyển vào tài khoản người thụ hưởng
 Account for Return Entries,Tài khoản cho các phiếu trả hàng
@@ -5411,6 +5430,7 @@ Account {0} and Party Type {1} have different account types,Tài khoản {0} và
 Account {0} must be a non-group account of type Bank,"Tài khoản {0} phải là tài khoản không phải nhóm, thuộc loại Ngân hàng"
 Account {0} must be a non-group account of type Stock,Tài khoản {0} phải là tài khoản không phải nhóm thuộc loại Kho
 Accounting Dimensions ,Chiều kế toán 
+Accounting Dimensions Filter,Lọc theo chiều kế toán
 Accounting Entry for Landed Cost Voucher for SCR {0},Bút toán kế toán cho Chứng từ chi phí phân bổ của SCR {0}
 Accounts Payable Standard,Phải trả (chuẩn)
 Accounts Payable Summary Standard,Tổng hợp công nợ phải trả (chuẩn)
@@ -5425,6 +5445,7 @@ Across {0} purchase orders,Từ {0} đơn mua hàng
 Active Subcontracted Items,Mặt hàng gia công ngoài đang hoạt động
 Actual End date (via Timesheet),Ngày kết thúc thực tế (theo bảng chấm công)
 Actual Posting,Hạch toán thực tế
+Actual Qty in Warehouse,SL thực tế trong kho
 Actual Start date (via Timesheet),Ngày bắt đầu thực tế (theo bảng chấm công)
 Actual Time in hours (via Timesheet),Thời gian thực tế tính bằng giờ (theo bảng chấm công)
 Actual qty in all warehouses of {0},Số lượng thực tế trong tất cả kho hàng của {0}
@@ -5435,8 +5456,10 @@ Add Customer Specific Item,Thêm mặt hàng riêng của khách hàng
 Add Holidays,Thêm ngày lễ
 Add Lead to Prospect,Thêm khách hàng tiềm năng vào khách hàng triển vọng
 Add Leads,Thêm khách hàng tiềm năng
+Add Local Holidays,Thêm ngày lễ địa phương
 Add Material,Thêm vật tư
 Add Operation,Thêm hoạt động
+Add Or Deduct,Cộng hoặc trừ
 Add Serial / Batch Bundle,Thêm gói sê-ri / lô
 Add Serial / Batch No,Thêm số sê-ri / số lô
 Add Serial / Batch No (Rejected Qty),Thêm số sê-ri / số lô (SL bị loại)
@@ -5454,6 +5477,7 @@ Add to Prospect,Thêm vào khách hàng triển vọng
 Add to Transit,Chuyển vào kho đang vận chuyển
 Add to Transit cannot be enabled on the standard Stock Entry Type {0}. Create a separate Stock Entry Type for transit transfers.,Không thể bật Thêm vào quá cảnh trên loại bút toán tồn kho chuẩn {0}. Hãy tạo một loại bút toán tồn kho riêng cho việc chuyển hàng quá cảnh.
 Adding Lead to Prospect...,Đang thêm khách hàng tiềm năng vào khách hàng triển vọng...
+Additional Asset Cost,Chi phí tài sản bổ sung
 Additional Discount has been removed as Pricing Rule {0} is no longer applicable,Chiết khấu bổ sung đã bị xóa vì Quy tắc định giá {0} không còn áp dụng
 Additional Discount per Stock Unit,Chiết khấu bổ sung trên mỗi đơn vị tồn kho
 "Adds freight, duty and other charges to the cost of received items.","Cộng cước vận chuyển, thuế nhập khẩu và các khoản phí khác vào chi phí của mặt hàng đã nhận."
@@ -5464,16 +5488,23 @@ Adjustment Entry,Bút toán điều chỉnh
 "Adjustment Entry can only be used by the system from the Stock Valuation Comparison report. Users can only select the purpose Opening Stock to add opening stock, or Stock Reconciliation to update stock quantity or valuation rate.","Bút toán điều chỉnh chỉ được hệ thống sử dụng từ báo cáo So sánh định giá tồn kho. Người dùng chỉ có thể chọn mục đích Tồn kho đầu kỳ để thêm tồn kho đầu kỳ, hoặc Đối soát tồn kho để cập nhật số lượng tồn kho hoặc đơn giá tồn kho."
 Adjustment Time,Giờ điều chỉnh
 Adjustment during the period,Điều chỉnh trong kỳ
+Advance Payment,Thanh toán trước
+Advance Voucher No,Số chứng từ tạm ứng
+Advance Voucher Type,Loại chứng từ tạm ứng
+Advance payments allocated against orders will only be fetched,Chỉ lấy các khoản thanh toán trước đã phân bổ cho đơn hàng
 Advances Paid,Tạm ứng đã thanh toán
 "After the adjustment, Item {0} in Warehouse {1} would hold a qty of {2} worth {3}, instead of {4} worth {5}.","Sau khi điều chỉnh, mặt hàng {0} trong kho hàng {1} sẽ có số lượng {2} trị giá {3}, thay vì {4} trị giá {5}."
 "After this, only items in Customer Specific Items can be sold to this customer.","Sau thao tác này, chỉ các mặt hàng trong Mặt hàng riêng của khách hàng mới được bán cho khách hàng này."
 "After this, only items in Supplier Specific Items can be bought from this supplier.","Sau thao tác này, chỉ có thể mua các mặt hàng trong Mặt hàng riêng của nhà cung cấp từ nhà cung cấp này."
+Against Pick List,Theo danh sách lấy hàng
 Against Voucher No,Theo số chứng từ
 Ageing Range,Khoảng tuổi nợ
 Ageing Report based on {0} up to {1},Báo cáo tuổi nợ dựa trên {0} đến {1}
 Agent Busy Message,Tin nhắn khi nhân viên hỗ trợ bận
 Agent Group,Nhóm nhân viên hỗ trợ
 Agent Unavailable Message,Tin nhắn khi nhân viên hỗ trợ không khả dụng
+All Activities,Tất cả hoạt động
+All Activities HTML,HTML tất cả hoạt động
 All Differences,Tất cả chênh lệch
 All Entries,Tất cả bút toán
 All Stock Ledger Entries and Serial and Batch Bundles of the selected vouchers will be cancelled and reposting will be queued. Continue?,Tất cả bút toán sổ tồn kho và gói sê-ri và lô của các chứng từ đã chọn sẽ bị hủy và việc ghi sổ lại sẽ được đưa vào hàng đợi. Tiếp tục?
@@ -5493,6 +5524,7 @@ All tasks were cancelled,Tất cả nhiệm vụ đã bị hủy
 All units share one average rate.,Tất cả đơn vị dùng chung một đơn giá trung bình.
 All without a budget,Tất cả không có ngân sách
 Allocate by Item-wise Tax,Phân bổ theo thuế từng mặt hàng
+Allocated Entries,Bút toán đã phân bổ
 Allow In Returns,Cho phép dùng khi trả hàng
 Allow Sales Order creation for expired Quotation,Cho phép tạo Đơn bán hàng cho Báo giá đã hết hạn
 Allow Sales Order with zero quantity,Cho phép đơn bán hàng với số lượng bằng 0
@@ -5503,6 +5535,7 @@ Already Paused,Đã tạm dừng từ trước
 Already Started,Đã bắt đầu từ trước
 Ambiguous Company Field,Trường công ty không rõ ràng
 Ambiguous Exchange Journal,Nhật ký chênh lệch tỷ giá không rõ ràng
+Amount Difference with Purchase Invoice,Chênh lệch số tiền so với hóa đơn mua
 Amount per period,Số tiền mỗi kỳ
 An agreement to buy or sell an item at a fixed price over a period.,Thỏa thuận mua hoặc bán một mặt hàng với giá cố định trong một khoảng thời gian.
 "An agreement with a customer, supplier or employee.","Thỏa thuận với khách hàng, nhà cung cấp hoặc nhân viên."
@@ -5520,6 +5553,7 @@ Applied putaway rules.,Đã áp dụng quy tắc xếp hàng vào kho.
 Applies a tax template automatically when its conditions match.,Tự động áp dụng mẫu thuế khi các điều kiện khớp.
 Apply Discount on Rate,Áp dụng chiết khấu trên đơn giá
 Apply Putaway Rule,Áp dụng quy tắc xếp hàng vào kho
+Apply Recursion Over (As Per Transaction UOM),Áp dụng lặp lại từ (theo ĐVT giao dịch)
 Apply Rule On Other,Áp dụng quy tắc trên đối tượng khác
 Appointment Duration must be greater than 0 minutes.,Thời lượng cuộc hẹn phải lớn hơn 0 phút.
 Appointment With must be a Customer or a Lead,Hẹn với phải là Khách hàng hoặc Khách hàng tiềm năng
@@ -5528,7 +5562,11 @@ Ask a Stock Manager to repost from this entry.,Hãy nhờ quản lý tồn kho g
 "Ask a customer to pay, by email with a payment link.",Yêu cầu khách hàng thanh toán qua email kèm liên kết thanh toán.
 Ask suppliers for prices on the items you need.,Hỏi giá nhà cung cấp cho các mặt hàng bạn cần.
 Assemblies {0} and {1} are mapped to item {2} but have different raw materials.,Các cụm lắp ráp {0} và {1} được ánh xạ tới mặt hàng {2} nhưng có nguyên liệu thô khác nhau.
+Asset Capitalization Asset Item,Tài sản trong vốn hóa tài sản
+Asset Capitalization Service Item,Dịch vụ trong vốn hóa tài sản
+Asset Capitalization Stock Item,Vật tư trong vốn hóa tài sản
 Asset Gross Value,Nguyên giá tài sản
+Asset Repair Consumed Item,Vật tư tiêu hao khi sửa chữa tài sản
 Asset Repair {0} deleted,Đã xóa Sửa chữa tài sản {0}
 Asset Repair {0} discarded,Đã loại bỏ Sửa chữa tài sản {0}
 Asset Repair {0} marked as Cancelled,Sửa chữa tài sản {0} đã được đánh dấu là Đã hủy
@@ -5555,12 +5593,15 @@ Auto create Subcontracting Order,Tự động tạo Đơn gia công
 Automatically post balancing accounting entry,Tự động ghi bút toán cân đối
 Availability Of Slots,Khung giờ trống
 Availability slots for {0} cannot overlap: rows {1} and {2},Các khung giờ rảnh của {0} không được chồng lấn: hàng {1} và {2}
+Available Qty at Company,SL khả dụng toàn công ty
+Available Qty at Target Warehouse,SL khả dụng tại kho đích
 Available Serial No,Số sê-ri có sẵn
 Average Order Values,Giá trị đơn hàng trung bình
 Average Sales Order Value,Giá trị đơn bán hàng trung bình
 Average per unit,Trung bình mỗi đơn vị
 Avg Rate,Đơn giá trung bình
 Avg Rate (Balance Stock),Đơn giá trung bình (tồn kho cuối)
+BIN Qty,SL trong ô kho
 BOM Browser,Trình duyệt BOM
 BOM Creator,Trình tạo BOM
 BOM Creator Item,Mặt hàng trong trình tạo BOM
@@ -5595,9 +5636,11 @@ Bank {0} is not linked with Plaid,Ngân hàng {0} chưa được liên kết v�
 Base Rate,Đơn giá cơ sở
 Base Total Billable Amount,Tổng số tiền có thể lập hóa đơn (tiền tệ cơ sở)
 Base Total Billed Amount,Tổng số tiền đã lập hóa đơn (tiền tệ cơ sở)
+Base Total Costing Amount,Tổng chi phí (tiền công ty)
 Batch No {0} is linked with Item {1} which has serial no. Please scan serial no instead.,Số lô {0} được liên kết với mặt hàng {1} có số sê-ri. Vui lòng quét số sê-ri thay thế.
 Batch Nos {0} does not belong to Item {1},Các số lô {0} không thuộc mặt hàng {1}
 Batch Size cannot be negative.,Kích thước lô không được âm.
+Batch and Serial No,Số lô và số sê-ri
 Batch value,Giá trị lô
 Batch {0} does not belong to Item {1},Lô {0} không thuộc mặt hàng {1}
 Batch {0} has no stock left in {1}.,Lô {0} không còn tồn kho trong {1}.
@@ -5616,6 +5659,7 @@ Billed − cost,Đã lập hóa đơn − chi phí
 Billed − cost incurred,Đã lập hóa đơn − chi phí phát sinh
 Billed − cost · Planned: sales orders − estimated cost,Đã lập hóa đơn − chi phí · Kế hoạch: đơn bán hàng − chi phí ước tính
 "Billed, Received & Returned","Đã lập hóa đơn, đã nhận và đã trả"
+Billing Address Details,Chi tiết địa chỉ xuất hóa đơn
 Billing Rate,Đơn giá lập hóa đơn
 Bills a customer or supplier for the same things on a schedule.,Lập hóa đơn định kỳ cho khách hàng hoặc nhà cung cấp với cùng nội dung theo lịch trình.
 Bisect Accounting Statements,Chia đôi báo cáo kế toán
@@ -5652,6 +5696,7 @@ Build All?,Sản xuất tất cả?
 "Build a multi-level BOM by hand or from a CAD design, plan its operations, and create the BOMs.","Xây dựng BOM nhiều cấp thủ công hoặc từ bản thiết kế CAD, lập kế hoạch các hoạt động và tạo các BOM."
 Buildable Qty,Số lượng có thể sản xuất
 Bulk Transaction,Giao dịch hàng loạt
+Bundle Items,Mặt hàng trong gói
 Bypass credit check at Sales Order,Bỏ qua kiểm tra tín dụng tại Đơn bán hàng
 C - D,C - D
 CAD File,Tập tin CAD
@@ -5661,6 +5706,7 @@ Came back through {0} {1} on {2} at {3},Đã quay lại qua {0} {1} vào {2} v�
 "Came back through {0} {1} on {2} at {3}, but went out at {4}","Đã quay lại qua {0} {1} vào {2} với giá {3}, nhưng xuất ra với giá {4}"
 Came in through {0} {1} on {2} at {3},Đã nhập vào qua {0} {1} vào {2} với giá {3}
 "Came in through {0} {1} on {2} at {3}, but went out at {4}","Đã nhập vào qua {0} {1} vào {2} với giá {3}, nhưng xuất ra với giá {4}"
+Campaign Item,Mặt hàng theo chiến dịch
 "Can't change the valuation method, as there are transactions against some items which do not have its own valuation method","Không thể thay đổi phương pháp định giá, vì có các giao dịch đối với một số mặt hàng không có phương pháp định giá riêng"
 "Cancel Asset Repair {0} instead, it cancels this Stock Entry","Hãy hủy sửa chữa tài sản {0} thay thế, thao tác đó sẽ hủy bút toán tồn kho này"
 Cancel Maintenance Visits {0} before cancelling this Maintenance Visit,Hãy hủy các Lượt bảo trì {0} trước khi hủy Lượt bảo trì này
@@ -5730,6 +5776,7 @@ Cannot update items of Supplier Quotation {0} because it is {1}.,Không thể c�
 Cannot update rate as item {0} is already ordered or purchased against this quotation,Không thể cập nhật đơn giá vì mặt hàng {0} đã được đặt hoặc mua theo báo giá này
 Cannot use {0} as {1} is disabled in {2},Không thể dùng {0} vì {1} bị vô hiệu hóa trong {2}
 Capital Equipment,Máy móc thiết bị
+Capitalize Repair Cost,Vốn hóa chi phí sửa chữa
 Carriage Paid To,Cước phí trả tới
 Carriage and Insurance Paid to,Cước phí và bảo hiểm trả tới
 Cash Flow Statement Standard,Báo cáo dòng tiền (chuẩn)
@@ -5775,6 +5822,7 @@ Closing [Opening + Total] ,Cuối kỳ [Đầu kỳ + Tổng]
 Closing balances can only be recorded for company bank accounts.,Chỉ có thể ghi nhận số dư cuối kỳ cho tài khoản ngân hàng của công ty.
 Combine two or more accounts into one.,Gộp hai hoặc nhiều tài khoản thành một.
 Commitment Version,Phiên bản cam kết
+Company Address Display,Hiển thị địa chỉ công ty
 Company Field Required,Cần có trường công ty
 Company and Posting Date is mandatory,Công ty và Ngày hạch toán là bắt buộc
 Company cannot be changed for Warehouse {0} as it has child warehouses,Không thể thay đổi công ty cho kho hàng {0} vì kho này có kho hàng con
@@ -5784,13 +5832,18 @@ Company cannot be changed for an existing Cost Center,Không thể thay đổi C
 Company is mandatory when Based On is Amount,Công ty là bắt buộc khi Dựa trên là Số tiền
 Company is mandatory when Data Based On is Amount,Công ty là bắt buộc khi Dữ liệu dựa trên là Số tiền
 Company must be text,Công ty phải là văn bản
+Company which internal supplier represents,Công ty mà nhà cung cấp nội bộ đại diện
 Company {0} does not exist or has no abbreviation,Công ty {0} không tồn tại hoặc không có tên viết tắt
 Company {0} does not match the company of Maintenance Schedule {1},Công ty {0} không khớp với công ty của Lịch bảo trì {1}
 Company {0} does not match the company {1} of {2} {3},Công ty {0} không khớp với công ty {1} của {2} {3}
 Company {0} is not in United Arab Emirates.,Công ty {0} không ở Các Tiểu vương quốc Ả Rập Thống nhất.
 Compare with Previous Revision,So sánh với phiên bản trước
+Competitor,Đối thủ cạnh tranh
+Competitor Detail,Chi tiết đối thủ
 Complete Work Order Based On,Hoàn thành lệnh sản xuất dựa trên
 Complete in Job Card,Hoàn thành trong thẻ công việc
+Completed On,Hoàn thành lúc
+Completed Time,Thời gian hoàn thành
 Completed by Assignee,Hoàn thành theo người phụ trách
 Completed by Completed On,Hoàn thành theo ngày hoàn thành
 Completed over Time,Hoàn thành theo thời gian
@@ -5804,10 +5857,14 @@ Conditions will be applied on all the selected items combined. ,Điều kiện s
 Configure Account Settings,Cấu hình cài đặt tài khoản
 Configure Buying Settings.,Cấu hình cài đặt mua hàng.
 Consider Rejected Warehouses,Tính cả kho hàng bị loại
+Considered In Paid Amount,Tính vào số tiền đã thanh toán
 Consolidate Sales Order Items,Hợp nhất Các mục Đơn bán hàng
 Consolidated Trial Balance,Bảng cân đối thử hợp nhất
 Consolidated Trial Balance can be generated for Companies having same root Company.,Bảng cân đối thử hợp nhất có thể được tạo cho các Công ty có Công ty gốc giống nhau.
 Consolidated Trial balance could not be generated as Exchange Rate from {0} to {1} is not available for {2}.,Bảng cân đối thử hợp nhất không thể được tạo vì Tỷ giá hối đoái từ {0} sang {1} không có sẵn cho {2}.
+Consumed Asset Total Value,Tổng giá trị tài sản sử dụng
+Consumed Quantity,Số lượng tiêu hao
+Consumed Stock Total Value,Tổng giá trị vật tư tiêu hao
 Continue to Transfer,Tiếp tục chuyển
 Contra,Đối ứng
 Conversion,Quy đổi
@@ -5815,10 +5872,15 @@ Conversion Rate from {0} to {1} must be greater than zero.,Tỷ lệ chuyển đ
 Conversion Rate must be greater than zero.,Tỷ lệ chuyển đổi phải lớn hơn không.
 Convert at Reporting Date Exchange Rate,Quy đổi theo tỷ giá hối đoái tại ngày báo cáo
 Convert company currency amounts to account currency at the exchange rate on To Date,Quy đổi số tiền theo tiền tệ công ty sang tiền tệ tài khoản theo tỷ giá hối đoái tại Đến ngày
+Corrective Operation,Công đoạn khắc phục
+Corrective Operation Cost,Chi phí công đoạn khắc phục
+Cost Center Allocation,Phân bổ trung tâm chi phí
+Cost Center Allocation Percentage,Tỷ lệ phân bổ trung tâm chi phí
 Cost Center Allocation {0} for {1} is already valid from {2},Phân bổ trung tâm chi phí {0} cho {1} đã có hiệu lực từ {2}
 Cost Center {0} is a group cost center and cannot be used in an allocation,Trung tâm chi phí {0} là trung tâm chi phí nhóm và không thể dùng trong phân bổ
 Cost Center {0} is disabled,Trung tâm chi phí {0} bị vô hiệu hóa
 Cost Centers for Budgeting and Analysis,Trung tâm chi phí cho lập ngân sách và phân tích
+Cost Per Unit,Chi phí mỗi đơn vị
 Cost and Freight,Tiền hàng và cước phí
 Cost by month,Chi phí theo tháng
 Cost by source,Chi phí theo nguồn
@@ -5850,6 +5912,7 @@ Covers every item of this brand.,Áp dụng cho mọi mặt hàng của thương
 Create BOMs,Tạo các BOM
 Create Department,Tạo bộ phận
 Create Designation,Tạo chức danh
+Create Grouped Asset,Tạo tài sản gộp
 Create Items for Parts Without an Item,Tạo mặt hàng cho các linh kiện chưa có mặt hàng
 Create Missing Items,Tạo các mặt hàng còn thiếu
 Create Prospect,Tạo khách hàng triển vọng
@@ -5896,12 +5959,17 @@ Cumulative % of tasks closed,% nhiệm vụ đã đóng lũy kế
 Currency must be {0} to match {1} {2},Tiền tệ phải là {0} để khớp với {1} {2}
 Currency of Price List {0} cannot be changed because it has {1} Item Prices in {2}. Create a new Price List for {3} instead.,Không thể thay đổi tiền tệ của bảng giá {0} vì bảng giá này có {1} giá mặt hàng trong {2}. Hãy tạo bảng giá mới cho {3} thay thế.
 Currency of the outstanding amount. Defaults to the Company currency.,Tiền tệ của số tiền chưa thanh toán. Mặc định là tiền tệ của Công ty.
+Current Asset,Tài sản ngắn hạn
 Current BOM and New BOM must have the same company and currency,BOM hiện tại và BOM mới phải cùng công ty và tiền tệ
+Current Serial / Batch Bundle,Gói sê-ri / lô hiện tại
 Customer Balance Confirmation,Xác nhận số dư khách hàng
 Customer Bill-wise Pending,Công nợ khách hàng theo hóa đơn
+Customer Group Item,Mặt hàng theo nhóm khách hàng
 Customer Group is mandatory to merge invoices based on Customer Group,Nhóm khách hàng là bắt buộc để hợp nhất hóa đơn theo Nhóm khách hàng
+Customer Item,Mặt hàng theo khách hàng
 Customer Name is mandatory,Tên khách hàng là bắt buộc
 Customer Specific Items,Mặt hàng riêng của khách hàng
+Customer Warehouse,Kho khách hàng
 Customer cannot be changed for Warehouse {0} as it has stock transactions,Không thể thay đổi khách hàng cho kho hàng {0} vì kho này đã có giao dịch tồn kho
 Customer {0} already exists for this Opportunity,Đã có Khách hàng {0} cho Cơ hội này
 Customer {0} does not match the customer of Maintenance Schedule {1},Khách hàng {0} không khớp với khách hàng của Lịch bảo trì {1}
@@ -5915,17 +5983,22 @@ Debit / Credit Note Posting Date,Ngày hạch toán phiếu ghi nợ / ghi có
 "Debit Note will update it's own outstanding amount, even if 'Return Against' is specified.","Phiếu ghi nợ sẽ cập nhật số tiền còn nợ của chính nó, ngay cả khi 'Trả lại đối với' được chỉ định."
 "Debit balance, no bills to apply it to","Số dư ghi nợ, không có hóa đơn nào để áp dụng"
 Debtors,Các khoản phải thu
+Default Advance Account,Tài khoản tạm ứng mặc định
+Default Advance Paid Account,Tài khoản mặc định trả trước
+Default Advance Received Account,Tài khoản mặc định nhận tạm ứng
 Default Billing Rate,Đơn giá lập hóa đơn mặc định
 Default Common Code {0} does not belong to Code List {1},Mã chung mặc định {0} không thuộc Danh sách mã {1}
 Default In-Transit Warehouse {0} must be a Transit ledger warehouse of Company {1},Kho trung chuyển mặc định {0} phải là kho hàng thuộc sổ cái Quá cảnh của công ty {1}
 Default Price List {0} is not applicable for {1},Bảng giá mặc định {0} không áp dụng cho {1}
 "Default Quotation Validity Days must be a whole number of days, 0 or more.","Số ngày hiệu lực báo giá mặc định phải là số ngày nguyên, từ 0 trở lên."
 Defaults to the company's Stock Adjustment Account,Mặc định là tài khoản điều chỉnh tồn kho của công ty
+Deferred Accounting Defaults,Mặc định hạch toán phân bổ
 Define Asset Category,Xác định danh mục tài sản
 Delayed By,Trễ
 "Delete Leads, Addresses and Contacts","Xóa khách hàng tiềm năng, địa chỉ và liên hệ"
 Deleted custom fields related to the dimension {0},Đã xóa các trường tùy chỉnh liên quan đến chiều {0}
 "Deletes a company's transactions, keeping its masters.","Xóa các giao dịch của một công ty, giữ lại danh mục gốc."
+Delivered Qty (in Stock UOM),SL đã giao (theo ĐVT tồn kho)
 Delivered {0},Đã giao {0}
 Delivery Note Bordered,Phiếu giao hàng (có viền)
 Delivery Note Classic,Phiếu giao hàng (cổ điển)
@@ -5937,6 +6010,7 @@ Delivery Notes are already on another Delivery Trip: {0},Các phiếu giao hàng
 Delivery Notes {0} do not belong to Company {1},Các phiếu giao hàng {0} không thuộc công ty {1}
 Delivery Performance,Hiệu suất giao hàng
 Department company cannot be changed,Không thể thay đổi công ty của bộ phận
+Depreciate based on daily pro-rata,Khấu hao theo tỷ lệ ngày
 Depreciation Entry Posting Status,Trạng thái ghi sổ bút toán khấu hao
 Depreciation Posting Date cannot be before Available-for-use Date,Ngày hạch toán khấu hao không thể trước Ngày sẵn sàng sử dụng
 Depreciation Row {0}: Depreciation Posting Date cannot be before Available-for-use Date,Dòng khấu hao {0}: Ngày hạch toán khấu hao không thể trước Ngày sẵn sàng sử dụng
@@ -5952,19 +6026,31 @@ Detailed Tax Invoice,Hóa đơn thuế chi tiết
 "Difference Account must be a Asset/Liability type account (Temporary Opening), since this Stock Entry is an Opening Entry","Tài khoản chênh lệch phải là tài khoản loại Tài sản/Nợ phải trả (Đầu kỳ tạm thời), vì Phiếu kho này là bút toán đầu kỳ"
 Difference Account {0} cannot be a Stock account,Tài khoản chênh lệch {0} không thể là tài khoản kho
 Difference between the Stock Asset accounts balance and the Stock Balance value accepted while submitting,Chênh lệch giữa số dư các tài khoản Tài sản kho và giá trị Số dư tồn kho được chấp nhận khi gửi
+Different 'Source Warehouse' and 'Target Warehouse' can be set for each row.,Mỗi dòng có thể đặt 'Kho nguồn' và 'Kho đích' khác nhau.
 Different Customer,Khách hàng khác
 Disabled Item Tax Template,Mẫu thuế mặt hàng đã tắt
+Disassembled Qty,SL đã tháo rời
+Discount Account,Tài khoản chiết khấu
+Discount Date,Ngày chiết khấu
 Discount Removed,Đã xóa giảm giá
+Discount Validity,Hiệu lực chiết khấu
+Discount Validity Based On,Hiệu lực chiết khấu tính theo
 Discount applied in the reference document currency.,Chiết khấu đã áp dụng theo tiền tệ của tài liệu tham chiếu.
 Discount must be between 0 and 100,Giảm giá phải nằm trong khoảng từ 0 đến 100
+Discounted Amount,Số tiền đã chiết khấu
 Discounts Cannot Be Combined,Không thể kết hợp các khoản chiết khấu
+Dispatch Address Details,Chi tiết địa chỉ xuất hàng
 Dispatch Attachment {0} must be a Print Format for Delivery Note,Tệp đính kèm gửi hàng {0} phải là định dạng in cho phiếu giao hàng
 Disposal date {0} cannot be before {1} date {2} of the asset.,Ngày thanh lý {0} không thể trước ngày {1} {2} của tài sản.
+Distribute Manually,Phân bổ thủ công
 Distribute equally,Chia đều
+Distributed Discount Amount,Số tiền chiết khấu đã phân bổ
 Distribution frequency,Tần suất phân bổ
+Do Not Explode,Không phân rã
 Do Not Use Batchwise Valuation,Không sử dụng định giá theo lô
 Do you want to continue?,Bạn có muốn tiếp tục không?
 Documents: {0} have deferred revenue/expense enabled for them. Cannot repost.,Tài liệu: {0} đã bật doanh thu/chi phí hoãn lại. Không thể ghi sổ lại.
+Don't Enforce Free Item Qty,Không bắt buộc SL hàng tặng
 Downtime overlaps with {0} for workstation {1},Thời gian ngừng hoạt động bị chồng lấn với {0} cho trạm làm việc {1}
 Drop Shipping Format,Mẫu giao thẳng (drop shipping)
 Due Soon,Sắp đến hạn
@@ -5994,17 +6080,23 @@ Emails customers their statements on a schedule.,Gửi email sao kê cho khách 
 Enable Auto Re-Order,Bật tự động đặt hàng lại
 Enable Automatically Create New Batch when entering Opening Stock for a batched item.,Hãy bật Tự động tạo lô mới khi nhập tồn kho đầu kỳ cho mặt hàng quản lý theo lô.
 Enable Deferred Revenue,Bật doanh thu hoãn lại
+Enable European Access,Bật truy cập châu Âu
+Enable Fuzzy Matching,Bật khớp gần đúng
 Enable Operations & Job Cards,Bật hoạt động và thẻ công việc
+Enable Provisional Accounting For Non Stock Items,Bật hạch toán tạm tính cho mặt hàng không lưu kho
 "Enable Urchin Tracking Module parameters in Quotation, Sales Order, Sales Invoice, POS Invoice, Lead,  and Delivery Note.","Bật tham số Mô-đun theo dõi Urchin trong Báo giá, Đơn bán hàng, Hóa đơn bán hàng, Hóa đơn POS, Khách hàng tiềm năng và Phiếu giao hàng."
 Enable this to block transactions where the selling price is less than the purchase or valuation rate,Bật tùy chọn này để chặn các giao dịch có giá bán thấp hơn giá mua hoặc đơn giá tồn kho
 Enable to reserve a small sample from each batch for any analysis arising ahead,Bật để giữ lại một mẫu nhỏ từ mỗi lô cho bất kỳ phân tích nào phát sinh sau này
 End Transit,Kết thúc vận chuyển
+"Enter First and Last name of Employee, based on Which Full Name will be updated. IN transactions, it will be Full Name which will be fetched.",Nhập họ và tên nhân viên; họ tên đầy đủ sẽ được tạo từ đó và dùng trong các giao dịch.
 Enter Serial Nos,Nhập số sê-ri
 Enter a valid http or https URL,Hãy nhập URL http hoặc https hợp lệ
+"Enter an Item Code, the name will be auto-filled the same as Item Code on clicking inside the Item Name field.","Nhập mã mặt hàng; khi bấm vào ô Tên mặt hàng, tên sẽ tự điền giống mã mặt hàng."
 Enter an amount above zero.,Hãy nhập số tiền lớn hơn 0.
 Enter an amount for each of the {0} periods,Nhập số tiền cho từng kỳ trong {0} kỳ
 Enter each serial no in a new line,Nhập mỗi số sê-ri trên một dòng mới
 Enter the Incoming Rate (Costing) in the {0} Item table.,Nhập đơn giá nhập (giá vốn) trong bảng mặt hàng của {0}.
+Enter the opening stock units.,Nhập số lượng tồn đầu kỳ.
 "Entered on {0}, after {1} with a later date. {2}","Được nhập vào ngày {0}, sau {1} có ngày muộn hơn. {2}"
 Entered on {0}. Changed later by: {1}.,Được nhập vào ngày {0}. Sau đó được thay đổi bởi: {1}.
 "Entered on {0}. Until the recalculation runs, the figures above are not final. It will take these into account: {1}.","Được nhập vào ngày {0}. Cho đến khi việc tính lại chạy xong, các số liệu ở trên chưa phải là cuối cùng. Việc tính lại sẽ xét đến: {1}."
@@ -6023,6 +6115,7 @@ Every task finished on time,Mọi nhiệm vụ đều hoàn thành đúng hạn
 Every unit is valued at one fixed standard cost.,Mỗi đơn vị được định giá theo một giá thành định mức cố định.
 Example: Serial No {0} reserved in {1}.,Ví dụ: Số sê-ri {0} đã được đặt trước trong {1}.
 Excess Return,Trả lại vượt mức
+Exchange Gain Or Loss,Lãi hoặc lỗ tỷ giá
 Exchange Journal Mismatch,Nhật ký chênh lệch tỷ giá không khớp
 Exchange Rate Missing,Thiếu tỷ giá hối đoái
 Exchange Rate Not Found,Không tìm thấy tỷ giá hối đoái
@@ -6035,17 +6128,23 @@ Executive Search,Săn nhân sự cấp cao
 Expected End Date cannot be before the Expected End Date of child tasks {0}.,Ngày kết thúc dự kiến không được trước ngày kết thúc dự kiến của các nhiệm vụ con {0}.
 Expected End date,Ngày kết thúc dự kiến
 Expected Start date,Ngày bắt đầu dự kiến
+Expected Time Required (In Mins),Thời gian dự kiến (phút)
 Expected Value Based On,Giá trị dự kiến dựa trên
 Expected end,Kết thúc dự kiến
 Expected hours,Số giờ dự kiến
 Expected start,Bắt đầu dự kiến
 Expense Head Changed,Đã thay đổi khoản mục chi phí
+Expiry,Hạn sử dụng
 Exploded Materials,Vật tư triển khai
+Failure Description,Mô tả lỗi
 Feedback on your quality from a customer or employee.,Phản hồi về chất lượng của bạn từ khách hàng hoặc nhân viên.
 Fetch Value From {0} is not a {1} field of the parent document,Tìm nạp giá trị từ {0} không phải là trường {1} của tài liệu gốc
 Fetch valuation rate for internal Transaction,Tìm nạp đơn giá tồn kho cho giao dịch nội bộ
 Fetching Sales Orders...,Đang tìm nạp đơn bán hàng...
+Filter on Invoice,Lọc theo hóa đơn
+Filter on Payment,Lọc theo thanh toán
 Filters for Sales Orders,Bộ lọc cho đơn bán hàng
+Final Product,Sản phẩm cuối
 Final cost,Chi phí cuối cùng
 Final cost − estimated cost,Chi phí cuối cùng − chi phí ước tính
 Final gross margin,Biên lợi nhuận gộp cuối cùng
@@ -6058,10 +6157,12 @@ Find item or BOM,Tìm mặt hàng hoặc BOM
 Finished 1 day after plan,Hoàn thành chậm 1 ngày so với kế hoạch
 Finished 1 day ahead of plan,Hoàn thành sớm 1 ngày so với kế hoạch
 Finished Good Item {0} must be a sub-contracted item,Mặt hàng thành phẩm {0} phải là mặt hàng gia công ngoài
+Finished Good Qty,SL thành phẩm
 Finished Good Quantity,Số lượng thành phẩm
 Finished Good Quantity ,Số lượng thành phẩm 
 Finished Good Quantity Exceeded,Vượt quá số lượng thành phẩm
 Finished Good {0} must be a sub-contracted item.,Thành phẩm {0} phải là mặt hàng gia công ngoài.
+Finished Goods Based Operating Cost,Chi phí vận hành theo thành phẩm
 Finished Items,Thành phẩm
 Finished on plan,Hoàn thành đúng kế hoạch
 Finished {0},Hoàn thành {0}
@@ -6076,6 +6177,7 @@ Fix Differences,Sửa chênh lệch
 Fix These Before Creating BOMs,Hãy sửa các mục này trước khi tạo BOM
 Fix These Steps,Sửa các bước này
 Fixed Deposit Number,Số sổ tiền gửi có kỳ hạn
+For Operation,Cho công đoạn
 "For Quantity ({0}) cannot be more than {1}, the qty transferred to Work Order {2} that is not yet produced.","Cho số lượng ({0}) không được nhiều hơn {1}, là số lượng đã chuyển đến lệnh sản xuất {2} nhưng chưa được sản xuất."
 For Warehouse {0} must be a non-group warehouse under {1}.,Cho kho {0} phải là kho không phải nhóm thuộc {1}.
 "For item {0}, rate must be a positive number. To Allow negative rates, enable {1} in {2}","Đối với mặt hàng {0}, đơn giá phải là số dương. Để cho phép đơn giá âm, hãy bật {1} trong {2}"
@@ -6083,11 +6185,15 @@ For the 'Apply Rule On Other' condition the field {0} is mandatory,"Đối với
 For {0} {1},Cho {0} {1}
 Force Clear Voucher,Buộc đối soát chứng từ
 "Forecast: cost to date ÷ % complete, drawn to the expected end date","Dự báo: chi phí đến nay ÷ % hoàn thành, kéo dài đến ngày kết thúc dự kiến"
+Formula Based Criteria,Tiêu chí theo công thức
 Free Carrier,Giao cho người chuyên chở
 Free Item Rate,Đơn giá hàng tặng
 Frequency to collect progress,Tần suất thu thập tiến độ
 Frequently Bought,Thường mua
 Frequently Bought HTML,HTML mặt hàng mua thường xuyên
+From Delivery Date,Từ ngày giao hàng
+From Payment Date,Từ ngày thanh toán
+From Reference Date,Từ ngày tham chiếu
 From UOM and To UOM must be different.,Từ đơn vị tính và Đến đơn vị tính phải khác nhau.
 From fiscal year,Từ năm tài chính
 From time,Từ giờ
@@ -6098,7 +6204,13 @@ Full and Final Statement,Quyết toán thôi việc
 Fully Billed,Đã lập hóa đơn đầy đủ
 G - H,G - H
 GL Balance (Account Currency),Số dư GL (tiền tệ tài khoản)
+GL Entry Processing Status,Trạng thái xử lý bút toán sổ cái
+Gain/Loss already booked,Lãi/lỗ đã ghi nhận
+Gain/Loss from Revaluation,Lãi/lỗ do đánh giá lại
 General Ledger Standard,Sổ cái tổng hợp (chuẩn)
+Get Finished Goods for Manufacture,Lấy thành phẩm cần sản xuất
+Get Outstanding Orders,Lấy các đơn còn nợ
+Get Raw Materials Cost from Consumption Entry,Lấy chi phí nguyên vật liệu từ phiếu tiêu hao
 Get Sub Assembly Items,Lấy bán thành phẩm
 Google Maps directions request failed,Yêu cầu chỉ đường Google Maps thất bại
 Grant Commission,Tính hoa hồng
@@ -6110,8 +6222,13 @@ Groups assets that share accounts and depreciation rules.,Nhóm các tài sản 
 "Groups items, for pricing, defaults and reporting.","Nhóm mặt hàng, dùng cho định giá, giá trị mặc định và báo cáo."
 "Groups suppliers, for terms and reporting.","Nhóm nhà cung cấp, dùng cho điều khoản và báo cáo."
 Has Certificate ,Có Chứng chỉ 
+Has Corrective Cost,Có chi phí khắc phục
+Has Item Scanned,Đã quét mặt hàng
+Has Unit Price Items,Có mặt hàng tính theo đơn giá
+"Here, you can select a senior of this Employee. Based on this, Organization Chart will be populated.",Chọn cấp trên của nhân viên. Sơ đồ tổ chức được dựng theo thông tin này.
 Hidden by your permissions: {0}.,Bị ẩn do quyền của bạn: {0}.
 Hide calculation,Ẩn cách tính
+Hide timesheets,Ẩn bảng chấm giờ
 Hours Logged,Số giờ đã ghi nhận
 Hours logged,Số giờ đã ghi nhận
 Hours on submitted timesheets,Số giờ trên bảng chấm công đã gửi
@@ -6144,6 +6261,8 @@ How urgent an issue is.,Mức độ khẩn cấp của một vấn đề.
 How was this calculated?,Giá trị này được tính như thế nào?
 "How we got here, newest first","Diễn biến đến hiện tại, mới nhất trước"
 IRS 1099 Form,Mẫu IRS 1099
+Idle,Đang rảnh
+"If checked, Stock will be reserved on <b>Submit</b>","Nếu chọn, hàng tồn kho sẽ được giữ khi <b>Gửi duyệt</b>"
 "If checked, the rejected quantity is billed anywhere in the purchase cycle.","Nếu được chọn, số lượng bị loại sẽ được lập hóa đơn ở bất kỳ giai đoạn nào trong chu kỳ mua hàng."
 "If enabled, a weekly job checks the stock ledger entries of the current fiscal year. For each item and warehouse with an incorrect entry, it creates a Repost Item Valuation from that entry.","Nếu bật, một công việc hàng tuần sẽ kiểm tra các phiếu sổ tồn kho của năm tài chính hiện tại. Với mỗi mặt hàng và kho hàng có phiếu không đúng, công việc này sẽ tạo một tái định giá mặt hàng từ phiếu đó."
 "If enabled, formula for <b>Qty to Order</b>: <br>
@@ -6159,6 +6278,7 @@ Số lượng yêu cầu (BOM) - <a href=""https://docs.frappe.io/erpnext/user/m
 "If enabled, the system will allow negative stock entries for this batch, overriding the 'Allow negative stock for Batch' setting in Stock Settings. This may lead to incorrect valuation rates, so it is recommended to avoid using this option.","Nếu được bật, hệ thống sẽ cho phép các bút toán tồn kho âm đối với lô này, ghi đè thiết lập 'Cho phép tồn kho âm cho Lô' trong Cài đặt tồn kho. Điều này có thể dẫn đến đơn giá tồn kho không chính xác, vì vậy nên tránh sử dụng tùy chọn này."
 "If rate is zero then item will be treated as ""Free Item""","Nếu đơn giá bằng không thì mặt hàng sẽ được coi là ""Mặt hàng miễn phí"""
 "If there is no assigned timeslot, then communication will be handled by this group","Nếu không có khung giờ được phân công, giao tiếp sẽ do nhóm này xử lý"
+"If you are maintaining stock of this Item in your Inventory, ERPNext will make a stock ledger entry for each transaction of this item.","Nếu mặt hàng này được quản lý tồn kho, hệ thống sẽ ghi sổ kho cho mỗi giao dịch của mặt hàng."
 "If you want auto pick batch bundle, then kindly set Batch Number Series in Item {0}","Nếu bạn muốn tự động chọn gói lô, vui lòng đặt chuỗi số lô trong mặt hàng {0}"
 "If you want auto pick serial bundle, then kindly set Serial No Series in Item {0}","Nếu bạn muốn tự động chọn gói sê-ri, vui lòng đặt chuỗi số sê-ri trong mặt hàng {0}"
 "If you want auto pick serial/batch bundle, then kindly enable 'Auto Create Serial and Batch Bundle' in Stock Settings.","Nếu bạn muốn tự động chọn gói sê-ri/lô, vui lòng bật 'Tự động tạo gói sê-ri và lô' trong Cài đặt tồn kho."
@@ -6168,6 +6288,7 @@ In,Nhập,Valuation Rate Breakdown
 In BOM,Trong BOM
 In Value,Giá trị nhập
 In mins,Tính bằng phút
+"In this section, you can define Company-wide transaction-related defaults for this Item. Eg. Default Warehouse, Default Price List, Supplier, etc.","Tại đây bạn đặt các giá trị mặc định khi giao dịch mặt hàng này trong toàn công ty, ví dụ kho mặc định, bảng giá mặc định, nhà cung cấp..."
 Include Disabled,Bao gồm mục đã vô hiệu hóa
 Include Existing BOM,Bao gồm BOM hiện có
 Include Item in Manufacturing,Đưa mặt hàng vào sản xuất
@@ -6176,12 +6297,14 @@ Income Account is required to collect dunning fees or interest.,Cần có Tài k
 Incoming Rate (Costing),Đơn giá nhập (giá vốn)
 Incorrect Check in (group) Warehouse for Reorder,Kiểm tra đặt hàng lại tại kho (nhóm) không đúng
 Incorrect Stock Entry,Bút toán tồn kho không đúng
+Increase In Asset Life(Months),Tăng thời gian sử dụng tài sản (tháng)
 Increment must be greater than 0,Bước tăng phải lớn hơn 0
 "Indentation level: 0 = Main heading, 1 = Sub-category, 2 = Individual accounts, etc.","Mức thụt lề: 0 = Tiêu đề chính, 1 = Danh mục phụ, 2 = Từng tài khoản riêng lẻ, v.v."
 Individual GL Entry cannot be cancelled.,Không thể hủy riêng lẻ từng bút toán GL.
 Individual Stock Ledger Entry cannot be cancelled.,Không thể hủy riêng lẻ từng bút toán sổ kho.
 Inside a used assembly,Nằm trong một cụm lắp ráp đã dùng
 Inter Company Purchase Invoice,Hóa đơn mua hàng liên công ty
+Inter Transfer Reference,Tham chiếu chuyển nội bộ
 Internal Purchase Invoice,Hóa đơn mua hàng nội bộ
 Introduction to Assets,Giới thiệu về tài sản
 Introduction to CRM,Giới thiệu về CRM
@@ -6219,17 +6342,26 @@ Invalid video URL,URL video không hợp lệ
 Inventory Dimension Negative Stock,Tồn kho âm theo chiều tồn kho
 Inventory Dimension {0} cannot be deleted as stock transactions exist against it,Không thể xóa chiều hàng tồn kho {0} vì đã có giao dịch tồn kho liên quan
 "Inventory, Warehouses, Analysis, and more.","Tồn kho, kho hàng, phân tích và nhiều hơn nữa."
+Invoice Limit,Giới hạn số hóa đơn
 Invoiced Amount (Excl. Tax),Số tiền đã xuất hóa đơn (chưa gồm thuế)
 Invoiced and paid each month,Đã xuất hóa đơn và đã thanh toán mỗi tháng
 Invoices {0} of this POS session are not in this POS Closing Entry. Create the POS Closing Entry again to include them.,Các hóa đơn {0} của phiên POS này không có trong Mục đóng POS này. Hãy tạo lại Mục đóng POS để bao gồm các hóa đơn đó.
 Invoices · {0},Hóa đơn · {0}
 Inward Order Summary,Tóm tắt đơn nhận gia công
 Is Account Payable,Là Tài khoản Phải trả
+Is Alternative,Là hàng thay thế
 Is Assembly,Là cụm lắp ráp
+Is Corrective Job Card,Là thẻ công việc khắc phục
+Is Exchange Gain / Loss?,Là lãi / lỗ tỷ giá?
+Is Finished Item,Là thành phẩm
+Is Fully Depreciated,Đã khấu hao hết
 Is Old Subcontracting Flow,Quy trình gia công cũ
 Is Rate of Depreciation Entered,Đã nhập tỷ lệ khấu hao
+Is Recursive,Lặp lại
+Is Stock Item,Là hàng lưu kho
 Is Subcontracted,Gia công ngoài
 Is Subcontracted Item,Là mặt hàng gia công ngoài
+Is Tax Withholding Account,Là tài khoản khấu trừ thuế
 Issued,Đã xuất kho,Material Request
 Issued Items Against Work Order,Các mặt hàng đã xuất cho Lệnh sản xuất
 Issued {0},Đã xuất {0}
@@ -6285,7 +6417,9 @@ Its batches share one value per unit.,Các lô của mặt hàng này dùng chun
 Its difference on {0} is not before the adjustment date.,Chênh lệch của mục này vào ngày {0} không nằm trước ngày điều chỉnh.
 Its stock qty and value are already right on this date.,Số lượng và giá trị tồn kho của mục này đã đúng vào ngày này.
 "Its stock should be negative on this date, which cannot be counted in.","Tồn kho của mục này lẽ ra phải âm vào ngày này, nên không thể kiểm đếm vào."
+Job Card Operation,Công đoạn của thẻ công việc
 Job Card Required,Cần có thẻ công việc
+Job Card Scheduled Time,Thời gian kế hoạch của thẻ công việc
 Job Card {0} has more components returned than transferred. Cancel its return entries first.,Thẻ công việc {0} có số thành phần trả lại nhiều hơn số đã chuyển. Hãy hủy các phiếu trả lại của thẻ này trước.
 "Job Card {0} has no completed quantity yet. Click Start Job when the work begins, then click Complete Job and enter the quantity made. After that you can submit it.","Thẻ công việc {0} chưa có số lượng hoàn thành. Khi bắt đầu làm, hãy bấm Bắt đầu công việc, rồi bấm Hoàn thành công việc và nhập số lượng đã sản xuất. Sau đó bạn có thể gửi thẻ."
 Job Card {0} is already paused.,Thẻ công việc {0} đã được tạm dừng.
@@ -6296,6 +6430,7 @@ Job Card {0} is not paused.,Thẻ công việc {0} chưa được tạm dừng.
 Job Card {0} is paused. Resume it instead.,"Thẻ công việc {0} đang bị tạm dừng. Thay vào đó, hãy tiếp tục thẻ này."
 "Job Card {0} still has a running time log. Set its To Time, then resume.","Thẻ công việc {0} vẫn còn một nhật ký thời gian đang chạy. Hãy đặt Đến giờ cho nhật ký đó, rồi tiếp tục."
 "Job Card {0}: Completed Qty and Process Loss of operation {1} add up to {2}, but the previous operation {3} completed only {4}. Reduce {5} to {6}.","Thẻ công việc {0}: Số lượng hoàn thành và tổn thất quy trình của hoạt động {1} cộng lại là {2}, nhưng hoạt động trước đó {3} chỉ hoàn thành {4}. Hãy giảm {5} xuống {6}."
+Job Cards,Thẻ công việc
 Job Not Done Yet,Công việc chưa xong
 Job Worker,Bên gia công
 Job Worker Address,Địa chỉ bên gia công
@@ -6315,6 +6450,7 @@ Landed Cost Id,Mã chi phí phân bổ
 Landed Cost Report,Báo cáo chi phí phân bổ
 Landed Cost Vendor Invoice,Hóa đơn nhà cung cấp của chi phí phân bổ
 Last Ordered,Đặt hàng gần nhất
+Last Scanned Warehouse,Kho quét gần nhất
 Last Step,Bước cuối cùng
 Last YouTube Update,Lần cập nhật YouTube gần nhất
 "Last in, first out. The newest lot is used first.","Nhập sau, xuất trước. Đợt nhập mới nhất được dùng trước."
@@ -6400,18 +6536,21 @@ Map an item to these parts: {0},Hãy ánh xạ một mặt hàng cho các linh k
 Map the finished good to an item.,Hãy ánh xạ thành phẩm tới một mặt hàng.
 Mapping Subcontracting Inward Order ...,Đang ánh xạ Đơn nhận gia công ...
 Mapping Subcontracting Order ...,Đang ánh xạ Đơn gia công ...
+Margin View,Xem lợi nhuận gộp
 Matched On,Khớp theo
 Matches payments to invoices in the background.,Đối chiếu các khoản thanh toán với hóa đơn ở chế độ nền.
 Matching parts to items...,Đang khớp linh kiện với mặt hàng...
 Material Request {0} is stopped,Yêu cầu mua hàng {0} đã bị dừng
 Material request,Yêu cầu mua hàng
 Materials row #{0},Hàng vật tư #{0}
+Max Qty (As Per Stock UOM),SL tối đa (theo ĐVT tồn kho)
 Merge rows with the same account head in the ledger for Journal Entries and Payment Entries only.,"Gộp các hàng có cùng tài khoản trong sổ cái, chỉ áp dụng cho Bút toán nhật ký và Bút toán thanh toán."
 Merge similar Account Heads,Hợp nhất các tài khoản tương tự
 "Merging is only possible if following properties are same in both records. Is Group, Root Type, Company, Account Currency and, for ledger accounts, Account Type","Chỉ có thể hợp nhất khi các thuộc tính sau giống nhau ở cả hai bản ghi: Là nhóm, Loại gốc, Công ty, Tiền tệ tài khoản và, với tài khoản sổ cái, Loại tài khoản"
 Message (if any),Tin nhắn (nếu có)
 "Method '{0}' must be registered in the {1} hook, whitelisted and permit GET requests.","Phương thức '{0}' phải được đăng ký trong hook {1}, nằm trong danh sách cho phép và chấp nhận yêu cầu GET."
 Method {0} is not registered in the {1} hook,Phương thức {0} chưa được đăng ký trong hook {1}
+Min Qty (As Per Stock UOM),SL tối thiểu (theo ĐVT tồn kho)
 Minimum Lead Age (Days),Số ngày tối thiểu kể từ khi tạo khách hàng tiềm năng
 Missing Account Types,Thiếu loại tài khoản
 Missing Design Name,Thiếu tên thiết kế
@@ -6420,6 +6559,7 @@ Missing Invoices,Thiếu hóa đơn
 Missing POS Fields,Thiếu trường POS
 Missing Part,Thiếu linh kiện
 Missing Party,Thiếu đối tác
+Mode Of Payment,Hình thức thanh toán
 Mode of Payment {0} is disabled.,Hình thức thanh toán {0} bị vô hiệu hóa.
 Mode of Payment {0} is not allowed in POS Profile {1}.,Hình thức thanh toán {0} không được phép trong Hồ sơ POS {1}.
 "Money you received or paid, matched against invoices.","Tiền bạn đã nhận hoặc đã trả, được đối chiếu với các hóa đơn."
@@ -6475,6 +6615,8 @@ No items are available in the sales order {0} for production,Không có mặt h�
 No ledger entries for this project in {0},Không có bút toán sổ cái nào cho dự án này trong {0}
 No limits set. Every item can be bought from this supplier.,Chưa đặt giới hạn. Có thể mua mọi mặt hàng từ nhà cung cấp này.
 No limits set. Every item can be sold to this customer.,Chưa đặt giới hạn. Mọi mặt hàng đều có thể bán cho khách hàng này.
+No of Months (Expense),Số tháng (chi phí)
+No of Months (Revenue),Số tháng (doanh thu)
 No open Sales Orders found for this Sales Forecast's items. Use {0} to see the forecasted demand.,Không tìm thấy đơn bán hàng đang mở cho các mặt hàng của dự báo bán hàng này. Hãy dùng {0} để xem nhu cầu dự báo.
 No open tasks,Không có nhiệm vụ đang mở
 No operations in this BOM,Không có công đoạn nào trong BOM này
@@ -6508,6 +6650,7 @@ Not permitted to query these fields in Terms and Conditions,Không được phé
 Not permitted to read BOM {0},Không có quyền đọc BOM {0}
 Not permitted to view Contact {0},Không được phép xem liên hệ {0}
 "Note: If you want to use the finished good {0} as a raw material, then enable the 'Do Not Explode' checkbox in the Items table against the same raw material.","Lưu ý: Nếu bạn muốn sử dụng thành phẩm {0} như một nguyên liệu thô, hãy bật hộp kiểm 'Không phân rã' trong bảng Mặt hàng đối với cùng nguyên liệu thô."
+Notes HTML,HTML ghi chú
 Notes: ,Ghi chú: 
 Nothing billed or spent yet,Chưa lập hóa đơn hoặc chi tiêu gì
 Nothing billed yet,Chưa lập hóa đơn
@@ -6526,7 +6669,9 @@ Now {0} worth {1},Hiện có {0} trị giá {1}
 Number of days after the invoice due date before canceling the subscription or marking it as unpaid,Số ngày sau ngày đến hạn của hóa đơn trước khi hủy đăng ký hoặc đánh dấu là chưa thanh toán
 Number of periods must be greater than zero,Số kỳ phải lớn hơn 0
 Number of {0}s,Số lượng {0}
+Numeric Inspection,Kiểm tra định lượng
 Numeric Values cannot be changed for Attribute {0} as it is used in variants,Không thể thay đổi giá trị số cho thuộc tính {0} vì thuộc tính này đang dùng ở các biến thể
+Offsetting Account,Tài khoản đối ứng
 Older entries are not shown. The explanation picks up from here.,Các phiếu cũ hơn không được hiển thị. Phần giải thích bắt đầu từ đây.
 Oldest {0},Cũ nhất {0}
 On Hand,Tồn hiện có
@@ -6539,6 +6684,7 @@ On track,Đúng tiến độ
 "On {0}, {1} holds {2} worth {3}, so each unit is valued at {4}.","Vào ngày {0}, {1} có {2} trị giá {3}, nên mỗi đơn vị được định giá {4}."
 "On {0}, {1} holds {2} worth {3}.","Vào ngày {0}, {1} có {2} trị giá {3}."
 One amount for all these years,Một số tiền cho tất cả các năm này
+Only Include Allocated Payments,Chỉ tính các khoản thanh toán đã phân bổ
 "Only a POS Closing Entry that is Failed, or Queued with no running job, can be retried","Chỉ có thể thử lại mục đóng POS ở trạng thái Thất bại, hoặc Đang xếp hàng mà không có công việc nào đang chạy"
 Only a POS Closing Entry with status Failed can be retried,Chỉ có thể thử lại Mục đóng POS có trạng thái Thất bại
 Only a submitted Delivery Note can be closed or reopened,Chỉ phiếu giao hàng đã gửi mới có thể đóng hoặc mở lại
@@ -6559,6 +6705,7 @@ Only system users can fetch exchange rates from an external provider.,Chỉ ngư
 Only the owning company field may be used for {0},Chỉ có thể dùng trường công ty sở hữu cho {0}
 Only {0} Loyalty Points of Customer {1} are free. The other points are used in open Shopping Cart orders.,Chỉ còn {0} Điểm trung thành của Khách hàng {1} chưa dùng. Số điểm còn lại đang được dùng trong các đơn hàng Giỏ hàng đang mở.
 Only {0} {1} of {2} is pending to request in Job Card {3}.,Chỉ còn {0} {1} trong tổng {2} đang chờ yêu cầu trong thẻ công việc {3}.
+Open Activities HTML,HTML hoạt động đang mở
 Open BOM,Mở BOM
 Open Costing,Mở tính giá thành
 Open Supplier Quotations,Báo giá nhà cung cấp đang mở
@@ -6574,8 +6721,10 @@ Opening Invoice Creation In Progress,Đang tạo hóa đơn đầu kỳ
 Opening Invoice Creation Tool Item,Mục công cụ tạo hóa đơn đầu kỳ
 Opening Invoice Tool,Công cụ hóa đơn đầu kỳ
 "Opening Invoice has rounding adjustment of {0}.<br><br> '{1}' account is required to post these values. Please set it in Company: {2}.<br><br> Or, '{3}' can be enabled to not post any rounding adjustment.","Hóa đơn đầu kỳ có điều chỉnh làm tròn {0}.<br><br> Tài khoản '{1}' được yêu cầu để ghi sổ các giá trị này. Vui lòng đặt nó trong Công ty: {2}.<br><br> Hoặc, có thể bật '{3}' để không ghi sổ bất kỳ điều chỉnh làm tròn nào."
+Opening Number of Booked Depreciations,Số kỳ khấu hao đã ghi nhận đầu kỳ
 Opening Stock reconciliation created with zero valuation rate: {0},Đã tạo đối chiếu tồn kho đầu kỳ với đơn giá tồn kho bằng 0: {0}
 Opens a POS shift with the cash in the drawer.,Mở một ca POS với số tiền mặt trong ngăn kéo.
+Operating Cost Per BOM Quantity,Chi phí vận hành theo SL BOM
 Operation Name,Tên hoạt động
 Operation Time (Minutes),Thời gian hoạt động (phút)
 Operation of the routing that uses this material.,Hoạt động của định tuyến sử dụng vật tư này.
@@ -6583,8 +6732,10 @@ Operation of the routing that uses this material.,Hoạt động của định t
 Operations Not Enabled,Chưa bật hoạt động
 Operations completed on your work orders each quarter.,Các hoạt động đã hoàn thành trên lệnh sản xuất của bạn theo từng quý.
 Operations row #{0},Hàng hoạt động #{0}
+Opportunity Amount (Company Currency),Giá trị cơ hội (tiền công ty)
 Opportunity From must be one of {0},Cơ hội từ phải là một trong {0}
 Opportunity {0} is already for a Customer,Cơ hội {0} đã thuộc về một Khách hàng
+Order No,Số đơn
 Order lines received by their due date,Dòng đơn hàng được nhận đúng ngày đến hạn
 "Ordered once, on {0}","Đã đặt hàng một lần, vào {0}"
 "Ordered {0} times, last on {1}","Đã đặt hàng {0} lần, lần cuối vào {1}"
@@ -6601,11 +6752,13 @@ Output Qty,SL đầu ra
 Output Quantity,Số lượng đầu ra
 Output of Operation ID,Đầu ra của ID hoạt động
 Output of {0},Đầu ra của {0}
+Outstanding (Company Currency),Còn nợ (tiền công ty)
 Over budget,Vượt ngân sách
 Over budget to date,Vượt ngân sách tính đến nay
 Over by,Vượt
 Over estimate,Vượt ước tính
 Overdue Deliveries,Giao hàng quá hạn
+Overdue Payment,Khoản thanh toán quá hạn
 Overdue Sales Invoices,Hóa đơn bán hàng quá hạn
 Overdue {0} · {1}% of unpaid bills,Quá hạn {0} · {1}% hóa đơn chưa thanh toán
 "Overdue, blocked, unassigned, or due in the next {0} days","Quá hạn, bị chặn, chưa giao hoặc đến hạn trong {0} ngày tới"
@@ -6617,7 +6770,12 @@ POS Invoice Bordered,Hóa đơn POS (có viền)
 POS Invoice Classic,Hóa đơn POS (cổ điển)
 POS Invoice Modern,Hóa đơn POS (hiện đại)
 POS Invoice Modern with Images,"Hóa đơn POS (hiện đại, có hình ảnh)"
+Packaging Slip From Delivery Note,Phiếu đóng gói từ phiếu giao hàng
+Packed Qty,SL đã đóng gói
 Packing Slip cannot be cancelled as Delivery Note {0} is already submitted.,Không thể hủy phiếu đóng gói vì phiếu giao hàng {0} đã được gửi.
+Paid Amount After Tax (Company Currency),Số tiền chi sau thuế (tiền công ty)
+Paid From Account Type,Loại tài khoản chi
+Paid To Account Type,Loại tài khoản nhận
 Paid {0} of {1} invoiced · {2}%,Đã thanh toán {0} trên {1} đã xuất hóa đơn · {2}%
 Parent Cost Center must belong to the same Company,Trung tâm chi phí gốc phải thuộc cùng Công ty
 Parent Department must be a group,Bộ phận cấp trên phải là nhóm
@@ -6639,20 +6797,29 @@ Partially Billed,Đã lập hóa đơn một phần,Delivery Note
 Partially Billed,Đã lập hóa đơn một phần,Timesheet
 Partly Billed,Đã lập hóa đơn một phần
 Partly Billed,Đã lập hóa đơn một phần,Purchase Receipt
+Partly Paid,Đã thanh toán một phần
+Partly Paid and Discounted,Đã thanh toán một phần và chiết khấu
 Parts,Linh kiện
 Parts Not Used in Any BOM,Linh kiện không dùng trong BOM nào
 Parts Without an Item,Linh kiện chưa có mặt hàng
 Parts from the submitted design file cannot be removed: {0},Không thể xóa các linh kiện từ tập tin thiết kế đã gửi: {0}
 Parts used directly,Linh kiện dùng trực tiếp
 Parts {0} and {1} in the same assembly are mapped to item {2}.,Các linh kiện {0} và {1} trong cùng cụm lắp ráp được ánh xạ tới mặt hàng {2}.
+Party Item Code,Mã mặt hàng của đối tác
+Party Not Required,Không cần đối tượng
 Party Specific Items HTML,HTML mặt hàng riêng của đối tác
 Party Type {0} is not valid for {1} {2},Loại đối tác {0} không hợp lệ cho {1} {2}
 Payables Ageing,Tuổi nợ các khoản phải trả
+Payment Amount (Company Currency),Số tiền thanh toán (tiền công ty)
 Payment Details,Chi tiết thanh toán
 Payment Ledger Balance (Account Currency),Số dư sổ thanh toán (tiền tệ tài khoản)
+Payment Limit,Giới hạn số thanh toán
 Payment Receipt Voucher,Chứng từ thu tiền
+Payment Reconciliation Allocation,Phân bổ đối trừ thanh toán
+Payment Request Outstanding,Còn nợ theo yêu cầu thanh toán
 Payment Term Discount,Chiết khấu theo điều khoản thanh toán
 Payment Term Discounts Calculated,Đã tính chiết khấu theo điều khoản thanh toán
+Payment Term Outstanding,Còn nợ theo điều khoản thanh toán
 Payment Terms Status for Sales Order,Tình trạng điều khoản thanh toán cho đơn bán hàng
 Payment amount must be greater than 0.,Số tiền thanh toán phải lớn hơn 0.
 Payments Made,Thanh toán đã chi
@@ -6670,6 +6837,7 @@ Period Closing Voucher {0} has already been processed,Chứng từ đóng kỳ {
 Period Closing Voucher {0} must be submitted before processing,Chứng từ đóng kỳ {0} phải được gửi trước khi xử lý
 Periodic Accounting Entry is not allowed for company {0} with perpetual inventory enabled,Bút toán kế toán định kỳ không được phép cho công ty {0} đang bật kê khai thường xuyên hàng tồn kho
 Phantom,Ảo
+Pick Serial / Batch,Chọn sê-ri / lô
 Pick Serial / Batch No,Chọn số sê-ri / số lô
 Pick a BOM to copy its raw materials into this step. Leave it empty to add the raw materials yourself with Add Raw Materials.,Chọn một BOM để sao chép nguyên liệu thô của nó vào bước này. Để trống nếu bạn muốn tự thêm nguyên liệu thô bằng Thêm nguyên liệu thô.
 Pick a BOM to see every level of it.,Chọn một BOM để xem mọi cấp của nó.
@@ -6686,6 +6854,7 @@ Planned visits to service what a customer bought.,Các lượt ghé thăm theo k
 Planned vs Completed,Kế hoạch so với hoàn thành
 Planned {0},Kế hoạch {0}
 Plans the work orders and materials needed for your demand.,Lập kế hoạch lệnh sản xuất và vật tư cần cho nhu cầu của bạn.
+Plant Floor,Mặt bằng xưởng
 Please add a Temporary Opening account in Chart of Accounts,Vui lòng thêm tài khoản Mở đầu tạm thời trong Hệ thống tài khoản
 Please add accounts for the following Account Types: {0},Vui lòng thêm tài khoản cho các Loại tài khoản sau: {0}
 Please attach a CSV file to rename,Vui lòng đính kèm tập tin CSV để đổi tên
@@ -6717,6 +6886,7 @@ Please set a default Asset Shift Factor to use shift based depreciation.,Vui lò
 Please set {0} in Company {1},Vui lòng thiết lập {0} trong Công ty {1}
 Point Of Sale,Điểm bán hàng
 Points a customer earned or spent under a loyalty program.,Điểm mà khách hàng đã tích lũy hoặc đã dùng trong một chương trình khách hàng thân thiết.
+Portal User,Người dùng cổng khách hàng
 Post a journal entry,Ghi sổ bút toán nhật ký
 Post this entry after the revaluation on {0}.,Hãy ghi sổ phiếu này sau lần đánh giá lại vào ngày {0}.
 Posting Date,Ngày hạch toán
@@ -6727,6 +6897,7 @@ Posting Date will change to today's date as Edit Posting Date and Time is unchec
 Posting Datetime,Ngày giờ hạch toán
 "Posting date and time must be on the same day as, and at or after, the start of POS Opening Entry {0}: {1}.","Ngày và giờ hạch toán phải cùng ngày với, và bằng hoặc sau thời điểm bắt đầu của Mục mở POS {0}: {1}."
 Pre Sales,Tiền bán hàng
+Preview Required Materials,Xem trước nguyên vật liệu cần dùng
 Previous Depreciation Schedule,Lịch khấu hao trước đó
 Previous Quantity,Số lượng trước đó
 Previous Revision,Phiên bản trước
@@ -6749,6 +6920,8 @@ Process Loss Percentage cannot be greater than 100,Tỷ lệ hao hụt quy trìn
 Process Loss Report,Báo cáo hao hụt quy trình
 Process Period Closing Voucher must be submitted before processing,Xử lý chứng từ đóng kỳ phải được gửi trước khi xử lý
 Produce Item per Operation,Sản xuất mặt hàng theo từng hoạt động
+Production Plan Qty,SL kế hoạch sản xuất
+Production Plan Sub Assembly Item,Bán thành phẩm trong kế hoạch sản xuất
 Production Plan {0} is {1},Kế hoạch sản xuất {0} đang ở trạng thái {1}
 Production Planning,Lập kế hoạch sản xuất
 "Products, Purchases, Analysis, and more.","Sản phẩm, mua hàng, phân tích và nhiều hơn nữa."
@@ -6769,6 +6942,7 @@ Prospect {0} already exists,Khách hàng triển vọng {0} đã tồn tại
 Prospect {0} is already converted to Customer {1},Khách hàng triển vọng {0} đã được chuyển thành Khách hàng {1}
 Prospect {0} is already converted to a Customer,Khách hàng triển vọng {0} đã được chuyển thành Khách hàng
 Prospects Engaged But Not Converted,Khách hàng triển vọng đã tiếp cận nhưng chưa chuyển đổi
+Provisional Expense Account,Tài khoản chi phí tạm tính
 Purchase Auditing Voucher,Chứng từ kiểm toán mua hàng
 Purchase Invoice Bordered,Hóa đơn mua hàng (có viền)
 Purchase Invoice Classic,Hóa đơn mua hàng (cổ điển)
@@ -6798,8 +6972,15 @@ Purchases vs Payments,Mua hàng so với thanh toán
 Putaway Rule,Quy tắc xếp hàng vào kho
 Putaway Rule already exists for Item {0} in Warehouse {1}.,Quy tắc xếp hàng vào kho đã tồn tại cho Mặt hàng {0} trong Kho {1}.
 Qty ,Số lượng 
+Qty (Company),SL (công ty)
+Qty (Warehouse),SL (kho)
+Qty In Stock,SL tồn kho
+Qty To Produce,SL cần sản xuất
+Qty and Rate,Số lượng và đơn giá
+Qty as Per Stock UOM,SL theo ĐVT tồn kho
 Qty for which recursion isn't applicable.,Số lượng không áp dụng đệ quy.
 Qty in BOM,SL trong BOM
+Qty in Stock UOM,SL theo ĐVT tồn kho
 Qty to Bill,Số lượng cần lập hóa đơn
 Qty to Build,Số lượng cần sản xuất
 Qty to Produce ({0}),SL cần sản xuất ({0})
@@ -6819,6 +7000,7 @@ Quotation Modern with Images,"Báo giá (hiện đại, có hình ảnh)"
 Raise money against unpaid sales invoices.,Huy động vốn dựa trên các hóa đơn bán hàng chưa thanh toán.
 Rate must be at least 0 and less than 100,Tỷ lệ phải từ 0 trở lên và nhỏ hơn 100
 Rate of '{}' items cannot be changed,Không thể thay đổi đơn giá của các mặt hàng '{}'
+Rate of Stock UOM,Đơn giá theo ĐVT tồn kho
 Rates a supplier over time on criteria you choose.,Đánh giá nhà cung cấp theo thời gian dựa trên các tiêu chí bạn chọn.
 "Rates and thresholds for tax withheld on payments, like TDS.","Thuế suất và ngưỡng cho thuế khấu trừ trên các khoản thanh toán, như TDS."
 Raw Material Cost Per Qty,Chi phí nguyên liệu thô trên mỗi đơn vị số lượng
@@ -6836,16 +7018,22 @@ Recalculated,Đã tính lại
 Recalculates stock values after a backdated change.,Tính lại giá trị tồn kho sau một thay đổi có ngày lùi về trước.
 Recalculating those entries failed.,Việc tính lại các phiếu đó đã thất bại.
 Receipt Document Type {0} is not supported,Không hỗ trợ loại chứng từ nhận {0}
+Received Amount After Tax (Company Currency),Số tiền nhận sau thuế (tiền công ty)
+Received Qty in Stock UOM,SL đã nhận theo ĐVT tồn kho
 Received late,Nhận trễ
 Received {0},Đã nhận {0}
 Received {0} at {1}.,Đã nhận {0} với giá {1}.
 Received {0} back against {1},Đã nhận lại {0} theo {1}
 Received {0} back against {1} at {2}.,Đã nhận lại {0} theo {1} với giá {2}.
+Reconcile All Serial Nos / Batches,Kiểm kê toàn bộ số sê-ri / lô
+Reconcile Effect On,Ngày ghi nhận đối trừ
+Reconcile on Advance Payment Date,Đối trừ vào ngày thanh toán trước
 Reconcile with 1 unpaid bill,Đối soát với 1 hóa đơn chưa thanh toán
 Reconcile with {0} unpaid bills,Đối soát với {0} hóa đơn chưa thanh toán
 Record Output,Ghi nhận đầu ra
 Recoverable Standard Rated expenses should not be set when Reverse Charge Applicable is Y,Không nên đặt chi phí chịu thuế suất tiêu chuẩn có thể thu hồi khi Áp dụng thuế đảo ngược là Y
 Recovered before cancelling,Đã thu hồi trước khi hủy
+Recurse Every (As Per Transaction UOM),Lặp lại mỗi (theo ĐVT giao dịch)
 References to Sales Orders are Incomplete,Tham chiếu đến các Đơn bán hàng chưa đầy đủ
 Rejected Qty,Số lượng bị loại
 Rejected Quantity,Số lượng bị loại
@@ -6898,10 +7086,12 @@ Request for Quotation Classic,Yêu cầu báo giá (cổ điển)
 Request for Quotation Modern,Yêu cầu báo giá (hiện đại)
 Request for Quotation Modern with Images,"Yêu cầu báo giá (hiện đại, có hình ảnh)"
 Requires approval for transactions above a limit.,Yêu cầu phê duyệt cho các giao dịch vượt quá giới hạn.
+Reserve Stock,Giữ hàng tồn kho
 Reserved Qty for Subcontract,Số lượng dự trữ cho gia công
 Reserved Quantity for Production Plan,Số lượng dự trữ cho kế hoạch sản xuất
 Reserved Quantity for Subcontracting,Số lượng dự trữ cho gia công
 Restates foreign currency balances at today's exchange rate.,Đánh giá lại số dư nguyên tệ theo tỷ giá hối đoái hôm nay.
+Return Against,Trả lại cho chứng từ
 Return Against Packed Item,Trả lại cho chứng từ của mặt hàng đóng gói
 Return Issued,Đã xuất trả
 Return Issued,Đã trả hàng,Delivery Note
@@ -6911,9 +7101,11 @@ Return Qty from Rejected Warehouse,SL trả lại từ kho hàng bị loại
 Return Warehouse,Kho hàng trả lại
 Return quantity {0} is more than the quantity {1} transferred against Job Card {2}.,Số lượng trả lại {0} nhiều hơn số lượng {1} đã chuyển theo thẻ công việc {2}.
 Returned Qty ,Số lượng trả lại 
+Returned Qty in Stock UOM,SL trả lại theo ĐVT tồn kho
 Returned exchange rate must be a positive finite number.,Tỷ giá hối đoái trả về phải là số dương hữu hạn.
 Returned {0} against {1},Đã trả lại {0} theo {1}
 Returns of {0} would take back more of raw material {1} than it consumed. Use Reset Raw Materials Table to pick the raw materials again.,Các lần trả lại của {0} sẽ lấy về nhiều nguyên liệu thô {1} hơn lượng đã tiêu thụ. Hãy dùng Đặt lại bảng nguyên vật liệu để chọn lại nguyên liệu thô.
+Reversal Of,Đảo bút toán của
 Review Fixed Asset Accounts,Xem lại tài khoản tài sản cố định
 Review Stock Settings,Xem lại cài đặt tồn kho
 Revision,Phiên bản
@@ -7140,8 +7332,12 @@ Row {0}: {1} {2} visits need an End Date of {3}. Change the End Date or the Numb
 "Rows {0}: the items already have stock transactions in these warehouses, use the purpose Stock Reconciliation instead of Opening Stock","Hàng {0}: Các mặt hàng đã có giao dịch tồn kho trong các kho hàng này, hãy dùng mục đích Đối soát tồn kho thay vì Tồn kho đầu kỳ"
 Rows: {0} in {1} section are Invalid. Reference Name should point to a valid Payment Entry or Journal Entry.,Các hàng: {0} trong phần {1} không hợp lệ. Tên Tham chiếu phải trỏ đến một Bút toán thanh toán hoặc Bút toán nhật ký hợp lệ.
 Running Time Log,Nhật ký thời gian đang chạy
+SLA Fulfilled On,Thời điểm đáp ứng SLA
+SLA Fulfilled On Status,Trạng thái được tính là đáp ứng SLA
+SLA Paused On,Thời điểm tạm dừng SLA
 "STEP file (.step or .stp) or CSV file. A CSV file needs a Level or Item Number column, a Part Number or Part Name column, and a Quantity column.","Tập tin STEP (.step hoặc .stp) hoặc tập tin CSV. Tập tin CSV cần có cột Level hoặc Item Number, cột Part Number hoặc Part Name, và cột Quantity."
 "STEP, STL or GLB file of a material added in ERPNext, used to place it in the 3D model.","Tập tin STEP, STL hoặc GLB của vật tư được thêm trong ERPNext, dùng để đặt vật tư vào mô hình 3D."
+SWIFT Number,Mã SWIFT
 Sales Auditing Voucher,Chứng từ kiểm toán bán hàng
 Sales Forecast {0} already has Master Production Schedule {1},Dự báo bán hàng {0} đã có lịch sản xuất tổng {1}
 Sales Incoming Rate,Đơn giá nhập của hàng bán
@@ -7168,6 +7364,7 @@ Sales Order status cannot be set to {0},Không thể đặt trạng thái đơn 
 Sales Order {0} has reserved stock. Unreserve it before closing.,Đơn bán hàng {0} có tồn kho đã đặt trước. Hãy bỏ dự trữ trước khi đóng.
 Sales Orders Count,Số đơn bán hàng
 Sales Orders Outstanding,Đơn bán hàng còn tồn đọng
+Sales Partner Item,Mặt hàng theo đối tác bán hàng
 Sales Person {0} cannot be disabled because {1} {2} is unfinished.,Không thể tắt nhân viên bán hàng {0} vì {1} {2} chưa hoàn tất.
 Sales Person {0} is a group.,Nhân viên bán hàng {0} là một nhóm.
 Sales Person {0} is repeated in the sales team.,Nhân viên bán hàng {0} bị lặp lại trong đội ngũ bán hàng.
@@ -7177,6 +7374,7 @@ Sales invoice,Hóa đơn bán hàng
 Sales order,Đơn bán hàng
 Sales orders still waiting to be delivered or billed.,Đơn bán hàng vẫn đang chờ giao hoặc lập hóa đơn.
 Sales orders · {0},Đơn bán hàng · {0}
+Salvage Value Percentage,Tỷ lệ giá trị thu hồi
 Sample Retention Stock Entry,Bút toán tồn kho lưu giữ mẫu
 Save and Submit,Lưu và gửi
 Save the Production Plan before creating Material Requests,Hãy lưu kế hoạch sản xuất trước khi tạo yêu cầu mua hàng
@@ -7187,6 +7385,7 @@ Scan Batch No,Quét số lô
 Scan Serial No,Quét số sê-ri
 Schedule Conflict,Xung đột lịch trình
 Schedule rows {0} do not belong to Maintenance Schedule {1},Các hàng lịch trình {0} không thuộc Lịch bảo trì {1}
+Scheduled Time Logs,Nhật ký thời gian theo kế hoạch
 Scorecard,Thẻ điểm
 Scrap Asset,Loại bỏ tài sản
 Search BOM or item,Tìm kiếm BOM hoặc mặt hàng
@@ -7195,14 +7394,18 @@ Second email,Email thứ hai
 "See how the stock value and the value per unit were worked out, one entry at a time.","Xem giá trị tồn kho và giá trị đơn vị được tính ra như thế nào, lần lượt từng phiếu."
 Select Alternative Items for Sales Order,Chọn các Mặt hàng Thay thế cho Đơn bán hàng
 Select Batch No,Chọn số lô
+Select Date of Birth. This will validate Employees age and prevent hiring of under-age staff.,Chọn ngày sinh. Hệ thống dùng để kiểm tra tuổi và ngăn tuyển người chưa đủ tuổi.
 "Select Date of joining. It will have impact on the first salary calculation, Leave allocation on pro-rata bases.",Chọn ngày vào làm. Ngày này ảnh hưởng đến lương kỳ đầu và số ngày phép được cấp theo tỷ lệ.
 Select Job Worker Address,Chọn địa chỉ đơn vị gia công
 Select Serial and Batch,Chọn sê-ri và lô
+Select View,Chọn kiểu xem
 Select a BOM to see every level of it,Chọn một BOM để xem tất cả các cấp của nó
 Select a Company field for DocType {0},Chọn trường công ty cho loại tài liệu {0}
+Select a Company this Employee belongs to.,Chọn công ty của nhân viên.
 "Select a Finance Book, as Asset {0} has named finance books","Hãy chọn Sổ tài chính, vì Tài sản {0} có các sổ tài chính được chỉ định"
 Select a submitted Maintenance Schedule for the scheduled visits,Hãy chọn một Lịch bảo trì đã gửi cho các lượt ghé thăm đã lên lịch
 Select a valid Sales Order row for Item {0}.,Vui lòng chọn một hàng đơn bán hàng hợp lệ cho mặt hàng {0}.
+Select an Item Group.,Chọn nhóm mặt hàng.
 Select an item from each set to be used in the Sales Order.,Chọn một mặt hàng từ mỗi bộ để sử dụng trong Đơn bán hàng.
 "Select either Items or Item Groups, not both","Chọn mặt hàng hoặc nhóm mặt hàng, không chọn cả hai"
 Select the Default Workstation where the Operation will be performed. This will be fetched in BOMs and Work Orders.,Chọn Trạm làm việc mặc định nơi Thao tác sẽ được thực hiện. Giá trị này sẽ được lấy vào BOM và Lệnh sản xuất.
@@ -7213,6 +7416,8 @@ Selected Qty Does Not Match Picked Qty,Số lượng đã chọn không khớp v
 Selected Serial and Batch Bundle entries have been fixed.,Các mục Gói sê-ri và lô đã chọn đã được sửa.
 Sells several items together as one item.,Bán nhiều mặt hàng cùng nhau như một mặt hàng.
 Semi-Finished,Bán thành phẩm công đoạn
+Send Attached Files,Gửi kèm tệp đính kèm
+Send Document Print,Gửi kèm bản in chứng từ
 Send materials for Job Card {0} to the supplier from its Subcontracting Order.,Hãy gửi vật tư cho thẻ công việc {0} tới nhà cung cấp từ đơn hàng gia công của thẻ đó.
 Serial / Batch,Sê-ri / Lô
 Serial / Batch Bundle,Gói sê-ri / lô
@@ -7272,9 +7477,12 @@ Serial and Batch Reservation,Giữ hàng theo sê-ri và lô
 Serial and Batch Summary,Tóm tắt sê-ri và lô
 "Serial number {0} is in {1}, valued at {2}. It keeps this value until it goes out.","Số sê-ri {0} đang ở {1}, được định giá {2}. Số sê-ri này giữ giá trị đó cho đến khi được xuất ra."
 Serial number {0} is no longer in {1}.,Số sê-ri {0} không còn ở {1}.
+Service Expense Total Amount,Tổng chi phí dịch vụ
 Service Item Not Set,Chưa đặt mặt hàng dịch vụ
+Set From Warehouse,Đặt kho xuất
 Set Item Image,Đặt hình ảnh mặt hàng
 Set Landed Cost Based on Purchase Invoice Rate,Đặt chi phí phân bổ dựa trên đơn giá hóa đơn mua hàng
+Set Operating Cost Based On BOM Quantity,Tính chi phí vận hành theo SL BOM
 Set Project Status,Đặt trạng thái dự án
 Set Serial and Batch Bundle Naming Based on Naming Series,Đặt tên gói sê-ri và lô dựa trên chuỗi đặt tên
 Set Up a Company,Thiết lập công ty
@@ -7301,6 +7509,7 @@ Short for This Run,Thiếu cho lần chạy này
 Shortage,Thiếu hụt
 Show Completed Orders,Hiển thị đơn hàng đã hoàn thành
 Show Differences Settled by Adjustment Entries,Hiển thị chênh lệch đã được xử lý bằng bút toán điều chỉnh
+Show In Website,Hiển thị trên website
 Show Incorrect Entries,Hiển thị bút toán sai
 Show all {0},Hiển thị tất cả {0}
 Show availability of exploded items,Hiển thị tình trạng sẵn có của các mặt hàng chi tiết theo BOM
@@ -7375,6 +7584,7 @@ Stock Ledgers won’t be reposted.,Sổ tồn kho sẽ không được ghi sổ 
 Stock Reposting Ongoing,Đang ghi sổ lại tồn kho
 Stock Reposting Settings,Cài đặt ghi sổ lại tồn kho
 Stock Reservation Entry {0} is already used by {1} {2}. Close the {1} to release the unused stock.,Mục dự trữ tồn kho {0} đã được dùng bởi {1} {2}. Hãy đóng {1} để giải phóng hàng tồn kho chưa dùng.
+Stock Reserved Qty (in Stock UOM),SL đang giữ (theo ĐVT tồn kho)
 Stock Valuation Comparison,So sánh định giá tồn kho
 Stock cannot be updated against the following Delivery Notes: {0},Tồn kho không thể được cập nhật cho các phiếu giao hàng sau: {0}
 Stock cannot exist for Item {0} since it has variants,Mặt hàng {0} không thể có tồn kho vì có biến thể
@@ -7399,6 +7609,8 @@ Stops on orders,Chặn tại đơn hàng
 Stops on requests,Chặn tại yêu cầu
 Stops on total spend,Chặn theo tổng chi tiêu
 Structure,Cấu trúc
+Sub Assembly Item Code,Mã bán thành phẩm
+Sub Operation,Công đoạn con
 Sub-Assembly,Bán thành phẩm
 Sub-Assembly BOM,BOM bán thành phẩm
 Sub-assemblies,Bán thành phẩm
@@ -7457,7 +7669,9 @@ Superseded By,Được thay thế bởi
 Supplier Balance Confirmation,Xác nhận số dư nhà cung cấp
 Supplier Bill-wise Pending,Công nợ nhà cung cấp theo hóa đơn
 Supplier Delivery Note,Phiếu giao hàng của nhà cung cấp
+Supplier Group Item,Mặt hàng theo nhóm nhà cung cấp
 Supplier Invoice {0} is already imported in Purchase Invoice {1},Hóa đơn nhà cung cấp {0} đã được nhập vào hóa đơn mua hàng {1}
+Supplier Item,Mặt hàng theo nhà cung cấp
 Supplier Part No,Mã hàng của nhà cung cấp
 Supplier Part Number,Mã hàng của nhà cung cấp
 Supplier Quotation {0} has expired.,Báo giá từ nhà cung cấp {0} đã hết hạn.
@@ -7478,6 +7692,7 @@ Target Incoming Rate,Đơn giá nhập đích
 Target On,Mục tiêu theo
 Target Warehouse for Finished Good must be same as Finished Good Warehouse {1} in Work Order {2} linked to the Subcontracting Inward Order.,Kho đích cho Thành phẩm phải giống Kho thành phẩm {1} trong Lệnh sản xuất {2} được liên kết với Đơn nhận gia công.
 Target Warehouse {0} must be same as Delivery Warehouse {1} in the Subcontracting Inward Order Item.,Kho đích {0} phải giống Kho giao hàng {1} trong Mục đơn nhận gia công.
+Task Assignee Email,Email người được giao việc
 Task List,Danh sách nhiệm vụ
 Task updated,Đã cập nhật nhiệm vụ
 Task {0} does not belong to Asset Maintenance {1},Nhiệm vụ {0} không thuộc Bảo trì tài sản {1}
@@ -7503,6 +7718,7 @@ Terms and Conditions {0} could not be rendered due to missing permissions.,Khôn
 Terms and Conditions {0} could not be rendered: {1},Không thể hiển thị Điều khoản và điều kiện {0}: {1}
 Terms and Conditions {0} is disabled,Điều khoản và điều kiện {0} đã bị vô hiệu hóa
 Terms and Conditions {0} is not applicable to {1},Điều khoản và điều kiện {0} không áp dụng cho {1}
+Territory Item,Mặt hàng theo khu vực
 That is the same rate it went out at.,Đó cũng chính là đơn giá lúc hàng xuất ra.
 The 3D file could not be loaded.,Không thể tải tập tin 3D.
 The 3D viewer files are missing. Run yarn install for ERPNext.,Thiếu các tập tin của trình xem 3D. Hãy chạy yarn install cho ERPNext.
@@ -7648,6 +7864,7 @@ This Gift Card cannot be used by this customer,Khách hàng này không thể d�
 This Sales Order has been fully subcontracted.,Đơn bán hàng này đã được giao gia công toàn bộ.
 This design has a newer revision. Create BOMs from the latest revision.,Thiết kế này đã có phiên bản mới hơn. Hãy tạo BOM từ phiên bản mới nhất.
 This design has no previous revision.,Thiết kế này không có phiên bản trước.
+This field is used to set the 'Customer'.,Trường này dùng để chọn 'Khách hàng'.
 This happens when stock goes out at a different value than it came in at.,Điều này xảy ra khi hàng xuất ra với giá trị khác với lúc nhập vào.
 This is the whole history of {0} in this warehouse.,Đây là toàn bộ lịch sử của {0} trong kho hàng này.
 This item comes from BOM {0} and cannot be changed.,Mặt hàng này lấy từ BOM {0} và không thể thay đổi.
@@ -7659,6 +7876,7 @@ This schedule was created when Asset {0} was consumed through Asset Capitalizati
 This schedule was created when Asset {0} was restored on Asset Capitalization {1}'s cancellation.,Lịch trình này được tạo khi Tài sản {0} được khôi phục khi hủy Vốn hóa tài sản {1}.
 This schedule was restored when Asset Shift Allocation {0} was cancelled.,Lịch này đã được khôi phục khi hủy Phân bổ ca tài sản {0}.
 "This started earlier, on {0}. Reposting starts there.","Việc này đã bắt đầu sớm hơn, vào ngày {0}. Việc ghi sổ lại bắt đầu từ đó."
+"This table is used to set details about the 'Item', 'Qty', 'Basic Rate', etc.","Bảng này dùng để nhập chi tiết 'Mặt hàng', 'Số lượng', 'Đơn giá cơ bản'..."
 This was recalculated after earlier-dated entries changed,Phiếu này đã được tính lại sau khi các phiếu có ngày sớm hơn thay đổi
 Those entries are waiting to be recalculated.,Các phiếu đó đang chờ được tính lại.
 Those entries were recalculated.,Các phiếu đó đã được tính lại.
@@ -7681,6 +7899,7 @@ To Move,Cần chuyển
 To Receive and Bill,Cần nhận và lập hóa đơn,Purchase Order
 To Time must be after From Time,Đến giờ phải sau Từ giờ
 To add subcontracted Item's raw materials if include exploded items is disabled.,Để thêm nguyên vật liệu thô của mặt hàng gia công nếu bao gồm các mặt hàng chi tiết theo BOM bị tắt.
+To be Delivered to Customer,Giao thẳng cho khách hàng
 "To enable Capital Work in Progress Accounting,","Để bật kế toán xây dựng cơ bản dở dang,"
 To fiscal year,Đến năm tài chính
 To time,Đến giờ
@@ -7688,16 +7907,22 @@ To time,Đến giờ
 Ton (Long)/Cubic Yard,Tấn (dài)/Yard khối
 Ton (Short)/Cubic Yard,Tấn (ngắn)/Yard khối
 Top cost drivers,Các yếu tố chi phí lớn nhất
+Total Asset Cost,Tổng nguyên giá tài sản
 Total Billable amount (via Timesheet),Tổng số tiền có thể lập hóa đơn (theo bảng chấm công)
 Total Billed amount (via Sales Invoice),Tổng số tiền đã lập hóa đơn (theo hóa đơn bán hàng)
+Total Billing Hours,Tổng giờ tính phí
 Total Consumed Material Cost,Tổng chi phí vật tư đã tiêu hao
 Total Cost {0},Tổng chi phí {0}
 Total Depreciation Amount {0} must be equal to the depreciable value {1},Tổng số tiền khấu hao {0} phải bằng giá trị có thể khấu hao {1}
+Total Incoming Value (Receipt),Tổng giá trị nhập (nhận hàng)
 Total Landed Cost (Company Currency),Tổng chi phí phân bổ (Tiền tệ công ty)
 Total Lost Quotations,Tổng số báo giá đã mất
 Total Lost Value,Tổng giá trị đã mất
 Total Number of Booked Depreciations ,Tổng số khấu hao đã định sổ 
+Total Operation Time,Tổng thời gian công đoạn
+Total Outgoing Value (Consumption),Tổng giá trị xuất (tiêu hao)
 Total Sales amount (via Sales Order),Tổng số tiền bán hàng (theo đơn bán hàng)
+Total Value Difference (Incoming - Outgoing),Chênh lệch giá trị (Nhập - Xuất)
 Total cost,Tổng chi phí
 Total delivery schedule quantity cannot be greater than the item quantity,Tổng số lượng trong lịch giao hàng không được lớn hơn số lượng mặt hàng
 Total expense,Tổng chi phí
@@ -7712,6 +7937,7 @@ Tracks only,Chỉ theo dõi
 Transaction Deletion Record To Delete,Mục cần xóa của hồ sơ xóa giao dịch
 Transaction not allowed against closed Work Order {0},Không được phép giao dịch với lệnh sản xuất đã đóng {0}
 Transfer materials for Work Order {0} from its Job Cards.,Hãy chuyển vật tư cho lệnh sản xuất {0} từ các thẻ công việc của lệnh đó.
+Transit Entry,Phiếu chuyển kho trung gian
 Trial Balance Standard,Bảng cân đối thử (chuẩn)
 Trial Balance requires {0} to be synced to DuckDB,Bảng cân đối thử yêu cầu {0} phải được đồng bộ hóa với DuckDB
 Turnover Ratios,Chỉ số vòng quay
@@ -7736,6 +7962,9 @@ Units in batch,Số đơn vị trong lô
 Units in stock,Số đơn vị trong kho
 Unmatched,Chưa khớp
 Unpaid bills by due date,Hóa đơn chưa thanh toán theo ngày đến hạn
+Unrealized Profit / Loss account for intra-company transfers,Tài khoản lãi / lỗ chưa thực hiện cho chuyển giao nội bộ
+Unrealized Profit/Loss account for intra-company transfers,Tài khoản lãi/lỗ chưa thực hiện cho chuyển giao nội bộ
+Unreconciled Entries,Bút toán chưa đối trừ
 Unspent,Chưa chi
 Unsubscribe from this campaign,Hủy đăng ký nhận tin từ chiến dịch này
 Unsupported filter operator {0},Toán tử lọc {0} không được hỗ trợ
@@ -7752,6 +7981,7 @@ Updated {0} Financial Report Row(s) with new category name,Đã cập nhật {0}
 Updating Opening Balances,Cập nhật số dư đầu kỳ
 Upload Item Image,Tải lên hình ảnh mặt hàng
 "Upon submission of the Sales Order, Work Order, or Production Plan, the system will automatically reserve the stock.","Khi gửi Đơn bán hàng, Lệnh sản xuất hoặc Kế hoạch sản xuất, hệ thống sẽ tự động dự trữ kho."
+Use Company Default Round Off Cost Center,Dùng trung tâm chi phí làm tròn mặc định của công ty
 Use Legacy (Client side) Reactivity,Sử dụng cơ chế phản hồi phía máy khách (cũ)
 Use Serial No / Batch Fields,Dùng trường số sê-ri / số lô
 Use the item as a raw material without its own BOM.,Dùng mặt hàng làm nguyên liệu thô mà không cần BOM riêng.
@@ -7769,6 +7999,7 @@ Valuation Rate cannot be negative.,Đơn giá tồn kho không được là số
 Valuation rate for customer provided items has been set to zero.,Đơn giá tồn kho cho các mặt hàng do khách hàng cung cấp đã được đặt thành không.
 Valuation rate for the item as per Sales Invoice (Only for Internal Transfers),Đơn giá tồn kho cho mặt hàng theo Hóa đơn bán hàng (Chỉ cho các chuyển giao nội bộ)
 Value Adjustment Amount,Số tiền điều chỉnh giá trị
+Value Based Inspection,Kiểm tra theo giá trị
 Value change,Thay đổi giá trị
 "Value doesn't add up: should be {0}, the ledger says {1}.","Giá trị không khớp: lẽ ra là {0}, sổ cái ghi {1}."
 Value must be greater than zero.,Giá trị phải lớn hơn 0.
@@ -7791,6 +8022,7 @@ View as table,Xem dạng bảng
 View by month,Xem theo tháng
 Voucher Already Reconciled,Chứng từ đã được đối soát
 Voucher Name,Tên chứng từ
+WIP Composite Asset,Tài sản tổng hợp dở dang
 Waiting for recalculation after an earlier-dated entry,Đang chờ tính lại sau một phiếu có ngày sớm hơn
 Waiting for recalculation. These figures are not final yet.,Đang chờ tính lại. Các số liệu này chưa phải là cuối cùng.
 Warehouse Mismatch,Kho hàng không khớp
@@ -7830,6 +8062,7 @@ What your work orders planned against what they produced.,Số lượng kế ho�
 "When a serial number comes in, it keeps the value it came in at.","Khi một số sê-ri được nhập vào, số sê-ri đó giữ giá trị lúc nhập vào."
 "When an asset depreciates, and by how much.",Thời điểm tài sản khấu hao và khấu hao bao nhiêu.
 "When buying from this supplier, only these items can be selected.","Khi mua từ nhà cung cấp này, chỉ có thể chọn các mặt hàng này."
+"When creating an Item, entering a value for this field will automatically create an Item Price at the backend.","Khi tạo mặt hàng, nhập giá trị vào trường này sẽ tự động tạo giá mặt hàng."
 "When it goes out, it leaves at that same value, whatever the average is.","Khi được xuất ra, số sê-ri xuất với đúng giá trị đó, bất kể giá trung bình là bao nhiêu."
 When over,Khi vượt
 "When part of an invoice is due, like 50% in 30 days.","Thời điểm một phần hóa đơn đến hạn, ví dụ 50% trong 30 ngày."
@@ -7865,8 +8098,10 @@ Work Orders are made larger to cover their BOM's % Process Loss,Lệnh sản xu�
 Work Orders in Progress,Lệnh sản xuất đang thực hiện
 Work Orders include this loss,Lệnh sản xuất đã bao gồm tổn thất này
 Work complete · {0},Công việc hoàn thành · {0}
+Work in Progress,Đang sản xuất
 Works out the shipping charge on a sale or purchase.,Tính phí vận chuyển cho một giao dịch bán hoặc mua hàng.
 Workstation Type {0} has no enabled Workstation,Loại trạm làm việc {0} không có trạm làm việc nào đang bật
+Workstations,Trạm làm việc
 Write Off Account must be a Profit and Loss account,Tài khoản xóa nợ phải là tài khoản Lãi lỗ
 You are not permitted to access Company {0},Bạn không được phép truy cập công ty {0}
 You are not permitted to link an address to a Company,Bạn không được phép liên kết địa chỉ với Công ty
@@ -7893,6 +8128,7 @@ Your budgets against what you actually spent.,Ngân sách so với số tiền t
 "Your material requests by status, from pending to ordered.","Yêu cầu mua hàng của bạn theo trạng thái, từ đang chờ đến đã đặt hàng."
 "Your suppliers, ranked by what they deliver to you.","Các nhà cung cấp của bạn, xếp hạng theo lượng hàng họ giao cho bạn."
 "Your work orders by status, from planned to completed.","Lệnh sản xuất của bạn theo trạng thái, từ đã lên kế hoạch đến đã hoàn thành."
+Zero Balance,Số dư bằng 0
 `Allow Negative rates for Items`,`Cho phép đơn giá âm cho mặt hàng`
 after {0} committed,sau {0} đã cam kết
 an operator,một người vận hành
@@ -8153,6 +8389,7 @@ All Document Types,Tất cả loại tài liệu
 All Exchange Gain/Loss amount of {0} has been booked through {1},Tất cả số tiền lãi/lỗ tỷ giá của {0} đã được ghi sổ qua {1}
 All departments,Tất cả bộ phận
 All offices,Tất cả văn phòng
+Allocate on Day,Cấp phép vào ngày
 Allow Leave Application After (Calendar Days),Cho phép nộp đơn xin nghỉ phép sau (ngày theo lịch)
 Allow claim for full benefit amount,Cho phép yêu cầu toàn bộ số tiền phúc lợi
 Allow expense claims to be raised in a currency other than the company currency,Cho phép tạo đề nghị thanh toán bằng loại tiền khác với tiền tệ của công ty
@@ -8170,9 +8407,12 @@ An interview round with the applicant and the people interviewing them. See [Int
 An unknown error occurred while fetching your geolocation,Đã xảy ra lỗi không xác định khi lấy vị trí của bạn
 Annual CTC,CTC hàng năm
 Annual Gross Earning,Tổng thu nhập gộp hằng năm
+Annual Taxable Amount,Thu nhập chịu thuế cả năm
 Application Web Form Route,Tuyến đường biểu mẫu web ứng tuyển
 Apply for Leave,Tạo đơn nghỉ phép
 Appointment Letter Classic,Thư bổ nhiệm (cổ điển)
+Appraisal KRA,KRA trong kỳ đánh giá
+Appraisal Linking,Liên kết kỳ đánh giá
 Appraisals (This Year),Đánh giá (năm nay)
 Appraise an employee,Đánh giá một nhân viên
 Approval and funding for a work trip before it happens. See [Travel Request](https://docs.frappe.io/hr/travel-request).,Phê duyệt và cấp kinh phí cho chuyến công tác trước khi đi. Xem [Yêu cầu công tác](https://docs.frappe.io/hr/travel-request).
@@ -8205,6 +8445,9 @@ Attendance for employee {0} is already marked for an overlapping shift {1}: {2},
 Attendance has been marked as per employee check-ins.,Đã ghi nhận chấm công theo các lần check-in của nhân viên.
 Attendance marked successfully.,Đánh dấu chấm công thành công.
 Attendance marking has been queued. It may take a few minutes. You can monitor the job status {0},Việc ghi nhận chấm công đã được đưa vào hàng đợi. Có thể mất vài phút. Bạn có thể theo dõi trạng thái công việc {0}
+Automatically update Last Sync of Checkin,Tự động cập nhật lần đồng bộ chấm công gần nhất
+Available Leave(s),Số ngày phép còn lại
+Average Rating,Điểm đánh giá trung bình
 Avg net pay {0} a month,Lương ròng trung bình {0}/tháng
 Back to Login,Quay lại đăng nhập
 Back {0},Đi làm lại {0}
@@ -8234,6 +8477,7 @@ Bulk Assignment,Gán hàng loạt
 Bulk attendance marking is already in progress for employee {0}. You can monitor the job status {1},Việc đánh dấu chấm công hàng loạt đang được tiến hành cho nhân viên {0}. Bạn có thể theo dõi trạng thái công việc {1}
 Bulk attendance marking is queued with a background job. It may take a while. You can monitor the job status {0},Việc đánh dấu chấm công hàng loạt đã được xếp hàng đợi dưới dạng công việc nền. Có thể mất một lúc. Bạn có thể theo dõi trạng thái công việc {0}
 Bundle leave types into a policy,Gộp các loại nghỉ thành chính sách
+CTC,Tổng thu nhập (CTC)
 CTC Break-up,Chi tiết CTC
 CTC Missing for Employee,Thiếu CTC cho nhân viên
 "CTC set to {0}, the closest this salary structure can produce.","CTC được đặt thành {0}, mức gần nhất mà cấu trúc lương này có thể tạo ra."
@@ -8256,6 +8500,7 @@ Check each employee's tax,Kiểm tra thuế của từng nhân viên
 Check in to create your first log.,Hãy check-in để tạo bản ghi đầu tiên.
 Check leave balances,Kiểm tra số dư nghỉ phép
 Check the month's attendance,Kiểm tra chấm công trong tháng
+Checkin Radius,Bán kính chấm công
 Checking In...,Đang check-in...
 Checking Out...,Đang check-out...
 Choose flexible benefits,Chọn phúc lợi linh hoạt
@@ -8283,6 +8528,7 @@ Claims Awaiting Approval,Đề nghị thanh toán chờ phê duyệt
 Claims to Reimburse,Đề nghị thanh toán cần chi trả
 Cleared,Đạt
 Close Job Opening,Đóng vị trí tuyển dụng
+Closed On,Đóng ngày
 Closing this Job Opening for {1} may not be according to the Staffing Plan {0}.<br><br>Do you want to close this Job Opening?,Việc đóng vị trí tuyển dụng này cho {1} có thể không phù hợp với kế hoạch nhân sự {0}.<br><br>Bạn có muốn đóng vị trí tuyển dụng này không?
 "Comma separated, for example: Saturday, Sunday","Phân tách bằng dấu phẩy, ví dụ: Thứ Bảy, Chủ Nhật"
 Compare scores across a cycle,So sánh điểm trong một chu kỳ
@@ -8290,6 +8536,7 @@ Compensation,Đãi ngộ
 Compensatory Leave Requests,Yêu cầu nghỉ bù
 Completing onboarding,Đang hoàn tất tiếp nhận nhân viên mới
 Confirm change in Frequency,Xác nhận thay đổi tần suất
+Consider Marked Attendance on Holidays,Tính chấm công vào ngày nghỉ
 Contact and emergency,Liên hệ và khẩn cấp
 Contact and login,Liên hệ và đăng nhập
 Copy email,Sao chép email
@@ -8329,18 +8576,24 @@ Create Training Event,Tạo sự kiện đào tạo
 Create Training Program,Tạo chương trình đào tạo
 Create Travel Request,Tạo yêu cầu công tác
 Creates salary slips for everyone in a period and books the salary. See [Payroll Entry](https://docs.frappe.io/hr/payroll-entry).,Tạo phiếu lương cho tất cả nhân viên trong một kỳ và hạch toán lương. Xem [Bút toán lương](https://docs.frappe.io/hr/payroll-entry).
+Current Month Income Tax,Thuế TNCN tháng này
 Current address,Địa chỉ hiện tại
 Currently,Hiện tại
+Cycles,Kỳ
 Date of birth,Ngày sinh
+Dates Based On,Ngày tính theo
 Days left in the current allocation,Số ngày còn lại trong lần phân bổ hiện tại
 "Dear {0},","Kính gửi {0},"
 Declare tax exemptions,Khai báo miễn thuế
 Deduct the right tax,Khấu trừ thuế chính xác
+Deductions before tax calculation,Giảm trừ trước khi tính thuế
 Define a shift,Định nghĩa ca làm việc
 "Define a shift, put an employee on it and mark their attendance.","Định nghĩa ca làm việc, phân công nhân viên vào ca và chấm công cho họ."
 Department {0} is not in {1},Bộ phận {0} không thuộc {1}
 Details must be a set of fields,Chi tiết phải là một tập hợp các trường
 Directory,Danh bạ
+Do Not Include in Accounting Entries,Không đưa vào bút toán kế toán
+Do not include in total,Không cộng vào tổng
 Duplicate Application,Hồ sơ ứng tuyển trùng lặp
 Duplicate Assignment,Gán bị trùng
 Duplicate Job Requisition,Trùng yêu cầu tuyển dụng
@@ -8361,8 +8614,10 @@ Employee Advance {0} is in currency {1} and can only be claimed in an Expense Cl
 Employee Advance {0}'s payment does not match its Receivable account. This can happen if the account's type was changed after the payment was made. {1},Khoản thanh toán của tạm ứng nhân viên {0} không khớp với tài khoản phải thu của nó. Điều này có thể xảy ra nếu loại tài khoản bị thay đổi sau khi đã thanh toán. {1}
 Employee CTC Break-up,Phân tích CTC nhân viên
 Employee Company,Công ty của nhân viên
+Employee Cost Center,Trung tâm chi phí của nhân viên
 Employee Document,Giấy tờ nhân viên
 Employee Document Type,Loại giấy tờ nhân viên
+Employee Feedback Rating,Điểm đánh giá nhân viên
 Employee Hours Utilization,Mức sử dụng giờ làm của nhân viên
 Employee Journey,Hành trình nhân viên
 Employee Onboarding: {0} already exists for Job Applicant: {1},Tiếp nhận nhân viên mới: {0} đã tồn tại cho Ứng viên: {1}
@@ -8379,6 +8634,7 @@ Employee {0} does not belong to company: {1},Nhân viên {0} không thuộc côn
 Employee {0} has already applied for Shift {1}: {2} that overlaps within this period,Nhân viên {0} đã nộp đơn xin Ca {1}: {2} trùng lặp trong kỳ này
 "Employee, Leaves, and more.","Nhân viên, nghỉ phép và nhiều hơn nữa."
 "Employees by branch, department, designation or grade.","Nhân viên theo chi nhánh, bộ phận, chức danh hoặc cấp bậc."
+Employees on Half Day HTML,HTML nhân viên làm nửa ngày
 Employees on leave this month,Nhân viên nghỉ phép trong tháng này
 Employees on leave today,Nhân viên nghỉ phép hôm nay
 Employees will miss holiday reminders from {0} until {1}. <br> Do you want to proceed with this change?,Nhân viên sẽ không nhận được nhắc nhở ngày nghỉ từ {0} đến {1}. <br> Bạn có muốn tiếp tục thay đổi này không?
@@ -8387,6 +8643,8 @@ Employer Contributions,Phần công ty đóng
 Employer contribution accrual for salaries from {0} to {1},Trích trước phần công ty đóng cho lương từ {0} đến {1}
 Employment,Thông tin công việc
 Employment Policy,Chính sách lao động
+Enable Early Exit Marking,Bật ghi nhận về sớm
+Enable Late Entry Marking,Bật ghi nhận đi muộn
 Enable Multi-Currency Expense Claims,Bật đề nghị thanh toán đa tiền tệ
 Encashment Days cannot exceed {0} {1} as per Leave Type settings,Số ngày quy đổi thành tiền không thể vượt quá {0} {1} theo cài đặt loại nghỉ phép
 Encashment Limit Applied,Đã áp dụng giới hạn quy đổi thành tiền
@@ -8400,15 +8658,21 @@ Enter a phone number of 7 to 15 digits,Nhập số điện thoại từ 7 đến
 Enter a whole number,Nhập số nguyên
 Enter your email address and we'll send you a link to reset your password.,"Nhập địa chỉ email của bạn, chúng tôi sẽ gửi liên kết để đặt lại mật khẩu."
 Error in calculating project profitability,Lỗi khi tính khả năng sinh lời của dự án
+Every 2 Weeks,2 tuần một lần
+Every 3 Weeks,3 tuần một lần
+Every 4 Weeks,4 tuần một lần
+Every Week,Hằng tuần
 "Every salary slip in a period, component by component.","Toàn bộ phiếu lương trong một kỳ, chi tiết theo từng thành phần lương."
 Everyone at {0},Mọi người tại {0}
 Everyone at {0} sees this,Mọi người tại {0} đều thấy thông tin này
 Excluded {0} Non-Encashable Leaves for {1},Đã loại trừ {0} ngày nghỉ không thể quy đổi thành tiền cho {1}
 Exemption Declaration,Khai báo miễn thuế
 Exemption Submission Proof,Chứng từ nộp miễn thuế
+Expected Skill Set,Kỹ năng yêu cầu
 Expense Approver is mandatory,Người phê duyệt chi phí là bắt buộc
 Expense Claim Summary,Tóm tắt đề nghị thanh toán
 Expenses Settings,Cài đặt chi phí
+Expired Leave(s),Số ngày phép hết hạn
 Expires on,Hết hạn vào
 Expires {0},Hết hạn {0}
 Explore,Khám phá
@@ -8416,7 +8680,14 @@ Export as image,Xuất thành hình ảnh
 Failed to download PDF,Không thể tải xuống PDF
 Failed to personalize your setup,Không thể cá nhân hóa cấu hình của bạn
 Failed to send reset link,Không thể gửi liên kết đặt lại
+Feedback HTML,HTML đánh giá
+Feedback Ratings,Điểm đánh giá
+Feedback Reminder Notification Template,Mẫu thông báo nhắc gửi đánh giá
+Fetch Geolocation,Lấy vị trí địa lý
 Files must be uploaded from your profile,Tập tin phải được tải lên từ hồ sơ của bạn
+Filled,Đã tuyển đủ
+Final Score,Điểm cuối cùng
+Final Score Formula,Công thức điểm cuối cùng
 Find a person,Tìm một người
 Find me,Tìm tôi
 Fit to screen,Vừa màn hình
@@ -8424,11 +8695,14 @@ Fix what HR asked for and request the change again.,Hãy sửa những gì HR y�
 Fixed Components,Thành phần cố định
 "Focus hours, how you prefer feedback, the best way to reach you.","Giờ tập trung làm việc, cách bạn muốn nhận phản hồi, cách liên hệ với bạn tốt nhất."
 Formula/Amount,Công thức/Số tiền
+Fraction of Daily Salary per Leave,Tỷ lệ lương ngày cho mỗi ngày nghỉ
 "Fraction of one day's salary that is paid for each day of this leave. For example, 0.60 pays 60% of the daily salary for a leave day, and the remaining 40% is deducted as Leave Without Pay. Enter 1 for fully paid and 0 for fully unpaid.","Tỷ lệ lương một ngày được trả cho mỗi ngày nghỉ loại này. Ví dụ, 0.60 trả 60% lương ngày cho một ngày nghỉ, 40% còn lại bị khấu trừ như nghỉ phép không lương. Nhập 1 nếu được trả đủ lương và 0 nếu hoàn toàn không lương."
 From and to dates are mandatory for recurring type additional salaries.,Ngày từ và ngày đến là bắt buộc với khoản lương bổ sung định kỳ.
 "From here, you can enable encashment for the balance leaves.","Từ đây, bạn có thể bật quy đổi thành tiền cho số dư ngày nghỉ phép."
 From the first payroll after HR approves,Từ kỳ lương đầu tiên sau khi HR phê duyệt
 From the first payroll after {0},Từ kỳ lương đầu tiên sau {0}
+Fuchsia,Hồng tím
+Future Income Tax,Thuế TNCN các tháng tới
 Get to know Frappe HR,Làm quen với Frappe HR
 Give Feedback,Đưa ra phản hồi
 "Give a rejection reason, so {0} knows what to do next",Hãy nêu lý do từ chối để {0} biết cần làm gì tiếp theo
@@ -8436,6 +8710,7 @@ Give an employee an advance,Tạm ứng cho nhân viên
 Give an employee leave,Phân bổ nghỉ phép cho nhân viên
 Give feedback,Đưa ra phản hồi
 Give them a login to the employee portal,Cấp tài khoản đăng nhập cổng thông tin nhân viên
+Goal Completion (%),Mức hoàn thành mục tiêu (%)
 Goals In Progress,Mục tiêu đang thực hiện
 Gratuity,Trợ cấp thôi việc
 Gratuity Applicable Component,Thành phần áp dụng trợ cấp thôi việc
@@ -8452,6 +8727,7 @@ HR has verified {0}. Ask HR to remove it.,Bộ phận nhân sự đã xác minh 
 HR rejected the change,HR đã từ chối thay đổi
 HR verified the new account,HR đã xác minh tài khoản mới
 HR verifies the new account,HR xác minh tài khoản mới
+Half Day Marked Employee Header,Tiêu đề nhân viên chấm công nửa ngày
 Half day,Nghỉ nửa ngày
 Hand it back to HR,Trả lại cho HR
 Hand over,Bàn giao
@@ -8472,6 +8748,8 @@ Holiday List Start,Ngày bắt đầu danh sách ngày nghỉ
 Holiday list,Danh sách ngày nghỉ
 Holidays in the year other than weekly offs,"Số ngày lễ trong năm, không tính ngày nghỉ hàng tuần"
 Holidays in this month,Ngày lễ trong tháng này
+Horizontal Break,Đường ngăn ngang
+Hour Rate (Company Currency),Đơn giá giờ (tiền công ty)
 How I like to work,Cách tôi thích làm việc
 How an employee splits their flexible benefit amount across components. See [Employee Benefit Application](https://docs.frappe.io/hr/employee-benefit-application).,Cách nhân viên phân chia số tiền phúc lợi linh hoạt cho các thành phần lương. Xem [Đăng ký phúc lợi nhân viên](https://docs.frappe.io/hr/employee-benefit-application).
 How gratuity is calculated from years of service. See [Gratuity Rule](https://docs.frappe.io/hr/gratuity-rule).,Cách tính thưởng thâm niên dựa trên số năm làm việc. Xem [Quy tắc thưởng thâm niên](https://docs.frappe.io/hr/gratuity-rule).
@@ -8485,8 +8763,11 @@ Import Data from Spreadsheet,Nhập dữ liệu từ bảng tính
 In review,Đang xem xét
 Include Shift Attendance Without Checkins,Bao gồm chấm công theo ca không có checkin
 Income Tax,Thuế thu nhập
+Income Tax Deducted Till Date,Thuế TNCN đã khấu trừ đến nay
 Income Tax Slab: ,Bậc thuế thu nhập: 
+Income from Other Sources,Thu nhập từ nguồn khác
 "Indicates the number of leaves that cannot be encashed from the leave balance. E.g. with a leave balance of 10 and 4 Non-Encashable Leaves, you can encash 6, while the remaining 4 can be carried forward or expired","Cho biết số ngày nghỉ không thể quy đổi thành tiền từ số dư phép. Ví dụ: với số dư phép là 10 và 4 ngày không thể quy đổi, bạn có thể quy đổi 6 ngày, trong khi 4 ngày còn lại có thể được cộng dồn hoặc hết hạn"
+Interview Reminder Notification Template,Mẫu thông báo nhắc lịch phỏng vấn
 Interview Round {0} is only applicable for the Designation {1},Vòng phỏng vấn {0} chỉ áp dụng cho chức danh {1}
 Interview Round {0} is only for Designation {1}. Job Applicant has applied for the role {2},Vòng phỏng vấn {0} chỉ dành cho chức danh {1}. Ứng viên đã ứng tuyển vị trí {2}
 Interview Type Name,Tên loại phỏng vấn
@@ -8498,6 +8779,7 @@ Invalid Shift,Ca làm việc không hợp lệ
 Invalid employee filter: {0},Bộ lọc nhân viên không hợp lệ: {0}
 Invalid shift filter: {0},Bộ lọc ca làm việc không hợp lệ: {0}
 Is Recurring Additional Salary,Là khoản lương bổ sung định kỳ
+Is Salary Released,Đã chi trả lương
 Is Summary,Là dòng tổng
 "It comes off their record, with the file they gave.","Tài liệu sẽ bị gỡ khỏi hồ sơ của họ, cùng với tập tin họ đã nộp."
 Job Applicants are not allowed to appear twice for the same Interview Type. Interview {0} already scheduled for Job Applicant {1},Ứng viên không được tham gia hai lần cùng một loại phỏng vấn. Buổi phỏng vấn {0} đã được lên lịch cho ứng viên {1}
@@ -8515,9 +8797,13 @@ Job details,Chi tiết công việc
 Joined,Ngày gia nhập
 Joined {0} recently,Mới gia nhập {0}
 Just the basics to create the record. Add the rest now or later.,Chỉ cần thông tin cơ bản để tạo hồ sơ. Bạn có thể bổ sung phần còn lại ngay bây giờ hoặc để sau.
+KRA vs Goals,KRA và mục tiêu
+KRAs,Lĩnh vực kết quả chính (KRA)
 Keep,Giữ lại
 Keep request,Giữ yêu cầu
 "Kept by HR. To change something here, talk to your manager or HR.","Do bộ phận nhân sự quản lý. Để thay đổi thông tin tại đây, hãy trao đổi với quản lý của bạn hoặc bộ phận nhân sự."
+Last Day,Ngày cuối cùng
+Late Entry & Early Exit Settings for Auto Attendance,Cài đặt đi muộn & về sớm cho chấm công tự động
 Late Entry By,Thời gian đi muộn
 Learn more about data migration,Tìm hiểu thêm về chuyển đổi dữ liệu
 Leave & Attendance,Nghỉ phép và chấm công
@@ -8533,6 +8819,7 @@ Leave empty to keep {0},Để trống để giữ {0}
 Leave for optional holiday,Nghỉ phép cho ngày lễ tùy chọn
 Leave policy could not be assigned to the following employees:,Không thể gán chính sách nghỉ phép cho các nhân viên sau:
 Leave(s) Allocated,Ngày nghỉ phép đã phân bổ
+Leave(s) Pending Approval,Số ngày phép chờ duyệt
 Left,Đã nghỉ việc,Employee
 Left to right,Trái sang phải
 Let's Set Up the Human Resource Module. ,Hãy thiết lập mô-đun Nhân sự. 
@@ -8542,6 +8829,7 @@ Letter Date,Ngày thư
 Letter of Appointment - {0},Thư bổ nhiệm - {0}
 Liability Account,Tài khoản nợ phải trả
 "Liability account credited for employer contributions. Applicable only for Employer Contribution components, where Account is debited as the expense.","Tài khoản nợ phải trả được ghi có cho phần công ty đóng. Chỉ áp dụng cho các thành phần loại Phần công ty đóng, trong đó Tài khoản được ghi nợ như một khoản chi phí."
+Lime,Xanh chanh
 Link {0} URL,URL liên kết {0}
 Link {0} title,Tiêu đề liên kết {0}
 Linked Job Offer {0} was {1}. Please update the Job Offer status if this hire was intended.,Thư mời làm việc liên kết {0} đang ở trạng thái {1}. Vui lòng cập nhật trạng thái thư mời làm việc nếu việc tuyển dụng này là có chủ đích.
@@ -8565,6 +8853,7 @@ Monthly Pay,Lương hàng tháng
 More for {0},Thêm tùy chọn cho {0}
 My team,Nhóm của tôi
 Needed by,Cần trước ngày
+Net Pay Info,Thông tin lương thực lĩnh
 New Bank Details,Thông tin ngân hàng mới
 New account,Tài khoản mới
 New bank,Ngân hàng mới
@@ -8587,8 +8876,10 @@ No login methods are available. Please contact your administrator.,Không có ph
 No one found,Không tìm thấy ai
 No salary slips in this period,Không có phiếu lương nào trong kỳ này
 No valid shift found for log time,Không tìm thấy ca hợp lệ cho thời gian chấm công
+Non Taxable Earnings,Thu nhập không chịu thuế
 Non-Billed Hours,Giờ không lập hóa đơn
 Non-Billed Hours (NB),Giờ không lập hóa đơn (NB)
+Non-Encashable Leaves,Số ngày phép không được quy đổi tiền
 None assigned,Chưa được cấp tài sản nào
 Not permitted to see this bank account,Không được phép xem tài khoản ngân hàng này
 Not the Custodian,Không phải người quản lý tài sản
@@ -8602,6 +8893,7 @@ Notice Period During Probation (Days),Thời gian báo trước trong thử vi�
 Notice period,Thời gian báo trước
 Number of Employees on Leave (This Month),Số nhân viên nghỉ phép (tháng này)
 Number of Employees on Leave (Today),Số nhân viên nghỉ phép (hôm nay)
+Obtained Average Rating,Điểm trung bình đạt được
 Offer Valid Till,Thư mời có hiệu lực đến
 Offer of Employment - {0},Thư mời làm việc - {0}
 On file,Đã có trong hồ sơ
@@ -8621,6 +8913,7 @@ Only you and HR see this,Chỉ bạn và bộ phận nhân sự thấy thông ti
 Only your own open requests can be changed,Chỉ có thể thay đổi các yêu cầu đang mở của chính bạn
 Only {0} and HR,Chỉ {0} và bộ phận nhân sự
 Only {0} and HR see this,Chỉ {0} và bộ phận nhân sự thấy thông tin này
+Open & Approved,Đang mở & đã duyệt
 Open Appraisal Overview,Mở tổng quan đánh giá
 Open Employee Analytics,Mở phân tích nhân viên
 Open Employee Leave Balance,Mở Số dư nghỉ phép nhân viên
@@ -8652,12 +8945,16 @@ Over Allocation,Phân bổ vượt mức
 Overwrite Salary Structure Amount is disabled as the Salary Component: {0} not part of the Salary Structure: {1},Ghi đè số tiền cấu trúc lương bị vô hiệu hóa vì thành phần lương {0} không thuộc cấu trúc lương {1}
 PDF or image. A document you upload for them counts as on file at once.,PDF hoặc hình ảnh. Tài liệu bạn tải lên thay cho họ được tính là đã có trong hồ sơ ngay.
 PDF or image. HR checks each upload before it counts as on file.,PDF hoặc hình ảnh. Bộ phận nhân sự kiểm tra từng tập tin tải lên trước khi tính là đã có trong hồ sơ.
+Parent Goal,Mục tiêu cha
+Partly Claimed and Returned,Đã đề nghị một phần và hoàn trả
 Password reset link has been sent to your email.,Liên kết đặt lại mật khẩu đã được gửi tới email của bạn.
 Pay Details,Chi tiết lương
 Pay a one-off amount,Trả một khoản một lần
 Pay the employee back,Hoàn tiền cho nhân viên
 Pay via Payment Entry,Thanh toán qua bút toán thanh toán
 Payable Account is mandatory to submit an Expense Claim,Tài khoản phải trả là bắt buộc để gửi đề nghị thanh toán
+Payment Days Calculation Help,Hướng dẫn tính ngày công hưởng lương
+Payroll Cost Centers,Trung tâm chi phí lương
 Payroll Dashboard,Bảng điều khiển tiền lương
 Payroll date is mandatory for non-recurring type additional salaries.,Ngày tính lương là bắt buộc với khoản lương bổ sung không định kỳ.
 Pending Items,Mục đang chờ
@@ -8693,6 +8990,7 @@ Prevent Duplicate Applications,Ngăn ứng tuyển trùng lặp
 Print & Email,In và email
 Privilege Leave,Nghỉ phép năm
 Probation Period (Days),Thời gian thử việc (ngày)
+Process Shift Requests,Xử lý yêu cầu đổi ca
 Profile Sections,Các phần hồ sơ
 Profile sections,Các phần hồ sơ
 Profile sections must be a list,Các phần hồ sơ phải là một danh sách
@@ -8706,7 +9004,10 @@ Puts an employee on a salary structure with their base pay from a date. See [Sal
 Puts an employee on a shift from a date. See [Shift Assignment](https://docs.frappe.io/hr/shift-assignment).,Xếp nhân viên vào một ca làm việc kể từ một ngày. Xem [Phân công ca làm việc](https://docs.frappe.io/hr/shift-assignment).
 Read more,Xem thêm
 Ready to Send,Sẵn sàng gửi
+Reason for Withholding Salary,Lý do tạm giữ lương
 Record a check-in,Ghi nhận check-in
+Referral Bonus Payment Status,Trạng thái chi thưởng giới thiệu
+Reflections,Tự nhận xét
 Reject this change?,Từ chối thay đổi này?
 Rejected by {0}: {1},Bị {0} từ chối: {1}
 Rejected on {0},Bị từ chối ngày {0}
@@ -8714,6 +9015,7 @@ Rejection Reason,Lý do từ chối
 Rejection Reason Missing,Thiếu lý do từ chối
 Released,Đã chi trả
 Remove cover,Xóa ảnh bìa
+Remove if Zero Valued,Ẩn nếu bằng 0
 Remove link,Xóa liên kết
 Remove photo,Xóa ảnh
 Remove {0}?,Xóa {0}?
@@ -8729,6 +9031,7 @@ Request an asset,Yêu cầu tài sản
 Request asset,Yêu cầu tài sản
 Request attendance,Yêu cầu chấm công
 Request change,Yêu cầu thay đổi
+Requested By (Name),Người yêu cầu (tên)
 Required from Every Employee,Bắt buộc với mọi nhân viên
 Resend Offer Letter,Gửi lại thư mời làm việc
 Reset to 100%,Đặt lại về 100%
@@ -8746,9 +9049,11 @@ Review return request,Xem xét yêu cầu trả lại
 Review the salary register,Xem lại sổ lương
 Review various other settings related to Employee Leaves and Expense Claim,Xem lại các cài đặt khác liên quan đến nghỉ phép nhân viên và đề nghị thanh toán
 Review {0},Xem xét {0}
+Revised CTC,Tổng thu nhập điều chỉnh (CTC)
 Right to left,Phải sang trái
 Role & Joining,Vị trí và ngày vào làm
 "Role, pay, leave, probation and notice print from this offer.","Vị trí công việc, lương, nghỉ phép, thử việc và thời gian báo trước được in từ thư mời làm việc này."
+Roster Color,Màu lịch ca
 Row No {0}: Amount cannot be greater than the Outstanding Amount against Expense Claim {1}. Outstanding Amount is {2},Dòng số {0}: Số tiền không thể lớn hơn số tiền còn nợ của đề nghị thanh toán {1}. Số tiền còn nợ là {2}
 Row {0}# Paid Amount cannot be greater than Encashment amount,Dòng {0}# Số tiền đã trả không thể lớn hơn số tiền quy đổi phép
 "Row {0}: {1}, {2} and {3} are required against advance {4}.","Hàng {0}: {1}, {2} và {3} là bắt buộc đối với tạm ứng {4}."
@@ -8757,7 +9062,9 @@ Run your first payroll,Chạy bảng lương đầu tiên
 Salary Slip Classic,Phiếu lương (cổ điển)
 Salary Slip Compact,Phiếu lương (thu gọn)
 Salary Slip Detailed,Phiếu lương (chi tiết)
+Salary Slip Leave,Nghỉ phép trên phiếu lương
 Salary Structure: ,Cấu trúc lương: 
+Salary Withholding Cycle,Kỳ tạm giữ lương
 Salary account,Tài khoản nhận lương
 Salary and bank,Lương và ngân hàng
 "Salary components of type Provident Fund, Additional Provident Fund or Provident Fund Loan are not set up.","Các thành phần lương loại Quỹ dự phòng, Quỹ dự phòng bổ sung hoặc Vay quỹ dự phòng chưa được thiết lập."
@@ -8782,13 +9089,17 @@ Select Interview Round First,Hãy chọn vòng phỏng vấn trước
 Select Interview Type First,Hãy chọn loại phỏng vấn trước
 Select if any of the days selected for request are holidays,Chọn nếu có ngày nào trong yêu cầu là ngày lễ
 "Select the Leave Type like Sick leave, Privilege Leave, Casual Leave, etc.","Chọn loại nghỉ phép như Nghỉ ốm, Nghỉ phép năm, Nghỉ việc riêng, v.v."
+Select the end date for your Leave Application.,Chọn ngày kết thúc nghỉ.
+Select the start date for your Leave Application.,Chọn ngày bắt đầu nghỉ.
 "Select type of leave the employee wants to apply for, like Sick Leave, Privilege Leave, Casual Leave, etc.","Chọn loại nghỉ nhân viên muốn xin, ví dụ nghỉ ốm, nghỉ phép năm, nghỉ việc riêng..."
+Select your Leave Approver i.e. the person who approves or rejects your leaves.,"Chọn người duyệt nghỉ, tức người phê duyệt hoặc từ chối đơn nghỉ của bạn."
 Selected employee advance is not of employee {0},Khoản tạm ứng nhân viên đã chọn không thuộc nhân viên {0}
 Selected employee advance is not of employee {},Khoản tạm ứng nhân viên đã chọn không thuộc nhân viên {}
 Self-approval for Expense Claims is not allowed,Không được tự phê duyệt đề nghị thanh toán
 Send Reset Link,Gửi liên kết đặt lại
 Send an appointment letter,Gửi thư bổ nhiệm
 Send to HR,Gửi cho HR
+Set Assignment Details,Thiết lập chi tiết phân công
 Set a goal,Đặt mục tiêu
 Set by the system on total rows. A row added by hand is a component.,Do hệ thống đặt trên các hàng tổng. Hàng thêm thủ công là một thành phần.
 "Set the payroll period and tax slabs, and record what employees declare.","Thiết lập kỳ bảng lương và bậc thuế thu nhập, đồng thời ghi nhận các khai báo của nhân viên."
@@ -8801,8 +9112,10 @@ Set your payroll period,Thiết lập kỳ bảng lương
 Settle employee expenses,Thanh toán chi phí cho nhân viên
 Shift Assignments,Phân công ca làm việc
 Shift Not Assigned,Chưa phân công ca làm việc
+Shift Request Filters,Bộ lọc yêu cầu đổi ca
 Shift Request History,Lịch sử yêu cầu ca
 Shift Setup,Cấu hình ca làm việc
+Shift Timings,Giờ ca làm việc
 Shift and Attendance,Ca làm việc và chấm công
 Shift {0} is not assigned to Employee {1} for this period.,Ca làm việc {0} chưa được phân công cho nhân viên {1} trong kỳ này.
 Shortlist,Đưa vào danh sách rút gọn
@@ -8821,14 +9134,17 @@ Standard Appointment Letter,Thư bổ nhiệm chuẩn
 Start Onboarding,Bắt đầu tiếp nhận
 Start Separation,Bắt đầu chấm dứt hợp đồng
 Start an appraisal cycle,Bắt đầu chu kỳ đánh giá
+Status for Other Half,Trạng thái nửa ngày còn lại
 Submit proof of exemptions,Nộp chứng từ miễn thuế
 Take Home* (Income Tax applicable as per IT Act),Thực nhận* (áp dụng thuế thu nhập theo Luật Thuế thu nhập)
 Take back,Thu hồi
 Taken,Đã nghỉ
 Tap,Chạm
 Tax & Exemption Setup,Cấu hình thuế và miễn thuế
+Tax Deducted Till Date,Thuế đã khấu trừ đến nay
 Tax Exemption Proofs (This Year),Chứng từ miễn thuế (năm nay)
 Tax and Benefits,Thuế và phúc lợi
+Taxable Earnings Till Date,Thu nhập chịu thuế đến nay
 "Taxable income, exemptions and tax for each employee in a payroll period.","Thu nhập chịu thuế, các khoản miễn thuế và thuế của từng nhân viên trong một kỳ bảng lương."
 Team Advances,Tạm ứng của nhóm
 Team Claims,Đề nghị của nhóm
@@ -8863,8 +9179,11 @@ Things I wrote,Bài tôi đã viết
 This offer is valid until {0}. Please review the letter and confirm your acceptance by then.,Lời mời này có hiệu lực đến {0}. Vui lòng xem lại thư và xác nhận chấp nhận trước thời hạn đó.
 This person is not in this chart,Người này không có trong sơ đồ này
 Timeline data is only available for Employee,Dữ liệu dòng thời gian chỉ có cho Nhân viên
+Timesheet Details,Chi tiết bảng chấm giờ
+To apply for a Half Day check 'Half Day' and select the Half Day Date,"Để xin nghỉ nửa ngày, chọn 'Nửa ngày' và chọn ngày nghỉ nửa ngày"
 Too Many Employees,Quá nhiều nhân viên
 Top to bottom,Trên xuống dưới
+Total Allocated Leave(s),Tổng số ngày phép được cấp
 Total Applicants (This Month),Tổng số ứng viên (tháng này)
 Total Claimed Amount (Company Currency),Tổng số tiền đã đề nghị (Tiền tệ công ty)
 Total Cost To Company (CTC),Tổng chi phí công ty (CTC)
@@ -8872,7 +9191,9 @@ Total Cost to Company (CTC),Tổng chi phí công ty chi trả (CTC)
 Total Cost to Company (CTC)* (Includes Statutory Contributions),Tổng chi phí công ty chi trả (CTC)* (bao gồm các khoản đóng góp theo luật định)
 Total Employer Contribution,Tổng phần công ty đóng
 Total Expense Claim (via Expense Claims),Tổng tiền đề nghị thanh toán (theo các đề nghị thanh toán)
+Total Income Tax,Tổng thuế TNCN
 Total Non-Billed Hours,Tổng giờ không lập hóa đơn
+Total Self Score,Tổng điểm tự đánh giá
 Total Working Days must be greater than zero. Please review Salary Slip {0}.,Tổng số ngày làm việc phải lớn hơn 0. Vui lòng kiểm tra lại Phiếu lương {0}.
 Total salary booked against this component for this employee from the beginning of the year (payroll period or fiscal year) up to the current salary slip's end date.,Tổng lương đã ghi nhận cho thành phần này của nhân viên từ đầu năm (kỳ lương hoặc năm tài chính) đến ngày kết thúc phiếu lương hiện tại.
 Track attendance and shifts,Theo dõi chấm công và ca làm việc
@@ -8887,12 +9208,14 @@ Unclaimed Amount (Company Currency),Số tiền chưa quyết toán (Tiền tệ
 Unknown profile section,Phần hồ sơ không xác định
 Unlinked Attendance record from Employee Checkins: {},Đã bỏ liên kết hồ sơ chấm công khỏi check-in nhân viên: {}
 Unmarked Employee Header,Tiêu đề nhân viên chưa chấm công
+Unmarked Employees HTML,HTML nhân viên chưa chấm công
 Unmarked days must be a list of dates.,Các ngày chưa chấm công phải là một danh sách ngày.
 Updated Status for Other Half from {0} to {1} for date {2} in the attendance record {3},Đã cập nhật trạng thái nửa ngày còn lại từ {0} thành {1} cho ngày {2} trong bản ghi chấm công {3}
 Updated the status of Job Offer {0} for {1} to {2},Đã cập nhật trạng thái thư mời làm việc {0} của {1} thành {2}
 Upload for them,Tải lên giúp họ
 Use placeholders like {{ ctc }} or {{ appointment_date }}.,Dùng các biến như {{ ctc }} hoặc {{ appointment_date }}.
 Use placeholders like {{ ctc }} or {{ appointment_date }}. The Print & Email preview shows the real values.,Dùng các biến như {{ ctc }} hoặc {{ appointment_date }}. Bản xem trước ở tab In và email hiển thị giá trị thực.
+Used Leave(s),Số ngày phép đã dùng
 User denied location prompt. Please allow access to your location in your browser settings and try again.,Người dùng đã từ chối yêu cầu truy cập vị trí. Vui lòng cho phép truy cập vị trí trong cài đặt trình duyệt và thử lại.
 Verified On,Ngày xác minh
 View Additional Salary entries,Xem các phiếu lương bổ sung
@@ -8911,6 +9234,7 @@ When HR last accepted this document,Lần cuối HR chấp nhận giấy tờ n�
 "Whether an employee was present, absent or on leave on a day. See [Attendance](https://docs.frappe.io/hr/attendance).","Ghi nhận nhân viên có mặt, vắng mặt hay nghỉ phép trong một ngày. Xem [Chấm công](https://docs.frappe.io/hr/attendance)."
 Why is it rejected?,Vì sao bị từ chối?
 Withdraw,Rút lại
+Withheld,Tạm giữ
 Write an onboarding checklist,Soạn danh sách việc cần làm khi tiếp nhận
 You are not allowed to create or modify an Expense Claim for Employee {0},Bạn không được phép tạo hoặc sửa đề nghị thanh toán cho nhân viên {0}
 You are not permitted to access the CTC report of another employee.,Bạn không được phép truy nhập báo cáo CTC của nhân viên khác.
@@ -14753,7 +15077,7 @@ Material Consumption for Manufacture,Tiêu hao nguyên vật liệu cho sản xu
 Material Consumption is not set in Manufacturing Settings.,Tiêu hao vật tư chưa được thiết lập trong cài đặt sản xuất
 Material Issue,Xuất vật tư
 Material Receipt,Phiếu nhập vật tư
-Material Request,Yêu cầu vật tư
+Material Request,Yêu cầu mua hàng
 Material Request Analysis,Phân tích yêu cầu vật tư
 Material Request Date,Ngày yêu cầu vật tư
 Material Request Detail,Chi tiết yêu cầu vật tư
@@ -14770,7 +15094,7 @@ Material Request Warehouse,Kho yêu cầu vật tư
 Material Request {0} is cancelled or stopped,Yêu cầu vật tư {0} đã bị hủy hoặc dừng
 Material Request {0} submitted.,Yêu cầu vật tư {0} đã được nộp
 Material Requested,Vật tư được yêu cầu
-Material Requests,Các yêu cầu vật tư
+Material Requests,Yêu cầu mua hàng
 Material Requests for which Supplier Quotations are not created,Yêu cầu vật tư chưa tạo báo giá nhà cung cấp
 Material Requests Required,Yêu cầu Yêu cầu vật tư
 Material to Supplier,Vật tư gửi nhà cung cấp
