@@ -22282,6 +22282,147 @@ TBYT Document Scope,Phạm vi hồ sơ TBYT
 TBYT Document Type,Loại hồ sơ TBYT
 TBYT Marketing Authorization,Giấy phép lưu hành TBYT
 TBYT Regulatory Document,Hồ sơ pháp lý TBYT
+TBYT VIMDA Appendix Row,Dòng phụ lục VIMDA
+Device Name,Tên trang thiết bị,TBYT VIMDA Appendix Row
+Model / Type,Chủng loại / Model,TBYT VIMDA Appendix Row
+Product Code,Mã sản phẩm,TBYT VIMDA Appendix Row
+Packaging,Quy cách đóng gói,TBYT VIMDA Appendix Row
+Manufacturer,Hãng sản xuất,TBYT VIMDA Appendix Row
+Manufacturer Address,Địa chỉ hãng sản xuất,TBYT VIMDA Appendix Row
+Page,Trang,TBYT VIMDA Appendix Row
+Read By,Cách đọc,TBYT VIMDA Appendix Row
+TBYT VIMDA Check,Kết quả tra VIMDA
+Marketing Authorization,Số lưu hành,TBYT VIMDA Check
+Number Looked Up,Số đã tra,TBYT VIMDA Check
+Normalized Number,Số đã chuẩn hóa,TBYT VIMDA Check
+Number Form,Dạng số,TBYT VIMDA Check
+Technical Result,Kết quả kỹ thuật,TBYT VIMDA Check
+Run Type,Loại lượt,TBYT VIMDA Check
+Run,Lượt tra,TBYT VIMDA Check
+Checked At,Thời điểm tra,TBYT VIMDA Check
+Needs Reading Original File,Cần đọc file gốc,TBYT VIMDA Check
+VIMDA Dossier,Hồ sơ trên VIMDA,TBYT VIMDA Check
+Dossier Code,Mã hồ sơ,TBYT VIMDA Check
+hoSoId,ID hồ sơ VIMDA,TBYT VIMDA Check
+Latest Version,Lần cập nhật mới nhất,TBYT VIMDA Check
+Number of Versions,Số lần cập nhật,TBYT VIMDA Check
+Status on VIMDA,Trạng thái trên VIMDA,TBYT VIMDA Check
+Publication Date,Ngày công bố,TBYT VIMDA Check
+In Recall List,Có trong danh sách thu hồi,TBYT VIMDA Check
+Recall Date,Ngày thu hồi,TBYT VIMDA Check
+Recall URL,Đường dẫn văn bản thu hồi,TBYT VIMDA Check
+Search URL,Đường dẫn tra cứu,TBYT VIMDA Check
+Detail URL,Đường dẫn chi tiết,TBYT VIMDA Check
+Fields Read,Thông tin đọc được,TBYT VIMDA Check
+Device Class,Phân loại TBYT,TBYT VIMDA Check
+Device Name,Tên trang thiết bị,TBYT VIMDA Check
+Model / Type,Chủng loại / Model,TBYT VIMDA Check
+Product Code,Mã sản phẩm,TBYT VIMDA Check
+Packaging,Quy cách đóng gói,TBYT VIMDA Check
+Manufacturer,Hãng sản xuất,TBYT VIMDA Check
+Manufacturer Address,Địa chỉ hãng sản xuất,TBYT VIMDA Check
+Device Owner,Chủ sở hữu TBYT,TBYT VIMDA Check
+Device Owner Address,Địa chỉ chủ sở hữu,TBYT VIMDA Check
+Holder (Enterprise),Doanh nghiệp đứng tên,TBYT VIMDA Check
+Appendix Positions,Trường ghi theo phụ lục,TBYT VIMDA Check
+Which fields say 'Theo phụ lục' (see appendix).,Những trường trên VIMDA ghi 'Theo phụ lục'.,TBYT VIMDA Check
+Appendix,Phụ lục,TBYT VIMDA Check
+Appendix Rows,Các dòng phụ lục,TBYT VIMDA Check
+Files,Tệp,TBYT VIMDA Check
+Change Tracking,Theo dõi thay đổi,TBYT VIMDA Check
+Content Fingerprint,Dấu vân nội dung,TBYT VIMDA Check
+Previous Check,Lần tra trước,TBYT VIMDA Check
+Changed Fields,Trường thay đổi,TBYT VIMDA Check
+Log,Nhật ký,TBYT VIMDA Check
+TBYT VIMDA Check File,Tệp kết quả tra VIMDA
+Document Type Key,Mã loại hồ sơ,TBYT VIMDA Check File
+"document_key of TBYT Document Type, when one matches.","document_key của Loại hồ sơ TBYT tương ứng, nếu có.",TBYT VIMDA Check File
+VIMDA Label,Tên trên VIMDA,TBYT VIMDA Check File
+Original Name,Tên tệp gốc,TBYT VIMDA Check File
+Version,Lần cập nhật,TBYT VIMDA Check File
+Source URL,Đường dẫn nguồn,TBYT VIMDA Check File
+VIMDA fileId,fileId trên VIMDA,TBYT VIMDA Check File
+Download Status,Trạng thái tải,TBYT VIMDA Check File
+SHA-256,SHA-256,TBYT VIMDA Check File
+Size (bytes),Dung lượng (byte),TBYT VIMDA Check File
+Scanned (no text layer),Bản scan (không có lớp chữ),TBYT VIMDA Check File
+Note,Ghi chú,TBYT VIMDA Check File
+TBYT VIMDA Recall,Hồ sơ thu hồi VIMDA
+Dossier Code,Mã hồ sơ,TBYT VIMDA Recall
+Recall Date,Ngày thu hồi,TBYT VIMDA Recall
+Enterprise,Doanh nghiệp,TBYT VIMDA Recall
+Detail URL,Đường dẫn chi tiết,TBYT VIMDA Recall
+Recall Document URL,Đường dẫn văn bản thu hồi,TBYT VIMDA Recall
+First Seen in Run,Thấy lần đầu ở lượt,TBYT VIMDA Recall
+TBYT VIMDA Run,Lượt tra VIMDA
+Run Type,Loại lượt,TBYT VIMDA Run
+Outcome,Kết cục,TBYT VIMDA Run
+Started By,Người chạy,TBYT VIMDA Run
+Started,Bắt đầu,TBYT VIMDA Run
+Finished,Kết thúc,TBYT VIMDA Run
+Deadline,Hạn giờ,TBYT VIMDA Run
+Counts,Số đếm,TBYT VIMDA Run
+Requests Sent,Số yêu cầu đã gửi,TBYT VIMDA Run
+Numbers Queued,Số chờ tra,TBYT VIMDA Run
+Numbers Checked,Số đã tra,TBYT VIMDA Run
+Found,Tìm thấy,TBYT VIMDA Run
+Not Found,Không tìm thấy,TBYT VIMDA Run
+Recalled,Đã thu hồi,TBYT VIMDA Run
+Errors,Lỗi,TBYT VIMDA Run
+Files Downloaded,Tệp đã tải,TBYT VIMDA Run
+New Recall Records,Hồ sơ thu hồi mới,TBYT VIMDA Run
+Pre-run Check,Kiểm tra đầu lượt,TBYT VIMDA Run
+Pre-run Check Details,Chi tiết kiểm tra đầu lượt,TBYT VIMDA Run
+Log,Nhật ký,TBYT VIMDA Run
+TBYT VIMDA Sentinel,Số mẫu kiểm tra VIMDA
+Number,Số lưu hành,TBYT VIMDA Sentinel
+Expected Dossier Code,Mã hồ sơ mong đợi,TBYT VIMDA Sentinel
+Expected hoSoId,ID hồ sơ VIMDA mong đợi,TBYT VIMDA Sentinel
+Expected Class,Phân loại mong đợi,TBYT VIMDA Sentinel
+Min. Version,Lần cập nhật tối thiểu,TBYT VIMDA Sentinel
+Note,Ghi chú,TBYT VIMDA Sentinel
+TBYT VIMDA Settings,Cài đặt tra VIMDA
+Enable Hourly Run,Bật lượt mỗi giờ,TBYT VIMDA Settings
+Enable Nightly Run,Bật lượt hằng đêm,TBYT VIMDA Settings
+Enable Recall Scan (nightly),Bật quét thu hồi (hằng đêm),TBYT VIMDA Settings
+Seconds Between Requests,Số giây giữa hai yêu cầu,TBYT VIMDA Settings
+Floor is 2 seconds; lower values are raised to 2.,Tối thiểu 2 giây; nhập nhỏ hơn sẽ được nâng lên 2.,TBYT VIMDA Settings
+Re-check After (days),Tra lại sau (ngày),TBYT VIMDA Settings
+Holiday List,Lịch nghỉ,TBYT VIMDA Settings
+Use Claude for Appendix,Dùng Claude đọc phụ lục,TBYT VIMDA Settings
+Uses erp_ai (task 'classify'). Keys live in ERP AI Credential.,Gọi qua erp_ai (tác vụ 'classify'). Khóa nằm ở ERP AI Credential.,TBYT VIMDA Settings
+Pre-run Check Samples,Số mẫu kiểm tra đầu lượt,TBYT VIMDA Settings
+Sentinel Numbers,Các số mẫu,TBYT VIMDA Settings
+Leave empty to use the 4 built-in sample numbers.,Để trống thì dùng 4 số mẫu có sẵn trong công cụ.,TBYT VIMDA Settings
+Leave empty to use the 4 built-in sample numbers.,Để trống thì dùng 4 số mẫu có sẵn trong công cụ.
+Recall Scan State,Tình trạng quét thu hồi,TBYT VIMDA Settings
+Full Recall Scan Done,Đã quét toàn bộ danh sách thu hồi,TBYT VIMDA Settings
+Last Recall Scan Up To,Đã quét thu hồi tới ngày,TBYT VIMDA Settings
+Full Scan Next Page,Trang quét toàn bộ tiếp theo,TBYT VIMDA Settings
+No.,STT,TBYT VIMDA Appendix Row
+Source File,Tệp nguồn,TBYT VIMDA Appendix Row
+Procedure,Thủ tục,TBYT VIMDA Check
+Procedure,Thủ tục,TBYT VIMDA Recall
+Message,Thông báo,TBYT VIMDA Check
+Pages,Số trang,TBYT VIMDA Check File
+Reason,Lý do dừng,TBYT VIMDA Run
+VIMDA Checks,Kết quả tra VIMDA
+VIMDA,VIMDA
+Check VIMDA Now,Tra VIMDA ngay
+Look up {0} on VIMDA now? It runs in the background; the result appears under VIMDA Checks.,Tra {0} trên VIMDA ngay bây giờ? Việc tra chạy nền; kết quả hiện trong Kết quả tra VIMDA.
+Queued VIMDA lookup,Đã xếp lượt tra VIMDA
+Start {0}? It runs in the background and sends at most one request every 2 seconds to VIMDA.,Chạy {0}? Việc chạy nền và gửi tới VIMDA tối đa một yêu cầu mỗi 2 giây.
+Queued: {0},Đã xếp: {0}
+Run Now,Chạy ngay,TBYT VIMDA Settings
+Conversion Run,Lượt chuyển đổi
+Nightly Run,Lượt hằng đêm
+Recall Scan,Quét thu hồi
+Checks,Kết quả tra,TBYT VIMDA Settings
+{0} is append-only and cannot be edited.,"{0} chỉ được thêm, không sửa được."
+{0} is append-only and cannot be deleted.,"{0} chỉ được thêm, không xóa được."
+Only System Manager or Item Manager can start VIMDA runs.,Chỉ System Manager hoặc Item Manager được chạy tra VIMDA.
+Sentinel row {0}: Number is required.,Dòng số mẫu {0}: bắt buộc nhập Số lưu hành.
+VIMDA runs are written by the crawler only.,Lượt tra VIMDA chỉ do công cụ tra ghi.
 Jira Manager,Quản lý Jira
 Jira User,Người dùng Jira
 Agent Manager,Quản lý nhân viên hỗ trợ

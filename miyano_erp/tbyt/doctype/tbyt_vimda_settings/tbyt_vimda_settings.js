@@ -9,11 +9,11 @@ frappe.ui.form.on("TBYT VIMDA Settings", {
 						if (r.message) frappe.show_alert({ message: __("Queued: {0}", [r.message]), indicator: "blue" });
 					}),
 				);
-			}, __("Run Now"));
+			}, __("Run Now", null, "TBYT VIMDA Settings"));
 		chay("miyano_erp.tbyt.vimda.luot.chay_tay_chuyen_doi", __("Conversion Run"));
 		chay("miyano_erp.tbyt.vimda.luot.chay_tay_hang_dem", __("Nightly Run"));
 		chay("miyano_erp.tbyt.vimda.luot.chay_tay_thu_hoi", __("Recall Scan"));
 		frm.add_custom_button(__("Runs"), () => frappe.set_route("List", "TBYT VIMDA Run"));
-		frm.add_custom_button(__("Checks"), () => frappe.set_route("List", "TBYT VIMDA Check"));
+		frm.add_custom_button(__("Checks", null, "TBYT VIMDA Settings"), () => frappe.set_route("List", "TBYT VIMDA Check"));
 	},
 });

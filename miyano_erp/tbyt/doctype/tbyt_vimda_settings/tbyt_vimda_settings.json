@@ -18,9 +18,7 @@
   "sb_th",
   "da_quet_toan_bo",
   "ngay_quet_gan_nhat",
-  "trang_quet_toan_bo",
-  "sb_nut",
-  "html_huong_dan"
+  "trang_quet_toan_bo"
  ],
  "fields": [
   {
@@ -50,7 +48,8 @@
    "fieldtype": "Float",
    "label": "Seconds Between Requests",
    "default": "2",
-   "description": "Floor is 2 seconds; lower values are raised to 2."
+   "description": "Floor is 2 seconds; lower values are raised to 2.",
+   "precision": "1"
   },
   {
    "fieldname": "tra_lai_sau_ngay",
@@ -80,7 +79,8 @@
    "fieldname": "so_mau",
    "fieldtype": "Table",
    "label": "Sentinel Numbers",
-   "options": "TBYT VIMDA Sentinel"
+   "options": "TBYT VIMDA Sentinel",
+   "description": "Leave empty to use the 4 built-in sample numbers."
   },
   {
    "fieldname": "sb_th",
@@ -104,21 +104,11 @@
    "fieldtype": "Int",
    "label": "Full Scan Next Page",
    "read_only": 1
-  },
-  {
-   "fieldname": "sb_nut",
-   "fieldtype": "Section Break",
-   "label": "Run Now"
-  },
-  {
-   "fieldname": "html_huong_dan",
-   "fieldtype": "HTML",
-   "label": "Help"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-23 10:00:00.000000",
+ "modified": "2026-12-23 12:30:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT VIMDA Settings",
