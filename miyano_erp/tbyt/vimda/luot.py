@@ -310,15 +310,17 @@ def chay_luot(
 		elif kieu == MOI_GIO:
 			ket = l.tra_danh_sach(chon_moi_gio(ds_ma))
 		else:
+			# bấm tay (có người chạy) thì làm đủ việc của kiểu đó; lượt do lịch gọi thì theo công tắc trong Cài đặt
+			tay = bool(nguoi)
 			moi = []
-			if kieu == QUET_THU_HOI or s.bat_quet_thu_hoi:
+			if kieu == QUET_THU_HOI or s.bat_quet_thu_hoi or (kieu == HANG_DEM and tay):
 				q = thu_hoi.quet(l.client, l.run.name, l.con_gio)
 				moi = q["moi"]
 				l.ghi(
 					f"quét thu hồi: {q['trang']} trang, {len(moi)} văn bản mới, {'xong' if q['xong'] else 'chưa xong'}"
 				)
 				l.luu(so_thu_hoi_moi=len(moi))
-			if kieu == HANG_DEM and s.bat_hang_dem:
+			if kieu == HANG_DEM and (s.bat_hang_dem or tay):
 				ket = l.tra_danh_sach(chon_hang_dem(ds_ma, cint(s.tra_lai_sau_ngay) or 30, moi, bay_gio))
 		l.luu(ket_qua=ket, ket_thuc=now_datetime())
 		return l.run.name

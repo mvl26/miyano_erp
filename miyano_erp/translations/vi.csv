@@ -22294,6 +22294,9 @@ Read By,Cách đọc,TBYT VIMDA Appendix Row
 TBYT VIMDA Check,Kết quả tra VIMDA
 Marketing Authorization,Số lưu hành,TBYT VIMDA Check
 Number Looked Up,Số đã tra,TBYT VIMDA Check
+Number Looked Up,Số đã tra
+Dossier Code,Mã hồ sơ
+File,Tệp,TBYT VIMDA Check File
 Normalized Number,Số đã chuẩn hóa,TBYT VIMDA Check
 Number Form,Dạng số,TBYT VIMDA Check
 Technical Result,Kết quả kỹ thuật,TBYT VIMDA Check

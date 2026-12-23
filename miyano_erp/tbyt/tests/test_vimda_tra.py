@@ -548,3 +548,28 @@ class TestLuot(VimdaTestCase):
 			"TBYT VIMDA Check", filters={"marketing_authorization": ma, "luot": r}, pluck="ket_qua"
 		)
 		self.assertEqual(kq, [tra.DA_THU_HOI])
+
+	def test_bam_tay_luot_hang_dem_khi_lich_tat(self):
+		"""Nút Chạy ngay → Lượt hằng đêm làm đủ quét thu hồi + tra lại dù hai công tắc lịch đang tắt."""
+		self.vg.them(
+			"261000009/PCBB-HN", "H-T", "940", "941", "B", ban=[("Cấp mới", 0, "PTN_HOSO_T.pdf", 9601)]
+		)
+		ma = self.ma("261000009/PCBB-HN")
+		tra.tra_mot_so(_client(self.vg), ma, luot.HANG_DEM)
+		self.vg.ho_so = [h for h in self.vg.ho_so if h["so"] != "261000009/PCBB-HN"]
+		self.vg.thu_hoi.append(("H-T", "23/12/2026", "CÔNG TY TNHH THỬ NGHIỆM"))
+		s = frappe.get_single("TBYT VIMDA Settings")
+		self.assertEqual((s.bat_hang_dem, s.bat_quet_thu_hoi), (0, 0))
+		with patch.object(luot, "ma_dang_dung", return_value=[ma]):
+			r = luot.chay_luot(
+				luot.HANG_DEM,
+				nguoi="Administrator",
+				client=_client(self.vg),
+				bay_gio=datetime(2026, 12, 23, 22),
+			)
+		run = frappe.get_doc("TBYT VIMDA Run", r)
+		self.assertGreaterEqual(run.so_thu_hoi_moi, 1)
+		kq = frappe.get_all(
+			"TBYT VIMDA Check", filters={"marketing_authorization": ma, "luot": r}, pluck="ket_qua"
+		)
+		self.assertEqual(kq, [tra.DA_THU_HOI])
