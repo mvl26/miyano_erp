@@ -37,6 +37,7 @@ class Tep:
 	so_trang: int = 0
 	la_scan: bool = False
 	ghi_chu: str = ""
+	khong_luu: bool = False  # tải được nhưng ERP không cho lưu: tải lại cũng vô ích
 	pdf: object = field(default=None, repr=False)
 
 	@property
@@ -159,5 +160,13 @@ def tai_va_luu(client, ds: list, ten_check: str, so_chuan: str, da_tai: dict, lu
 			t.file = gan_lai(cu[0], ten, ten_check)
 			t.ghi_chu = (t.ghi_chu + "; " if t.ghi_chu else "") + "cùng nội dung lần tra trước"
 		else:
-			t.file = luu(ten, ph.noi_dung, ten_check)
+			try:
+				t.file = luu(ten, ph.noi_dung, ten_check)
+			except Exception as e:
+				# ERP từ chối lưu (vd. Frappe chặn PDF có JavaScript): ghi dấu vân tay + URL làm dấu vết, không dùng
+				# chữ đọc từ tệp không lưu được làm dòng phụ lục; lỗi một tệp không được làm hỏng cả số.
+				t.pdf, t.khong_luu = None, True
+				t.trang_thai_tai = "Lỗi tải"
+				t.ghi_chu = f"ERP không cho lưu tệp: {type(e).__name__}: {e}"[:300]
+				continue
 		t.trang_thai_tai = "Đã tải"

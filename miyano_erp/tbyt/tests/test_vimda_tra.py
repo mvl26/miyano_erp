@@ -3,8 +3,9 @@
 """VIMDA: tra một số, lượt chạy, thu hồi, chỉ thêm. Dùng một "VIMDA giả" dựng từ trang/tệp giả lập, không gọi
 VIMDA thật. Ca nghiệm thu: TC-12, TC-13, TC-14, TC-15, TC-16, TC-22 (phần crawl), TC-30 (phần crawl)."""
 
+import json
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
 import frappe
@@ -191,6 +192,12 @@ class VimdaTestCase(FrappeTestCase):
 		self.cm = khong_commit()
 		self.cm.__enter__()
 		self.addCleanup(self.cm.__exit__, None, None, None)
+		# lượt thật vừa chạy trên site (trong 1 giờ) không được làm test bỏ qua kiểm tra đầu lượt
+		goc = luot._kiem_dau_dat_gan
+		moc = frappe.utils.now_datetime() - timedelta(seconds=1)
+		p = patch.object(luot, "_kiem_dau_dat_gan", lambda bo_qua: goc(bo_qua, khong_truoc=moc))
+		p.start()
+		self.addCleanup(p.stop)
 		frappe.clear_document_cache("TBYT VIMDA Settings", "TBYT VIMDA Settings")
 		s = frappe.get_single("TBYT VIMDA Settings")
 		s.set("so_mau", [{"so": MAU, "ma_ho_so": "MAU-1", "ho_so_id": "9001", "loai_tbyt": "B"}])
@@ -351,6 +358,39 @@ class TestTraMotSo(VimdaTestCase):
 		self.assertEqual(theo_ma["UQCSH"].document_key, "giay_uy_quyen_csh")
 		self.assertEqual(theo_ma["KHAC"].trang_thai_tai, "Chưa tải")
 
+	def test_pdf_co_javascript_khong_lam_hong_ca_so(self):
+		# Gặp thật ở lượt chuyển đổi 23/12 (250003806/PCBB-HCM): Frappe từ chối lưu PDF có JavaScript
+		from io import BytesIO
+
+		from pypdf import PdfWriter
+
+		w = PdfWriter()
+		w.add_blank_page(200, 200)
+		w.add_js("app.alert('x');")
+		b = BytesIO()
+		w.write(b)
+		self.vg.them(
+			"260001111/PCBB-HN",
+			"H-JS",
+			"900",
+			"901",
+			"B",
+			ban=[("Cấp mới", 0, "PTN_HOSO_JS.pdf", 9201)],
+			kem_theo=[("Giấy ủy quyền của chủ sở hữu thiết bị y tế", "LoA.pdf", b.getvalue())],
+		)
+		c = self.check(tra.tra_mot_so(_client(self.vg), self.ma("260001111/PCBB-HN"), luot.TRA_TAY))
+		self.assertEqual(c.ket_qua, tra.TIM_THAY)
+		theo_ma = {t.ma_chung_tu: t for t in c.tep}
+		self.assertEqual(theo_ma["CBTC"].trang_thai_tai, "Đã tải")
+		uq = theo_ma["UQCSH"]
+		self.assertEqual(uq.trang_thai_tai, "Lỗi tải")
+		self.assertFalse(uq.file)
+		self.assertIn("ERP không cho lưu tệp", uq.ghi_chu)
+		self.assertEqual(len(uq.sha256), 64, "vẫn ghi dấu vân tay tệp gốc")
+		self.assertIn("ERP không cho lưu", c.thong_bao)
+		self.assertNotIn("lượt đêm sẽ tải lại", c.thong_bao)
+		self.assertFalse(c.can_doc_file_goc, "tệp ủy quyền không phải kết quả/phụ lục")
+
 	def test_loi_vimda_khong_ket_luan(self):
 		self.vg.ep["tim"] = (503, "loi", "text/html")
 		c = self.check(tra.tra_mot_so(_client(self.vg), self.ma("260000555/PCBB-HN"), luot.TRA_TAY))
@@ -448,6 +488,16 @@ class TestLuot(VimdaTestCase):
 		r = frappe.get_doc("TBYT VIMDA Run", ten)
 		self.assertEqual((r.ket_qua, r.kiem_tra_dau_luot), ("Dừng do kiểm tra đầu lượt", "Không đạt"))
 		self.assertFalse(frappe.db.exists("TBYT VIMDA Check", {"marketing_authorization": ma}))
+
+	def test_dung_lai_kiem_dau_chi_tu_luot_da_kiem_that(self):
+		ma = self.ma("261000004/PCBB-HN")
+		r1 = frappe.get_doc("TBYT VIMDA Run", luot.chay_luot(luot.TRA_TAY, ma=ma, client=_client(self.vg)))
+		self.assertNotIn("dung_lai", r1.chi_tiet_kiem_tra or "")
+		r2 = frappe.get_doc("TBYT VIMDA Run", luot.chay_luot(luot.TRA_TAY, ma=ma, client=_client(self.vg)))
+		self.assertEqual(json.loads(r2.chi_tiet_kiem_tra), {"dung_lai": r1.name})
+		# lượt thứ ba dùng lại r1 (đã kiểm thật), không dùng lại r2 (chỉ dùng lại)
+		r3 = frappe.get_doc("TBYT VIMDA Run", luot.chay_luot(luot.TRA_TAY, ma=ma, client=_client(self.vg)))
+		self.assertEqual(json.loads(r3.chi_tiet_kiem_tra), {"dung_lai": r1.name})
 
 	def test_chay_tay_mot_so(self):
 		self.vg.them(

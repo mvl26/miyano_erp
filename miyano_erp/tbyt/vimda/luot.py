@@ -143,6 +143,28 @@ def _tra_khoa():
 # --- lượt -------------------------------------------------------------------------------------------
 
 
+def _kiem_dau_dat_gan(bo_qua: str, khong_truoc: datetime | None = None) -> str | None:
+	"""Lượt gần nhất (trong 1 giờ) đã TỰ chạy kiểm tra đầu lượt và Đạt. Lượt chỉ dùng lại kết quả của lượt khác thì
+	không tính, nếu không các lượt mỗi giờ nối nhau dùng lại mãi mà cả ngày không kiểm thật lần nào.
+	`khong_truoc`: chỉ để test bỏ qua lượt thật trên site."""
+	tu = now_datetime() - KIEM_DAU_CON_HAN
+	if khong_truoc:
+		tu = max(tu, khong_truoc)
+	gan = frappe.get_all(
+		"TBYT VIMDA Run",
+		filters={
+			"kiem_tra_dau_luot": "Đạt",
+			"bat_dau": [">=", tu],
+			"name": ["!=", bo_qua],
+			"chi_tiet_kiem_tra": ["not like", '%"dung_lai"%'],
+		},
+		order_by="bat_dau desc",
+		pluck="name",
+		limit=1,
+	)
+	return gan[0] if gan else None
+
+
 class Luot:
 	def __init__(self, kieu: str, han: datetime, dung_nhan: datetime, client=None, nguoi=None, bay_gio=None):
 		self.kieu, self.han, self.dung_nhan = kieu, han, dung_nhan
@@ -180,18 +202,10 @@ class Luot:
 		return now_datetime() - self.lech < self.dung_nhan
 
 	def kiem_dau(self) -> bool:
-		gan = frappe.get_all(
-			"TBYT VIMDA Run",
-			filters={
-				"kiem_tra_dau_luot": "Đạt",
-				"bat_dau": [">=", now_datetime() - KIEM_DAU_CON_HAN],
-				"name": ["!=", self.run.name],
-			},
-			limit=1,
-		)
+		gan = _kiem_dau_dat_gan(self.run.name)
 		if gan:
-			self.ghi(f"kiểm tra đầu lượt: dùng kết quả Đạt của {gan[0].name} (trong 1 giờ)")
-			self.luu(kiem_tra_dau_luot="Đạt", chi_tiet_kiem_tra=json.dumps({"dung_lai": gan[0].name}))
+			self.ghi(f"kiểm tra đầu lượt: dùng kết quả Đạt của {gan} (trong 1 giờ)")
+			self.luu(kiem_tra_dau_luot="Đạt", chi_tiet_kiem_tra=json.dumps({"dung_lai": gan}))
 			return True
 		hom_nay = getdate()
 		kq = kiem_tra_dau_luot.kiem(

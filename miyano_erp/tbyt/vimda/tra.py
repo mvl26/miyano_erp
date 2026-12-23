@@ -250,11 +250,18 @@ def tra_mot_so(
 	dong_pl, can_doc = _doc_phu_luc(ds_tep, ct, dung_claude, goi_claude, nhat_ky)
 	if isinstance(dong_pl, phu_luc.ClaudeLoi):
 		ket_qua, thong_bao, dong_pl = CLAUDE_LOI, str(dong_pl), []
-	loi_tai = [t for t in ds_tep if t.trang_thai_tai == "Lỗi tải"]
+	loi_tai = [t for t in ds_tep if t.trang_thai_tai == "Lỗi tải" and not t.khong_luu]
+	khong_luu = [t for t in ds_tep if t.khong_luu]
 	if loi_tai:
 		thong_bao = (
 			thong_bao + "; " if thong_bao else ""
 		) + f"{len(loi_tai)} tệp lỗi tải, lượt đêm sẽ tải lại"
+	if khong_luu:
+		thong_bao = (
+			thong_bao + "; " if thong_bao else ""
+		) + f"{len(khong_luu)} tệp ERP không cho lưu (xem Ghi chú ở bảng Tệp), mở tệp gốc trên VIMDA theo URL"
+		if any(t.la_ket_qua or t.la_phu_luc for t in khong_luu):
+			can_doc = True
 	return xong(
 		ket_qua,
 		thong_bao,
