@@ -192,6 +192,13 @@ class VimdaTestCase(FrappeTestCase):
 		self.cm = khong_commit()
 		self.cm.__enter__()
 		self.addCleanup(self.cm.__exit__, None, None, None)
+		# Error Log thoát khỏi rollback của test (23/12 để lại 2 bản ghi trên miyano2): chỉ ghi nhận, không ghi CSDL
+		self.loi = []
+		p_loi = patch.object(
+			frappe, "log_error", lambda title=None, message=None, **k: self.loi.append(title)
+		)
+		p_loi.start()
+		self.addCleanup(p_loi.stop)
 		# lượt thật vừa chạy trên site (trong 1 giờ) không được làm test bỏ qua kiểm tra đầu lượt
 		goc = luot._kiem_dau_dat_gan
 		moc = frappe.utils.now_datetime() - timedelta(seconds=1)
@@ -487,6 +494,7 @@ class TestLuot(VimdaTestCase):
 		ten = luot.chay_luot(luot.TRA_TAY, ma=ma, client=_client(self.vg))
 		r = frappe.get_doc("TBYT VIMDA Run", ten)
 		self.assertEqual((r.ket_qua, r.kiem_tra_dau_luot), ("Dừng do kiểm tra đầu lượt", "Không đạt"))
+		self.assertEqual(self.loi, ["TBYT VIMDA: kiểm tra đầu lượt không đạt"])
 		self.assertFalse(frappe.db.exists("TBYT VIMDA Check", {"marketing_authorization": ma}))
 
 	def test_dung_lai_kiem_dau_chi_tu_luot_da_kiem_that(self):
@@ -514,6 +522,7 @@ class TestLuot(VimdaTestCase):
 		self.vg.ep["tim"] = (403, "cam", "text/html")
 		ten = luot.chay_luot(luot.TRA_TAY, ma=ma, client=_client(self.vg))
 		self.assertEqual(frappe.db.get_value("TBYT VIMDA Run", ten, "ket_qua"), "Dừng do bị chặn")
+		self.assertEqual(self.loi, ["TBYT VIMDA: bị chặn / CAPTCHA, đã dừng lượt"])
 
 	def test_khoa_chong_luot(self):
 		self.assertTrue(luot._lay_khoa(60))
