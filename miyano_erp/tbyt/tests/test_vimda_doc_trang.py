@@ -174,6 +174,60 @@ class TestPhuLuc(unittest.TestCase):
 		self.assertEqual(k.dong[0].ten_tbyt, "Bom tiem dien")
 		self.assertEqual(k.dong[0].ma_san_pham, "A-100; A-200")
 
+	def test_tieu_de_TT_va_o_tro_sang_noi_khac(self):
+		k = phu_luc.doc_pdf(
+			M.pdf_bang(
+				[
+					[
+						"1",
+						"Dung cu phau thuat",
+						"Nhu o phan phu luc ket qua phan loai",
+						"Nhu o phan phu luc",
+						"",
+						"HUIDA",
+						"China",
+						"CN",
+					]
+				],
+				dau=[
+					"TT",
+					"Ten trang thiet bi",
+					"Chung loai",
+					"Ma san pham",
+					"Quy cach",
+					"Ten co so san xuat",
+					"Dia chi",
+					"Nuoc",
+				],
+			)
+		)
+		self.assertEqual(len(k.dong), 1)
+		self.assertTrue(phu_luc.tro_sang_noi_khac(k.dong[0].dict()))
+		# tiêu đề bảng và tiêu đề cột lặp lại giữa bảng không thành dòng hàng
+		k = phu_luc.doc_pdf(
+			M.pdf_bang(
+				[
+					["1", "May A", "A-1", "A-1X", "", "NM", "DC", "VN"],
+					["BANG KE CHI TIET", "", "", "", "", "", "", ""],
+					[
+						"STT",
+						"Ten thiet bi y te",
+						"Chung loai",
+						"Ma san pham",
+						"Quy cach",
+						"Ten co so san xuat",
+						"Dia chi",
+						"Nuoc",
+					],
+					["2", "May B", "B-1", "B-1X", "", "NM", "DC", "VN"],
+				]
+			)
+		)
+		self.assertEqual([d.ma_san_pham for d in k.dong], ["A-1X", "B-1X"])
+		self.assertFalse(
+			phu_luc.tro_sang_noi_khac({"chung_loai": "Streamline Blade", "ma_san_pham": "CT-0414"})
+		)
+
 	def test_TC14_scan(self):
 		k = phu_luc.doc_pdf(M.pdf_scan())
 		self.assertTrue(k.la_scan)

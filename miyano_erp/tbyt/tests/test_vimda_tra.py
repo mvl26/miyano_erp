@@ -219,7 +219,7 @@ class VimdaTestCase(FrappeTestCase):
 class TestTraMotSo(VimdaTestCase):
 	def test_TC12_chon_dung_ho_so_HN(self):
 		for i, so in enumerate(
-			["260002566/PCBA-HCM", "260002566/PCBA-HN", "260002566/PCBB-HCM", "260002566/PCBB-HN"]
+			["269990001/PCBA-HCM", "269990001/PCBA-HN", "269990001/PCBB-HCM", "269990001/PCBB-HN"]
 		):
 			self.vg.them(
 				so,
@@ -229,7 +229,7 @@ class TestTraMotSo(VimdaTestCase):
 				"B",
 				ban=[("Cấp mới", 0, f"PTN_HOSO_{i}.pdf", 1000 + i)],
 			)
-		ma = self.ma("260002566/PCBB-HN")
+		ma = self.ma("269990001/PCBB-HN")
 		c = self.check(tra.tra_mot_so(_client(self.vg), ma, luot.TRA_TAY))
 		self.assertEqual(c.ket_qua, tra.TIM_THAY)
 		self.assertEqual((c.ma_ho_so, c.ho_so_id), ("H-3", "103"))
@@ -237,7 +237,7 @@ class TestTraMotSo(VimdaTestCase):
 
 	def test_TC13_ban_moi_nhat_va_tai_ca_ban_truoc_loai_D(self):
 		self.vg.them(
-			"2402699ĐKLH/BYT-HTTB",
+			"2409990ĐKLH/BYT-HTTB",
 			"19010559/ĐKLH-BYT-TB-CT",
 			"113747",
 			"331694",
@@ -248,7 +248,7 @@ class TestTraMotSo(VimdaTestCase):
 				("2", 2, "PTN_HOSO_2.pdf", 5003),
 			],
 		)
-		ma = self.ma("2402699ĐKLH/BYT-HTTB", "D")
+		ma = self.ma("2409990ĐKLH/BYT-HTTB", "D")
 		c = self.check(tra.tra_mot_so(_client(self.vg), ma, luot.TRA_TAY))
 		self.assertEqual(c.ket_qua, tra.TIM_THAY)
 		self.assertEqual((c.lan_cap_nhat, c.so_ban_cap_nhat, c.loai_tbyt), ("2", 3, "D"))

@@ -21,8 +21,8 @@ from dataclasses import asdict, dataclass
 CHU_TOI_THIEU = 40  # ít hơn số ký tự này trên toàn tệp thì coi là ảnh scan
 
 COT = {
-	"stt": ("stt",),
-	"ten_tbyt": ("tên thiết bị y tế", "tên trang thiết bị y tế", "tên tbyt"),
+	"stt": ("stt", "tt"),
+	"ten_tbyt": ("tên trang thiết bị", "tên thiết bị", "tên tbyt"),
 	"chung_loai": ("chủng loại",),
 	"ma_san_pham": ("mã sản phẩm",),
 	"quy_cach": ("quy cách",),
@@ -87,7 +87,8 @@ def _map_cot(dau: list) -> dict | None:
 		for i, c in enumerate(dau):
 			if i in ket.values():
 				continue
-			if any(c.startswith(n) for n in nhan):
+			# nhãn ngắn ("tt") phải khớp nguyên ô, không thì "tt" khớp nhầm mọi tiêu đề bắt đầu bằng "tt"
+			if any(c == n if len(n) <= 3 else c.startswith(n) for n in nhan):
 				ket[truong] = i
 				break
 	if {"stt", "ten_tbyt", "chung_loai", "ma_san_pham"} <= set(ket):
@@ -113,9 +114,15 @@ def doc_pdf(noi_dung: bytes) -> KetQuaPDF:
 				if not cot:
 					continue
 				for hang in than:
+					m2 = _map_cot(hang)
+					if m2:  # tiêu đề cột lặp lại giữa bảng
+						cot = m2
+						continue
 					o = {t: _gon(hang[i]) if i < len(hang) else "" for t, i in cot.items()}
 					if not any(o.values()):
 						continue
+					if o.get("stt") and not o["stt"][0].isdigit():
+						continue  # dòng tiêu đề bảng ("BẢNG KÊ CHI TIẾT…") hay tên nhóm, không phải một dòng hàng
 					if not o.get("stt") and dong:
 						truoc = dong[-1]
 						for t, v in o.items():
@@ -176,6 +183,16 @@ def boc_bang_claude(chu: str, goi=None) -> list:
 					raise ClaudeLoi(f"dòng {i}: {t} '{phan[:60]}' không có nguyên văn trong tệp")
 		dong.append(d)
 	return dong
+
+
+_RE_TRO_SANG = re.compile(r"(nhu|theo|xem)\b.{0,30}phu luc")
+
+
+def tro_sang_noi_khac(d: dict) -> bool:
+	"""Ô chủng loại/mã chỉ trỏ sang tài liệu khác ("Như ở phần phụ lục kết quả phân loại…"): không phải dữ liệu."""
+	return any(
+		_RE_TRO_SANG.search(_bo_dau(d.get(k) or "")) for k in ("chung_loai", "ma_san_pham", "ten_tbyt")
+	)
 
 
 def kiem_ma_trong_chu(ma_san_pham: str, chu: str) -> list:

@@ -277,6 +277,9 @@ def _doc_phu_luc(ds_tep: list, ct, dung_claude: bool, goi_claude, nhat_ky: dict)
 			x["tep_nguon"] = t.ten_goc
 			dong.append(x)
 	can_doc = any(t.pdf.la_scan for t in nguon)
+	if any(phu_luc.tro_sang_noi_khac(x) for x in dong):
+		nhat_ky["canh_bao"].append("bảng kê chỉ trỏ sang tài liệu khác (vd. phụ lục kết quả phân loại)")
+		return dong, True
 	if dong or not ct.theo_phu_luc:
 		return dong, can_doc and not dong
 	co_chu = [t for t in nguon if not t.pdf.la_scan]
