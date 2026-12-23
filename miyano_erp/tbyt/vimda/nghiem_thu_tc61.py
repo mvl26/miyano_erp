@@ -17,7 +17,10 @@ import frappe
 from miyano_erp.tbyt.vimda import kiem_tra_dau_luot, luot, tra
 from miyano_erp.tbyt.vimda.client import BiChan, VimdaClient
 
-# (số, loại kỳ vọng, nơi có danh mục chủng loại/mã: "file_phu_luc" | "file_ket_qua" | "ghi_thang" | "scan")
+# (số, loại kỳ vọng, nơi có danh mục chủng loại/mã: "file_phu_luc" | "file_ket_qua" | "ghi_thang" | "scan").
+# Tài liệu 04 không ghi vị trí phụ lục của 2503740 và 2100277; lần chạy 23/12/2026 cho thấy VIMDA ghi "Theo phụ lục"
+# và có tệp PHU_LUC chứa đúng các mã tài liệu 04 liệt kê (07P6001…, KAA…), nên kỳ vọng là file_phu_luc.
+# "scan" chỉ để ghi nhận: 2602598 và 2300926 nay đã có lớp chữ.
 MAU_TAI_LIEU_04 = [
 	("240001800/PCBA-HN", "A", "file_phu_luc"),
 	("220000596/PCBA-HCM", "A", "ghi_thang"),
@@ -29,8 +32,8 @@ MAU_TAI_LIEU_04 = [
 	("2501300ĐKLH/BYT-HTTB", "C", "file_phu_luc"),
 	("2300926ĐKLH/BYT-HTTB", "C", "scan"),
 	("2402699ĐKLH/BYT-HTTB", "D", "ghi_thang"),
-	("2503740ĐKLH/HTTB-ĐKKD", "D", "ghi_thang"),
-	("2100277ĐKLH/BYT-TB-CT", "D", "ghi_thang"),
+	("2503740ĐKLH/HTTB-ĐKKD", "D", "file_phu_luc"),
+	("2100277ĐKLH/BYT-TB-CT", "D", "file_phu_luc"),
 ]
 
 
