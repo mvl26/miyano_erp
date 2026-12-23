@@ -1,0 +1,93 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "stt",
+  "ten_tbyt",
+  "chung_loai",
+  "ma_san_pham",
+  "quy_cach",
+  "co_so_san_xuat",
+  "dia_chi_san_xuat",
+  "nuoc_san_xuat",
+  "tep_nguon",
+  "trang",
+  "cach_doc"
+ ],
+ "fields": [
+  {
+   "fieldname": "stt",
+   "fieldtype": "Data",
+   "label": "No."
+  },
+  {
+   "fieldname": "ten_tbyt",
+   "fieldtype": "Small Text",
+   "label": "Device Name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "chung_loai",
+   "fieldtype": "Small Text",
+   "label": "Model / Type",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ma_san_pham",
+   "fieldtype": "Small Text",
+   "label": "Product Code",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "quy_cach",
+   "fieldtype": "Small Text",
+   "label": "Packaging"
+  },
+  {
+   "fieldname": "co_so_san_xuat",
+   "fieldtype": "Small Text",
+   "label": "Manufacturer"
+  },
+  {
+   "fieldname": "dia_chi_san_xuat",
+   "fieldtype": "Small Text",
+   "label": "Manufacturer Address"
+  },
+  {
+   "fieldname": "nuoc_san_xuat",
+   "fieldtype": "Data",
+   "label": "Country"
+  },
+  {
+   "fieldname": "tep_nguon",
+   "fieldtype": "Data",
+   "label": "Source File"
+  },
+  {
+   "fieldname": "trang",
+   "fieldtype": "Int",
+   "label": "Page"
+  },
+  {
+   "fieldname": "cach_doc",
+   "fieldtype": "Select",
+   "label": "Read By",
+   "options": "Đọc thẳng\nClaude"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT VIMDA Appendix Row",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1
+}

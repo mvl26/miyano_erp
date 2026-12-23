@@ -1,0 +1,216 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "kieu",
+  "ket_qua",
+  "nguoi_chay",
+  "cb_1",
+  "bat_dau",
+  "ket_thuc",
+  "han_gio",
+  "sb_so",
+  "so_yeu_cau",
+  "so_can_tra",
+  "so_da_tra",
+  "so_tim_thay",
+  "cb_2",
+  "so_khong_thay",
+  "so_thu_hoi",
+  "so_loi",
+  "so_tep",
+  "so_thu_hoi_moi",
+  "sb_dau",
+  "kiem_tra_dau_luot",
+  "chi_tiet_kiem_tra",
+  "sb_nk",
+  "ly_do",
+  "nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "kieu",
+   "fieldtype": "Select",
+   "label": "Run Type",
+   "options": "Chuyển đổi\nMỗi giờ\nHằng đêm\nTra tay\nQuét thu hồi",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Select",
+   "label": "Outcome",
+   "options": "Đang chạy\nXong\nDừng do kiểm tra đầu lượt\nDừng do bị chặn\nHết giờ\nLỗi\nBỏ qua",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "nguoi_chay",
+   "fieldtype": "Link",
+   "label": "Started By",
+   "options": "User"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bat_dau",
+   "fieldtype": "Datetime",
+   "label": "Started",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "ket_thuc",
+   "fieldtype": "Datetime",
+   "label": "Finished"
+  },
+  {
+   "fieldname": "han_gio",
+   "fieldtype": "Datetime",
+   "label": "Deadline"
+  },
+  {
+   "fieldname": "sb_so",
+   "fieldtype": "Section Break",
+   "label": "Counts"
+  },
+  {
+   "fieldname": "so_yeu_cau",
+   "fieldtype": "Int",
+   "label": "Requests Sent"
+  },
+  {
+   "fieldname": "so_can_tra",
+   "fieldtype": "Int",
+   "label": "Numbers Queued"
+  },
+  {
+   "fieldname": "so_da_tra",
+   "fieldtype": "Int",
+   "label": "Numbers Checked",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "so_tim_thay",
+   "fieldtype": "Int",
+   "label": "Found"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "so_khong_thay",
+   "fieldtype": "Int",
+   "label": "Not Found"
+  },
+  {
+   "fieldname": "so_thu_hoi",
+   "fieldtype": "Int",
+   "label": "Recalled"
+  },
+  {
+   "fieldname": "so_loi",
+   "fieldtype": "Int",
+   "label": "Errors"
+  },
+  {
+   "fieldname": "so_tep",
+   "fieldtype": "Int",
+   "label": "Files Downloaded"
+  },
+  {
+   "fieldname": "so_thu_hoi_moi",
+   "fieldtype": "Int",
+   "label": "New Recall Records"
+  },
+  {
+   "fieldname": "sb_dau",
+   "fieldtype": "Section Break",
+   "label": "Pre-run Check"
+  },
+  {
+   "fieldname": "kiem_tra_dau_luot",
+   "fieldtype": "Select",
+   "label": "Pre-run Check",
+   "options": "\nĐạt\nKhông đạt\nKhông chạy"
+  },
+  {
+   "fieldname": "chi_tiet_kiem_tra",
+   "fieldtype": "Code",
+   "label": "Pre-run Check Details",
+   "options": "JSON"
+  },
+  {
+   "fieldname": "sb_nk",
+   "fieldtype": "Section Break",
+   "label": "Log"
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Reason"
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Code",
+   "label": "Log"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT VIMDA Run",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Item Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Purchase Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Stock Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "description": "One crawler run. Written by the system only.",
+ "autoname": "TBYT-VR-.YYYY.-.#####",
+ "naming_rule": "Expression (old style)",
+ "in_create": 1
+}

@@ -1,0 +1,71 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "so",
+  "ma_ho_so",
+  "ho_so_id",
+  "loai_tbyt",
+  "lan_cap_nhat_toi_thieu",
+  "ghi_chu"
+ ],
+ "fields": [
+  {
+   "fieldname": "so",
+   "fieldtype": "Data",
+   "label": "Number",
+   "in_list_view": 1,
+   "reqd": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "ma_ho_so",
+   "fieldtype": "Data",
+   "label": "Expected Dossier Code",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "ho_so_id",
+   "fieldtype": "Data",
+   "label": "Expected hoSoId",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "loai_tbyt",
+   "fieldtype": "Select",
+   "label": "Expected Class",
+   "options": "\nA\nB\nC\nD",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "lan_cap_nhat_toi_thieu",
+   "fieldtype": "Int",
+   "label": "Min. Version",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Data",
+   "label": "Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT VIMDA Sentinel",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1
+}

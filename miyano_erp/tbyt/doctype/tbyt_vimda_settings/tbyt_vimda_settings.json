@@ -1,0 +1,147 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "bat_moi_gio",
+  "bat_hang_dem",
+  "bat_quet_thu_hoi",
+  "cb_1",
+  "khoang_yeu_cau",
+  "tra_lai_sau_ngay",
+  "holiday_list",
+  "dung_claude",
+  "sb_mau",
+  "so_mau",
+  "sb_th",
+  "da_quet_toan_bo",
+  "ngay_quet_gan_nhat",
+  "trang_quet_toan_bo",
+  "sb_nut",
+  "html_huong_dan"
+ ],
+ "fields": [
+  {
+   "fieldname": "bat_moi_gio",
+   "fieldtype": "Check",
+   "label": "Enable Hourly Run",
+   "default": "0"
+  },
+  {
+   "fieldname": "bat_hang_dem",
+   "fieldtype": "Check",
+   "label": "Enable Nightly Run",
+   "default": "0"
+  },
+  {
+   "fieldname": "bat_quet_thu_hoi",
+   "fieldtype": "Check",
+   "label": "Enable Recall Scan (nightly)",
+   "default": "0"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "khoang_yeu_cau",
+   "fieldtype": "Float",
+   "label": "Seconds Between Requests",
+   "default": "2",
+   "description": "Floor is 2 seconds; lower values are raised to 2."
+  },
+  {
+   "fieldname": "tra_lai_sau_ngay",
+   "fieldtype": "Int",
+   "label": "Re-check After (days)",
+   "default": "30"
+  },
+  {
+   "fieldname": "holiday_list",
+   "fieldtype": "Link",
+   "label": "Holiday List",
+   "options": "Holiday List"
+  },
+  {
+   "fieldname": "dung_claude",
+   "fieldtype": "Check",
+   "label": "Use Claude for Appendix",
+   "default": "1",
+   "description": "Uses erp_ai (task 'classify'). Keys live in ERP AI Credential."
+  },
+  {
+   "fieldname": "sb_mau",
+   "fieldtype": "Section Break",
+   "label": "Pre-run Check Samples"
+  },
+  {
+   "fieldname": "so_mau",
+   "fieldtype": "Table",
+   "label": "Sentinel Numbers",
+   "options": "TBYT VIMDA Sentinel"
+  },
+  {
+   "fieldname": "sb_th",
+   "fieldtype": "Section Break",
+   "label": "Recall Scan State"
+  },
+  {
+   "fieldname": "da_quet_toan_bo",
+   "fieldtype": "Check",
+   "label": "Full Recall Scan Done",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_quet_gan_nhat",
+   "fieldtype": "Date",
+   "label": "Last Recall Scan Up To",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_quet_toan_bo",
+   "fieldtype": "Int",
+   "label": "Full Scan Next Page",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sb_nut",
+   "fieldtype": "Section Break",
+   "label": "Run Now"
+  },
+  {
+   "fieldname": "html_huong_dan",
+   "fieldtype": "HTML",
+   "label": "Help"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT VIMDA Settings",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "role": "System Manager",
+   "print": 1
+  },
+  {
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "role": "Item Manager",
+   "print": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "issingle": 1,
+ "track_changes": 1
+}

@@ -1,0 +1,117 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "ma_ho_so",
+  "thu_tuc",
+  "ngay_thu_hoi",
+  "cb_1",
+  "doanh_nghiep",
+  "url_chi_tiet",
+  "url_tep",
+  "luot"
+ ],
+ "fields": [
+  {
+   "fieldname": "ma_ho_so",
+   "fieldtype": "Data",
+   "label": "Dossier Code",
+   "in_list_view": 1,
+   "unique": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "thu_tuc",
+   "fieldtype": "Small Text",
+   "label": "Procedure"
+  },
+  {
+   "fieldname": "ngay_thu_hoi",
+   "fieldtype": "Date",
+   "label": "Recall Date",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "doanh_nghiep",
+   "fieldtype": "Small Text",
+   "label": "Enterprise",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "url_chi_tiet",
+   "fieldtype": "Small Text",
+   "label": "Detail URL"
+  },
+  {
+   "fieldname": "url_tep",
+   "fieldtype": "Small Text",
+   "label": "Recall Document URL"
+  },
+  {
+   "fieldname": "luot",
+   "fieldtype": "Link",
+   "label": "First Seen in Run",
+   "options": "TBYT VIMDA Run"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT VIMDA Recall",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Item Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Purchase Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Stock Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "description": "Append-only list of VIMDA recall notices already scanned.",
+ "autoname": "TBYT-VTH-.YYYY.-.######",
+ "naming_rule": "Expression (old style)",
+ "title_field": "ma_ho_so",
+ "show_title_field_in_link": 0,
+ "in_create": 1
+}

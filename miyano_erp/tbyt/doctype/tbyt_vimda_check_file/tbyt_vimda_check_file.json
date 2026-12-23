@@ -1,0 +1,119 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "ma_chung_tu",
+  "document_key",
+  "nhan_vimda",
+  "ten_goc",
+  "lan_cap_nhat",
+  "url_nguon",
+  "file_id",
+  "trang_thai_tai",
+  "sha256",
+  "kich_thuoc",
+  "file",
+  "so_trang",
+  "la_scan",
+  "ghi_chu"
+ ],
+ "fields": [
+  {
+   "fieldname": "ma_chung_tu",
+   "fieldtype": "Data",
+   "label": "Document Code",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "document_key",
+   "fieldtype": "Data",
+   "label": "Document Type Key",
+   "description": "document_key of TBYT Document Type, when one matches."
+  },
+  {
+   "fieldname": "nhan_vimda",
+   "fieldtype": "Small Text",
+   "label": "VIMDA Label"
+  },
+  {
+   "fieldname": "ten_goc",
+   "fieldtype": "Data",
+   "label": "Original Name",
+   "in_list_view": 1,
+   "columns": 3
+  },
+  {
+   "fieldname": "lan_cap_nhat",
+   "fieldtype": "Data",
+   "label": "Version",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "url_nguon",
+   "fieldtype": "Small Text",
+   "label": "Source URL"
+  },
+  {
+   "fieldname": "file_id",
+   "fieldtype": "Data",
+   "label": "VIMDA fileId"
+  },
+  {
+   "fieldname": "trang_thai_tai",
+   "fieldtype": "Select",
+   "label": "Download Status",
+   "options": "Chưa tải\nĐã tải\nLỗi tải",
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "sha256",
+   "fieldtype": "Data",
+   "label": "SHA-256"
+  },
+  {
+   "fieldname": "kich_thuoc",
+   "fieldtype": "Int",
+   "label": "Size (bytes)"
+  },
+  {
+   "fieldname": "file",
+   "fieldtype": "Attach",
+   "label": "File",
+   "in_list_view": 1,
+   "columns": 2
+  },
+  {
+   "fieldname": "so_trang",
+   "fieldtype": "Int",
+   "label": "Pages"
+  },
+  {
+   "fieldname": "la_scan",
+   "fieldtype": "Check",
+   "label": "Scanned (no text layer)"
+  },
+  {
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "label": "Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT VIMDA Check File",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "istable": 1
+}

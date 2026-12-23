@@ -1,0 +1,376 @@
+{
+ "actions": [],
+ "creation": "2026-12-23 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "marketing_authorization",
+  "so_da_tra",
+  "so_chuan_hoa",
+  "loai_so",
+  "cb_1",
+  "ket_qua",
+  "kieu",
+  "luot",
+  "thoi_diem",
+  "can_doc_file_goc",
+  "sb_vimda",
+  "ma_ho_so",
+  "ho_so_id",
+  "lan_cap_nhat",
+  "so_ban_cap_nhat",
+  "trang_thai_vimda",
+  "cb_2",
+  "thu_tuc",
+  "ngay_cong_bo",
+  "da_thu_hoi",
+  "ngay_thu_hoi",
+  "url_thu_hoi",
+  "url_ket_qua",
+  "url_chi_tiet",
+  "sb_truong",
+  "loai_tbyt",
+  "ten_tbyt",
+  "chung_loai",
+  "ma_san_pham",
+  "quy_cach",
+  "cb_3",
+  "co_so_san_xuat",
+  "dia_chi_san_xuat",
+  "chu_so_huu_tbyt",
+  "dia_chi_chu_so_huu",
+  "doanh_nghiep",
+  "vi_tri_phu_luc",
+  "sb_phu_luc",
+  "dong_phu_luc",
+  "sb_tep",
+  "tep",
+  "sb_dau",
+  "dau_van_tay",
+  "kiem_truoc",
+  "truong_doi",
+  "sb_nk",
+  "thong_bao",
+  "nhat_ky"
+ ],
+ "fields": [
+  {
+   "fieldname": "marketing_authorization",
+   "fieldtype": "Link",
+   "label": "Marketing Authorization",
+   "options": "TBYT Marketing Authorization",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "so_da_tra",
+   "fieldtype": "Data",
+   "label": "Number Looked Up",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "so_chuan_hoa",
+   "fieldtype": "Data",
+   "label": "Normalized Number",
+   "search_index": 1
+  },
+  {
+   "fieldname": "loai_so",
+   "fieldtype": "Data",
+   "label": "Number Form"
+  },
+  {
+   "fieldname": "cb_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ket_qua",
+   "fieldtype": "Select",
+   "label": "Technical Result",
+   "options": "Tìm thấy\nKhông tìm thấy\nĐã thu hồi\nLỗi VIMDA\nDữ liệu thiếu\nClaude lỗi",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "kieu",
+   "fieldtype": "Select",
+   "label": "Run Type",
+   "options": "Chuyển đổi\nMỗi giờ\nHằng đêm\nTra tay",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "luot",
+   "fieldtype": "Link",
+   "label": "Run",
+   "options": "TBYT VIMDA Run",
+   "search_index": 1
+  },
+  {
+   "fieldname": "thoi_diem",
+   "fieldtype": "Datetime",
+   "label": "Checked At",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "can_doc_file_goc",
+   "fieldtype": "Check",
+   "label": "Needs Reading Original File",
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "sb_vimda",
+   "fieldtype": "Section Break",
+   "label": "VIMDA Dossier"
+  },
+  {
+   "fieldname": "ma_ho_so",
+   "fieldtype": "Data",
+   "label": "Dossier Code",
+   "search_index": 1
+  },
+  {
+   "fieldname": "ho_so_id",
+   "fieldtype": "Data",
+   "label": "hoSoId"
+  },
+  {
+   "fieldname": "lan_cap_nhat",
+   "fieldtype": "Data",
+   "label": "Latest Version"
+  },
+  {
+   "fieldname": "so_ban_cap_nhat",
+   "fieldtype": "Int",
+   "label": "Number of Versions"
+  },
+  {
+   "fieldname": "trang_thai_vimda",
+   "fieldtype": "Data",
+   "label": "Status on VIMDA"
+  },
+  {
+   "fieldname": "cb_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "thu_tuc",
+   "fieldtype": "Small Text",
+   "label": "Procedure"
+  },
+  {
+   "fieldname": "ngay_cong_bo",
+   "fieldtype": "Date",
+   "label": "Publication Date"
+  },
+  {
+   "fieldname": "da_thu_hoi",
+   "fieldtype": "Check",
+   "label": "In Recall List"
+  },
+  {
+   "fieldname": "ngay_thu_hoi",
+   "fieldtype": "Date",
+   "label": "Recall Date"
+  },
+  {
+   "fieldname": "url_thu_hoi",
+   "fieldtype": "Small Text",
+   "label": "Recall URL"
+  },
+  {
+   "fieldname": "url_ket_qua",
+   "fieldtype": "Small Text",
+   "label": "Search URL"
+  },
+  {
+   "fieldname": "url_chi_tiet",
+   "fieldtype": "Small Text",
+   "label": "Detail URL"
+  },
+  {
+   "fieldname": "sb_truong",
+   "fieldtype": "Section Break",
+   "label": "Fields Read"
+  },
+  {
+   "fieldname": "loai_tbyt",
+   "fieldtype": "Select",
+   "label": "Device Class",
+   "options": "\nA\nB\nC\nD"
+  },
+  {
+   "fieldname": "ten_tbyt",
+   "fieldtype": "Small Text",
+   "label": "Device Name"
+  },
+  {
+   "fieldname": "chung_loai",
+   "fieldtype": "Small Text",
+   "label": "Model / Type"
+  },
+  {
+   "fieldname": "ma_san_pham",
+   "fieldtype": "Small Text",
+   "label": "Product Code"
+  },
+  {
+   "fieldname": "quy_cach",
+   "fieldtype": "Small Text",
+   "label": "Packaging"
+  },
+  {
+   "fieldname": "cb_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "co_so_san_xuat",
+   "fieldtype": "Small Text",
+   "label": "Manufacturer"
+  },
+  {
+   "fieldname": "dia_chi_san_xuat",
+   "fieldtype": "Small Text",
+   "label": "Manufacturer Address"
+  },
+  {
+   "fieldname": "chu_so_huu_tbyt",
+   "fieldtype": "Small Text",
+   "label": "Device Owner"
+  },
+  {
+   "fieldname": "dia_chi_chu_so_huu",
+   "fieldtype": "Small Text",
+   "label": "Device Owner Address"
+  },
+  {
+   "fieldname": "doanh_nghiep",
+   "fieldtype": "Small Text",
+   "label": "Holder (Enterprise)"
+  },
+  {
+   "fieldname": "vi_tri_phu_luc",
+   "fieldtype": "Small Text",
+   "label": "Appendix Positions",
+   "description": "Which fields say 'Theo phụ lục' (see appendix)."
+  },
+  {
+   "fieldname": "sb_phu_luc",
+   "fieldtype": "Section Break",
+   "label": "Appendix"
+  },
+  {
+   "fieldname": "dong_phu_luc",
+   "fieldtype": "Table",
+   "label": "Appendix Rows",
+   "options": "TBYT VIMDA Appendix Row"
+  },
+  {
+   "fieldname": "sb_tep",
+   "fieldtype": "Section Break",
+   "label": "Files"
+  },
+  {
+   "fieldname": "tep",
+   "fieldtype": "Table",
+   "label": "Files",
+   "options": "TBYT VIMDA Check File"
+  },
+  {
+   "fieldname": "sb_dau",
+   "fieldtype": "Section Break",
+   "label": "Change Tracking",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "dau_van_tay",
+   "fieldtype": "Data",
+   "label": "Content Fingerprint"
+  },
+  {
+   "fieldname": "kiem_truoc",
+   "fieldtype": "Link",
+   "label": "Previous Check",
+   "options": "TBYT VIMDA Check"
+  },
+  {
+   "fieldname": "truong_doi",
+   "fieldtype": "Small Text",
+   "label": "Changed Fields"
+  },
+  {
+   "fieldname": "sb_nk",
+   "fieldtype": "Section Break",
+   "label": "Log",
+   "collapsible": 1
+  },
+  {
+   "fieldname": "thong_bao",
+   "fieldtype": "Small Text",
+   "label": "Message"
+  },
+  {
+   "fieldname": "nhat_ky",
+   "fieldtype": "Code",
+   "label": "Log",
+   "options": "JSON"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-23 10:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT VIMDA Check",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Item Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Purchase Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Sales Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "export": 1,
+   "print": 1,
+   "role": "Stock Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "description": "Append-only result of one VIMDA lookup. Written by the crawler only; never edited or deleted.",
+ "autoname": "TBYT-VC-.YYYY.-.######",
+ "naming_rule": "Expression (old style)",
+ "title_field": "so_da_tra",
+ "show_title_field_in_link": 0,
+ "track_changes": 0,
+ "in_create": 1
+}

@@ -59,6 +59,8 @@ app_include_js = [
 # Mỗi DocType chỉ được có MỘT khoá; nhiều module cùng gắn JS vào một DocType thì
 # dùng list (frappe nạp lần lượt từng file).
 doctype_js = {
+	# TBYT VIMDA: nút "Tra VIMDA ngay" trên bản ghi Số lưu hành (không sửa DocType sẵn có).
+	"TBYT Marketing Authorization": "public/js/tbyt/vimda_so_luu_hanh.js",
 	# Hóa đơn điện tử (đặc tả Fast bản 3.0): nút tạo nằm trên hóa đơn bán — chứng
 	# từ nguồn duy nhất. Phiếu giao chỉ còn phần xem, không có nút tạo.
 	"Sales Invoice": [
@@ -843,6 +845,12 @@ scheduler_events = {
 		"0/20 * * * *": [
 			"miyano_erp.miyano_einvoice.tax_status.poll_pending_tax_status",
 		],
+		# TBYT VIMDA: tra số chưa từng tra, mỗi giờ 8h–17h thứ Hai–thứ Sáu (bỏ ngày nghỉ, dừng nhận
+		# số mới sau 17:30). Hàm chỉ đẩy lượt sang hàng đợi long; mặc định TẮT trong TBYT VIMDA Settings.
+		"0 8-17 * * 1-5": ["miyano_erp.tbyt.vimda.luot.cron_moi_gio"],
+		# TBYT VIMDA: lượt đêm (quét thu hồi, tra lại sau 30 ngày, tra lại số không thấy/lỗi), dừng nhận
+		# việc mới sau 05:45. Mặc định TẮT.
+		"0 22 * * *": ["miyano_erp.tbyt.vimda.luot.cron_hang_dem"],
 		# Đối chiếu công nợ: nhắc hạn phản hồi lúc 08:00.
 		"0 8 * * *": [
 			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",
