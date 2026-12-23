@@ -3723,7 +3723,6 @@ Go to this URL after completing the form,フォーム送信後にこのURLに移
 Go to {0},{0}へ移動
 Go to {0} List,{0}一覧へ移動
 Go to {0} Page,{0}ページへ移動
-Goal,目標
 Going to Projects,プロジェクトへ移動中
 Good afternoon,こんにちは
 "Good afternoon, {0}",{0}さん、こんにちは
@@ -6553,7 +6552,6 @@ Refreshing...,再読込しています...
 Registered but disabled,登録済みですが無効になっています
 Regular,標準,Font weight
 Reject to connect your own provider instead.,拒否すると、代わりに独自のプロバイダーを接続できます。
-Rejected,却下済み
 Rejected malformed encoded address header with synthesized '@': {0},'@'を補完した不正な形式のエンコード済みアドレスヘッダーを拒否しました：{0}
 Related Record Condition,関連レコード条件
 Related Reports,関連レポート
@@ -6665,7 +6663,6 @@ Reply in short sentences. Prefer Python over shell scripts.,短い文で回答�
 Reply to {0},{0}に返信
 Reply-To Addresses,Reply-Toアドレス
 Reply-To Addresses still include {0}. Change it to {1} as well?,Reply-Toアドレスにまだ{0}が含まれています。これも{1}に変更しますか？
-Report,レポート
 Report Builder,レポートビルダー
 Report Column,レポート列
 Report Description,レポートの説明
@@ -6701,7 +6698,6 @@ Report {0} is ready.,レポート{0}の準備ができました。
 Report {0} saved,レポート{0}を保存しました
 Report:,レポート：
 Reporting & Sharing,レポートと共有
-Reports,レポート
 Reports & Masters,レポートとマスター
 Reports already in Queue,レポートはすでにキューにあります
 Reports this role can access.,このロールがアクセスできるレポートです。
@@ -7506,7 +7502,6 @@ Set {0},{0}を設定しました。
 Set {0} in {1} to finish this step.,このステップを完了するには{1}で{0}を設定してください。
 Set {0} to search,検索するには{0}を設定してください
 Set {0}…,{0}を設定…
-Setting,設定
 Setting Field,設定フィールド
 Setting things up,セットアップしています
 Setting this Address Template as default as there is no other default,他にデフォルトがないため、この住所テンプレートをデフォルトに設定します。
@@ -7734,7 +7729,6 @@ Skill {0} has no file {1}.,スキル{0}にファイル{1}がありません。
 Skill {0} has no files.,スキル{0}にファイルがありません。
 Skills are not configured for this agent.,このエージェントにはスキルが設定されていません。
 Skills folder {0} has more than {1} entries.,スキルフォルダー{0}のエントリが{1}件を超えています。
-Skip,スキップ
 Skip Authorization,認証をスキップ
 Skip Invalid and Continue,無効な行をスキップして続行
 Skip Row,行をスキップ
@@ -11527,9 +11521,7 @@ Account: {0} can only be updated via Stock Transactions,勘定科目：{0}は在
 Account: {0} is not permitted under Payment Entry,勘定科目：{0}は入出金伝票では使用できません。
 Account: {0} with currency: {1} can not be selected,通貨{1}の勘定科目{0}は選択できません。
 Accountant,経理担当者
-Accounting,会計
 Accounting Details,会計詳細
-Accounting Dimension,会計ディメンション
 Accounting Dimension <b>{0}</b> is required for 'Balance Sheet' account {1}.,「貸借対照表」勘定科目{1}には会計ディメンション<b>{0}</b>が必要です。
 Accounting Dimension <b>{0}</b> is required for 'Profit and Loss' account {1}.,「損益」勘定科目{1}には会計ディメンション<b>{0}</b>が必要です。
 Accounting Dimension Detail,会計ディメンションの詳細
@@ -11555,12 +11547,10 @@ Accounts Closing,会計締め
 Accounts Frozen Till Date,会計凍結日
 Accounts Included in Report,レポートに含まれる勘定科目
 Accounts Missing from Report,レポートに含まれていない勘定科目
-Accounts Payable,買掛金
 Accounts Payable Ageing,買掛金エイジング
 Accounts Payable Standard,買掛金（標準）
 Accounts Payable Summary,買掛金の概要
 Accounts Payable Summary Standard,買掛金の概要（標準）
-Accounts Receivable,売掛金
 Accounts Receivable / Payable Report,売掛金/買掛金レポート
 Accounts Receivable / Payable remarks length,売掛金/買掛金の備考の文字数
 Accounts Receivable Ageing,売掛金エイジング
@@ -11570,7 +11560,6 @@ Accounts Receivable Standard,売掛金（標準）
 Accounts Receivable Summary,売掛金の概要
 Accounts Receivable Summary Standard,売掛金の概要（標準）
 Accounts Receivable Unpaid Account,売掛金未入金勘定科目
-Accounts Settings,会計設定
 Accounts Setup,会計設定
 Accounts and Transaction Details,勘定科目と取引の詳細
 "Accounts cannot be removed, as user doesn't have access to all the accounts of {0}",ユーザーが{0}のすべての勘定科目にアクセスできないため、勘定科目を削除できません。
@@ -12780,7 +12769,6 @@ Both {0} Account: {1} and Advance Account: {2} must be of same currency for comp
 "Bought once, on {0}",{0}に1回購入
 "Bought {0} times, last on {1}",{0}回購入（最終：{1}）
 Box,箱
-Branch,支店
 Branch Code,支店コード
 Brand Defaults,ブランドデフォルト
 Brand Name,ブランド名
@@ -13182,7 +13170,6 @@ Charges are updated in Purchase Receipt against each item,諸費用は入荷伝�
 Chart Of Accounts Template,勘定科目表テンプレート
 Chart Preview,勘定科目表のプレビュー
 Chart Tree,勘定科目表ツリー
-Chart of Accounts,勘定科目表
 Chart of Accounts Importer,勘定科目表インポーター
 Chart of Cost Centers,原価センター表
 Charts Based On,チャートの基準
@@ -14662,13 +14649,11 @@ Emergency Contact,緊急連絡先
 Emergency Contact Name,緊急連絡先名
 Emergency Phone,緊急連絡先電話番号
 Employee ,従業員 
-Employee Advance,従業員仮払金
 Employee Advances,従業員仮払金
 Employee Benefits Obligation,従業員給付債務
 Employee Detail,従業員詳細
 Employee Education,従業員学歴
 Employee External Work History,従業員の他社職歴
-Employee Group,従業員グループ
 Employee Group Table,従業員グループテーブル
 Employee Internal Work History,従業員の社内職歴
 Employee Number,従業員番号
@@ -15373,7 +15358,6 @@ Gamma,ガンマ
 Gantt Chart,ガントチャート
 Gantt chart of all tasks.,すべてのタスクのガントチャートです。
 Gauss,ガウス
-General Ledger,総勘定元帳
 General Ledger,総勘定元帳,Warehouse
 General Ledger Report,総勘定元帳レポート
 General Ledger Standard,総勘定元帳（標準）
@@ -15567,7 +15551,6 @@ Hide timesheets,工数表を非表示
 History In Company,社内経歴
 Hold Invoice,請求書保留
 Hold Type,保留タイプ
-Holiday,休日
 Holiday Date {0} added multiple times,休日{0}が複数回追加されています。
 Holiday List - {0} is not valid for current date.,休日リスト「{0}」は現在の日付に対して有効ではありません。
 Horsepower,馬力
@@ -15825,7 +15808,6 @@ In stock,在庫あり
 Inactive Customers,非アクティブな得意先
 Inactive Sales Items,販売実績のない品目
 Inactive Status,非稼働ステータス
-Incentives,インセンティブ
 Inch,インチ
 Inch Pound-Force,インチポンド重
 Inch/Minute,インチ/分
@@ -16488,7 +16470,6 @@ Journal Auditing Voucher,仕訳監査伝票
 Journal Entries,仕訳
 Journal Entries are already created for Supplier {0},仕入先{0}の仕訳は既に作成されています。
 Journal Entries {0} are un-linked,仕訳{0}はリンク解除されています
-Journal Entry,仕訳
 Journal Entry Account,仕訳勘定科目
 Journal Entry Template,仕訳テンプレート
 Journal Entry Template Account,仕訳テンプレート勘定科目
@@ -16876,7 +16857,6 @@ Market Segment,市場区分
 Marketing,マーケティング
 Marketing Expenses,マーケティング費用
 Marketing Specialist,マーケティングスペシャリスト
-Married,既婚
 Mass Mailing,一斉メール送信
 Master Production Schedule,基準生産計画
 Master Production Schedule Item,基準生産計画品目
@@ -17826,7 +17806,6 @@ Original Item,元の品目
 Original Quantity: {0},元の数量：{0}
 Other Details,その他の情報
 Other Info,その他の情報
-Other Reports,その他のレポート
 Other Settings,その他設定
 Others,その他
 Ounce,オンス
@@ -18163,7 +18142,6 @@ Payment Document Type,支払ドキュメントタイプ
 Payment Due Date,支払期日
 Payment Entries,入出金伝票
 Payment Entries {0} are un-linked,入出金伝票{0}のリンクが解除されました。
-Payment Entry,入出金伝票
 Payment Entry Created,入出金伝票を作成しました
 Payment Entry Deduction,入出金伝票控除
 Payment Entry Reference,入出金伝票参照
@@ -18245,7 +18223,6 @@ Payments Made,支払額
 Payments Received,入金額
 Payments could not be updated.,支払を更新できませんでした。
 Payments updated.,支払を更新しました。
-Payroll Entry,給与計算エントリ
 Payroll Payable,未払給与
 Payslip,給与明細
 Payslip,給与明細,Timesheet
@@ -23981,7 +23958,6 @@ Account number,口座番号
 "Account type should be set {0} for payroll payable account {1}, please set and try again",未払給与勘定科目{1}の勘定科目タイプを{0}に設定してから、再試行してください。
 Account {0} does not match with Company {1},勘定科目{0}は会社{1}と一致しません。
 Accounting & Payment,会計・支払
-Accounting Reports,会計レポート
 Accounts not set for Salary Component {0},給与項目{0}に勘定科目が設定されていません。
 Accrual,積立
 Accrual Arrears,積立遡及差額
@@ -24032,7 +24008,6 @@ Added to details,詳細に追加しました
 Additional Amount,追加金額
 Additional Information ,追加情報 
 Additional PF,追加のPF
-Additional Salary,追加給与
 Additional Salary ,追加給与
 Additional Salary for referral bonus can only be created against Employee Referral with status {0},紹介ボーナスの追加給与は、ステータスが{0}の従業員紹介に対してのみ作成できます。
 Additional Salary for this salary component with {0} enabled already exists for this date,{0}が有効なこの給与項目の追加給与は、この日付にすでに存在します。
@@ -24124,7 +24099,6 @@ Applicant Rating,応募者評価
 Applicant for a Job,求人への応募者
 Applicant name,応募者名
 Applicant-to-Hire Percentage,応募者採用率
-Application,申請
 Application Status,応募ステータス
 Application Web Form Route,応募Web FormのURLパス
 Application period cannot be across two allocation records,申請期間を2つの付与レコードにまたがらせることはできません。
@@ -24139,16 +24113,11 @@ Apply for Leave,休暇を申請
 Apply for Public Holiday,祝日に適用
 Apply for Weekend,週末に適用
 Appointment Date,採用日
-Appointment Letter,採用通知書
 Appointment Letter Classic,採用通知書（クラシック）
-Appointment Letter Template,採用通知書テンプレート
 Appointment Letter content,採用通知書の内容
-Appraisal,人事評価
-Appraisal Cycle,評価サイクル
 Appraisal Goal,人事評価目標
 Appraisal KRA,人事評価KRA
 Appraisal Linking,人事評価との紐付け
-Appraisal Overview,人事評価概要
 Appraisal Template,人事評価テンプレート
 Appraisal Template Goal,人事評価テンプレート目標
 Appraisal Template Missing,人事評価テンプレートがありません
@@ -24226,7 +24195,6 @@ Attendance From Date,勤怠開始日
 Attendance From Date and Attendance To Date is mandatory,勤怠開始日と勤怠終了日は必須です。
 Attendance ID,勤怠ID
 Attendance Marked,登録済み勤怠
-Attendance Request,勤怠申請
 Attendance Request History,勤怠申請履歴
 Attendance Settings,勤怠設定
 Attendance To Date,勤怠終了日
@@ -24268,7 +24236,6 @@ Back {0},{0}復帰
 Backdated Leave Application is restricted. Please set the {} in {},過去日付の休暇申請は制限されています。{}を{}で設定してください。
 Bank Details Change Request,銀行口座情報変更申請
 Bank Entries,銀行仕訳
-Bank Remittance,銀行送金
 Bank account,銀行口座
 Bank details must be a set of fields,銀行口座情報はフィールドのセットである必要があります。
 Bank/Cash Account Not Set,銀行/現金勘定科目が未設定です
@@ -24290,7 +24257,6 @@ Benefit Ledger,福利厚生元帳
 Benefit amount of component {0} exceeds {1},項目{0}の福利厚生金額が{1}を超えています。
 Benefit amount of component {0} should be greater than 0,項目{0}の福利厚生金額は0より大きくする必要があります。
 Benefit amount {0} for Salary Component {1} should not be greater than maximum benefit amount {2} set in {3},給与項目{1}の福利厚生金額{0}は、{3}で設定された福利厚生の上限金額{2}を超えることはできません。
-Benefits,福利厚生
 Bill Amount,請求金額
 Billed Hours,請求済み時間
 Billed Hours (B),請求済み時間 (B)
@@ -24318,7 +24284,6 @@ Build an appraisal template,人事評価テンプレートを作成
 Bulk Assignment,一括割当
 Bulk Assignments,一括割当
 Bulk Leave Policy Assignment,休暇ポリシー一括割当
-Bulk Salary Structure Assignment,給与体系一括割当
 Bulk attendance marking is already in progress for employee {0}. You can monitor the job status {1},従業員{0}の勤怠一括登録はすでに処理中です。ジョブのステータスは{1}で確認できます。
 Bulk attendance marking is queued with a background job. It may take a while. You can monitor the job status {0},勤怠一括登録をバックグラウンドジョブのキューに登録しました。しばらく時間がかかる場合があります。ジョブのステータスは{0}で確認できます。
 Bundle leave types into a policy,休暇タイプをポリシーにまとめる
@@ -24380,9 +24345,7 @@ Check in to create your first log.,打刻して最初の記録を作成しまし
 Check leave balances,休暇残日数の確認
 Check the month's attendance,月の勤怠を確認
 Check {0} for more details,詳細は{0}を確認してください。
-Check-in,出勤打刻
 Check-in Date,出勤打刻日
-Check-out,退勤打刻
 Check-out Date,チェックアウト日
 Checkin Radius,打刻可能半径
 Checking In...,出勤打刻中...
@@ -24403,7 +24366,6 @@ Choose whether to request or return an asset,固定資産の申請か返却か�
 Claim Benefit For,福利厚生の請求対象
 Claim History,経費精算履歴
 Claim an Expense,経費を申請
-Claimed,請求済み
 Claimed Amount,請求金額
 Claimed amount of employee {0} exceeds maximum amount eligible for claim {1},従業員{0}の請求金額が、請求可能な上限金額{1}を超えています。
 Claimed amount of employee {0} should be greater than 0,従業員{0}の請求金額は0より大きくする必要があります。
@@ -24422,7 +24384,6 @@ Closing this Job Opening for {1} may not be according to the Staffing Plan {0}.<
 Company Information,会社情報
 Compare scores across a cycle,サイクル内のスコアを比較
 Compensation,報酬
-Compensatory Leave Request,代休申請
 Compensatory Leave Requests,代休申請
 Completing onboarding,入社手続きを完了中
 Component properties and references ,項目のプロパティと参照 
@@ -24550,9 +24511,7 @@ Declared Amount,申告金額
 Deduct Full Tax on Selected Payroll Date,選択した給与計算日に税額を全額控除
 Deduct Tax For Unsubmitted Tax Exemption Proof,未提出の税免除証明に対する税控除
 Deduct the right tax,正しい税額の控除
-Deduction,控除
 Deduction Arrears,控除遡及差額
-Deduction Reports,控除レポート
 Deduction from Salary,給与からの控除
 Deductions,控除
 Deductions before tax calculation,税計算前の控除
@@ -24569,7 +24528,6 @@ Define a shift,シフトを定義
 Delete Attachment,添付ファイルを削除
 Department Approver,部署承認者
 Department Wise Employee Count,部署別従業員数
-Department Wise Openings,部署別求人数
 Department Wise Salary(Last Month),部署別給与（先月）
 Department wise Expense Claims,部署別経費精算
 Department wise Timesheet Hours,部署別工数表時間
@@ -24646,25 +24604,18 @@ Employee A/C Number,従業員口座番号
 Employee Advance Account,従業員仮払金勘定科目
 Employee Advance Balance,従業員仮払金残高
 Employee Advance Status,従業員仮払金ステータス
-Employee Advance Summary,従業員仮払金概要
 Employee Advance return is scheduled via Additional Salary: {0} | <a href='{1}'> {2} </a>,従業員仮払金の返金は追加給与で予定されています：{0} | <a href='{1}'> {2} </a>
 Employee Advance {0} has {1} available for return. {2} has already been scheduled for deduction in {3}.,従業員仮払金{0}の返済可能額は{1}です。{2}はすでに{3}で控除予定です。
 Employee Advance {0} is in currency {1} and can only be claimed in an Expense Claim of the same currency. This Expense Claim is in {2}.,従業員仮払金{0}の通貨は{1}のため、同じ通貨の経費精算でのみ精算できます。この経費精算の通貨は{2}です。
 "Employee Advance {0} is linked to account {1}, which is not of type Receivable. Please correct the account type before making a payment against it.",従業員仮払金{0}は勘定科目{1}にリンクされていますが、そのタイプは売掛金ではありません。支払を行う前に勘定科目タイプを修正してください。
 "Employee Advance {0} is linked to account {1}, which is not of type Receivable. {2}",従業員仮払金{0}は勘定科目{1}にリンクされていますが、そのタイプは売掛金ではありません。{2}
 Employee Advance {0}'s payment does not match its Receivable account. This can happen if the account's type was changed after the payment was made. {1},従業員仮払金{0}の支払が売掛金勘定科目と一致しません。支払後に勘定科目のタイプが変更された場合に発生することがあります。{1}
-Employee Analytics,従業員分析
-Employee Attendance Tool,従業員勤怠ツール
-Employee Benefit Application,従業員福利厚生申請
 Employee Benefit Application Detail,従業員福利厚生申請詳細
-Employee Benefit Claim,従業員福利厚生請求
 Employee Benefit Detail,従業員福利厚生詳細
 Employee Benefit Ledger,従業員福利厚生元帳
 Employee Benefits,従業員福利厚生
-Employee Birthday,従業員の誕生日
 Employee Boarding Activity,従業員入退社手続きアクティビティ
 Employee CTC Break-up,従業員CTC内訳
-Employee Checkin,打刻
 Employee Checkin History,打刻履歴
 Employee Company,従業員の所属会社
 Employee Cost Center,従業員原価センター
@@ -24674,57 +24625,36 @@ Employee Document Type,従業員書類タイプ
 Employee Emails,従業員メール
 Employee Exit,従業員の退職
 Employee Exit Settings,退職設定
-Employee Exits,退職者
 Employee Exits (This Year),退職者（今年）
 Employee Feedback Criteria,従業員フィードバック基準
 Employee Feedback Rating,従業員フィードバック評価
-Employee Grade,従業員等級
-Employee Grievance,苦情申立
 Employee Health Insurance,従業員の健康保険
 Employee Hours Utilization,従業員稼働率
 Employee Hours Utilization Based On Timesheet,工数表に基づく従業員稼働率
 Employee Image,従業員の画像
-Employee Incentive,従業員インセンティブ
 Employee Info,従業員情報
-Employee Information,従業員情報
-Employee Leave Balance,従業員休暇残日数
-Employee Leave Balance Summary,従業員休暇残日数概要
-Employee Lifecycle,従業員ライフサイクル
 Employee Loan,従業員のローン
 Employee Naming By,従業員の採番方法
-Employee Onboarding,入社手続き
-Employee Onboarding Template,入社手続きテンプレート
 Employee Onboarding: {0} already exists for Job Applicant: {1},応募者{1}の入社手続き{0}はすでに存在します。
 Employee Onboarding: {0} already exists for Job Offer: {1},内定{1}の入社手続き{0}はすでに存在します
 Employee Other Income,従業員のその他の収入
-Employee Performance Feedback,従業員パフォーマンスフィードバック
 Employee Profile,従業員プロフィール
 Employee Profile Section,従業員プロファイルセクション
-Employee Promotion,昇進
 Employee Promotion Details,昇進詳細
 Employee Promotion cannot be submitted before Promotion Date,昇進は昇進日より前に確定できません。
 Employee Property History,従業員属性履歴
-Employee Referral,従業員紹介
 Employee Referral {0} already exists for email: {1},メールアドレス{1}の従業員紹介{0}はすでに存在します。
 Employee Referral {0} is not applicable for referral bonus.,従業員紹介{0}は紹介ボーナスの対象外です。
 Employee Referrals,従業員紹介
 Employee Responsible ,責任者 
 Employee Retained,従業員を慰留
-Employee Separation,退職手続き
-Employee Separation Template,退職手続きテンプレート
 Employee Settings,従業員設定
 Employee Skill,従業員スキル
-Employee Skill Map,従業員スキルマップ
 Employee Skills,従業員スキル
 Employee Status,従業員ステータス
-Employee Tax Exemption Category,従業員税免除カテゴリ
-Employee Tax Exemption Declaration,従業員税免除申告
 Employee Tax Exemption Declaration Category,従業員税免除申告カテゴリ
-Employee Tax Exemption Proof Submission,従業員税免除証明提出
 Employee Tax Exemption Proof Submission Detail,従業員税免除証明提出詳細
-Employee Tax Exemption Sub Category,従業員税免除サブカテゴリ
 Employee Training,従業員研修
-Employee Transfer,異動
 Employee Transfer Detail,異動明細
 Employee Transfer Details,異動詳細
 Employee Transfer cannot be submitted before Transfer Date,異動は異動日より前に確定できません。
@@ -24768,7 +24698,6 @@ Employees will miss holiday reminders from {0} until {1}. <br> Do you want to pr
 Employees will miss holiday reminders from {} until {}. <br> Do you want to proceed with this change?,{}から{}まで、従業員に休日のリマインダーが送信されなくなります。<br>この変更を続行しますか？
 Employees without Feedback: {0},フィードバックのない従業員：{0}
 Employees without Goals: {0},目標のない従業員：{0}
-Employees working on a holiday,休日出勤の従業員
 Employer Contribution,会社負担分
 Employer Contributions,会社負担分
 Employer contribution accrual for salaries from {0} to {1},{0}から{1}までの給与に対する会社負担分の計上
@@ -24868,7 +24797,6 @@ Expected Skillset,期待スキルセット
 Expense Approver,経費承認者
 Expense Approver is mandatory,経費承認者は必須です
 Expense Claim Summary,経費精算概要
-Expense Claims,経費精算
 Expense Claims (This Month),経費精算（今月）
 Expense Date,経費発生日
 Expense Item,経費明細
@@ -25025,7 +24953,6 @@ Grievance,苦情申立
 Grievance Against,苦情申立の対象
 Grievance Against Party,苦情申立の対象取引先
 Grievance Details,苦情申立の詳細
-Grievance Type,苦情申立タイプ
 Gross Earnings,総支給額
 Gross Pay,総支給額
 Gross Pay (Company Currency),総支給額（会社通貨）
@@ -25037,7 +24964,6 @@ Group goal's progress is auto-calculated based on the child goals.,グループ�
 HR,HR
 HR & Payroll,人事・給与
 HR & Payroll Settings,人事・給与設定
-HR Settings,人事設定
 HR Setup,人事セットアップ
 HR Telemetry Milestone,HRテレメトリマイルストーン
 HR checks the proof before approving,HRが承認前に証明書類を確認します
@@ -25076,7 +25002,6 @@ Hire your first employee,最初の従業員を採用
 Hiring Count,採用者数
 Hiring Pipeline,採用パイプライン
 Hiring Settings,採用設定
-Hiring vs Attrition Count,採用者数・離職者数
 Holiday List Assignment,休日リスト割当
 Holiday List Assignment for {0} already exists for date {1}: {2},{0}の休日リスト割当は、日付{1}ですでに存在します：{2}
 Holiday List End,休日リスト終了日
@@ -25144,10 +25069,7 @@ Income Tax,所得税
 Income Tax Amount,所得税額
 Income Tax Breakup,所得税内訳
 Income Tax Component,所得税項目
-Income Tax Computation,所得税計算
 Income Tax Deducted Till Date,現在までの所得税控除額
-Income Tax Deductions,所得税控除
-Income Tax Slab,所得税率表
 Income Tax Slab Other Charges,所得税率表のその他の諸費用
 Income Tax Slab is mandatory since the Salary Structure {0} has a tax component {1},給与体系{0}に税項目{1}があるため、所得税率表は必須です。
 Income Tax Slab must be effective on or before Payroll Period Start Date: {0},所得税率表は、給与計算期間の開始日以前に有効である必要があります：{0}
@@ -25166,10 +25088,8 @@ Interest Income Account,利息収益勘定
 Intern,インターン
 International,海外
 Internet,インターネット
-Interview,面接
 Interview Detail,面接明細
 Interview Details,面接詳細
-Interview Feedback,面接フィードバック
 Interview Feedback Reminder,面接フィードバックのリマインダー
 Interview Feedback {0} submitted successfully,面接フィードバック{0}を確定しました
 Interview Not Rescheduled,面接の日程は変更されませんでした
@@ -25180,7 +25100,6 @@ Interview Round,面接ラウンド
 Interview Scheduled Date,面接予定日
 Interview Status,面接ステータス
 Interview Summary,面接概要
-Interview Type,面接タイプ
 Interview Type Name,面接タイプ名
 Interview Type {0} is only applicable for Designation {1},面接タイプ{0}は役職{1}にのみ適用されます
 Interview Type {0} is only applicable for the Designation {1},面接タイプ{0}は役職{1}にのみ適用されます。
@@ -25189,8 +25108,6 @@ Interview scheduled successfully,面接を設定しました
 Interview: {0} Rescheduled,面接{0}の日程が変更されました
 Interviewer,面接官
 Interviewers,面接官
-Interviews,面接
-Interviews (This Week),面接（今週）
 Invalid Accrual Component,無効な積立項目
 Invalid Additional Salary,無効な追加給与
 Invalid Arrear Component,無効な遡及差額項目
@@ -25226,7 +25143,6 @@ Is Salary Withheld,給与支払保留中
 Is Summary,合計行
 Is Tax Applicable,課税対象
 "It comes off their record, with the file they gave.",提出されたファイルとともに、本人の記録から削除されます。
-Job Applicant,応募者
 Job Applicant Pipeline,応募者パイプライン
 Job Applicant Source,応募経路
 Job Applicant {0} created successfully.,応募者{0}を作成しました。
@@ -25236,7 +25152,6 @@ Job Application,求人応募
 Job Application Frequency,応募頻度
 Job Application Status,応募ステータス
 Job Description,仕事内容
-Job Offer,内定
 Job Offer Acceptance Rate,内定承諾率
 Job Offer Classic,内定（クラシック）
 Job Offer Component,内定給与項目
@@ -25251,13 +25166,11 @@ Job Offer with Salary Breakup,内定（給与内訳付き）
 Job Offer {0} already exists for {1},{1}の内定{0}はすでに存在します
 Job Offer: {0} is already for Job Applicant: {1},内定{0}はすでに応募者{1}に対して存在します。
 Job Offers (This Month),内定（今月）
-Job Opening,求人
 Job Opening Associated,関連付け済みの求人
 Job Opening Template,求人テンプレート
 Job Openings,求人
 Job Openings for the designation {0} are already open or the hiring is complete as per the Staffing Plan {1},人員計画{1}によると、役職{0}の求人はすでに公開中であるか、採用が完了しています。
 Job Portal,求人ポータル
-Job Requisition,採用依頼
 Job Requisition {0} has been associated with Job Opening {1},採用依頼{0}を求人{1}に関連付けました。
 Job details,職務の詳細
 "Job profile, qualifications required etc.",職務概要、必要な資格など
@@ -25297,10 +25210,8 @@ Leave & Attendance,休暇・勤怠
 Leave & Holidays,休暇・休日
 Leave Adjustment,休暇調整
 Leave Adjustment for this allocation already exists: {0}. Please amend existing adjustment.,この付与の休暇調整はすでに存在します：{0}。既存の調整を訂正してください。
-Leave Allocation,休暇付与
 Leave Allocation Exists,休暇付与が存在します
 Leave Allocations,休暇付与
-Leave Application,休暇申請
 Leave Application period cannot be across two non-consecutive leave allocations {0} and {1}.,休暇申請期間を、連続していない2つの休暇付与{0}と{1}にまたがらせることはできません。
 Leave Applications by Type,休暇タイプ別休暇申請
 Leave Approval Notification,休暇承認通知
@@ -25312,24 +25223,18 @@ Leave Approver is mandatory,休暇承認者は必須です
 Leave Balance,休暇残日数
 Leave Balance Before Application,申請前の休暇残日数
 Leave Balance Summary,休暇残日数概要
-Leave Block List,休暇禁止リスト
 Leave Block List Allow,休暇禁止リスト許可
 Leave Block List Allowed,休暇禁止リスト許可対象
 Leave Block List Date,休暇禁止リスト日付
 Leave Block List Dates,休暇禁止リスト日付
 Leave Block List Name,休暇禁止リスト名
 Leave Blocked,休暇取得禁止
-Leave Control Panel,休暇管理パネル
 Leave Details,休暇詳細
-Leave Encashment,休暇買取
 Leave Encashment Amount Per Day,1日当たりの休暇買取金額
 Leave History,休暇履歴
 Leave Ledger,休暇元帳
 Leave Ledger Entry,休暇元帳エントリ
 "Leave Ledger Entry's To date needs to be after From date. Currently, From Date is {0} and To Date is {1}",休暇元帳エントリの終了日は開始日より後である必要があります。現在、開始日は{0}、終了日は{1}です。
-Leave Period,休暇期間
-Leave Policy,休暇ポリシー
-Leave Policy Assignment,休暇ポリシー割当
 Leave Policy Assignment Overlap,休暇ポリシー割当の重複
 Leave Policy Detail,休暇ポリシー詳細
 Leave Policy Details,休暇ポリシー詳細
@@ -25362,7 +25267,6 @@ Leave(s) Allocated,休暇付与済み
 Leave(s) Expired,失効休暇
 Leave(s) Pending Approval,承認待ち休暇日数
 Leave(s) Taken,取得済み休暇日数
-Leaves,休暇
 Leaves & Holidays,休暇と休日
 Leaves After Adjustment,調整後休暇日数
 Leaves Allocated,休暇付与済み
@@ -25489,7 +25393,6 @@ My team,マイチーム
 Name error,名前エラー
 Name of Organizer,主催者名
 Needed by,必要期日
-Net Pay,差引支給額
 Net Pay (Company Currency),差引支給額（会社通貨）
 Net Pay Info,差引支給額情報
 Net Pay cannot be less than 0,差引支給額を0未満にすることはできません
@@ -25621,7 +25524,6 @@ On file,保管済み
 On leave,休暇中
 "On submission, attendance will be marked under this shift.",確定すると、このシフトで勤怠が登録されます。
 Onboard a new hire,新入社員の入社手続き
-Onboarding,入社手続き
 Onboarding Activities,入社手続きアクティビティ
 Onboarding Begins On,入社手続き開始日
 Onboardings (This Month),入社手続き（今月）
@@ -25683,7 +25585,6 @@ Org chart,組織図
 "Org chart. Drag to move, plus and minus to zoom, 0 to fit.",組織図。ドラッグで移動、プラス／マイナスで拡大・縮小、0で全体表示。
 Organizational Chart,組織図
 Other Taxes and Charges,その他の税・諸費用
-Outgoing Salary,給与支払額
 Over Allocation,付与超過
 Overall Average Rating,総合平均評価
 Overlapping Attendance Request,勤怠申請の重複
@@ -25724,7 +25625,6 @@ Paid via Salary Slip,給与明細で支払
 Parent Goal,親目標
 Part-time,パートタイム
 "Partially Sponsored, Require Partial Funding",一部スポンサー負担（一部資金が必要）
-Partly Claimed and Returned,一部精算・返金済み
 Password Policy,パスワードポリシー
 Password policy cannot contain spaces or simultaneous hyphens. The format will be restructured automatically,パスワードポリシーには空白や連続したハイフンを含めることはできません。形式は自動的に再構成されます
 Password policy for Salary Slips is not set,給与明細のパスワードポリシーが設定されていません
@@ -25748,7 +25648,6 @@ Payment of {0} from {1} to {2},{1}から{2}までの{0}の支払
 Payout,支払
 Payout Method,支給方法
 Payout Unclaimed Amount in Final Payroll Cycle,最終給与計算サイクルで未請求額を支給
-Payroll,給与計算
 Payroll Based On,給与計算の基準
 Payroll Correction,給与訂正
 Payroll Correction Child,給与訂正明細
@@ -25761,11 +25660,8 @@ Payroll Frequency,給与計算頻度
 Payroll Info,給与計算情報
 Payroll Number,給与計算番号
 Payroll Payable Account,未払給与勘定科目
-Payroll Period,給与計算期間
 Payroll Period Date,給与計算期間日付
 Payroll Periods,給与計算期間
-Payroll Reports,給与計算レポート
-Payroll Settings,給与計算設定
 Payroll date can not be greater than employee's relieving date.,給与計算日を従業員の退職日より後にすることはできません。
 Payroll date can not be less than employee's joining date.,給与計算日は、従業員の入社日より前にすることはできません。
 Payroll date cannot be in the past. This is to ensure that claims are made for the current or future payroll cycles.,給与計算日を過去の日付にすることはできません。これは、当期または将来の給与計算サイクルに対して請求が行われるようにするためです。
@@ -25779,7 +25675,6 @@ Pending Questionnaires,未回答のアンケート
 Per Cycle,サイクルごと
 Percent Deduction,控除率
 Percent of CTC (%),CTC比率（%）
-Performance,パフォーマンス
 Performance Management,パフォーマンス管理
 Permanent address,常住所
 Permanently cancel {0},{0}を完全にキャンセルする
@@ -25894,7 +25789,6 @@ Profile Sections,プロファイルセクション
 Profile sections,プロファイルのセクション
 Profile sections must be a list,プロファイルのセクションはリストである必要があります。
 Profit,利益
-Project Profitability,プロジェクト収益性
 Promotion Date,昇進日
 Promotions (This Month),昇進（今月）
 Proof,証明書類
@@ -25917,7 +25811,6 @@ Puts an employee on a salary structure with their base pay from a date. See [Sal
 Puts an employee on a shift from a date. See [Shift Assignment](https://docs.frappe.io/hr/shift-assignment).,指定日から従業員をシフトに割り当てます。詳しくは[シフト割当](https://docs.frappe.io/hr/shift-assignment)を参照してください。
 Questionnaire Email Sent,アンケートメール送信済み
 Quick Filters,クイックフィルター
-Quick Links,クイックリンク
 Radius within which check-in is allowed (in meters),打刻が許可される半径（メートル単位）です
 Rate Goals Manually,目標を手動で評価
 Rating Criteria,評価基準
@@ -25936,8 +25829,6 @@ Recent Shift Requests,最近のシフト申請
 Recommended for a single biometric device / checkins via mobile app,生体認証端末が1台の場合、またはモバイルアプリで打刻する場合に推奨します
 Record a check-in,打刻を記録
 Recover Cost,費用を回収
-Recruitment,採用
-Recruitment Analytics,採用分析
 Reduce,減算
 Reducing maximum leaves allowed after allocation may cause scheduler to allocate incorrect number of earned leaves. Proceed with caution.,付与後に許可される休暇の上限を減らすと、スケジューラーが付与する定期付与休暇の日数が正しくなくなる可能性があります。注意して続行してください。
 Reduction is more than {0}'s available leave balance {1} for leave type {2},減算する日数が、休暇タイプ{2}における{0}の休暇残日数{1}を超えています
@@ -26008,7 +25899,6 @@ Resume Attachment,履歴書の添付
 Resume Link,履歴書リンク
 Resume link,履歴書リンク
 Retained,慰留済み
-Retention Bonus,定着ボーナス
 Retirement Age (In Years),定年（年齢）
 Retry Failed,再試行に失敗しました
 Retry Failed Allocations,失敗した付与を再試行
@@ -26035,7 +25925,6 @@ Right to left,右から左
 Role & Joining,職務・入社
 Role Allowed to Create Backdated Leave Application,過去日付の休暇申請の作成を許可するロール
 "Role, pay, leave, probation and notice print from this offer.",職務、給与、休暇、試用期間、予告期間はこの内定から印刷されます。
-Roster,シフト表
 Roster Color,シフト表の色
 Round off Work Experience,勤続年数を端数処理
 Round to the Nearest Integer,最も近い整数に丸める
@@ -26056,7 +25945,6 @@ Row {0}: {1},{0}行目：{1}
 "Row {0}: {1}, {2} and {3} are required against advance {4}.",{0}行目：仮払金{4}には{1}、{2}、{3}が必要です。
 Run payroll,給与計算の実行
 Run your first payroll,初めての給与計算を実行
-Salary Component,給与項目
 Salary Component ,給与項目 
 Salary Component Account,給与項目勘定科目
 Salary Component Based,給与項目ベース
@@ -26069,11 +25957,7 @@ Salary Details,給与詳細
 Salary Expectation,希望給与
 Salary Information,給与情報
 Salary Paid Per,給与支払単位
-Salary Payments Based On Payment Mode,支払方法別給与支払
-Salary Payments via ECS,ECSによる給与支払い
 Salary Range,給与範囲
-Salary Register,給与台帳
-Salary Slip,給与明細
 Salary Slip Based on Timesheet,工数表に基づく給与明細
 Salary Slip Classic,給与明細（クラシック）
 Salary Slip Compact,給与明細（コンパクト）
@@ -26095,8 +25979,6 @@ Salary Slips Created,給与明細作成済み
 Salary Slips Submitted,給与明細確定済み
 "Salary Slips already exist for employees {}, and will not be processed by this payroll.",従業員{}の給与明細はすでに存在するため、この給与計算では処理されません。
 Salary Slips submitted for period from {0} to {1},{0}から{1}までの期間の給与明細を確定しました
-Salary Structure,給与体系
-Salary Structure Assignment,給与体系割当
 Salary Structure Assignment field,給与体系割当フィールド
 Salary Structure Assignment for Employee already exists,従業員の給与体系割当はすでに存在します
 Salary Structure Assignment not found for employee {0} on date {1},日付{1}時点で従業員{0}の給与体系割当が見つかりません
@@ -26106,7 +25988,6 @@ Salary Structure not assigned for employee {0} for date {1},日付{1}時点で�
 Salary Structure {0} does not belong to company {1},給与体系{0}は会社{1}に属していません
 Salary Structure: ,給与体系： 
 Salary Structures updated successfully,給与体系を更新しました
-Salary Withholding,給与支払保留
 Salary Withholding Cycle,給与支払保留サイクル
 Salary Withholding {0} already exists for employee {1} for the selected period,選択した期間について、従業員{1}の給与支払保留{0}はすでに存在します
 Salary account,給与振込口座
@@ -26218,7 +26099,6 @@ Settle against Advances,仮払金と相殺
 Settle all Payables and Receivables before submission,確定前にすべての買掛金と売掛金を精算してください
 Settle employee expenses,従業員経費の精算
 Shared document with the user {0} with 'Submit' permission,「確定」権限を付けてユーザー{0}とドキュメントを共有しました
-Shift & Attendance,シフトと勤怠
 Shift Actual End,シフト実績終了
 Shift Actual End Time,シフト実績終了時刻
 Shift Actual Start,シフト実績開始
@@ -26227,24 +26107,20 @@ Shift Assignment,シフト割当
 Shift Assignment Breakup,シフト割当内訳
 Shift Assignment Details,シフト割当詳細
 Shift Assignment History,シフト割当履歴
-Shift Assignment Tool,シフト割当ツール
 Shift Assignment: {0} created for Employee: {1},従業員：{1}のシフト割当：{0}を作成しました
 Shift Assignments,シフト割当
 Shift Assignments created for the schedule between {0} and {1} via background job,バックグラウンドジョブにより、{0}から{1}までのスケジュールのシフト割当を作成しました
-Shift Attendance,シフト勤怠
 Shift Details,シフト詳細
 Shift End,シフト終了
 Shift End Time,シフト終了時刻
 Shift Location,シフト勤務地
 Shift Not Assigned,シフト未割当
-Shift Request,シフト申請
 Shift Request Approver,シフト申請承認者
 Shift Request Filters,シフト申請フィルター
 Shift Request History,シフト申請履歴
 Shift Requests ending before this date will be excluded.,この日付より前に終了するシフト申請は除外されます。
 Shift Requests starting after this date will be excluded.,この日付より後に開始するシフト申請は除外されます。
 Shift Schedule,シフトスケジュール
-Shift Schedule Assignment,シフトスケジュール割当
 Shift Settings,シフト設定
 Shift Setup,シフト設定
 Shift Start,シフト開始
@@ -26256,7 +26132,6 @@ Shift and Attendance,シフトと勤怠
 Shift assignments for {0} after {1} are already created. Please change {2} date to a date later than {3} {4},{1}以降の{0}のシフト割当はすでに作成されています。{2}の日付を{3} {4}より後の日付に変更してください
 Shift has been successfully updated to {0}.,シフトを{0}に更新しました。
 Shift {0} is not assigned to Employee {1} for this period.,この期間、シフト{0}は従業員{1}に割り当てられていません。
-Shifts,シフト
 Shortlist,選考通過にする
 Shortlisted,選考通過
 Show Employee,従業員を表示
@@ -26284,7 +26159,6 @@ Something went wrong while loading this employee's activity.,この従業員の�
 Source and target shifts cannot be the same,移動元と移動先のシフトを同じにすることはできません
 Sponsored Amount,スポンサー負担額
 Staffing Details,人員詳細
-Staffing Plan,人員計画
 Staffing Plan Detail,人員計画詳細
 Staffing Plan {0} already exist for designation {1},役職{1}の人員計画{0}はすでに存在します
 Standard Appointment Letter,標準採用通知書
@@ -26333,7 +26207,6 @@ Take Home* (Income Tax applicable as per IT Act),手取り額*（所得税法に
 Take back,回収
 Taken,取得済み
 Tap,タップ
-Tax & Benefits,税と福利厚生
 Tax & Exemption Setup,税・税免除設定
 Tax Deducted Till Date,現在までの控除済み税額
 Tax Exemption Category,税免除カテゴリ
@@ -26531,15 +26404,10 @@ Tracks the joining tasks for one new employee. Submit it once they are done. See
 Train,列車
 Trainer Email,研修講師メール
 Trainer Name,研修講師名
-Training,研修
 Training Date,研修日
-Training Event,研修イベント
 Training Event Employee,研修イベント従業員
 Training Event:,研修イベント：
 Training Events,研修イベント
-Training Feedback,研修フィードバック
-Training Program,研修プログラム
-Training Result,研修結果
 Training Result Employee,研修結果従業員
 Training Result {0} already exists for Training Event {1},研修イベント{1}の研修結果{0}はすでに存在します
 Training Type,研修タイプ
@@ -26616,7 +26484,6 @@ Value / Description,値／説明
 Value missing,値がありません
 Variable Based On Taxable Salary,課税対象給与に基づく変動
 Vegetarian,ベジタリアン
-Vehicle Expenses,車両費
 Vehicle Log,車両記録
 Vehicle Service,車両整備
 Vehicle Service Item,車両整備項目
@@ -27501,7 +27368,6 @@ Daily volume of the top {0} tags,上位{0}件のタグの日別件数
 Danger,危険
 Dark,ダーク
 Dark Mode,ダークモード
-Dashboard,ダッシュボード
 Dashboard charts will appear here once you start receiving or creating tickets.,チケットの受信または作成を開始すると、ダッシュボードのグラフがここに表示されます。
 Dashboard saved,ダッシュボードを保存しました
 Day,曜日
@@ -27865,7 +27731,6 @@ Hide password,パスワードを非表示
 Hide view from sidebar,サイドバーからビューを非表示
 High,高
 Hold,保留
-Holiday List,休日リスト
 Holiday List Name,休日リスト名
 Holiday already exists,この休日は既に存在します
 Holiday date must be between {0} and {1},休日の日付は{0}から{1}の範囲内で指定してください
@@ -28086,7 +27951,6 @@ Manage your profile information.,プロファイル情報を管理します。
 Manager,マネージャー
 Mark all as read,すべて既読にする
 Marketplace,マーケットプレイス
-Masters,マスター
 Medium,中
 Medium-High,中～高
 Member,メンバー
@@ -28754,10 +28618,8 @@ Set your password,パスワードを設定
 Set {0}...,{0}を設定…
 Setting <strong>{0}</strong> as the default SLA removes <strong>{1}</strong> as the default SLA. You’ll need to add a condition in <strong>{1}</strong> for the SLA to work.,<strong>{0}</strong>をデフォルトSLAに設定すると、<strong>{1}</strong>はデフォルトSLAではなくなります。SLAを機能させるには、<strong>{1}</strong>に条件を追加する必要があります。
 Setting up,セットアップ
-Settings,設定
 Settings updated,設定を更新しました
 Settings updated successfully.,設定を更新しました。
-Setup,セットアップ
 Setup SLA,SLAを設定
 Share Feedback,フィードバック依頼
 Share feedback,フィードバック依頼

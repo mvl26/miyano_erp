@@ -19,6 +19,8 @@ Tạo công ty TT99 cần các bản vá lõi của `vietnam_accounting` đượ
 mà mã băm trong `core_patches` nhắm tới (CI ghim bản đó, xem `.github/workflows/ci.yml`).
 """
 
+from contextlib import contextmanager
+
 import frappe
 from frappe.utils import now_datetime
 
@@ -39,6 +41,18 @@ HANG_TON_SAN = "_Test Ton San Kho Miyano"
 KHACH_HANG = "Bệnh viện DEMO Miyano E2E"
 NHA_CUNG_CAP = "hoang nam"
 KHACH_CONG = "bvminhduc@demo.miyano"
+
+
+@contextmanager
+def tieng_viet():
+	"""Chạy với giao diện tiếng Việt: chuỗi gốc là tiếng Anh, site test cũng tiếng Anh, còn bài thử so
+	câu người dùng Việt đọc (lấy từ translations/vi.csv)."""
+	cu = frappe.local.lang
+	frappe.local.lang = "vi"
+	try:
+		yield
+	finally:
+		frappe.local.lang = cu
 
 
 def before_tests():

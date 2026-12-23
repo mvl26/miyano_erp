@@ -13,6 +13,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, formatdate, getdate, nowdate
 
+from miyano_erp.testing import tieng_viet
 from miyano_erp.warehouse_operations.tests.test_lay_hang import (
 	CTY,
 	DIEM_TEST,
@@ -132,6 +133,7 @@ def _cau_chan(so_lo, hsd, san):
 class TestLayHangHanKhach(FrappeTestCase):
 	def setUp(self):
 		self.enterContext(bo_bat_buoc_lay_hang())
+		self.enterContext(tieng_viet())
 		frappe.set_user("Administrator")
 		frappe.db.savepoint(DIEM_TEST)
 		_vat_tu()

@@ -11,6 +11,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, flt, nowdate
 
+from miyano_erp.testing import tieng_viet
 from miyano_erp.warehouse_operations.vitri import hook_sle, so
 
 KHO = "Kho Miyano - MYN"
@@ -317,6 +318,7 @@ class TestGhiSoTheoPhanBo(FrappeTestCase):
 		# Bài về sổ/phân bổ/FEFO, không về luật bắt buộc lấy hàng + tem kiện
 		# (luật đó có bộ riêng: `test_lay_hang_don_vi.TestChanDuyet`).
 		self.enterContext(bo_bat_buoc_lay_hang())
+		self.enterContext(tieng_viet())
 		frappe.set_user("Administrator")
 		frappe.db.savepoint(DIEM_TEST)
 		_vat_tu()
@@ -544,6 +546,7 @@ class TestKiemSom(FrappeTestCase):
 		# Bài về sổ/phân bổ/FEFO, không về luật bắt buộc lấy hàng + tem kiện
 		# (luật đó có bộ riêng: `test_lay_hang_don_vi.TestChanDuyet`).
 		self.enterContext(bo_bat_buoc_lay_hang())
+		self.enterContext(tieng_viet())
 		frappe.set_user("Administrator")
 		frappe.db.savepoint(DIEM_TEST)
 		_vat_tu()
@@ -760,6 +763,7 @@ class TestDocChoTrang(FrappeTestCase):
 		# Bài về sổ/phân bổ/FEFO, không về luật bắt buộc lấy hàng + tem kiện
 		# (luật đó có bộ riêng: `test_lay_hang_don_vi.TestChanDuyet`).
 		self.enterContext(bo_bat_buoc_lay_hang())
+		self.enterContext(tieng_viet())
 		frappe.set_user("Administrator")
 		frappe.db.savepoint(DIEM_TEST)
 		for ma in (LO, O_GAN, O_XA):
@@ -1471,6 +1475,7 @@ class TestGhiChoTrang(FrappeTestCase):
 		# Bài về sổ/phân bổ/FEFO, không về luật bắt buộc lấy hàng + tem kiện
 		# (luật đó có bộ riêng: `test_lay_hang_don_vi.TestChanDuyet`).
 		self.enterContext(bo_bat_buoc_lay_hang())
+		self.enterContext(tieng_viet())
 		from miyano_erp.warehouse_operations.vitri.lay_hang import _khoa_chot_thieu
 
 		frappe.set_user("Administrator")
@@ -2419,6 +2424,7 @@ class TestDongKhongPhaiHangTonKho(FrappeTestCase):
 		# Bài về sổ/phân bổ/FEFO, không về luật bắt buộc lấy hàng + tem kiện
 		# (luật đó có bộ riêng: `test_lay_hang_don_vi.TestChanDuyet`).
 		self.enterContext(bo_bat_buoc_lay_hang())
+		self.enterContext(tieng_viet())
 		frappe.set_user("Administrator")
 		frappe.db.savepoint(DIEM_TEST)
 		_vat_tu()

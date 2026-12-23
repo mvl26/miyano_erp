@@ -21739,7 +21739,7 @@ Scan Label (Batch / Bin),Quét tem (lô / ô)
 Transfer Rows,Các dòng chuyển
 Bin {0} does not have enough stock: item {1}{2} would be left at {3} after this document. Recheck the quantities on the rows that take stock from that bin.,Ô {0} không đủ hàng: mặt hàng {1}{2} sẽ còn {3} sau phiếu này. Kiểm lại số lượng trên các dòng lấy hàng từ ô đó.
 ", batch {0}",", lô {0}"
-"Location management is not enabled for warehouse {0}, so there is no location ledger to post to. Enable it in Warehouse Location Setup first.",Kho {0} chưa bật quản lý vị trí nên không có sổ vị trí để ghi. Bật ở màn hình Warehouse Location Setup trước.
+"Location management is not enabled for warehouse {0}, so there is no location ledger to post to. Enable it in Warehouse Location Setup first.",Kho {0} chưa bật quản lý vị trí nên không có sổ vị trí để ghi. Bật ở màn hình Thiết lập vị trí kho trước.
 The document must have at least one row.,Phiếu phải có ít nhất một dòng.
 {0}: Qty must be greater than 0.,{0}: Số lượng phải lớn hơn 0.
 {0}: From Bin and To Bin are the same.,{0}: Từ ô và Đến ô đang trùng nhau.
@@ -21795,7 +21795,7 @@ Label Preview,Xem trước tem
 "The bin code of {0} cannot be changed (attempted change to {1}). Bin codes are printed on the rack labels, so they are locked after creation; if you need a different code, create a new bin and disable the old one.",Không sửa được mã ô của {0} (đang đổi thành {1}). Mã ô đã in lên tem dán kệ nên khoá lại sau khi tạo; cần mã khác thì tạo ô mới rồi ngừng dùng ô cũ.
 Bin {0} must have a warehouse selected.,Ô {0} phải chọn kho.
 "{0} is a group warehouse and holds no physical stock, so rack bins cannot be placed in it. Choose a specific warehouse.","{0} là kho tổng, không chứa hàng thật nên không đặt ô kệ vào đó được. Chọn một kho cụ thể."
-"Cannot disable the ""Unassigned"" bin {0} of warehouse {1} — it is a system bin and must always be active. To stop using locations for this warehouse, use the ""Disable"" function in Warehouse Location Setup.","Không thể vô hiệu hoá ô ""Chưa xếp vị trí"" {0} của kho {1} — đây là ô hệ thống, luôn phải hoạt động. Muốn ngừng dùng vị trí cho kho này, dùng chức năng ""Tắt"" ở Warehouse Location Setup."
+"Cannot disable the ""Unassigned"" bin {0} of warehouse {1} — it is a system bin and must always be active. To stop using locations for this warehouse, use the ""Disable"" function in Warehouse Location Setup.","Không thể vô hiệu hoá ô ""Chưa xếp vị trí"" {0} của kho {1} — đây là ô hệ thống, luôn phải hoạt động. Muốn ngừng dùng vị trí cho kho này, dùng chức năng ""Tắt"" ở Thiết lập vị trí kho."
 "Cannot delete the ""Unassigned"" bin {0} of warehouse {1} — every warehouse with location management enabled must always have exactly one such bin.","Không xoá được ô ""Chưa xếp vị trí"" {0} của kho {1} — mỗi kho đã bật quản lý vị trí phải luôn có đúng một ô này."
 No Labels to Print,Không có tem để in
 Branch {0} has no leaf bins. Group nodes and the 'Unassigned' bin have no physical rack to stick a label on.,Nhánh {0} không có ô lá nào. Nút nhóm và ô 'Chưa xếp vị trí' không có kệ thật để dán tem.
@@ -22203,8 +22203,8 @@ Location Allocation,Phân bổ vị trí
 Label Print Specs,Thông số in trên tem
 "Cell F4 of the batch label, e.g. '7Fr – Loop 10cm – HD 200cm'. Max 60 characters.","Ô F4 nhãn lô, ví dụ '7Fr – Loop 10cm – HD 200cm'. Tối đa 60 ký tự."
 Location Management,Quản lý theo vị trí
-Set only via 'Warehouse Location Setup'. Do not edit by hand.,Chỉ đặt qua 'Warehouse Location Setup'. Không sửa tay.
-"Receipt number (last digits, e.g. MAT-PRE-2026-00027 → 00027), printed large on the label for quick calling. Set only by 'Batch Entry'.","Số phiếu nhập (phần số cuối, VD MAT-PRE-2026-00027 → 00027) in to trên nhãn để gọi nhanh. Chỉ 'Batch Entry' đặt."
+Set only via 'Warehouse Location Setup'. Do not edit by hand.,Chỉ đặt qua 'Thiết lập vị trí kho'. Không sửa tay.
+"Receipt number (last digits, e.g. MAT-PRE-2026-00027 → 00027), printed large on the label for quick calling. Set only by 'Batch Entry'.","Số phiếu nhập (phần số cuối, VD MAT-PRE-2026-00027 → 00027) in to trên nhãn để gọi nhanh. Chỉ 'Phiếu nhập lô' đặt."
 Bin Printed on Label,Ô đã in trên tem
 Bin printed on the label stuck on the goods. Put-away suggestions prefer this bin.,Ô đã in lên nhãn đang dán trên hàng. Gợi ý xếp sẽ ưu tiên ô này.
 Batch number printed on the supplier's packaging. It may repeat across items — the batch code (record name) is the key.,Số lô in trên bao bì nhà cung cấp. Có thể trùng giữa các mặt hàng — mã lô (tên bản ghi) mới là khoá.
@@ -22372,3 +22372,63 @@ HD - Awaiting Response,HD - Chờ phản hồi
 HD - Open Tickets,HD - Ticket đang mở
 My Feedback,Phản hồi của tôi
 Recently Assigned Tickets,Phiếu được giao gần đây
+Batch Entry,Phiếu nhập lô
+Batch Entry Item,Dòng phiếu nhập lô
+Storage Location,Vị trí kho
+Location Balance,Tồn theo vị trí
+Location Generator,Tạo vị trí hàng loạt
+Location Ledger Entry,Sổ vị trí
+Location Transfer,Phiếu chuyển vị trí
+Location Transfer Item,Dòng phiếu chuyển vị trí
+Item Location Preference,Vị trí cố định của mặt hàng
+Item Location Preference Row,Dòng vị trí cố định của mặt hàng
+Warehouse Location Setup,Thiết lập vị trí kho
+Contract Category,Loại hợp đồng
+Daily Uniform 5S Check,Kiểm tra đồng phục 5S hằng ngày
+Debt Reconciliation Settings,Cài đặt đối chiếu công nợ
+Debt Reconciliation Statement,Biên bản đối chiếu công nợ
+Supply Notification Block Column,Cột khối thông báo cung ứng
+Supply Notification Condition,Điều kiện thông báo cung ứng
+Supply Notification Department,Phòng ban nhận thông báo cung ứng
+Supply Notification Dispatch Log,Nhật ký gửi thông báo cung ứng
+Supply Notification Field Ref,Trường tham chiếu thông báo cung ứng
+Supply Notification Group Link,Liên kết nhóm nhận thông báo cung ứng
+Supply Notification Point,Điểm thông báo cung ứng
+Supply Notification Recipient Group,Nhóm nhận thông báo cung ứng
+Supply Notification Settings,Cài đặt thông báo cung ứng
+Supply Notification Snippet,Đoạn mẫu thông báo cung ứng
+Supply Notification User,Người nhận thông báo cung ứng
+Telegram Bot Settings,Cài đặt Telegram bot
+Internal Announcement,Thông báo nội bộ
+Internal Announcement Department,Phòng ban nhận thông báo nội bộ
+Internal Announcement Employee,Nhân viên nhận thông báo nội bộ
+Internal Announcement Recipient,Người nhận thông báo nội bộ
+Intranet Bookmark,Dấu trang mạng nội bộ
+Intranet Poll Vote,Lượt bình chọn mạng nội bộ
+Intranet Post,Bài viết mạng nội bộ
+Intranet Reaction,Lượt bày tỏ cảm xúc mạng nội bộ
+Daily Lunch Count,Số suất ăn trưa hằng ngày
+Daily Lunch Count Item,Dòng số suất ăn trưa hằng ngày
+Lunch Adjustment,Điều chỉnh ăn trưa
+Lunch Fund Entry,Bút toán quỹ ăn trưa
+Lunch Fund Excluded Employee,Nhân viên không tham gia quỹ ăn trưa
+Lunch Settings,Cài đặt ăn trưa
+MVL Approver,Người phê duyệt MVL
+MVL Asset Operator,Người vận hành tài sản MVL
+MVL Department Head,Trưởng bộ phận MVL
+MVL Item Creator,Người tạo mặt hàng MVL
+MVL Marketing,Tiếp thị MVL
+MVL Viewer,Người xem MVL
+Payment Confirmer,Người xác nhận thanh toán
+Employee Self Service,Nhân viên tự phục vụ
+Marketing User,Người dùng tiếp thị
+Sale-partner,Đối tác bán hàng
+In-app,Trong ứng dụng
+Related Sales Order,Đơn bán hàng liên quan
+No Sale order needed (stock purchase),Không cần đơn bán hàng (mua nhập kho)
+Batch Bar Code,Mã vạch lô
+Item Bar Code,Mã vạch mặt hàng
+Print barcode,In mã vạch
+Purchase Auditing Voucher VAT,Phiếu kiểm toán mua hàng VAT
+Sales Invoice VAT,Hóa đơn bán hàng VAT
+Sales Invoice Print,Mẫu in hóa đơn bán hàng
