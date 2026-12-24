@@ -22771,3 +22771,12 @@ Yeu Cau NCC Bo Sung,Yêu cầu NCC bổ sung
 Ho So NCC TBYT,Hồ sơ NCC
 "On a new receipt, the list is filled from the purchase orders at the first save if this table is empty.","Phiếu mới: nếu bảng này trống, danh sách được điền từ các đơn mua hàng ở lần lưu đầu.",Purchase Receipt
 "The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device Approval.","Nhóm kiểm tra nhập hàng chỉ người duyệt TBYT đổi được, bằng nút Đổi nhóm kiểm tra nhập hàng trong mục Duyệt TBYT."
+Export Traceability Dossier,Xuất hồ sơ truy vết
+The traceability dossier is being prepared. You will get a notification with the download link.,"Đang chuẩn bị hồ sơ truy vết. Khi xong, bạn sẽ nhận được thông báo kèm đường dẫn tải về."
+Only medical device approvers and sales users can export the traceability dossier.,Chỉ người duyệt TBYT và người dùng bán hàng được xuất hồ sơ truy vết.
+{0} not found,Không tìm thấy {0}
+Sales Order {0} has no medical device items.,Đơn bán hàng {0} không có mặt hàng TBYT nào.
+An unexpected error occurred. Please contact the system administrator.,Có lỗi ngoài dự kiến. Hãy liên hệ quản trị hệ thống.
+Could not export the traceability dossier of {0}: {1},Không xuất được hồ sơ truy vết của {0}: {1}
+The traceability dossier of {0} is ready. Click to download. It is deleted after {1} days.,Hồ sơ truy vết của {0} đã sẵn sàng. Bấm để tải về. Tệp tự xóa sau {1} ngày.
+"The original files total {0} MB, over the limit of {1} MB. Please export item by item.","Tổng dung lượng tệp gốc là {0} MB, quá giới hạn {1} MB. Hãy xuất theo từng mặt hàng."

@@ -100,6 +100,15 @@ def tac_vu_hang_dem() -> None:
 	"""Job đêm: kích hoạt nếu đến Ngày chạy, rồi tính lại cờ mọi mặt hàng (cờ tay hết hạn, cờ lệch)."""
 	if not kich_hoat() and dang_kiem_soat():
 		ghi_co_moi_mat_hang()
+	_xep_viec_xoa_ho_so_cu()
+
+
+def _xep_viec_xoa_ho_so_cu() -> None:
+	"""Xoá ZIP hồ sơ truy vết quá hạn ở tác vụ riêng, sau commit: việc đó hỏng không mất phần tính cờ."""
+	try:
+		frappe.enqueue("miyano_erp.tbyt.xuat_ho_so.xoa_file_cu", queue="long", enqueue_after_commit=True)
+	except Exception:
+		frappe.log_error(title="TBYT: không xếp được việc xoá hồ sơ truy vết cũ")
 
 
 def ghi_co_moi_mat_hang() -> None:

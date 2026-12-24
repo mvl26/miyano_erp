@@ -17,6 +17,7 @@ if (!frappe.ui.form.tbyt_da_dang_ky_don_hang) {
 				// Hỏi lại mọi mặt hàng: trạng thái có thể vừa đổi.
 				frm.tbyt_mat_hang = {};
 				tbyt_nap_thong_tin(frm);
+				if (doctype === "Sales Order") tbyt_nut_xuat_ho_so(frm);
 			},
 		});
 		frappe.ui.form.on(`${doctype} Item`, {
@@ -141,6 +142,36 @@ function tbyt_hien_chi_tiet(item_code, thong_tin) {
 			${cac_link.length ? `<p>${cac_link.join(" · ")}</p>` : ""}
 			${canh_bao ? `<ul>${canh_bao}</ul>` : ""}`,
 	});
+}
+
+// --- Xuất hồ sơ truy vết (FR-21) ---
+
+// Người duyệt và Bán hàng; máy chủ kiểm lại quyền. Cùng nút với `item.js`.
+async function tbyt_nut_xuat_ho_so(frm) {
+	const don = frm.doc.name;
+	if (
+		frm.is_new() ||
+		!frappe.user.has_role(["Item Manager", "Sales User", "Sales Manager"]) ||
+		!(await frappe.xcall("miyano_erp.tbyt.don_hang.kiem_soat_dang_bat")) ||
+		frm.doc.name !== don
+	) {
+		return;
+	}
+	frm.add_custom_button(__("Export Traceability Dossier"), () =>
+		frappe.call({
+			method: "miyano_erp.tbyt.xuat_ho_so.xuat",
+			type: "POST",
+			args: { doctype: frm.doctype, name: frm.doc.name },
+			freeze: true,
+			callback: () =>
+				frappe.show_alert(
+					__(
+						"The traceability dossier is being prepared. You will get a notification with the download link."
+					),
+					10
+				),
+		})
+	);
 }
 
 // --- Vì sao không chọn được mặt hàng ---
