@@ -12,30 +12,12 @@ from frappe import _
 from frappe.utils import cint
 
 
-def require_authorization_for_medical_item(doc, method=None):
-	"""Số lưu hành là ràng buộc CỨNG duy nhất của cả tính năng — chặn thật.
-
-	`mandatory_depends_on` trên trường chỉ chặn ở trình duyệt: không chỗ nào trong
-	`frappe/model/` đọc nó. ERPNext core cũng không tin nó — `Item.asset_category`
-	có `mandatory_depends_on`, nhưng `item.py` vẫn viết riêng một kiểm tra server.
-	Thiếu hàm này thì mọi đường ghi không qua form đều lọt.
-	"""
-	if not cint(doc.get("la_thiet_bi_y_te")):
-		return
-	if doc.get("so_luu_hanh"):
-		return
-	frappe.throw(
-		_("A medical device item must have a Marketing Authorization Number."),
-		frappe.MandatoryError,
-	)
-
-
 def warn_about_missing_documents(doc, method=None):
 	"""Cảnh báo thiếu chứng từ — KHÔNG BAO GIỜ chặn lưu.
 
-	Ràng buộc cứng duy nhất là số lưu hành, và nó đã do
-	`mandatory_depends_on` trên chính trường đó lo. Chứng từ thì phụ thuộc nhà
-	cung cấp gửi, chặn lưu ở đây sẽ chặn cả việc tạo mã hàng để báo giá.
+	Thiếu số lưu hành thì mặt hàng ở "TBYT, chờ NCC bổ sung" và không mua bán được
+	(`trang_thai.py`). Chứng từ thì phụ thuộc nhà cung cấp gửi, chặn lưu ở đây sẽ
+	chặn cả việc tạo mã hàng để báo giá.
 	"""
 	from miyano_erp.tbyt.constants import (
 		AUTH_STATUS_EXPIRED,
@@ -48,15 +30,16 @@ def warn_about_missing_documents(doc, method=None):
 	)
 	from miyano_erp.tbyt.resolver import get_item_documents
 	from miyano_erp.tbyt.status import get_item_status
+	from miyano_erp.tbyt.trang_thai import la_hang_tbyt
 
-	if not cint(doc.get("la_thiet_bi_y_te")):
+	if not la_hang_tbyt(doc):
 		doc.tinh_trang_ho_so = None
 		warn_about_untracked_medical_group(doc)
 		return
 
 	snapshot = {
 		"name": doc.name,
-		"la_thiet_bi_y_te": doc.la_thiet_bi_y_te,
+		"la_thiet_bi_y_te": 1,
 		"so_luu_hanh": doc.so_luu_hanh,
 	}
 

@@ -651,14 +651,19 @@ doc_events = {
 		# Sinh mã vật tư: điền `item_code` theo quy tắc ngay trước `Item.autoname`.
 		"before_naming": "miyano_erp.miyano_material_code.events.item_before_naming",
 		"validate": [
-			# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
-			"miyano_erp.tbyt.item_hooks.require_authorization_for_medical_item",
+			# TBYT: cảnh báo thiếu chứng từ.
 			"miyano_erp.tbyt.item_hooks.warn_about_missing_documents",
 			# Sinh mã vật tư: NCC mặc định, khóa so khớp mã hàng NCC, tính mã mới.
 			"miyano_erp.miyano_material_code.events.item_validate",
+			# TBYT: xét chuyển trạng thái kiểm soát — để cuối, sau khi NCC mặc định đã về Supplier Items.
+			"miyano_erp.tbyt.trang_thai.khi_luu",
 		],
-		# Sinh mã vật tư: đổi mã theo thông tin mới — để sau cùng, từ đây bản ghi mang mã mới.
-		"on_update": "miyano_erp.miyano_material_code.events.item_on_update",
+		"on_update": [
+			# TBYT: ghi trạng thái, lịch sử, cờ mua bán — phải trước khi đổi mã.
+			"miyano_erp.tbyt.trang_thai.sau_khi_luu",
+			# Sinh mã vật tư: đổi mã theo thông tin mới — để sau cùng, từ đây bản ghi mang mã mới.
+			"miyano_erp.miyano_material_code.events.item_on_update",
+		],
 		# Sinh mã vật tư: chặn đổi tên / gộp mã thuộc quy tắc với người không có quyền.
 		"before_rename": "miyano_erp.miyano_material_code.events.item_before_rename",
 		"after_rename": [
