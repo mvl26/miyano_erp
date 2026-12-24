@@ -2,23 +2,23 @@
 
 """Tình trạng hồ sơ pháp lý TBYT theo từng mặt hàng.
 
-Đã chốt hệ thống KHÔNG chặn nghiệp vụ khi thiếu chứng từ, nên báo cáo này là cơ
-chế kiểm soát duy nhất còn lại — nó phải nói đủ, kể cả phần mà trạng thái trên
-Item cố ý bỏ qua (chứng từ cấp lô).
+Đủ, thiếu chứng từ không chặn nghiệp vụ, nên báo cáo này là chỗ theo dõi hồ sơ còn
+thiếu. Cột "Hồ sơ cấp lô" (CO, CQ) chỉ để tham khảo: hai chứng từ này xét ở Phiếu
+nhập, không tính vào chỉ báo (QĐ-05).
 """
 
 import frappe
 from frappe import _
 
 from miyano_erp.tbyt.constants import (
+	CHUNG_TU_DU,
 	DOC_STATUS_EXPIRED,
-	ITEM_STATUS_OK,
 	LEVEL_BB,
 	LEVEL_BB_STAR,
 	LEVEL_NC,
 )
 from miyano_erp.tbyt.resolver import get_item_documents
-from miyano_erp.tbyt.status import get_item_status
+from miyano_erp.tbyt.status import chi_bao_chung_tu
 
 BATCH_REQUIRED = ("cq_chung_nhan_chat_luong", "co_chung_nhan_xuat_xu")
 
@@ -60,7 +60,7 @@ def get_columns():
 			"width": 130,
 		},
 		{
-			"fieldname": "tinh_trang_ho_so",
+			"fieldname": "chi_bao_chung_tu",
 			"label": _("Documentation Status"),
 			"fieldtype": "Data",
 			"width": 170,
@@ -119,16 +119,11 @@ def get_data(filters):
 		expired = [d for d in documents if d["document"] and d["trang_thai"] == DOC_STATUS_EXPIRED]
 		horizon = _nearest_expiry(documents)
 		# Truyền lại bộ chứng từ vừa phân giải: báo cáo chạy trên cả nghìn mặt
-		# hàng, để `get_item_status` tự phân giải lần hai là nhân đôi toàn bộ.
-		status = get_item_status(item.name, documents=documents)
-		batch_label, batch_complete = _batch_coverage(item.name)
-
-		# Trạng thái Item cố ý bỏ qua chứng từ cấp lô (CQ, CO), nên "đủ hồ sơ
-		# mặt hàng" không có nghĩa là đủ hồ sơ thật sự — phải xét cả batch_complete,
-		# nếu không bộ lọc mặc định sẽ giấu đúng khoảng trống mà cột này sinh ra
-		# để phơi bày.
-		if filters.get("chi_hien_thieu") and status == ITEM_STATUS_OK and batch_complete:
+		# hàng, để `chi_bao_chung_tu` tự phân giải lần hai là nhân đôi toàn bộ.
+		chi_bao = chi_bao_chung_tu(item.name, documents=documents)
+		if filters.get("chi_hien_thieu") and chi_bao == CHUNG_TU_DU:
 			continue
+		batch_label = _batch_coverage(item.name)
 
 		rows.append(
 			{
@@ -138,7 +133,7 @@ def get_data(filters):
 				"so_luu_hanh": item.so_luu_hanh,
 				"phan_loai_tbyt": auth.phan_loai if auth else None,
 				"trang_thai_slh": auth.trang_thai if auth else None,
-				"tinh_trang_ho_so": status,
+				"chi_bao_chung_tu": _(chi_bao) if chi_bao else None,
 				"bb_thieu": missing[LEVEL_BB],
 				"bb_star_thieu": missing[LEVEL_BB_STAR],
 				"nc_thieu": missing[LEVEL_NC],
@@ -171,16 +166,11 @@ def _nearest_expiry(documents):
 	return min(dates) if dates else None
 
 
-def _batch_coverage(item_code: str) -> tuple[str, bool]:
-	"""CQ và CO theo từng lô — phần mà trạng thái trên Item cố ý không xét.
-
-	Trả về `("3/4 lô", False)` nghĩa là 3 trên 4 lô còn tồn đã đủ cả CQ lẫn CO
-	— cờ thứ hai là False vì vẫn còn lô thiếu. Không có lô nào thì coi là đủ
-	(`True`): không có gì để thiếu, đúng lý do trạng thái Item bỏ qua cấp lô.
-	"""
+def _batch_coverage(item_code: str) -> str:
+	"""Số lô đã đủ cả CQ lẫn CO trên tổng số lô, ví dụ `"3/4 lô"`."""
 	batches = frappe.get_all("Batch", filters={"item": item_code, "disabled": 0}, pluck="name")
 	if not batches:
-		return _("No batches yet"), True
+		return _("No batches yet")
 
 	covered = 0
 	for batch in batches:
@@ -200,5 +190,4 @@ def _batch_coverage(item_code: str) -> tuple[str, bool]:
 		if found == len(BATCH_REQUIRED):
 			covered += 1
 
-	label = _("{0}/{1} batches").format(covered, len(batches))
-	return label, covered == len(batches)
+	return _("{0}/{1} batches").format(covered, len(batches))

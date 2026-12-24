@@ -1,10 +1,8 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Trạng thái hồ sơ của Item — sáu giá trị, xếp từ nặng tới nhẹ.
+"""Chỉ báo đủ, thiếu chứng từ của Item và bảng chứng từ trên form.
 
-Nhãn cuối cố ý là "Đủ hồ sơ mặt hàng" chứ KHÔNG phải "Đủ": chứng từ cấp lô
-(CQ, CO — đều là BB ở cả bốn phân loại) không tính ở cấp Item, nên nói "Đủ" là
-nói dối. Trạng thái cấp lô xem ở Batch và trong báo cáo.
+Chỉ xét chứng từ cấp mặt hàng đang bắt buộc: chứng từ theo lô (CQ, CO) xét ở Phiếu nhập (QĐ-05).
 """
 
 import erpnext
@@ -16,7 +14,7 @@ from miyano_erp.tbyt import constants
 from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
 	make_authorization,
 )
-from miyano_erp.tbyt.status import get_item_dashboard, get_item_status, update_item_status
+from miyano_erp.tbyt.status import cap_nhat_chi_bao, chi_bao_chung_tu, get_item_dashboard
 from miyano_erp.tbyt.tests.test_expiry import make_regulatory_document
 from miyano_erp.tbyt.tests.test_item_fields import make_item, make_item_group
 
@@ -43,7 +41,7 @@ def upload_everything_required(item, auth):
 		make_regulatory_document(row["document_key"], scope_doctype, scope_name)
 
 
-class TestItemStatus(FrappeTestCase):
+class TestChiBaoVaBangChungTu(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -61,64 +59,54 @@ class TestItemStatus(FrappeTestCase):
 		item = make_item(f"_TEST-TBYT-ST-{self.suffix}", la_thiet_bi_y_te=1, so_luu_hanh=auth.name)
 		return item, auth
 
+	def _hdsd(self, auth):
+		ten = frappe.db.get_value(
+			"TBYT Regulatory Document", {"document_type": "hdsd_tieng_viet"}, "name", order_by="creation desc"
+		)
+		return frappe.get_doc("TBYT Regulatory Document", ten)
+
 	def _upload_everything_required(self, item, auth):
 		upload_everything_required(item, auth)
 
 	def test_non_medical_item_has_no_status(self):
 		group = make_item_group("_Test Nhom Thuong", la_tbyt=0)
 		item = make_item(f"_TEST-TBYT-ST-NONMED-{self.suffix}", item_group=group)
-		self.assertIsNone(get_item_status(item.name))
-
-	def test_pending_authorization_outranks_missing_documents(self):
-		item, _ = self._make()
-		frappe.db.set_value(AUTH_DOCTYPE, item.so_luu_hanh, "trang_thai", constants.AUTH_STATUS_PENDING)
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_AUTH_PENDING)
-
-	def test_lapsed_authorization_outranks_everything(self):
-		"""Số lưu hành hết hiệu lực là sự kiện tuân thủ nặng nhất — phải hiện lên trước."""
-		item, auth = self._make()
-		self._upload_everything_required(item, auth)
-		frappe.db.set_value(AUTH_DOCTYPE, auth.name, "trang_thai", constants.AUTH_STATUS_REVOKED)
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_AUTH_INVALID)
+		self.assertIsNone(chi_bao_chung_tu(item.name))
 
 	def test_missing_required_document_is_reported(self):
 		item, _ = self._make()
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_MISSING)
+		self.assertEqual(chi_bao_chung_tu(item.name), constants.CHUNG_TU_THIEU)
 
-	def test_expired_document_outranks_missing(self):
-		item, auth = self._make()
-		make_regulatory_document(
-			"hdsd_tieng_viet",
-			AUTH_DOCTYPE,
-			auth.name,
-			khong_thoi_han=0,
-			ngay_het_han=add_days(today(), -1),
-		)
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_EXPIRED)
-
-	def test_complete_dossier_reports_item_level_completeness(self):
+	def test_expired_required_document_is_missing(self):
 		item, auth = self._make()
 		self._upload_everything_required(item, auth)
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_OK)
+		doc = self._hdsd(auth)
+		doc.khong_thoi_han = 0
+		doc.ngay_cap = add_days(today(), -30)
+		doc.ngay_het_han = add_days(today(), -1)
+		doc.save(ignore_permissions=True)
+		self.assertEqual(chi_bao_chung_tu(item.name), constants.CHUNG_TU_THIEU)
+
+	def test_expiring_document_still_counts(self):
+		item, auth = self._make()
+		self._upload_everything_required(item, auth)
+		doc = self._hdsd(auth)
+		doc.khong_thoi_han = 0
+		doc.ngay_het_han = add_days(today(), constants.EXPIRY_WARNING_DAYS - 5)
+		doc.save(ignore_permissions=True)
+		self.assertEqual(chi_bao_chung_tu(item.name), constants.CHUNG_TU_DU)
 
 	def test_a_dangling_authorization_link_never_reads_as_complete(self):
-		"""Xoá số lưu hành mà Item còn trỏ tới — tuyệt đối không được xanh.
-
-		Dọn dữ liệu bằng `ignore_links`, script dọn dẹp hay Transaction Deletion
-		Record đều tạo ra được cảnh này. `frappe.db.get_value` trả None, và None
-		không khớp nhánh thu hồi/hết hiệu lực lẫn nhánh đang đăng ký — không chặn
-		lại thì mặt hàng trôi thẳng xuống "Đủ hồ sơ mặt hàng" đúng lúc cơ sở pháp
-		lý của nó đã bốc hơi.
-		"""
+		"""Xoá số lưu hành mà Item còn trỏ tới (ignore_links, script dọn dẹp) — không được báo đủ."""
 		item, auth = self._make()
 		self._upload_everything_required(item, auth)
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_OK)
+		self.assertEqual(chi_bao_chung_tu(item.name), constants.CHUNG_TU_DU)
 
 		frappe.delete_doc(AUTH_DOCTYPE, auth.name, force=1, ignore_permissions=True)
 		self.assertFalse(frappe.db.exists(AUTH_DOCTYPE, auth.name))
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_AUTH_INVALID)
+		self.assertEqual(chi_bao_chung_tu(item.name), constants.CHUNG_TU_THIEU)
 
-	def test_an_empty_resolution_reads_as_broken_not_complete(self):
+	def test_an_empty_resolution_reads_as_missing(self):
 		"""Không phân giải ra dòng nào thì không có gì để đối chiếu — cấm kết luận "đủ"."""
 		from miyano_erp.tbyt.resolver import get_item_documents
 
@@ -127,28 +115,16 @@ class TestItemStatus(FrappeTestCase):
 		# cùng hình dạng dữ liệu với ca danh mục 23 loại chứng từ vắng mặt.
 		frappe.db.set_value(AUTH_DOCTYPE, auth.name, "phan_loai", None)
 		self.assertEqual(get_item_documents(item.name), [])
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_AUTH_INVALID)
+		self.assertEqual(chi_bao_chung_tu(item.name), constants.CHUNG_TU_THIEU)
 
-	def test_expiring_document_is_reported_once_nothing_is_missing(self):
-		item, auth = self._make()
-		self._upload_everything_required(item, auth)
-		doc_name = frappe.db.get_value(
-			"TBYT Regulatory Document", {"document_type": "hdsd_tieng_viet"}, "name"
-		)
-		doc = frappe.get_doc("TBYT Regulatory Document", doc_name)
-		doc.khong_thoi_han = 0
-		doc.ngay_het_han = add_days(today(), constants.EXPIRY_WARNING_DAYS - 5)
-		doc.save(ignore_permissions=True)
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_EXPIRING)
-
-	def test_update_item_status_persists_without_bumping_modified(self):
+	def test_cap_nhat_chi_bao_persists_without_bumping_modified(self):
 		item, _ = self._make()
+		frappe.db.set_value("Item", item.name, "tbyt_chi_bao_chung_tu", None, update_modified=False)
 		before = frappe.db.get_value("Item", item.name, "modified")
-		update_item_status(item.name)
+		cap_nhat_chi_bao(item.name)
 		after = frappe.db.get_value("Item", item.name, "modified")
 		self.assertEqual(
-			frappe.db.get_value("Item", item.name, "tinh_trang_ho_so"),
-			constants.ITEM_STATUS_MISSING,
+			frappe.db.get_value("Item", item.name, "tbyt_chi_bao_chung_tu"), constants.CHUNG_TU_THIEU
 		)
 		self.assertEqual(before, after)
 
@@ -212,7 +188,7 @@ class TestItemStatus(FrappeTestCase):
 		"""Đủ hết BB/BB* thỏa điều kiện là ĐỦ — dù NC và TH còn chưa có giấy nào.
 
 		Từ khi resolver luôn trả cả dòng TH chưa có giấy (trước đây bị bỏ hẳn), phải
-		canh rằng trạng thái Item không âm thầm rớt xuống MISSING vì những dòng đó.
+		canh rằng chỉ báo không âm thầm rớt xuống Thiếu vì những dòng đó.
 		"""
 		from miyano_erp.tbyt.resolver import get_item_documents
 
@@ -221,7 +197,7 @@ class TestItemStatus(FrappeTestCase):
 		rows = get_item_documents(item.name)
 		optional_missing = [r for r in rows if not r["is_required"] and not r["document"]]
 		self.assertTrue(optional_missing, "Ca kiem tra vo nghia neu khong con dong tuy chon nao thieu")
-		self.assertEqual(get_item_status(item.name), constants.ITEM_STATUS_OK)
+		self.assertEqual(chi_bao_chung_tu(item.name), constants.CHUNG_TU_DU)
 
 	def test_saving_a_medical_item_warns_but_does_not_block(self):
 		"""Cảnh báo, không chặn — chứng từ về dần theo tiến độ nhà cung cấp gửi."""

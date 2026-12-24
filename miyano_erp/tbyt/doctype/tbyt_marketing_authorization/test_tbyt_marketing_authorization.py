@@ -124,7 +124,7 @@ class TestTBYTMarketingAuthorization(FrappeTestCase):
 		)
 		self.assertEqual(
 			get_condition_context(doc.name),
-			{"miyano_la_chu_so_huu": 0, "hang_nhap_khau": 1},
+			{"miyano_la_chu_so_huu": 0, "hang_nhap_khau": 1, "la_ivd": 0},
 		)
 
 	def test_loai_hinh_is_derived_from_the_class(self):

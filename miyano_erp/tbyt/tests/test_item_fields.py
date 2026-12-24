@@ -12,7 +12,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.tbyt import trang_thai
-from miyano_erp.tbyt.constants import ITEM_STATUS_AUTH_PENDING, TT_CHO_NCC
+from miyano_erp.tbyt.constants import CHUNG_TU_THIEU, TT_CHO_NCC
 from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
 	make_authorization,
 )
@@ -95,7 +95,7 @@ class TestItemTBYTFields(FrappeTestCase):
 		"""SRS mục 3.1: chưa có số vẫn lưu được, nhưng chờ NCC bổ sung và chưa mua bán."""
 		item = make_item(f"_TEST-TBYT-NOAUTH-{self.suffix}", la_thiet_bi_y_te=1)
 		self.assertEqual(frappe.db.get_value("Item", item.name, "tbyt_trang_thai"), TT_CHO_NCC)
-		self.assertEqual(item.tinh_trang_ho_so, ITEM_STATUS_AUTH_PENDING)
+		self.assertEqual(item.tbyt_chi_bao_chung_tu, CHUNG_TU_THIEU)
 
 	def test_device_class_is_fetched_from_the_authorization(self):
 		"""Suy ra, không nhập tay — hai item cùng số lưu hành không thể khai lệch loại."""

@@ -110,7 +110,7 @@ function erpnext_tbyt_dossier_html(data) {
 		.join("");
 
 	return `
-		<div class="mb-2"><b>${__("Status", null, "miyano_erp")}:</b> ${data.status || "—"}
+		<div class="mb-2"><b>${__("Documentation Status")}:</b> ${data.status ? __(data.status) : "—"}
 			${data.missing ? `· <span class="text-danger">${__("Missing")} ${data.missing}</span>` : ""}</div>
 		<table class="table table-bordered table-sm">
 			<thead><tr>
@@ -146,8 +146,8 @@ function erpnext_bind_tbyt_dossier_actions(frm, wrapper) {
 function erpnext_apply_tbyt_intake_result(frm, result) {
 	// Gán thẳng, không dùng frm.set_value — set_value sẽ đánh dấu form dirty
 	// trong khi người dùng không sửa gì.
-	frm.doc.tinh_trang_ho_so = result.tinh_trang_ho_so;
-	frm.refresh_field("tinh_trang_ho_so");
+	frm.doc.tbyt_chi_bao_chung_tu = result.tbyt_chi_bao_chung_tu;
+	frm.refresh_field("tbyt_chi_bao_chung_tu");
 	erpnext_render_tbyt_dossier(frm);
 }
 

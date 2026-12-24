@@ -40,7 +40,7 @@ def get_item_documents(item_code: str, item: dict | None = None) -> list[dict]:
 	"""
 	if item is None:
 		item = frappe.db.get_value(
-			"Item", item_code, ["name", "la_thiet_bi_y_te", "so_luu_hanh"], as_dict=True
+			"Item", item_code, ["name", "la_thiet_bi_y_te", "so_luu_hanh", "tbyt_nhom"], as_dict=True
 		)
 	if not item or not cint(item.get("la_thiet_bi_y_te")) or not item.get("so_luu_hanh"):
 		return []
@@ -54,7 +54,7 @@ def get_item_documents(item_code: str, item: dict | None = None) -> list[dict]:
 	if not auth or not auth.phan_loai:
 		return []
 
-	context = get_condition_context(auth.name)
+	context = get_condition_context(auth.name, item=item)
 	scope_values = get_scope_values(item_code, item=item)
 
 	rows = []
@@ -64,6 +64,8 @@ def get_item_documents(item_code: str, item: dict | None = None) -> list[dict]:
 
 		level, condition = _rule_for(doc_type.name, auth.phan_loai)
 		if not level or level == LEVEL_NA:
+			continue
+		if level == LEVEL_TH and not _dung_dieu_kien(condition, context):
 			continue
 
 		record = _find_document(
@@ -181,9 +183,12 @@ def _is_required(level: str, condition: str | None, context: dict) -> bool:
 		return True
 	if level != LEVEL_BB_STAR:
 		return False
-	if not condition:
-		return True
-	return bool(frappe.safe_eval(condition, None, dict(context)))
+	return _dung_dieu_kien(condition, context)
+
+
+def _dung_dieu_kien(condition: str | None, context: dict) -> bool:
+	"""Không ghi điều kiện thì luôn đúng."""
+	return not condition or bool(frappe.safe_eval(condition, None, dict(context)))
 
 
 def _find_document(document_key: str, scope_doctype: str, scope_name: str | None):

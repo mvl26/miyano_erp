@@ -17,6 +17,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, cstr, escape_html, getdate, now_datetime
 
+from miyano_erp.tbyt import refresh
 from miyano_erp.tbyt.cai_dat import dang_kiem_soat, la_nguoi_duyet
 from miyano_erp.tbyt.co_mua_ban import BAT, BO, CAC_CO, co_tay_hien_hanh, ghi_co
 from miyano_erp.tbyt.constants import (
@@ -103,6 +104,8 @@ def chuyen(
 	frappe.db.set_value("Item", item_code, {"tbyt_trang_thai": den, **_truong_theo_trang_thai(den), **truong})
 	_ghi_lich_su(item_code, hien_tai, den, ma, ly_do, tac_vu)
 	ghi_co(item_code)
+	# Lần chuyển ghi thẳng cờ TBYT, nhóm, không lưu form: tính lại chỉ báo chứng từ sau khi commit.
+	refresh._enqueue([item_code])
 	_cap_nhat_yeu_cau_ncc(item_code, ma, den, ly_do)
 
 
@@ -147,7 +150,7 @@ def _truong_theo_trang_thai(den: str) -> dict:
 	if den != TT_CHUA_PHAN_LOAI:  # chưa phân loại thì giữ giá trị cũ
 		truong["la_thiet_bi_y_te"] = cint(den != TT_KHONG_PHAI)
 	if den == TT_KHONG_PHAI:
-		truong["tinh_trang_ho_so"] = None
+		truong["tbyt_chi_bao_chung_tu"] = None
 	# Hai cờ này là của một kết luận phân loại; kết luận đó không còn thì cờ cũng thôi.
 	if den != TT_KHONG_PHAI:
 		truong["tbyt_ruo"] = 0

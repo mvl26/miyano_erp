@@ -68,7 +68,7 @@ def get_data(filters):
 			"tbyt_ngay_tra",
 			"tbyt_can_duyet_lai",
 			"la_thiet_bi_y_te",
-			"tinh_trang_ho_so",
+			"tbyt_chi_bao_chung_tu",
 		],
 		order_by="name",
 	)
@@ -97,7 +97,7 @@ def get_data(filters):
 				"so_ngay": date_diff(today(), item.tbyt_ngay_tra) if item.tbyt_ngay_tra else None,
 				"can_duyet_lai": item.tbyt_can_duyet_lai,
 				"co_tay": "; ".join(_cau_co_tay(c) for c in cac_co),
-				"chung_tu": _chi_bao(item.tinh_trang_ho_so),
+				"chung_tu": _chi_bao(item.tbyt_chi_bao_chung_tu),
 			}
 		)
 	return rows

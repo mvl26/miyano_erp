@@ -6,6 +6,9 @@ Bảng dưới đây chép từ ma trận Thông tư trong
 `docs/ma-tran-chung-tu-tbyt-theo-phan-loai.md`. Sửa thông tư thì sửa bảng này
 rồi chạy lại patch — không phải sửa code xử lý.
 
+Bảng này lệch tài liệu đó ở hai chỗ (SRS QĐ-05, FR-07 điểm 2): CO, CQ là TH (xét ở Phiếu nhập
+hàng); GPNK, UQNK, IVD chỉ hiện khi đúng điều kiện.
+
 Chạy được nhiều lần: gọi lại không nhân đôi loại chứng từ hay dòng quy tắc.
 """
 
@@ -32,8 +35,8 @@ from miyano_erp.tbyt.constants import (
 
 DOCTYPE = "TBYT Document Type"
 
-# Điều kiện của nhóm BB*. Biểu thức đánh giá trên bối cảnh số lưu hành:
-# {"miyano_la_chu_so_huu": 0|1, "hang_nhap_khau": 0|1}.
+# Điều kiện của nhóm BB* (bắt buộc khi đúng) và TH (chỉ hiện khi đúng). Biểu thức đánh giá trên bối cảnh
+# của số lưu hành và mặt hàng: {"miyano_la_chu_so_huu": 0|1, "hang_nhap_khau": 0|1, "la_ivd": 0|1}.
 #
 # Ba tờ giấy này sinh ra chính vì Miyano đứng tên hộ người khác — nên điều kiện
 # là "không phải chủ sở hữu", không phải "hàng nhập khẩu". Riêng CFS thì phải
@@ -42,6 +45,9 @@ CONDITIONS = {
 	"giay_uy_quyen_csh": "not miyano_la_chu_so_huu",
 	"giay_xac_nhan_bao_hanh": "not miyano_la_chu_so_huu",
 	"cfs_giay_luu_hanh": "not miyano_la_chu_so_huu and hang_nhap_khau",
+	"giay_phep_nhap_khau": "hang_nhap_khau",
+	"uy_quyen_nhap_khau": "hang_nhap_khau",
+	"danh_gia_chat_luong_ivd": "la_ivd",
 }
 
 
@@ -115,14 +121,14 @@ DOCUMENT_TYPES = (
 		"CO",
 		"Giấy chứng nhận xuất xứ (CO)",
 		SCOPE_BATCH,
-		(LEVEL_BB, LEVEL_BB, LEVEL_BB, LEVEL_BB),
+		(LEVEL_TH, LEVEL_TH, LEVEL_TH, LEVEL_TH),
 	),
 	_spec(
 		"cq_chung_nhan_chat_luong",
 		"CQ",
 		"Giấy chứng nhận chất lượng (CQ) của từng lô",
 		SCOPE_BATCH,
-		(LEVEL_BB, LEVEL_BB, LEVEL_BB, LEVEL_BB),
+		(LEVEL_TH, LEVEL_TH, LEVEL_TH, LEVEL_TH),
 	),
 	_spec(
 		"ket_qua_kiem_dinh",
@@ -281,7 +287,7 @@ def _upsert_document_type(spec):
 			{
 				"device_class": device_class,
 				"level": level,
-				"condition": CONDITIONS.get(key) if level == LEVEL_BB_STAR else None,
+				"condition": CONDITIONS.get(key) if level in (LEVEL_BB_STAR, LEVEL_TH) else None,
 			},
 		)
 

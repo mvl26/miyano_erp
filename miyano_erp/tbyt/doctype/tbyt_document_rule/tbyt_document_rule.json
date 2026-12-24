@@ -31,7 +31,7 @@
   },
   {
    "columns": 6,
-   "description": "Only for level BB*. A Python expression evaluated in the marketing authorization context, for example: not miyano_la_chu_so_huu and hang_nhap_khau",
+   "description": "Only for levels BB* and TH. A Python expression evaluated for the marketing authorization and the item, for example: not miyano_la_chu_so_huu and hang_nhap_khau",
    "fieldname": "condition",
    "fieldtype": "Small Text",
    "in_list_view": 1,
@@ -41,7 +41,7 @@
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-08-21 09:00:00.000000",
+ "modified": "2026-12-24 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Document Rule",

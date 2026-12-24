@@ -29,11 +29,11 @@ def warn_about_missing_documents(doc, method=None):
 		LEVEL_NC,
 	)
 	from miyano_erp.tbyt.resolver import get_item_documents
-	from miyano_erp.tbyt.status import get_item_status
+	from miyano_erp.tbyt.status import chi_bao_chung_tu
 	from miyano_erp.tbyt.trang_thai import la_hang_tbyt
 
 	if not la_hang_tbyt(doc):
-		doc.tinh_trang_ho_so = None
+		doc.tbyt_chi_bao_chung_tu = None
 		warn_about_untracked_medical_group(doc)
 		return
 
@@ -41,10 +41,11 @@ def warn_about_missing_documents(doc, method=None):
 		"name": doc.name,
 		"la_thiet_bi_y_te": 1,
 		"so_luu_hanh": doc.so_luu_hanh,
+		"tbyt_nhom": doc.get("tbyt_nhom"),
 	}
 
 	if not doc.so_luu_hanh:
-		doc.tinh_trang_ho_so = get_item_status(doc.name, item=snapshot)
+		doc.tbyt_chi_bao_chung_tu = chi_bao_chung_tu(doc.name, item=snapshot)
 		return
 
 	auth_status = frappe.db.get_value("TBYT Marketing Authorization", doc.so_luu_hanh, "trang_thai")
@@ -52,7 +53,7 @@ def warn_about_missing_documents(doc, method=None):
 	if auth_status == AUTH_STATUS_PENDING:
 		# Chưa có phân loại chắc chắn thì liệt kê thiếu gì chỉ gây nhiễu. Thoát
 		# trước khi phân giải luôn — không có gì để liệt kê thì đừng tốn truy vấn.
-		doc.tinh_trang_ho_so = get_item_status(doc.name, item=snapshot)
+		doc.tbyt_chi_bao_chung_tu = chi_bao_chung_tu(doc.name, item=snapshot)
 		frappe.msgprint(
 			_(
 				"Marketing authorization number not yet granted (registration in progress). Documents will be checked once the official number is issued."
@@ -62,10 +63,10 @@ def warn_about_missing_documents(doc, method=None):
 		)
 		return
 
-	# Phân giải ĐÚNG MỘT LẦN rồi đưa lại cho `get_item_status`. Gọi tách hai lần
+	# Phân giải ĐÚNG MỘT LẦN rồi đưa lại cho `chi_bao_chung_tu`. Gọi tách hai lần
 	# là trả giá khoảng trăm truy vấn thừa trên MỌI lần lưu một mặt hàng TBYT.
 	rows = get_item_documents(doc.name, item=snapshot)
-	doc.tinh_trang_ho_so = get_item_status(doc.name, item=snapshot, documents=rows)
+	doc.tbyt_chi_bao_chung_tu = chi_bao_chung_tu(doc.name, item=snapshot, documents=rows)
 
 	lines = []
 	if auth_status in (AUTH_STATUS_EXPIRED, AUTH_STATUS_REVOKED):

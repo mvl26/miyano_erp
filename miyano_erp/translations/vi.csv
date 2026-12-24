@@ -21269,7 +21269,7 @@ There are no recipients — the notification will not reach anyone.,Chưa có ng
 Material Code,Mã vật tư
 Open Stock Report,Mở báo cáo tồn kho
 Condition,Điều kiện,TBYT Document Rule
-"Only for level BB*. A Python expression evaluated in the marketing authorization context, for example: not miyano_la_chu_so_huu and hang_nhap_khau","Chỉ dùng cho mức BB*. Biểu thức Python đánh giá trên bối cảnh số lưu hành, ví dụ: not miyano_la_chu_so_huu and hang_nhap_khau"
+"Only for levels BB* and TH. A Python expression evaluated for the marketing authorization and the item, for example: not miyano_la_chu_so_huu and hang_nhap_khau","Chỉ dùng cho mức BB* và TH. Biểu thức Python đánh giá trên số lưu hành và mặt hàng, ví dụ: not miyano_la_chu_so_huu and hang_nhap_khau"
 Classification,Phân loại
 Level,Mức,TBYT Document Rule
 BB = mandatory · BB* = conditionally mandatory · NC = recommended · TH = case by case · KHONG_AP_DUNG = not applicable.,BB = bắt buộc · BB* = bắt buộc có điều kiện · NC = nên có · TH = theo trường hợp · KHONG_AP_DUNG = không áp dụng.
@@ -22892,6 +22892,7 @@ File from VIMDA is larger than {0} MB,Tệp từ VIMDA lớn hơn {0} MB
 VIMDA request failed after {0} attempts: {1},Gọi VIMDA thất bại sau {0} lần: {1}
 VIMDA returned status {0},VIMDA trả mã {0}
 VIMDA redirected too many times,VIMDA chuyển hướng quá nhiều lần
+"Only mandatory documents held at item level. Batch documents (CO, CQ) are checked on the Purchase Receipt.","Chỉ xét chứng từ bắt buộc cấp mặt hàng. Chứng từ theo lô (CO, CQ) kiểm ở Phiếu nhập hàng."
 VIMDA page is missing expected content,"Trang VIMDA thiếu nội dung cần đọc"
 VIMDA returned too many results for {0},VIMDA trả quá nhiều kết quả cho {0}
 Another VIMDA lookup is running. Try again later.,Đang có lượt tra VIMDA khác. Hãy thử lại sau.

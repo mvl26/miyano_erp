@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Chứng từ đổi thì trạng thái Item đổi NGAY, không chờ job nửa đêm."""
+"""Chứng từ đổi thì chỉ báo trên Item đổi NGAY, không chờ job nửa đêm."""
 
 import erpnext
 import frappe
@@ -60,7 +60,7 @@ class TestRefresh(FrappeTestCase):
 		self.item = make_item(f"_TEST-TBYT-RF-{self.suffix}", la_thiet_bi_y_te=1, so_luu_hanh=self.auth.name)
 
 	def _status(self, item=None):
-		return frappe.db.get_value("Item", (item or self.item).name, "tinh_trang_ho_so")
+		return frappe.db.get_value("Item", (item or self.item).name, "tbyt_chi_bao_chung_tu")
 
 	def test_owner_level_upload_refreshes_every_item_of_that_owner(self):
 		"""Một tờ giấy cấp chủ sở hữu chạm rất nhiều mặt hàng — phải quét hết, không
@@ -79,13 +79,13 @@ class TestRefresh(FrappeTestCase):
 		_upload_everything_required_except_owner_level(self.item, self.auth)
 		_upload_everything_required_except_owner_level(sibling, sibling_auth)
 		for item in (self.item, sibling):
-			self.assertEqual(self._status(item), constants.ITEM_STATUS_MISSING)
+			self.assertEqual(self._status(item), constants.CHUNG_TU_THIEU)
 
 		make_regulatory_document("thong_tin_bao_hanh", "Manufacturer", self.auth.chu_so_huu)
 
 		# Một lần tải, cả hai Item cùng chuyển sang Đủ — đúng tuyên bố của task.
 		for item in (self.item, sibling):
-			self.assertEqual(self._status(item), constants.ITEM_STATUS_OK)
+			self.assertEqual(self._status(item), constants.CHUNG_TU_DU)
 
 	def test_uploading_the_last_missing_document_flips_the_item_to_complete(self):
 		from miyano_erp.tbyt.resolver import get_item_documents
@@ -101,11 +101,11 @@ class TestRefresh(FrappeTestCase):
 				scope_doctype, scope_name = scope_map[row["scope_level"]]
 				make_regulatory_document(row["document_key"], scope_doctype, scope_name)
 
-		self.assertEqual(self._status(), constants.ITEM_STATUS_OK)
+		self.assertEqual(self._status(), constants.CHUNG_TU_DU)
 
 	def test_deactivating_a_document_flips_the_item_back_to_missing(self):
 		upload_everything_required(self.item, self.auth)
-		self.assertEqual(self._status(), constants.ITEM_STATUS_OK)
+		self.assertEqual(self._status(), constants.CHUNG_TU_DU)
 
 		doc_name = frappe.db.get_value(
 			"TBYT Regulatory Document", {"document_type": "hdsd_tieng_viet"}, "name"
@@ -113,20 +113,26 @@ class TestRefresh(FrappeTestCase):
 		doc = frappe.get_doc("TBYT Regulatory Document", doc_name)
 		doc.is_active = 0
 		doc.save(ignore_permissions=True)
-		self.assertEqual(self._status(), constants.ITEM_STATUS_MISSING)
+		self.assertEqual(self._status(), constants.CHUNG_TU_THIEU)
 
-	def test_revoking_the_authorization_refreshes_its_items(self):
+	def test_changing_the_authorization_refreshes_its_items(self):
+		"""Miyano thôi là chủ sở hữu số thì ba giấy BB* thành bắt buộc."""
 		auth = frappe.get_doc(AUTH_DOCTYPE, self.auth.name)
-		auth.trang_thai = constants.AUTH_STATUS_REVOKED
+		auth.miyano_la_chu_so_huu = 1
 		auth.save(ignore_permissions=True)
-		self.assertEqual(self._status(), constants.ITEM_STATUS_AUTH_INVALID)
+		upload_everything_required(self.item, auth)
+		self.assertEqual(self._status(), constants.CHUNG_TU_DU)
+
+		auth.miyano_la_chu_so_huu = 0
+		auth.save(ignore_permissions=True)
+		self.assertEqual(self._status(), constants.CHUNG_TU_THIEU)
 
 	def test_deleting_a_document_refreshes_the_items_it_covered(self):
 		upload_everything_required(self.item, self.auth)
-		self.assertEqual(self._status(), constants.ITEM_STATUS_OK)
+		self.assertEqual(self._status(), constants.CHUNG_TU_DU)
 
 		doc_name = frappe.db.get_value(
 			"TBYT Regulatory Document", {"document_type": "hdsd_tieng_viet"}, "name"
 		)
 		frappe.delete_doc("TBYT Regulatory Document", doc_name, force=1, ignore_permissions=True)
-		self.assertEqual(self._status(), constants.ITEM_STATUS_MISSING)
+		self.assertEqual(self._status(), constants.CHUNG_TU_THIEU)

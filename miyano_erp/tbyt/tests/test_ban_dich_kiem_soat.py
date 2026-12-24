@@ -30,6 +30,7 @@ BIEN_DUOC_PHEP = {
 	"KQ_LECH",
 	"PL_KHONG_PHAI",
 	"VAI_TRO_DUYET",
+	"chi_bao",
 	"den",
 	"doc.meta.get_label(truong)",
 	"dong.quyet_dinh",

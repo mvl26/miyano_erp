@@ -70,23 +70,9 @@ DOC_STATUSES = (
 	DOC_STATUS_SUPERSEDED,
 )
 
-# --- Trạng thái hồ sơ của Item, xếp từ nặng tới nhẹ ---
-ITEM_STATUS_AUTH_INVALID = "Số lưu hành hết hiệu lực"
-ITEM_STATUS_AUTH_PENDING = "Chưa có số lưu hành"
-ITEM_STATUS_EXPIRED = "Có chứng từ hết hạn"
-ITEM_STATUS_MISSING = "Thiếu chứng từ bắt buộc"
-ITEM_STATUS_EXPIRING = "Sắp hết hạn"
-ITEM_STATUS_OK = "Đủ hồ sơ mặt hàng"
-
-# Thứ tự này là hợp đồng: `get_item_status` trả về giá trị đầu tiên khớp.
-ITEM_STATUSES = (
-	ITEM_STATUS_AUTH_INVALID,
-	ITEM_STATUS_AUTH_PENDING,
-	ITEM_STATUS_EXPIRED,
-	ITEM_STATUS_MISSING,
-	ITEM_STATUS_EXPIRING,
-	ITEM_STATUS_OK,
-)
+# --- Chỉ báo đủ, thiếu chứng từ của Item (FR-07 điểm 3) ---
+CHUNG_TU_DU = "Đủ"
+CHUNG_TU_THIEU = "Thiếu"
 
 # Loại hình suy trực tiếp từ phân loại, không phải lựa chọn độc lập: Nghị định
 # 98/2021 cho A/B công bố tiêu chuẩn áp dụng, còn C/D phải đăng ký lưu hành.

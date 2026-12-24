@@ -62,7 +62,7 @@ class TestTBYTDocumentType(FrappeTestCase):
 			doc.insert()
 
 	def test_condition_only_makes_sense_for_bb_star(self):
-		"""Điều kiện gắn vào mức không phải BB* là dấu hiệu nhập sai — chặn."""
+		"""Điều kiện gắn vào mức khác BB* và TH là dấu hiệu nhập sai — chặn."""
 		doc = frappe.new_doc(DOCTYPE)
 		doc.document_key = "_test_key_bad_condition"
 		doc.short_code = "XX"

@@ -29838,6 +29838,10 @@ File from VIMDA is larger than {0} MB,VIMDA のファイルが {0} MB を超え�
 VIMDA request failed after {0} attempts: {1},VIMDA への要求が {0} 回失敗しました: {1}
 VIMDA returned status {0},VIMDA がステータス {0} を返しました
 VIMDA redirected too many times,VIMDA のリダイレクトが多すぎます
+"Only for levels BB* and TH. A Python expression evaluated for the marketing authorization and the item, for example: not miyano_la_chu_so_huu and hang_nhap_khau","レベル BB* と TH でのみ使用します。製造販売番号と品目に対して評価される Python の式です。例: not miyano_la_chu_so_huu and hang_nhap_khau"
+"Only mandatory documents held at item level. Batch documents (CO, CQ) are checked on the Purchase Receipt.",品目レベルの必須書類のみを対象とします。ロット書類（CO、CQ）は購買領収書で確認します。
+Đủ,充足
+Thiếu,不足
 VIMDA page is missing expected content,VIMDA のページに必要な内容がありません
 VIMDA returned too many results for {0},VIMDA が {0} に対して多すぎる結果を返しました
 Another VIMDA lookup is running. Try again later.,別の VIMDA 照会を実行中です。後でもう一度お試しください。

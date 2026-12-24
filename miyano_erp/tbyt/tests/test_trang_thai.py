@@ -214,14 +214,14 @@ class TestTrangThai(KhungTrangThai):
 	def test_chon_khong_thi_khong_canh_bao_thieu_chung_tu(self):
 		frappe.clear_messages()
 		item = self._tao(tbyt_lua_chon="Không", la_thiet_bi_y_te=1, so_luu_hanh=self.so)
-		self.assertFalse(item.tinh_trang_ho_so)
+		self.assertFalse(item.tbyt_chi_bao_chung_tu)
 		self.assertNotIn("Incomplete Medical Device", str(frappe.get_message_log()))
 
-	def test_thanh_khong_phai_tbyt_thi_xoa_tinh_trang_ho_so(self):
+	def test_thanh_khong_phai_tbyt_thi_xoa_chi_bao_chung_tu(self):
 		item = self._tao(tbyt_lua_chon="Có", so_luu_hanh=self.so)
-		self.assertTrue(self._db(item, "tinh_trang_ho_so"))
+		self.assertTrue(self._db(item, "tbyt_chi_bao_chung_tu"))
 		chuyen(item.name, "T02", TT_KHONG_PHAI, tu=(TT_CHO_TRA,))
-		self.assertFalse(self._db(item, "tinh_trang_ho_so"))
+		self.assertFalse(self._db(item, "tbyt_chi_bao_chung_tu"))
 
 	def test_chua_kich_hoat_giu_co(self):
 		tat_kiem_soat()

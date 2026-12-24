@@ -104,6 +104,6 @@ class TestExpiryJob(FrappeTestCase):
 		)
 
 	def test_job_refreshes_item_status_as_a_safety_net(self):
-		frappe.db.set_value("Item", self.item.name, "tinh_trang_ho_so", None)
+		frappe.db.set_value("Item", self.item.name, "tbyt_chi_bao_chung_tu", None)
 		update_document_status()
-		self.assertIsNotNone(frappe.db.get_value("Item", self.item.name, "tinh_trang_ho_so"))
+		self.assertIsNotNone(frappe.db.get_value("Item", self.item.name, "tbyt_chi_bao_chung_tu"))

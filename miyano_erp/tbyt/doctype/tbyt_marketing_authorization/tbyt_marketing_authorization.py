@@ -13,7 +13,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, escape_html, getdate
 
-from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, LOAI_HINH_BY_CLASS
+from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, LOAI_HINH_BY_CLASS, NHOM_IVD
 from miyano_erp.tbyt.refresh import refresh_for_authorization
 from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, kiem_dinh_dang, loai_theo_so, so_de_so_sanh
 from miyano_erp.tbyt.trang_thai import khi_so_luu_hanh_doi
@@ -111,23 +111,26 @@ class TBYTMarketingAuthorization(Document):
 		return self.trang_thai in (AUTH_STATUS_EXPIRED, AUTH_STATUS_REVOKED)
 
 
-def get_condition_context(authorization: str) -> dict:
-	"""Bối cảnh để đánh giá điều kiện của nhóm BB*.
+def get_condition_context(authorization: str, item: dict | None = None) -> dict:
+	"""Bối cảnh để đánh giá điều kiện của nhóm BB* và TH.
 
-	Trả về đúng hai công tắc mà `TBYT Document Rule.condition` được phép đọc —
-	giữ hẹp để biểu thức trong dữ liệu không với tới thứ gì khác.
+	Trả về đúng ba công tắc mà `TBYT Document Rule.condition` được phép đọc —
+	giữ hẹp để biểu thức trong dữ liệu không với tới thứ gì khác. `la_ivd` là của
+	mặt hàng, không đưa `item` thì bằng 0.
 	"""
-	row = frappe.db.get_value(
-		"TBYT Marketing Authorization",
-		authorization,
-		["miyano_la_chu_so_huu", "hang_nhap_khau"],
-		as_dict=True,
+	row = (
+		frappe.db.get_value(
+			"TBYT Marketing Authorization",
+			authorization,
+			["miyano_la_chu_so_huu", "hang_nhap_khau"],
+			as_dict=True,
+		)
+		or {}
 	)
-	if not row:
-		return {"miyano_la_chu_so_huu": 0, "hang_nhap_khau": 0}
 	return {
-		"miyano_la_chu_so_huu": cint(row.miyano_la_chu_so_huu),
-		"hang_nhap_khau": cint(row.hang_nhap_khau),
+		"miyano_la_chu_so_huu": cint(row.get("miyano_la_chu_so_huu")),
+		"hang_nhap_khau": cint(row.get("hang_nhap_khau")),
+		"la_ivd": cint(bool(item) and item.get("tbyt_nhom") == NHOM_IVD),
 	}
 
 

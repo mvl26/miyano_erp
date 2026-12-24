@@ -28,7 +28,7 @@ from miyano_erp.tbyt.constants import (
 	SCOPE_OWNER,
 )
 from miyano_erp.tbyt.resolver import ITEM_SCOPES, get_item_documents
-from miyano_erp.tbyt.status import update_item_status
+from miyano_erp.tbyt.status import cap_nhat_chi_bao
 
 AUTH_DOCTYPE = "TBYT Marketing Authorization"
 
@@ -256,7 +256,7 @@ def attach_existing_to_item(item_code: str, document_name: str) -> dict:
 		for row in doc.pham_vi
 	)
 	if already_covered:
-		return {"document": doc.name, "tinh_trang_ho_so": update_item_status(item_code)}
+		return {"document": doc.name, "tbyt_chi_bao_chung_tu": cap_nhat_chi_bao(item_code)}
 
 	if not target["allows_multi"]:
 		frappe.throw(
@@ -311,7 +311,7 @@ def attach_existing_to_item(item_code: str, document_name: str) -> dict:
 	doc.append("pham_vi", {"scope_doctype": target["scope_doctype"], "scope_name": target["scope_name"]})
 	doc.save()
 
-	return {"document": doc.name, "tinh_trang_ho_so": update_item_status(item_code)}
+	return {"document": doc.name, "tbyt_chi_bao_chung_tu": cap_nhat_chi_bao(item_code)}
 
 
 @frappe.whitelist()
@@ -357,4 +357,4 @@ def create_document_for_item(
 	new_doc.file = file_url
 	new_doc.insert()
 
-	return {"document": new_doc.name, "tinh_trang_ho_so": update_item_status(item_code)}
+	return {"document": new_doc.name, "tbyt_chi_bao_chung_tu": cap_nhat_chi_bao(item_code)}
