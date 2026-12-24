@@ -180,7 +180,7 @@ class TestDuLieuNen(FrappeTestCase):
 		frappe.db.set_value("Custom Field", la_tbyt, {"read_only": 0, "no_copy": 0, "description": "cũ"})
 		frappe.db.set_value("Custom Field", so, "mandatory_depends_on", "eval:doc.la_thiet_bi_y_te")
 
-		setup.dong_bo_truong_item()
+		setup.dong_bo_truong("Item")
 
 		self.assertEqual(
 			frappe.db.get_value("Custom Field", la_tbyt, ["read_only", "no_copy", "description"]),
@@ -190,7 +190,12 @@ class TestDuLieuNen(FrappeTestCase):
 		self.assertEqual(
 			frappe.db.get_value("Custom Field", so, "depends_on"), 'eval:doc.tbyt_lua_chon!="Không"'
 		)
-		self.assertEqual(setup.dong_bo_truong_item(), [], "Chạy lại phải không còn gì để sửa")
+		self.assertEqual(setup.dong_bo_truong("Item"), [], "Chạy lại phải không còn gì để sửa")
+
+		nhan = "Supplier-tbyt_so_cbmb"
+		frappe.db.set_value("Custom Field", nhan, "label", "cũ")
+		self.assertEqual(setup.dong_bo_truong("Supplier"), ["tbyt_so_cbmb"])
+		self.assertEqual(setup.dong_bo_truong("Company"), [])
 
 	def test_lua_chon_trong_json_khop_hang(self):
 		def chon(doctype, truong):

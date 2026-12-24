@@ -32,6 +32,7 @@ from miyano_erp.tbyt.constants import (
 	TT_KHONG_PHAI,
 	TT_TAM_NGUNG,
 )
+from miyano_erp.tbyt.ho_so_ncc import cbmb_dat, co_cam_ket
 from miyano_erp.tbyt.intake import _escape_like
 
 CO_THEO_DON = {"Purchase Order": "mua", "Sales Order": "ban"}
@@ -46,7 +47,10 @@ TRUONG_CANH_BAO = (
 	"tbyt_ngay_tra",
 	"tbyt_can_duyet_lai",
 	"tbyt_ruo",
+	"phan_loai_tbyt",
+	"tbyt_hang_hoa_thong_thuong",
 )
+LOAI_CAN_CBMB = ("B", "C", "D")
 DIEM_LUU_NHAT_KY = "tbyt_nhat_ky_canh_bao"
 
 SO_LY_DO_TOI_DA = 5
@@ -199,10 +203,11 @@ def _dang_cho(item_code: str, trang_thai: str, co: str) -> str:
 # --- Cảnh báo trên dòng đơn, không chặn (FR-14) ---
 
 
-def canh_bao(item: dict, loai_don: str, ngay=None) -> list[str]:
+def canh_bao(item: dict, loai_don: str, ngay=None, ncc: str | None = None) -> list[str]:
 	"""Mã các cảnh báo vàng của một mặt hàng trên PO, SO vào `ngay` (mặc định hôm nay).
 
 	`item` phải có các trường `TRUONG_CANH_BAO`. Báo giá không có cảnh báo, chỉ có nhãn trạng thái.
+	`ncc` là nhà cung cấp trên PO; chưa chọn thì chưa xét hồ sơ NCC.
 	"""
 	if loai_don not in CO_THEO_DON:
 		return []
@@ -213,6 +218,11 @@ def canh_bao(item: dict, loai_don: str, ngay=None) -> list[str]:
 			ma.append("qua_30_ngay")
 		if cint(item.get("tbyt_can_duyet_lai")):
 			ma.append("can_duyet_lai")
+		if loai_don == "Purchase Order" and ncc:
+			if not co_cam_ket(ncc):
+				ma.append("chua_cam_ket")
+			if _can_cbmb(item) and not cbmb_dat(ncc):
+				ma.append("cbmb")
 	if loai_don == "Sales Order" and cint(item.get("tbyt_ruo")):
 		ma.append("ruo")
 	return ma
@@ -223,6 +233,10 @@ def _la_tbyt(item: dict) -> bool:
 	if trang_thai == TT_CHUA_PHAN_LOAI:
 		return bool(cint(item.get("la_thiet_bi_y_te")))
 	return trang_thai != TT_KHONG_PHAI
+
+
+def _can_cbmb(item: dict) -> bool:
+	return item.get("phan_loai_tbyt") in LOAI_CAN_CBMB and not cint(item.get("tbyt_hang_hoa_thong_thuong"))
 
 
 def _cau_canh_bao(ma: str, item: dict) -> str:
@@ -236,6 +250,10 @@ def _cau_canh_bao(ma: str, item: dict) -> str:
 		return _("The information on VIMDA has changed; the item is waiting for re-approval.")
 	if ma == "ruo":
 		return _("For research use only (RUO), not to be sold for diagnostic purposes.")
+	if ma == "chua_cam_ket":
+		return _("The supplier does not have a signed commitment yet.")
+	if ma == "cbmb":
+		return _("The supplier's trading eligibility declaration (CBMB) is missing or no longer valid.")
 	raise ValueError(f"Cảnh báo chưa có câu: {ma}")
 
 
@@ -250,10 +268,11 @@ def ghi_nhat_ky(doc: Document, method=None) -> None:
 	so_thong_bao = len(frappe.local.message_log)
 	frappe.db.savepoint(DIEM_LUU_NHAT_KY)
 	try:
+		ncc = doc.get("supplier")
 		mat_hang = _doc_mat_hang({dong.item_code for dong in doc.items if dong.item_code})
 		for dong in doc.items:
 			item = mat_hang.get(dong.item_code)
-			for ma in canh_bao(item, doc.doctype) if item else ():
+			for ma in canh_bao(item, doc.doctype, ncc=ncc) if item else ():
 				_ghi_mot_canh_bao(doc, dong, item, ma)
 	except (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
 		raise
@@ -291,9 +310,14 @@ def _ghi_mot_canh_bao(doc: Document, dong: Document, item: dict, ma: str) -> Non
 def _doc_mat_hang(ten: set[str]) -> dict[str, frappe._dict]:
 	if not ten:
 		return {}
-	return {
-		item.name: item for item in frappe.get_all("Item", {"name": ["in", list(ten)]}, list(TRUONG_CANH_BAO))
-	}
+	mat_hang = {}
+	for item in frappe.get_all(
+		"Item", {"name": ["in", list(ten)]}, [*TRUONG_CANH_BAO, "so_luu_hanh.phan_loai as loai_cua_so"]
+	):
+		# Loại trên mặt hàng là fetch_from, chỉ đồng bộ khi lưu mặt hàng: lấy loại đang có của số.
+		item.phan_loai_tbyt = item.pop("loai_cua_so")
+		mat_hang[item.name] = item
+	return mat_hang
 
 
 # --- API cho script của form ---
@@ -306,22 +330,24 @@ def kiem_soat_dang_bat() -> bool:
 
 
 @frappe.whitelist()
-def thong_tin_dong(doctype: str, mat_hang: str | list) -> dict:
+def thong_tin_dong(doctype: str, mat_hang: str | list, supplier: str | None = None) -> dict:
 	"""`{mã: trạng thái, màu, ngày tra, link kết quả, câu cảnh báo}` để vẽ lên dòng đơn.
 
 	Không có mặt hàng Không phải TBYT mà không có cảnh báo. Mọi giá trị là chữ thường, nơi hiển thị
-	tự escape. Đọc gộp cho cả đơn, không gọi VIMDA.
+	tự escape. Đọc gộp cho cả đơn, không gọi VIMDA. Người gọi không đọc được `supplier` thì không có
+	cảnh báo về NCC trên form; nhật ký lúc lưu đơn vẫn ghi đủ.
 	"""
 	_kiem_quyen_don(doctype)
 	if not dang_kiem_soat():
 		return {}
 	items = _doc_mat_hang({cstr(ma) for ma in frappe.parse_json(mat_hang) or [] if ma})
 	ket_qua = _ket_qua_tra_moi_nhat(items)
+	ncc = _ncc_duoc_xem(supplier) if doctype == "Purchase Order" else None
 	xem_duoc_ket_qua = frappe.has_permission("TBYT VIMDA Check", "read")
 
 	thong_tin = {}
 	for ma, item in items.items():
-		cac_canh_bao = canh_bao(item, doctype)
+		cac_canh_bao = canh_bao(item, doctype, ncc=ncc)
 		trang_thai = item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI
 		if trang_thai == TT_KHONG_PHAI and not cac_canh_bao:
 			continue
@@ -379,6 +405,14 @@ def _kiem_quyen_don(doctype: str) -> None:
 	if doctype not in CAC_DON:
 		frappe.throw(_("Not available for {0}.").format(escape_html(doctype)))
 	frappe.has_permission(doctype, "read", throw=True)
+
+
+def _ncc_duoc_xem(supplier: str | None) -> str | None:
+	"""`supplier` do client gửi: chỉ dùng khi có thật và người gọi đọc được."""
+	ncc = cstr(supplier)
+	if ncc and frappe.db.exists("Supplier", ncc) and frappe.has_permission("Supplier", "read", ncc):
+		return ncc
+	return None
 
 
 def _ket_qua_tra_moi_nhat(items: dict[str, frappe._dict]) -> dict[str, frappe._dict]:

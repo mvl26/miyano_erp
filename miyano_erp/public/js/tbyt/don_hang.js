@@ -24,6 +24,14 @@ const TBYT_SO_LAN_CHO = 10; // số lần chờ thêm khi ô tìm chưa trả l�
 	});
 });
 
+// Cảnh báo về hồ sơ NCC phụ thuộc NCC trên đơn: đổi NCC thì hỏi lại mọi dòng.
+frappe.ui.form.on("Purchase Order", {
+	supplier(frm) {
+		frm.tbyt_mat_hang = {};
+		tbyt_nap_thong_tin(frm);
+	},
+});
+
 function tbyt_gan_su_kien(frm) {
 	$(frm.wrapper)
 		.off(".tbyt-don-hang")
@@ -48,6 +56,7 @@ function tbyt_nap_thong_tin(frm) {
 		.xcall("miyano_erp.tbyt.don_hang.thong_tin_dong", {
 			doctype: frm.doctype,
 			mat_hang: can_hoi,
+			supplier: frm.doctype === "Purchase Order" ? frm.doc.supplier : undefined,
 		})
 		.then((thong_tin) => {
 			if (frm.tbyt_mat_hang !== da_hoi) return; // form đã refresh, có lượt hỏi mới hơn

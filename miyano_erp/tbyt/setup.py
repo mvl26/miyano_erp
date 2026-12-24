@@ -293,11 +293,12 @@ def _upsert_document_type(spec):
 
 
 def after_migrate():
-	dong_bo_truong_item()
+	for doctype in ("Item", "Supplier", "Company"):
+		dong_bo_truong(doctype)
 
 
-def dong_bo_truong_item() -> list[str]:
-	"""Đưa trường TBYT đã có trên Item về đúng `custom/item.json`. Trả về các trường đã sửa.
+def dong_bo_truong(doctype: str) -> list[str]:
+	"""Đưa trường TBYT đã có trên `doctype` về đúng file trong `custom/`. Trả về các trường đã sửa.
 
 	Frappe v15 tự làm việc này khi migrate; v16 bỏ qua Custom Field `is_system_generated` đã có
 	trên site, nên sửa file JSON không tới được site cũ. Trường còn thiếu thì Frappe đã thêm trước
@@ -305,13 +306,13 @@ def dong_bo_truong_item() -> list[str]:
 	thuộc tính vắng mặt được giữ nguyên. Hàm chỉ sửa định nghĩa, không đổi cột trong DB: đổi
 	`fieldtype`, `default`, `length` của trường đã có thì phải kèm patch.
 	"""
-	duong_dan = os.path.join(frappe.get_module_path("TBYT"), "custom", "item.json")
+	duong_dan = os.path.join(frappe.get_module_path("TBYT"), "custom", f"{frappe.scrub(doctype)}.json")
 	with open(duong_dan, encoding="utf-8") as f:
 		cac_truong = json.load(f)["custom_fields"]
 
 	da_sua = []
 	for truong in cac_truong:
-		ten = frappe.db.get_value("Custom Field", {"dt": "Item", "fieldname": truong["fieldname"]})
+		ten = frappe.db.get_value("Custom Field", {"dt": doctype, "fieldname": truong["fieldname"]})
 		if not ten:
 			continue
 		mong_muon = {k: v for k, v in truong.items() if k not in ("doctype", "name", "modified")}
@@ -322,5 +323,5 @@ def dong_bo_truong_item() -> list[str]:
 			da_sua.append(truong["fieldname"])
 
 	if da_sua:
-		frappe.clear_cache(doctype="Item")
+		frappe.clear_cache(doctype=doctype)
 	return da_sua

@@ -45,6 +45,12 @@ class TestCanhBao(FrappeTestCase):
 		bat_kiem_soat()
 		self.suffix = frappe.generate_hash(length=6)
 		self.ncc = self._doi_tac("Supplier")
+		# NCC đủ hồ sơ: bài ở đây chỉ xét cảnh báo về mặt hàng (cảnh báo về NCC: `test_ho_so_ncc`).
+		frappe.db.set_value(
+			"Supplier",
+			self.ncc,
+			{"tbyt_cam_ket_tep": "/private/files/cam-ket.pdf", "tbyt_cam_ket_ngay_ky": today()},
+		)
 		self.khach = self._doi_tac("Customer")
 		self.hang = self._mat_hang("A")
 
