@@ -2,13 +2,29 @@
 
 """Khung gửi email của kiểm soát số lưu hành: ai nhận, và xếp thư vào hàng đợi (FR-18)."""
 
+from typing import NamedTuple
+
 import frappe
 from frappe.utils import cint, cstr, escape_html
+from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt.cai_dat import CAI_DAT, la_nguoi_duyet
 
 PHU_TRACH = "TBYT Item Group Owner"
 DIEM_LUU = "tbyt_gui_thu"
+
+
+class Lien(NamedTuple):
+	"""Ô của `bang_html` hiện thành đường dẫn."""
+
+	url: str
+	nhan: str
+
+
+def dang_bat() -> bool:
+	"""Công tắc `bat_email`. Đọc thẳng tabSingles: site chưa migrate chưa có trường này."""
+	bat = frappe.db.get_value("Singles", {"doctype": CAI_DAT, "field": "bat_email"}, "value", order_by=None)
+	return bool(cint(bat))
 
 
 def nguoi_nhan(item_group: str) -> dict:
@@ -49,7 +65,7 @@ def gui(
 	Trả False, không xếp gì, khi `bat_email` tắt, không còn người nhận, hoặc không xếp được thư
 	(khi đó có Error Log). `noi_dung` là HTML: nơi gọi tự thoát ký tự (bảng thì dùng `bang_html`).
 	"""
-	if not cint(frappe.db.get_single_value(CAI_DAT, "bat_email")):
+	if not dang_bat():
 		return False
 
 	to = _bo_nguoi_da_nghi(to)
@@ -73,13 +89,14 @@ def _xep_hang_doi(**thu) -> bool:
 	"""`frappe.sendmail`, nhưng lỗi email không làm hỏng giao dịch đang chạy.
 
 	`gui` nằm trong cùng giao dịch với việc nghiệp vụ (vd. chuyển mặt hàng sang Tạm ngưng): ném lỗi
-	ra ngoài là hoàn tác cả việc đó. Deadlock, quá giờ truy vấn thì DB đã hỏng giao dịch: ném tiếp.
+	ra ngoài là hoàn tác cả việc đó. Deadlock, quá giờ truy vấn thì DB đã hỏng giao dịch, tác vụ nền
+	hết giờ thì phải dừng: ném tiếp. Error Log không kèm biến cục bộ, trong đó có địa chỉ và nội dung thư.
 	"""
 	so_thong_bao = len(frappe.local.message_log)
 	frappe.db.savepoint(DIEM_LUU)
 	try:
 		frappe.sendmail(**thu)
-	except (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
+	except (frappe.QueryDeadlockError, frappe.QueryTimeoutError, JobTimeoutException):
 		raise
 	except Exception:
 		frappe.db.rollback(save_point=DIEM_LUU)
@@ -87,6 +104,7 @@ def _xep_hang_doi(**thu) -> bool:
 		del frappe.local.message_log[so_thong_bao:]
 		frappe.log_error(
 			title="TBYT: không xếp được email vào hàng đợi",
+			message=frappe.get_traceback(),
 			reference_doctype=thu["reference_doctype"],
 			reference_name=thu["reference_name"],
 		)
@@ -96,18 +114,24 @@ def _xep_hang_doi(**thu) -> bool:
 
 
 def bang_html(cot: list[str], dong: list[list]) -> str:
-	"""Bảng HTML cho thư. Mọi ô, kể cả tiêu đề cột, được thoát ký tự."""
+	"""Bảng HTML cho thư. Mọi ô, kể cả tiêu đề cột và `Lien`, được thoát ký tự."""
 	kieu = 'style="border:1px solid #d1d8dd;padding:4px 8px;text-align:left"'
 
+	def o_html(o):
+		if isinstance(o, Lien):
+			return f'<a href="{escape_html(o.url)}">{escape_html(o.nhan)}</a>'
+		return escape_html(cstr(o)) if o is not None else ""
+
 	def hang(the, cac_o):
-		return (
-			"<tr>"
-			+ "".join(f"<{the} {kieu}>{escape_html(cstr(o)) if o is not None else ''}</{the}>" for o in cac_o)
-			+ "</tr>"
-		)
+		return "<tr>" + "".join(f"<{the} {kieu}>{o_html(o)}</{the}>" for o in cac_o) + "</tr>"
 
 	than = "".join(hang("td", d) for d in dong)
 	return f'<table style="border-collapse:collapse"><thead>{hang("th", cot)}</thead><tbody>{than}</tbody></table>'
+
+
+def la_link(url: str | None) -> bool:
+	"""Chỉ địa chỉ web mới được thành link: `javascript:` thì không."""
+	return cstr(url).startswith(("https://", "http://"))
 
 
 def _phu_trach(item_group):

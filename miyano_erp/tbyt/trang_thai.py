@@ -108,6 +108,7 @@ def chuyen(
 	# Lần chuyển ghi thẳng cờ TBYT, nhóm, không lưu form: tính lại chỉ báo chứng từ sau khi commit.
 	refresh.xep_lam_moi([item_code])
 	_cap_nhat_yeu_cau_ncc(item_code, ma, den, ly_do)
+	_bao_email(item_code, ma, hien_tai, den, ly_do)
 
 
 def _cap_nhat_yeu_cau_ncc(item_code: str, ma: str, den: str, ly_do: str | None) -> None:
@@ -120,6 +121,22 @@ def _cap_nhat_yeu_cau_ncc(item_code: str, ma: str, den: str, ly_do: str | None) 
 			yeu_cau_ncc.khi_chuyen,
 			item_code,
 			ma,
+			den,
+			ly_do,
+		)
+
+
+def _bao_email(item_code: str, ma: str, tu: str, den: str, ly_do: str | None) -> None:
+	"""Thư báo ngay (T09, T12), sau khi có nháp Yêu cầu NCC để nhắc tới. Hỏng thì chỉ mất thư, có Error Log."""
+	from miyano_erp.tbyt import thu_su_kien
+
+	if ma in thu_su_kien.MA_GUI_NGAY:
+		lam_rieng(
+			f"TBYT: không gửi được email {ma} của {item_code}",
+			thu_su_kien.khi_chuyen,
+			item_code,
+			ma,
+			tu,
 			den,
 			ly_do,
 		)
@@ -624,6 +641,7 @@ def _mat_hieu_luc_du_phong(item: dict, thu_hoi: bool, ly_do: str, tac_vu: str | 
 			tac_vu,
 		)
 		_cap_nhat_yeu_cau_ncc(item.name, "T09", TT_TAM_NGUNG, ly_do)
+		_bao_email(item.name, "T09", TT_DU_DIEU_KIEN, TT_TAM_NGUNG, ly_do)
 	if thu_hoi:
 		lam_rieng(f"TBYT: không bỏ được cờ tay của {item.name}", _bo_co_tay_dang_bat, item.name, ly_do)
 	lam_rieng(f"TBYT: không huỷ được kết luận đang chờ của {item.name}", _huy_ket_luan_dat, item.name)

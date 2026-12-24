@@ -22943,3 +22943,33 @@ Why Re-review Is Needed,Lý do cần duyệt lại
 contains the appendix,có phụ lục
 The dossier has not changed since this earlier check.,Hồ sơ không khác gì so với lần tra trước này.
 The two checks cannot be compared because one of them has incomplete data.,Không so được hai lần tra vì một trong hai lần thiếu dữ liệu.
+[SLH-TBYT] Summary of the check on {0} – {1},[SLH-TBYT] Tổng hợp lượt tra ngày {0} – {1}
+Dossier {0} is on the list of revoked documents on VIMDA.,Mã hồ sơ {0} có trong Văn bản thu hồi trên VIMDA.
+Occurred On,Thời điểm
+Draft or open orders with this item:,"PO, SO nháp hoặc đang mở có mặt hàng này:"
+No draft or open purchase or sales order has this item.,"Không có PO, SO nào nháp hoặc đang mở có mặt hàng này."
+"Handle the orders above: remove this item, or hold them until the item is approved again.","Xử lý các đơn trên: bỏ mặt hàng này khỏi đơn, hoặc tạm giữ đơn đến khi mặt hàng được duyệt lại."
+Handle the remaining stock according to the revocation decision.,Xử lý hàng tồn theo quyết định thu hồi.
+"The control is not active yet: the system still lets this item be bought and sold, so please stop it by hand.","Kiểm soát chưa kích hoạt: hệ thống vẫn cho mua, bán mặt hàng này, cần tự dừng mua bán."
+What to do:,Việc cần làm:
+What to Do,Việc cần làm
+Person responsible: {0},Người làm: {0}
+Open supplier request {0},Mở yêu cầu NCC {0}
+Send supplier request {0} to {1}.,Gửi Yêu cầu NCC bổ sung {0} cho NCC {1}.
+Send supplier request {0}.,Gửi Yêu cầu NCC bổ sung {0}.
+"Follow up on supplier request {0}, reply due by {1}.","Theo dõi phản hồi của Yêu cầu NCC bổ sung {0}, hạn {1}."
+Create a supplier request for this item.,Lập Yêu cầu NCC bổ sung cho mặt hàng này.
+Not in any item group,Chưa thuộc nhóm hàng nào
+Needs re-approval,Cần duyệt lại
+Number expires in {0} days,Số còn {0} ngày là hết hạn
+CBMB number of the supplier is not valid,Số CBMB của NCC không còn hiệu lực
+Not checked for more than {0} days,Quá {0} ngày chưa tra được
+Draft or Open Orders,"PO, SO nháp hoặc đang mở"
+These items need attention after the nightly VIMDA check:,Các mục cần xử lý sau lượt tra VIMDA ban đêm:
+"Approver: review the change, then choose Still Compliant or Not Compliant.",Người duyệt: xem thay đổi rồi chọn Vẫn đạt hoặc Không đạt.
+The number expires on {0}. The items using it are suspended on that date.,"Số hết hạn ngày {0}. Đến ngày đó, các mặt hàng dùng số này bị tạm ngưng."
+Person in charge: ask the supplier for a renewed or new number before {0}.,Người phụ trách: đề nghị NCC gia hạn hoặc cung cấp số mới trước ngày {0}.
+Last checked on VIMDA on {0}.,Lần tra được gần nhất trên VIMDA: {0}.
+"Person in charge: check the number on VIMDA by hand, and tell the system administrator if it keeps failing.","Người phụ trách: tự kiểm số trên VIMDA, báo quản trị hệ thống nếu nhiều đêm liền không tra được."
+CBMB number {0} of the supplier is no longer valid on VIMDA. Its items are not suspended.,Số CBMB {0} của NCC không còn hiệu lực trên VIMDA. Các mặt hàng của NCC không bị tạm ngưng.
+Person in charge: ask the supplier for a valid CBMB number.,Người phụ trách: đề nghị NCC cung cấp số CBMB còn hiệu lực.

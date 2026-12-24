@@ -84,6 +84,17 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
   hàng loạt mặt hàng bị tạm ngưng sau một đêm thì tắt công tắc và kiểm vài số trên cổng trước.
 - Hồ sơ mẫu dùng cho test là bản lưu từ cổng thật. Cổng đổi giao diện thì lưu lại mẫu rồi mới sửa code đọc.
 
+## Email cảnh báo
+
+- Công tắc `bat_email` trong TBYT Settings, mặc định tắt. Bật rồi thì thư được gửi **cả trước Ngày chạy**; khi đó thư
+  ghi rõ mặt hàng vẫn còn mua, bán được.
+- Tạm ngưng (T09) và về chờ NCC do tra lại (T12): gửi ngay, mỗi mặt hàng một thư. Cổng đổi cách ghi trạng thái thì mỗi mặt hàng bị
+  tạm ngưng là một thư, có thể rất nhiều trong một đêm.
+- Thư gộp gửi cuối lượt tra đêm, mỗi nhóm hàng một thư. Tắt `bat_tra_vimda` thì không có lượt đêm, nên **không có cả
+  thư báo số còn 30 ngày là hết hạn**. Số chỉ được báo đúng một đêm; đêm đó lượt không chạy thì không báo lại.
+- Mặt hàng quá 30 ngày chưa tra được: báo đêm đầu tiên, rồi mỗi thứ Hai. NCC có số CBMB hết hiệu lực cũng vậy.
+- Người nhận không có quyền đọc NCC hoặc khách hàng thì nhận bản không có tên đối tác.
+
 ## Chờ quyết định
 
 - **Đơn bán hàng có Product Bundle** hiện chỉ xét mã của bộ, không xét từng thành phần. Thành phần chưa

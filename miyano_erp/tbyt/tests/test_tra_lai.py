@@ -702,7 +702,7 @@ class TestTraLai(NenDoiChieu):
 			tac_vu_vimda.tra_lai_dinh_ky()
 			self.assertEqual(enqueue.call_count, 1)
 		self.assertIs(frappe.get_attr(ham), tac_vu_vimda.chay_tra_lai)
-		self.assertEqual((doi_so["queue"], doi_so["timeout"], doi_so["deduplicate"]), ("long", 28800, True))
+		self.assertEqual((doi_so["queue"], doi_so["timeout"], doi_so["deduplicate"]), ("long", 30600, True))
 		self.assertTrue(doi_so["job_id"])
 		cron = frappe.get_hooks("scheduler_events", app_name="miyano_erp")["cron"]
 		self.assertIn("miyano_erp.tbyt.tac_vu_vimda.tra_lai_dinh_ky", cron["0 22 * * *"])

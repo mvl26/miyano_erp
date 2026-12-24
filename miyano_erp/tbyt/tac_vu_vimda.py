@@ -20,7 +20,7 @@ import redis
 from frappe.utils import add_days, add_to_date, cint, get_datetime, getdate, now, today
 from rq.timeouts import JobTimeoutException
 
-from miyano_erp.tbyt import ho_so_ncc
+from miyano_erp.tbyt import ho_so_ncc, thu_su_kien
 from miyano_erp.tbyt.cai_dat import CAI_DAT
 from miyano_erp.tbyt.constants import KL_HET_HIEU_LUC, KL_KHONG_THAY, QD_DONG_Y, TT_CHO_TRA, TT_DU_DIEU_KIEN
 from miyano_erp.tbyt.doi_chieu import (
@@ -49,7 +49,7 @@ GIO_BAT_DAU, GIO_DUNG = time(8), time(17, 30)
 THOI_GIAN_TOI_DA = 10 * 60 * 60
 # Lượt đêm: 22:00 tới 06:00 hôm sau.
 GIO_DEM, GIO_SANG = time(22), time(6)
-THOI_GIAN_DEM = 8 * 60 * 60
+THOI_GIAN_DEM = 8 * 60 * 60 + 30 * 60  # dư nửa giờ cho số đang tra lúc 06:00 và thư gộp sau đó
 SO_NGAY_TRA_LAI = 30
 # Hai lần không thấy cách nhau ít hơn mức này là trong cùng một đêm, chỉ tính một lần.
 GIO_GIUA_HAI_DEM = 12
@@ -287,7 +287,8 @@ def tra_lai_dinh_ky() -> None:
 def chay_tra_lai(ngay=None) -> dict:
 	"""Tra lại các số đến hạn ở ngày `ngay` (trống: hôm nay); tới 06:00 thì dừng, phần còn lại để đêm sau.
 
-	Sau các số lưu hành là số CBMB của NCC đến hạn (FR-17), trong cùng phiên.
+	Sau các số lưu hành là số CBMB của NCC đến hạn (FR-17), trong cùng phiên. Cuối lượt gửi thư gộp
+	(FR-19), kể cả khi cổng bận hoặc lỗi: mặt hàng quá hạn tra, số sắp hết hạn vẫn phải báo.
 
 	Trả `so_da_tra`: các số đã tra; `chuyen`: các `(mặt hàng, mã chuyển)` T09, T11, T12; `so_loi`,
 	`mat_hang_loi` như `tra_lan_luot`; `cbmb_moi_het`: các NCC có số CBMB vừa chuyển sang không
@@ -316,7 +317,8 @@ def chay_tra_lai(ngay=None) -> dict:
 			(van_het if truoc == trang_thai else moi_het).append(ncc)
 
 	ket_qua, ket_qua_ncc = _ket_qua_trong(), _ket_qua_trong()
-	if _trong_dem():
+	trong_dem, dem = _trong_dem(), _ngay_cua_dem()
+	if trong_dem:
 		cac_so = _cac_so_den_han(getdate(ngay))
 		with suppress(DangTraVimda), PhienVimda() as phien:
 			ket_qua = tra_lan_luot(cac_so, tra, con_chay=_trong_dem, phien=phien)
@@ -324,6 +326,7 @@ def chay_tra_lai(ngay=None) -> dict:
 			ket_qua_ncc = tra_lan_luot(
 				_cac_ncc_den_han(getdate(ngay)), tra_ncc, con_chay=_trong_dem, phien=phien
 			)
+		_gui_thu_gop(dem, moi_het, van_het)
 	return {
 		"so_da_tra": ket_qua["da_tra"],
 		"chuyen": chuyen,
@@ -333,6 +336,24 @@ def chay_tra_lai(ngay=None) -> dict:
 		"cbmb_van_het": van_het,
 		"ncc_loi": ket_qua_ncc["so_loi"],
 	}
+
+
+def _gui_thu_gop(dem: date, moi_het: list[str], van_het: list[str]) -> None:
+	"""Thư gộp trong giao dịch riêng: lỗi ở đây không đụng kết quả của lượt, vốn đã commit."""
+	try:
+		ghi_co_lam_lai(thu_su_kien.gui_tong_hop_dem, dem, moi_het, van_het)
+	except JobTimeoutException:
+		raise
+	except Exception:
+		frappe.db.rollback()
+		_ghi_loi("TBYT: không gửi được email tổng hợp lượt tra đêm")
+		frappe.db.commit()
+
+
+def _ngay_cua_dem() -> date:
+	"""Ngày bắt đầu của đêm đang chạy: sau 00:00 vẫn là đêm hôm trước, nên chạy lại trong đêm không gửi trùng."""
+	luc_nay = get_datetime()
+	return getdate(add_days(luc_nay, -1) if luc_nay.time() < GIO_SANG else luc_nay)
 
 
 def _cac_ncc_den_han(ngay: date) -> dict[str, None]:

@@ -29901,3 +29901,33 @@ Không tải được,ダウンロードできませんでした
 Không lưu được,保存できませんでした
 The dossier has not changed since this earlier check.,申請書類はこの以前の照会から変更されていません。
 The two checks cannot be compared because one of them has incomplete data.,一方の照会のデータが不完全なため、2回の照会を比較できません。
+[SLH-TBYT] Summary of the check on {0} – {1},[SLH-TBYT] {0}の照会結果のまとめ – {1}
+Dossier {0} is on the list of revoked documents on VIMDA.,申請書類番号{0}はVIMDAの取消文書一覧に掲載されています。
+Occurred On,発生日時
+Draft or open orders with this item:,この品目を含む下書きまたは未完了の注文：
+No draft or open purchase or sales order has this item.,この品目を含む下書きまたは未完了の発注・受注はありません。
+"Handle the orders above: remove this item, or hold them until the item is approved again.",上記の注文に対応してください。この品目を注文から外すか、品目が再承認されるまで注文を保留してください。
+Handle the remaining stock according to the revocation decision.,在庫品は取消決定に従って処理してください。
+"The control is not active yet: the system still lets this item be bought and sold, so please stop it by hand.",管理はまだ有効になっていません。システム上はこの品目を引き続き売買できるため、手動で売買を止めてください。
+What to do:,必要な対応：
+What to Do,必要な対応
+Person responsible: {0},担当者：{0}
+Open supplier request {0},仕入先への依頼{0}を開く
+Send supplier request {0} to {1}.,仕入先への依頼{0}を{1}に送信してください。
+Send supplier request {0}.,仕入先への依頼{0}を送信してください。
+"Follow up on supplier request {0}, reply due by {1}.",仕入先への依頼{0}の回答状況を確認してください（回答期限：{1}）。
+Create a supplier request for this item.,この品目について仕入先への依頼を作成してください。
+Not in any item group,品目グループなし
+Needs re-approval,再承認が必要
+Number expires in {0} days,番号の有効期限まであと{0}日
+CBMB number of the supplier is not valid,仕入先のCBMB番号が無効
+Not checked for more than {0} days,{0}日を超えて照会できていません
+Draft or Open Orders,下書き・未完了の注文
+These items need attention after the nightly VIMDA check:,夜間のVIMDA照会の結果、対応が必要な項目：
+"Approver: review the change, then choose Still Compliant or Not Compliant.",承認者：変更内容を確認し、「引き続き適合」または「不適合」を選択してください。
+The number expires on {0}. The items using it are suspended on that date.,番号の有効期限は{0}です。期限日になると、この番号を使用する品目は一時停止されます。
+Person in charge: ask the supplier for a renewed or new number before {0}.,担当者：{0}までに番号の更新または新しい番号を仕入先に依頼してください。
+Last checked on VIMDA on {0}.,VIMDAでの最終照会日：{0}。
+"Person in charge: check the number on VIMDA by hand, and tell the system administrator if it keeps failing.",担当者：VIMDAで番号を手動で確認し、照会の失敗が続く場合はシステム管理者に連絡してください。
+CBMB number {0} of the supplier is no longer valid on VIMDA. Its items are not suspended.,仕入先のCBMB番号{0}はVIMDA上で無効になっています。この仕入先の品目は一時停止されません。
+Person in charge: ask the supplier for a valid CBMB number.,担当者：有効なCBMB番号の提出を仕入先に依頼してください。
