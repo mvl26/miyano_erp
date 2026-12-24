@@ -325,6 +325,8 @@ after_migrate = [
 	# còn thiếu), rồi dựng lại lft/rgt của Storage Location nếu còn thiếu toạ độ.
 	"miyano_erp.warehouse_operations.setup.after_migrate",
 	"miyano_erp.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
+	# TBYT: đưa trường đã có trên Item về đúng custom/item.json (Frappe v16 bỏ qua trường cũ).
+	"miyano_erp.tbyt.setup.after_migrate",
 	# HĐĐT: custom field và vai trò.
 	"miyano_erp.miyano_einvoice.setup.after_migrate",
 	# Sinh mã vật tư: custom field và property setter (bỏ qua nếu erpnext của fork đã có).
@@ -982,7 +984,16 @@ auto_cancel_exempted_doctypes = ["Batch Entry"]
 
 # Nhật ký HĐĐT là vết kiểm toán, không phải quan hệ nghiệp vụ: nó không được
 # khóa việc xóa chính chứng từ mà nó ghi lại.
-ignore_links_on_delete = ["Fast EInvoice Log"]
+# Năm bản ghi chỉ thêm của TBYT cũng vậy: không ai xoá được chúng, nên thiếu dòng này thì mặt
+# hàng, đơn hàng, người dùng từng có lịch sử sẽ không bao giờ xoá được.
+ignore_links_on_delete = [
+	"Fast EInvoice Log",
+	"TBYT Classification",
+	"TBYT VIMDA Check",
+	"TBYT Manual Flag",
+	"TBYT Status Log",
+	"TBYT Alert Log",
+]
 
 # Request Events
 # ----------------

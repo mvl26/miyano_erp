@@ -1,0 +1,76 @@
+# Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
+
+"""Tiện ích dựng tình huống cho các bài test kiểm soát số lưu hành.
+
+Cài đặt và trạng thái ghi thẳng DB: test cần đặt được cả ngày chạy trong quá khứ và trạng thái
+mà luật nghiệp vụ không cho người dùng tự đặt.
+
+Lớp test nào đổi TBYT Settings thì gọi trong `setUp`:
+
+	self.addCleanup(tra_cai_dat, chup_cai_dat())
+"""
+
+import frappe
+from frappe.utils import today
+
+CAI_DAT = "TBYT Settings"
+TRUONG_DON = ("ngay_chay", "da_kich_hoat")
+
+
+def tao_nguoi(email, *roles) -> str:
+	"""Người dùng có đúng các vai trò `roles` (ngoài vai trò Frappe tự gán)."""
+	if frappe.db.exists("User", email):
+		nguoi = frappe.get_doc("User", email)
+		nguoi.set("roles", [])
+	else:
+		nguoi = frappe.new_doc("User")
+		nguoi.email = email
+		nguoi.first_name = email.split("@")[0]
+		nguoi.send_welcome_email = 0
+	for vai_tro in roles:
+		nguoi.append("roles", {"role": vai_tro})
+	nguoi.save(ignore_permissions=True)
+	return nguoi.name
+
+
+def dat_nguoi_duyet(*users):
+	"""Thay toàn bộ danh sách người duyệt trong TBYT Settings."""
+	_dat()
+	cai_dat = frappe.get_doc(CAI_DAT)
+	cai_dat.set("nguoi_duyet", [{"user": user} for user in users])
+	cai_dat.update_child_table("nguoi_duyet")
+	frappe.clear_document_cache(CAI_DAT, CAI_DAT)
+
+
+def bat_kiem_soat(ngay_chay=None):
+	_dat(ngay_chay=ngay_chay or today(), da_kich_hoat=1)
+
+
+def tat_kiem_soat():
+	_dat(ngay_chay=None, da_kich_hoat=0)
+
+
+def dat_trang_thai(item_code, trang_thai):
+	frappe.db.set_value("Item", item_code, "tbyt_trang_thai", trang_thai, update_modified=False)
+
+
+def chup_cai_dat() -> dict:
+	"""TBYT Settings hiện tại, để `tra_cai_dat` trả lại sau bài test."""
+	cai_dat = frappe.get_doc(CAI_DAT)
+	return {
+		**{truong: cai_dat.get(truong) for truong in TRUONG_DON},
+		"nguoi_duyet": [dong.user for dong in cai_dat.nguoi_duyet],
+	}
+
+
+def tra_cai_dat(chup: dict):
+	_dat(**{truong: chup[truong] for truong in TRUONG_DON})
+	dat_nguoi_duyet(*chup["nguoi_duyet"])
+
+
+def _dat(**gia_tri):
+	# Site chưa lưu Settings lần nào thì tabSingles thiếu `name`: Frappe nạp ra bản ghi tên None và
+	# không thấy các dòng người duyệt. Lưu qua form luôn ghi `name`, nên ở đây ghi theo.
+	for truong, gia_tri_moi in {"name": CAI_DAT, **gia_tri}.items():
+		frappe.db.set_single_value(CAI_DAT, truong, gia_tri_moi)
+	frappe.clear_document_cache(CAI_DAT, CAI_DAT)

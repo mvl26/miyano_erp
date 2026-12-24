@@ -9,7 +9,11 @@ rồi chạy lại patch — không phải sửa code xử lý.
 Chạy được nhiều lần: gọi lại không nhân đôi loại chứng từ hay dòng quy tắc.
 """
 
+import json
+import os
+
 import frappe
+from frappe.utils import cstr
 
 from miyano_erp.tbyt.constants import (
 	DEVICE_CLASSES,
@@ -286,3 +290,37 @@ def _upsert_document_type(spec):
 		doc.insert(ignore_permissions=True)
 	else:
 		doc.save()
+
+
+def after_migrate():
+	dong_bo_truong_item()
+
+
+def dong_bo_truong_item() -> list[str]:
+	"""Đưa trường TBYT đã có trên Item về đúng `custom/item.json`. Trả về các trường đã sửa.
+
+	Frappe v15 tự làm việc này khi migrate; v16 bỏ qua Custom Field `is_system_generated` đã có
+	trên site, nên sửa file JSON không tới được site cũ. Trường còn thiếu thì Frappe đã thêm trước
+	khi hook này chạy. Muốn xoá giá trị cũ của một thuộc tính thì ghi chuỗi rỗng trong JSON:
+	thuộc tính vắng mặt được giữ nguyên. Hàm chỉ sửa định nghĩa, không đổi cột trong DB: đổi
+	`fieldtype`, `default`, `length` của trường đã có thì phải kèm patch.
+	"""
+	duong_dan = os.path.join(frappe.get_module_path("TBYT"), "custom", "item.json")
+	with open(duong_dan, encoding="utf-8") as f:
+		cac_truong = json.load(f)["custom_fields"]
+
+	da_sua = []
+	for truong in cac_truong:
+		ten = frappe.db.get_value("Custom Field", {"dt": "Item", "fieldname": truong["fieldname"]})
+		if not ten:
+			continue
+		mong_muon = {k: v for k, v in truong.items() if k not in ("doctype", "name", "modified")}
+		hien_co = frappe.db.get_value("Custom Field", ten, list(mong_muon), as_dict=True)
+		khac = {k: v for k, v in mong_muon.items() if cstr(hien_co[k]) != cstr(v)}
+		if khac:
+			frappe.db.set_value("Custom Field", ten, khac)
+			da_sua.append(truong["fieldname"])
+
+	if da_sua:
+		frappe.clear_cache(doctype="Item")
+	return da_sua

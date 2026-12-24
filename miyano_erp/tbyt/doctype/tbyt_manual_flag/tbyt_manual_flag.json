@@ -1,0 +1,120 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-24 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "mat_hang",
+  "co",
+  "hanh_dong",
+  "truong_hop",
+  "column_break_1",
+  "ngay_het_han",
+  "nguoi",
+  "thoi_diem",
+  "section_break_1",
+  "ly_do",
+  "chung_tu"
+ ],
+ "fields": [
+  {
+   "fieldname": "mat_hang",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "co",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Flag",
+   "options": "\nmua\nbán",
+   "reqd": 1
+  },
+  {
+   "fieldname": "hanh_dong",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Action",
+   "options": "\nBật\nTắt\nBỏ",
+   "reqd": 1
+  },
+  {
+   "fieldname": "truong_hop",
+   "fieldtype": "Select",
+   "label": "Case",
+   "options": "\nNghiên cứu, thử nghiệm, đào tạo, sửa chữa\nViện trợ, nhân đạo, hội chợ, triển lãm, quà tặng\nCấp bách phòng chống dịch, thiên tai\nSản xuất để xuất khẩu, triển lãm ở nước ngoài\nHàng nhập, sản xuất trước 01/01/2022"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ngay_het_han",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Expiry Date"
+  },
+  {
+   "default": "__user",
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "default": "Now",
+   "fieldname": "thoi_diem",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Time"
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "reqd": 1
+  },
+  {
+   "fieldname": "chung_tu",
+   "fieldtype": "Attach",
+   "label": "Supporting Document"
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-24 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT Manual Flag",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Item Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "mat_hang"
+}

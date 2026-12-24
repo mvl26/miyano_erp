@@ -1063,6 +1063,55 @@
 				"QM": "R"
 			}
 		},
+		"TBYT Settings": {
+			"state": "ref_master",
+			"perms": {
+				"SYS": "RW"
+			}
+		},
+		"TBYT Classification": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R"
+			}
+		},
+		"TBYT VIMDA Check": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R",
+				"PU": "R",
+				"PM": "R",
+				"SU": "R",
+				"SM": "R"
+			}
+		},
+		"TBYT Manual Flag": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R"
+			}
+		},
+		"TBYT Status Log": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R",
+				"PU": "R",
+				"PM": "R",
+				"SU": "R",
+				"SM": "R"
+			}
+		},
+		"TBYT Alert Log": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R"
+			}
+		},
 		"Stock Settings": {
 			"state": "ref_master",
 			"perms": {

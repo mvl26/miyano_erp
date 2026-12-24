@@ -125,3 +125,72 @@ SCOPE_FOLDER_NAME = {
 	SCOPE_BATCH: "04-Lo",
 	SCOPE_ITEM: "05-Item",
 }
+
+# --- Trạng thái kiểm soát của mặt hàng (SRS mục 3.1) ---
+TT_CHUA_PHAN_LOAI = "Chưa phân loại"
+TT_KHONG_PHAI = "Không phải TBYT"
+TT_CHO_TRA = "TBYT, chờ tra VIMDA"
+TT_CHO_NCC = "TBYT, chờ NCC bổ sung"
+TT_DU_DIEU_KIEN = "Đủ điều kiện"
+TT_TAM_NGUNG = "Tạm ngưng"
+
+CAC_TRANG_THAI = (
+	TT_CHUA_PHAN_LOAI,
+	TT_KHONG_PHAI,
+	TT_CHO_TRA,
+	TT_CHO_NCC,
+	TT_DU_DIEU_KIEN,
+	TT_TAM_NGUNG,
+)
+
+# Chỉ hai trạng thái này được mua, được bán (khi không có cờ tay).
+TRANG_THAI_CHO_PHEP = (TT_KHONG_PHAI, TT_DU_DIEU_KIEN)
+
+# --- Ô "Là thiết bị y tế?" người tạo chọn ---
+CHON_CO = "Có"
+CHON_KHONG = "Không"
+CHON_CHUA_RO = "Chưa rõ"
+
+CAC_LUA_CHON = (CHON_CO, CHON_KHONG, CHON_CHUA_RO)
+
+# --- Kết luận phân loại của người duyệt (FR-03) ---
+PL_KHONG_PHAI = "Không phải TBYT"
+PL_TBYT = "TBYT"
+PL_CAN_THEM = "Cần thêm thông tin"
+
+CAC_KET_LUAN_PHAN_LOAI = (PL_KHONG_PHAI, PL_TBYT, PL_CAN_THEM)
+
+NHOM_THUONG = "TBYT thường"
+NHOM_IVD = "IVD"
+NHOM_PHU_KIEN = "Phụ kiện theo máy chủ"
+NHOM_RUO = "RUO"
+
+CAC_NHOM = (NHOM_THUONG, NHOM_IVD, NHOM_PHU_KIEN, NHOM_RUO)
+
+# --- Kết luận đối chiếu với VIMDA (FR-06) ---
+KL_KHOP = "Khớp"
+KL_MOT_PHAN = "Khớp một phần"
+KL_KHONG_KHOP = "Không khớp"
+KL_KHONG_THAY = "Không tìm thấy"
+KL_HET_HIEU_LUC = "Hết hiệu lực hoặc Đã thu hồi"
+
+CAC_KET_LUAN_TRA = (KL_KHOP, KL_MOT_PHAN, KL_KHONG_KHOP, KL_KHONG_THAY, KL_HET_HIEU_LUC)
+
+# --- Quyết định trên một kết luận đối chiếu (FR-08) ---
+QD_DONG_Y = "Đồng ý"
+QD_KHONG_DONG_Y = "Không đồng ý"
+QD_TU_DONG = "Tự động"
+QD_DA_HUY = "Đã hủy"
+
+CAC_QUYET_DINH = (QD_DONG_Y, QD_KHONG_DONG_Y, QD_TU_DONG, QD_DA_HUY)
+
+# --- Cờ tay (FR-13) ---
+TH_TON_TRUOC_2022 = "Hàng nhập, sản xuất trước 01/01/2022"
+
+CAC_TRUONG_HOP_CO_TAY = (
+	"Nghiên cứu, thử nghiệm, đào tạo, sửa chữa",
+	"Viện trợ, nhân đạo, hội chợ, triển lãm, quà tặng",
+	"Cấp bách phòng chống dịch, thiên tai",
+	"Sản xuất để xuất khẩu, triển lãm ở nước ngoài",
+	TH_TON_TRUOC_2022,
+)
