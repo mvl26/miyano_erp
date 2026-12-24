@@ -755,14 +755,23 @@ doc_events = {
 	# thể đã) tiêu số thật; bản nháp chưa phát hành thì không được khóa việc hủy.
 	"Sales Invoice": {
 		# Hợp đồng: kế thừa hợp đồng từ đơn bán, kiểm tra, cập nhật số liệu tài chính.
-		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+		"before_validate": [
+			"miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+			# TBYT: dòng RUO chỉ có trên bản in (FR-20), gỡ trước khi ghi.
+			"miyano_erp.tbyt.in_an.bo_dong_ruo",
+		],
+		"before_print": "miyano_erp.tbyt.in_an.them_dong_ruo",
 		"validate": [
 			# RBAC H2 (xem khối "Quotation" ở trên).
 			"miyano_erp.access.pricing_guard.validate",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
 		],
 		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
-		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
+		"before_update_after_submit": "miyano_erp.tbyt.in_an.bo_dong_ruo",
+		"before_cancel": [
+			"miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
+			"miyano_erp.tbyt.in_an.bo_dong_ruo",
+		],
 		"on_cancel": [
 			"miyano_erp.miyano_einvoice.builder.on_sales_invoice_cancel",
 			"miyano_erp.contract_management.tai_chinh.tu_hoa_don",
@@ -863,13 +872,22 @@ doc_events = {
 	},
 	"Delivery Note": {
 		# Hợp đồng: phiếu xuất lấy hợp đồng của đơn bán; xuất trực tiếp thì bắt buộc chọn.
-		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+		"before_validate": [
+			"miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+			# TBYT: như trên Sales Invoice.
+			"miyano_erp.tbyt.in_an.bo_dong_ruo",
+		],
+		"before_print": "miyano_erp.tbyt.in_an.them_dong_ruo",
+		"before_update_after_submit": "miyano_erp.tbyt.in_an.bo_dong_ruo",
 		# Warehouse Operations: lấy hàng theo vị trí.
 		"validate": "miyano_erp.warehouse_operations.vitri.lay_hang.kiem_phan_bo_khi_luu",
 		"before_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.chan_duyet_chua_lay",
 		"on_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.ghi_cot_vi_tri_khi_duyet",
 		# Hóa đơn điện tử: 3.0 chỉ còn bảo vệ phiếu giao của các hóa đơn lập theo bản 2.0.
-		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_delivery_note_cancel",
+		"before_cancel": [
+			"miyano_erp.miyano_einvoice.builder.before_delivery_note_cancel",
+			"miyano_erp.tbyt.in_an.bo_dong_ruo",
+		],
 		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_delivery_note_cancel",
 	},
 	# Miyano Core: không gửi thư tới địa chỉ đã ngừng nhận, và thư trả về (bounce) đánh dấu
