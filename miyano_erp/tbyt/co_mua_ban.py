@@ -6,6 +6,7 @@ from typing import NamedTuple
 
 import frappe
 from frappe import _
+from frappe.model.document import Document
 from frappe.utils import add_months, cint, getdate, today
 
 from miyano_erp.tbyt.cai_dat import dang_kiem_soat, kiem_nguoi_duyet
@@ -29,26 +30,24 @@ CAC_CO = {
 	"ban": Co("bán", "is_sales_item", "tbyt_dung_de_ban"),
 }
 
-TRUONG_ITEM = (
-	"name",
-	"tbyt_trang_thai",
-	"so_luu_hanh",
-	*(co.da_khai for co in CAC_CO.values()),
-	*(co.truong for co in CAC_CO.values()),
-)
+# Các trường quyết định một mặt hàng được mua, bán hay không.
+TRUONG_XET = ("name", "tbyt_trang_thai", "so_luu_hanh", *(co.da_khai for co in CAC_CO.values()))
+TRUONG_ITEM = (*TRUONG_XET, *(co.truong for co in CAC_CO.values()))
 
 
-def duoc_phep(item: dict | str, co: str, ngay=None) -> bool:
+def duoc_phep(item: Document | dict | str, co: str, ngay=None) -> bool:
 	"""Mặt hàng có được mua (`co="mua"`) hay bán (`co="ban"`) vào `ngay` không, mặc định hôm nay.
 
-	Cờ tay còn hạn thắng trạng thái, trừ cờ Bật khi số lưu hành bị thu hồi. `item` là dict thì phải
-	có đủ các trường trong `TRUONG_ITEM`: trường thiếu được hiểu là không cho phép.
+	Cờ tay còn hạn thắng trạng thái, trừ cờ Bật khi số lưu hành bị thu hồi. `item` là mã, Document
+	(kể cả bản mới chưa lưu) hoặc dict. Dict phải có `name`; trường khác trong `TRUONG_XET` mà thiếu
+	thì đọc bù từ DB, không đọc được thì không cho phép.
 	"""
 	khai_bao = _co(co)
-	if isinstance(item, str):
-		item = _doc_item(item) or {}
+	item = _du_truong(item)
+	if not item:
+		return False
 
-	co_tay = co_tay_hien_hanh(item.get("name"), co, ngay)
+	co_tay = co_tay_hien_hanh(item["name"], co, ngay)
 	if co_tay and co_tay.hanh_dong == TAT:
 		return False
 	if co_tay and not _so_bi_thu_hoi(item):
@@ -56,7 +55,7 @@ def duoc_phep(item: dict | str, co: str, ngay=None) -> bool:
 	return item.get("tbyt_trang_thai") in TRANG_THAI_CHO_PHEP and bool(cint(item.get(khai_bao.da_khai)))
 
 
-def tinh_co(item: dict, ngay=None) -> dict:
+def tinh_co(item: Document | dict, ngay=None) -> dict:
 	return {khai_bao.truong: cint(duoc_phep(item, co, ngay)) for co, khai_bao in CAC_CO.items()}
 
 
@@ -93,7 +92,7 @@ def co_tay_hien_hanh(item_code: str, co: str, ngay=None) -> frappe._dict | None:
 	return dong[0] if getdate(ngay) <= dong[0].ngay_het_han else None
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def dat_co_tay(
 	item_code: str,
 	co: str,
@@ -116,6 +115,12 @@ def dat_co_tay(
 	if hanh_dong != BO:
 		if not (truong_hop and chung_tu and ngay_het_han):
 			frappe.throw(_("Case, supporting document and expiry date are required to set a manual flag."))
+		if not frappe.db.exists("File", {"file_url": chung_tu}):
+			frappe.throw(
+				_("Supporting document {0} is not a file on this site.").format(
+					frappe.utils.escape_html(chung_tu)
+				)
+			)
 		_kiem_ngay_het_han(ngay_het_han, truong_hop)
 		chi_tiet = {"truong_hop": truong_hop, "chung_tu": chung_tu, "ngay_het_han": ngay_het_han}
 
@@ -147,6 +152,20 @@ def _co(co: str) -> Co:
 
 def _doc_item(item_code: str) -> frappe._dict | None:
 	return frappe.db.get_value("Item", item_code, TRUONG_ITEM, as_dict=True)
+
+
+def _du_truong(item: Document | dict | str) -> dict | None:
+	"""Các trường cần để xét cờ, None khi không đủ căn cứ (người gọi coi là không cho phép)."""
+	if isinstance(item, str):
+		return _doc_item(item)
+	if isinstance(item, Document):
+		return {truong: item.get(truong) for truong in TRUONG_XET}
+	if "name" not in item:
+		raise ValueError("duoc_phep: dict mặt hàng phải có khoá `name`")
+	if all(truong in item for truong in TRUONG_XET):
+		return item
+	trong_db = _doc_item(item["name"]) if item["name"] else None
+	return {**trong_db, **item} if trong_db else None
 
 
 def _so_bi_thu_hoi(item: dict) -> bool:

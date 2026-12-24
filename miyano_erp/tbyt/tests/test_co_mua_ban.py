@@ -197,6 +197,55 @@ class TestCoMuaBan(FrappeTestCase):
 			dong = self._co_tay()
 		self.assertEqual(frappe.db.get_value("TBYT Manual Flag", dong, "nguoi"), nguoi)
 
+	def test_bo_co_bat_khong_quay_lai_dong_cu(self):
+		self._co_tay("ban", "Bật", ngay_het_han=self.han)
+		self._co_tay("ban", "Bật", ly_do="Gia hạn")
+		self.assertEqual(self._co_tren_item(), (0, 1))
+		dat_co_tay(self.item, "ban", "Bỏ", "Hết lô tồn")
+		self.assertFalse(duoc_phep(self.item, "ban"))
+		self.assertEqual(self._co_tren_item(), (0, 0))
+
+	def test_chung_tu_phai_la_tep_co_that(self):
+		for chung_tu in (f"/private/files/khong-co-{self.suffix}.pdf", "https://example.com/a.pdf"):
+			with self.subTest(chung_tu=chung_tu):
+				self.assertRaises(frappe.ValidationError, self._co_tay, chung_tu=chung_tu)
+		self.assertFalse(frappe.db.exists("TBYT Manual Flag", {"mat_hang": self.item}))
+
+	def test_chi_nhan_post(self):
+		self.assertEqual(list(frappe.allowed_http_methods_for_whitelisted_func[dat_co_tay]), ["POST"])
+
+	# --- Dữ liệu truyền vào thiếu trường ---
+
+	def test_dict_thieu_truong_doc_bu_tu_db(self):
+		self._dat(so_luu_hanh=self.so)
+		dat_trang_thai(self.item, constants.TT_TAM_NGUNG)
+		self._co_tay("ban", "Bật")
+		frappe.db.set_value(
+			"TBYT Marketing Authorization", self.so, "trang_thai", constants.AUTH_STATUS_REVOKED
+		)
+		item = {"name": self.item, "tbyt_trang_thai": constants.TT_TAM_NGUNG, "tbyt_dung_de_ban": 1}
+		self.assertFalse(duoc_phep(item, "ban"))
+
+		# Giá trị có trong dict thắng giá trị trong DB.
+		self.assertTrue(duoc_phep({"name": self.item, "tbyt_trang_thai": constants.TT_DU_DIEU_KIEN}, "mua"))
+
+	def test_dict_thieu_ten_la_loi_lap_trinh(self):
+		item = {"tbyt_trang_thai": constants.TT_DU_DIEU_KIEN, "tbyt_dung_de_mua": 1, "so_luu_hanh": None}
+		self.assertRaises(ValueError, duoc_phep, item, "mua")
+
+	def test_mat_hang_moi_chua_luu(self):
+		item = frappe.new_doc("Item")
+		item.name = item.item_code = f"_TEST-TBYT-MOI-{self.suffix}"
+		item.tbyt_trang_thai = constants.TT_KHONG_PHAI
+		item.tbyt_dung_de_ban = 0
+		mong_doi = {"is_purchase_item": 1, "is_sales_item": 0}
+		self.assertEqual(tinh_co(item), mong_doi)
+		self.assertEqual(tinh_co(item.as_dict()), mong_doi)
+
+		# Chưa có trong DB mà dict lại thiếu trường: không đủ căn cứ, không cho phép.
+		thieu = {"name": item.name, "tbyt_trang_thai": constants.TT_KHONG_PHAI, "tbyt_dung_de_mua": 1}
+		self.assertFalse(duoc_phep(thieu, "mua"))
+
 	# --- Ghi cờ ---
 
 	def test_chua_kich_hoat_khong_dung_co(self):
