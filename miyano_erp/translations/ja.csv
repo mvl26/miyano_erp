@@ -29339,3 +29339,9 @@ HD - Ticket theo trạng thái,HD - ステータス別チケット
 HD - Ticket theo đội,HD - チーム別チケット
 My Feedback,自分のフィードバック
 Recently Assigned Tickets,最近割り当てられたチケット
+TBYT Item Group Owner,医療機器の品目グループ担当者
+Primary Owner,主担当者,TBYT Item Group Owner
+Backup Owner,副担当者,TBYT Item Group Owner
+Send Email Notifications,メール通知を送信,TBYT Settings
+Default Recipient,既定の受信者,TBYT Settings
+Receives the notices for item groups that have no active owner.,有効な担当者がいない品目グループの通知を受け取ります。,TBYT Settings

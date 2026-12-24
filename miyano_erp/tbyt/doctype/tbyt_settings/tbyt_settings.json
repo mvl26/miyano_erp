@@ -8,7 +8,10 @@
   "ngay_chay",
   "da_kich_hoat",
   "section_break_1",
-  "nguoi_duyet"
+  "nguoi_duyet",
+  "section_break_email",
+  "bat_email",
+  "nguoi_nhan_mac_dinh"
  ],
  "fields": [
   {
@@ -35,12 +38,30 @@
    "fieldtype": "Table",
    "label": "Approvers",
    "options": "TBYT Approver"
+  },
+  {
+   "fieldname": "section_break_email",
+   "fieldtype": "Section Break",
+   "label": "Email Notifications"
+  },
+  {
+   "default": "0",
+   "fieldname": "bat_email",
+   "fieldtype": "Check",
+   "label": "Send Email Notifications"
+  },
+  {
+   "description": "Receives the notices for item groups that have no active owner.",
+   "fieldname": "nguoi_nhan_mac_dinh",
+   "fieldtype": "Link",
+   "label": "Default Recipient",
+   "options": "User"
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-24 09:00:00.000000",
+ "modified": "2026-12-24 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Settings",

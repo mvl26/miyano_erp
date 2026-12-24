@@ -1,0 +1,131 @@
+# Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
+
+"""Khung gửi email của kiểm soát số lưu hành: ai nhận, và xếp thư vào hàng đợi (FR-18)."""
+
+import frappe
+from frappe.utils import cint, cstr, escape_html
+
+from miyano_erp.tbyt.cai_dat import CAI_DAT, la_nguoi_duyet
+
+PHU_TRACH = "TBYT Item Group Owner"
+
+
+def nguoi_nhan(item_group: str) -> dict:
+	"""`{"to": email | None, "cc": [email]}` cho mặt hàng thuộc `item_group`.
+
+	Lấy người phụ trách của nhóm, không có thì của nhóm cha gần nhất. Người chính đã nghỉ thì gửi
+	dự phòng; nhóm chưa giao ai, hoặc cả hai đã nghỉ, thì gửi người nhận mặc định.
+	"""
+	phu_trach = _phu_trach(item_group)
+	if phu_trach:
+		email = _email_con_lam([phu_trach.nguoi_chinh, phu_trach.du_phong])
+		chinh = email.get(phu_trach.nguoi_chinh)
+		du_phong = email.get(phu_trach.du_phong)
+		if chinh:
+			return {"to": chinh, "cc": [du_phong] if du_phong and du_phong != chinh else []}
+		if du_phong:
+			return {"to": du_phong, "cc": []}
+
+	mac_dinh = frappe.db.get_single_value(CAI_DAT, "nguoi_nhan_mac_dinh")
+	return {"to": _email_con_lam([mac_dinh]).get(mac_dinh), "cc": []}
+
+
+def email_nguoi_duyet() -> list[str]:
+	users = [dong.user for dong in frappe.get_cached_doc(CAI_DAT).nguoi_duyet]
+	return list(_email_con_lam([user for user in users if la_nguoi_duyet(user)]).values())
+
+
+def gui(
+	to: list[str],
+	tieu_de: str,
+	noi_dung: str,
+	*,
+	cc: list[str] | None = None,
+	tham_chieu: tuple[str, str] | None = None,
+) -> bool:
+	"""Xếp một thư vào Email Queue trong giao dịch đang chạy (rollback thì thư cũng mất).
+
+	Trả False, không xếp gì, khi `bat_email` tắt hoặc không còn người nhận. `noi_dung` là HTML: nơi
+	gọi tự thoát ký tự (bảng thì dùng `bang_html`).
+	"""
+	if not cint(frappe.db.get_single_value(CAI_DAT, "bat_email")):
+		return False
+
+	to = _bo_nguoi_da_nghi(to)
+	cc = [email for email in _bo_nguoi_da_nghi(cc) if email not in to]
+	if not to and not cc:
+		return False
+
+	doctype, name = tham_chieu or (None, None)
+	frappe.sendmail(
+		recipients=to,
+		cc=cc,
+		subject=tieu_de,
+		message=noi_dung,
+		reference_doctype=doctype,
+		reference_name=name,
+		add_unsubscribe_link=0,
+	)
+	return True
+
+
+def bang_html(cot: list[str], dong: list[list]) -> str:
+	"""Bảng HTML cho thư. Mọi ô, kể cả tiêu đề cột, được thoát ký tự."""
+	kieu = 'style="border:1px solid #d1d8dd;padding:4px 8px;text-align:left"'
+
+	def hang(the, cac_o):
+		return (
+			"<tr>"
+			+ "".join(f"<{the} {kieu}>{escape_html(cstr(o)) if o is not None else ''}</{the}>" for o in cac_o)
+			+ "</tr>"
+		)
+
+	than = "".join(hang("td", d) for d in dong)
+	return f'<table style="border-collapse:collapse"><thead>{hang("th", cot)}</thead><tbody>{than}</tbody></table>'
+
+
+def _phu_trach(item_group):
+	vi_tri = frappe.db.get_value("Item Group", item_group, ["lft", "rgt"], as_dict=True)
+	if not vi_tri:
+		return None
+	# Nhóm này và các nhóm cha, gần nhất trước.
+	cac_nhom = frappe.get_all(
+		"Item Group",
+		filters={"lft": ["<=", vi_tri.lft], "rgt": [">=", vi_tri.rgt]},
+		order_by="lft desc",
+		pluck="name",
+	)
+	da_giao = {
+		dong.item_group: dong
+		for dong in frappe.get_all(
+			PHU_TRACH,
+			filters={"item_group": ["in", cac_nhom]},
+			fields=["item_group", "nguoi_chinh", "du_phong"],
+		)
+	}
+	return next((da_giao[nhom] for nhom in cac_nhom if nhom in da_giao), None)
+
+
+def _email_con_lam(users) -> dict[str, str]:
+	"""`{user: email}` của những người còn đang hoạt động, giữ thứ tự `users`."""
+	users = [user for user in users if user]
+	if not users:
+		return {}
+	email = dict(
+		frappe.get_all(
+			"User", filters={"name": ["in", users], "enabled": 1}, fields=["name", "email"], as_list=True
+		)
+	)
+	return {user: email[user] for user in users if email.get(user)}
+
+
+def _bo_nguoi_da_nghi(cac_email) -> list[str]:
+	"""Bỏ ô trống, trùng và địa chỉ của User đã tắt. Địa chỉ ngoài hệ thống được giữ."""
+	cac_email = list(dict.fromkeys(email for email in cac_email or [] if email))
+	if not cac_email:
+		return []
+	da_nghi = {
+		email.lower()
+		for email in frappe.get_all("User", filters={"email": ["in", cac_email], "enabled": 0}, pluck="email")
+	}
+	return [email for email in cac_email if email.lower() not in da_nghi]

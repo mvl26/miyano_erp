@@ -1069,6 +1069,12 @@
 				"SYS": "RW"
 			}
 		},
+		"TBYT Item Group Owner": {
+			"state": "matrix",
+			"perms": {
+				"IM": "CRWD"
+			}
+		},
 		"TBYT Classification": {
 			"state": "matrix",
 			"perms": {

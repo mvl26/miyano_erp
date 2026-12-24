@@ -14,7 +14,7 @@ import frappe
 from frappe.utils import today
 
 CAI_DAT = "TBYT Settings"
-TRUONG_DON = ("ngay_chay", "da_kich_hoat")
+TRUONG_DON = ("ngay_chay", "da_kich_hoat", "nguoi_nhan_mac_dinh", "bat_email")
 
 
 def tao_nguoi(email, *roles) -> str:

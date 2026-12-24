@@ -22432,3 +22432,9 @@ Print barcode,In mã vạch
 Purchase Auditing Voucher VAT,Phiếu kiểm toán mua hàng VAT
 Sales Invoice VAT,Hóa đơn bán hàng VAT
 Sales Invoice Print,Mẫu in hóa đơn bán hàng
+TBYT Item Group Owner,Người phụ trách nhóm hàng TBYT
+Primary Owner,Người phụ trách chính,TBYT Item Group Owner
+Backup Owner,Người dự phòng,TBYT Item Group Owner
+Send Email Notifications,Gửi email thông báo,TBYT Settings
+Default Recipient,Người nhận mặc định,TBYT Settings
+Receives the notices for item groups that have no active owner.,Nhận thông báo của các nhóm hàng không còn người phụ trách đang làm việc.,TBYT Settings
