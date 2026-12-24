@@ -29833,3 +29833,8 @@ The approval date {0} is before {1}.,承認日{0}が{1}より前です。
 Imported: {0}. Skipped: {1}. Errors: {2}.,取込済み：{0}件。スキップ：{1}件。エラー：{2}件。
 Import not finished,取込は未完了です
 The import stopped before the last row. Check the file again to continue.,最後の行の前に取込が停止しました。続行するには、もう一度ファイルを確認してください。
+Address outside the VIMDA portal: {0},VIMDA ポータル外のアドレスです: {0}
+File from VIMDA is larger than {0} MB,VIMDA のファイルが {0} MB を超えています
+VIMDA request failed after {0} attempts: {1},VIMDA への要求が {0} 回失敗しました: {1}
+VIMDA returned status {0},VIMDA がステータス {0} を返しました
+VIMDA redirected too many times,VIMDA のリダイレクトが多すぎます

@@ -22887,3 +22887,8 @@ The approval date {0} is before {1}.,Ngày duyệt {0} trước {1}.
 Imported: {0}. Skipped: {1}. Errors: {2}.,Đã nhập: {0}. Bỏ qua: {1}. Lỗi: {2}.
 Import not finished,Chưa nhập hết
 The import stopped before the last row. Check the file again to continue.,Việc nhập dừng trước dòng cuối. Hãy kiểm tra lại tệp để nhập tiếp.
+Address outside the VIMDA portal: {0},Địa chỉ nằm ngoài cổng VIMDA: {0}
+File from VIMDA is larger than {0} MB,Tệp từ VIMDA lớn hơn {0} MB
+VIMDA request failed after {0} attempts: {1},Gọi VIMDA thất bại sau {0} lần: {1}
+VIMDA returned status {0},VIMDA trả mã {0}
+VIMDA redirected too many times,VIMDA chuyển hướng quá nhiều lần
