@@ -22478,3 +22478,7 @@ The row has no marketing authorization number.,Dòng không ghi số lưu hành.
 Item {0} already has another marketing authorization number: {1},Mặt hàng {0} đang gắn số lưu hành khác: {1}
 "The row has no classification A, B, C or D.","Dòng không ghi loại A, B, C hoặc D."
 No manufacturer is named {0}.,Chưa có nhà sản xuất tên {0}.
+You do not have permission to change the item or the marketing authorization number of this row.,Bạn không có quyền sửa mặt hàng hoặc số lưu hành của dòng này.
+The cell holds several marketing authorization numbers. Keep one number per row.,Ô ghi nhiều số lưu hành. Mỗi dòng chỉ để một số.
+Marketing Authorization Number {0} has status: {1}.,Số lưu hành {0} đang ở trạng thái: {1}.
+Rows are read from the file and cannot be added by hand.,"Các dòng được đọc từ tệp, không thêm tay được."

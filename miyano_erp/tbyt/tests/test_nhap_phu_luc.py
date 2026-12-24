@@ -3,14 +3,25 @@
 """Nhập Phụ lục danh mục thiết bị y tế của nhà cung cấp (FR-17 điểm 2, TC-51)."""
 
 from io import BytesIO
+from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from openpyxl import Workbook
 
-from miyano_erp.miyano_material_code.tests.test_item_code_rule import make_supplier
+from miyano_erp.miyano_material_code.tests.test_item_code_rule import (
+	RULE,
+	make_brand,
+	make_group,
+	make_supplier,
+	new_item,
+	next_group_code,
+	use_naming_mode,
+)
+from miyano_erp.tbyt import nhap_phu_luc
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_PENDING,
+	AUTH_STATUS_REVOKED,
 	TT_CHO_NCC,
 	TT_CHO_TRA,
 	TT_CHUA_PHAN_LOAI,
@@ -168,6 +179,9 @@ class TestGhep(FrappeTestCase):
 			{"doctype": "TBYT Supplier Catalogue", "supplier": self.ncc, "tep": self._tep(list(dong))}
 		).insert()
 
+	def _dem(self, ket_qua):
+		return ket_qua["da_ghep"], ket_qua["can_xu_ly"]
+
 	def _dong_sau(self, phu_luc):
 		return frappe.get_doc("TBYT Supplier Catalogue", phu_luc.name).dong
 
@@ -182,7 +196,7 @@ class TestGhep(FrappeTestCase):
 		b = self._item("B", theo_ncc=self.ncc)
 		phu_luc = self._phu_luc(self._dong("A"), self._dong("B"), self._dong("LA"))
 
-		self.assertEqual(ghep(phu_luc.name), {"da_ghep": 2, "can_xu_ly": 1})
+		self.assertEqual(self._dem(ghep(phu_luc.name)), (2, 1))
 
 		dong = self._dong_sau(phu_luc)
 		self.assertEqual([d.ket_qua for d in dong], [DA_GHEP, DA_GHEP, CAN_XU_LY])
@@ -216,7 +230,7 @@ class TestGhep(FrappeTestCase):
 		a, b = self._item("A"), self._item("B")
 		phu_luc = self._phu_luc(self._dong("A"), self._dong("B"))
 
-		self.assertEqual(ghep(phu_luc.name), {"da_ghep": 2, "can_xu_ly": 0})
+		self.assertEqual(self._dem(ghep(phu_luc.name)), (2, 0))
 
 		self.assertEqual(self._so_ban_ghi(), 1)
 		self.assertEqual(self._item_db(a, "so_luu_hanh"), self._item_db(b, "so_luu_hanh"))
@@ -226,7 +240,7 @@ class TestGhep(FrappeTestCase):
 		item = self._item("A", so_luu_hanh=cu)
 
 		ghep_ra = self._phu_luc(self._dong("A"))
-		self.assertEqual(ghep(ghep_ra.name), {"da_ghep": 0, "can_xu_ly": 1})
+		self.assertEqual(self._dem(ghep(ghep_ra.name)), (0, 1))
 
 		self.assertEqual(self._item_db(item, "so_luu_hanh"), cu)
 		self.assertEqual(self._so_ban_ghi(), 0)
@@ -255,7 +269,7 @@ class TestGhep(FrappeTestCase):
 		)
 		so_thong_bao = len(frappe.local.message_log)
 
-		self.assertEqual(ghep(phu_luc.name), {"da_ghep": 1, "can_xu_ly": 7})
+		self.assertEqual(self._dem(ghep(phu_luc.name)), (1, 7))
 
 		dong = self._dong_sau(phu_luc)
 		self.assertEqual([d.ket_qua for d in dong], [CAN_XU_LY] * 7 + [DA_GHEP])
@@ -270,7 +284,7 @@ class TestGhep(FrappeTestCase):
 		frappe.db.set_value("Item", item, "stock_uom", "_Test UOM khong co")
 		phu_luc = self._phu_luc(self._dong("A"))
 
-		self.assertEqual(ghep(phu_luc.name), {"da_ghep": 0, "can_xu_ly": 1})
+		self.assertEqual(self._dem(ghep(phu_luc.name)), (0, 1))
 		self.assertEqual(self._so_ban_ghi(), 0)
 
 	def test_mat_hang_chua_phan_loai(self):
@@ -291,7 +305,7 @@ class TestGhep(FrappeTestCase):
 		doc.save()
 		moi = self._item("LA")
 
-		self.assertEqual(ghep(phu_luc.name), {"da_ghep": 2, "can_xu_ly": 0})
+		self.assertEqual(self._dem(ghep(phu_luc.name)), (2, 0))
 
 		dong = self._dong_sau(phu_luc)
 		self.assertEqual([d.ket_qua for d in dong], [DA_GHEP, DA_GHEP, DA_XU_LY])
@@ -308,7 +322,7 @@ class TestGhep(FrappeTestCase):
 		doc.save()
 		self.assertFalse(doc.dong)
 
-		self.assertEqual(ghep(doc.name), {"da_ghep": 1, "can_xu_ly": 1})
+		self.assertEqual(self._dem(ghep(doc.name)), (1, 1))
 
 	def test_nguoi_khong_co_quyen(self):
 		phu_luc = self._phu_luc(self._dong("A"))
@@ -329,4 +343,108 @@ class TestGhep(FrappeTestCase):
 		frappe.db.set_value("TBYT Supplier Catalogue", phu_luc.name, "tep", url)
 		frappe.set_user(nguoi)
 		with self.assertRaises(frappe.PermissionError):
+			ghep(phu_luc.name)
+
+	def test_luu_lam_doi_ma_mat_hang(self):
+		"""Mặt hàng đang lệch mã theo quy tắc: lần lưu khi ghép đổi mã nó."""
+		use_naming_mode(self, RULE)
+		nhom = make_group(next_group_code())
+		hang_hoa = make_brand(f"P{self.suffix[:5]}")
+		cu, moi = f"C{self.suffix.upper()}", f"M{self.suffix.upper()}"
+		item = new_item(nhom, hang_hoa, [(self.ncc, cu, 1)], tbyt_lua_chon="Có").insert().name
+		frappe.db.set_value("Item Supplier", {"parent": item}, "supplier_part_no", moi)
+		# Dòng đầu không ghi số nên không lưu Item: nó giữ mã cũ cho tới khi dòng sau đổi mã.
+		phu_luc = self._phu_luc(
+			self._dong("", so="", ma_san_pham=moi), self._dong("", ma_san_pham=moi), self._dong("LA")
+		)
+
+		self.assertEqual(ghep(phu_luc.name), {"da_ghep": 2, "can_xu_ly": 1, "con_lai": 0, "tong": 3})
+
+		self.assertFalse(frappe.db.exists("Item", item))
+		dong = self._dong_sau(phu_luc)
+		self.assertNotEqual(dong[1].mat_hang, item)
+		self.assertEqual(dong[0].mat_hang, dong[1].mat_hang)
+		self.assertTrue(frappe.db.exists("Item", dong[0].mat_hang))
+
+	def test_ghep_theo_me(self):
+		self._item("A")
+		phu_luc = self._phu_luc(self._dong("LA"), self._dong("LA2"), self._dong("A"))
+		with patch.object(nhap_phu_luc, "DONG_MOT_ME", 2):
+			self.assertEqual(ghep(phu_luc.name), {"da_ghep": 0, "can_xu_ly": 2, "con_lai": 1, "tong": 3})
+			self.assertEqual(
+				ghep(phu_luc.name, tiep_tuc=1), {"da_ghep": 1, "can_xu_ly": 2, "con_lai": 0, "tong": 3}
+			)
+			# Lượt mới thử lại các dòng "Cần xử lý", cũng theo mẻ, và vẫn đi tới hết.
+			self._item("LA")
+			self._item("LA2")
+			self.assertEqual(ghep(phu_luc.name)["con_lai"], 0)
+		self.assertEqual([d.ket_qua for d in self._dong_sau(phu_luc)], [DA_GHEP] * 3)
+
+	def test_khong_them_dong_tay(self):
+		phu_luc = frappe.get_doc(
+			{"doctype": "TBYT Supplier Catalogue", "supplier": self.ncc, "tep": self._tep([])}
+		)
+		phu_luc.append("dong", {"ma_san_pham": "X"})
+		with self.assertRaises(frappe.ValidationError):
+			phu_luc.insert()
+
+	def test_nhan_ban_khong_mang_theo_dong(self):
+		phu_luc = self._phu_luc(self._dong("LA"))
+		ghep(phu_luc.name)
+		ban_sao = frappe.copy_doc(
+			frappe.get_doc("TBYT Supplier Catalogue", phu_luc.name), ignore_no_copy=False
+		)
+		self.assertFalse(ban_sao.dong)
+
+	def test_so_bi_thu_hoi(self):
+		so = make_authorization(so_luu_hanh=self.so, phan_loai="B", trang_thai=AUTH_STATUS_REVOKED).name
+		moi, co_san = self._item("A"), self._item("B", so_luu_hanh=so)
+		phu_luc = self._phu_luc(self._dong("A"), self._dong("B"))
+
+		self.assertEqual(ghep(phu_luc.name)["da_ghep"], 2)
+
+		self.assertEqual(self._item_db(moi, "so_luu_hanh"), so)
+		self.assertEqual(self._item_db(co_san, "so_luu_hanh"), so)
+		for dong in self._dong_sau(phu_luc):
+			self.assertIn(frappe._(AUTH_STATUS_REVOKED), dong.ghi_chu)
+
+	def test_o_chua_nhieu_so(self):
+		item = self._item("A")
+		cac_o = [
+			f"{self.so}; 2{self.so}",
+			f"{self.so}, 2{self.so}",
+			f"{self.so}\n2{self.so}",
+			f"{self.so} 2{self.so}",
+		]
+		phu_luc = self._phu_luc(*[self._dong("A", so=o) for o in cac_o])
+
+		self.assertEqual(ghep(phu_luc.name)["can_xu_ly"], 4)
+
+		self.assertFalse(self._item_db(item, "so_luu_hanh"))
+		self.assertEqual(frappe.db.count(SO_LUU_HANH, {"so_luu_hanh": ("like", f"%{self.so}%")}), 0)
+
+	def test_co_quyen_phu_luc_nhung_khong_co_quyen_mat_hang(self):
+		item = self._item("A")
+		phu_luc = self._phu_luc(self._dong("A"))
+		nguoi = tao_nguoi("_test_pl_he_thong@example.com", "System Manager")
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(nguoi)
+
+		self.assertEqual(ghep(phu_luc.name)["can_xu_ly"], 1)
+
+		frappe.set_user("Administrator")
+		self.assertFalse(self._item_db(item, "so_luu_hanh"))
+		self.assertEqual(self._so_ban_ghi(), 0)
+		self.assertIn("do not have permission", self._dong_sau(phu_luc)[0].ghi_chu)
+
+	def test_dinh_tep_rieng_cua_nguoi_khac(self):
+		"""Móc đính kèm của Frappe chép tệp cho người lưu, nên phải chặn trước đó."""
+		url = self._tep([self._dong("A")])
+		nguoi = tao_nguoi("_test_pl_quan_ly@example.com", "Item Manager")
+		self.addCleanup(frappe.set_user, "Administrator")
+		frappe.set_user(nguoi)
+		with self.assertRaises(frappe.PermissionError):
+			phu_luc = frappe.get_doc(
+				{"doctype": "TBYT Supplier Catalogue", "supplier": self.ncc, "tep": url}
+			).insert()
 			ghep(phu_luc.name)

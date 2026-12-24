@@ -6,6 +6,7 @@ Tệp do nhà cung cấp gửi là dữ liệu không tin cậy: chỉ đọc gi
 Số lưu hành gắn vào mặt hàng bằng cách lưu Item, để luật trạng thái (`trang_thai.py`) tự chạy.
 """
 
+import re
 import unicodedata
 import zipfile
 from datetime import date
@@ -14,11 +15,13 @@ from io import BytesIO
 
 import frappe
 from frappe import _
-from frappe.utils import cstr, escape_html, strip_html_tags
+from frappe.utils import cint, cstr, escape_html, strip_html_tags
 from openpyxl import load_workbook
 
 from miyano_erp.tbyt.constants import (
+	AUTH_STATUS_EXPIRED,
 	AUTH_STATUS_PENDING,
+	AUTH_STATUS_REVOKED,
 	TT_CHO_NCC,
 	TT_CHO_TRA,
 	TT_DU_DIEU_KIEN,
@@ -46,8 +49,12 @@ COT = (
 	("chu_so_huu_so", "chủ sở hữu số", "Chủ sở hữu số lưu hành"),
 )
 
-# Mỗi dòng ghép là một lần lưu Item trong cùng một yêu cầu web, nên không nhận tệp quá dài.
 DONG_TOI_DA = 1000
+# Mỗi dòng ghép là một lần lưu Item: một yêu cầu web chỉ xét một mẻ, để không quá thời gian chờ.
+DONG_MOT_ME = 200
+# Dấu ngăn hoặc từ hai ký hiệu loại số trở lên trong một ô là ô ghi nhiều số.
+NGAN_NHIEU_SO = re.compile(r"[;,\r\n]")
+KY_HIEU_SO = re.compile(r"PCB[AB]|[ĐD]KLH|GPNK")
 # Chặn tệp nén phình to, và vùng định dạng kéo tới cuối trang tính.
 BYTE_GIAI_NEN_TOI_DA = 50 * 1024 * 1024
 DONG_QUET_TOI_DA = 20000
@@ -139,8 +146,8 @@ def _chuoi(o) -> str:
 	return str(gia_tri).strip()
 
 
-def _noi_dung_tep(url: str) -> bytes:
-	"""Nội dung tệp đã tải lên, chỉ khi người đang chạy được đọc nó."""
+def tep_doc_duoc(url: str):
+	"""Bản ghi File mang `url` mà người đang chạy được đọc; không có thì ném lỗi."""
 	cac_tep = []
 	if url.startswith(("/files/", "/private/files/")):
 		cac_tep = frappe.get_all("File", {"file_url": url}, pluck="name")
@@ -149,44 +156,65 @@ def _noi_dung_tep(url: str) -> bytes:
 	for ten in cac_tep:
 		tep = frappe.get_doc("File", ten)
 		if tep.has_permission("read"):
-			noi_dung = tep.get_content()
-			return noi_dung.encode() if isinstance(noi_dung, str) else noi_dung
+			return tep
 	frappe.throw(_("You do not have permission to read this file."), frappe.PermissionError)
+
+
+def _noi_dung_tep(url: str) -> bytes:
+	noi_dung = tep_doc_duoc(url).get_content()
+	return noi_dung.encode() if isinstance(noi_dung, str) else noi_dung
 
 
 # --- Ghép vào mặt hàng ---
 
 
 @frappe.whitelist(methods=["POST"])
-def ghep(catalogue: str) -> dict:
-	"""Ghép từng dòng của phụ lục vào mặt hàng, trả `{"da_ghep": n, "can_xu_ly": n}`.
+def ghep(catalogue: str, tiep_tuc: int = 0) -> dict:
+	"""Ghép một mẻ dòng của phụ lục vào mặt hàng; trả `da_ghep`, `can_xu_ly`, `con_lai`, `tong`.
 
-	Lần đầu đọc các dòng từ tệp. Chạy lại chỉ xét các dòng chưa "Đã ghép", chưa "Đã xử lý".
+	Lần đầu đọc các dòng từ tệp. `tiep_tuc=0` mở một lượt mới: các dòng "Cần xử lý" thành chưa xét.
+	Nơi gọi gọi tiếp với `tiep_tuc=1` tới khi `con_lai` bằng 0; mỗi lần xét tối đa `DONG_MOT_ME` dòng.
+	Dòng "Đã ghép", "Đã xử lý" không xét lại.
 	"""
 	doc = frappe.get_doc(PHU_LUC, catalogue, for_update=True)
 	doc.check_permission("write")
 	if not doc.dong:
 		for dong in doc_file(_noi_dung_tep(doc.tep)):
 			doc.append("dong", dong)
+	if not cint(tiep_tuc):
+		for dong in doc.dong:
+			if dong.ket_qua == CAN_XU_LY:
+				dong.ket_qua = dong.ghi_chu = None
 
-	for dong in doc.dong:
-		if dong.ket_qua not in (DA_GHEP, DA_XU_LY):
-			_ghep_dong(dong, doc.supplier)
+	chua_xet = [dong for dong in doc.dong if dong.ket_qua not in (DA_GHEP, CAN_XU_LY, DA_XU_LY)]
+	for dong in chua_xet[:DONG_MOT_ME]:
+		_ghep_dong(dong, doc)
+	doc.flags.tu_tep = True
 	doc.save()
 
 	dem = [dong.ket_qua for dong in doc.dong]
-	return {"da_ghep": dem.count(DA_GHEP), "can_xu_ly": dem.count(CAN_XU_LY)}
+	return {
+		"da_ghep": dem.count(DA_GHEP),
+		"can_xu_ly": dem.count(CAN_XU_LY),
+		"con_lai": len(chua_xet[DONG_MOT_ME:]),
+		"tong": len(dem),
+	}
 
 
-def _ghep_dong(dong, supplier: str) -> None:
+def _ghep_dong(dong, phu_luc) -> None:
 	"""Ghép một dòng. Lỗi của dòng nào chỉ hoàn tác và ghi vào dòng đó."""
 	so_thong_bao = len(frappe.local.message_log)
 	dong.mat_hang = None
 	frappe.db.savepoint(DIEM_LUU)
 	try:
-		dong.mat_hang = _tim_mat_hang(cstr(dong.ma_san_pham).strip(), supplier)
-		dong.ghi_chu = _gan_so(dong, supplier)
+		ma_cu = dong.mat_hang = _tim_mat_hang(cstr(dong.ma_san_pham).strip(), phu_luc.supplier)
+		ma_moi, dong.ghi_chu = _gan_so(dong, phu_luc.supplier)
 		dong.ket_qua = DA_GHEP
+		if ma_moi != ma_cu:
+			# Lưu mặt hàng có thể đổi mã nó theo quy tắc sinh mã: các dòng đang giữ mã cũ đi theo.
+			for khac in phu_luc.dong:
+				if khac.mat_hang == ma_cu:
+					khac.mat_hang = ma_moi
 	except frappe.QueryDeadlockError:
 		raise
 	except (frappe.ValidationError, frappe.PermissionError, frappe.DuplicateEntryError) as loi:
@@ -196,7 +224,12 @@ def _ghep_dong(dong, supplier: str) -> None:
 			# MariaDB đã huỷ cả giao dịch (khoá bị từ chối), savepoint mất theo: cả lượt hỏng.
 			raise loi
 		dong.ket_qua = CAN_XU_LY
-		dong.ghi_chu = unescape(strip_html_tags(str(loi))) or type(loi).__name__
+		if isinstance(loi, frappe.PermissionError):
+			dong.ghi_chu = _(
+				"You do not have permission to change the item or the marketing authorization number of this row."
+			)
+		else:
+			dong.ghi_chu = unescape(strip_html_tags(str(loi))) or type(loi).__name__
 	finally:
 		# Cảnh báo, hộp lỗi của từng lần lưu không bật lên; lý do đã nằm ở dòng.
 		del frappe.local.message_log[so_thong_bao:]
@@ -223,8 +256,8 @@ def _tim_mat_hang(ma: str, supplier: str) -> str:
 	return mat_hang[0]
 
 
-def _gan_so(dong, supplier: str) -> str | None:
-	"""Gắn số của dòng vào mặt hàng đã ghép; trả ghi chú cho dòng."""
+def _gan_so(dong, supplier: str) -> tuple[str, str | None]:
+	"""Gắn số của dòng vào mặt hàng đã ghép; trả mã mặt hàng sau khi lưu và ghi chú cho dòng."""
 	item = frappe.get_doc("Item", dong.mat_hang)
 	if item.get("tbyt_trang_thai") not in TRANG_THAI_TBYT:
 		frappe.throw(
@@ -235,22 +268,33 @@ def _gan_so(dong, supplier: str) -> str | None:
 
 	so = chuan_hoa_so(dong.so_luu_hanh)
 	if not any(ky_tu.isdigit() for ky_tu in so):
-		return _("The row has no marketing authorization number.")
+		return item.name, _("The row has no marketing authorization number.")
+	if NGAN_NHIEU_SO.search(cstr(dong.so_luu_hanh).strip()) or len(KY_HIEU_SO.findall(so.upper())) > 1:
+		frappe.throw(_("The cell holds several marketing authorization numbers. Keep one number per row."))
 	kiem_dinh_dang(so)
 
 	if co_so(item):
-		dang_gan = frappe.db.get_value(SO_LUU_HANH, item.so_luu_hanh, "so_luu_hanh")
+		ban_ghi = item.so_luu_hanh
+		dang_gan = frappe.db.get_value(SO_LUU_HANH, ban_ghi, "so_luu_hanh")
 		if chuan_hoa_so(dang_gan).casefold() != so.casefold():
 			frappe.throw(
 				_("Item {0} already has another marketing authorization number: {1}").format(
 					escape_html(item.name), escape_html(dang_gan)
 				)
 			)
-		return None
+	else:
+		ban_ghi = frappe.db.get_value(SO_LUU_HANH, {"so_luu_hanh": so}) or _tao_so(so, dong, supplier)
+		item.so_luu_hanh = ban_ghi
+		item.save()
+	return item.name, _ghi_chu_trang_thai_so(ban_ghi)
 
-	item.so_luu_hanh = frappe.db.get_value(SO_LUU_HANH, {"so_luu_hanh": so}) or _tao_so(so, dong, supplier)
-	item.save()
-	return None
+
+def _ghi_chu_trang_thai_so(ban_ghi: str) -> str | None:
+	"""Số đã hết hiệu lực hoặc bị thu hồi vẫn ghép, nhưng người xử lý phải thấy."""
+	so, trang_thai = frappe.db.get_value(SO_LUU_HANH, ban_ghi, ["so_luu_hanh", "trang_thai"])
+	if trang_thai not in (AUTH_STATUS_EXPIRED, AUTH_STATUS_REVOKED):
+		return None
+	return _("Marketing Authorization Number {0} has status: {1}.").format(so, _(trang_thai))
 
 
 def _tao_so(so: str, dong, supplier: str) -> str:

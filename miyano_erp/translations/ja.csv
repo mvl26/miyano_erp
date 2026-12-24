@@ -29385,3 +29385,7 @@ The row has no marketing authorization number.,行に流通番号がありませ
 Item {0} already has another marketing authorization number: {1},品目{0}には別の流通番号が設定されています：{1}
 "The row has no classification A, B, C or D.",行にクラスA・B・C・Dの記載がありません。
 No manufacturer is named {0}.,{0}という名称の製造業者がありません。
+You do not have permission to change the item or the marketing authorization number of this row.,この行の品目または流通番号を変更する権限がありません。
+The cell holds several marketing authorization numbers. Keep one number per row.,セルに複数の流通番号があります。1行につき1つの番号にしてください。
+Marketing Authorization Number {0} has status: {1}.,流通番号{0}の状態：{1}。
+Rows are read from the file and cannot be added by hand.,明細はファイルから読み込むため、手動では追加できません。
