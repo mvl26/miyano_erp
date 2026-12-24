@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Thư của Ngày chạy: đơn đang mở có mặt hàng chưa duyệt (FR-15 điểm 4), và báo khi không kích hoạt được."""
+"""Thư của Ngày chạy: đơn đang mở có mặt hàng bị chặn (FR-15 điểm 4), và báo khi không kích hoạt được."""
 
 from urllib.parse import quote
 
@@ -43,13 +43,13 @@ def _thu_danh_sach(dong: list[dict], ngay, email: str) -> tuple[str, str]:
 	lang = NGON_NGU_THU
 	user = frappe.db.get_value("User", {"email": email, "enabled": 1}, "name")
 	so_don = len({(d.loai, d.name) for d in dong})
-	tieu_de = _("[SLH-TBYT] Go-live on {0}: {1} open orders with items not yet cleared", lang=lang).format(
+	tieu_de = _("[SLH-TBYT] Go-live on {0}: {1} open orders with blocked items", lang=lang).format(
 		_ngay(ngay), so_don
 	)
 	phan = [
 		_doan(
 			_(
-				"The medical device control is now active. These open orders have items that are not cleared yet. Please get these items approved first.",
+				"The medical device control is now active. The items in these open orders cannot be bought (purchase orders) or sold (sales orders) yet. The Control Status column shows why. Please handle them first.",
 				lang=lang,
 			)
 		)
@@ -82,7 +82,7 @@ def _bang_don(dong: list[dict], ten_doi_tac: str | None) -> str:
 		(_("Item Code", lang=lang), lambda d: d.item_code),
 		(_("Item Name", lang=lang), lambda d: d.item_name),
 		(_("Item Group", lang=lang), lambda d: d.item_group),
-		(_("Control Status", lang=lang), lambda d: d.kiem_soat),
+		(_("Control Status", lang=lang), _trang_thai_va_ly_do),
 	]
 	if ten_doi_tac:
 		cot.insert(1, (ten_doi_tac, lambda d: d.doi_tac))
@@ -101,6 +101,17 @@ def _mo_duoc_bao_cao(user: str) -> bool:
 	if vai_tro and not set(vai_tro) & set(frappe.get_roles(user)):
 		return False
 	return bool(frappe.has_permission("Item", "report", user=user))
+
+
+def _trang_thai_va_ly_do(d: dict) -> str:
+	"""Trạng thái kiểm soát, kèm lý do khi mặt hàng bị chặn vì cờ tay hoặc số bị thu hồi."""
+	lang = NGON_NGU_THU
+	if d.chan.tat_den:
+		cau = _("Purchase off until {0}", lang=lang) if d.co == "mua" else _("Sales off until {0}", lang=lang)
+		return f"{d.kiem_soat}; {cau.format(_ngay(d.chan.tat_den))}"
+	if d.chan.bi_thu_hoi:
+		return f"{d.kiem_soat}; {_('Marketing authorization revoked', lang=lang)}"
+	return d.kiem_soat
 
 
 def _ten_trang_thai(trang_thai: str) -> str:
@@ -133,7 +144,7 @@ def bao_job_dem_hong(ly_do: str, chi_tiet: str) -> None:
 		+ _doan(_("Reason: {0}", lang=lang).format(strip_html(ly_do)))
 		+ _doan(
 			_(
-				"The system tries again every night. After fixing the cause, a System Manager can set the Go-live Date in TBYT Settings to today to activate it now.",
+				"The system tries again every night. After fixing the cause, a System Manager can open TBYT Settings and press the Activate Now button.",
 				lang=lang,
 			)
 		)

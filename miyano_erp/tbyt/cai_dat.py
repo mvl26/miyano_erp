@@ -96,10 +96,9 @@ def kich_hoat() -> bool:
 
 	Đã kích hoạt rồi thì không làm gì: chép cờ sang giá trị đã khai lần nữa là chép cờ đã bị tắt.
 	Không commit; hỏng ở bước nào thì người gọi rollback cả giao dịch. Riêng thư danh sách đơn hỏng thì
-	chỉ ghi Error Log. Thư nằm cùng giao dịch với `da_kich_hoat`: mỗi lần kích hoạt gửi đúng một lượt.
+	chỉ ghi Error Log, trừ xung đột với phiên khác: ném tiếp để làm lại cả lượt. Thư nằm cùng giao dịch với `da_kich_hoat`: mỗi lần kích hoạt gửi đúng một lượt.
 	"""
 	from miyano_erp.tbyt.co_mua_ban import chep_co_vao_da_khai, ghi_co_moi_mat_hang
-	from miyano_erp.tbyt.trang_thai import lam_rieng
 
 	ngay_chay, da_kich_hoat = doc_ngay_chay()
 	if da_kich_hoat or not ngay_chay or ngay_chay > getdate(today()):
@@ -111,12 +110,29 @@ def kich_hoat() -> bool:
 	# `modified` giữ nguyên để form vừa lưu còn lưu tiếp được; form cũ bị TBYTSettings.validate chặn.
 	frappe.db.set_single_value(CAI_DAT, "da_kich_hoat", 1, update_modified=False)
 	ghi_co_moi_mat_hang()
-	lam_rieng("TBYT: không gửi được danh sách đơn đang mở lúc kích hoạt", gui_danh_sach_don, today())
+	_gui_thu_kich_hoat()
 	return True
 
 
+def _gui_thu_kich_hoat() -> None:
+	"""`lam_rieng` coi chờ khoá quá giờ là lỗi thường; ở đây phải làm lại cả lượt, không thì mất thư."""
+	from miyano_erp.tbyt.trang_thai import lam_rieng
+
+	qua_gio = []
+
+	def gui():
+		try:
+			gui_danh_sach_don(today())
+		except frappe.QueryTimeoutError as loi:
+			qua_gio.append(loi)
+
+	lam_rieng("TBYT: không gửi được danh sách đơn đang mở lúc kích hoạt", gui)
+	if qua_gio:
+		raise qua_gio[0]
+
+
 def gui_danh_sach_don(ngay) -> int:
-	"""Gửi mỗi người phụ trách một thư: PO, SO đang mở có mặt hàng chưa duyệt. Trả về số thư đã xếp."""
+	"""Gửi mỗi người phụ trách một thư: PO, SO đang mở có mặt hàng đang bị chặn. Trả về số thư đã xếp."""
 	from miyano_erp.tbyt import thu_ngay_chay
 
 	return thu_ngay_chay.gui_danh_sach_don(ngay)
@@ -143,7 +159,10 @@ def tat() -> None:
 
 @frappe.whitelist()
 def anh_huong() -> dict:
-	"""Số mặt hàng, và các PO, SO đang mở, bị kiểm soát tắt nếu chạy theo dữ liệu hôm nay."""
+	"""Số mặt hàng, và các PO, SO đang mở, bị kiểm soát tắt nếu chạy theo dữ liệu hôm nay.
+
+	Có thể khác số chưa xong ở `san_sang`: xem docs/tbyt/LUU_Y_QUAN_TRONG.md, mục Bật, tắt kiểm soát.
+	"""
 	from miyano_erp.tbyt.co_mua_ban import mat_hang_bi_tat
 
 	frappe.has_permission(CAI_DAT, "write", throw=True)
@@ -260,13 +279,13 @@ def danh_sach_mat_hang(ngay=None) -> list[dict]:
 	cần bán. Nhóm (b), (c) đã xong khi Không phải TBYT, Đủ điều kiện, hoặc có cờ tay đang cho mua hay
 	bán. Cờ tay xét vào `ngay`; bỏ trống thì lấy Ngày chạy đã đặt nếu chưa tới, không thì hôm nay.
 	"""
-	from miyano_erp.tbyt.co_mua_ban import kiem_soat_cho_phep
+	from miyano_erp.tbyt.co_mua_ban import kiem_soat_chan
 
 	if not ngay:
 		ngay = max(getdate(today()), getdate(frappe.db.get_single_value(CAI_DAT, "ngay_chay") or today()))
 	ngay = getdate(ngay)
 	don_mo, phat_sinh = _nhom_a_b(ngay)
-	cho_phep = kiem_soat_cho_phep(ngay)
+	chan = kiem_soat_chan(ngay)
 	mat_hang = frappe.get_all(
 		"Item",
 		filters={"disabled": 0},
@@ -288,11 +307,11 @@ def danh_sach_mat_hang(ngay=None) -> list[dict]:
 		# Mặt hàng có từ trước tính năng này để trống ô trạng thái.
 		item.tbyt_trang_thai = item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI
 		item.nhom = _nhom(item.name, don_mo, phat_sinh)
-		item.cho_phep = cho_phep[item.name]
+		item.chan = chan[item.name]
 		if item.nhom == NHOM_DON_MO:
-			item.da_xong = all(item.cho_phep[co] for co, ma in don_mo.items() if item.name in ma)
+			item.da_xong = not any(item.chan[co] for co, ma in don_mo.items() if item.name in ma)
 		else:
-			item.da_xong = item.tbyt_trang_thai in TRANG_THAI_CHO_PHEP or any(item.cho_phep.values())
+			item.da_xong = item.tbyt_trang_thai in TRANG_THAI_CHO_PHEP or not all(item.chan.values())
 	return mat_hang
 
 
@@ -304,12 +323,14 @@ def don_cho_duyet(ngay) -> list[dict]:
 		truy_van, don, dong = _truy_van_don_mo(loai)
 		for d in _chon_don(truy_van, loai, don).select(dong.item_code).run(as_dict=True):
 			item = mat_hang.get(d.item_code)
-			if item and not item.cho_phep[co]:
+			if item and item.chan[co]:
 				d.update(
 					loai=loai,
 					item_name=item.item_name,
 					item_group=item.item_group,
 					kiem_soat=item.tbyt_trang_thai,
+					co=co,
+					chan=item.chan[co],
 				)
 				ket_qua.append(d)
 	return ket_qua

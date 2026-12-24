@@ -97,6 +97,16 @@ class TestNgayChay(FrappeTestCase):
 		self.assertEqual(self._doc(self.chi_mua, CO), (1, 0))
 		self.assertEqual(self._doc(self.chi_mua, DA_KHAI), (1, 0))
 
+	def test_luu_khong_doi_o_nao_van_kich_hoat(self):
+		"""Nút "Kích hoạt ngay" lưu form nguyên như cũ khi Ngày chạy đã là hôm nay mà job đêm hỏng."""
+		self._luu(add_days(today(), 1))
+		frappe.db.set_single_value(cai_dat.CAI_DAT, "ngay_chay", today(), update_modified=False)
+		doc = frappe.get_doc(cai_dat.CAI_DAT)
+		doc.save()
+		self.assertEqual(doc.da_kich_hoat, 1)
+		self.assertTrue(self._da_kich_hoat())
+		self.assertEqual(self._doc(self.chua_phan_loai, CO), (0, 0))
+
 	def test_kich_hoat_giu_lua_chon_da_co(self):
 		frappe.db.set_value("Item", self.chua_phan_loai, "tbyt_lua_chon", constants.CHON_KHONG)
 		self._luu(today())

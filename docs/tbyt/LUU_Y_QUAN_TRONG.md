@@ -15,6 +15,18 @@ Không phải TBYT, hoặc khi người duyệt đặt cờ tay. File này nói 
   giá trị đã khai ("Dùng để mua", "Dùng để bán"), kể cả mặt hàng đang có cờ tay. Trạng thái, lịch sử,
   cờ tay vẫn còn trong dữ liệu.
 - Khi đang kiểm soát, Ngày chạy chỉ xóa trống được, không đổi sang ngày khác.
+- Hộp xác nhận khi lưu Ngày chạy có hai con số, có thể khác nhau:
+  - "mặt hàng không mua bán được" đếm mọi mặt hàng đang dùng mà kiểm soát sẽ tắt ít nhất một cờ đang bật, tính theo
+    cờ tay còn hạn **hôm nay**;
+  - phần trăm "đã xong" chia theo nhóm. Nhóm có đơn đang mở chỉ xét chiều mà đơn cần (đơn mua cần mua, đơn bán cần bán);
+    nhóm phát sinh trong 6 tháng coi là xong khi đã duyệt hoặc có cờ tay đang cho mua hay bán. Cờ tay tính đến **Ngày chạy**,
+    và không xét ô khai có mua, có bán.
+- **Tới Ngày chạy mà chưa kích hoạt:** tác vụ đêm gặp xung đột với phiên khác thì tự thử lại, tối đa 3 lần. Vẫn hỏng thì:
+  - người nhận mặc định nhận email (chưa có thì người duyệt), nếu đã bật gửi email;
+  - xem Error Log "TBYT: tác vụ đêm kích hoạt, tính cờ mua bán bị lỗi", và Scheduled Job Log của `tac_vu_hang_dem`. Redis
+    hỏng thì không có Error Log này, xem tệp log `tbyt` của site;
+  - xử lý nguyên nhân rồi bấm **Kích hoạt ngay** trong Cài đặt TBYT, hoặc chờ đêm sau. Các đêm thường hỏng cũng báo ở
+    Error Log đó: cờ mua bán giữ như hôm trước tới lần chạy sau.
 
 ## Trước khi dùng
 

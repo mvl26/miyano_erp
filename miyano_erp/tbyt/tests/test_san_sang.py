@@ -16,7 +16,7 @@ from frappe import _
 from frappe.desk.query_report import run
 from frappe.model.db_query import DatabaseQuery
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import add_days, add_months, today
+from frappe.utils import add_days, add_months, formatdate, today
 
 from miyano_erp.access.permissions.ui_roles import _set_custom_role
 from miyano_erp.tbyt import cai_dat, co_mua_ban, constants, thu_ngay_chay
@@ -505,6 +505,51 @@ class TestThuKichHoat(NenSanSang):
 				self.assertEqual(self._thu(), {})
 				self.assertTrue([loi for loi in self._loi() if "danh sách đơn đang mở" in loi])
 				self._luu(None)
+
+	def test_ly_do_bi_chan_trong_thu(self):
+		"""Hàng đã duyệt mà bị cờ tay tắt, hay có số bị thu hồi, thì thư nói đúng lý do."""
+		han = add_days(today(), 5)
+		thu_hoi = make_authorization(so_luu_hanh=f"_TEST-SLH-LD-{self.suffix}").name
+		frappe.db.set_value(
+			"TBYT Marketing Authorization", thu_hoi, "trang_thai", constants.AUTH_STATUS_REVOKED
+		)
+		tat = self._mat_hang("TAT", constants.TT_DU_DIEU_KIEN)
+		self._co_tay(tat, han, "Tắt")
+		bi_thu_hoi = self._mat_hang("TH", constants.TT_TAM_NGUNG, so_luu_hanh=thu_hoi)
+		self._co_tay(bi_thu_hoi, han)
+		self._don("Purchase Order", [tat, bi_thu_hoi])
+		cai_dat.gui_danh_sach_don(today())
+		_tieu_de, html = self._thu()[self.chinh]
+		self.assertIn(f"Đủ điều kiện; Mua: tắt đến {formatdate(han, 'dd/MM/yyyy')}", html)
+		self.assertIn("Tạm ngưng; Số lưu hành bị thu hồi", html)
+		self.assertIn("TBYT, chờ NCC bổ sung<", html)
+		self.assertNotIn("chưa duyệt", _tieu_de + html)
+
+	def test_xep_thu_qua_gio_thi_lam_lai_ca_luot(self):
+		"""Lỗi chờ khoá quá giờ khi xếp thư: job đêm rollback rồi kích hoạt lại, thư vẫn đủ, không lặp."""
+		self._cai(ngay_chay=today())
+		goc, lan = frappe.sendmail, []
+
+		def sendmail(**thu):
+			lan.append(1)
+			if len(lan) == 1:
+				raise frappe.QueryTimeoutError("chờ khoá")
+			return goc(**thu)
+
+		frappe.db.savepoint("dau_job_dem")
+		goc_rollback = frappe.db.rollback
+
+		def rollback(*, save_point=None, **khac):
+			goc_rollback(save_point=save_point or "dau_job_dem")
+
+		with (
+			patch.object(frappe, "sendmail", side_effect=sendmail),
+			patch.object(frappe.db, "rollback", side_effect=rollback),
+		):
+			tac_vu_hang_dem()
+		self.assertTrue(self._da_kich_hoat())
+		self.assertLessEqual({self.chinh, self.du_phong}, set(self._thu()))
+		self.assertEqual(self._loi(), [])
 
 	def test_hai_bang_cat_rieng(self):
 		"""Nhiều PO không được đẩy mất SO: mỗi loại một bảng, một giới hạn, một số còn lại."""

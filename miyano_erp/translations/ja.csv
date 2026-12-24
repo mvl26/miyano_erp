@@ -29774,17 +29774,19 @@ Items with open orders: {0}% done ({1} of {2}),未完了の注文がある品目
 Items with transactions in the last 6 months: {0}% done ({1} of {2}),直近6か月に取引がある品目：{0}%完了（{2}件中{1}件）
 These two groups should be 100% done before the Go-live Date. The go-live readiness report lists the items that are left.,この2区分は運用開始日までに100%完了している必要があります。残りの品目は「運用開始日の準備状況」レポートで確認できます。
 The readiness percentages could not be calculated.,準備状況の割合を計算できませんでした。
-[SLH-TBYT] Go-live on {0}: {1} open orders with items not yet cleared,[SLH-TBYT] 運用開始日{0}：未承認の品目を含む未完了の注文{1}件
-The medical device control is now active. These open orders have items that are not cleared yet. Please get these items approved first.,医療機器の管理が有効になりました。以下の未完了の注文には未承認の品目が含まれています。これらの品目を優先して承認してください。
 Order Number,注文番号
 Open the go-live readiness report,運用開始日の準備状況レポートを開く
 [SLH-TBYT] The control could not be activated on {0},[SLH-TBYT] {0}に管理を有効化できませんでした
 The Go-live Date is {0} but the medical device control is still off. Items that are not cleared can still be bought and sold.,運用開始日は{0}ですが、医療機器の管理はまだ無効です。未承認の品目も引き続き売買できます。
-"The system tries again every night. After fixing the cause, a System Manager can set the Go-live Date in TBYT Settings to today to activate it now.",システムは毎晩再試行します。原因を解消した後、システム管理者が医療機器設定の運用開始日を今日に設定すると、すぐに有効化できます。
 Open TBYT Settings,医療機器設定を開く
 Group not selected,グループ未選択
 Serial No or Batch No,シリアル番号またはロット番号
-"The Go-live Date has come but the control is not active yet. The system tries every night. To activate it now, set the Go-live Date to today and save.",運用開始日になりましたが、管理はまだ有効になっていません。システムは毎晩再試行します。すぐに有効化するには、運用開始日を今日に設定して保存してください。
+[SLH-TBYT] Go-live on {0}: {1} open orders with blocked items,[SLH-TBYT] 運用開始日{0}：売買できない品目を含む未完了の注文{1}件
+The medical device control is now active. The items in these open orders cannot be bought (purchase orders) or sold (sales orders) yet. The Control Status column shows why. Please handle them first.,医療機器の管理が有効になりました。以下の未完了の注文の品目は、現在仕入（発注）または販売（受注）ができません。理由は「管理状態」列をご確認のうえ、優先して対応してください。
+"The system tries again every night. After fixing the cause, a System Manager can open TBYT Settings and press the Activate Now button.",システムは毎晩再試行します。原因を解消した後、システム管理者が医療機器設定を開き、「今すぐ有効化」を押してください。
+"The Go-live Date has come but the control is not active yet. The system tries every night. To activate it now, press the Activate Now button.",運用開始日になりましたが、管理はまだ有効になっていません。システムは毎晩再試行します。すぐに有効化するには「今すぐ有効化」を押してください。
+Activate Now,今すぐ有効化
+Marketing authorization revoked,流通登録番号が取り消されました
 TBYT Decision Import,医療機器分類決定の取込
 TBYT Decision Import Item,医療機器分類決定の取込明細
 File,ファイル,TBYT Decision Import

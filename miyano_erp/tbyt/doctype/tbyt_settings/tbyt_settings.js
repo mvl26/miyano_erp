@@ -39,6 +39,14 @@ function cau_san_sang(san_sang) {
 	return html;
 }
 
+// Lưu form là đường kích hoạt duy nhất. Không đổi ô nào thì Frappe không gọi máy chủ, nên phải `dirty`.
+async function kich_hoat_ngay(frm) {
+	const hom_nay = frappe.datetime.get_today();
+	if (frm.doc.ngay_chay < hom_nay) await frm.set_value("ngay_chay", hom_nay);
+	frm.dirty();
+	await frm.save();
+}
+
 frappe.ui.form.on("TBYT Settings", {
 	refresh(frm) {
 		const { ngay_chay, da_kich_hoat } = frm.doc;
@@ -46,11 +54,16 @@ frappe.ui.form.on("TBYT Settings", {
 		frm.set_intro(
 			tre
 				? __(
-						"The Go-live Date has come but the control is not active yet. The system tries every night. To activate it now, set the Go-live Date to today and save."
+						"The Go-live Date has come but the control is not active yet. The system tries every night. To activate it now, press the Activate Now button."
 				  )
 				: "",
 			"red"
 		);
+		if (tre && frm.has_perm("write")) {
+			frm.add_custom_button(__("Activate Now"), () => kich_hoat_ngay(frm)).addClass(
+				"btn-danger"
+			);
+		}
 	},
 
 	// Đặt Ngày chạy là dừng mua bán các mặt hàng chưa duyệt: nói rõ ảnh hưởng rồi mới cho lưu.
@@ -58,7 +71,8 @@ frappe.ui.form.on("TBYT Settings", {
 		const { ngay_chay, da_kich_hoat } = frm.doc;
 		if (!ngay_chay || da_kich_hoat) return;
 		const da_luu = await frappe.db.get_single_value("TBYT Settings", "ngay_chay");
-		if (da_luu === ngay_chay) return;
+		// Đã tới Ngày chạy mà chưa kích hoạt thì lần lưu nào cũng kích hoạt, dù không đổi ngày.
+		if (da_luu === ngay_chay && ngay_chay > frappe.datetime.get_today()) return;
 
 		const { message } = await frappe.call({
 			method: "miyano_erp.tbyt.cai_dat.anh_huong",

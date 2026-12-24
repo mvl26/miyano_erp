@@ -4,6 +4,7 @@
 
 from collections import defaultdict
 from collections.abc import Iterator
+from datetime import date
 from typing import NamedTuple
 
 import frappe
@@ -186,13 +187,23 @@ def mat_hang_bi_tat() -> dict[str, list[str]]:
 	return bi_tat
 
 
-def kiem_soat_cho_phep(ngay=None) -> dict[str, dict[str, bool]]:
-	"""`{mã: {"mua": bool, "ban": bool}}` vào `ngay`: trạng thái, cờ tay và số lưu hành có cho mua, bán không.
+class Chan(NamedTuple):
+	"""Vì sao kiểm soát không cho mua, hoặc bán. Cả hai trống: vì trạng thái kiểm soát."""
+
+	tat_den: date | None  # cờ tay Tắt còn hạn đến ngày này
+	bi_thu_hoi: bool
+
+
+def kiem_soat_chan(ngay=None) -> dict[str, dict[str, Chan | None]]:
+	"""`{mã: {"mua": …, "ban": …}}` vào `ngay`: None là được phép, không thì `Chan`.
 
 	Không xét người dùng khai mặt hàng có mua, có bán hay không: việc đó không do kiểm soát.
 	"""
 	return {
-		item.name: {co: bool(moi[khai_bao.truong]) for co, khai_bao in CAC_CO.items()}
+		item.name: {
+			co: None if moi[khai_bao.truong] else Chan(item.tat_den.get(co), item.bi_thu_hoi)
+			for co, khai_bao in CAC_CO.items()
+		}
 		for item, moi in _tinh_nhieu(bo_qua_da_khai=True, ngay=ngay)
 	}
 
@@ -230,7 +241,8 @@ def _tinh_nhieu(
 	"""(mặt hàng, cờ phải có vào `ngay`) của mọi mặt hàng, hoặc của `ten` và khoá mọi dòng đã đọc.
 
 	Cùng luật `_xet` với `duoc_phep`, chỉ khác là đọc dữ liệu một lần cho cả loạt. `ngay` mặc định hôm
-	nay; `bo_qua_da_khai` coi mọi mặt hàng như được khai có mua, có bán.
+	nay; `bo_qua_da_khai` coi mọi mặt hàng như được khai có mua, có bán. Mặt hàng có thêm `bi_thu_hoi`
+	và `tat_den` (`{"mua" | "ban": hạn của cờ tay Tắt}`).
 	"""
 	khoa = ten is not None
 	if khoa:
@@ -259,7 +271,9 @@ def _tinh_nhieu(
 
 	for item in mat_hang:
 		moi = {}
-		for khai_bao in CAC_CO.values():
+		item.bi_thu_hoi = item.so_luu_hanh in thu_hoi
+		item.tat_den = {}
+		for co, khai_bao in CAC_CO.items():
 			if da_khai_theo_co:
 				item[khai_bao.da_khai] = item[khai_bao.truong]
 			elif bo_qua_da_khai:
@@ -267,7 +281,9 @@ def _tinh_nhieu(
 			dong = co_tay.get((item.name, khai_bao.luu))
 			if dong and not _con_hieu_luc(dong, ngay):
 				dong = None
-			moi[khai_bao.truong] = cint(_xet(item, khai_bao, dong, item.so_luu_hanh in thu_hoi))
+			if dong and dong.hanh_dong == TAT:
+				item.tat_den[co] = dong.ngay_het_han
+			moi[khai_bao.truong] = cint(_xet(item, khai_bao, dong, item.bi_thu_hoi))
 		yield item, moi
 
 
