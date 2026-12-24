@@ -12,6 +12,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import frappe
+from frappe import _
 from frappe.desk.query_report import run
 from frappe.model.db_query import DatabaseQuery
 from frappe.tests.utils import FrappeTestCase
@@ -123,12 +124,12 @@ class NenSanSang(FrappeTestCase):
 			}
 		).db_insert()
 
-	def _co_tay(self, mat_hang, han, hanh_dong="Bật"):
+	def _co_tay(self, mat_hang, han, hanh_dong="Bật", co="mua"):
 		frappe.get_doc(
 			{
 				"doctype": "TBYT Manual Flag",
 				"mat_hang": mat_hang,
-				"co": "mua",
+				"co": co,
 				"hanh_dong": hanh_dong,
 				"ly_do": "test",
 				"ngay_het_han": han,
@@ -220,7 +221,11 @@ class TestNhomUuTien(NenSanSang):
 		don = self._don("Sales Order", [con], don=bo, dong={"amount": 100, "billed_amt": 40})
 		self._don("Sales Order", [xong], don=bo, dong={"amount": 100, "billed_amt": 100})
 		self._don("Sales Order", [xong], dong={"delivered_qty": 10, "amount": 100, "billed_amt": 0})
-		self.assertEqual([d.name for d in cai_dat.don_dang_mo([con, xong])["don_ban"]], [don])
+		# Dòng tặng không có gì để xuất hoá đơn: còn mở tới khi đơn xong.
+		tang = self._don("Sales Order", [con], don=bo, dong={"amount": 0, "billed_amt": 0})
+		self._don("Sales Order", [con], don=bo, dong={"amount": 0, "billed_amt": 0}, status="Completed")
+		cac_don = cai_dat.don_dang_mo([con, xong])["don_ban"]
+		self.assertCountEqual([d.name for d in cac_don], [don, tang])
 		self.assertEqual([self._nhom(con), self._nhom(xong)], ["a", "b"])
 
 	def test_da_xong(self):
@@ -237,7 +242,7 @@ class TestNhomUuTien(NenSanSang):
 			self._mat_hang("BO", constants.TT_CHO_NCC): False,
 		}
 		co, het, bo = list(mong_doi)[-3:]
-		self._co_tay(co, ngay, "Tắt")
+		self._co_tay(co, ngay)
 		self._co_tay(het, add_days(ngay, -1))
 		self._co_tay(bo, ngay)
 		self._co_tay(bo, None, "Bỏ")
@@ -248,6 +253,65 @@ class TestNhomUuTien(NenSanSang):
 		self._cai(ngay_chay=add_days(ngay, 1))
 		xong = {i.name: i.da_xong for i in cai_dat.danh_sach_mat_hang()}
 		self.assertFalse(xong[co])
+
+	def test_co_tay_khong_co_tac_dung(self):
+		"""Cờ Tắt trên mặt hàng chưa duyệt, cờ Bật trên số bị thu hồi không làm mặt hàng xong."""
+		thu_hoi = make_authorization(so_luu_hanh=f"_TEST-SLH-TH-{self.suffix}").name
+		frappe.db.set_value(
+			"TBYT Marketing Authorization", thu_hoi, "trang_thai", constants.AUTH_STATUS_REVOKED
+		)
+		tat = self._mat_hang("TAT", constants.TT_CHO_NCC)
+		self._co_tay(tat, add_days(today(), 5), "Tắt")
+		bi_thu_hoi = self._mat_hang("TH", constants.TT_TAM_NGUNG, so_luu_hanh=thu_hoi)
+		self._co_tay(bi_thu_hoi, add_days(today(), 5))
+		xong = {i.name: i.da_xong for i in cai_dat.danh_sach_mat_hang()}
+		self.assertFalse(xong[tat])
+		self.assertFalse(xong[bi_thu_hoi])
+
+	def test_nhom_a_xet_theo_chieu_cua_don(self):
+		"""Nhóm (a) xong khi cờ mà đơn đang mở cần không bị tắt, nên khớp với `anh_huong`."""
+		han = add_days(today(), 5)
+		truoc = cai_dat.anh_huong()
+		cac = {}
+		for ma, trang_thai, co, hanh_dong, cac_don in (
+			("MUA-PO", constants.TT_CHO_NCC, "mua", "Bật", ["Purchase Order"]),
+			("MUA-SO", constants.TT_CHO_NCC, "mua", "Bật", ["Sales Order"]),
+			("BAN-SO", constants.TT_CHO_NCC, "ban", "Bật", ["Sales Order"]),
+			("MUA-CA2", constants.TT_CHO_NCC, "mua", "Bật", ["Purchase Order", "Sales Order"]),
+			("TAT-PO", constants.TT_DU_DIEU_KIEN, "mua", "Tắt", ["Purchase Order"]),
+			("TAT-SO", constants.TT_DU_DIEU_KIEN, "mua", "Tắt", ["Sales Order"]),
+		):
+			cac[ma] = self._mat_hang(ma, trang_thai, is_purchase_item=1, is_sales_item=1)
+			self._co_tay(cac[ma], han, hanh_dong, {"mua": "mua", "ban": "bán"}[co])
+			for loai in cac_don:
+				self._don(loai, [cac[ma]])
+		xong = {i.name: i.da_xong for i in cai_dat.danh_sach_mat_hang()}
+		self.assertEqual(
+			{ma: xong[ten] for ma, ten in cac.items()},
+			{
+				"MUA-PO": True,
+				"MUA-SO": False,
+				"BAN-SO": True,
+				"MUA-CA2": False,
+				"TAT-PO": False,
+				"TAT-SO": True,
+			},
+		)
+		# Đơn mà `anh_huong` đếm đúng là đơn của các mặt hàng chưa xong.
+		sau = cai_dat.anh_huong()
+		moi = sum(len(sau[k]) - len(truoc[k]) for k in ("don_mua", "don_ban"))
+		self.assertEqual(moi, 3)
+		cua_bai = [
+			(d.loai, d.item_code) for d in cai_dat.don_cho_duyet(today()) if self.suffix in d.item_code
+		]
+		self.assertCountEqual(
+			cua_bai,
+			[
+				("Purchase Order", cac["TAT-PO"]),
+				("Sales Order", cac["MUA-SO"]),
+				("Sales Order", cac["MUA-CA2"]),
+			],
+		)
 
 	def test_san_sang(self):
 		truoc = cai_dat.san_sang(today())
@@ -317,8 +381,21 @@ class TestBaoCao(NenSanSang):
 			if giao_dich:
 				self._giao_dich_kho(cac[ma], "2020-01-01")
 		self.assertCountEqual(
-			[ma for _phan, ma in self._dong(phan="serial_lo")], [cac["VT"], cac["TB"], cac["TRONG"]]
+			[ma for _p, ma in self._dong(phan="serial_lo")], [cac["VT"], cac["TB"], cac["TRONG"]]
 		)
+
+	def test_chua_chon_nhom_kiem_tra(self):
+		cac = {}
+		for ma, serial in (("KHONG", 0), ("SERIAL", 1)):
+			cac[ma] = self._mat_hang(
+				ma, constants.TT_CHO_NCC, is_stock_item=1, tbyt_nhom_nhap_hang=None, has_serial_no=serial
+			)
+			self._giao_dich_kho(cac[ma])
+		dong = {d["mat_hang"]: d for d in run(BAO_CAO, filters={"phan": "serial_lo"})["result"]}
+		for ten in cac.values():
+			self.assertEqual(dong[ten]["nhom_kiem_tra"], _("Group not selected"))
+		self.assertEqual(dong[cac["KHONG"]]["can_bat"], _("Serial No or Batch No"))
+		self.assertEqual(dong[cac["SERIAL"]]["can_bat"], _("Batch No"))
 
 	def test_vai_tro(self):
 		"""Từng vai trò được cấp mở được báo cáo có đủ dữ liệu; vai trò khác thì không."""
@@ -352,7 +429,7 @@ class TestBaoCao(NenSanSang):
 		frappe.get_doc(
 			{"doctype": "User Permission", "user": nguoi, "allow": "Item Group", "for_value": self.nhom_1}
 		).insert(ignore_permissions=True)
-		self.assertIn(ngoai, [ma for _phan, ma in self._dong()])
+		self.assertIn(ngoai, [ma for _p, ma in self._dong()])
 		frappe.set_user(nguoi)
 		ket_qua = run(BAO_CAO)
 		self.assertEqual([d["mat_hang"] for d in ket_qua["result"]], [self.a, self.b, self.c])
@@ -429,10 +506,46 @@ class TestThuKichHoat(NenSanSang):
 				self.assertTrue([loi for loi in self._loi() if "danh sách đơn đang mở" in loi])
 				self._luu(None)
 
-	def test_bang_dai_bi_cat(self):
+	def test_hai_bang_cat_rieng(self):
+		"""Nhiều PO không được đẩy mất SO: mỗi loại một bảng, một giới hạn, một số còn lại."""
+		self._don("Purchase Order", [self.cho])
+		for _i in range(3):
+			self._don("Sales Order", [self.khac])
 		with patch.object(thu_ngay_chay, "SO_DONG_TOI_DA", 1):
 			cai_dat.gui_danh_sach_don(today())
-		self.assertIn("dòng nữa không liệt kê", self._thu()[self.chinh][1])
+		html = self._thu()[self.chinh][1]
+		mua, ban = html.split("Đơn bán hàng")
+		self.assertIn("Đơn mua hàng", mua)
+		self.assertIn("Còn 1 dòng nữa", mua)
+		self.assertIn("Còn 3 dòng nữa", ban)
+		# Mỗi dòng bảng có mã hai lần: mã và tên mặt hàng.
+		self.assertEqual((html.count(self.cho), html.count(self.khac)), (2, 2))
+
+	def test_ten_doi_tac_theo_quyen_nguoi_nhan(self):
+		"""Tên NCC, tên khách chỉ có trong thư của người đọc được Supplier, Customer."""
+		for vai_tro, thay_ncc, thay_khach in (
+			([], False, False),
+			(["Purchase User"], True, False),
+			(["Sales User"], False, True),
+		):
+			with self.subTest(vai_tro):
+				tao_nguoi(self.chinh, *vai_tro)
+				for doctype, thay in (("Supplier", thay_ncc), ("Customer", thay_khach)):
+					self.assertEqual(bool(frappe.has_permission(doctype, "read", user=self.chinh)), thay)
+				self.thu_cu = set(frappe.get_all("Email Queue", pluck="name"))
+				cai_dat.gui_danh_sach_don(today())
+				mua, ban = self._thu()[self.chinh][1].split("Đơn bán hàng")
+				self.assertEqual("Đối tác" in mua, thay_ncc)
+				self.assertEqual("Nhà cung cấp" in mua, thay_ncc)
+				self.assertEqual("Đối tác" in ban, thay_khach)
+				self.assertEqual("Khách hàng" in ban, thay_khach)
+
+	def test_link_bao_cao_theo_quyen_nguoi_nhan(self):
+		tao_nguoi(self.du_phong, "Item Manager")
+		cai_dat.gui_danh_sach_don(today())
+		thu = self._thu()
+		self.assertIn("query-report", thu[self.du_phong][1])
+		self.assertNotIn("query-report", thu[self.chinh][1])
 
 
 class TestKichHoatHong(NenSanSang):
@@ -550,6 +663,11 @@ class TestKichHoatHong(NenSanSang):
 					(xoa,) = self._viec("xoa_file_cu")
 					self.assertFalse(xoa.kwargs["enqueue_after_commit"])
 					self.assertEqual(len(self._viec("bao_job_dem_hong")), 1)
+
+	def test_redis_hong_khong_che_loi_goc(self):
+		self._cai(ngay_chay=today())
+		self.enqueue.side_effect = ConnectionError("redis")
+		self.assertEqual(self._chay_xung_dot("kich_hoat", [RuntimeError("gốc")]), 0)
 
 	def test_loi_khac_khong_chay_lai(self):
 		self._cai(ngay_chay=today())

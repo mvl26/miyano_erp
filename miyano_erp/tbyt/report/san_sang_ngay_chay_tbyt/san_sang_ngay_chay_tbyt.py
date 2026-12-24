@@ -19,7 +19,6 @@ from miyano_erp.tbyt.cai_dat import (
 	thieu_serial_lo,
 	tong_hop,
 )
-from miyano_erp.tbyt.nhap_hang import nhom as nhom_kiem_tra
 from miyano_erp.tbyt.quyen_bao_cao import bo_link_khong_doc_duoc, trong_pham_vi
 
 SERIAL_LO = "serial_lo"
@@ -72,15 +71,26 @@ def get_data(mat_hang: list[dict], thieu: list[dict], phan: str | None = None) -
 	]
 	if phan in (None, "", SERIAL_LO):
 		for item in thieu:
-			nhom = nhom_kiem_tra(item)
 			rows.append(
 				{
 					**_dong(item, nhan[SERIAL_LO]),
-					"nhom_kiem_tra": _(nhom),
-					"can_bat": _("Serial No") if co_can_bat(item) == "has_serial_no" else _("Batch No"),
+					"nhom_kiem_tra": _ten_nhom_kiem_tra(item),
+					"can_bat": _ten_can_bat(item),
 				}
 			)
 	return rows
+
+
+def _ten_nhom_kiem_tra(item: dict) -> str:
+	nhom = item.tbyt_nhom_nhap_hang
+	return _(nhom) if nhom else _("Group not selected")
+
+
+def _ten_can_bat(item: dict) -> str:
+	"""Chưa chọn nhóm thì chưa biết cần serial hay lô, trừ khi đã bật serial: phiếu nhập đòi thêm lô."""
+	if not item.tbyt_nhom_nhap_hang and not item.has_serial_no:
+		return _("Serial No or Batch No")
+	return _("Serial No") if co_can_bat(item) == "has_serial_no" else _("Batch No")
 
 
 def _dong(item: dict, phan: str) -> dict:

@@ -40,6 +40,19 @@ function cau_san_sang(san_sang) {
 }
 
 frappe.ui.form.on("TBYT Settings", {
+	refresh(frm) {
+		const { ngay_chay, da_kich_hoat } = frm.doc;
+		const tre = ngay_chay && !da_kich_hoat && ngay_chay <= frappe.datetime.get_today();
+		frm.set_intro(
+			tre
+				? __(
+						"The Go-live Date has come but the control is not active yet. The system tries every night. To activate it now, set the Go-live Date to today and save."
+				  )
+				: "",
+			"red"
+		);
+	},
+
 	// Đặt Ngày chạy là dừng mua bán các mặt hàng chưa duyệt: nói rõ ảnh hưởng rồi mới cho lưu.
 	async before_save(frm) {
 		const { ngay_chay, da_kich_hoat } = frm.doc;

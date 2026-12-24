@@ -117,14 +117,19 @@ def tac_vu_hang_dem() -> None:
 				continue
 			# Scheduler sẽ rollback: việc phải xếp ngay, chờ commit là mất.
 			_xep_viec_xoa_ho_so_cu(sau_commit=False)
-			frappe.enqueue(
-				"miyano_erp.tbyt.thu_ngay_chay.bao_job_dem_hong",
-				queue="short",
-				ly_do=str(loi),
-				chi_tiet=frappe.get_traceback(),
-			)
+			_xep_viec_bao_hong(str(loi), frappe.get_traceback())
 			raise
 	_xep_viec_xoa_ho_so_cu()
+
+
+def _xep_viec_bao_hong(ly_do: str, chi_tiet: str) -> None:
+	try:
+		frappe.enqueue(
+			"miyano_erp.tbyt.thu_ngay_chay.bao_job_dem_hong", queue="short", ly_do=ly_do, chi_tiet=chi_tiet
+		)
+	except Exception:
+		# Không che lỗi gốc sắp được ném. Error Log sẽ mất theo rollback nên ghi ra tệp log.
+		frappe.logger("tbyt").exception("TBYT: không xếp được việc báo tác vụ đêm hỏng")
 
 
 def _xep_viec_xoa_ho_so_cu(sau_commit: bool = True) -> None:
@@ -181,6 +186,17 @@ def mat_hang_bi_tat() -> dict[str, list[str]]:
 	return bi_tat
 
 
+def kiem_soat_cho_phep(ngay=None) -> dict[str, dict[str, bool]]:
+	"""`{mã: {"mua": bool, "ban": bool}}` vào `ngay`: trạng thái, cờ tay và số lưu hành có cho mua, bán không.
+
+	Không xét người dùng khai mặt hàng có mua, có bán hay không: việc đó không do kiểm soát.
+	"""
+	return {
+		item.name: {co: bool(moi[khai_bao.truong]) for co, khai_bao in CAC_CO.items()}
+		for item, moi in _tinh_nhieu(bo_qua_da_khai=True, ngay=ngay)
+	}
+
+
 def khoa_so_cua(mat_hang: list[str] | None = None) -> dict[str, str]:
 	"""Khoá các bản ghi số lưu hành của `mat_hang` (trống: mọi mặt hàng), trả {bản ghi số: trạng thái}.
 
@@ -209,11 +225,12 @@ def khoa_so_cua(mat_hang: list[str] | None = None) -> dict[str, str]:
 
 
 def _tinh_nhieu(
-	ten: list[str] | None = None, *, da_khai_theo_co: bool = False
+	ten: list[str] | None = None, *, da_khai_theo_co: bool = False, bo_qua_da_khai: bool = False, ngay=None
 ) -> Iterator[tuple[frappe._dict, dict]]:
-	"""(mặt hàng, cờ phải có hôm nay) của mọi mặt hàng, hoặc của `ten` và khoá mọi dòng đã đọc.
+	"""(mặt hàng, cờ phải có vào `ngay`) của mọi mặt hàng, hoặc của `ten` và khoá mọi dòng đã đọc.
 
-	Cùng luật `_xet` với `duoc_phep`, chỉ khác là đọc dữ liệu một lần cho cả loạt.
+	Cùng luật `_xet` với `duoc_phep`, chỉ khác là đọc dữ liệu một lần cho cả loạt. `ngay` mặc định hôm
+	nay; `bo_qua_da_khai` coi mọi mặt hàng như được khai có mua, có bán.
 	"""
 	khoa = ten is not None
 	if khoa:
@@ -245,8 +262,10 @@ def _tinh_nhieu(
 		for khai_bao in CAC_CO.values():
 			if da_khai_theo_co:
 				item[khai_bao.da_khai] = item[khai_bao.truong]
+			elif bo_qua_da_khai:
+				item[khai_bao.da_khai] = 1
 			dong = co_tay.get((item.name, khai_bao.luu))
-			if dong and not _con_hieu_luc(dong):
+			if dong and not _con_hieu_luc(dong, ngay):
 				dong = None
 			moi[khai_bao.truong] = cint(_xet(item, khai_bao, dong, item.so_luu_hanh in thu_hoi))
 		yield item, moi

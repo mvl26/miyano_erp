@@ -22,6 +22,8 @@ DON_DA_XONG = ("Closed", "Completed", "Delivered", "Cancelled")
 NHOM_DON_MO, NHOM_PHAT_SINH, NHOM_CON_LAI = "a", "b", "c"
 CAC_NHOM_UU_TIEN = (NHOM_DON_MO, NHOM_PHAT_SINH, NHOM_CON_LAI)
 SO_THANG_PHAT_SINH = 6
+# Đơn đang mở nào cần cờ nào.
+DON_THEO_CO = {"mua": "Purchase Order", "ban": "Sales Order"}
 
 
 def dang_kiem_soat() -> bool:
@@ -180,7 +182,8 @@ def _truy_van_don_mo(loai: str, mat_hang: list[str] | None = None) -> tuple:
 	"""(truy vấn chưa chọn cột, bảng đơn, bảng dòng) của các dòng đơn đang mở; None là mọi mặt hàng.
 
 	Đang mở: đơn nháp, hoặc đơn đã duyệt chưa đóng mà dòng còn phải nhận, phải giao. SO bỏ qua phiếu
-	giao (`skip_delivery_note`) không có số đã giao: dòng còn mở khi chưa xuất hoá đơn hết.
+	giao (`skip_delivery_note`) không có số đã giao: dòng còn mở khi chưa xuất hoá đơn hết; dòng giá 0
+	không có gì để xuất hoá đơn nên còn mở tới khi đơn xong.
 	"""
 	don = frappe.qb.DocType(loai)
 	dong = frappe.qb.DocType(f"{loai} Item")
@@ -189,7 +192,7 @@ def _truy_van_don_mo(loai: str, mat_hang: list[str] | None = None) -> tuple:
 	else:
 		bo_phieu_giao = Coalesce(don.skip_delivery_note, 0)
 		con_lai = ((bo_phieu_giao == 0) & (dong.delivered_qty < dong.qty)) | (
-			(bo_phieu_giao == 1) & (dong.billed_amt < dong.amount)
+			(bo_phieu_giao == 1) & ((dong.billed_amt < dong.amount) | (Coalesce(dong.amount, 0) == 0))
 		)
 	truy_van = (
 		frappe.qb.from_(don)
@@ -246,20 +249,24 @@ def tong_hop(mat_hang: list[dict]) -> dict:
 
 def nhom_uu_tien(item_code: str) -> str:
 	"""Nhóm ưu tiên của một mặt hàng, tính đến hôm nay; luật ở `_nhom_a_b`."""
-	return _nhom(item_code, *_nhom_a_b(today(), [item_code]))
+	don_mo, phat_sinh = _nhom_a_b(today(), [item_code])
+	return _nhom(item_code, don_mo, phat_sinh)
 
 
 def danh_sach_mat_hang(ngay=None) -> list[dict]:
 	"""Mọi mặt hàng đang dùng, kèm `nhom` (a, b, c) và `da_xong`. Không kiểm quyền: người gọi lo.
 
-	Đã xong: Không phải TBYT, Đủ điều kiện, hoặc có cờ tay (Bật hay Tắt) còn hạn vào `ngay`. Bỏ trống
-	`ngay` thì lấy Ngày chạy đã đặt nếu chưa tới, không thì hôm nay.
+	Nhóm (a) đã xong khi kiểm soát không chặn chiều nào mà đơn đang mở của mặt hàng cần: PO cần mua, SO
+	cần bán. Nhóm (b), (c) đã xong khi Không phải TBYT, Đủ điều kiện, hoặc có cờ tay đang cho mua hay
+	bán. Cờ tay xét vào `ngay`; bỏ trống thì lấy Ngày chạy đã đặt nếu chưa tới, không thì hôm nay.
 	"""
+	from miyano_erp.tbyt.co_mua_ban import kiem_soat_cho_phep
+
 	if not ngay:
 		ngay = max(getdate(today()), getdate(frappe.db.get_single_value(CAI_DAT, "ngay_chay") or today()))
 	ngay = getdate(ngay)
 	don_mo, phat_sinh = _nhom_a_b(ngay)
-	co_tay = _mat_hang_co_co_tay(ngay)
+	cho_phep = kiem_soat_cho_phep(ngay)
 	mat_hang = frappe.get_all(
 		"Item",
 		filters={"disabled": 0},
@@ -281,19 +288,23 @@ def danh_sach_mat_hang(ngay=None) -> list[dict]:
 		# Mặt hàng có từ trước tính năng này để trống ô trạng thái.
 		item.tbyt_trang_thai = item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI
 		item.nhom = _nhom(item.name, don_mo, phat_sinh)
-		item.da_xong = item.tbyt_trang_thai in TRANG_THAI_CHO_PHEP or item.name in co_tay
+		item.cho_phep = cho_phep[item.name]
+		if item.nhom == NHOM_DON_MO:
+			item.da_xong = all(item.cho_phep[co] for co, ma in don_mo.items() if item.name in ma)
+		else:
+			item.da_xong = item.tbyt_trang_thai in TRANG_THAI_CHO_PHEP or any(item.cho_phep.values())
 	return mat_hang
 
 
 def don_cho_duyet(ngay) -> list[dict]:
-	"""Dòng PO, SO đang mở của mặt hàng chưa xong: đơn, đối tác và mặt hàng, không có giá."""
-	chua_xong = {item.name: item for item in danh_sach_mat_hang(ngay) if not item.da_xong}
+	"""Dòng PO có mặt hàng đang không được mua, dòng SO có mặt hàng đang không được bán; không có giá."""
+	mat_hang = {item.name: item for item in danh_sach_mat_hang(ngay)}
 	ket_qua = []
-	for loai in ("Purchase Order", "Sales Order"):
+	for co, loai in DON_THEO_CO.items():
 		truy_van, don, dong = _truy_van_don_mo(loai)
 		for d in _chon_don(truy_van, loai, don).select(dong.item_code).run(as_dict=True):
-			item = chua_xong.get(d.item_code)
-			if item:
+			item = mat_hang.get(d.item_code)
+			if item and not item.cho_phep[co]:
 				d.update(
 					loai=loai,
 					item_name=item.item_name,
@@ -328,23 +339,25 @@ def co_can_bat(item: dict) -> str:
 	return "has_serial_no" if nhom(item) == NHOM_NHAP_THIET_BI else "has_batch_no"
 
 
-def _nhom(item_code: str, don_mo: set[str], phat_sinh: set[str]) -> str:
-	if item_code in don_mo:
+def _nhom(item_code: str, don_mo: dict[str, set[str]], phat_sinh: set[str]) -> str:
+	if any(item_code in ma for ma in don_mo.values()):
 		return NHOM_DON_MO
 	return NHOM_PHAT_SINH if item_code in phat_sinh else NHOM_CON_LAI
 
 
-def _nhom_a_b(ngay, mat_hang: list[str] | None = None) -> tuple[set[str], set[str]]:
-	"""(mặt hàng có đơn đang mở, mặt hàng có phát sinh); mặt hàng ở cả hai thuộc nhóm (a).
+def _nhom_a_b(ngay, mat_hang: list[str] | None = None) -> tuple[dict[str, set[str]], set[str]]:
+	"""(`{"mua": mặt hàng có PO đang mở, "ban": có SO đang mở}`, mặt hàng có phát sinh).
+
+	Mặt hàng ở cả hai thuộc nhóm (a).
 
 	Phát sinh: có giao dịch kho chưa huỷ, hoặc PO, SO đã duyệt, trong 6 tháng tính lùi từ `ngay`. Ngày
 	chạy còn ở tương lai thì lùi từ hôm nay, để không bỏ sót các tháng đã qua.
 	"""
 	moc = add_months(min(getdate(ngay), getdate(today())), -SO_THANG_PHAT_SINH)
-	don_mo, phat_sinh = set(), _mat_hang_co_giao_dich_kho(moc, mat_hang)
-	for loai in ("Purchase Order", "Sales Order"):
+	don_mo, phat_sinh = {}, _mat_hang_co_giao_dich_kho(moc, mat_hang)
+	for co, loai in DON_THEO_CO.items():
 		truy_van, _don, dong = _truy_van_don_mo(loai, mat_hang)
-		don_mo.update(ma for (ma,) in truy_van.select(dong.item_code).distinct().run())
+		don_mo[co] = {ma for (ma,) in truy_van.select(dong.item_code).distinct().run()}
 
 		don, dong = frappe.qb.DocType(loai), frappe.qb.DocType(f"{loai} Item")
 		truy_van = (
@@ -369,16 +382,3 @@ def _mat_hang_co_giao_dich_kho(tu_ngay=None, mat_hang: list[str] | None = None) 
 	if mat_hang is not None:
 		truy_van = truy_van.where(so_kho.item_code.isin(mat_hang))
 	return {ma for (ma,) in truy_van.run()}
-
-
-def _mat_hang_co_co_tay(ngay) -> set[str]:
-	from miyano_erp.tbyt.co_mua_ban import _con_hieu_luc
-
-	moi_nhat = {}
-	for dong in frappe.get_all(
-		"TBYT Manual Flag",
-		fields=["mat_hang", "co", "hanh_dong", "ngay_het_han"],
-		order_by="creation asc",
-	):
-		moi_nhat[dong.mat_hang, dong.co] = dong
-	return {mat_hang for (mat_hang, _co), dong in moi_nhat.items() if _con_hieu_luc(dong, ngay)}
