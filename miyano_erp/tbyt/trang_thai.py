@@ -342,14 +342,22 @@ def sau_khi_luu(doc, method=None) -> None:
 
 
 def _ghi_lua_chon(doc, cac_buoc: list[Buoc]) -> None:
-	"""Lựa chọn của người tạo; người tạo cũng là người duyệt thì đó là kết luận luôn (T02)."""
+	"""Lựa chọn của người tạo; người tạo cũng là người duyệt thì đó là kết luận luôn (T02).
+
+	Khi sửa mặt hàng, nhóm, máy chủ, lý do có sẵn có thể do người duyệt đặt: chỉ ghi thứ vừa đổi.
+	"""
+	truoc = doc.get_doc_before_save()
+
+	def vua_dat(truong: str) -> str | None:
+		return cstr(doc.get(truong)).strip() or None if not truoc or _khac(truoc, doc, truong) else None
+
 	ghi_phan_loai(
 		doc.name,
 		lua_chon=lua_chon(doc),
 		ket_luan=PL_KHONG_PHAI if any(buoc.ma == "T02" for buoc in cac_buoc) else None,
-		nhom=doc.get("tbyt_nhom"),
-		may_chu=doc.get("tbyt_may_chu"),
-		ly_do=cstr(doc.get("tbyt_ly_do")).strip() or None,
+		nhom=vua_dat("tbyt_nhom"),
+		may_chu=vua_dat("tbyt_may_chu"),
+		ly_do=vua_dat("tbyt_ly_do"),
 	)
 
 

@@ -352,6 +352,31 @@ class TestDuyetPhanLoai(FrappeTestCase):
 		self.assertEqual([d.lua_chon for d in cac_lua_chon(self.item)], ["Không", "Có"])
 		self.assertEqual(ma_chuyen(self.item), ["T01", "T04"])
 
+	def test_doi_lua_chon_khong_nhan_viec_cua_nguoi_duyet(self):
+		"""Nhóm, máy chủ, lý do có sẵn trên Item có thể do người duyệt đặt: chỉ ghi thứ lần lưu này đổi."""
+		may, may_khac = tao_mat_hang().name, tao_mat_hang().name
+		frappe.db.set_value(
+			"Item",
+			self.item,
+			{"tbyt_nhom": NHOM_PHU_KIEN, "tbyt_may_chu": may, "tbyt_ly_do": "người duyệt ghi"},
+		)
+		item = frappe.get_doc("Item", self.item)
+		item.tbyt_lua_chon = "Chưa rõ"
+		item.save()
+		cuoi = cac_lua_chon(self.item)[-1]
+		self.assertEqual(
+			(cuoi.lua_chon, cuoi.nhom or None, cuoi.may_chu, cuoi.ly_do), ("Chưa rõ", None, None, None)
+		)
+
+		item.update({"tbyt_lua_chon": "Không", "tbyt_may_chu": may_khac, "tbyt_ly_do": "linh kiện"})
+		item.save()
+		cuoi = cac_lua_chon(self.item)[-1]
+		self.assertEqual(
+			(cuoi.lua_chon, cuoi.nhom or None, cuoi.may_chu, cuoi.ly_do),
+			("Không", None, may_khac, "linh kiện"),
+		)
+		self.assertEqual(frappe.db.get_value("Item", self.item, "tbyt_nhom"), NHOM_PHU_KIEN)
+
 
 class TestHaiNguoiCungPhanLoai(FrappeTestCase):
 	def test_phien_khac_vua_doi_thi_ca_lo_hong(self):
