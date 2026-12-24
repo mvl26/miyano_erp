@@ -159,8 +159,11 @@ class TestDuLieuNen(FrappeTestCase):
 
 	def test_hang_cu_nhan_chua_phan_loai(self):
 		self.assertEqual(frappe.get_meta("Item").get_field("tbyt_trang_thai").default, "Chưa phân loại")
-		# Hàng có trước khi thêm cột: giá trị mặc định của cột điền thay, không cần patch.
-		self.assertFalse(frappe.db.exists("Item", {"tbyt_trang_thai": ("is", "not set")}))
+		# Hàng có trước khi thêm cột: giá trị mặc định của cột điền thay, không cần patch. Dựng bằng
+		# dòng ghi thẳng không nêu cột đó, vì hàng tạo qua Document luôn có trạng thái.
+		ma = f"_TEST-TBYT-CU-{self.suffix}"
+		frappe.db.sql("insert into `tabItem` (name, item_code) values (%s, %s)", (ma, ma))
+		self.assertEqual(frappe.db.get_value("Item", ma, "tbyt_trang_thai"), "Chưa phân loại")
 
 	def test_nhan_ban_khong_mang_trang_thai_theo(self):
 		dat_trang_thai(self.item, constants.TT_DU_DIEU_KIEN)

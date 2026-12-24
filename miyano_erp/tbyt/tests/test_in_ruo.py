@@ -15,6 +15,10 @@ CONG_TY = "Miyano"
 LOAI_PHIEU = ("Delivery Note", "Sales Invoice")
 NHAN = "Chỉ dùng cho nghiên cứu (RUO)"
 DONG = f"<br><i>{NHAN}</i>"
+MAU_MIYANO = {
+	"Delivery Note": "Miyano - Phiếu xuất kho kiêm BBBG (V4)",
+	"Sales Invoice": "Miyano - Hoá đơn",
+}
 
 
 class TestInRuo(FrappeTestCase):
@@ -97,6 +101,16 @@ class TestInRuo(FrappeTestCase):
 					self.assertNotIn("&lt;i&gt;", html)
 					self.assertNotIn(f"{self._ten('RUO')}{NHAN}", html)  # không dính liền vào tên hàng
 			self.assertTrue(co_ten_hang, f"{doctype}: không mẫu nào in tên hàng")
+
+	def test_mau_miyano_mac_dinh_giu_the(self):
+		"""Hai mẫu đang dùng: dòng RUO xuống dòng, in nghiêng, nằm trong ô tên hàng."""
+		for doctype, mau in MAU_MIYANO.items():
+			with self.subTest(mau=mau):
+				phieu = self._phieu(doctype, self.ruo, self.thuong)
+				html = frappe.get_print(doctype, phieu.name, print_format=mau)
+				self.assertIn(f"<td>{self._ten('RUO')} {DONG}</td>", html)
+				self.assertIn(f"<td>{self._ten('THUONG')}</td>", html)
+				self.assertEqual(html.count(NHAN), 1)
 
 	def test_hang_thuong(self):
 		for doctype in LOAI_PHIEU:
