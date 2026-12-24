@@ -85,13 +85,20 @@ class HoSo:
 	nghi_thu_hoi: bool = False
 	# URL các tệp đã lưu vào hệ thống, do `luu_ho_so.luu_tep` ghi
 	tep_da_luu: set[str] = field(default_factory=set)
+	# Của `ban_truoc`, khoá là `url_chi_tiet`: trang vừa tải; {"tep", "sha256"} của trang đã lưu,
+	# do `luu_ho_so.luu_ban_truoc` ghi
+	html_ban_truoc: dict[str, str] = field(default_factory=dict)
+	ban_truoc_da_luu: dict[str, dict] = field(default_factory=dict)
+	# Trang chi tiết không lưu được làm bằng chứng
+	khong_luu_duoc_trang: bool = False
 
 
 def doc_danh_sach(html: str) -> list[DongHoSo]:
 	"""Bảng ở trang Kết quả dịch vụ công."""
 	dong = []
 	for o in _dong_bang(html, COT_KET_QUA):
-		if not _chu(o[1]) or not _chu(o[2]):
+		# Trạng thái trống cũng là trang hỏng: hiểu thành "không còn hiệu lực" là tắt mua bán oan
+		if not (_chu(o[1]) and _chu(o[2]) and _chu(o[6])):
 			raise _thieu()
 		thong_tin = o[3]
 		link = thong_tin.select_one("a[href]")

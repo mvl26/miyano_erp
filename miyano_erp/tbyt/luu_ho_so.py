@@ -31,7 +31,7 @@ from miyano_erp.tbyt.vimda.ket_noi import CONG
 from miyano_erp.tbyt.vimda.loc_trang import loc_trang
 
 if TYPE_CHECKING:
-	from miyano_erp.tbyt.vimda.doc_trang import HoSo
+	from miyano_erp.tbyt.vimda.doc_trang import DongHoSo, HoSo
 	from miyano_erp.tbyt.vimda.phu_luc import DongPhuLuc, PhuLuc
 
 SO_LUU_HANH = "TBYT Marketing Authorization"
@@ -167,6 +167,71 @@ def luu_trang(so_luu_hanh: str, ho_so: HoSo) -> str:
 	return _gan_vao_so(frappe.get_doc(SO_LUU_HANH, so_luu_hanh), ten, trang.encode())
 
 
+def luu_ban_truoc(so_luu_hanh: str, ho_so: HoSo) -> None:
+	"""Lưu trang của các bản trước vừa tải (`html_ban_truoc`), đã lọc, vào bản ghi số.
+
+	`ho_so.ban_truoc_da_luu` ghi lại bản nào có trên hệ thống, kể cả từ lần tra trước, cho `truong_ket_qua`.
+	"""
+	so = frappe.get_doc(SO_LUU_HANH, so_luu_hanh)
+	ho_so.ban_truoc_da_luu = {}
+	for ban in ho_so.ban_truoc:
+		html = ho_so.html_ban_truoc.get(ban.url_chi_tiet)
+		if html and not ban_truoc_da_luu(so_luu_hanh, ban):
+			_luu_rieng(
+				f"TBYT: không lưu được bản trước {ban.lan_cap_nhat} của {so_luu_hanh}",
+				_luu_mot_ban_truoc,
+				so,
+				ban,
+				html,
+			)
+		if da_luu := ban_truoc_da_luu(so_luu_hanh, ban):
+			ho_so.ban_truoc_da_luu[ban.url_chi_tiet] = da_luu
+
+
+def ban_truoc_da_luu(so_luu_hanh: str, ban: DongHoSo) -> dict | None:
+	"""{"tep": URL, "sha256"} của trang bản trước đã lưu cho số này, None nếu chưa có hoặc mất tệp."""
+	for tep in frappe.get_all(
+		"File",
+		{
+			"attached_to_doctype": SO_LUU_HANH,
+			"attached_to_name": so_luu_hanh,
+			# Frappe thêm đuôi vào tên khi trùng tên tệp trên đĩa
+			"file_name": ["like", _ten_ban_truoc(ban).replace("_", r"\_") + "%"],
+		},
+		pluck="name",
+		order_by="creation",
+	):
+		doc = frappe.get_doc("File", tep)
+		duong_dan = Path(doc.get_full_path())
+		if duong_dan.is_file():
+			return {"tep": doc.file_url, "sha256": hashlib.sha256(duong_dan.read_bytes()).hexdigest()}
+	return None
+
+
+def _ten_ban_truoc(ban: DongHoSo) -> str:
+	return f"VIMDA__{slugify(ban.so)[:50]}__{slugify(ban.ma_ho_so)[:50]}__ban_{ban.lan_cap_nhat:03d}"
+
+
+def _luu_mot_ban_truoc(so, ban: DongHoSo, html: str) -> None:
+	# Ghi cả lần cập nhật vào trang: nội dung không trùng với tệp nào khác, nên luôn có tệp mang tên này
+	ma = f"{ban.ma_ho_so} (bản {ban.lan_cap_nhat})"
+	trang = loc_trang(html, ban.so, ma, rut_gon_url(ban.url_chi_tiet))
+	_gan_vao_so(so, f"{_ten_ban_truoc(ban)}.html", trang.encode())
+
+
+def _mot_ban_truoc(ho_so: HoSo, ban: DongHoSo) -> dict:
+	da_luu = ho_so.ban_truoc_da_luu.get(ban.url_chi_tiet)
+	da_tai = ban.url_chi_tiet in ho_so.html_ban_truoc
+	return {
+		"lan": ban.lan_cap_nhat,
+		"ma_ho_so": ban.ma_ho_so,
+		"trang_thai": ban.trang_thai,
+		"url": rut_gon_url(ban.url_chi_tiet),
+		**(da_luu or {"tep": None, "sha256": None}),
+		"loi": None if da_luu else ("Không lưu được" if da_tai else "Không tải được"),
+	}
+
+
 def truong_ket_qua(
 	ho_so: HoSo,
 	phu_luc: PhuLuc | None = None,
@@ -177,11 +242,13 @@ def truong_ket_qua(
 
 	`dong` là dòng phụ lục khớp với mặt hàng. `du_lieu` giữ cả phụ lục cho lần tra sau so lại, và mã băm
 	mọi tệp đã tải, kể cả tệp không thành chứng từ; `da_luu` là tệp đã lưu ở lần `luu_tep` gần nhất của
-	hồ sơ này, nên gọi `luu_tep` trước. Kết luận, trường lệch và `tep` do người gọi thêm.
+	hồ sơ này, `ban_truoc` theo `luu_ban_truoc`, nên gọi hai hàm đó trước. Kết luận, trường lệch và `tep` do người gọi thêm.
 	"""
 	ct = ho_so.chi_tiet
 	du_lieu = {"so": ho_so.so, "nghi_thu_hoi": ho_so.nghi_thu_hoi}
 	if ct:
+		du_lieu["khong_luu_duoc_trang"] = ho_so.khong_luu_duoc_trang
+		du_lieu["ban_truoc"] = [_mot_ban_truoc(ho_so, ban) for ban in ho_so.ban_truoc]
 		du_lieu |= asdict(ct)
 		du_lieu["tep"] = [
 			{

@@ -45,6 +45,8 @@ TEN_KHOA = "tbyt_vimda"
 CHO_KHOA = 5  # giây
 KHOA_MOC = "tbyt_vimda_lan_cuoi"  # giờ thật lúc yêu cầu cuối xong
 TOI_DA_CHUYEN_HUONG = 3
+# Chỉ với tệp: trang trả 404 thì có thể là cổng đang hỏng
+KHONG_CON = (404, 410)
 
 
 class LoiVimda(Exception):
@@ -56,7 +58,7 @@ class DangTraVimda(LoiVimda):
 
 
 class TuChoiVimda(LoiVimda):
-	"""Địa chỉ ngoài cổng, tệp quá lớn: thử lại cũng vậy nên dừng ngay."""
+	"""Địa chỉ ngoài cổng, tệp quá lớn hoặc không còn trên cổng: thử lại cũng vậy nên dừng ngay."""
 
 
 class _BoTiep(HTTPAdapter):
@@ -161,22 +163,27 @@ class PhienVimda:
 		return self._lay(url, tham_so, doc)
 
 	def lay_tep(self, url: str) -> bytes:
-		return self._lay(url, None, _doc_than)
+		def doc(phan_hoi):
+			if phan_hoi.status_code in KHONG_CON:
+				raise TuChoiVimda(_("File is no longer on VIMDA: {0}").format(url))
+			return _doc_than(phan_hoi)
 
-	def _lay(self, url, tham_so, doc):
+		return self._lay(url, None, doc, chap_nhan=(200, *KHONG_CON))
+
+	def _lay(self, url, tham_so, doc, chap_nhan=(200,)):
 		if self._phien is None:
 			raise RuntimeError("PhienVimda chỉ dùng trong khối with")
 		url = _dia_chi_cua_cong(url)
 		for lan in range(SO_LAN_THU):
 			try:
-				return self._mot_lan(url, tham_so, doc, CHO_DAU * 2 ** (lan - 1) if lan else 0)
+				return self._mot_lan(url, tham_so, doc, chap_nhan, CHO_DAU * 2 ** (lan - 1) if lan else 0)
 			except TuChoiVimda:
 				raise
 			except (OSError, LoiVimda) as e:  # lỗi của requests là con của OSError
 				loi = e
 		raise LoiVimda(_("VIMDA request failed after {0} attempts: {1}").format(SO_LAN_THU, loi)) from loi
 
-	def _mot_lan(self, url, tham_so, doc, cho_them):
+	def _mot_lan(self, url, tham_so, doc, chap_nhan, cho_them):
 		for _chang in range(TOI_DA_CHUYEN_HUONG + 1):
 			self._cho(cho_them)
 			cho_them = 0
@@ -187,7 +194,7 @@ class PhienVimda:
 						url = _dia_chi_cua_cong(phan_hoi.headers["location"], url)
 						tham_so = None
 						continue
-					if phan_hoi.status_code != 200:
+					if phan_hoi.status_code not in chap_nhan:
 						raise LoiVimda(_("VIMDA returned status {0}").format(phan_hoi.status_code))
 					return doc(phan_hoi)
 			finally:

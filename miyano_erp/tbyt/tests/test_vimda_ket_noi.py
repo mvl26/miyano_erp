@@ -15,7 +15,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils.synchronization import filelock
 
 from miyano_erp.tbyt.vimda import ket_noi
-from miyano_erp.tbyt.vimda.ket_noi import DangTraVimda, LoiVimda, PhienVimda
+from miyano_erp.tbyt.vimda.ket_noi import DangTraVimda, LoiVimda, PhienVimda, TuChoiVimda
 
 URL = f"{ket_noi.CONG}/web/guest/van-ban-cong-bo"
 TEP = f"{ket_noi.CONG}/documents/10182/1/a.pdf?version=1.0&fileId=2"
@@ -233,6 +233,20 @@ class TestKetNoiVimda(FrappeTestCase):
 		self.kich_ban = [phan_hoi("Thiết bị".encode(), content_type="text/html; charset=khong-co")]
 		with PhienVimda() as phien:
 			self.assertEqual(phien.lay_trang(URL), "Thiết bị")
+
+	def test_404_cua_tep_khong_thu_lai_cua_trang_thi_co(self):
+		for ma in (404, 410):
+			self.kich_ban = [phan_hoi(ma=ma)] * 3
+			self.yeu_cau.clear()
+			with PhienVimda() as phien, self.assertRaises(TuChoiVimda):
+				phien.lay_tep(TEP)
+			self.assertEqual(len(self.yeu_cau), 1)
+			self.kich_ban = [phan_hoi(ma=ma) for _lan in range(3)]
+			self.yeu_cau.clear()
+			with PhienVimda() as phien, self.assertRaises(LoiVimda) as loi:
+				phien.lay_trang(URL)
+			self.assertNotIsInstance(loi.exception, TuChoiVimda)
+			self.assertEqual(len(self.yeu_cau), 3)
 
 	def test_khoa_dang_bi_giu(self):
 		with patch.object(ket_noi, "CHO_KHOA", 0.1), filelock(ket_noi.TEN_KHOA):

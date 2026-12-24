@@ -6,15 +6,18 @@ Tác vụ commit theo từng số. Ở đây `commit` và `rollback` cả giao d
 chạy theo, nên bài vẫn thấy đúng phần nào còn, phần nào mất, mà không để lại gì trên site.
 """
 
+import hashlib
 import json
 from contextlib import contextmanager
+from pathlib import Path
 from unittest.mock import patch
 
 import frappe
+import redis
 from frappe.utils import getdate, today
 from frappe.utils.synchronization import filelock
 
-from miyano_erp.tbyt import tac_vu_vimda
+from miyano_erp.tbyt import luu_ho_so, tac_vu_vimda
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_REVOKED,
 	KET_LUAN_DUYET_DUOC,
@@ -45,14 +48,19 @@ from miyano_erp.tbyt.tests.test_doi_chieu import (
 	item,
 	tao_mat_hang,
 )
+from miyano_erp.tbyt.tests.test_vimda_ket_noi import phan_hoi
 from miyano_erp.tbyt.tests.test_vimda_tra_so import MAU, PhienGia
 from miyano_erp.tbyt.tests.tien_ich import CAI_DAT, thu_tu_khoa, vao_ngay
 from miyano_erp.tbyt.vimda import ket_noi, phu_luc
 from miyano_erp.tbyt.vimda.ket_noi import LoiVimda, TuChoiVimda
+from miyano_erp.tbyt.vimda.loc_trang import DA_BO
 
 CHI, BOM, IVD = "2100277ĐKLH/BYT-TB-CT", "2602598ĐKLH/HTTB-ĐKKD", "2503740ĐKLH/HTTB-ĐKKD"
 SO_CU = "12345NK/BYT-TB-CT"
+BUNG = "2402699ĐKLH/BYT-HTTB"
 USM = "USM HEALTHCARE"
+KHONG_LAM = {"da_tra": [], "so_loi": [], "mat_hang_loi": []}
+XONG_BOM = {**KHONG_LAM, "da_tra": [BOM]}
 
 
 class PhienNhieuSo:
@@ -65,6 +73,7 @@ class PhienNhieuSo:
 		self.so_lan_mo = 0
 		self.da_hoi = []
 		self.loi_tep = {}
+		self.loi_trang = {}
 		self.tep_da_tai = []
 
 	def __enter__(self):
@@ -79,8 +88,9 @@ class PhienNhieuSo:
 		if tu_khoa and "van-ban-cong-bo" in url:
 			self.da_hoi.append(tu_khoa)
 			self.hien_tai = self.theo_so.get(tu_khoa) or PhienGia()
-		if isinstance(self.hien_tai, Exception):
-			raise self.hien_tai
+		loi = next((e for phan, e in self.loi_trang.items() if phan in url), None)
+		if loi or isinstance(self.hien_tai, Exception):
+			raise loi or self.hien_tai
 		return self.hien_tai.lay_trang(url, tham_so, kiem=kiem)
 
 	def lay_tep(self, url):
@@ -102,6 +112,11 @@ class TestTraHangMoi(NenDoiChieu):
 		trich_that = phu_luc.trich_chu
 		self._va(phu_luc, "trich_chu", lambda nd, giu_cot=True: self.chu.get(nd) or trich_that(nd, giu_cot))
 		self._gia_giao_dich()
+		self._quen_loi()
+		self.addCleanup(self._quen_loi)
+
+	def _quen_loi(self):
+		frappe.cache.delete_keys(tac_vu_vimda.KHOA_LOI)
 
 	def _va(self, doi_tuong, ten, gia):
 		va = patch.object(doi_tuong, ten, gia)
@@ -158,7 +173,7 @@ class TestTraHangMoi(NenDoiChieu):
 	def test_tra_va_vao_hang_cho(self):
 		ma = self._bom()
 		phien = self._phien_bom()
-		self.assertEqual(self._chay(phien), {"da_tra": [BOM], "loi": []})
+		self.assertEqual(self._chay(phien), XONG_BOM)
 		(kq,) = self._ket_qua(ma)
 		self.assertEqual(
 			(kq.ket_luan, kq.quyet_dinh or "", kq.trang_thai_vimda), (KL_KHOP, "", "Còn hiệu lực")
@@ -185,7 +200,7 @@ class TestTraHangMoi(NenDoiChieu):
 			frappe.db.set_value("Item", ma, "default_manufacturer_part_no", ref)
 		mau = next(p.parent.name for p in MAU.glob("*/mong_doi.json") if IVD in p.read_text())
 		phien = PhienNhieuSo(self, **{IVD: PhienGia(mau)})
-		self.assertEqual(self._chay(phien)["loi"], [])
+		self.assertEqual(self._chay(phien)["mat_hang_loi"], [])
 		self.assertEqual(phien.da_hoi, [IVD])
 		self.assertEqual(
 			[[k.ket_luan for k in self._ket_qua(ma)] for ma in (dung, sai)], [[KL_KHOP], [KL_KHONG_KHOP]]
@@ -234,7 +249,7 @@ class TestTraHangMoi(NenDoiChieu):
 		phien = self._phien_bom(**{"260002566/PCBB-HN": LoiVimda("trang thiếu bảng")})
 		tot = self._bom()
 		so_loi = frappe.db.count("Error Log")
-		self.assertEqual(self._chay(phien), {"da_tra": [BOM], "loi": ["260002566/PCBB-HN"]})
+		self.assertEqual(self._chay(phien), {**XONG_BOM, "so_loi": ["260002566/PCBB-HN"]})
 		self.assertEqual((self._ket_qua(hong), item(hong)), ([], TT_CHO_TRA))
 		self.assertIsNone(item(hong, "tbyt_ngay_tra"))
 		self.assertEqual(len(self._ket_qua(tot)), 1)
@@ -245,11 +260,12 @@ class TestTraHangMoi(NenDoiChieu):
 		ma = self._bom()
 		phien = self._phien_bom()
 		phien.loi_tep = {"BIENBAN_CAPSO": LoiVimda("hỏng")}
-		self.assertEqual(self._chay(phien)["loi"], [BOM])
+		self.assertEqual(self._chay(phien)["so_loi"], [BOM])
 		self.assertEqual((self._ket_qua(ma), item(ma, "tbyt_ngay_tra")), ([], None))
 
+		self._quen_loi()
 		phien.loi_tep = {"fileId=83799195": LoiVimda("hỏng")}
-		self.assertEqual(self._chay(phien), {"da_tra": [BOM], "loi": []})
+		self.assertEqual(self._chay(phien), XONG_BOM)
 		(kq,) = self._ket_qua(ma)
 		thieu = [t["url"] for t in json.loads(kq.du_lieu)["tep"] if not t["sha256"]]
 		self.assertEqual((kq.ket_luan, len(thieu)), (KL_KHOP, 1))
@@ -259,8 +275,137 @@ class TestTraHangMoi(NenDoiChieu):
 		ma = self._bom()
 		phien = self._phien_bom()
 		phien.loi_tep = {"BIENBAN_CAPSO": TuChoiVimda("quá lớn")}
-		self.assertEqual(self._chay(phien)["loi"], [])
+		self.assertEqual(self._chay(phien)["mat_hang_loi"], [])
 		self.assertEqual(self._ket_qua(ma)[0].can_doc_file_goc, 1)
+
+	def test_tep_khong_con_tren_cong(self):
+		"""404 thật từ `lay_tep`: tệp phụ lục mất hẳn thì đưa cho người duyệt đọc, không báo lỗi mãi."""
+		ma = self._bom()
+		phien = self._phien_bom()
+		that = phien.lay_tep
+		cong = ket_noi.PhienVimda()
+		cong._phien = object()
+
+		def lay_tep(url):
+			return cong.lay_tep(url) if "BIENBAN_CAPSO" in url else that(url)
+
+		phien.lay_tep = lay_tep
+		with patch.object(cong, "_goi", return_value=phan_hoi(ma=404)) as goi, patch.object(cong, "_cho"):
+			self.assertEqual(self._chay(phien), XONG_BOM)
+		self.assertEqual((goi.call_count, self._ket_qua(ma)[0].can_doc_file_goc), (1, 1))
+
+	def test_so_loi_de_ngay_sau(self):
+		"""TC-16: giờ sau không hỏi lại số vừa lỗi, ngày làm việc sau mới hỏi."""
+		self._bom()
+		phien = PhienNhieuSo(self, **{BOM: LoiVimda("hỏng")})
+		self.assertEqual(self._chay(phien)["so_loi"], [BOM])
+		frappe.local.cache.clear()  # tiến trình khác không có bản nhớ của tiến trình này
+		self.assertEqual(self._chay(phien, "10:00:00"), KHONG_LAM)
+		self.assertEqual((len(phien.da_hoi), phien.so_lan_mo), (1, 1))
+		self.ngay = cong_ngay_lam_viec(self.ngay, 1)
+		self.assertEqual(self._chay(phien)["so_loi"], [BOM])
+		self.assertEqual(len(phien.da_hoi), 2)
+
+	def test_mat_hang_ghi_hong_cung_de_ngay_sau(self):
+		ma = self._bom()
+		phien = self._phien_bom()
+		with patch.object(tac_vu_vimda, "ghi_ket_qua_tra", side_effect=ValueError):
+			self.assertEqual(self._chay(phien), {**XONG_BOM, "mat_hang_loi": [ma]})
+		self.assertEqual(self._chay(phien, "10:00:00"), KHONG_LAM)
+
+	def test_redis_hong_van_tra(self):
+		self._bom()
+		loi = redis.exceptions.ConnectionError
+		with (
+			patch.object(frappe.cache, "get", side_effect=loi),
+			patch.object(frappe.cache, "set", side_effect=loi),
+		):
+			self.assertEqual(self._chay(self._phien_bom()), XONG_BOM)
+
+	def _lan_luot(self, *ket_cuc):
+		"""Chạy `tra_lan_luot` với kết cục của từng việc: None là xong, còn lại là lỗi để ném."""
+
+		def lam(_phien, _ten, loi):
+			if loi:
+				raise loi
+
+		self._va(tac_vu_vimda, "PhienVimda", lambda: PhienNhieuSo(self))
+		viec = {str(i): loi for i, loi in enumerate(ket_cuc)}
+		return tac_vu_vimda.tra_lan_luot(viec, lam, con_chay=lambda: True)
+
+	def test_cong_sap_thi_dung_luot(self):
+		cong, khac = LoiVimda("hỏng"), ValueError("lỗi của số")
+		kq = self._lan_luot(None, cong, cong, cong, None, cong)
+		self.assertEqual(kq, {"da_tra": ["0"], "so_loi": ["1", "2", "3"], "mat_hang_loi": []})
+		# không liên tiếp, hoặc không phải do cổng, thì đi tiếp
+		for giua in (None, khac, TuChoiVimda("ngoài cổng")):
+			with self.subTest(giua):
+				kq = self._lan_luot(cong, cong, giua, cong, cong, None)
+				self.assertEqual((len(kq["da_tra"]) + len(kq["so_loi"]), kq["da_tra"][-1]), (6, "5"))
+
+	# --- Các bản trước (FR-05 điểm 3, TC-13) ---
+
+	def _bung(self):
+		so = frappe.db.get_value(SO, {"so_luu_hanh": BUNG}) or self._so_that(BUNG, "Abbott Medical", "D")
+		ma = tao_mat_hang(so)
+		frappe.db.set_value("Item", ma, "default_manufacturer_part_no", "ITV05F180")
+		gia = PhienGia("d_bung_du")
+		return ma, gia, PhienNhieuSo(self, **{BUNG: gia})
+
+	def test_luu_cac_ban_truoc(self):
+		ma, gia, phien = self._bung()
+		self.assertEqual(self._chay(phien)["da_tra"], [BUNG])
+		(kq,) = self._ket_qua(ma)
+		ban_truoc = json.loads(kq.du_lieu)["ban_truoc"]
+		self.assertEqual([b["lan"] for b in ban_truoc], [1, 0])
+		self.assertEqual(gia.loai_da_goi().count("chi_tiet"), 3)
+		self.assertNotEqual(ban_truoc[0]["tep"], ban_truoc[1]["tep"])
+		for b in ban_truoc:
+			self.assertIsNone(b["loi"])
+			self.assertNotIn("redirect", b["url"])
+			(tep,) = frappe.get_all(
+				"File",
+				{"file_url": b["tep"], "attached_to_doctype": SO, "attached_to_name": kq.so_luu_hanh},
+				["name", "is_private"],
+			)
+			noi_dung = Path(frappe.get_doc("File", tep.name).get_full_path()).read_bytes()
+			self.assertEqual((tep.is_private, hashlib.sha256(noi_dung).hexdigest()), (1, b["sha256"]))
+			self.assertIn(DA_BO, noi_dung.decode())  # đã qua bộ lọc dữ liệu cá nhân
+
+		# mặt hàng khác cùng số, lượt khác: bản trước đã lưu thì không tải lại
+		khac = tao_mat_hang(kq.so_luu_hanh)
+		self._chay(phien)
+		self.assertEqual(json.loads(self._ket_qua(khac)[0].du_lieu)["ban_truoc"], ban_truoc)
+		self.assertEqual(gia.loai_da_goi().count("chi_tiet"), 4)
+
+	def test_ban_truoc_loi_khong_hong_ket_luan(self):
+		ma, _gia, phien = self._bung()
+		phien.loi_trang = {"lanCapNhat=0": LoiVimda("hỏng")}  # bản cấp mới
+		self.assertEqual(self._chay(phien), {**KHONG_LAM, "da_tra": [BUNG]})
+		moi, goc = json.loads(self._ket_qua(ma)[0].du_lieu)["ban_truoc"]
+		self.assertTrue(moi["sha256"])
+		self.assertEqual((goc["loi"], goc["sha256"], goc["tep"]), ("Không tải được", None, None))
+
+		self._huy_ket_qua(ma)
+		phien.loi_trang = {}
+		with patch.object(luu_ho_so, "_gan_vao_so", side_effect=ValueError):
+			self._chay(phien)
+		moi, goc = json.loads(self._ket_qua(ma)[-1].du_lieu)["ban_truoc"]
+		self.assertEqual((moi["loi"], goc["loi"]), (None, "Không lưu được"))
+
+	def _huy_ket_qua(self, ma):
+		frappe.db.set_value(KET_QUA, {"mat_hang": ma}, "quyet_dinh", "Đã hủy")
+
+	def test_khong_luu_duoc_trang_thi_danh_dau(self):
+		ma = self._bom()
+		phien = self._phien_bom()
+		with patch.object(tac_vu_vimda, "luu_trang", side_effect=LoiVimda("trang lạ")):
+			self.assertEqual(self._chay(phien), XONG_BOM)
+		(kq,) = self._ket_qua(ma)
+		self.assertEqual((kq.tep, json.loads(kq.du_lieu)["khong_luu_duoc_trang"]), (None, True))
+		self._huy_ket_qua(ma)
+		self._chay(phien)
+		self.assertFalse(json.loads(self._ket_qua(ma)[-1].du_lieu)["khong_luu_duoc_trang"])
 
 	# --- Dữ liệu đổi trong lúc tra ---
 
@@ -306,7 +451,7 @@ class TestTraHangMoi(NenDoiChieu):
 				frappe.db.set_value("Item", ma, "disabled", 1)
 
 	def test_xung_dot_thi_chi_lam_lai_phan_ghi(self):
-		for loi in (frappe.QueryDeadlockError, PhienKhacVuaDoi):
+		for loi in (frappe.QueryDeadlockError, frappe.QueryTimeoutError, PhienKhacVuaDoi):
 			with self.subTest(loi.__name__):
 				ma = self._bom()
 				phien = self._phien_bom()
@@ -318,14 +463,14 @@ class TestTraHangMoi(NenDoiChieu):
 						raise _con_lai.pop()
 
 				with patch.object(tac_vu_vimda, "ghi_ket_qua_tra", ghi):
-					self.assertEqual(self._chay(phien), {"da_tra": [BOM], "loi": []})
+					self.assertEqual(self._chay(phien), XONG_BOM)
 				self.assertEqual((phien.da_hoi, len(self._ket_qua(ma))), ([BOM], 1))
 
 	def test_xung_dot_mai_thi_bo_so_do(self):
 		ma = self._bom()
 		phien = self._phien_bom()
 		with patch.object(tac_vu_vimda, "ghi_ket_qua_tra", side_effect=frappe.QueryDeadlockError) as ghi:
-			self.assertEqual(self._chay(phien), {"da_tra": [], "loi": [BOM]})
+			self.assertEqual(self._chay(phien), {**KHONG_LAM, "so_loi": [BOM]})
 		self.assertEqual((ghi.call_count, phien.da_hoi, self._ket_qua(ma)), (3, [BOM], []))
 
 	def test_thu_tu_khoa(self):
@@ -350,7 +495,7 @@ class TestTraHangMoi(NenDoiChieu):
 			return that(*args)
 
 		with patch.object(tac_vu_vimda, "_ghi_so_moi", ghi), patch.object(frappe.db, "sql", ghi_lai):
-			self.assertEqual(self._chay(self._phien_bom())["loi"], [])
+			self.assertEqual(self._chay(self._phien_bom())["mat_hang_loi"], [])
 		for bang, lenh in zip((SO, "Manufacturer"), cau, strict=False):
 			self.assertIn(f"`tab{bang}`".lower(), lenh)
 			self.assertIn("for update", lenh)
@@ -365,7 +510,7 @@ class TestTraHangMoi(NenDoiChieu):
 				raise ValueError("hỏng")
 
 		with patch.object(tac_vu_vimda, "ghi_ket_qua_tra", ghi):
-			self.assertEqual(self._chay(self._phien_bom()), {"da_tra": [BOM], "loi": [hong]})
+			self.assertEqual(self._chay(self._phien_bom()), {**XONG_BOM, "mat_hang_loi": [hong]})
 		self.assertEqual((len(self._ket_qua(hong)), len(self._ket_qua(tot))), (0, 1))
 
 	# --- Số mất hiệu lực ---
@@ -379,7 +524,7 @@ class TestTraHangMoi(NenDoiChieu):
 		so = item(moi, "so_luu_hanh")
 		frappe.db.set_value("Item", dang_ban, "tbyt_trang_thai", TT_DU_DIEU_KIEN)
 		bat_co_tay(moi)
-		self.assertEqual(self._chay(self._phien_thu_hoi()), {"da_tra": [BOM], "loi": []})
+		self.assertEqual(self._chay(self._phien_thu_hoi()), XONG_BOM)
 		self.assertEqual(frappe.db.get_value(SO, so, "trang_thai"), AUTH_STATUS_REVOKED)
 		self.assertEqual((item(dang_ban), cac_ma(dang_ban)[-1]), (TT_TAM_NGUNG, "T09"))
 		self.assertEqual([d.hanh_dong for d in co_tay(moi)], ["Bật", "Bỏ"])
@@ -407,7 +552,7 @@ class TestTraHangMoi(NenDoiChieu):
 
 	def _khong_mo_phien(self, **doi_so):
 		phien = self._phien_bom()
-		self.assertEqual(self._chay(phien, **doi_so), {"da_tra": [], "loi": []})
+		self.assertEqual(self._chay(phien, **doi_so), KHONG_LAM)
 		self.assertEqual((phien.so_lan_mo, phien.da_hoi), (0, []))
 
 	def test_tat_cong_tac_thi_khong_goi_mang(self):
@@ -430,6 +575,24 @@ class TestTraHangMoi(NenDoiChieu):
 		for gio in ("07:59:00", "17:30:00", "23:00:00"):
 			self._khong_mo_phien(gio=gio)
 		self.ngay = "2026-12-27"  # Chủ nhật
+		self._khong_mo_phien()
+
+	def test_ngay_le(self):
+		self._bom()
+		cong_ty = frappe.db.get_single_value("Global Defaults", "default_company")
+		if not cong_ty:
+			cong_ty = frappe.get_all("Company", pluck="name", limit=1)[0]
+			frappe.db.set_single_value("Global Defaults", "default_company", cong_ty)
+		lich = frappe.get_doc(
+			{
+				"doctype": "Holiday List",
+				"holiday_list_name": f"_Test Le {self.suffix}",
+				"from_date": self.ngay,
+				"to_date": self.ngay,
+				"holidays": [{"holiday_date": self.ngay, "description": "Nghỉ"}],
+			}
+		).insert()
+		frappe.db.set_value("Company", cong_ty, "default_holiday_list", lich.name)
 		self._khong_mo_phien()
 
 	def test_khong_co_gi_de_tra(self):
@@ -457,5 +620,5 @@ class TestTraHangMoi(NenDoiChieu):
 			patch.object(ket_noi.PhienVimda, "_goi", side_effect=AssertionError("gọi mạng")),
 			vao_ngay(self.ngay, "09:00:00"),
 		):
-			self.assertEqual(tac_vu_vimda.chay_hang_moi(), {"da_tra": [], "loi": []})
+			self.assertEqual(tac_vu_vimda.chay_hang_moi(), KHONG_LAM)
 		self.assertEqual((frappe.db.count("Error Log"), self._ket_qua(ma)), (so_loi, []))

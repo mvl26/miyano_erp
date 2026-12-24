@@ -11,11 +11,13 @@ lại phần ghi. Cả lượt dùng một `PhienVimda`, vốn giữ khoá khôn
 
 import json
 from collections.abc import Callable
+from contextlib import suppress
 from datetime import time
 from typing import NamedTuple
 
 import frappe
-from frappe.utils import cint, get_datetime
+import redis
+from frappe.utils import cint, get_datetime, today
 from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt.cai_dat import CAI_DAT
@@ -27,13 +29,13 @@ from miyano_erp.tbyt.doi_chieu import (
 	ghi_ket_qua_tra,
 	ghi_so_mat_hieu_luc,
 )
-from miyano_erp.tbyt.luu_ho_so import luu_tep, luu_trang, truong_ket_qua
+from miyano_erp.tbyt.luu_ho_so import ban_truoc_da_luu, luu_ban_truoc, luu_tep, luu_trang, truong_ket_qua
 from miyano_erp.tbyt.ngay_lam_viec import la_ngay_lam_viec
 from miyano_erp.tbyt.phien import PhienKhacVuaDoi
 from miyano_erp.tbyt.so_khop import so_khop
 from miyano_erp.tbyt.so_luu_hanh import so_de_so_sanh
 from miyano_erp.tbyt.trang_thai import lam_rieng
-from miyano_erp.tbyt.vimda import tra_so
+from miyano_erp.tbyt.vimda import doc_trang, tra_so
 from miyano_erp.tbyt.vimda.doc_trang import THEO_PHU_LUC, HoSo
 from miyano_erp.tbyt.vimda.ket_noi import DangTraVimda, LoiVimda, PhienVimda, TuChoiVimda
 from miyano_erp.tbyt.vimda.phu_luc import NHAN_KET_QUA, PhuLuc, doc_phu_luc
@@ -42,6 +44,11 @@ GIO_BAT_DAU, GIO_DUNG = time(8), time(17, 30)
 # Dài hơn khung giờ trên: lượt tự dừng theo giờ, không để rq cắt giữa chừng.
 THOI_GIAN_TOI_DA = 10 * 60 * 60
 SO_LAN_GHI = 3
+# Chừng này việc liên tiếp hỏng vì cổng thì coi như cổng đang sập.
+SO_LOI_LIEN_TIEP = 3
+# Khoá redis ghi ngày gần nhất một số bị lỗi. Mất cache chỉ là hỏi cổng thêm một lần.
+KHOA_LOI = "tbyt_vimda_loi"
+NHO_LOI = 36 * 60 * 60  # giây: quá hết ngày
 # Tệp có thể chứa phụ lục: thiếu thì chưa kết luận được. Các tệp khác chỉ là hồ sơ kèm theo.
 NHAN_SO_KHOP = (THEO_PHU_LUC, NHAN_KET_QUA)
 
@@ -75,7 +82,7 @@ def chay_hang_moi() -> dict:
 	Có commit: chỉ gọi từ tác vụ nền hoặc console.
 	"""
 	cac_so = _cac_so_cho_tra() if _duoc_chay() else {}
-	return tra_lan_luot(cac_so, _tra_so_moi, con_chay=_duoc_chay)
+	return tra_lan_luot(cac_so, _tra_so_moi_nho_loi, con_chay=_duoc_chay)
 
 
 def bat_tra_vimda() -> bool:
@@ -92,14 +99,18 @@ def _duoc_chay() -> bool:
 
 
 def _cac_so_cho_tra() -> dict[str, str]:
-	"""{số lưu hành: bản ghi số} của các mặt hàng cần tra."""
+	"""{số lưu hành: bản ghi số} của các mặt hàng cần tra, trừ số đã lỗi hôm nay."""
 	ban_ghi = frappe.get_all(
 		SO_LUU_HANH,
 		{"name": ["in", [dong.so_luu_hanh for dong in _mat_hang_cho_tra()]]},
 		["name", "so_luu_hanh"],
 		order_by="name",
 	)
-	return {dong.so_luu_hanh: dong.name for dong in ban_ghi if so_de_so_sanh(dong.so_luu_hanh)}
+	return {
+		dong.so_luu_hanh: dong.name
+		for dong in ban_ghi
+		if so_de_so_sanh(dong.so_luu_hanh) and not _da_loi_hom_nay(dong.so_luu_hanh)
+	}
 
 
 def _mat_hang_cho_tra(ban_ghi_so: str | None = None) -> list[dict]:
@@ -123,6 +134,34 @@ def _mat_hang_cho_tra(ban_ghi_so: str | None = None) -> list[dict]:
 		{"cho_tra": TT_CHO_TRA, "ban_ghi_so": ban_ghi_so},
 		as_dict=True,
 	)
+
+
+def _tra_so_moi_nho_loi(phien: PhienVimda, so: str, ban_ghi_so: str) -> list[str]:
+	"""Số lỗi, kể cả chỉ hỏng ở một mặt hàng, để ngày làm việc sau mới tra lại (SRS mục 8)."""
+	try:
+		hong = _tra_so_moi(phien, so, ban_ghi_so)
+	except Exception:
+		_nho_loi(so)
+		raise
+	if hong:
+		_nho_loi(so)
+	return hong
+
+
+# Lệnh redis thô như ở `ket_noi`: `get_value` có thể trả bản nhớ của chính tiến trình.
+def _nho_loi(so: str) -> None:
+	with suppress(redis.exceptions.RedisError):
+		frappe.cache.set(_khoa_loi(so), today(), ex=NHO_LOI)
+
+
+def _da_loi_hom_nay(so: str) -> bool:
+	with suppress(redis.exceptions.RedisError):
+		return (frappe.cache.get(_khoa_loi(so)) or b"").decode() == today()
+	return False
+
+
+def _khoa_loi(so: str) -> bytes:
+	return frappe.cache.make_key(f"{KHOA_LOI}:{so_de_so_sanh(so)}")
 
 
 def _tra_so_moi(phien: PhienVimda, so: str, ban_ghi_so: str) -> list[str]:
@@ -181,6 +220,7 @@ def _ghi_so_moi(so: str, ban_ghi_so: str, kq: KetQuaSo, truoc: dict[str, dict]) 
 		for ma in can_ghi()
 		if not lam_rieng(
 			f"TBYT: không ghi được kết quả tra VIMDA của {ma}"[:140],
+			_cho_khoa_qua_gio_thi_lam_lai,
 			_ghi_mot_mat_hang,
 			ma,
 			ban_ghi_so,
@@ -231,27 +271,33 @@ def tra_lan_luot(
 
 	`cac_viec` là {tên việc (số lưu hành, nhà cung cấp): dữ liệu của việc}. `lam(phien, tên, dữ liệu)`
 	tự commit phần nó ghi, trả tên các phần con hỏng nếu có. `con_chay` được hỏi trước mỗi việc.
-	Trả `da_tra`: các việc xong; `loi`: các việc hỏng và phần con hỏng. Lượt khác đang tra thì bỏ lượt.
+	Trả `da_tra`: các việc xong; `so_loi`: các việc hỏng; `mat_hang_loi`: các phần con hỏng của việc xong.
+	Lượt khác đang tra thì bỏ lượt. `SO_LOI_LIEN_TIEP` việc liên tiếp ném LoiVimda thì dừng lượt; việc
+	chưa tới không nằm trong kết quả.
 	"""
-	ket_qua = {"da_tra": [], "loi": []}
+	ket_qua = {"da_tra": [], "so_loi": [], "mat_hang_loi": []}
+	loi_cong = 0
 	if not cac_viec:
 		return ket_qua
 	try:
 		with PhienVimda() as phien:
 			for ten, du_lieu in cac_viec.items():
-				if not con_chay():
+				if loi_cong >= SO_LOI_LIEN_TIEP or not con_chay():
 					break
 				so_thong_bao = len(frappe.local.message_log)
 				try:
-					ket_qua["loi"] += lam(phien, ten, du_lieu) or []
+					ket_qua["mat_hang_loi"] += lam(phien, ten, du_lieu) or []
 					ket_qua["da_tra"].append(ten)
+					loi_cong = 0
 				except JobTimeoutException:
 					raise
-				except Exception:
+				except Exception as e:
+					do_cong = isinstance(e, LoiVimda) and not isinstance(e, TuChoiVimda)
+					loi_cong = loi_cong + 1 if do_cong else 0
 					frappe.db.rollback()
 					del frappe.local.message_log[so_thong_bao:]
 					frappe.log_error(title=f"TBYT: tra VIMDA lỗi: {ten}"[:140])
-					ket_qua["loi"].append(ten)
+					ket_qua["so_loi"].append(ten)
 				frappe.db.commit()
 	except DangTraVimda:
 		pass
@@ -261,7 +307,7 @@ def tra_lan_luot(
 def tra_mot_so(
 	phien: PhienVimda, so: str, *, ten: str | None = None, doanh_nghiep: str | None = None
 ) -> KetQuaSo:
-	"""Tra một số và tải mọi tệp của hồ sơ. Chỉ gọi mạng, không ghi mặt hàng hay hồ sơ nào.
+	"""Tra một số, tải mọi tệp của hồ sơ và trang của các bản trước chưa lưu. Không ghi mặt hàng hay hồ sơ.
 
 	`ten`, `doanh_nghiep` chỉ để tìm gợi ý khi không thấy số. Không lấy được tệp để so khớp thì ném
 	LoiVimda như mọi lỗi của cổng; tệp kèm theo lỗi thì có Error Log và thiếu trong `tep`.
@@ -278,7 +324,25 @@ def tra_mot_so(
 			if t.nhan in NHAN_SO_KHOP and not isinstance(e, TuChoiVimda):
 				raise
 			frappe.log_error(title=f"TBYT: không tải được tệp VIMDA của {so}: {t.nhan}"[:140])
+	_tai_ban_truoc(phien, so, ho_so)
 	return KetQuaSo(ho_so, doc_phu_luc(ho_so.chi_tiet, tep), tep)
+
+
+def _tai_ban_truoc(phien: PhienVimda, so: str, ho_so: HoSo) -> None:
+	"""Tải trang chi tiết các bản trước vào `ho_so.html_ban_truoc` (FR-05 điểm 3).
+
+	Bản trước không đổi nữa nên đã lưu cho số này thì thôi. Lỗi thì có Error Log, kết luận vẫn làm được.
+	"""
+	ban_ghi_so = frappe.db.get_value(SO_LUU_HANH, {"so_luu_hanh": so})
+	can_tai = [b for b in ho_so.ban_truoc if not (ban_ghi_so and ban_truoc_da_luu(ban_ghi_so, b))]
+	frappe.db.commit()  # không giữ giao dịch đọc trong lúc chờ mạng
+	for ban in can_tai:
+		try:
+			ho_so.html_ban_truoc[ban.url_chi_tiet] = phien.lay_trang(
+				ban.url_chi_tiet, kiem=doc_trang.doc_chi_tiet
+			)
+		except LoiVimda:
+			frappe.log_error(title=f"TBYT: không tải được bản trước {ban.lan_cap_nhat} của {so}"[:140])
 
 
 def ghi_co_lam_lai(ham: Callable, *args):
@@ -293,6 +357,14 @@ def ghi_co_lam_lai(ham: Callable, *args):
 			frappe.db.rollback()
 			if lan == SO_LAN_GHI:
 				raise
+
+
+def _cho_khoa_qua_gio_thi_lam_lai(ham: Callable, *args) -> None:
+	"""Cho `lam_rieng`: chờ khoá quá giờ cũng là xung đột, không phải lỗi riêng của mặt hàng."""
+	try:
+		ham(*args)
+	except frappe.QueryTimeoutError as e:
+		raise PhienKhacVuaDoi(str(e)) from e
 
 
 def mat_hang_so_khop(item_code: str) -> dict:
@@ -326,17 +398,25 @@ def mat_hang_so_khop(item_code: str) -> dict:
 
 
 def _luu_bang_chung(ban_ghi_so: str, kq: KetQuaSo) -> str | None:
-	"""Lưu tệp và trang chi tiết vào bản ghi số, trả URL của trang.
+	"""Lưu tệp, trang chi tiết và các bản trước vào bản ghi số, trả URL của trang.
 
-	Không lưu được thì có Error Log mà vẫn kết luận: hồ sơ hỏng không được cản việc tạm ngưng.
+	Không lưu được thì có Error Log và dấu trong `du_lieu` mà vẫn kết luận: hồ sơ hỏng không được cản
+	việc tạm ngưng.
 	"""
 	trang = []
 	if not lam_rieng(
-		f"TBYT: không lưu được tệp VIMDA của {ban_ghi_so}", luu_tep, ban_ghi_so, kq.ho_so, kq.tep
+		f"TBYT: không lưu được tệp VIMDA của {ban_ghi_so}",
+		_cho_khoa_qua_gio_thi_lam_lai,
+		luu_tep,
+		ban_ghi_so,
+		kq.ho_so,
+		kq.tep,
 	):
 		kq.ho_so.tep_da_luu = set()  # phần đã lưu cũng bị lùi
-	lam_rieng(
+	kq.ho_so.khong_luu_duoc_trang = not lam_rieng(
 		f"TBYT: không lưu được trang VIMDA của {ban_ghi_so}",
+		_cho_khoa_qua_gio_thi_lam_lai,
 		lambda: trang.append(luu_trang(ban_ghi_so, kq.ho_so)),
 	)
+	luu_ban_truoc(ban_ghi_so, kq.ho_so)
 	return trang[0] or None if trang else None

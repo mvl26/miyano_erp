@@ -55,7 +55,7 @@ class PhienGia:
 			tu_khoa = tham_so[TH + "keyword"]
 			ten = self.trang_thu_hoi(tham_so[TH + "cur"])
 			self.goi.append(("thu_hoi", tu_khoa))
-		elif "lichsu.jsp" in url:
+		elif "lichsu.jsp" in url and "xemhoso" not in url:  # link trong popup mang redirect về popup
 			loai, ten = "lich_su", f"{self.thu_muc}/lich_su.html"
 			self.goi.append((loai, url))
 		elif "xemhoso" in url:
@@ -181,6 +181,14 @@ class TestDocTrang(FrappeTestCase):
 				doc_trang.doc_danh_sach(danh_sach.replace(f">{gia_tri}<", "><"))
 		with self.assertRaises(LoiVimda):
 			doc_trang.doc_thu_hoi(bang_thu_hoi(""))
+
+	def test_o_trang_thai_trong_thi_bao_loi(self):
+		"""Trống không phải là hết hiệu lực: coi như trang hỏng, không được tắt mua bán vì nó."""
+		trang = BeautifulSoup(doc_mau("a_oy_osr/danh_sach.html"), "html.parser")
+		o = next(td for td in trang.select("table.oep-table td") if td.get_text().strip() == "Còn hiệu lực")
+		o.clear()
+		with self.assertRaises(LoiVimda):
+			doc_trang.doc_danh_sach(str(trang))
 
 	def test_lan_dieu_chinh_la_thi_bao_loi(self):
 		html = doc_mau("d_bung_du/lich_su.html").replace("Cấp mới\n</label>", "Đính chính\n</label>")
