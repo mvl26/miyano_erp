@@ -134,6 +134,66 @@ class TestChiBaoChungTu(FrappeTestCase):
 				# Dòng TH không điều kiện vẫn hiện.
 				self.assertIn("ke_khai_gia", co)
 
+	def test_giay_da_nop_van_hien_khi_dieu_kien_sai(self):
+		"""Điều kiện đổi thành sai không được làm giấy đã nộp biến khỏi bảng; giấy đó cũng không bị đòi."""
+		mat_hang, auth = self._mat_hang(hang_nhap_khau=0)
+		upload_everything_required(mat_hang, auth)
+		giay = make_regulatory_document(
+			"giay_phep_nhap_khau",
+			"TBYT Marketing Authorization",
+			auth.name,
+			khong_thoi_han=0,
+			ngay_cap=add_days(today(), -30),
+			ngay_het_han=add_days(today(), -1),
+		)
+		self.assertEqual(giay.trang_thai, constants.DOC_STATUS_EXPIRED)
+
+		dong = {d["document_key"]: d for d in get_item_documents(mat_hang.name)}
+
+		self.assertEqual(dong["giay_phep_nhap_khau"]["document"], giay.name)
+		self.assertFalse(dong["giay_phep_nhap_khau"]["is_required"])
+		self.assertNotIn("uy_quyen_nhap_khau", dong)  # điều kiện sai, chưa có giấy
+		self.assertEqual(chi_bao_chung_tu(mat_hang.name), constants.CHUNG_TU_DU)
+		bang = get_item_dashboard(mat_hang.name)
+		self.assertIn(giay.name, [d["document"] for d in bang["rows"]])
+		self.assertEqual((bang["status"], bang["expired"]), (constants.CHUNG_TU_DU, 0))
+
+	def test_bang_dem_chung_tu_bat_buoc_het_han(self):
+		mat_hang, auth = self._mat_hang()
+		upload_everything_required(mat_hang, auth)
+		ten = frappe.db.get_value(
+			"TBYT Document Scope",
+			{"scope_doctype": "TBYT Marketing Authorization", "scope_name": auth.name},
+			"parent",
+		)
+		frappe.db.set_value("TBYT Regulatory Document", ten, "trang_thai", constants.DOC_STATUS_EXPIRED)
+
+		bang = get_item_dashboard(mat_hang.name)
+
+		self.assertEqual((bang["status"], bang["missing"], bang["expired"]), (constants.CHUNG_TU_THIEU, 0, 1))
+
+	def test_patch_khong_them_dieu_kien_o_loai_khong_ap_dung(self):
+		"""GPNK, IVD không áp dụng ở loại A, B: dòng site tự đổi thành TH ở đó giữ nguyên."""
+		frappe.db.savepoint("tbyt_loai_ab")
+		self.addCleanup(frappe.db.rollback, save_point="tbyt_loai_ab")
+		_ve_ma_tran_cu()
+		doi_tay = [(loai, "A") for loai in ("giay_phep_nhap_khau", "danh_gia_chat_luong_ivd")]
+		for loai, hang in doi_tay:
+			frappe.db.set_value(
+				"TBYT Document Rule",
+				{"parenttype": DOCTYPE, "parent": loai, "device_class": hang},
+				"level",
+				constants.LEVEL_TH,
+			)
+
+		sua_ma_tran()
+
+		sau = _ma_tran()
+		for khoa in doi_tay:
+			self.assertEqual(sau[khoa], (constants.LEVEL_TH, ""), khoa)
+		self.assertEqual(sau["giay_phep_nhap_khau", "D"], (constants.LEVEL_TH, "hang_nhap_khau"))
+		self.assertEqual(sau["uy_quyen_nhap_khau", "A"], (constants.LEVEL_TH, "hang_nhap_khau"))
+
 	def test_cai_moi_va_patch_ra_cung_ma_tran(self):
 		"""install-app chỉ chạy `setup.py`, migrate chỉ chạy patch: hai đường phải ra một ma trận."""
 		frappe.db.savepoint("tbyt_ma_tran")

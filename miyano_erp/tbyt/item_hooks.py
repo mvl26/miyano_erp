@@ -51,8 +51,8 @@ def warn_about_missing_documents(doc, method=None):
 	auth_status = frappe.db.get_value("TBYT Marketing Authorization", doc.so_luu_hanh, "trang_thai")
 
 	if auth_status == AUTH_STATUS_PENDING:
-		# Chưa có phân loại chắc chắn thì liệt kê thiếu gì chỉ gây nhiễu. Thoát
-		# trước khi phân giải luôn — không có gì để liệt kê thì đừng tốn truy vấn.
+		# Chưa có phân loại chắc chắn thì liệt kê thiếu gì chỉ gây nhiễu: chỉ tính
+		# chỉ báo rồi thoát, không cảnh báo thiếu giấy.
 		doc.tbyt_chi_bao_chung_tu = chi_bao_chung_tu(doc.name, item=snapshot)
 		frappe.msgprint(
 			_(

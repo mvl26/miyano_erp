@@ -30,17 +30,17 @@ def refresh_for_document(doc, method=None) -> None:
 	affected = []
 	for row in doc.pham_vi:
 		affected.extend(find_items_for_scope(row.scope_doctype, row.scope_name))
-	_enqueue(sorted(set(affected)))
+	xep_lam_moi(sorted(set(affected)))
 
 
 def refresh_for_authorization(doc, method=None) -> None:
 	"""Số lưu hành đổi trạng thái → làm mới mọi Item trỏ tới nó."""
 	from miyano_erp.tbyt.resolver import find_items_for_scope
 
-	_enqueue(find_items_for_scope("TBYT Marketing Authorization", doc.name))
+	xep_lam_moi(find_items_for_scope("TBYT Marketing Authorization", doc.name))
 
 
-def _enqueue(item_codes: list[str]) -> None:
+def xep_lam_moi(item_codes: list[str]) -> None:
 	if not item_codes:
 		return
 	# `now=in_test` vì enqueue mặc định KHÔNG chạy inline trong test — nó đẩy vào

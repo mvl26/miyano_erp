@@ -121,6 +121,19 @@ class TestXuatHoSo(NenDoiChieu):
 
 	# --- Nội dung gói ---
 
+	def test_giay_da_nop_khi_dieu_kien_sai_van_vao_goi(self):
+		ma = self._du_dieu_kien()
+		frappe.db.set_value("TBYT Marketing Authorization", self.so, "hang_nhap_khau", 0)
+		tep = tao_tep("giay phep nhap khau.pdf", minimal_pdf_bytes())
+		make_regulatory_document(
+			"giay_phep_nhap_khau", "TBYT Marketing Authorization", self.so, file=tep.file_url
+		)
+
+		goi = self._mo(xuat_ho_so.dong_goi([ma]))
+
+		# Tệp đính vào chứng từ được đặt lại tên theo mã loại.
+		self.assertTrue([t for t in goi.namelist() if t.startswith(f"{ma}/GPNK_")], goi.namelist())
+
 	def test_theo_mat_hang(self):
 		ma = self._du_dieu_kien()
 		tep = [tao_tep(f"giấy số {i}.pdf", minimal_pdf_bytes() + b"%" * i) for i in (1, 2)]

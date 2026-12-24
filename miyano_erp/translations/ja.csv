@@ -29846,3 +29846,4 @@ VIMDA page is missing expected content,VIMDA のページに必要な内容が�
 VIMDA returned too many results for {0},VIMDA が {0} に対して多すぎる結果を返しました
 Another VIMDA lookup is running. Try again later.,別の VIMDA 照会を実行中です。後でもう一度お試しください。
 VIMDA download took longer than {0} seconds,VIMDA からの取得が {0} 秒を超えました
+Expired mandatory documents,期限切れの必須書類

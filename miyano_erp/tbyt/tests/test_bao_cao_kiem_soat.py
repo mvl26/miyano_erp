@@ -124,6 +124,18 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 
 	# --- Mặt hàng theo trạng thái ---
 
+	def test_cot_chung_tu_lay_tu_chi_bao(self):
+		du = self._mat_hang("DU", tbyt_chi_bao_chung_tu=constants.CHUNG_TU_DU)
+		thieu = self._mat_hang("THIEU", tbyt_chi_bao_chung_tu=constants.CHUNG_TU_THIEU)
+		trong = self._mat_hang("TRONG", tbyt_chi_bao_chung_tu=None)
+
+		dong = self._hang()
+
+		self.assertEqual(
+			[dong[ma]["chung_tu"] for ma in (du, thieu, trong)],
+			[_(constants.CHUNG_TU_DU), _(constants.CHUNG_TU_THIEU), None],
+		)
+
 	def test_qua_30_ngay(self):
 		"""TC-58: 31 ngày có, 30 ngày không; TBYT chưa tra lần nào có, như cảnh báo trên đơn."""
 		cu = self._mat_hang("31", tbyt_ngay_tra=add_days(today(), -31))

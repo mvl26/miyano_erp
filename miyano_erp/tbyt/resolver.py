@@ -65,14 +65,14 @@ def get_item_documents(item_code: str, item: dict | None = None) -> list[dict]:
 		level, condition = _rule_for(doc_type.name, auth.phan_loai)
 		if not level or level == LEVEL_NA:
 			continue
-		if level == LEVEL_TH and not _dung_dieu_kien(condition, context):
-			continue
-
 		record = _find_document(
 			doc_type.name,
 			SCOPE_DOCTYPE[doc_type.scope_level],
 			scope_values.get(doc_type.scope_level),
 		)
+		# Điều kiện sai chỉ ẩn chỗ nộp còn trống: giấy đã nộp vẫn phải thấy trên form và trong gói truy vết.
+		if level == LEVEL_TH and not record and not _dung_dieu_kien(condition, context):
+			continue
 
 		# TH KHÔNG BAO GIỜ tính là thiếu — `is_required` của nó luôn False, và mọi
 		# nơi đếm "còn thiếu" đều lọc theo `is_required` hoặc theo mức, không theo

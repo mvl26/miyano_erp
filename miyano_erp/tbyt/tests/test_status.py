@@ -60,8 +60,13 @@ class TestChiBaoVaBangChungTu(FrappeTestCase):
 		return item, auth
 
 	def _hdsd(self, auth):
+		cua_so = frappe.get_all(
+			"TBYT Document Scope",
+			{"scope_doctype": AUTH_DOCTYPE, "scope_name": auth.name},
+			pluck="parent",
+		)
 		ten = frappe.db.get_value(
-			"TBYT Regulatory Document", {"document_type": "hdsd_tieng_viet"}, "name", order_by="creation desc"
+			"TBYT Regulatory Document", {"document_type": "hdsd_tieng_viet", "name": ("in", cua_so)}
 		)
 		return frappe.get_doc("TBYT Regulatory Document", ten)
 

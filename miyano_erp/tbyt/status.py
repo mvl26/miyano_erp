@@ -71,4 +71,5 @@ def get_item_dashboard(item_code: str) -> dict:
 		"status": chi_bao_chung_tu(item_code, documents=rows),
 		"rows": rows,
 		"missing": sum(1 for r in rows if r["is_required"] and not r["document"]),
+		"expired": sum(1 for r in rows if r["is_required"] and r["trang_thai"] == DOC_STATUS_EXPIRED),
 	}

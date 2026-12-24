@@ -105,7 +105,7 @@ def chuyen(
 	_ghi_lich_su(item_code, hien_tai, den, ma, ly_do, tac_vu)
 	ghi_co(item_code)
 	# Lần chuyển ghi thẳng cờ TBYT, nhóm, không lưu form: tính lại chỉ báo chứng từ sau khi commit.
-	refresh._enqueue([item_code])
+	refresh.xep_lam_moi([item_code])
 	_cap_nhat_yeu_cau_ncc(item_code, ma, den, ly_do)
 
 

@@ -111,7 +111,14 @@ function erpnext_tbyt_dossier_html(data) {
 
 	return `
 		<div class="mb-2"><b>${__("Documentation Status")}:</b> ${data.status ? __(data.status) : "—"}
-			${data.missing ? `· <span class="text-danger">${__("Missing")} ${data.missing}</span>` : ""}</div>
+			${data.missing ? `· <span class="text-danger">${__("Missing")} ${data.missing}</span>` : ""}
+			${
+				data.expired
+					? `· <span class="text-danger">${__("Expired mandatory documents")}: ${
+							data.expired
+					  }</span>`
+					: ""
+			}</div>
 		<table class="table table-bordered table-sm">
 			<thead><tr>
 				<th>${__("Document", null, "miyano_erp")}</th><th>${__("Level", null, "miyano_erp")}</th><th>${__(
