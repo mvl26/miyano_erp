@@ -1,0 +1,251 @@
+# Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
+
+"""Luật so khớp mặt hàng với hồ sơ VIMDA (FR-06), trên dữ liệu dựng tay và hồ sơ mẫu."""
+
+import json
+from dataclasses import asdict
+from datetime import date
+from pathlib import Path
+
+from frappe.tests.utils import FrappeTestCase
+from frappe.utils import add_days, getdate
+
+from miyano_erp.tbyt.constants import (
+	KL_HET_HIEU_LUC,
+	KL_KHONG_KHOP,
+	KL_KHONG_THAY,
+	KL_KHOP,
+	KL_MOT_PHAN,
+	NHOM_PHU_KIEN,
+)
+from miyano_erp.tbyt.so_khop import cung_ten_cong_ty, khoa_dong, so_khop
+from miyano_erp.tbyt.vimda.doc_trang import ChiTiet, HoSo, doc_chi_tiet
+from miyano_erp.tbyt.vimda.phu_luc import DongPhuLuc, PhuLuc, phan_tich, trich_chu
+
+MAU = Path(__file__).parent / "vimda_mau"
+CHU = "TeDan Surgical Innovations, Inc."
+SUNOPTIC = "Sunoptic Technologies, LLC"
+
+
+def dong(ma="", chung_loai="", co_so=CHU, ten="Banh vết mổ"):
+	return DongPhuLuc(1, ten, chung_loai, ma, "", co_so, "")
+
+
+def phu_luc(*cac_dong, **them):
+	return PhuLuc(dong=list(cac_dong), **them)
+
+
+def ho_so(ten="Banh vết mổ", chu=CHU, loai="B", **them):
+	chi_tiet = ChiTiet(ten, [], [], "", CHU, chu, "", loai, "")
+	return HoSo(**{"so": "1", "tim_thay": True, "trang_thai": "Còn hiệu lực", "chi_tiet": chi_tiet, **them})
+
+
+def hang(**them):
+	return {"ma": None, "model": None, "ten": "Khác", "chu_so_huu": "TeDan Surgical Innovations", **them}
+
+
+def theo_truong(kq):
+	return {d["truong"]: d for d in kq.truong_lech}
+
+
+def mau(so):
+	"""Hồ sơ mẫu của một số, đọc bằng chính các hàm đọc trang và phụ lục."""
+	for tep in MAU.glob("*/mong_doi.json"):
+		mong_doi = json.loads(tep.read_text(encoding="utf-8"))
+		if mong_doi["so"] == so:
+			break
+	else:
+		raise AssertionError(so)
+	chi_tiet = doc_chi_tiet((tep.parent / "chi_tiet.html").read_text(encoding="utf-8"))
+	chu = {}
+	for t in mong_doi["tep"]:
+		noi_dung = tep.parent / t["file"]
+		chu[t["url"]] = (
+			trich_chu(noi_dung.read_bytes())
+			if noi_dung.suffix == ".pdf"
+			else noi_dung.read_text(encoding="utf-8").split("\f")
+		)
+	# trang mẫu có thể ghi địa chỉ đầy đủ
+	chu = {t.url: chu[u] for t in chi_tiet.tep for u in chu if t.url.endswith(u)}
+	return (
+		HoSo(so=so, tim_thay=True, trang_thai=mong_doi["trang_thai"], chi_tiet=chi_tiet),
+		phan_tich(chi_tiet, chu),
+	)
+
+
+class TestSoKhopLuat(FrappeTestCase):
+	def la(self, ket_luan, mat_hang, hs, pl):
+		kq = so_khop(mat_hang, hs, pl)
+		self.assertEqual(kq.ket_luan, ket_luan, kq)
+		json.dumps(kq.truong_lech)  # ghi được vào trường JSON
+		return kq
+
+	def test_khong_thay_va_nghi_thu_hoi(self):
+		self.assertEqual(self.la(KL_KHONG_THAY, hang(), HoSo("1", False), PhuLuc()).truong_lech, [])
+		kq = self.la(KL_KHONG_THAY, hang(), HoSo("1", False, nghi_thu_hoi=True), PhuLuc())
+		self.assertIn("Nghi thu hồi", theo_truong(kq))
+
+	def test_het_hieu_luc(self):
+		pl = phu_luc(dong("A-1"))
+		self.la(KL_HET_HIEU_LUC, hang(ma="A-1"), HoSo("1", True, bi_thu_hoi=True), PhuLuc())
+		for them in ({"bi_thu_hoi": True}, {"trang_thai": "Hết hiệu lực"}, {"trang_thai": ""}):
+			self.la(KL_HET_HIEU_LUC, hang(ma="A-1"), ho_so(**them), pl)
+
+	def test_chu_so_huu_khac(self):
+		pl = phu_luc(dong("A-1"))
+		kq = self.la(KL_KHONG_KHOP, hang(ma="A-1", chu_so_huu="Mindray"), ho_so(), pl)
+		lech = theo_truong(kq)["chu_so_huu"]
+		self.assertEqual((lech["erp"], lech["vimda"], lech["erp_la_hang"]), ("Mindray", CHU, False))
+		kq = self.la(
+			KL_KHONG_KHOP, hang(ma="A-1", chu_so_huu="Mindray", chu_so_huu_la_hang=True), ho_so(), pl
+		)
+		self.assertTrue(theo_truong(kq)["chu_so_huu"]["erp_la_hang"])
+
+	def test_thieu_chu_so_huu_thi_khong_khop_han(self):
+		pl = phu_luc(dong("A-1"))
+		self.la(KL_MOT_PHAN, hang(ma="A-1", chu_so_huu=""), ho_so(), pl)
+		self.la(KL_MOT_PHAN, hang(ma="A-1"), ho_so(chu=""), pl)
+
+	def test_trung_ma(self):
+		pl = phu_luc(dong("A-1"), dong("ML-0051", co_so=SUNOPTIC))
+		kq = self.la(KL_KHOP, hang(ma=" ml-00 51", co_so_san_xuat="SUNOPTIC TECHNOLOGIES"), ho_so(), pl)
+		self.assertEqual((kq.dong.ma, kq.truong_lech), ("ML-0051", []))
+		# TeDan đúng với hồ sơ nhưng sai với dòng của mã
+		kq = self.la(KL_MOT_PHAN, hang(ma="ML-0051", co_so_san_xuat=CHU), ho_so(), pl)
+		self.assertEqual(theo_truong(kq)["co_so_san_xuat"]["vimda"], SUNOPTIC)
+		self.la(KL_MOT_PHAN, hang(ma="A-1", co_so_san_xuat=CHU), ho_so(), phu_luc(dong("A-1", co_so="")))
+
+	def test_erp_trong_co_so_san_xuat(self):
+		kq = self.la(KL_KHOP, hang(ma="A-1"), ho_so(), phu_luc(dong("A-1")))
+		self.assertEqual([d["truong"] for d in kq.truong_lech], ["Ghi chú"])
+		self.assertIn("cơ sở sản xuất", kq.truong_lech[0]["ghi_chu"])
+
+	def test_nhieu_dong_cung_ma(self):
+		pl = phu_luc(dong("A-1", "X"), dong("A-1", "Y", SUNOPTIC))
+		kq = self.la(KL_MOT_PHAN, hang(ma="A-1", model="Y", co_so_san_xuat="Sunoptic"), ho_so(), pl)
+		self.assertEqual(kq.dong.chung_loai, "Y")
+		self.assertIn("2 dòng", theo_truong(kq)["ma"]["ghi_chu"])
+
+	def test_ma_khac_thi_model_khong_cuu(self):
+		pl = phu_luc(dong("A-1", "SP-8800"))
+		kq = self.la(KL_KHONG_KHOP, hang(ma="B-9", model="SP-8800", ten="Banh vết mổ"), ho_so(), pl)
+		self.assertEqual((theo_truong(kq)["ma"]["vimda"], kq.dong), ("A-1", None))
+
+	def test_ho_so_co_ma_ma_erp_khong_co(self):
+		pl = phu_luc(dong("A-1", "SP-8800"))
+		for model in ("SP-8800", "A-1"):
+			kq = self.la(KL_MOT_PHAN, hang(model=model), ho_so(), pl)
+			self.assertEqual((kq.dong.ma, theo_truong(kq)["ma"]["erp"]), ("A-1", ""))
+		self.la(KL_KHONG_KHOP, hang(model="ZZ"), ho_so(), pl)
+
+	def test_model_khi_ho_so_khong_ghi_ma(self):
+		pl = phu_luc(dong(chung_loai="SP-8800; SP-9900"), dong(ma="N/A", chung_loai="T5"))
+		self.la(KL_KHOP, hang(model="sp-9900"), ho_so(), pl)
+		self.la(KL_KHOP, hang(ma="REF1", model="T5"), ho_so(), pl)
+		# mã trỏ một dòng, model trỏ dòng khác
+		self.la(KL_MOT_PHAN, hang(ma="T5", model="SP-8800"), ho_so(), pl)
+		# trường lệch nêu đúng giá trị đã khớp gần
+		kq = self.la(KL_MOT_PHAN, hang(ma="SP8800", model="Bơm"), ho_so(), pl)
+		self.assertEqual(theo_truong(kq)["model"]["erp"], "SP8800")
+
+	def test_lech_cach_viet_ma(self):
+		pl = phu_luc(dong("9-ITV05F180/60"), dong("AB-12"))
+		for ma, ma_dong in (("ITV05F180", "9-ITV05F180/60"), ("AB12", "AB-12")):
+			kq = self.la(KL_MOT_PHAN, hang(ma=ma), ho_so(), pl)
+			self.assertEqual((kq.dong.ma, theo_truong(kq)["ma"]["vimda"]), (ma_dong, ma_dong))
+		for ma in ("V05F", "B12", "--"):  # phần chung dưới 5 ký tự
+			self.la(KL_KHONG_KHOP, hang(ma=ma), ho_so(), pl)
+
+	def test_theo_ten(self):
+		hs, pl = ho_so(ten="GIẤY ĐIỆN TIM"), phu_luc(dong(chung_loai="Giấy 3 cần 60mm"))
+		kq = self.la(KL_MOT_PHAN, hang(ten="Giấy điện tim khổ 3 cần"), hs, pl)
+		self.assertIsNone(kq.dong)
+		self.assertIn("ten", theo_truong(kq))
+		self.la(KL_KHONG_KHOP, hang(ten="Giấy in nhiệt khổ lớn"), hs, pl)
+		self.la(KL_KHONG_KHOP, hang(ten=""), hs, pl)
+
+	def test_phu_kien_ngoai_phu_luc(self):
+		kq = self.la(KL_MOT_PHAN, hang(ma="B-9", nhom=NHOM_PHU_KIEN), ho_so(), phu_luc(dong("A-1")))
+		self.assertIsNone(kq.dong)
+		self.assertIn("ma", theo_truong(kq))
+
+	def test_chua_doc_duoc_phu_luc(self):
+		kq = self.la(KL_MOT_PHAN, hang(ma="B-9"), ho_so(), phu_luc(can_doc_file_goc=True))
+		self.assertIsNone(kq.dong)
+		self.assertEqual(theo_truong(kq)["ma"]["ghi_chu"], "chưa đọc được phụ lục")
+		# trùng mã vẫn là Khớp, kèm lời nhắc
+		kq = self.la(
+			KL_KHOP, hang(ma="A-1", co_so_san_xuat=CHU), ho_so(), phu_luc(dong("A-1"), can_doc_file_goc=True)
+		)
+		self.assertIn("file gốc", theo_truong(kq)["Ghi chú"]["ghi_chu"])
+
+	def test_lech_loai(self):
+		pl = phu_luc(dong("A-1"))
+		kq = self.la(KL_KHOP, hang(ma="A-1", loai="C"), ho_so(loai="D"), pl)
+		self.assertEqual((theo_truong(kq)["loai"]["erp"], theo_truong(kq)["loai"]["vimda"]), ("C", "D"))
+		self.assertNotIn("loai", theo_truong(self.la(KL_KHOP, hang(ma="A-1", loai="D"), ho_so(loai="D"), pl)))
+
+	def test_han_tren_giay(self):
+		hom_nay = getdate()
+		mat_hang = hang(ma="A-1", co_so_san_xuat=CHU)
+		kq = self.la(KL_KHOP, mat_hang, ho_so(), phu_luc(dong("A-1"), han_tren_giay=add_days(hom_nay, -1)))
+		self.assertIn("Hạn trên giấy", theo_truong(kq))
+		kq = self.la(KL_KHOP, mat_hang, ho_so(), phu_luc(dong("A-1"), han_tren_giay=hom_nay))
+		self.assertEqual(kq.truong_lech, [])
+
+	def test_ten_cong_ty(self):
+		for a, b in (
+			("AMPALL", "AMPALL Co., Ltd."),
+			("Astel", "Astel., Inc"),
+			("Abbott (Ireland)", "ABBOTT GmbH & Co. KG"),
+			("Abbott (U.S.A.)", "Abbott (P.R. China)"),
+			("Esaote", "ESAOTE S.p.A."),
+			("Cty TNHH TTL Dental", "CÔNG TY TNHH TTL DENTAL"),
+			("Đại Việt", "Công ty Cổ phần DAI VIET"),
+		):
+			self.assertTrue(cung_ten_cong_ty(a, b), (a, b))
+		for a, b in (
+			("Abbott Medical", "Abbott Diagnostics"),
+			("ABC (Shanghai) Medical", "ABC (Beijing) Medical"),
+			("Co., Ltd.", "AMPALL Co., Ltd."),
+			("Công ty TNHH", "CÔNG TY TNHH TTL DENTAL"),
+			("", "AMPALL"),
+		):
+			self.assertFalse(cung_ten_cong_ty(a, b), (a, b))
+
+	def test_khoa_dong(self):
+		self.assertEqual(khoa_dong(asdict(dong("9-ITV05F180/60", "X"))), "9ITV05F18060")
+		self.assertEqual(khoa_dong(asdict(dong("", "SP-8800"))), "SP8800")
+		self.assertEqual(khoa_dong({"ma": "-", "chung_loai": None, "ten": "Giấy điện"}), "GIAYDIEN")
+
+
+class TestSoKhopHoSoMau(FrappeTestCase):
+	def test_theo_srs(self):
+		for ma, model, chu, so, mong_doi in (
+			(None, "SP-8800", "AMPALL", "2602598ĐKLH/HTTB-ĐKKD", KL_KHOP),  # TC-17
+			("ITV05F180", None, "Abbott Medical", "2402699ĐKLH/BYT-HTTB", KL_MOT_PHAN),  # TC-18
+			("07P6001", None, "Abbott GmbH", "2503740ĐKLH/HTTB-ĐKKD", KL_KHOP),  # TC-20
+			("07P6099", None, "Abbott GmbH", "2503740ĐKLH/HTTB-ĐKKD", KL_KHONG_KHOP),  # TC-20
+		):
+			with self.subTest(so=so, ma=ma):
+				kq = so_khop(hang(ma=ma, model=model, chu_so_huu=chu), *mau(so))
+				self.assertEqual(kq.ket_luan, mong_doi, kq)
+				if mong_doi == KL_MOT_PHAN:
+					self.assertEqual(theo_truong(kq)["ma"]["vimda"], "9-ITV05F180/60")
+
+	def test_khac_co_so_san_xuat(self):  # TC-19
+		mat_hang = hang(ma="ML-0051", chu_so_huu="TeDan", co_so_san_xuat="TeDan")
+		kq = so_khop(mat_hang, *mau("260002566/PCBB-HCM"))
+		self.assertEqual(kq.ket_luan, KL_MOT_PHAN)
+		self.assertIn("Sunoptic", theo_truong(kq)["co_so_san_xuat"]["vimda"])
+
+	def test_khong_ghi_ma(self):  # TC-21
+		mat_hang = hang(ten="Giấy điện tim khổ 3 cần", chu_so_huu="Tianjin Grand Paper")
+		self.assertEqual(so_khop(mat_hang, *mau("220000596/PCBA-HCM")).ket_luan, KL_MOT_PHAN)
+
+	def test_giay_qua_han_van_theo_vimda(self):
+		hs, pl = mau("2100277ĐKLH/BYT-TB-CT")
+		pl.han_tren_giay = pl.han_tren_giay or date(2026, 8, 30)
+		kq = so_khop(hang(ma="KAA", chu_so_huu=hs.chi_tiet.chu_so_huu), hs, pl)
+		self.assertEqual(kq.ket_luan, KL_KHOP, kq)
+		self.assertEqual(theo_truong(kq)["Hạn trên giấy"]["vimda"], "30/08/2026")
