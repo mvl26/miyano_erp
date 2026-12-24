@@ -19,6 +19,8 @@ Settings mà không qua hook `before_request`, `before_job`.
 
 import sys
 
+import frappe
+
 from miyano_erp.miyano_core.core_patches import CorePatch, _prepare, _resolve, source_hash
 
 __all__ = ["FAILED", "PATCH", "apply", "da_va", "source_hash"]
@@ -46,6 +48,10 @@ PATCH = CorePatch(
 
 FAILED: dict[str, str] = {}
 
+# Đánh dấu đã ghi Error Log, chung cho mọi tiến trình của site.
+KHOA_DA_BAO = "miyano_erp:tbyt:core_patches:da_bao_hong"
+GIAY_BAO_LAI = 24 * 60 * 60
+
 
 def apply() -> None:
 	if FAILED:
@@ -55,9 +61,31 @@ def apply() -> None:
 	except Exception as e:
 		FAILED[PATCH.key] = repr(e)
 		print(f"miyano_erp.tbyt.core_patches: KHÔNG vá kiểm cờ mua bán: {e}", file=sys.stderr)
+		_ghi_error_log()
 		return
 	if replacement is not None:
 		setattr(owner, name, replacement)
+
+
+def _ghi_error_log() -> None:
+	"""Bản vá hỏng khi đang kiểm soát: ERPNext chặn cả báo giá, phiếu nhập, phiếu giao, hoá đơn.
+
+	Mỗi job nền là một tiến trình mới nên giới hạn thêm bằng cache: mỗi ngày một dòng. Ghi trễ
+	(`defer_insert`) vì request GET không commit. Ghi hỏng thì bỏ qua, không làm hỏng request.
+	"""
+	try:
+		from miyano_erp.tbyt.cai_dat import dang_kiem_soat
+
+		if not dang_kiem_soat() or frappe.cache.get_value(KHOA_DA_BAO, expires=True):
+			return
+		frappe.cache.set_value(KHOA_DA_BAO, 1, expires_in_sec=GIAY_BAO_LAI)
+		frappe.log_error(
+			title="TBYT: core patch not applied",
+			message="miyano_erp.tbyt.core_patches: " + FAILED[PATCH.key],
+			defer_insert=True,
+		)
+	except Exception as e:
+		print(f"miyano_erp.tbyt.core_patches: không ghi được Error Log: {e!r}", file=sys.stderr)
 
 
 def da_va() -> bool:

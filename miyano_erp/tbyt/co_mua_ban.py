@@ -55,7 +55,7 @@ def duoc_phep(item: Document | dict | str, co: str, ngay=None) -> bool:
 		return False
 
 	co_tay = co_tay_hien_hanh(item["name"], co, ngay)
-	return _xet(item, khai_bao, co_tay, bool(co_tay) and _so_bi_thu_hoi(item))
+	return _xet(item, khai_bao, co_tay, bool(co_tay) and so_bi_thu_hoi(item))
 
 
 def tinh_co(item: Document | dict, ngay=None) -> dict:
@@ -301,7 +301,7 @@ def _du_truong(item: Document | dict | str) -> dict | None:
 	return {**trong_db, **item} if trong_db else None
 
 
-def _so_bi_thu_hoi(item: dict) -> bool:
+def so_bi_thu_hoi(item: dict) -> bool:
 	so = item.get("so_luu_hanh")
 	return bool(so) and (
 		frappe.db.get_value("TBYT Marketing Authorization", so, "trang_thai") == AUTH_STATUS_REVOKED

@@ -792,6 +792,8 @@ doc_events = {
 		"before_update_after_submit": "miyano_erp.contract_management.thoa_thuan_khung.kiem_soat_dieu_chinh_sau_duyet",
 	},
 	"Purchase Order": {
+		# TBYT: chạy cả khi đơn được chèn với `ignore_validate` (tạo hàng loạt, Kế hoạch sản xuất).
+		"before_insert": "miyano_erp.tbyt.don_hang.kiem_don_moi",
 		# "Bắt buộc trên Purchase Order" đang TẮT trên site chính (từ 04/11/2026): đơn mua
 		# không bắt buộc hợp đồng, không tự áp giá khung. Đơn bán vẫn bật.
 		# Mua bán: dòng sinh từ Yêu cầu mua lấy đơn giá theo bảng giá mua.
@@ -826,6 +828,8 @@ doc_events = {
 		"before_validate": "miyano_erp.miyano_buying_selling.gia_mua.mr_bo_gia_ban_tu_don_ban",
 	},
 	"Sales Order": {
+		# TBYT: chạy cả khi đơn được chèn với `ignore_validate` (tạo hàng loạt từ báo giá).
+		"before_insert": "miyano_erp.tbyt.don_hang.kiem_don_moi",
 		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
 		"validate": [
 			# RBAC H2 (xem khối "Quotation" ở trên).

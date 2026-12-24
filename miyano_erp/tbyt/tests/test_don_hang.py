@@ -10,12 +10,14 @@ from unittest.mock import patch
 
 import frappe
 from erpnext.accounts.doctype.purchase_invoice.purchase_invoice import make_debit_note
+from erpnext.accounts.doctype.sales_invoice.sales_invoice import make_sales_return as tra_hoa_don_ban
 from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_invoice, make_purchase_receipt
 from erpnext.controllers import buying_controller
 from erpnext.controllers.accounts_controller import update_child_qty_rate
 from erpnext.selling.doctype.sales_order.sales_order import make_delivery_note, make_sales_invoice
 from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_return
 from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_return
+from erpnext.utilities import bulk_transaction
 from frappe import _
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
@@ -31,6 +33,7 @@ from miyano_erp.tbyt.tests.tien_ich import (
 	dat_nguoi_duyet,
 	dat_trang_thai,
 	tat_kiem_soat,
+	vao_ngay,
 )
 
 CONG_TY = "Miyano"
@@ -88,7 +91,7 @@ class TestDonHang(FrappeTestCase):
 		ghi_co(item)
 
 	def _don(self, doctype, *hang):
-		ban = doctype != "Purchase Order"
+		ban = doctype in ("Sales Order", "Quotation")
 		dong = {"qty": 2, "rate": 1000, "schedule_date": today(), "delivery_date": today()}
 		doc = frappe.new_doc(doctype)
 		doc.update(
@@ -162,6 +165,28 @@ class TestDonHang(FrappeTestCase):
 			self.assertIs(buying_controller.validate_item_type, ham_la)
 			self.assertTrue(core_patches.FAILED)
 
+	def test_va_hong_khi_dang_kiem_soat_thi_ghi_error_log(self):
+		def ham_la(doc, fieldname, message):
+			pass
+
+		def tien_trinh_moi():
+			with (
+				patch.object(buying_controller, "validate_item_type", ham_la),
+				patch.dict(core_patches.FAILED, clear=True),
+				patch("sys.stderr"),
+				patch.object(frappe, "log_error") as ghi,
+			):
+				core_patches.apply()
+				core_patches.apply()
+			return ghi.call_count
+
+		frappe.cache.delete_value(core_patches.KHOA_DA_BAO)
+		self.addCleanup(frappe.cache.delete_value, core_patches.KHOA_DA_BAO)
+		self.assertEqual(tien_trinh_moi(), 0)  # chưa kiểm soát: không ảnh hưởng gì
+		bat_kiem_soat()
+		self.assertEqual(tien_trinh_moi(), 1)
+		self.assertEqual(tien_trinh_moi(), 0)  # job nền là tiến trình mới: không ghi thêm
+
 	def test_loc_mat_hang_kiem_co(self):
 		khong_mua = self._mat_hang("K", constants.TT_KHONG_PHAI, mua=0)
 		ca_hai = [self.hang, khong_mua]
@@ -192,6 +217,32 @@ class TestDonHang(FrappeTestCase):
 				don = self._don(doctype, self.hang_tot).insert()
 				don.append("items", {**don.items[0].as_dict(), "name": None, "item_code": self.hang})
 				self._bi_chan(don.save, self.hang, constants.TT_CHO_NCC)
+
+	def test_tao_don_bo_qua_validate(self):
+		"""Kế hoạch sản xuất và tạo đơn hàng loạt chèn đơn với `ignore_validate`."""
+		bat_kiem_soat()
+		self._chuyen(self.hang, constants.TT_CHO_NCC)
+		for doctype in ("Purchase Order", "Sales Order"):
+			with self.subTest(doctype):
+				don = self._don(doctype, self.hang_tot, self.hang)
+				don.flags.ignore_validate = True
+				self._bi_chan(don.insert, self.hang, constants.TT_CHO_NCC)
+				don = self._don(doctype, self.hang_tot)
+				don.flags.ignore_validate = True
+				don.insert(ignore_mandatory=True)
+
+	def test_tao_don_hang_loat_tu_bao_gia(self):
+		bat_kiem_soat()
+		self._chuyen(self.hang, constants.TT_CHO_NCC)
+		self.addCleanup(frappe.flags.pop, "bulk_transaction", None)
+		for tu, sang in (("Quotation", "Sales Order"), ("Supplier Quotation", "Purchase Order")):
+			with self.subTest(sang):
+				bao_gia = self._don(tu, self.hang).insert()
+				bao_gia.submit()
+				self._bi_chan(
+					lambda: bulk_transaction.task(bao_gia.name, tu, sang), self.hang, constants.TT_CHO_NCC
+				)
+				self.assertFalse(frappe.db.exists(f"{sang} Item", {"item_code": self.hang}))
 
 	def test_don_truoc_ngay_chay(self):
 		so = make_authorization(so_luu_hanh=f"_TEST-SLH-DH-{self.suffix}").name
@@ -302,7 +353,9 @@ class TestDonHang(FrappeTestCase):
 		"""Hàng khai không bán, cờ tay Bật hết hạn mà job đêm chưa tắt cờ: ERPNext cho qua, đơn vẫn chặn."""
 		khong_ban = self._mat_hang("KB", constants.TT_KHONG_PHAI, ban=0)
 		bat_kiem_soat()
-		frappe.db.set_value("Item", khong_ban, "is_sales_item", 1)
+		with vao_ngay(add_days(today(), -10)):
+			self._co_tay(khong_ban, "ban", "Bật")  # hết hạn 5 ngày trước
+		self.assertEqual(frappe.db.get_value("Item", khong_ban, "is_sales_item"), 1)
 		self._bi_chan(self._don("Sales Order", khong_ban).insert, khong_ban, constants.TT_KHONG_PHAI)
 
 	def _co_tay(self, item, co, hanh_dong):
@@ -337,14 +390,16 @@ class TestDonHang(FrappeTestCase):
 			frappe.db.get_value("Item", self.hang, ["is_purchase_item", "is_sales_item"]), (0, 0)
 		)
 
-		self._don("Quotation", self.hang).insert().submit()
+		self._duyet(self._don("Quotation", self.hang))
+		self._duyet(self._don("Supplier Quotation", self.hang))
 		phieu_nhap = self._duyet(make_purchase_receipt(po.name))
 		hoa_don_mua = self._duyet(make_purchase_invoice(po.name), bill_no=self.suffix, bill_date=today())
 		phieu_giao = self._duyet(make_delivery_note(so.name))
-		self._duyet(make_sales_invoice(so.name))
+		hoa_don_ban = self._duyet(make_sales_invoice(so.name))
 		self._duyet(make_purchase_return(phieu_nhap.name))
 		self._duyet(make_debit_note(hoa_don_mua.name))
 		self._duyet(make_sales_return(phieu_giao.name))
+		self._duyet(tra_hoa_don_ban(hoa_don_ban.name))
 
 	def _duyet(self, doc, **gia_tri):
 		doc.update(gia_tri)

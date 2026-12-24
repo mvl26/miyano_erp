@@ -3,9 +3,12 @@
 """Luật PO, SO với mặt hàng không được mua, không được bán (FR-15).
 
 ERPNext không còn tự chặn các mặt hàng bị kiểm soát tắt cờ (`core_patches`), nên PO, SO chặn ở đây:
-`kiem_tra_don` khi lưu, duyệt đơn và `kiem_dong_them_sau_duyet` khi thêm dòng bằng "Update Items".
+`kiem_don_moi` khi tạo đơn, `kiem_tra_don` khi lưu, duyệt đơn và `kiem_dong_them_sau_duyet` khi thêm
+dòng bằng "Update Items".
 Chưa kích hoạt kiểm soát thì không hàm nào chặn hay cảnh báo.
 """
+
+from collections.abc import Iterable
 
 import frappe
 from frappe import _
@@ -17,9 +20,9 @@ from miyano_erp.tbyt.cai_dat import CAI_DAT, dang_kiem_soat
 from miyano_erp.tbyt.co_mua_ban import (
 	CAC_CO,
 	TRUONG_ITEM,
-	_so_bi_thu_hoi,
 	co_tay_hien_hanh,
 	duoc_phep,
+	so_bi_thu_hoi,
 )
 from miyano_erp.tbyt.constants import (
 	TT_CHO_NCC,
@@ -44,6 +47,21 @@ def loc_mat_hang_kiem_co(items: list[str], fieldname: str) -> list[str]:
 
 
 # --- Móc của PO, SO ---
+
+
+def kiem_don_moi(doc: Document, method=None) -> None:
+	"""`before_insert`: đơn mới thì mọi dòng đều là dòng mới.
+
+	Tạo đơn hàng loạt từ danh sách báo giá và Kế hoạch sản xuất chèn đơn với `ignore_validate`, nên
+	`kiem_tra_don` không chạy. Đơn bị chặn ở đây thì không tới `validate`, không báo hai lần.
+	"""
+	if not dang_kiem_soat():
+		return
+	co = CO_THEO_DON[doc.doctype]
+	ten = dict.fromkeys(dong.item_code for dong in doc.items if dong.item_code)
+	bi_tat = _mat_hang_bi_tat(set(ten), co)
+	if bi_tat:
+		_chan([item for item in ten if item in bi_tat], co)
 
 
 def kiem_tra_don(doc: Document, method=None) -> None:
@@ -83,7 +101,7 @@ def kiem_tra_don(doc: Document, method=None) -> None:
 			canh_bao[item.name] = None
 
 	if chan:
-		frappe.throw("<br>".join(thong_bao(item, co) for item in chan))
+		_chan(chan, co)
 	if canh_bao:
 		cau = [thong_bao(item, co) for item in canh_bao]
 		cau.append(_("The order can be saved as a draft but cannot be submitted yet."))
@@ -99,7 +117,11 @@ def kiem_dong_them_sau_duyet(doc: Document, method=None) -> None:
 		return
 	co = CO_THEO_DON[doc.parenttype]
 	if _mat_hang_bi_tat({doc.item_code}, co):
-		frappe.throw(thong_bao(doc.item_code, co))
+		_chan([doc.item_code], co)
+
+
+def _chan(mat_hang: Iterable[str], co: str) -> None:
+	frappe.throw("<br>".join(thong_bao(item, co) for item in mat_hang))
 
 
 def _mat_hang_bi_tat(ten: set[str], co: str) -> dict[str, frappe._dict]:
@@ -118,7 +140,7 @@ def _mat_hang_bi_tat(ten: set[str], co: str) -> dict[str, frappe._dict]:
 
 
 def _tam_ngung_vi_thu_hoi(item: dict) -> bool:
-	return item["tbyt_trang_thai"] == TT_TAM_NGUNG and _so_bi_thu_hoi(item)
+	return item["tbyt_trang_thai"] == TT_TAM_NGUNG and so_bi_thu_hoi(item)
 
 
 # --- Câu thông báo ---
