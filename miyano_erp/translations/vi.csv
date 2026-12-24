@@ -22750,3 +22750,22 @@ Row {0} of Required Documents: file {1} is public. Please attach it as a private
 The product owner does not match the marketing authorization. Please confirm the owner of this product and provide the document that shows it.,Chủ sở hữu của sản phẩm không khớp với số lưu hành. Đề nghị xác nhận chủ sở hữu của sản phẩm này và cung cấp giấy tờ thể hiện.
 Item {0} is now {1}: nothing more is needed from the supplier.,Mặt hàng {0} hiện là {1}: không còn cần NCC bổ sung.
 "Request {0} is no longer a draft, so its content cannot be changed.",Yêu cầu {0} không còn là nháp nên không sửa được nội dung.
+Days Since Check,Số ngày từ lần tra
+Purchase on until {0},Mua: bật đến {0}
+Purchase off until {0},Mua: tắt đến {0}
+Sales on until {0},Bán: bật đến {0}
+Sales off until {0},Bán: tắt đến {0}
+Sent Date,Ngày gửi
+Response Due,Hạn phản hồi
+Days Overdue,Số ngày quá hạn
+Commitment Signed,Đã cam kết
+Signing Date,Ngày ký
+Needs Re-approval,Cần duyệt lại
+Not checked for over 30 days,Quá 30 ngày chưa tra
+Manual flag expiring within 30 days,Cờ tay hết hạn trong 30 ngày
+Overdue Only,Chỉ quá hạn
+No signed commitment,Chưa cam kết
+CBMB not met,CBMB không đạt
+Mat Hang Theo Trang Thai TBYT,Mặt hàng theo trạng thái kiểm soát
+Yeu Cau NCC Bo Sung,Yêu cầu NCC bổ sung
+Ho So NCC TBYT,Hồ sơ NCC

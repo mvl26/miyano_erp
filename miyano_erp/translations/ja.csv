@@ -29687,3 +29687,22 @@ Row {0} of Required Documents: file {1} is public. Please attach it as a private
 The product owner does not match the marketing authorization. Please confirm the owner of this product and provide the document that shows it.,製品所有者が流通登録番号の情報と一致しません。この製品の所有者をご確認のうえ、それを示す書類をご提供ください。
 Item {0} is now {1}: nothing more is needed from the supplier.,品目{0}は現在「{1}」です。仕入先からの追加情報は不要です。
 "Request {0} is no longer a draft, so its content cannot be changed.",依頼{0}は下書きではないため、内容を変更できません。
+Days Since Check,照会からの日数
+Purchase on until {0},仕入：{0}まで有効化
+Purchase off until {0},仕入：{0}まで無効化
+Sales on until {0},販売：{0}まで有効化
+Sales off until {0},販売：{0}まで無効化
+Sent Date,送信日
+Response Due,回答期限
+Days Overdue,超過日数
+Commitment Signed,誓約書あり
+Signing Date,署名日
+Needs Re-approval,再承認が必要
+Not checked for over 30 days,30日超未照会
+Manual flag expiring within 30 days,手動フラグが30日以内に期限切れ
+Overdue Only,期限超過のみ
+No signed commitment,誓約書なし
+CBMB not met,CBMB要件未充足
+Mat Hang Theo Trang Thai TBYT,管理状態別の品目
+Yeu Cau NCC Bo Sung,仕入先への補足依頼
+Ho So NCC TBYT,仕入先の書類
