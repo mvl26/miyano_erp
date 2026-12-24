@@ -1044,6 +1044,15 @@
 				"IM": "CRW"
 			}
 		},
+		"TBYT Supplier Request": {
+			"state": "matrix",
+			"perms": {
+				"IC": "CRW",
+				"IM": "CRW",
+				"PU": "R",
+				"PM": "R"
+			}
+		},
 		"TBYT Marketing Authorization": {
 			"state": "matrix",
 			"perms": {

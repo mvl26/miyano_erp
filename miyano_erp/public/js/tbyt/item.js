@@ -549,6 +549,7 @@ function tbyt_ve_lich_su(frm, lich_su, co_tay, bi_thu_hoi) {
 		"TBYT Classification": __("Classification History"),
 		"TBYT VIMDA Check": __("VIMDA Check History"),
 		[TBYT_CO_TAY]: __("Manual Flag History"),
+		"TBYT Supplier Request": __("Supplier Requests"),
 	};
 
 	$(`<div class="tbyt-lich-su" style="padding: var(--padding-md)">

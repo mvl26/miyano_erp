@@ -104,6 +104,22 @@ def chuyen(
 	frappe.db.set_value("Item", item_code, {"tbyt_trang_thai": den, **_truong_theo_trang_thai(den), **truong})
 	_ghi_lich_su(item_code, hien_tai, den, ma, ly_do, tac_vu)
 	ghi_co(item_code)
+	_cap_nhat_yeu_cau_ncc(item_code, ma, den, ly_do)
+
+
+def _cap_nhat_yeu_cau_ncc(item_code: str, ma: str, den: str, ly_do: str | None) -> None:
+	"""Việc kèm theo của lần chuyển: hỏng thì có Error Log, trạng thái và cờ mua bán vẫn đổi."""
+	from miyano_erp.tbyt import yeu_cau_ncc
+
+	if ma in yeu_cau_ncc.MA_LIEN_QUAN:
+		lam_rieng(
+			f"TBYT: không cập nhật được Yêu cầu NCC của {item_code}",
+			yeu_cau_ncc.khi_chuyen,
+			item_code,
+			ma,
+			den,
+			ly_do,
+		)
 
 
 def khoa_va_doc_trang_thai(item_code: str) -> str:
@@ -481,6 +497,9 @@ def truoc_khi_gop(doc, method=None, old=None, new=None, merge=False) -> None:
 			title=_("Cannot Merge"),
 		)
 	huy_ket_luan_dang_cho(old)
+	from miyano_erp.tbyt import yeu_cau_ncc
+
+	yeu_cau_ncc.gop_nhap(old, new)
 
 
 def sau_khi_gop(doc, method=None, old=None, new=None, merge=False) -> None:
@@ -584,6 +603,7 @@ def _mat_hieu_luc_du_phong(item: dict, thu_hoi: bool, ly_do: str, tac_vu: str | 
 			ly_do,
 			tac_vu,
 		)
+		_cap_nhat_yeu_cau_ncc(item.name, "T09", TT_TAM_NGUNG, ly_do)
 	if thu_hoi:
 		lam_rieng(f"TBYT: không bỏ được cờ tay của {item.name}", _bo_co_tay_dang_bat, item.name, ly_do)
 	lam_rieng(f"TBYT: không huỷ được kết luận đang chờ của {item.name}", _huy_ket_luan_dat, item.name)

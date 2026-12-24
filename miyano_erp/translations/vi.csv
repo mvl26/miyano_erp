@@ -22677,3 +22677,50 @@ Used for Purchase,Dùng để mua,Item
 Used for Sale,Dùng để bán,Item
 Model,Chủng loại / model,Item
 mua,mua,TBYT Manual Flag
+TBYT Supplier Request,Yêu cầu NCC bổ sung
+Supplier Requests,Yêu cầu NCC bổ sung
+Item,Mặt hàng,TBYT Supplier Request
+Supplier,Nhà cung cấp,TBYT Supplier Request
+Status,Trạng thái,TBYT Supplier Request
+Recipient Email,Email nhận,TBYT Supplier Request
+Taken from the medical device contact of the supplier. Separate several addresses with commas.,Lấy từ người liên hệ về TBYT của NCC. Nhiều địa chỉ thì cách nhau bằng dấu phẩy.,TBYT Supplier Request
+Person in Charge,Người phụ trách,TBYT Supplier Request
+Sent On,Ngày gửi,TBYT Supplier Request
+Reply Due Date,Hạn phản hồi,TBYT Supplier Request
+Request,Yêu cầu,TBYT Supplier Request
+What the Supplier Must Do,Việc NCC cần làm,TBYT Supplier Request
+Sent to the supplier.,Có trong thư gửi NCC.,TBYT Supplier Request
+Declared Marketing Authorization Number,Số lưu hành NCC khai
+Evidence Link,Link bằng chứng
+Mismatched Fields,Các trường không khớp,TBYT Supplier Request
+Send to Supplier,Gửi NCC
+Close Request,Đóng yêu cầu
+Cancel Request,Hủy yêu cầu
+Send this request to {0}?,Gửi yêu cầu này tới {0}?
+Request {0} is {1} and cannot be changed to {2}.,"Yêu cầu {0} đang ở trạng thái {1}, không chuyển được sang {2}."
+Item {0} already has a draft request: {1}. Please edit that one.,Mặt hàng {0} đã có yêu cầu nháp: {1}. Hãy sửa yêu cầu đó.
+"The status of a request changes only through its Send, Close and Cancel buttons.","Trạng thái yêu cầu chỉ đổi bằng nút Gửi, Đóng, Hủy."
+Request {0} has already been sent or closed.,Yêu cầu {0} đã được gửi hoặc đã đóng.
+Please select a supplier before sending.,Hãy chọn nhà cung cấp trước khi gửi.
+"Please write what the supplier must do, or a question, before sending.",Hãy ghi việc NCC cần làm hoặc câu hỏi trước khi gửi.
+Please enter the recipient email before sending.,Hãy nhập email nhận trước khi gửi.
+No email was sent: {0} has unsubscribed from emails.,Chưa gửi được thư: {0} đã hủy nhận email.
+"supplier {0} to provide a marketing authorization number whose appendix contains the product code (Request {1}, due {2})","NCC {0} cung cấp số lưu hành có phụ lục chứa mã sản phẩm (Yêu cầu {1}, hạn {2})"
+supplier {0} to provide a marketing authorization number whose appendix contains the product code (Request {1}),NCC {0} cung cấp số lưu hành có phụ lục chứa mã sản phẩm (Yêu cầu {1})
+the supplier to provide a marketing authorization number whose appendix contains the product code (Request {0}),NCC cung cấp số lưu hành có phụ lục chứa mã sản phẩm (Yêu cầu {0})
+"The number provided is an import licence or a trading eligibility declaration, not a marketing authorization number. Please provide the marketing authorization number or the applied standard declaration number.","Số đã cung cấp là số giấy phép nhập khẩu hoặc số công bố đủ điều kiện mua bán, không phải số lưu hành. Đề nghị cung cấp đúng số lưu hành hoặc số công bố tiêu chuẩn áp dụng."
+The number provided is in the old format used before 2022. Please provide the new marketing authorization number.,"Số đã cung cấp là số dạng cũ, cấp trước năm 2022. Đề nghị cung cấp số lưu hành mới."
+"VIMDA has the same number with a different suffix, which is a different dossier. Please provide the original declaration document so that the suffix can be confirmed.","Trên VIMDA có số cùng phần chữ số nhưng khác hậu tố, là một hồ sơ khác. Đề nghị cung cấp bản công bố gốc để xác nhận đúng hậu tố."
+"The number provided was not found on VIMDA. Please check its format, including the letter Đ and the suffix, and provide the correct number with the original document.","Không tìm thấy số đã cung cấp trên VIMDA. Đề nghị kiểm tra lại định dạng số, gồm chữ Đ và hậu tố, rồi cung cấp số đúng kèm bản gốc."
+The manufacturing site does not match the appendix. Please confirm the manufacturing site of this product according to its row in the appendix.,Cơ sở sản xuất không khớp với phụ lục. Đề nghị xác nhận cơ sở sản xuất của sản phẩm theo đúng dòng trong phụ lục.
+The product code or model is not in the appendix of the number provided. Please update the dossier or provide another marketing authorization number whose appendix contains this product code.,"Mã sản phẩm hoặc model không có trong phụ lục của số đã cung cấp. Đề nghị cập nhật hồ sơ, hoặc cung cấp số lưu hành khác có phụ lục chứa mã sản phẩm này."
+The number provided has expired or been revoked. Please provide a new marketing authorization number that is in effect.,Số đã cung cấp đã hết hiệu lực hoặc bị thu hồi. Đề nghị cung cấp số lưu hành mới còn hiệu lực.
+Please provide the marketing authorization number whose appendix contains the product code.,Đề nghị cung cấp số lưu hành có phụ lục chứa mã sản phẩm.
+Request {0}: marketing authorization of {1},Yêu cầu {0}: số lưu hành của {1}
+Device Model,"Chủng loại, model"
+We need more information about the medical device below.,Chúng tôi cần bổ sung thông tin về thiết bị y tế dưới đây.
+Information that does not match:,Thông tin không khớp:
+Our Records,Dữ liệu của chúng tôi
+What we need from you:,Đề nghị quý công ty:
+Question:,Câu hỏi:
+Please reply by {0}.,Vui lòng phản hồi trước hết ngày {0}.

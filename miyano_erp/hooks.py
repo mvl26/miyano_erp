@@ -1073,6 +1073,8 @@ ignore_links_on_delete = [
 	"TBYT Manual Flag",
 	"TBYT Status Log",
 	"TBYT Alert Log",
+	# Yêu cầu NCC bổ sung cũng là vết: hệ thống tự tạo khi mặt hàng thiếu số.
+	"TBYT Supplier Request",
 ]
 
 # Request Events

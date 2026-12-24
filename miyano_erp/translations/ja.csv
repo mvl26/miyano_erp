@@ -29604,3 +29604,56 @@ Needs Re-approval,再承認が必要,Item
 Used for Purchase,購買に使用,Item
 Used for Sale,販売に使用,Item
 Model,型式・モデル,Item
+TBYT Supplier Request,仕入先への追加依頼
+Supplier Requests,仕入先への追加依頼
+Item,品目,TBYT Supplier Request
+Supplier,仕入先,TBYT Supplier Request
+Status,ステータス,TBYT Supplier Request
+Recipient Email,送信先メール,TBYT Supplier Request
+Taken from the medical device contact of the supplier. Separate several addresses with commas.,仕入先の医療機器連絡先から取得します。複数の場合はカンマで区切ってください。,TBYT Supplier Request
+Person in Charge,担当者,TBYT Supplier Request
+Sent On,送信日,TBYT Supplier Request
+Reply Due Date,回答期限,TBYT Supplier Request
+Request,依頼,TBYT Supplier Request
+What the Supplier Must Do,仕入先への依頼事項,TBYT Supplier Request
+Sent to the supplier.,仕入先へのメールに記載されます。,TBYT Supplier Request
+Declared Marketing Authorization Number,仕入先申告の流通登録番号
+Evidence Link,根拠リンク
+Mismatched Fields,不一致の項目,TBYT Supplier Request
+Nháp,下書き,TBYT Supplier Request
+Đã gửi,送信済み,TBYT Supplier Request
+Đã phản hồi,回答済み,TBYT Supplier Request
+Đóng,完了,TBYT Supplier Request
+Hủy,取消,TBYT Supplier Request
+Khớp,一致,TBYT Supplier Request
+Send to Supplier,仕入先へ送信
+Close Request,依頼を完了
+Cancel Request,依頼を取消
+Send this request to {0}?,この依頼を{0}に送信しますか？
+Request {0} is {1} and cannot be changed to {2}.,依頼{0}のステータスは「{1}」のため、「{2}」に変更できません。
+Item {0} already has a draft request: {1}. Please edit that one.,品目{0}には下書きの依頼{1}が既にあります。そちらを編集してください。
+"The status of a request changes only through its Send, Close and Cancel buttons.",依頼のステータスは送信、完了、取消の各ボタンでのみ変更できます。
+Request {0} has already been sent or closed.,依頼{0}は既に送信済みまたは完了しています。
+Please select a supplier before sending.,送信前に仕入先を選択してください。
+"Please write what the supplier must do, or a question, before sending.",送信前に依頼事項または質問を入力してください。
+Please enter the recipient email before sending.,送信前に送信先メールを入力してください。
+No email was sent: {0} has unsubscribed from emails.,メールは送信されませんでした。{0}はメールの受信を停止しています。
+"supplier {0} to provide a marketing authorization number whose appendix contains the product code (Request {1}, due {2})",仕入先{0}からの、付録に製品コードが記載された流通登録番号の提供（依頼{1}、期限{2}）
+supplier {0} to provide a marketing authorization number whose appendix contains the product code (Request {1}),仕入先{0}からの、付録に製品コードが記載された流通登録番号の提供（依頼{1}）
+the supplier to provide a marketing authorization number whose appendix contains the product code (Request {0}),仕入先からの、付録に製品コードが記載された流通登録番号の提供（依頼{0}）
+"The number provided is an import licence or a trading eligibility declaration, not a marketing authorization number. Please provide the marketing authorization number or the applied standard declaration number.",ご提供の番号は輸入許可番号または販売要件公表番号であり、流通登録番号ではありません。流通登録番号または適用規格公表番号をご提供ください。
+The number provided is in the old format used before 2022. Please provide the new marketing authorization number.,ご提供の番号は2022年より前の旧形式です。新しい流通登録番号をご提供ください。
+"VIMDA has the same number with a different suffix, which is a different dossier. Please provide the original declaration document so that the suffix can be confirmed.",VIMDAには数字部分が同じで接尾辞が異なる番号があり、別の申請書類です。接尾辞を確認できるよう、公表書の原本をご提供ください。
+"The number provided was not found on VIMDA. Please check its format, including the letter Đ and the suffix, and provide the correct number with the original document.",ご提供の番号はVIMDAで見つかりませんでした。「Đ」の文字と接尾辞を含む形式をご確認のうえ、正しい番号と原本をご提供ください。
+The manufacturing site does not match the appendix. Please confirm the manufacturing site of this product according to its row in the appendix.,製造所が付録と一致しません。付録の該当行に基づき、この製品の製造所をご確認ください。
+The product code or model is not in the appendix of the number provided. Please update the dossier or provide another marketing authorization number whose appendix contains this product code.,製品コードまたはモデルが、ご提供の番号の付録に記載されていません。申請書類を更新するか、この製品コードが付録に記載された別の流通登録番号をご提供ください。
+The number provided has expired or been revoked. Please provide a new marketing authorization number that is in effect.,ご提供の番号は失効または取消済みです。有効な新しい流通登録番号をご提供ください。
+Please provide the marketing authorization number whose appendix contains the product code.,付録に製品コードが記載された流通登録番号をご提供ください。
+Request {0}: marketing authorization of {1},依頼{0}：{1}の流通登録番号
+Device Model,型式・モデル
+We need more information about the medical device below.,以下の医療機器について、追加情報が必要です。
+Information that does not match:,一致しない情報：
+Our Records,当社の記録
+What we need from you:,お願いしたい事項：
+Question:,質問：
+Please reply by {0}.,{0}までにご回答ください。

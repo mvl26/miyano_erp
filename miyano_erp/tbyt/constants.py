@@ -187,6 +187,13 @@ QD_DA_HUY = "Đã hủy"
 
 CAC_QUYET_DINH = (QD_DONG_Y, QD_KHONG_DONG_Y, QD_TU_DONG, QD_DA_HUY)
 
+# --- Yêu cầu NCC bổ sung (FR-09) ---
+YC_NHAP = "Nháp"
+YC_DA_GUI = "Đã gửi"
+YC_DA_PHAN_HOI = "Đã phản hồi"
+YC_DONG = "Đóng"
+YC_HUY = "Hủy"
+
 # --- Cờ tay (FR-13) ---
 TH_TON_TRUOC_2022 = "Hàng nhập, sản xuất trước 01/01/2022"
 

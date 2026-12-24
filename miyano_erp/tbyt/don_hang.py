@@ -13,7 +13,7 @@ from collections.abc import Iterable
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, cstr, date_diff, escape_html, getdate, now_datetime, today
+from frappe.utils import cint, cstr, date_diff, escape_html, formatdate, getdate, now_datetime, today
 
 from miyano_erp.miyano_material_code.default_supplier import get_default_supplier
 from miyano_erp.tbyt.cai_dat import CAI_DAT, dang_kiem_soat
@@ -34,6 +34,7 @@ from miyano_erp.tbyt.constants import (
 )
 from miyano_erp.tbyt.ho_so_ncc import cbmb_dat, co_cam_ket
 from miyano_erp.tbyt.intake import escape_like
+from miyano_erp.tbyt.yeu_cau_ncc import dang_mo
 
 CO_THEO_DON = {"Purchase Order": "mua", "Sales Order": "ban"}
 CAC_DON = (*CO_THEO_DON, "Quotation")
@@ -186,18 +187,36 @@ def _dang_cho(item_code: str, trang_thai: str, co: str) -> str:
 			return _("the approver to review the comparison result")
 		return _("the system to look it up on VIMDA")
 	if trang_thai == TT_CHO_NCC:
-		ncc = get_default_supplier(item_code)
-		if not ncc:
-			return _("the supplier to provide the marketing authorization number")
-		return _("supplier {0} to provide the marketing authorization number").format(
-			escape_html(frappe.db.get_value("Supplier", ncc, "supplier_name") or ncc)
-		)
+		return _dang_cho_ncc(item_code)
 	if trang_thai == TT_TAM_NGUNG:
 		return _("a new marketing authorization number")
 	# Trạng thái cho phép mà vẫn bị tắt: do cờ tay Tắt, hoặc cờ tay Bật vừa hết hạn.
 	if co == "mua":
 		return _("the approver to turn purchasing back on")
 	return _("the approver to turn selling back on")
+
+
+def _dang_cho_ncc(item_code: str) -> str:
+	yeu_cau = dang_mo(item_code)
+	ncc = (yeu_cau and yeu_cau["supplier"]) or get_default_supplier(item_code)
+	ten_ncc = escape_html(frappe.db.get_value("Supplier", ncc, "supplier_name") or ncc) if ncc else None
+	if not yeu_cau:
+		if not ncc:
+			return _("the supplier to provide the marketing authorization number")
+		return _("supplier {0} to provide the marketing authorization number").format(ten_ncc)
+
+	so = escape_html(yeu_cau["name"])
+	if not ncc:
+		return _(
+			"the supplier to provide a marketing authorization number whose appendix contains the product code (Request {0})"
+		).format(so)
+	if not yeu_cau["han_phan_hoi"]:
+		return _(
+			"supplier {0} to provide a marketing authorization number whose appendix contains the product code (Request {1})"
+		).format(ten_ncc, so)
+	return _(
+		"supplier {0} to provide a marketing authorization number whose appendix contains the product code (Request {1}, due {2})"
+	).format(ten_ncc, so, formatdate(yeu_cau["han_phan_hoi"]))
 
 
 # --- Cảnh báo trên dòng đơn, không chặn (FR-14) ---

@@ -1,0 +1,205 @@
+{
+ "actions": [],
+ "autoname": "YC-NCC-.####",
+ "creation": "2026-12-24 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "mat_hang",
+  "supplier",
+  "email_nhan",
+  "nguoi_phu_trach",
+  "column_break_1",
+  "trang_thai",
+  "ngay_gui",
+  "han_phan_hoi",
+  "section_break_1",
+  "viec_can_lam",
+  "cau_hoi",
+  "section_break_2",
+  "so_khai",
+  "ket_luan",
+  "column_break_2",
+  "link_bang_chung",
+  "section_break_3",
+  "truong_lech"
+ ],
+ "fields": [
+  {
+   "fieldname": "mat_hang",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1,
+   "search_index": 1,
+   "set_only_once": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Supplier",
+   "options": "Supplier",
+   "read_only_depends_on": "eval:doc.trang_thai && doc.trang_thai != \"Nháp\""
+  },
+  {
+   "description": "Taken from the medical device contact of the supplier. Separate several addresses with commas.",
+   "fieldname": "email_nhan",
+   "fieldtype": "Data",
+   "label": "Recipient Email",
+   "read_only_depends_on": "eval:doc.trang_thai && doc.trang_thai != \"Nháp\""
+  },
+  {
+   "fieldname": "nguoi_phu_trach",
+   "fieldtype": "Link",
+   "label": "Person in Charge",
+   "options": "User"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "Nháp",
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "no_copy": 1,
+   "options": "Nháp\nĐã gửi\nĐã phản hồi\nĐóng\nHủy",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ngay_gui",
+   "fieldtype": "Date",
+   "label": "Sent On",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "han_phan_hoi",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Reply Due Date",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_1",
+   "fieldtype": "Section Break",
+   "label": "Request"
+  },
+  {
+   "description": "Sent to the supplier.",
+   "fieldname": "viec_can_lam",
+   "fieldtype": "Text",
+   "label": "What the Supplier Must Do",
+   "read_only_depends_on": "eval:doc.trang_thai && doc.trang_thai != \"Nháp\""
+  },
+  {
+   "description": "Sent to the supplier.",
+   "fieldname": "cau_hoi",
+   "fieldtype": "Small Text",
+   "label": "Question for Supplier",
+   "read_only_depends_on": "eval:doc.trang_thai && doc.trang_thai != \"Nháp\""
+  },
+  {
+   "fieldname": "section_break_2",
+   "fieldtype": "Section Break",
+   "label": "Check Result"
+  },
+  {
+   "fieldname": "so_khai",
+   "fieldtype": "Data",
+   "label": "Declared Marketing Authorization Number",
+   "read_only_depends_on": "eval:doc.trang_thai && doc.trang_thai != \"Nháp\""
+  },
+  {
+   "fieldname": "ket_luan",
+   "fieldtype": "Select",
+   "label": "Conclusion",
+   "options": "\nKhớp\nKhớp một phần\nKhông khớp\nKhông tìm thấy\nHết hiệu lực hoặc Đã thu hồi",
+   "read_only_depends_on": "eval:doc.trang_thai && doc.trang_thai != \"Nháp\""
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "link_bang_chung",
+   "fieldtype": "Data",
+   "label": "Evidence Link",
+   "length": 500,
+   "read_only_depends_on": "eval:doc.trang_thai && doc.trang_thai != \"Nháp\""
+  },
+  {
+   "fieldname": "section_break_3",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "truong_lech",
+   "fieldtype": "Code",
+   "label": "Mismatched Fields",
+   "options": "JSON",
+   "read_only_depends_on": "eval:doc.trang_thai && doc.trang_thai != \"Nháp\""
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-24 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT Supplier Request",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Item Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase User"
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Purchase Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "mat_hang",
+ "track_changes": 1
+}

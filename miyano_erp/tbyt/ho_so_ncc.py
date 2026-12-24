@@ -23,3 +23,8 @@ def cbmb_dat(supplier: str) -> bool:
 		"Supplier", supplier, ["tbyt_so_cbmb", "tbyt_cbmb_trang_thai"]
 	) or (None, None)
 	return bool(cstr(so).strip()) and trang_thai != CBMB_HET_HIEU_LUC
+
+
+def email_lien_he(supplier: str) -> str | None:
+	"""Email người liên hệ về TBYT, ghi theo bản cam kết. Chưa kiểm là địa chỉ hợp lệ."""
+	return cstr(frappe.get_cached_value("Supplier", supplier, "tbyt_lien_he_email")).strip() or None
