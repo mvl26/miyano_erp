@@ -42,9 +42,15 @@ function cau_san_sang(san_sang) {
 // Lưu form là đường kích hoạt duy nhất. Không đổi ô nào thì Frappe không gọi máy chủ, nên phải `dirty`.
 async function kich_hoat_ngay(frm) {
 	const hom_nay = frappe.datetime.get_today();
-	if (frm.doc.ngay_chay < hom_nay) await frm.set_value("ngay_chay", hom_nay);
+	const ngay_cu = frm.doc.ngay_chay;
+	const dang_sua = frm.is_dirty();
+	// Ô ngày có thể đang sửa dở (trống, ngày khác): nút này luôn là kích hoạt hôm nay.
+	if (frm.doc.ngay_chay !== hom_nay) await frm.set_value("ngay_chay", hom_nay);
 	frm.dirty();
-	await frm.save();
+	// Bấm Huỷ hoặc lưu hỏng: trả form về như trước khi bấm, không bỏ ô khác người dùng đang sửa.
+	await frm.save("Save", null, null, () =>
+		dang_sua ? frm.set_value("ngay_chay", ngay_cu) : frm.reload_doc()
+	);
 }
 
 frappe.ui.form.on("TBYT Settings", {
