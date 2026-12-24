@@ -8,6 +8,7 @@ from frappe.utils import cint, cstr, escape_html
 from miyano_erp.tbyt.cai_dat import CAI_DAT, la_nguoi_duyet
 
 PHU_TRACH = "TBYT Item Group Owner"
+DIEM_LUU = "tbyt_gui_thu"
 
 
 def nguoi_nhan(item_group: str) -> dict:
@@ -45,8 +46,8 @@ def gui(
 ) -> bool:
 	"""Xếp một thư vào Email Queue trong giao dịch đang chạy (rollback thì thư cũng mất).
 
-	Trả False, không xếp gì, khi `bat_email` tắt hoặc không còn người nhận. `noi_dung` là HTML: nơi
-	gọi tự thoát ký tự (bảng thì dùng `bang_html`).
+	Trả False, không xếp gì, khi `bat_email` tắt, không còn người nhận, hoặc không xếp được thư
+	(khi đó có Error Log). `noi_dung` là HTML: nơi gọi tự thoát ký tự (bảng thì dùng `bang_html`).
 	"""
 	if not cint(frappe.db.get_single_value(CAI_DAT, "bat_email")):
 		return False
@@ -57,7 +58,7 @@ def gui(
 		return False
 
 	doctype, name = tham_chieu or (None, None)
-	frappe.sendmail(
+	return _xep_hang_doi(
 		recipients=to,
 		cc=cc,
 		subject=tieu_de,
@@ -66,6 +67,31 @@ def gui(
 		reference_name=name,
 		add_unsubscribe_link=0,
 	)
+
+
+def _xep_hang_doi(**thu) -> bool:
+	"""`frappe.sendmail`, nhưng lỗi email không làm hỏng giao dịch đang chạy.
+
+	`gui` nằm trong cùng giao dịch với việc nghiệp vụ (vd. chuyển mặt hàng sang Tạm ngưng): ném lỗi
+	ra ngoài là hoàn tác cả việc đó. Deadlock, quá giờ truy vấn thì DB đã hỏng giao dịch: ném tiếp.
+	"""
+	so_thong_bao = len(frappe.local.message_log)
+	frappe.db.savepoint(DIEM_LUU)
+	try:
+		frappe.sendmail(**thu)
+	except (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
+		raise
+	except Exception:
+		frappe.db.rollback(save_point=DIEM_LUU)
+		# Bỏ popup do sendmail thêm, giữ thông báo có từ trước.
+		del frappe.local.message_log[so_thong_bao:]
+		frappe.log_error(
+			title="TBYT: không xếp được email vào hàng đợi",
+			reference_doctype=thu["reference_doctype"],
+			reference_name=thu["reference_name"],
+		)
+		return False
+	frappe.db.release_savepoint(DIEM_LUU)
 	return True
 
 

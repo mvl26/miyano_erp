@@ -2,7 +2,10 @@
 
 """Người phụ trách theo nhóm hàng và khung gửi email (FR-18). Kiểm thư qua Email Queue."""
 
+from unittest.mock import patch
+
 import frappe
+from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.tbyt import thu
@@ -126,6 +129,37 @@ class TestNguoiPhuTrach(FrappeTestCase):
 		self._dat("bat_email", 0)
 		ket_qua, cac_thu = self._thu_moi(lambda: thu.gui([CHINH], "Thu", "<p>x</p>"))
 		self.assertEqual((ket_qua, cac_thu), (False, []))
+
+	def test_thieu_tai_khoan_gui(self):
+		# Site đang tắt tiếng nên Frappe tự dựng tài khoản giả; bỏ cả tài khoản đó để sendmail ném
+		# OutgoingEmailError thật.
+		viec = frappe.get_doc({"doctype": "ToDo", "description": "thay doi truoc khi gui"}).insert()
+		frappe.msgprint("thong bao co tu truoc")
+		truoc = list(frappe.local.message_log)
+		loi_truoc = frappe.db.count("Error Log")
+		with (
+			patch.object(EmailAccount, "find_default_outgoing", return_value=None),
+			patch.object(frappe.local, "outgoing_email_account", {}, create=True),
+		):
+			ket_qua, cac_thu = self._thu_moi(lambda: thu.gui([CHINH], "Thu", "<p>x</p>"))
+		self.assertEqual((ket_qua, cac_thu), (False, []))
+		self.assertEqual(frappe.db.count("Error Log"), loi_truoc + 1)
+		self.assertEqual(list(frappe.local.message_log), truoc)
+		self.assertTrue(frappe.db.exists("ToDo", viec.name))
+
+	def test_gui_hong_giua_chung_khong_de_ghi_do(self):
+		def ghi_do_roi_hong(**kwargs):
+			frappe.get_doc({"doctype": "ToDo", "description": "_test ghi do"}).insert()
+			frappe.throw("hong giua chung")
+
+		with patch("frappe.sendmail", side_effect=ghi_do_roi_hong):
+			self.assertIs(thu.gui([CHINH], "Thu", "<p>x</p>"), False)
+		self.assertFalse(frappe.db.exists("ToDo", {"description": "_test ghi do"}))
+
+	def test_loi_db_van_nem_ra(self):
+		for loi in (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
+			with patch("frappe.sendmail", side_effect=loi), self.assertRaises(loi):
+				thu.gui([CHINH], "Thu", "<p>x</p>")
 
 	def test_quyen_sua(self):
 		frappe.set_user(KHONG_DUYET)
