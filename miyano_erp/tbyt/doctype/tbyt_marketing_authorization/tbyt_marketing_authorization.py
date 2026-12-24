@@ -11,7 +11,7 @@ lần mà mọi Item dưới nó vẫn tra được.
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, getdate
+from frappe.utils import cint, escape_html, getdate
 
 from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, LOAI_HINH_BY_CLASS
 from miyano_erp.tbyt.refresh import refresh_for_authorization
@@ -46,7 +46,7 @@ class TBYTMarketingAuthorization(Document):
 		elif loai and self.phan_loai not in loai:
 			frappe.throw(
 				_("Classification of Marketing Authorization Number {0} must be {1}.").format(
-					self.so_luu_hanh, " / ".join(loai)
+					escape_html(self.so_luu_hanh), " / ".join(loai)
 				)
 			)
 

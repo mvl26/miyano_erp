@@ -7,9 +7,18 @@ import unicodedata
 
 import frappe
 from frappe import _
+from frappe.utils import escape_html
 
 # NFC không ghép "D + nét gạch" thành "Đ", và "Ð" (U+00D0), "Ɖ" (U+0189) là chữ khác nhìn giống hệt.
-CHU_D_GIONG = (("D\u0335", "Đ"), ("D\u0336", "Đ"), ("\u00d0", "Đ"), ("\u0189", "Đ"))
+CHU_D_GIONG = (
+	("D\u0335", "Đ"),
+	("D\u0336", "Đ"),
+	("\u00d0", "Đ"),
+	("\u0189", "Đ"),
+	("d\u0335", "đ"),
+	("d\u0336", "đ"),
+	("\u00f0", "đ"),
+)
 # Khoảng trắng, kể cả ký tự rộng 0 hay đi kèm khi chép từ PDF, trang web.
 KHOANG_TRANG = re.compile(r"[\s\u200b\ufeff]+")
 
@@ -36,12 +45,14 @@ def kiem_dinh_dang(so: str) -> None:
 		frappe.throw(
 			_(
 				'Marketing Authorization Number {0} must be written with "ĐKLH" (Đ with a stroke), not "DKLH".'
-			).format(so),
+			).format(escape_html(so)),
 			frappe.ValidationError,
 		)
 	if "GPNK/" in hoa:
 		frappe.throw(
-			_("{0} is an import licence number, not a marketing authorization number.").format(so),
+			_("{0} is an import licence number, not a marketing authorization number.").format(
+				escape_html(so)
+			),
 			frappe.ValidationError,
 		)
 

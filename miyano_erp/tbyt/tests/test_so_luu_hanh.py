@@ -86,3 +86,19 @@ class TestSoLuuHanh(FrappeTestCase):
 
 		for item in ({}, {"so_luu_hanh": None}, {"so_luu_hanh": "_TEST-KHONG-CO-BAN-GHI"}):
 			self.assertFalse(co_so(item))
+
+	def test_chuan_hoa_chu_d_thuong_giong(self):
+		for chu_d in ("\u00f0", "d\u0335", "d\u0336"):
+			self.assertEqual(chuan_hoa_so(f"2602598{chu_d}klh/byt"), "2602598\u0111klh/byt")
+
+	def test_thong_bao_loi_khong_chen_the_html(self):
+		the = "<img/src=x/onerror=1>"
+		for so, phan_loai in ((f"{the}DKLH", "C"), (f"{the}GPNK/BYT", "C"), (f"{the}ĐKLH/BYT", "B")):
+			doc = frappe.new_doc(DOCTYPE)
+			doc.so_luu_hanh = so
+			doc.phan_loai = phan_loai
+			with self.assertRaises(frappe.ValidationError) as loi:
+				doc.validate()
+			thong_bao = str(loi.exception)
+			self.assertNotIn(the, thong_bao)
+			self.assertIn("&lt;img", thong_bao)
