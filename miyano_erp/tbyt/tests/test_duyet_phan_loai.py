@@ -223,6 +223,42 @@ class TestDuyetPhanLoai(FrappeTestCase):
 		self.assertEqual((ket_qua["xong"], ket_qua["loi"][0]["mat_hang"]), ([phu_kien], may))
 		self.assertEqual((trang_thai(may), cac_ket_luan(may)), (TT_CHUA_PHAN_LOAI, []))
 
+	def test_may_chu_viet_khac_hoa_thuong(self):
+		may, phu_kien = tao_mat_hang().name, tao_mat_hang().name
+		ket_qua = phan_loai(
+			[may, phu_kien], PL_TBYT, "phụ kiện", nhom=NHOM_PHU_KIEN, may_chu=f" {may.lower()} "
+		)
+		self.assertEqual((ket_qua["xong"], [d["mat_hang"] for d in ket_qua["loi"]]), ([phu_kien], [may]))
+		self.assertEqual(frappe.db.get_value("Item", phu_kien, "tbyt_may_chu"), may)
+		self.assertEqual(cac_ket_luan(phu_kien)[0].may_chu, may)
+		ket_qua = phan_loai(may.lower(), PL_TBYT, "phụ kiện", nhom=NHOM_PHU_KIEN, may_chu=may)
+		self.assertEqual(ket_qua["xong"], [])
+
+	def test_may_chu_khong_phai_tbyt(self):
+		may = tao_mat_hang().name
+		phan_loai(may, PL_KHONG_PHAI, "máy in")
+		self.assertRaises(
+			frappe.ValidationError,
+			phan_loai,
+			self.item,
+			PL_TBYT,
+			"phụ kiện",
+			nhom=NHOM_PHU_KIEN,
+			may_chu=may,
+		)
+		self.assertEqual(trang_thai(self.item), TT_CHUA_PHAN_LOAI)
+
+	def test_ly_do_loi_da_escape(self):
+		(loi,) = phan_loai("<img src=x>", PL_KHONG_PHAI, "giấy in")["loi"]
+		self.assertEqual(loi["mat_hang"], "<img src=x>")
+		self.assertIn("&lt;img src=x&gt;", loi["ly_do"])
+		self.assertNotIn("<img", loi["ly_do"])
+
+	def test_mat_hang_ngung_dung_van_phan_loai_duoc(self):
+		frappe.db.set_value("Item", self.item, "disabled", 1)
+		self.assertEqual(phan_loai(self.item, PL_KHONG_PHAI, "giấy in"), {"xong": [self.item], "loi": []})
+		self.assertEqual(trang_thai(self.item), TT_KHONG_PHAI)
+
 	# --- Quyền ---
 
 	def test_item_manager_khong_co_ten(self):

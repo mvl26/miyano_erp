@@ -115,6 +115,7 @@ def _phan_loai_mot(item_code: str, ket_qua: dict, hang_hoa_thong_thuong: int) ->
 	item = frappe.db.get_value("Item", item_code, ["name", "so_luu_hanh"], as_dict=True, for_update=True)
 	if not item:
 		frappe.throw(_("Item {0} not found").format(escape_html(item_code)), frappe.DoesNotExistError)
+	item_code = item.name  # tên thật: người gọi có thể viết khác hoa thường
 	if ket_qua["may_chu"] == item_code:
 		frappe.throw(_("Item {0} cannot be its own host device.").format(escape_html(item_code)))
 
@@ -167,11 +168,24 @@ def _kiem_phan_loai(
 		frappe.throw(_("Device Group is required for a medical device."))
 	if nhom != NHOM_PHU_KIEN:
 		return _ket_qua(ket_luan, ly_do, nhom=nhom, loai=loai)
+	return _ket_qua(ket_luan, ly_do, nhom=nhom, loai=loai, may_chu=_kiem_may_chu(may_chu))
+
+
+def _kiem_may_chu(may_chu: str | None) -> str:
+	"""Tên thật trong DB của máy chủ: MariaDB tìm được cả tên viết khác hoa thường."""
+	may_chu = cstr(may_chu).strip()
 	if not may_chu:
 		frappe.throw(_("Host Device is required for an accessory."))
-	if not frappe.db.exists("Item", may_chu):
+	may = frappe.db.get_value("Item", may_chu, ["name", "tbyt_trang_thai"], as_dict=True)
+	if not may:
 		frappe.throw(_("Item {0} not found").format(escape_html(may_chu)), frappe.DoesNotExistError)
-	return _ket_qua(ket_luan, ly_do, nhom=nhom, loai=loai, may_chu=may_chu)
+	if may.tbyt_trang_thai == TT_KHONG_PHAI:
+		frappe.throw(
+			_("Item {0} is classified as not a medical device, so it cannot be a host device.").format(
+				escape_html(may.name)
+			)
+		)
+	return may.name
 
 
 def _ket_qua(ket_luan, ly_do, *, nhom=None, loai=None, may_chu=None, cau_hoi=None) -> dict:
@@ -347,13 +361,9 @@ def _nhom_khi_dong_y(dong: dict, nhom: str | None, may_chu: str | None) -> dict:
 		frappe.throw(_("Research use only (RUO) goes only with the conclusion {0}.").format(_(PL_KHONG_PHAI)))
 	if nhom != NHOM_PHU_KIEN:
 		return {"tbyt_nhom": nhom, "tbyt_may_chu": None}
-	may_chu = may_chu or dong.item.tbyt_may_chu
-	if not may_chu:
-		frappe.throw(_("Host Device is required for an accessory."))
+	may_chu = _kiem_may_chu(may_chu or dong.item.tbyt_may_chu)
 	if may_chu == dong.mat_hang:
 		frappe.throw(_("Item {0} cannot be its own host device.").format(escape_html(may_chu)))
-	if not frappe.db.exists("Item", may_chu):
-		frappe.throw(_("Item {0} not found").format(escape_html(may_chu)), frappe.DoesNotExistError)
 	return {"tbyt_nhom": nhom, "tbyt_may_chu": may_chu}
 
 

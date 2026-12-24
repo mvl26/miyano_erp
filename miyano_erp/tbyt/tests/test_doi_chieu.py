@@ -381,6 +381,7 @@ class TestDuyetDoiChieu(NenDoiChieu):
 			{"nhom": "Lạ"},
 			{"nhom": NHOM_PHU_KIEN},
 			{"nhom": NHOM_PHU_KIEN, "may_chu": ma},
+			{"nhom": NHOM_PHU_KIEN, "may_chu": ma.lower()},
 			{"nhom": NHOM_PHU_KIEN, "may_chu": "khong-co"},
 		):
 			with self.subTest(**doi_so):
