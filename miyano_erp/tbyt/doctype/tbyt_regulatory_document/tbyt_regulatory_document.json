@@ -129,9 +129,8 @@
   {
    "depends_on": "tu_vimda",
    "fieldname": "url_nguon",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Source URL",
-   "length": 500,
    "no_copy": 1,
    "read_only": 1
   },
@@ -172,7 +171,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-25 09:00:00.000000",
+ "modified": "2026-12-25 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Regulatory Document",

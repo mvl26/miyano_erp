@@ -3,17 +3,21 @@
 """Lưu bằng chứng và hồ sơ từ VIMDA (FR-07 điểm 1, 4; TC-22, TC-23). Không gọi mạng."""
 
 import hashlib
+import io
 import json
 import re
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
+from urllib.parse import parse_qs, urlsplit
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
+from PIL import Image
 
-from miyano_erp.tbyt import xuat_ho_so
+from miyano_erp.tbyt import luu_ho_so, xuat_ho_so
 from miyano_erp.tbyt.constants import (
 	DOC_STATUS_EXPIRED,
 	DOC_STATUS_EXPIRING,
@@ -27,15 +31,18 @@ from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_au
 	make_manufacturer,
 )
 from miyano_erp.tbyt.expiry import compute_document_status, get_expiring_documents, update_document_status
-from miyano_erp.tbyt.luu_ho_so import luu_tep, luu_trang, ma_chung_tu, truong_ket_qua
+from miyano_erp.tbyt.luu_ho_so import luu_tep, luu_trang, ma_chung_tu, rut_gon_url, truong_ket_qua
 from miyano_erp.tbyt.resolver import get_item_documents, get_scope_values
 from miyano_erp.tbyt.setup import DOCUMENT_TYPES, setup_tbyt_masters
 from miyano_erp.tbyt.tests.pdf_mau import minimal_pdf_bytes
 from miyano_erp.tbyt.tests.test_doi_chieu import NenDoiChieu, item, ket_qua_dat, tao_mat_hang
 from miyano_erp.tbyt.tests.test_expiry import make_regulatory_document
-from miyano_erp.tbyt.vimda.doc_trang import DongHoSo, HoSo, doc_chi_tiet
-from miyano_erp.tbyt.vimda.ket_noi import CONG
+from miyano_erp.tbyt.tests.tien_ich import thu_tu_khoa
+from miyano_erp.tbyt.vimda.doc_trang import DongHoSo, HoSo, TepVimda, doc_chi_tiet, doc_danh_sach
+from miyano_erp.tbyt.vimda.ket_noi import CONG, LoiVimda
 from miyano_erp.tbyt.vimda.loc_trang import DA_BO, loc_trang
+from miyano_erp.tbyt.vimda.phu_luc import PhuLuc
+from miyano_erp.tbyt.yeu_cau_ncc import tao_nhap
 
 MAU = Path(__file__).parent / "vimda_mau"
 CHUNG_TU = "TBYT Regulatory Document"
@@ -56,6 +63,13 @@ CA_NHAN = {
 
 def trang_mau(ten):
 	return (MAU / ten / "chi_tiet.html").read_text(encoding="utf-8")
+
+
+def dong_mau(ten):
+	"""Dòng của hồ sơ trên trang danh sách thật, có URL chi tiết dài gần 1.000 ký tự."""
+	so = json.loads((MAU / ten / "mong_doi.json").read_text(encoding="utf-8"))["so"]
+	cac_dong = doc_danh_sach((MAU / ten / "danh_sach.html").read_text(encoding="utf-8"))
+	return next(d for d in cac_dong if d.so == so)
 
 
 def trang_co_ca_nhan(ten):
@@ -83,7 +97,8 @@ class TestLocTrang(unittest.TestCase):
 		return loc_trang(html, "SO-THU", "HS-THU", f"{CONG}/x?a=1&b=2")
 
 	def _khung(self, noi_dung):
-		return self._loc(f'<div id="oep-hoso-content">{noi_dung}</div>')
+		dai_dien = "<p>2. Người đại diện hợp pháp của cơ sở:</p><div>Ông Thử</div><p>3. Thiết bị</p>"
+		return self._loc(f'<div id="oep-hoso-content">{dai_dien}{noi_dung}</div>')
 
 	def test_khong_con_du_lieu_ca_nhan(self):
 		lo = [*CA_NHAN.values(), "Nước Thử", "Quốc tịch", "Phố Thử 9"]
@@ -135,6 +150,58 @@ class TestLocTrang(unittest.TestCase):
 		self.assertIn("12 Phố Vọng", ra)
 		for lot in ("0912345678", "a.b@c.example", "079123456789"):
 			self.assertNotIn(lot, ra)
+
+	def test_so_dien_thoai_trong_o_thong_tin(self):
+		so_dien_thoai = (
+			"0912345678",
+			"(024) 39998888",
+			"(84-24) 3999 8888",
+			"+84 912 345 678",
+			"1900 1234",
+			"18001234",
+		)
+		for nhan in ("- Địa chỉ cơ sở sản xuất", "- Tên cơ sở", "- Mục đích sử dụng", "Địa chỉ"):
+			for so in so_dien_thoai:
+				with self.subTest(f"{nhan} {so}"):
+					ra = self._khung(f'<p>{nhan}: <span class="text_value">Hà Nội, {so}.</span></p>')
+					self.assertIn("Hà Nội", ra)
+					self.assertNotIn(so, ra)
+
+	def test_o_co_ma_giu_nguyen_ma(self):
+		for nhan in (
+			"- Mã sản phẩm",
+			"- Chủng loại",
+			"- Mã Global Medical Device Nomenclature - GMDN (nếu có)",
+			"Mã số thuế hoặc Số giấy phép thành lập Văn phòng đại diện",
+			"7. Số công bố đủ điều kiện sản xuất đối với trang thiết bị y tế sản xuất trong nước",
+		):
+			with self.subTest(nhan):
+				ra = self._khung(
+					f'<p>{nhan}: <span class="text_value">0825262919; 0307780776, ĐT 0912345678</span></p>'
+				)
+				self.assertIn("0825262919; 0307780776", ra)
+				self.assertNotIn("0912345678", ra)
+
+	def test_so_va_email_bi_the_cat_doi(self):
+		ra = self._khung("<p>Địa chỉ: Phố Vọng, 0912<b>345</b>678, nguoi<i>.thu@vidu</i>.example</p>")
+		self.assertIn("Phố Vọng", ra)
+		chu = re.sub(r"<[^>]+>", "", ra)
+		for lot in ("0912", "345", "678", "nguoi", "vidu"):
+			self.assertNotIn(lot, chu)
+
+	def test_so_sat_chu_khac_qua_the(self):
+		ra = self._khung("<p>Địa chỉ: Số 5<br>0912345678</p><p>Địa chỉ: Vọng<b>0987654321</b></p>")
+		self.assertIn("Số 5", ra)
+		for lot in ("0912345678", "0987654321"):
+			self.assertNotIn(lot, ra)
+
+	def test_khong_thay_muc_nguoi_dai_dien(self):
+		for noi_dung in (
+			"<p>Họ và tên: A</p>",
+			"<p>2. Người đại diện hợp pháp:</p><p>Quốc tịch: Thử</p>",  # không rõ mục dừng ở đâu
+		):
+			with self.subTest(noi_dung), self.assertRaises(LoiVimda):
+				self._loc(f'<div id="oep-hoso-content">{noi_dung}</div>')
 
 	def test_phan_ky_ten_khong_co_lop_rieng(self):
 		ra = self._khung(
@@ -358,16 +425,100 @@ class TestLuuHoSo(FrappeTestCase):
 
 	def test_nhieu_tep_mot_nhan(self):
 		"""Tệp đầu thành chứng từ, tệp sau gắn vào số; lần sau thiếu tệp đầu cũng không đổi chứng từ."""
+		ho_so = self._ho_so("a_oy_osr")
+		tep = self._tep(ho_so)
+		hdsd = [t.url for t in ho_so.chi_tiet.tep if ma_chung_tu(t.nhan) == "hdsd_tieng_viet"]
+		self.assertGreater(len(hdsd), 1)
+		luu_tep(self.so.name, ho_so, tep)
+		dau = self._chung_tu()["hdsd_tieng_viet"]
+		self.assertEqual(dau.url_nguon, CONG + hdsd[0])
+		self.assertIn(tep[hdsd[1]], [self._doc(f.file_url) for f in self._tep_cua_so()])
+		luu_tep(self.so.name, ho_so, {u: nd for u, nd in tep.items() if u != hdsd[0]})
+		self.assertEqual(self._chung_tu()["hdsd_tieng_viet"].name, dau.name)
+
+	def test_nhieu_tep_iso_khong_doan(self):
+		"""Hai ISO trên một hồ sơ: không biết của hãng hay của nhà nhập khẩu, chỉ gắn vào số."""
 		ho_so = self._ho_so("c_bom_tiem_dien")
 		tep = self._tep(ho_so)
 		iso = [t.url for t in ho_so.chi_tiet.tep if ma_chung_tu(t.nhan) == "iso_13485_nha_san_xuat"]
 		self.assertEqual(len(iso), 2)
+		tep.pop(iso[1])  # chưa tải được tệp thứ hai thì vẫn là hai tệp trên hồ sơ
 		luu_tep(self.so.name, ho_so, tep)
-		dau = self._chung_tu()["iso_13485_nha_san_xuat"]
-		self.assertEqual(dau.url_nguon, CONG + iso[0])
-		self.assertIn(tep[iso[1]], [self._doc(f.file_url) for f in self._tep_cua_so()])
-		luu_tep(self.so.name, ho_so, {u: nd for u, nd in tep.items() if u != iso[0]})
-		self.assertEqual(self._chung_tu()["iso_13485_nha_san_xuat"].name, dau.name)
+		self.assertNotIn("iso_13485_nha_san_xuat", self._chung_tu())
+		self.assertIn(tep[iso[0]], [self._doc(f.file_url) for f in self._tep_cua_so()])
+
+	def test_khoa_so_roi_hang_truoc_khi_doc_chung_tu(self):
+		ho_so = self._ho_so()
+		tep = self._tep(ho_so)
+
+		class DaDoc(BaseException):  # lọt qua `lam_rieng`
+			pass
+
+		def dung_lai(*_args):
+			raise DaDoc
+
+		def chay():
+			with patch.object(luu_ho_so, "_chung_tu_da_co", dung_lai), self.assertRaises(DaDoc):
+				luu_tep(self.so.name, ho_so, tep)
+
+		self.assertEqual(thu_tu_khoa(chay, SO, "Manufacturer", "Item"), [SO, "Manufacturer"])
+
+	def _ho_so_mot_tep(self, duong_dan):
+		ho_so = self._ho_so()
+		ho_so.chi_tiet.tep = [TepVimda("Tài liệu khác (nếu có)", duong_dan)]
+		return ho_so
+
+	def test_duoi_tep(self):
+		for duoi, luu in (("pdf", "pdf"), ("DOCX", "docx"), ("html", "bin"), ("svg", "bin"), ("exe", "bin")):
+			with self.subTest(duoi):
+				ho_so = self._ho_so_mot_tep(f"/documents/1/a.{duoi}?v=1")
+				noi_dung = self._pdf(duoi)
+				luu_tep(self.so.name, ho_so, {ho_so.chi_tiet.tep[0].url: noi_dung})
+				tep = next(f for f in self._tep_cua_so() if self._doc(f.file_url) == noi_dung)
+				self.assertTrue(tep.file_url.endswith(f".{luu}"), tep.file_url)
+
+	def test_jpeg_giu_nguyen_byte(self):
+		"""Site bật xoá EXIF: ảnh tải từ cổng vẫn phải khớp mã băm."""
+		exif = Image.Exif()
+		exif[0x010E] = f"mau {self.duoi}"
+		dem = io.BytesIO()
+		Image.new("RGB", (8, 8)).save(dem, "JPEG", exif=exif)
+		ho_so = self._ho_so_mot_tep("/documents/1/a.jpg")
+		goc, khoa = frappe.get_system_settings, "strip_exif_metadata_from_uploaded_images"
+		with patch("frappe.get_system_settings", lambda key: 1 if key == khoa else goc(key)):
+			luu_tep(self.so.name, ho_so, {"/documents/1/a.jpg": dem.getvalue()})
+		self.assertEqual([self._doc(f.file_url) for f in self._tep_cua_so()], [dem.getvalue()])
+
+	def test_hong_giua_chung_khong_de_lai_tep(self):
+		"""Chứng từ hỏng sau khi tệp đã ghi ra đĩa: tệp chuyển sang gắn vào số, không bản nào mồ côi."""
+		ho_so = self._ho_so()
+		tep = self._tep(ho_so)
+		hong = (
+			"miyano_erp.tbyt.doctype.tbyt_regulatory_document.tbyt_regulatory_document.refresh_for_document"
+		)
+		with patch(hong, side_effect=ValueError("thử hỏng")):
+			self.assertEqual(luu_tep(self.so.name, ho_so, tep), [])
+		thu_muc = Path(frappe.get_site_path("private", "files"))
+		tren_dia = [t.name for t in thu_muc.iterdir() if t.is_file() and self.duoi.encode() in t.read_bytes()]
+		self.assertCountEqual(tren_dia, [Path(f.file_url).name for f in self._tep_cua_so()])
+		self.assertEqual(len(tren_dia), len(tep))
+
+	def test_han_truoc_ngay_cap(self):
+		"""Hạn của số trước cả ngày cấp của hồ sơ: không biến thành Vô thời hạn, để người xem lại."""
+		so = self._tao_so(khong_thoi_han=0, ngay_cap="2020-01-01", ngay_het_han="2021-01-01")
+		ho_so = self._ho_so()
+		luu_tep(so.name, ho_so, self._tep(ho_so))
+		co = self._chung_tu(so)
+		self.assertNotIn("gcn_dang_ky_luu_hanh", co)
+		self.assertIn("giay_uy_quyen_csh", co)
+		self.assertTrue(frappe.db.exists("Error Log", {"method": ["like", f"%hạn%{so.name}%"]}))
+
+	def test_url_nguon_dai_van_luu(self):
+		ho_so = self._ho_so()
+		ket_qua = next(t for t in ho_so.chi_tiet.tep if t.nhan == "Thông tin công bố")
+		ket_qua.url = f"/documents/1/{'a' * 900}.pdf"
+		luu_tep(self.so.name, ho_so, {ket_qua.url: self._pdf()})
+		self.assertEqual(self._chung_tu()["gcn_dang_ky_luu_hanh"].url_nguon, CONG + ket_qua.url)
 
 	def test_so_co_thoi_han(self):
 		so = self._tao_so(khong_thoi_han=0, ngay_het_han="2030-01-30")
@@ -391,6 +542,9 @@ class TestLuuHoSo(FrappeTestCase):
 		self.assertTrue(
 			frappe.db.exists("Error Log", {"method": ["like", f"%tệp VIMDA của {self.so.name}%"]})
 		)
+		du_lieu = json.loads(truong_ket_qua(ho_so, tep=tep)["du_lieu"])
+		da_luu = {t["url"].removeprefix(CONG): t["da_luu"] for t in du_lieu["tep"]}
+		self.assertEqual(da_luu, {url: url != phu_luc for url in tep})
 
 	def test_khong_co_chi_tiet(self):
 		ho_so = HoSo(so="x", tim_thay=True, bi_thu_hoi=True, ma_ho_so="HS")
@@ -510,3 +664,55 @@ class TestKetQuaTra(NenDoiChieu):
 		du_lieu = json.loads(kq.du_lieu)
 		self.assertEqual(du_lieu["tep"][0]["sha256"], hashlib.sha256(minimal_pdf_bytes()).hexdigest())
 		self.assertIsNone(du_lieu["tep"][1]["sha256"])
+
+	def test_moi_ho_so_mau_ghi_duoc_ket_qua(self):
+		"""URL chi tiết thật dài hơn 980 ký tự: phải ghi được, và không mang từ khoá đã tra."""
+		for thu_muc in sorted(p.parent for p in MAU.glob("*/chi_tiet.html")):
+			with self.subTest(thu_muc.name):
+				dong = dong_mau(thu_muc.name)
+				self.assertGreater(len(dong.url_chi_tiet), 900)
+				html = trang_mau(thu_muc.name)
+				ct = doc_chi_tiet(html)
+				so = make_authorization(
+					so_luu_hanh=f"_TEST-SLH-{frappe.generate_hash(length=8)}", phan_loai=ct.loai
+				).name
+				ho_so = HoSo(
+					so=dong.so,
+					tim_thay=True,
+					trang_thai=dong.trang_thai,
+					ma_ho_so=dong.ma_ho_so,
+					url=dong.url_chi_tiet,
+					chi_tiet=ct,
+					html_chi_tiet=html,
+					goi_y=[dong],
+				)
+				tep = {t.url: minimal_pdf_bytes() + f"% {so} {t.url}".encode() for t in ct.tep}
+				self.assertTrue(luu_tep(so, ho_so, tep))
+				url_trang = luu_trang(so, ho_so)
+				ma = tao_mat_hang(so=so)
+				ten = ket_qua_dat(ma, KL_KHOP, **truong_ket_qua(ho_so, tep=tep), tep=url_trang)
+				kq = frappe.get_doc("TBYT VIMDA Check", ten)
+				tham_so = {k.rsplit("_", 1)[-1] for k in parse_qs(urlsplit(kq.url).query)}
+				self.assertLessEqual({"hoSoId", "vanBanId", "doanhNghiepId", "jspPage", "id"}, tham_so)
+				trang = Path(frappe.get_site_path(url_trang.lstrip("/"))).read_text(encoding="utf-8")
+				for noi_in in (kq.url, kq.goi_y, trang):
+					self.assertNotIn("keyword", noi_in)
+				self.assertTrue(all(t["da_luu"] for t in json.loads(kq.du_lieu)["tep"]))
+				nhap = frappe.get_doc("TBYT Supplier Request", tao_nhap(ma, "T07", ket_qua=ten))
+				self.assertEqual(nhap.link_bang_chung, kq.url)
+
+	def test_url_khong_theo_tu_khoa(self):
+		goc = dong_mau("d_syphilis").url_chi_tiet
+		khac = goc.replace("keyword%3D2503740", "keyword%3D000.00.19").replace("delta%3D20", "delta%3D75")
+		self.assertNotEqual(goc, khac)
+		self.assertEqual(rut_gon_url(goc), rut_gon_url(khac))
+		self.assertTrue(rut_gon_url(goc).startswith(f"{CONG}/web/guest/van-ban-cong-bo?"))
+		self.assertEqual(rut_gon_url("/web/guest/x"), f"{CONG}/web/guest/x")
+
+	def test_gia_tri_qua_dai_khong_chan_viec_ghi(self):
+		dai = "Đ" * 3000
+		ho_so = HoSo(so="S", tim_thay=True, trang_thai=dai, ma_ho_so=dai, url=f"/x?a={dai}")
+		phu_luc = PhuLuc(dong=[], vi_tri=dai, can_doc_file_goc=True, han_tren_giay=None)
+		ten = ket_qua_dat(tao_mat_hang(so=self.so), KL_KHOP, **truong_ket_qua(ho_so, phu_luc))
+		kq = frappe.get_doc("TBYT VIMDA Check", ten)
+		self.assertEqual((kq.trang_thai_vimda, kq.ma_ho_so, kq.vi_tri_phu_luc), (dai, dai, dai))

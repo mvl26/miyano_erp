@@ -126,6 +126,12 @@ class TestTinhTrangHoSoTBYT(FrappeTestCase):
 		self.assertIn("ngay_het_han_gan_nhat", fieldnames)
 		self.assertIn("chung_tu_het_han", fieldnames)
 
+	def test_ngay_het_han_gan_nhat_bo_qua_loai_khong_tinh_han(self):
+		for loai, han in (("giay_uy_quyen_csh", "2027-01-01"), ("mau_nhan_hang_hoa", "2030-01-01")):
+			make_regulatory_document(loai, AUTH_DOCTYPE, self.auth.name, khong_thoi_han=0, ngay_het_han=han)
+		_columns, rows = execute({})
+		self.assertEqual(str(self._row(rows)["ngay_het_han_gan_nhat"]), "2030-01-01")
+
 	def test_bb_and_nc_missing_counts_are_unaffected_by_th_rows_appearing(self):
 		"""`_count_missing` không được đếm TH — dù resolver giờ luôn trả dòng đó.
 

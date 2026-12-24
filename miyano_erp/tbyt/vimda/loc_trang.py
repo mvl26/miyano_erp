@@ -32,10 +32,16 @@ MUC_DAI_DIEN = re.compile(r"\d{1,2}\s*[.)]\s*người đại diện", re.IGNOREC
 KY_TEN = re.compile(r"người đại diện|ký tên", re.IGNORECASE)
 
 EMAIL = re.compile(r"[\w.+%-]+@[\w-]+(?:\.[\w-]+)+")
-# Số điện thoại, hoặc 12 chữ số của CCCD.
-DAY_SO = re.compile(r"(?<![\w.+])(?:(?:\+?84|0)[\s.\-]?\d(?:[\s.\-]?\d){7,9}|\d{12})(?!\w)")
-# Mã số thuế và mã hàng có thể trông như số điện thoại: các ô này chỉ lọc email.
-O_CO_MA_SO = re.compile(r"-\s|.*mã số thuế", re.IGNORECASE)
+# Số điện thoại, kể cả "(024) 3999 8888", "1900 1234"; hoặc 12 chữ số của CCCD.
+SO_DIEN_THOAI = r"(?:\(?(?:\+?84|0)(?:[\s.\-\u2013()]{0,2}\d){8,11}|1[89]00(?:[\s.\-]?\d){4,6})(?!\w)"
+DAY_SO = re.compile(rf"(?<![\w.+(])(?:{SO_DIEN_THOAI}|\d{{12}}(?!\w))")
+SO_SAU_NHAN = re.compile(
+	rf"(?<!\w)(?:điện thoại|đt|sđt|di động|hotline|tel|phone|mobile|fax)[\s.:]*{SO_DIEN_THOAI}", re.IGNORECASE
+)
+# Mã số thuế và mã hàng có thể trông như số điện thoại: trong các ô này chỉ bỏ số đứng sau chữ "ĐT".
+O_CO_MA_SO = re.compile(
+	r"(?:-\s*|\d{1,2}\s*[.)]\s*)?(?:mã(?!\w)|(?:tên )?chủng loại|số công bố|gmdn)", re.IGNORECASE
+)
 
 BO_HAN = "script, style, noscript, template, head, title, iframe, object, embed, svg, img, input, button, select, textarea"
 KHOI = {"html", "body", "form", "section", "center", "div", "p", "table", "thead", "tbody", "tr", "td", "th"}
@@ -61,6 +67,8 @@ def loc_trang(html: str, so: str, ma_ho_so: str, url: str) -> str:
 		the.decompose()
 	for chu in goc.find_all(string=lambda s: isinstance(s, PreformattedString)):
 		chu.extract()  # chú thích HTML
+	for xuong_dong in goc.find_all("br"):
+		xuong_dong.insert_after("\n")  # chữ hai bên không dính vào nhau khi quét
 	_bo_nguoi_dai_dien(goc)
 	_bo_ky_ten(goc)
 	for cum in list(_cac_cum(goc)):
@@ -80,12 +88,20 @@ def loc_trang(html: str, so: str, ma_ho_so: str, url: str) -> str:
 
 
 def _bo_nguoi_dai_dien(goc: Tag) -> None:
-	"""Bỏ cả mục người đại diện, tới đầu mục đánh số kế tiếp: nhãn lạ trong đó cũng không lọt."""
-	for dau_muc in [t for t in goc.find_all(KHOI) if MUC_DAI_DIEN.match(_chu(t)) and not t.find(KHOI)]:
+	"""Bỏ cả mục người đại diện, tới đầu mục đánh số kế tiếp: nhãn lạ trong đó cũng không lọt.
+
+	Không thấy mục này thì báo lỗi, không lưu một trang có thể còn dữ liệu cá nhân.
+	"""
+	cac_dau_muc = [t for t in goc.find_all(KHOI) if MUC_DAI_DIEN.match(_chu(t)) and not t.find(KHOI)]
+	if not cac_dau_muc:
+		raise LoiVimda(_("VIMDA page is missing expected content"))
+	for dau_muc in cac_dau_muc:
 		for sau in list(dau_muc.next_siblings):
 			if MUC.match(_chu(sau)):
 				break
 			sau.extract()
+		else:  # không rõ mục dừng ở đâu: cổng đã đổi cấu trúc
+			raise LoiVimda(_("VIMDA page is missing expected content"))
 		dau_muc.string = f"{MUC.match(_chu(dau_muc)).group()}Người đại diện hợp pháp: {DA_BO}"
 
 
@@ -137,12 +153,34 @@ def _loc_cum(cum: list) -> None:
 			sau.extract()
 		manh = manh[:i]
 		break
-	for chu in manh:
-		moi = EMAIL.sub(DA_BO, chu)
-		if not O_CO_MA_SO.match(ca_cum):
-			moi = DAY_SO.sub(DA_BO, moi)
-		if moi != chu:
-			chu.replace_with(moi)
+	mau = [EMAIL, SO_SAU_NHAN] if O_CO_MA_SO.match(ca_cum) else [EMAIL, SO_SAU_NHAN, DAY_SO]
+	_quet(manh, mau)
+
+
+def _quet(manh: list[NavigableString], cac_mau: list[re.Pattern]) -> None:
+	"""Thay chỗ khớp bằng `DA_BO`, kể cả khi thẻ như `<b>` cắt đôi số điện thoại, email."""
+	chu = [str(m) for m in manh]
+	# Lượt nối các mảnh trước; lượt từng mảnh sau, cho số dính liền chữ của thẻ bên cạnh.
+	nhom = [list(range(len(chu))), *([i] for i in range(len(chu)))]
+	for mau in cac_mau:
+		for cac_i in nhom:
+			for khop in reversed(list(mau.finditer("".join(chu[i] for i in cac_i)))):
+				_cat(chu, cac_i, *khop.span())
+	for cu, moi in zip(manh, chu, strict=True):
+		if cu != moi and cu.parent:  # ô bên cạnh nhãn cá nhân có thể đã bị bỏ
+			cu.replace_with(moi)
+
+
+def _cat(chu: list[str], cac_i: list[int], dau: int, cuoi: int) -> None:
+	"""Bỏ đoạn [dau, cuoi) của chuỗi nối các mảnh `cac_i`, đặt `DA_BO` ở mảnh đầu tiên bị cắt."""
+	thay, vi_tri = DA_BO, 0
+	for i in cac_i:
+		dai = len(chu[i])
+		a, b = max(dau - vi_tri, 0), min(cuoi - vi_tri, dai)
+		vi_tri += dai
+		if a < b:
+			chu[i] = chu[i][:a] + thay + chu[i][b:]
+			thay = ""
 
 
 def _la_gia_tri(chu: NavigableString) -> bool:

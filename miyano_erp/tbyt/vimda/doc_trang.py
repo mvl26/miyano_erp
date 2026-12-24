@@ -83,6 +83,8 @@ class HoSo:
 	html_chi_tiet: str = ""
 	# Trang Thu hồi có dòng nhưng chưa đủ chắc để kết luận: để người xem
 	nghi_thu_hoi: bool = False
+	# URL các tệp đã lưu vào hệ thống, do `luu_ho_so.luu_tep` ghi
+	tep_da_luu: set[str] = field(default_factory=set)
 
 
 def doc_danh_sach(html: str) -> list[DongHoSo]:

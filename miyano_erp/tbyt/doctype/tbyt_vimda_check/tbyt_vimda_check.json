@@ -79,13 +79,12 @@
   },
   {
    "fieldname": "url",
-   "fieldtype": "Data",
-   "label": "URL",
-   "length": 500
+   "fieldtype": "Small Text",
+   "label": "URL"
   },
   {
    "fieldname": "trang_thai_vimda",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "VIMDA Status"
   },
   {
@@ -96,7 +95,7 @@
   },
   {
    "fieldname": "ma_ho_so",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Dossier Code"
   },
   {
@@ -111,7 +110,7 @@
   },
   {
    "fieldname": "vi_tri_phu_luc",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Appendix Location"
   },
   {
@@ -185,7 +184,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-25 09:00:00.000000",
+ "modified": "2026-12-25 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT VIMDA Check",

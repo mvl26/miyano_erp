@@ -16,8 +16,9 @@ import re
 import unicodedata
 from dataclasses import asdict, dataclass
 from datetime import date, datetime
+from pathlib import Path
 from typing import TYPE_CHECKING
-from urllib.parse import unquote, urljoin, urlsplit
+from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit
 
 import frappe
 from frappe.core.doctype.file.utils import get_content_hash
@@ -35,6 +36,7 @@ if TYPE_CHECKING:
 
 SO_LUU_HANH = "TBYT Marketing Authorization"
 CHUNG_TU = "TBYT Regulatory Document"
+ISO = "iso_13485_nha_san_xuat"
 
 # Văn bản cấp số. Bản "cập nhật" là thông báo thay đổi, không thay được văn bản gốc.
 NHAN_KET_QUA = "Thông tin công bố"
@@ -46,13 +48,19 @@ NHAN_CHUNG_TU = (
 	(r"mẫu nhãn\b", "mau_nhan_hang_hoa"),
 	(r"tài liệu hướng dẫn sử dụng\b", "hdsd_tieng_viet"),
 	(r"tài liệu mô tả tóm tắt kỹ thuật\b", "tai_lieu_ky_thuat_csdt"),
-	(r"giấy chứng nhận đạt tiêu chuẩn quản lý chất lượng\b", "iso_13485_nha_san_xuat"),
+	(r"giấy chứng nhận đạt tiêu chuẩn quản lý chất lượng\b", ISO),
 	(r"giấy ủy quyền của chủ sở hữu\b", "giay_uy_quyen_csh"),
 	(r"giấy xác nhận đủ điều kiện bảo hành\b", "giay_xac_nhan_bao_hanh"),
 	(r"giấy chứng nhận lưu hành tự do\b(?!.*hoặc phiếu tiếp nhận)", "cfs_giay_luu_hanh"),
 	(r"giấy lưu hành đối với thiết bị y tế nhập khẩu\.?$", "cfs_giay_luu_hanh"),
 	(r"giấy chứng nhận hợp chuẩn\.?$", "hop_chuan_hop_quy"),
 )
+
+# Đuôi khác lưu thành .bin, để trình duyệt chỉ tải về chứ không mở (html, svg chạy được mã).
+DUOI_TEP = (".pdf", ".doc", ".docx", ".xls", ".xlsx", ".jpg", ".jpeg", ".png", ".zip", ".rar")
+
+# Tham số của trang chi tiết chỉ nói đã tìm bằng gì, ở trang mấy; hồ sơ nằm ở hoSoId, vanBanId.
+THAM_SO_TIM = re.compile(r"redirect|(^|_)(keyword|tenTTBYT|tenDoanhNghiep|tthcId|delta|cur)$", re.IGNORECASE)
 
 
 @dataclass
@@ -69,8 +77,18 @@ class TepTai:
 	def ten(self) -> str:
 		"""Tên tệp trên máy chủ: nhãn và đầu mã băm, đuôi theo địa chỉ trên cổng."""
 		duoi = os.path.splitext(unquote(urlsplit(self.url).path))[1].lower()
-		duoi = duoi if re.fullmatch(r"\.[a-z0-9]{1,5}", duoi) else ".pdf"
+		duoi = duoi if duoi in DUOI_TEP else ".bin"
 		return f"VIMDA__{slugify(self.nhan)[:60]}__{self.sha256[:12]}{duoi}"
+
+
+def rut_gon_url(url: str) -> str:
+	"""URL đầy đủ của một trang trên cổng, bỏ phần đã tìm: cùng hồ sơ thì cùng URL dù tra bằng từ khoá nào.
+
+	Chỉ để lưu và in. Tải trang thì dùng URL gốc.
+	"""
+	phan = urlsplit(urljoin(CONG, url))
+	tham_so = parse_qsl(phan.query, keep_blank_values=True)
+	return phan._replace(query=urlencode([(k, v) for k, v in tham_so if not THAM_SO_TIM.search(k)])).geturl()
 
 
 def ma_chung_tu(nhan: str) -> str | None:
@@ -87,22 +105,33 @@ def luu_tep(so_luu_hanh: str, ho_so: HoSo, tep: dict[str, bytes]) -> list[str]:
 	"""Lưu các tệp đã tải (khoá là `TepVimda.url`) của hồ sơ; trả tên các chứng từ VIMDA đang hiệu lực.
 
 	`so_luu_hanh` là tên bản ghi TBYT Marketing Authorization. Chạy lại với cùng nội dung thì không tạo
-	thêm gì. Tệp nào không lưu được thì có Error Log, các tệp khác vẫn lưu.
+	thêm gì. Tệp nào không lưu được thì có Error Log, các tệp khác vẫn lưu; `ho_so.tep_da_luu` ghi lại
+	các tệp đã lưu cho `truong_ket_qua`.
+
+	Khoá bản ghi số rồi tới Manufacturer, giữ tới hết giao dịch: chứng từ gắn vào một trong hai, nên hai
+	phiên không cùng tạo một loại. Thứ tự chung của module: số, Manufacturer, Item. Phải gọi trước khi
+	khoá Item, và trong giao dịch mới mở (chưa đọc chứng từ), không thì đọc phải ảnh chụp cũ.
 	"""
+	ho_so.tep_da_luu = set()
 	if not ho_so.chi_tiet:
 		return []
-	so = frappe.get_doc(SO_LUU_HANH, so_luu_hanh)
+	so = frappe.get_doc(SO_LUU_HANH, so_luu_hanh, for_update=True)
+	if so.chu_so_huu:
+		frappe.db.get_value("Manufacturer", so.chu_so_huu, "name", for_update=True)
+	nhieu_iso = sum(ma_chung_tu(t.nhan) == ISO for t in ho_so.chi_tiet.tep) > 1
 	theo_loai = {}
 	for t in ho_so.chi_tiet.tep:
 		if tep.get(t.url):
 			loai = AUTH_DOCUMENT_BY_CLASS.get(so.phan_loai) if t.nhan == NHAN_KET_QUA else ma_chung_tu(t.nhan)
+			if loai == ISO and nhieu_iso:
+				loai = None  # không rõ tệp nào của hãng, tệp nào của nhà nhập khẩu
 			theo_loai.setdefault(loai, []).append(TepTai(t.nhan, t.url, tep[t.url]))
 
 	chung_tu = []
 	for loai, cac_tep in theo_loai.items():
 		da_vao_chung_tu = []
 		if loai:
-			lam_rieng(
+			_luu_rieng(
 				f"TBYT: không lưu được chứng từ {loai} của {so.name} từ VIMDA",
 				_luu_chung_tu,
 				so,
@@ -114,14 +143,14 @@ def luu_tep(so_luu_hanh: str, ho_so: HoSo, tep: dict[str, bytes]) -> list[str]:
 				da_vao_chung_tu,
 			)
 		for t in cac_tep:
-			if t.sha256 not in da_vao_chung_tu:
-				lam_rieng(
-					f"TBYT: không lưu được tệp VIMDA của {so.name}: {t.url}"[:140],
-					_gan_vao_so,
-					so,
-					t.ten,
-					t.noi_dung,
-				)
+			if t.sha256 in da_vao_chung_tu or _luu_rieng(
+				f"TBYT: không lưu được tệp VIMDA của {so.name}: {t.url}"[:140],
+				_gan_vao_so,
+				so,
+				t.ten,
+				t.noi_dung,
+			):
+				ho_so.tep_da_luu.add(t.url)
 	return chung_tu
 
 
@@ -133,8 +162,8 @@ def luu_trang(so_luu_hanh: str, ho_so: HoSo) -> str:
 	"""
 	if not ho_so.html_chi_tiet:
 		return ""
-	trang = loc_trang(ho_so.html_chi_tiet, ho_so.so, ho_so.ma_ho_so, urljoin(CONG, ho_so.url))
-	ten = f"VIMDA__{slugify(ho_so.so)}__{slugify(ho_so.ma_ho_so)}.html"
+	trang = loc_trang(ho_so.html_chi_tiet, ho_so.so, ho_so.ma_ho_so, rut_gon_url(ho_so.url))
+	ten = f"VIMDA__{slugify(ho_so.so)[:60]}__{slugify(ho_so.ma_ho_so)[:60]}.html"
 	return _gan_vao_so(frappe.get_doc(SO_LUU_HANH, so_luu_hanh), ten, trang.encode())
 
 
@@ -147,7 +176,8 @@ def truong_ket_qua(
 	"""Các trường của TBYT VIMDA Check đọc từ hồ sơ, để truyền vào `doi_chieu.ghi_ket_qua_tra`.
 
 	`dong` là dòng phụ lục khớp với mặt hàng. `du_lieu` giữ cả phụ lục cho lần tra sau so lại, và mã băm
-	mọi tệp đã tải, kể cả tệp không thành chứng từ. Kết luận, trường lệch và `tep` do người gọi thêm.
+	mọi tệp đã tải, kể cả tệp không thành chứng từ; `da_luu` là tệp đã lưu ở lần `luu_tep` gần nhất của
+	hồ sơ này, nên gọi `luu_tep` trước. Kết luận, trường lệch và `tep` do người gọi thêm.
 	"""
 	ct = ho_so.chi_tiet
 	du_lieu = {"so": ho_so.so, "nghi_thu_hoi": ho_so.nghi_thu_hoi}
@@ -158,6 +188,7 @@ def truong_ket_qua(
 				"nhan": t.nhan,
 				"url": urljoin(CONG, t.url),
 				"sha256": hashlib.sha256(tep[t.url]).hexdigest() if tep and tep.get(t.url) else None,
+				"da_luu": t.url in ho_so.tep_da_luu,
 			}
 			for t in ct.tep
 		]
@@ -166,7 +197,7 @@ def truong_ket_qua(
 		du_lieu["han_tren_giay"] = phu_luc.han_tren_giay and phu_luc.han_tren_giay.isoformat()
 	dong_luu = (asdict(dong) if dong else {}) | ({"chu_so_huu": ct.chu_so_huu} if ct else {})
 	return {
-		"url": urljoin(CONG, ho_so.url) if ho_so.url else None,
+		"url": rut_gon_url(ho_so.url) if ho_so.url else None,
 		"trang_thai_vimda": ho_so.trang_thai,
 		"bi_thu_hoi": cint(ho_so.bi_thu_hoi),
 		"ma_ho_so": ho_so.ma_ho_so,
@@ -175,7 +206,13 @@ def truong_ket_qua(
 		"can_doc_file_goc": cint(phu_luc.can_doc_file_goc) if phu_luc else 0,
 		"vi_tri_phu_luc": phu_luc.vi_tri if phu_luc else None,
 		"dong_phu_luc": _json(dong_luu),
-		"goi_y": _json([asdict(d) for d in ho_so.goi_y]),
+		"goi_y": _json(
+			[
+				asdict(d)
+				| {k: getattr(d, k) and rut_gon_url(getattr(d, k)) for k in ("url_chi_tiet", "url_lich_su")}
+				for d in ho_so.goi_y
+			]
+		),
 		"du_lieu": _json(du_lieu),
 	}
 
@@ -221,7 +258,15 @@ def _luu_chung_tu(
 	if cap == SCOPE_OWNER and hien_tai and (tung_co or ngay_cap < getdate(hien_tai.ngay_cap)):
 		return
 
-	han = _han_cua_so(so, ngay_cap) if moi.nhan == NHAN_KET_QUA else None
+	han = None
+	if moi.nhan == NHAN_KET_QUA and not cint(so.khong_thoi_han):
+		han = so.ngay_het_han and getdate(so.ngay_het_han)
+		if not han or han < ngay_cap:
+			frappe.log_error(
+				title=f"TBYT: hạn của {so.name} không hợp với hồ sơ VIMDA",
+				message=f"Hạn đã khai: {han}. Ngày cấp trên VIMDA: {ngay_cap}. Tệp chỉ gắn vào bản ghi số.",
+			)
+			return
 	doc = frappe.new_doc(CHUNG_TU)
 	doc.update(
 		{
@@ -231,7 +276,7 @@ def _luu_chung_tu(
 			"ngay_cap": ngay_cap,
 			"khong_thoi_han": cint(not han),
 			"ngay_het_han": han,
-			"file": _tao_file(moi.ten, moi.noi_dung).file_url,
+			"file": _tao_file(so, moi.ten, moi.noi_dung).file_url,
 			"thay_the_cho": hien_tai and hien_tai.name,
 			"tu_vimda": 1,
 			"url_nguon": urljoin(CONG, moi.url),
@@ -268,11 +313,15 @@ def _chung_tu_da_co(loai: str, scope_doctype: str, scope_name: str) -> list[dict
 	)
 
 
-def _han_cua_so(so, ngay_cap: date) -> date | None:
-	"""Ngày hết hạn đã khai của số; None là vô thời hạn. Cổng không ghi ngày này."""
-	if cint(so.khong_thoi_han) or not so.ngay_het_han or getdate(so.ngay_het_han) < ngay_cap:
-		return None
-	return getdate(so.ngay_het_han)
+def _luu_rieng(tieu_de_loi: str, ham, so, *args) -> bool:
+	"""`lam_rieng`, thêm việc xoá tệp trên đĩa: Frappe chỉ xoá khi rollback cả giao dịch."""
+	so.flags.tep_moi = []
+	if lam_rieng(tieu_de_loi, ham, so, *args):
+		return True
+	for tep in so.flags.tep_moi:
+		if tep.file_url and not frappe.db.exists("File", {"file_url": tep.file_url}):
+			Path(tep.get_full_path()).unlink(missing_ok=True)
+	return False
 
 
 def _gan_vao_so(so, ten: str, noi_dung: bytes) -> str:
@@ -282,16 +331,23 @@ def _gan_vao_so(so, ten: str, noi_dung: bytes) -> str:
 	if da_co:
 		return da_co
 	thu_muc = ensure_folder(SCOPE_AUTHORIZATION, so.so_luu_hanh or so.name)
-	return _tao_file(ten, noi_dung, folder=thu_muc, **gan).file_url
+	return _tao_file(so, ten, noi_dung, folder=thu_muc, **gan).file_url
 
 
-def _tao_file(ten: str, noi_dung: bytes, **truong):
+def _tao_file(so, ten: str, noi_dung: bytes, **truong):
 	tep = frappe.get_doc(
 		{"doctype": "File", "file_name": ten, "is_private": 1, "content": noi_dung, **truong}
 	)
-	# Giới hạn dung lượng của site là cho tệp người dùng tải lên; tệp của cổng đã có `TOI_DA_TEP`.
-	# Frappe v15 không có cờ bỏ qua giới hạn đó.
-	tep.check_max_file_size = lambda: len(noi_dung)
+
+	def giu_nguyen() -> int:
+		# Giới hạn dung lượng của site là cho tệp người dùng tải lên; tệp của cổng đã có `TOI_DA_TEP`.
+		# Frappe v15 không có cờ bỏ qua giới hạn đó. Hàm này chạy ngay sau bước xoá EXIF của ảnh và
+		# trước khi tính mã băm: trả lại đúng byte của cổng.
+		tep._content = noi_dung
+		return len(noi_dung)
+
+	tep.check_max_file_size = giu_nguyen
+	so.flags.setdefault("tep_moi", []).append(tep)
 	return tep.insert(ignore_permissions=True)
 
 

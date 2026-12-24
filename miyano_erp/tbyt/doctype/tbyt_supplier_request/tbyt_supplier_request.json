@@ -131,9 +131,8 @@
   },
   {
    "fieldname": "link_bang_chung",
-   "fieldtype": "Data",
+   "fieldtype": "Small Text",
    "label": "Evidence Link",
-   "length": 500,
    "read_only_depends_on": "eval:doc.trang_thai && doc.trang_thai != \"Nháp\""
   },
   {
@@ -150,7 +149,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-24 13:00:00.000000",
+ "modified": "2026-12-25 11:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Supplier Request",

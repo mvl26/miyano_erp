@@ -13,6 +13,7 @@ from frappe import _
 from miyano_erp.tbyt.constants import (
 	CHUNG_TU_DU,
 	DOC_STATUS_EXPIRED,
+	KHONG_TINH_HAN,
 	LEVEL_BB,
 	LEVEL_BB_STAR,
 	LEVEL_NC,
@@ -161,7 +162,10 @@ def _nearest_expiry(documents):
 	dates = [
 		row["ngay_het_han"]
 		for row in documents
-		if row["document"] and not row["khong_thoi_han"] and row["ngay_het_han"]
+		if row["document"]
+		and not row["khong_thoi_han"]
+		and row["ngay_het_han"]
+		and row["document_key"] not in KHONG_TINH_HAN
 	]
 	return min(dates) if dates else None
 
