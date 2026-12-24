@@ -22,6 +22,7 @@ from miyano_erp.tbyt.constants import (
 )
 from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
 	make_authorization,
+	make_manufacturer,
 )
 from miyano_erp.tbyt.doi_chieu import ghi_ket_qua_tra
 from miyano_erp.tbyt.duyet import mo_lai_phan_loai, phan_loai
@@ -310,6 +311,50 @@ class TestHangCho(FrappeTestCase):
 		ma, _ket_qua = self._cho_duyet(trang_thai_vimda="CÒN  hiệu lực")
 		with self.set_user(NGUOI_DUYET):
 			self.assertTrue(lay_chi_tiet(ma)["ket_qua"]["dong_y_duoc"])
+
+	def test_ngay_vao_tinh_tu_lan_vao_gan_nhat(self):
+		"""Có cờ duyệt lại: từ T11, không phải T06. Mở lại phân loại: từ T16, không phải ngày tạo."""
+		xem_lai = self._can_xem_lai()
+		mo_lai = self._tao()
+		with self.set_user(NGUOI_DUYET):
+			phan_loai(mo_lai, PL_KHONG_PHAI, "Văn phòng phẩm")
+			mo_lai_phan_loai(mo_lai, "Duyệt nhầm")
+		for ma, ma_chuyen in ((xem_lai, "T11"), (mo_lai, "T16")):
+			frappe.db.set_value("Item", ma, "creation", "2026-12-01 09:00:00")
+			frappe.db.set_value("TBYT Status Log", {"mat_hang": ma}, "thoi_diem", "2026-12-02 09:00:00")
+			frappe.db.set_value(
+				"TBYT Status Log",
+				{"mat_hang": ma, "ma_chuyen": ma_chuyen},
+				"thoi_diem",
+				"2026-12-18 09:00:00",
+			)
+		with vao_ngay("2026-12-23"):
+			rows = self._danh_sach()["rows"]
+		self.assertEqual(
+			[(d["item_code"], str(d["ngay_vao"]), d["so_ngay_cho"]) for d in rows],
+			[(xem_lai, "2026-12-18", 3), (mo_lai, "2026-12-18", 3)],
+		)
+
+	def test_chi_tiet_chu_so_huu_va_loai(self):
+		hang = make_manufacturer(f"_Test Hang {self.suffix}")
+		ma, _ket_qua = self._cho_duyet(
+			dong_phu_luc=json.dumps({"chu_so_huu": "Abbott Medical"}), phan_loai_vimda=" C "
+		)
+		frappe.db.set_value("Item", ma, "default_item_manufacturer", hang)
+
+		def doc():
+			with self.set_user(NGUOI_DUYET):
+				kq = lay_chi_tiet(ma)
+			return kq, next(d for d in kq["so_sanh"] if d["truong"] == "chu_so_huu")
+
+		kq, dong = doc()
+		self.assertEqual(kq["ket_qua"]["phan_loai_vimda"], "C")
+		self.assertEqual((dong["vimda"], dong["erp_la_hang"]), ("Abbott Medical", False))
+		self.assertEqual(dong["erp"], kq["so"]["chu_so_huu"])
+
+		frappe.db.set_value("TBYT Marketing Authorization", self.so, "chu_so_huu", None)
+		_kq, dong = doc()
+		self.assertEqual((dong["erp"], dong["erp_la_hang"]), (hang, True))
 
 	def test_chi_tiet_du_lieu_hong_va_toi_da_20_dong_lich_su(self):
 		ma, _ket_qua = self._cho_duyet(truong_lech="không phải JSON", dong_phu_luc="[1]")

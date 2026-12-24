@@ -43,7 +43,7 @@ TRUONG_SO_SANH = {
 	"ma": "ma",
 	"ten": "ten",
 	"model": "chung_loai",
-	"chu_so_huu": None,
+	"chu_so_huu": "chu_so_huu",
 	"co_so_san_xuat": "co_so_san_xuat",
 	"loai": None,
 }
@@ -344,6 +344,7 @@ def _ket_qua_gan_nhat(item: dict) -> dict | None:
 	if not dong:
 		return None
 	kq = dong[0]
+	kq.phan_loai_vimda = cstr(kq.phan_loai_vimda).strip()
 	kq.dong_phu_luc = _doc_json(kq.dong_phu_luc, dict)
 	kq.truong_lech = [d for d in _doc_json(kq.truong_lech, list) if isinstance(d, dict)]
 	# Cùng điều kiện với `duyet._dong_y`, để không mời người duyệt bấm một nút chắc chắn bị từ chối.
@@ -373,7 +374,15 @@ def _so_sanh(item: dict, so: dict, ket_qua: dict) -> list[dict]:
 			continue
 		vimda = ket_qua.phan_loai_vimda if truong == "loai" else ket_qua.dong_phu_luc.get(khoa)
 		dong.append(
-			{"truong": truong, "erp": erp[truong], "vimda": _chu(vimda), "ghi_chu": None, "lech": False}
+			{
+				"truong": truong,
+				"erp": erp[truong],
+				# Số chưa ghi chủ sở hữu thì cột ERP là hãng sản xuất: trang phải nói rõ.
+				"erp_la_hang": truong == "chu_so_huu" and bool(erp[truong]) and not so.get("chu_so_huu"),
+				"vimda": _chu(vimda),
+				"ghi_chu": None,
+				"lech": False,
+			}
 		)
 	for truong, cac_dong in lech.items():  # trường mà trang này chưa biết: vẫn phải cho thấy
 		dong.extend(_dong_lech(truong, d) for d in cac_dong)
@@ -384,6 +393,7 @@ def _dong_lech(truong: str, d: dict) -> dict:
 	return {
 		"truong": truong,
 		"erp": _chu(d.get("erp")),
+		"erp_la_hang": False,
 		"vimda": _chu(d.get("vimda")),
 		"ghi_chu": _chu(d.get("ghi_chu")),
 		"lech": True,

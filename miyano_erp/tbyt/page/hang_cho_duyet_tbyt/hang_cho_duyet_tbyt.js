@@ -39,7 +39,7 @@ frappe.pages["hang-cho-duyet-tbyt"].on_page_load = function (wrapper) {
 	});
 	wrapper.hcd_page = page;
 
-	page.hcd = { start: 0, luot_tai: 0, luot_mo: 0, dang_mo: null };
+	page.hcd = { start: 0, luot_tai: 0, luot_mo: 0, dang_mo: null, can_mo: null };
 	const loc = frappe.utils.debounce(() => {
 		page.hcd.start = 0;
 		hcd_tai(page);
@@ -144,6 +144,10 @@ function hcd_tai(page) {
 		}
 		tt.kq = kq;
 		hcd_ve_danh_sach(page);
+		// Chi tiết đang mở có thể đã cũ: đọc lại, hoặc đóng khi mặt hàng không còn trong danh sách.
+		if (!tt.can_mo) return;
+		if (kq.rows.some((d) => d.item_code === tt.can_mo)) return hcd_mo(page, tt.can_mo, false);
+		hcd_dong_chi_tiet(page);
 	});
 }
 
@@ -303,8 +307,10 @@ function hcd_gan_su_kien(page) {
 
 // --- Chi tiết ---
 
-function hcd_mo(page, item_code) {
+// `can_mo` là mặt hàng vừa bấm, `dang_mo` là mặt hàng đang hiện: các nút chỉ dùng `dang_mo`.
+function hcd_mo(page, item_code, cuon = true) {
 	const tt = page.hcd;
+	tt.can_mo = item_code;
 	const luot = ++tt.luot_mo;
 	return frappe.call(`${HCD_API}.lay_chi_tiet`, { item_code }).then((r) => {
 		if (luot !== tt.luot_mo || !r.message) return;
@@ -315,12 +321,13 @@ function hcd_mo(page, item_code) {
 			$(tr).toggleClass("hcd-dang-mo", dong.item_code === item_code);
 		});
 		const khung = page.main.find(".hcd-ct").html(hcd_chi_tiet(r.message));
-		khung[0].scrollIntoView({ behavior: "smooth", block: "nearest" });
+		if (cuon) khung[0].scrollIntoView({ behavior: "smooth", block: "nearest" });
 	});
 }
 
 function hcd_dong_chi_tiet(page) {
 	page.hcd.luot_mo++;
+	page.hcd.can_mo = null;
 	page.hcd.dang_mo = null;
 	page.hcd.chi_tiet = null;
 	page.main.find(".hcd-ct").empty();
@@ -364,11 +371,12 @@ function hcd_cac_nut(ct) {
 
 function hcd_bang_so_sanh(ct) {
 	const kq = ct.ket_qua;
-	const hang = (nhan, erp, vimda, lech, ghi_chu) => `<tr class="${lech ? "hcd-lech" : ""}">
-		<th>${hcd_chu(nhan)}</th><td>${hcd_chu(erp)}</td>
-		<td>${hcd_chu(vimda)}${
-		ghi_chu ? `<div class="small text-muted">${hcd_chu(ghi_chu)}</div>` : ""
-	}</td>
+	const phu = (chu) => (chu ? `<div class="small text-muted">${hcd_chu(chu)}</div>` : "");
+	const hang = (nhan, erp, vimda, lech, ghi_chu, ghi_chu_erp) => `<tr class="${
+		lech ? "hcd-lech" : ""
+	}">
+		<th>${hcd_chu(nhan)}</th><td>${hcd_chu(erp)}${phu(ghi_chu_erp)}</td>
+		<td>${hcd_chu(vimda)}${phu(ghi_chu)}</td>
 		<td>${lech ? __("MISMATCH") : ""}</td></tr>`;
 
 	const thu_hoi = cint(kq.bi_thu_hoi);
@@ -379,7 +387,14 @@ function hcd_bang_so_sanh(ct) {
 		.filter(Boolean)
 		.join(", ");
 	const cac_hang = ct.so_sanh.map((d) =>
-		hang(HCD_TRUONG[d.truong] || d.truong, d.erp, d.vimda, d.lech, d.ghi_chu)
+		hang(
+			HCD_TRUONG[d.truong] || d.truong,
+			d.erp,
+			d.vimda,
+			d.lech,
+			d.ghi_chu,
+			d.erp_la_hang && __("This is the manufacturer; no product owner is recorded.")
+		)
 	);
 	cac_hang.push(
 		hang(
@@ -472,6 +487,11 @@ function hcd_goi(page, ham, args, hop) {
 			hcd_dong_chi_tiet(page);
 			hcd_tai(page);
 			return r.message;
+		})
+		.catch((loi) => {
+			// Thường là trạng thái vừa bị người khác đổi: cho thấy dữ liệu mới.
+			hcd_tai(page);
+			throw loi;
 		})
 		.finally(() => hop.enable_primary_action());
 }
