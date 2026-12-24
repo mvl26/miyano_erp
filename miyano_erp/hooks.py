@@ -892,6 +892,8 @@ scheduler_events = {
 	"daily": [
 		# TBYT: đồng bộ hiệu lực chứng từ hồ sơ pháp lý theo ngày hết hạn.
 		"miyano_erp.tbyt.expiry.update_document_status",
+		# TBYT: kích hoạt kiểm soát khi đến Ngày chạy, tính lại cờ mua bán (cờ tay hết hạn).
+		"miyano_erp.tbyt.co_mua_ban.tac_vu_hang_dem",
 		# HĐĐT: xoá nhật ký cũ.
 		"miyano_erp.miyano_einvoice.doctype.fast_einvoice_log.fast_einvoice_log.delete_old_logs",
 		# Thông báo chuỗi cung ứng: xoá nhật ký gửi quá hạn lưu.

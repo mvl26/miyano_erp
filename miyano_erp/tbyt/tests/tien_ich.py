@@ -10,11 +10,21 @@ Lớp test nào đổi TBYT Settings thì gọi trong `setUp`:
 	self.addCleanup(tra_cai_dat, chup_cai_dat())
 """
 
+from contextlib import contextmanager
+from unittest.mock import patch
+
 import frappe
-from frappe.utils import today
+from frappe.utils import get_datetime, today
 
 CAI_DAT = "TBYT Settings"
 TRUONG_DON = ("ngay_chay", "da_kich_hoat", "nguoi_nhan_mac_dinh", "bat_email")
+
+
+@contextmanager
+def vao_ngay(ngay, gio="00:05:00"):
+	"""Đặt "bây giờ" của Frappe (`today`, `now`, `getdate()`) vào `ngay`. Bench dev không có freezegun."""
+	with patch("frappe.utils.data.now_datetime", return_value=get_datetime(f"{ngay} {gio}")):
+		yield
 
 
 def tao_nguoi(email, *roles) -> str:
