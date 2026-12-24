@@ -40,7 +40,7 @@ from miyano_erp.tbyt.tests.tien_ich import (
 	tat_kiem_soat,
 	tra_cai_dat,
 )
-from miyano_erp.tbyt.trang_thai import chuyen, lua_chon
+from miyano_erp.tbyt.trang_thai import PhienKhacVuaDoi, chuyen, lua_chon
 from miyano_erp.testing import COMPANY
 
 NHOM = "_Test Nhom Thuong"
@@ -610,15 +610,19 @@ class TestHaiNguoiCungLuc(FrappeTestCase):
 				"tbyt_lua_chon": "Chưa rõ",
 			}
 		).insert()
+		chinh = frappe.local.db
 		self.addCleanup(self._don, item.name)
+		self.addCleanup(setattr, frappe.local, "db", chinh)
 		frappe.db.commit()  # phiên kia phải thấy mặt hàng
 
 		self.assertEqual(frappe.db.get_value("Item", item.name, "tbyt_trang_thai"), TT_CHUA_PHAN_LOAI)
 		with self.secondary_connection():
 			chuyen(item.name, "T02", TT_KHONG_PHAI, tu=(TT_CHUA_PHAN_LOAI,))
 			frappe.db.commit()
+		# `secondary_connection` lần đầu dùng không trả lại kết nối chính khi thoát.
+		frappe.local.db = chinh
 
-		with self.assertRaisesRegex(frappe.ValidationError, "reload"):
+		with self.assertRaisesRegex(PhienKhacVuaDoi, "reload"):
 			chuyen(item.name, "T04", TT_CHO_NCC, tu=(TT_CHUA_PHAN_LOAI,))
 		frappe.db.rollback()
 		self.assertEqual(frappe.db.get_value("Item", item.name, "tbyt_trang_thai"), TT_KHONG_PHAI)

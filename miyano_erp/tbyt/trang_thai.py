@@ -21,6 +21,7 @@ from miyano_erp.tbyt.constants import (
 	CHON_CHUA_RO,
 	CHON_CO,
 	CHON_KHONG,
+	PL_KHONG_PHAI,
 	QD_DA_HUY,
 	TT_CHO_NCC,
 	TT_CHO_TRA,
@@ -49,6 +50,10 @@ TRUONG_HE_THONG = (
 TRUONG_CO = tuple(co.truong for co in CAC_CO.values())
 
 
+class PhienKhacVuaDoi(frappe.ValidationError):
+	"""Phiên khác vừa đổi mặt hàng: MariaDB đã huỷ CẢ giao dịch, kể cả savepoint, nên không được làm tiếp."""
+
+
 class Buoc(NamedTuple):
 	"""Một lần chuyển phải làm sau khi lưu; các trường là đối số của `chuyen`."""
 
@@ -73,8 +78,9 @@ def chuyen(
 ) -> None:
 	"""Chuyển mặt hàng sang `den` theo mã chuyển `ma` (T01 đến T17), ghi lịch sử, tính lại cờ mua bán.
 
-	Ném `frappe.ValidationError` nếu trạng thái hiện tại không thuộc `tu`. `truong` là các trường
-	khác của Item ghi cùng lúc. Hàm không kiểm quyền: nơi gọi phải kiểm.
+	Ném `frappe.ValidationError` nếu trạng thái hiện tại không thuộc `tu`, `PhienKhacVuaDoi` nếu
+	phiên khác vừa đổi mặt hàng. `truong` là các trường khác của Item ghi cùng lúc.
+	Hàm không kiểm quyền: nơi gọi phải kiểm.
 	"""
 	hien_tai = _khoa_va_doc_trang_thai(item_code)
 	if not hien_tai and MOI not in tu:
@@ -101,7 +107,8 @@ def _khoa_va_doc_trang_thai(item_code: str) -> str:
 		frappe.throw(
 			_("Item {0} has just been changed by someone else. Please reload and try again.").format(
 				escape_html(item_code)
-			)
+			),
+			PhienKhacVuaDoi,
 		)
 	if not dong:
 		frappe.throw(_("Item {0} not found").format(escape_html(item_code)), frappe.DoesNotExistError)
@@ -115,6 +122,11 @@ def _truong_theo_trang_thai(den: str) -> dict:
 		truong["tbyt_can_duyet_lai"] = 0
 	if den != TT_CHUA_PHAN_LOAI:  # chưa phân loại thì giữ giá trị cũ
 		truong["la_thiet_bi_y_te"] = cint(den != TT_KHONG_PHAI)
+	# Hai cờ này là của một kết luận phân loại; kết luận đó không còn thì cờ cũng thôi.
+	if den != TT_KHONG_PHAI:
+		truong["tbyt_ruo"] = 0
+	if den in (TT_CHUA_PHAN_LOAI, TT_KHONG_PHAI):
+		truong["tbyt_hang_hoa_thong_thuong"] = 0
 	return truong
 
 
@@ -131,6 +143,20 @@ def _ghi_lich_su(item_code, tu, den, ma, ly_do, tac_vu) -> None:
 			# Ghi rõ: khi nhập dữ liệu, Frappe không điền giá trị mặc định của trường.
 			"nguoi": frappe.session.user,
 			"thoi_diem": now_datetime(),
+		}
+	).insert(ignore_permissions=True)
+
+
+def ghi_phan_loai(item_code: str, **gia_tri) -> None:
+	"""Thêm một bản ghi TBYT Classification: lựa chọn của người tạo hoặc kết luận của người duyệt."""
+	frappe.get_doc(
+		{
+			"doctype": "TBYT Classification",
+			"mat_hang": item_code,
+			# Ghi rõ, cùng lý do với `_ghi_lich_su`.
+			"nguoi": frappe.session.user,
+			"thoi_diem": now_datetime(),
+			**gia_tri,
 		}
 	).insert(ignore_permissions=True)
 
@@ -249,10 +275,12 @@ def khi_luu(doc, method=None) -> None:
 	"""Cuối `validate`: sau khi module mã vật tư đã dời NCC mặc định sang Supplier Items."""
 	doc.flags.tbyt_cac_buoc = []
 	doc.flags.tbyt_huy_ket_luan = False
+	doc.flags.tbyt_vua_chon = False
 	if not _da_co_truong(doc):
 		return
 	if doc.is_new():
 		_chuan_bi_ban_moi(doc)
+		doc.flags.tbyt_vua_chon = True
 		doc.flags.tbyt_cac_buoc = _buoc_khi_tao(doc)
 		return
 
@@ -262,6 +290,7 @@ def khi_luu(doc, method=None) -> None:
 	_giu_truong_he_thong(truoc, doc)
 	doi = _then_chot_da_doi(truoc, doc)
 	doc.flags.tbyt_huy_ket_luan = bool(doi)
+	doc.flags.tbyt_vua_chon = _khac(truoc, doc, "tbyt_lua_chon")
 	buoc = _buoc_khi_sua(truoc, doc, doi)
 	if buoc:
 		doc.flags.tbyt_cac_buoc = [buoc]
@@ -274,11 +303,25 @@ def sau_khi_luu(doc, method=None) -> None:
 	cac_buoc = doc.flags.pop("tbyt_cac_buoc", None) or []
 	if doc.flags.pop("tbyt_huy_ket_luan", False):
 		huy_ket_luan_dang_cho(doc.name)
+	if doc.flags.pop("tbyt_vua_chon", False):
+		_ghi_lua_chon(doc, cac_buoc)
 	for buoc in cac_buoc:
 		chuyen(doc.name, **buoc._asdict())
 	if not cac_buoc:
 		ghi_co(doc.name)  # giá trị đã khai có thể vừa đổi
 	_nap_lai(doc)
+
+
+def _ghi_lua_chon(doc, cac_buoc: list[Buoc]) -> None:
+	"""Lựa chọn của người tạo; người tạo cũng là người duyệt thì đó là kết luận luôn (T02)."""
+	ghi_phan_loai(
+		doc.name,
+		lua_chon=lua_chon(doc),
+		ket_luan=PL_KHONG_PHAI if any(buoc.ma == "T02" for buoc in cac_buoc) else None,
+		nhom=doc.get("tbyt_nhom"),
+		may_chu=doc.get("tbyt_may_chu"),
+		ly_do=cstr(doc.get("tbyt_ly_do")).strip() or None,
+	)
 
 
 def _da_co_truong(doc) -> bool:
