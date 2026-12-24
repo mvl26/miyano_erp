@@ -34,7 +34,7 @@ from miyano_erp.tbyt.constants import (
 )
 from miyano_erp.tbyt.ho_so_ncc import cbmb_dat, co_cam_ket
 from miyano_erp.tbyt.intake import escape_like
-from miyano_erp.tbyt.yeu_cau_ncc import dang_mo
+from miyano_erp.tbyt.yeu_cau_ncc import dang_mo_nhieu
 
 CO_THEO_DON = {"Purchase Order": "mua", "Sales Order": "ban"}
 CAC_DON = (*CO_THEO_DON, "Quotation")
@@ -128,7 +128,7 @@ def kiem_tra_don(doc: Document, method=None) -> None:
 	if chan:
 		_chan(chan, co)
 	if canh_bao:
-		cau = [thong_bao(item, co) for item in canh_bao]
+		cau = _cac_thong_bao(canh_bao, co)
 		cau.append(_("The order can be saved as a draft but cannot be submitted yet."))
 		frappe.msgprint("<br>".join(cau), indicator="orange")
 
@@ -141,12 +141,13 @@ def kiem_dong_them_sau_duyet(doc: Document, method=None) -> None:
 	if not doc.item_code or not dang_kiem_soat():
 		return
 	co = CO_THEO_DON[doc.parenttype]
-	if _mat_hang_bi_tat({doc.item_code}, co):
-		_chan([doc.item_code], co)
+	bi_tat = _mat_hang_bi_tat({doc.item_code}, co)
+	if bi_tat:
+		_chan(bi_tat, co)
 
 
 def _chan(mat_hang: Iterable[str], co: str) -> None:
-	frappe.throw("<br>".join(thong_bao(item, co) for item in mat_hang))
+	frappe.throw("<br>".join(_cac_thong_bao(mat_hang, co)))
 
 
 def _mat_hang_bi_tat(ten: set[str], co: str) -> dict[str, frappe._dict]:
@@ -173,13 +174,28 @@ def _tam_ngung_vi_thu_hoi(item: dict) -> bool:
 
 def thong_bao(item_code: str, co: str) -> str:
 	"""Mặt hàng đang ở trạng thái nào, đang chờ ai làm gì. Trả về HTML đã escape."""
-	trang_thai = frappe.db.get_value("Item", item_code, "tbyt_trang_thai") or TT_CHUA_PHAN_LOAI
-	return _("Item {0} is in control status {1}; waiting for {2}.").format(
-		escape_html(item_code), _(trang_thai), _dang_cho(item_code, trang_thai, co)
+	return _cac_thong_bao([item_code], co)[0]
+
+
+def _cac_thong_bao(mat_hang: Iterable[str], co: str) -> list[str]:
+	"""`thong_bao` của từng mặt hàng, đúng thứ tự. Yêu cầu NCC đọc một lần cho cả đơn."""
+	mat_hang = list(mat_hang)
+	trang_thai = dict(
+		frappe.get_all("Item", {"name": ["in", mat_hang]}, ["name", "tbyt_trang_thai"], as_list=True)
 	)
+	yeu_cau = dang_mo_nhieu([ma for ma in mat_hang if trang_thai.get(ma) == TT_CHO_NCC], chi_xin_so=True)
+	cau = []
+	for ma in mat_hang:
+		hien_tai = trang_thai.get(ma) or TT_CHUA_PHAN_LOAI
+		cau.append(
+			_("Item {0} is in control status {1}; waiting for {2}.").format(
+				escape_html(ma), _(hien_tai), _dang_cho(ma, hien_tai, co, yeu_cau.get(ma))
+			)
+		)
+	return cau
 
 
-def _dang_cho(item_code: str, trang_thai: str, co: str) -> str:
+def _dang_cho(item_code: str, trang_thai: str, co: str, yeu_cau: dict | None) -> str:
 	if trang_thai == TT_CHUA_PHAN_LOAI:
 		return _("the approver to classify it")
 	if trang_thai == TT_CHO_TRA:
@@ -187,7 +203,7 @@ def _dang_cho(item_code: str, trang_thai: str, co: str) -> str:
 			return _("the approver to review the comparison result")
 		return _("the system to look it up on VIMDA")
 	if trang_thai == TT_CHO_NCC:
-		return _dang_cho_ncc(item_code)
+		return _dang_cho_ncc(item_code, yeu_cau)
 	if trang_thai == TT_TAM_NGUNG:
 		return _("a new marketing authorization number")
 	# Trạng thái cho phép mà vẫn bị tắt: do cờ tay Tắt, hoặc cờ tay Bật vừa hết hạn.
@@ -196,8 +212,7 @@ def _dang_cho(item_code: str, trang_thai: str, co: str) -> str:
 	return _("the approver to turn selling back on")
 
 
-def _dang_cho_ncc(item_code: str) -> str:
-	yeu_cau = dang_mo(item_code)
+def _dang_cho_ncc(item_code: str, yeu_cau: dict | None) -> str:
 	ncc = (yeu_cau and yeu_cau["supplier"]) or get_default_supplier(item_code)
 	ten_ncc = escape_html(frappe.db.get_value("Supplier", ncc, "supplier_name") or ncc) if ncc else None
 	if not yeu_cau:
@@ -413,7 +428,7 @@ def ly_do_khong_chon(doctype: str, txt: str) -> list[str]:
 		.limit(SO_UNG_VIEN)
 		.run(pluck=True)
 	)
-	return [thong_bao(ma, co) for ma in _ma_duoc_xem(ung_vien)[:SO_LY_DO_TOI_DA]]
+	return _cac_thong_bao(_ma_duoc_xem(ung_vien)[:SO_LY_DO_TOI_DA], co)
 
 
 def _kiem_quyen_don(doctype: str) -> None:

@@ -5,7 +5,7 @@
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import escape_html
+from frappe.utils import cstr, escape_html
 
 from miyano_erp.tbyt.constants import YC_DA_GUI, YC_DA_PHAN_HOI, YC_DONG, YC_HUY, YC_NHAP
 from miyano_erp.tbyt.ho_so_ncc import email_lien_he
@@ -17,8 +17,33 @@ DUONG_DI = {
 	YC_DA_PHAN_HOI: (YC_DONG,),
 }
 
+TIEN_TO = "YC-NCC-"
+# Nội dung NCC đã nhận: chỉ sửa được khi còn Nháp.
+NOI_DUNG = (
+	"supplier",
+	"email_nhan",
+	"viec_can_lam",
+	"cau_hoi",
+	"so_khai",
+	"ket_luan",
+	"link_bang_chung",
+	"truong_lech",
+)
+
 
 class TBYTSupplierRequest(Document):
+	def autoname(self):
+		"""Số lấy từ SEQUENCE (`tbyt.setup.tao_day_so_yeu_cau`), không từ `tabSeries`.
+
+		Dòng `tabSeries` bị khoá tới hết giao dịch: hai mặt hàng cùng chuyển trạng thái thì phiên sau
+		mất cả lần chuyển. SEQUENCE không khoá, đổi lại có thể nhảy số.
+		"""
+		while True:
+			ten = f"{TIEN_TO}{frappe.db.get_next_sequence_val(self.doctype):04d}"
+			if not frappe.db.exists(self.doctype, ten):
+				self.name = ten
+				return
+
 	def validate(self):
 		if self.is_new():
 			self.trang_thai, self.ngay_gui, self.han_phan_hoi = YC_NHAP, None, None
@@ -61,6 +86,12 @@ class TBYTSupplierRequest(Document):
 		if self.trang_thai != truoc.trang_thai:
 			frappe.throw(
 				_("The status of a request changes only through its Send, Close and Cancel buttons.")
+			)
+		if truoc.trang_thai != YC_NHAP and any(cstr(self.get(o)) != cstr(truoc.get(o)) for o in NOI_DUNG):
+			frappe.throw(
+				_("Request {0} is no longer a draft, so its content cannot be changed.").format(
+					escape_html(self.name)
+				)
 			)
 		self.ngay_gui, self.han_phan_hoi = truoc.ngay_gui, truoc.han_phan_hoi
 

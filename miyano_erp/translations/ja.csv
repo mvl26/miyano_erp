@@ -29666,3 +29666,6 @@ Open the approval queue,承認待ち一覧を開く
 The suppliers have not replied to these requests by the due date.,以下の依頼は、期限を過ぎても仕入先から回答がありません。
 Open the supplier requests,仕入先への依頼一覧を開く
 {0} more rows are not listed here.,ほか{0}行はここに表示していません。
+The product owner does not match the marketing authorization. Please confirm the owner of this product and provide the document that shows it.,製品所有者が流通登録番号の情報と一致しません。この製品の所有者をご確認のうえ、それを示す書類をご提供ください。
+Item {0} is now {1}: nothing more is needed from the supplier.,品目{0}は現在「{1}」です。仕入先からの追加情報は不要です。
+"Request {0} is no longer a draft, so its content cannot be changed.",依頼{0}は下書きではないため、内容を変更できません。

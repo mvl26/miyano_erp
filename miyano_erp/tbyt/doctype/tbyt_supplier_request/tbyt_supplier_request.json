@@ -1,6 +1,5 @@
 {
  "actions": [],
- "autoname": "YC-NCC-.####",
  "creation": "2026-12-24 12:00:00.000000",
  "doctype": "DocType",
  "editable_grid": 1,
@@ -151,11 +150,11 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-24 12:00:00.000000",
+ "modified": "2026-12-24 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Supplier Request",
- "naming_rule": "Expression (old style)",
+ "naming_rule": "By script",
  "owner": "Administrator",
  "permissions": [
   {

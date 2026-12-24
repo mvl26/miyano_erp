@@ -300,6 +300,8 @@ after_install = [
 	# TBYT: danh mục 23 loại chứng từ và quy tắc theo phân loại (bản đã sửa nạp bằng patch); site
 	# đã có danh mục thì không đụng.
 	"miyano_erp.tbyt.setup.gieo_danh_muc_lan_dau",
+	# TBYT: dãy số của Yêu cầu NCC bổ sung; `after_migrate` tạo cho site đã cài từ trước.
+	"miyano_erp.tbyt.setup.tao_day_so_yeu_cau",
 	# Miyano Core: trường / Property Setter bản đã sửa ghi thẳng vào lõi, nhận diện Miyano ERP;
 	# tắt hai Server Script email cũ.
 	"miyano_erp.miyano_core.setup.after_install",

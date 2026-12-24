@@ -22733,3 +22733,6 @@ Open the approval queue,Mở Hàng chờ duyệt
 The suppliers have not replied to these requests by the due date.,NCC chưa phản hồi các yêu cầu dưới đây dù đã quá hạn.
 Open the supplier requests,Mở danh sách yêu cầu NCC
 {0} more rows are not listed here.,Còn {0} dòng nữa không liệt kê ở đây.
+The product owner does not match the marketing authorization. Please confirm the owner of this product and provide the document that shows it.,Chủ sở hữu của sản phẩm không khớp với số lưu hành. Đề nghị xác nhận chủ sở hữu của sản phẩm này và cung cấp giấy tờ thể hiện.
+Item {0} is now {1}: nothing more is needed from the supplier.,Mặt hàng {0} hiện là {1}: không còn cần NCC bổ sung.
+"Request {0} is no longer a draft, so its content cannot be changed.",Yêu cầu {0} không còn là nháp nên không sửa được nội dung.

@@ -4,14 +4,16 @@
 
 import email
 import json
+import threading
 from unittest.mock import patch
 
 import frappe
 from frappe.email.doctype.email_account.email_account import EmailAccount
 from frappe.model.rename_doc import rename_doc
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import getdate
 
-from miyano_erp.tbyt import don_hang, yeu_cau_ncc
+from miyano_erp.tbyt import don_hang, setup, yeu_cau_ncc
 from miyano_erp.tbyt import trang_thai as mod_trang_thai
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_EXPIRED,
@@ -19,14 +21,17 @@ from miyano_erp.tbyt.constants import (
 	KL_HET_HIEU_LUC,
 	KL_KHONG_KHOP,
 	KL_KHONG_THAY,
+	KL_KHOP,
 	KL_MOT_PHAN,
 	NHOM_THUONG,
 	PL_CAN_THEM,
+	PL_KHONG_PHAI,
 	PL_TBYT,
 	TT_CHO_NCC,
 	TT_CHO_TRA,
 	TT_CHUA_PHAN_LOAI,
 	TT_DU_DIEU_KIEN,
+	TT_KHONG_PHAI,
 	TT_TAM_NGUNG,
 	YC_DA_GUI,
 	YC_DA_PHAN_HOI,
@@ -35,7 +40,7 @@ from miyano_erp.tbyt.constants import (
 	YC_NHAP,
 )
 from miyano_erp.tbyt.doi_chieu import ghi_ket_qua_tra, xu_ly_tra_lai
-from miyano_erp.tbyt.duyet import phan_loai, xem_lai
+from miyano_erp.tbyt.duyet import mo_lai_phan_loai, phan_loai, xem_lai
 from miyano_erp.tbyt.tests.test_doi_chieu import (
 	NGUOI_DUYET,
 	NenDoiChieu,
@@ -53,6 +58,7 @@ MUA_HANG = "tbyt-yc-mua-hang@example.com"
 EMAIL_NCC = "lien-he@ncc.example.com"
 LECH_MA = [{"truong": "ma", "erp": "ITV05F180", "vimda": "9-ITV05F180/60", "ghi_chu": "ghi chú nội bộ"}]
 LECH_CO_SO = [{"truong": "co_so_san_xuat", "erp": "TeDan", "vimda": "Sunoptic", "ghi_chu": None}]
+LECH_CHU = [{"truong": "chu_so_huu", "erp": "A Corp", "vimda": "B Inc", "ghi_chu": None}]
 
 
 def cac_yeu_cau(ma, *trang_thai):
@@ -252,6 +258,63 @@ class TestTaoNhap(NenYeuCau):
 			(khac, "khac@ncc.example.com", f"Gửi kèm catalogue.\n{viec('khong_thay')}", KL_KHONG_THAY),
 		)
 
+	def test_goi_y_cu_khong_con_trong_thu(self):
+		"""Nháp chỉ giữ gợi ý của lần sau cùng, và phần người dùng tự viết."""
+		ma = self._hang()
+		doc = self._nhap(ma)
+		doc.viec_can_lam += "\nGửi kèm catalogue."
+		doc.save()
+		frappe.db.set_value("Item", ma, "so_luu_hanh", self.so)
+		self._khong_thay(ma)
+		self.assertEqual(self._nhap(ma).viec_can_lam, f"Gửi kèm catalogue.\n{viec('khong_thay')}")
+
+		dat_trang_thai(ma, TT_CHO_TRA)
+		self._duyet(ket_qua_dat(ma, KL_MOT_PHAN), 0, ly_do="không rõ")
+		self.assertEqual(self._nhap(ma).viec_can_lam, "Gửi kèm catalogue.")
+
+	def test_t12_khong_ro_nguyen_nhan(self):
+		ma = self._du_dieu_kien()
+		xu_ly_tra_lai(ma, ket_qua_dat(ma, KL_KHOP), thay_doi=True, con_trong_phu_luc=False)
+		self.assertEqual(self._nhap(ma).viec_can_lam, viec("khong_co_trong_phu_luc"))
+
+	def test_tu_gop_nhap_thua(self):
+		ma = self._hang()
+		giu = self._nhap(ma)
+		thua = frappe.get_doc({"doctype": YC, "mat_hang": ma, "cau_hoi": "Câu tạo tay?"})
+		thua.flags.tbyt_he_thong = True
+		thua.insert()
+		yeu_cau_ncc.tao_nhap(ma, "T04")
+		doc = self._nhap(ma)
+		self.assertEqual((doc.cau_hoi, doc.viec_can_lam), ("Câu tạo tay?", viec("chua_co_so")))
+		self.assertEqual(len(cac_yeu_cau(ma, YC_HUY)), 1)
+		self.assertIn(doc.name, {giu.name, thua.name})
+
+	def test_tu_huy_nhap(self):
+		def khong_phai(ma):
+			dat_trang_thai(ma, TT_CHUA_PHAN_LOAI)
+			phan_loai(ma, PL_KHONG_PHAI, "dung môi")
+
+		def mo_lai(ma):
+			mo_lai_phan_loai(ma, "duyệt nhầm")
+
+		def du_dieu_kien(ma):
+			dat_trang_thai(ma, TT_CHO_TRA)
+			chuyen(ma, "T06", TT_DU_DIEU_KIEN, tu=(TT_CHO_TRA,))
+
+		for lam in (khong_phai, mo_lai, du_dieu_kien):
+			with self.subTest(lam.__name__):
+				ma = self._hang()
+				doc = self._nhap(ma)
+				with self.set_user(NGUOI_DUYET):
+					lam(ma)
+				self.assertEqual(trang_thai_yc(doc), YC_HUY)
+				self.assertIn(item(ma), self._ghi_chu(doc))
+
+		da_gui = self._da_gui(self._hang())
+		with self.set_user(NGUOI_DUYET):
+			mo_lai(da_gui.mat_hang)
+		self.assertEqual(trang_thai_yc(da_gui), YC_DA_GUI)  # NCC đã nhận thư: người dùng tự quyết
+
 	def test_da_gui_thi_lan_sau_la_nhap_moi(self):
 		ma = self._hang(self.so)
 		self._khong_thay(ma)
@@ -389,6 +452,23 @@ class TestVongDoi(NenYeuCau):
 		doc.save()
 		self.assertFalse(frappe.db.get_value(YC, doc.name, "han_phan_hoi"))
 
+	def test_da_gui_thi_khong_sua_noi_dung(self):
+		doc = self._da_gui(self._hang())
+		for truong, gia_tri in (
+			("viec_can_lam", "khác"),
+			("email_nhan", "x@example.com"),
+			("supplier", self._tao_ncc("Khác")),
+			("truong_lech", "[]"),
+		):
+			with self.subTest(truong):
+				doc.reload()
+				doc.set(truong, gia_tri)
+				self.assertRaises(frappe.ValidationError, doc.save)
+		doc.reload()
+		doc.nguoi_phu_trach = QUAN_LY
+		doc.save()
+		self.assertEqual(frappe.db.get_value(YC, doc.name, "nguoi_phu_trach"), QUAN_LY)
+
 	def test_quyen(self):
 		doc = self._nhap(self._hang())
 		with self.set_user(MUA_HANG):
@@ -441,6 +521,30 @@ class TestGui(NenYeuCau):
 		doc = self._nhap(self._hang())
 		self._sua(doc, viec_can_lam="", cau_hoi="")
 		self._khong_gui_duoc(doc)
+
+	def test_mat_hang_khong_con_cho_ncc(self):
+		ma = self._hang()
+		doc = self._nhap(ma)
+		for trang_thai in (TT_CHO_TRA, TT_DU_DIEU_KIEN, TT_KHONG_PHAI):
+			dat_trang_thai(ma, trang_thai)
+			self._khong_gui_duoc(doc)
+		dat_trang_thai(ma, TT_TAM_NGUNG)
+		yeu_cau_ncc.gui(doc.name)
+		self.assertEqual(trang_thai_yc(doc), YC_DA_GUI)
+
+	def test_thu_khac_cung_tham_chieu_khong_tinh(self):
+		"""Đã có thư gửi tay từ form của yêu cầu, còn NCC thì huỷ nhận thư: vẫn là chưa gửi."""
+		doc = self._nhap(self._hang())
+		frappe.sendmail(
+			recipients=["khac@example.com"],
+			subject="x",
+			message="x",
+			reference_doctype=YC,
+			reference_name=doc.name,
+		)
+		frappe.get_doc({"doctype": "Email Unsubscribe", "email": EMAIL_NCC, "global_unsubscribe": 1}).insert()
+		self.assertRaises(frappe.ValidationError, yeu_cau_ncc.gui, doc.name)
+		self.assertEqual(trang_thai_yc(doc), YC_NHAP)
 
 	def test_gui_hong_thi_van_la_nhap(self):
 		doc = self._nhap(self._hang())
@@ -495,6 +599,29 @@ class TestThongBaoVaGopMa(NenYeuCau):
 			)
 		yeu_cau_ncc.huy(doc.name, "x")
 		self.assertNotIn(doc.name, self._cau(ma))
+
+	def test_thu_chi_hoi_khong_phai_xin_so(self):
+		"""Thư T05 đã gửi chỉ hỏi thêm thông tin: câu trên PO dùng nháp xin số."""
+		ma = self._hang(tbyt_lua_chon="Chưa rõ")
+		with self.set_user(NGUOI_DUYET):
+			phan_loai(ma, PL_CAN_THEM, "x", cau_hoi="Dùng làm gì?")
+		chi_hoi = self._da_gui(ma)
+		dat_trang_thai(ma, TT_CHO_NCC)
+		self.assertNotIn(chi_hoi.name, self._cau(ma))
+		yeu_cau_ncc.tao_nhap(ma, "T04")
+		cau = self._cau(ma)
+		self.assertNotIn(chi_hoi.name, cau)
+		self.assertIn(self._nhap(ma).name, cau)
+
+	def test_doc_gop_cho_ca_don(self):
+		cac_ma = [self._hang() for _lan in range(3)]
+		cac_cau = don_hang._cac_thong_bao(cac_ma, "mua")
+		for ma, cau in zip(cac_ma, cac_cau, strict=True):
+			self.assertEqual(cau, self._cau(ma))
+			self.assertIn(self._nhap(ma).name, cau)
+		with patch.object(don_hang, "dang_mo_nhieu", wraps=don_hang.dang_mo_nhieu) as doc_yeu_cau:
+			don_hang._cac_thong_bao(cac_ma, "mua")
+		self.assertEqual(doc_yeu_cau.call_count, 1)
 
 	def test_nhap_chua_co_ncc(self):
 		ma = self._hang(ncc=False)
@@ -556,7 +683,32 @@ class TestNoiDungGoiY(NenYeuCau):
 				"sai_co_so",
 				{"so": so(), "ket_luan": KL_MOT_PHAN, "truong_lech": json.dumps(LECH_MA + LECH_CO_SO)},
 			),
-			("bị thu hồi", "het_hieu_luc", {"so": so(), "ket_luan": KL_HET_HIEU_LUC}),
+			(
+				"chỉ lệch chủ sở hữu",
+				"sai_chu_so_huu",
+				{"so": so(), "ket_luan": KL_KHONG_KHOP, "truong_lech": json.dumps(LECH_CHU)},
+			),
+			(
+				"lệch chủ sở hữu và mã",
+				"khong_co_trong_phu_luc",
+				{"so": so(), "ket_luan": KL_KHONG_KHOP, "truong_lech": json.dumps(LECH_CHU + LECH_MA)},
+			),
+			(
+				"không khớp, không rõ trường",
+				"khong_co_trong_phu_luc",
+				{"so": so(), "ket_luan": KL_KHONG_KHOP},
+			),
+			(
+				"bị thu hồi, xét trước cơ sở sản xuất và mã",
+				"het_hieu_luc",
+				{
+					"so": so(),
+					"ket_luan": KL_KHONG_KHOP,
+					"bi_thu_hoi": 1,
+					"truong_lech": json.dumps(LECH_CO_SO + LECH_MA),
+				},
+			),
+			("hết hiệu lực", "het_hieu_luc", {"so": so(), "ket_luan": KL_HET_HIEU_LUC}),
 			("không rõ nguyên nhân", None, {"so": so(), "ket_luan": KL_MOT_PHAN}),
 			("JSON hỏng", "khong_thay", {"so": so(), "truong_lech": "không phải JSON"}),
 		):
@@ -572,3 +724,116 @@ class TestNoiDungGoiY(NenYeuCau):
 		):
 			with self.subTest(so_goi_y):
 				self.assertIs(yeu_cau_ncc._chi_khac_hau_to("260002566/PCBB-HN", [{"so": so_goi_y}]), dung)
+
+
+def chay_rieng(ham):
+	"""Chạy `ham` trong kết nối DB riêng, commit thật; ném lại lỗi của nó."""
+	site, ket_qua = frappe.local.site, {}
+
+	def than():
+		frappe.init(site=site)
+		frappe.connect()
+		try:
+			ket_qua["tra"] = ham()
+			frappe.db.commit()
+		except Exception as e:
+			frappe.db.rollback()
+			ket_qua["loi"] = e
+		finally:
+			frappe.destroy()
+
+	luong = threading.Thread(target=than)
+	luong.start()
+	luong.join(60)
+	if luong.is_alive():
+		raise AssertionError("phiên riêng bị treo")
+	if "loi" in ket_qua:
+		raise ket_qua["loi"]
+	return ket_qua["tra"]
+
+
+class TestHaiPhien(FrappeTestCase):
+	"""Hai kết nối thật, có commit; dọn sạch sau bài. Kết nối của bài test không ghi gì."""
+
+	def setUp(self):
+		self.hau_to = frappe.generate_hash(length=8)
+		self.addCleanup(chay_rieng, self._don)
+		self.cac_ma = chay_rieng(self._tao)
+
+	def _tao(self):
+		nhom = frappe.db.get_value("Item Group", {"is_group": 0})
+		return [
+			frappe.get_doc(
+				{
+					"doctype": "Item",
+					"item_code": f"_TEST-TBYT-HP-{i}-{self.hau_to}",
+					"item_name": "Mặt hàng thử",
+					"item_group": nhom,
+					"stock_uom": "Nos",
+					"is_stock_item": 0,
+					"tbyt_lua_chon": "Chưa rõ",
+				}
+			)
+			.insert()
+			.name
+			for i in range(2)
+		]
+
+	def _don(self):
+		cac_ma = frappe.get_all("Item", {"name": ("like", f"_TEST-TBYT-HP-%{self.hau_to}")}, pluck="name")
+		for ma in cac_ma:
+			for ten in frappe.get_all(YC, {"mat_hang": ma}, pluck="name"):
+				frappe.delete_doc(YC, ten, force=True, delete_permanently=True)
+			frappe.delete_doc("Item", ma, force=True, delete_permanently=True)
+			for doctype in ("TBYT Status Log", "TBYT Classification"):
+				frappe.db.delete(doctype, {"mat_hang": ma})
+
+	def test_phien_co_snapshot_cu_van_tao_duoc_nhap(self):
+		mot, hai = self.cac_ma
+
+		def phien_cu():
+			frappe.db.sql("select name from `tabItem` limit 1")  # chụp snapshot
+			ten_hai = chay_rieng(lambda: yeu_cau_ncc.tao_nhap(hai, "T04"))
+			return yeu_cau_ncc.tao_nhap(mot, "T04"), ten_hai
+
+		cua_mot, cua_hai = chay_rieng(phien_cu)
+		self.assertNotEqual(cua_mot, cua_hai)
+		for ten in (cua_mot, cua_hai):
+			self.assertRegex(ten, r"^YC-NCC-\d{4,}$")
+
+	def test_hai_phien_cung_mo(self):
+		"""Phiên đầu chưa commit thì phiên sau vẫn không phải chờ."""
+		mot, hai = self.cac_ma
+
+		def phien_dau():
+			ten = yeu_cau_ncc.tao_nhap(mot, "T04")
+			return ten, chay_rieng(lambda: yeu_cau_ncc.tao_nhap(hai, "T04"))
+
+		self.assertEqual(len(set(chay_rieng(phien_dau))), 2)
+
+
+class TestDanhSo(NenYeuCau):
+	def test_trung_ten_thi_lay_so_ke_tiep(self):
+		so = int(self._nhap(self._hang()).name.rsplit("-", 1)[1])
+		cu = self._nhap(self._hang())
+		with patch.object(frappe.db, "get_next_sequence_val", side_effect=[so, so + 1, so + 5000]):
+			ten = self._nhap(self._hang()).name
+		self.assertEqual(cu.name, f"YC-NCC-{so + 1:04d}")
+		self.assertEqual(ten, f"YC-NCC-{so + 5000:04d}")
+
+	def test_tao_day_so_bat_dau_sau_so_lon_nhat(self):
+		lon_nhat = max(int(ten.rsplit("-", 1)[1]) for ten in [self._nhap(self._hang()).name])
+		with (
+			patch.object(setup, "_co_day_so", return_value=False),
+			patch.object(frappe.db, "create_sequence") as tao,
+		):
+			setup.tao_day_so_yeu_cau()
+		self.assertGreaterEqual(tao.call_args.kwargs["start_value"], lon_nhat + 1)
+		self.assertTrue(tao.call_args.kwargs["check_not_exists"])
+
+	def test_moc_cai_dat(self):
+		moc = "miyano_erp.tbyt.setup.tao_day_so_yeu_cau"
+		self.assertIn(moc, frappe.get_hooks("after_install", app_name="miyano_erp"))
+		with patch.object(frappe.db, "create_sequence") as tao:
+			setup.tao_day_so_yeu_cau()  # đã có thì không tạo lại
+		tao.assert_not_called()

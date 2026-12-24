@@ -293,6 +293,7 @@ def _upsert_document_type(spec):
 
 
 def after_migrate():
+	tao_day_so_yeu_cau()
 	for doctype in ("Item", "Supplier", "Company"):
 		dong_bo_truong(doctype)
 
@@ -325,3 +326,29 @@ def dong_bo_truong(doctype: str) -> list[str]:
 	if da_sua:
 		frappe.clear_cache(doctype=doctype)
 	return da_sua
+
+
+def tao_day_so_yeu_cau() -> None:
+	"""Tạo SEQUENCE đánh số TBYT Supplier Request, bắt đầu sau số lớn nhất đang có.
+
+	Tạo là DDL nên tự commit: chỉ gọi lúc cài và lúc migrate. Đã có thì không làm gì.
+	"""
+	from miyano_erp.tbyt.doctype.tbyt_supplier_request.tbyt_supplier_request import TIEN_TO
+	from miyano_erp.tbyt.yeu_cau_ncc import YEU_CAU
+
+	if _co_day_so(YEU_CAU):
+		return
+	duoi = (ten.removeprefix(TIEN_TO) for ten in frappe.get_all(YEU_CAU, pluck="name"))
+	lon_nhat = max((int(so) for so in duoi if so.isdigit()), default=0)
+	frappe.db.create_sequence(YEU_CAU, check_not_exists=True, start_value=lon_nhat + 1)
+
+
+def _co_day_so(doctype: str) -> bool:
+	# Tên mà `frappe.db.create_sequence` đặt.
+	return bool(
+		frappe.db.sql(
+			"""select 1 from information_schema.tables
+			where table_schema = database() and table_type = 'SEQUENCE' and table_name = %s""",
+			frappe.scrub(f"{doctype}_id_seq"),
+		)
+	)

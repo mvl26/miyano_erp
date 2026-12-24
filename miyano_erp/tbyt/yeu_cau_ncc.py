@@ -26,7 +26,10 @@ from miyano_erp.tbyt.constants import (
 	KL_KHONG_KHOP,
 	KL_KHONG_THAY,
 	PL_CAN_THEM,
+	TT_CHO_NCC,
 	TT_CHO_TRA,
+	TT_CHUA_PHAN_LOAI,
+	TT_TAM_NGUNG,
 	YC_DA_GUI,
 	YC_DA_PHAN_HOI,
 	YC_DONG,
@@ -49,7 +52,14 @@ NGON_NGU_THU = "vi"
 MA_CO_KET_QUA_TRA = ("T07", "T09", "T12", "T15")
 MA_TAO_NHAP = ("T04", "T05", *MA_CO_KET_QUA_TRA)
 MA_CO_SO_MOI = ("T08", "T13")
-MA_LIEN_QUAN = (*MA_TAO_NHAP, *MA_CO_SO_MOI)
+# Không phải TBYT, Đủ điều kiện, mở lại phân loại: không còn gì phải hỏi NCC theo nháp cũ.
+MA_HUY_NHAP = ("T02", "T06", "T16")
+MA_LIEN_QUAN = (*MA_TAO_NHAP, *MA_CO_SO_MOI, *MA_HUY_NHAP)
+
+TRANG_THAI_CAN_NCC = (TT_CHUA_PHAN_LOAI, TT_CHO_NCC, TT_TAM_NGUNG)
+
+# Mã chuyển đã nói rõ nguyên nhân, khi kết quả tra không nói được.
+VIEC_THEO_MA = {"T09": "het_hieu_luc", "T12": "khong_co_trong_phu_luc"}
 
 
 # --- Khi mặt hàng chuyển trạng thái ---
@@ -61,6 +71,11 @@ def khi_chuyen(item_code: str, ma: str, den: str, ly_do: str | None = None) -> N
 		# Bỏ trống số của mặt hàng Tạm ngưng cũng là T13, nhưng NCC chưa trả lời gì.
 		if den == TT_CHO_TRA:
 			khi_co_so_moi(item_code)
+		return
+	if ma in MA_HUY_NHAP:
+		for nhap in _khoa_cac_nhap(item_code):
+			nhap.chuyen(YC_HUY)
+			_ghi_chu(nhap, f"Tự hủy ({ma}): mặt hàng chuyển sang {den}")
 		return
 	tao_nhap(
 		item_code,
@@ -81,27 +96,29 @@ def tao_nhap(
 ) -> str:
 	"""Tạo nháp, hoặc ghi thêm vào nháp đang có của mặt hàng; trả tên yêu cầu. Không kiểm quyền.
 
-	Số khai, kết luận, trường lệch theo lần chuyển mới nhất. Việc cần làm và câu hỏi ghi nối thêm; NCC
-	đã chọn được giữ, vì người quản lý sản phẩm có thể đã sửa.
+	Số khai, kết luận, trường lệch và việc gợi ý theo lần chuyển mới nhất. Phần người quản lý sản phẩm
+	tự viết, câu hỏi và NCC đã chọn được giữ.
 	"""
 	from miyano_erp.tbyt.trang_thai import khoa_va_doc_trang_thai
 
 	khoa_va_doc_trang_thai(item_code)  # hai phiên không cùng tạo nháp cho một mặt hàng
 	kq = _doc_ket_qua(ket_qua)
-	het_hieu_luc = ma_chuyen == "T09"
-	nhap = _khoa_nhap(item_code) or frappe.get_doc({"doctype": YEU_CAU, "mat_hang": item_code})
+	nhap, *thua = _khoa_cac_nhap(item_code) or [frappe.get_doc({"doctype": YEU_CAU, "mat_hang": item_code})]
+	for ban in thua:  # người dùng tạo tay đúng lúc phiên khác đang tạo
+		_gop_vao(nhap, ban)
 	nhap.update(
 		{
 			"supplier": nhap.supplier or get_default_supplier(item_code),
 			"so_khai": _so_dang_gan(item_code).so_luu_hanh,
-			"ket_luan": KL_HET_HIEU_LUC if het_hieu_luc else kq.get("ket_luan"),
+			"ket_luan": KL_HET_HIEU_LUC if ma_chuyen == "T09" else kq.get("ket_luan"),
 			"truong_lech": kq.get("truong_lech"),
 			"link_bang_chung": kq.get("url"),
 		}
 	)
 	if ma_chuyen != "T05":  # chưa biết có phải TBYT không: chỉ hỏi, chưa đòi số
-		viec = noi_dung_goi_y(item_code, ket_qua)
-		_noi_them(nhap, "viec_can_lam", viec or (_cac_viec()["het_hieu_luc"] if het_hieu_luc else None))
+		viec = noi_dung_goi_y(item_code, ket_qua) or _cac_viec().get(VIEC_THEO_MA.get(ma_chuyen))
+		nhap.viec_can_lam = _tach_goi_y(nhap.viec_can_lam)[0]
+		_noi_them(nhap, "viec_can_lam", viec)
 	_noi_them(nhap, "cau_hoi", cau_hoi)
 	_luu_nhap(nhap)
 	if ly_do:
@@ -119,32 +136,60 @@ def khi_co_so_moi(item_code: str) -> None:
 
 def gop_nhap(cu: str, dich: str) -> None:
 	"""Trước khi gộp mã `cu` vào `dich`: hai nháp thành một. Các yêu cầu khác Frappe tự chuyển sang `dich`."""
-	nhap_cu, nhap_dich = _khoa_nhap(cu), _khoa_nhap(dich)
-	if not nhap_cu or not nhap_dich:
+	cac_nhap_cu, cac_nhap_dich = _khoa_cac_nhap(cu), _khoa_cac_nhap(dich)
+	if not cac_nhap_cu or not cac_nhap_dich:
 		return
-	nhap_dich.supplier = nhap_dich.supplier or nhap_cu.supplier
-	if nhap_dich.supplier == nhap_cu.supplier:
-		nhap_dich.email_nhan = nhap_dich.email_nhan or nhap_cu.email_nhan
-	for truong in ("viec_can_lam", "cau_hoi"):
-		_noi_them(nhap_dich, truong, nhap_cu.get(truong))
+	nhap_dich, *thua = cac_nhap_dich
+	for ban in (*thua, *cac_nhap_cu):
+		_gop_vao(nhap_dich, ban)
 	_luu_nhap(nhap_dich)
-	nhap_cu.chuyen(YC_HUY)
-	_ghi_chu(nhap_cu, f"Gộp mã {cu} vào {dich}: nội dung đã chuyển sang {nhap_dich.name}")
+
+
+def _gop_vao(giu: Document, thua: Document) -> None:
+	"""Chép nội dung nháp `thua` sang nháp `giu` (nơi gọi lưu `giu`), rồi huỷ `thua`."""
+	giu.supplier = giu.supplier or thua.supplier
+	if giu.supplier == thua.supplier:
+		giu.email_nhan = giu.email_nhan or thua.email_nhan
+	tu_viet, goi_y = _tach_goi_y(thua.viec_can_lam)
+	_noi_them(giu, "viec_can_lam", tu_viet)
+	if not _tach_goi_y(giu.viec_can_lam)[1]:  # chỉ giữ một bộ gợi ý, kẻo tự mâu thuẫn
+		_noi_them(giu, "viec_can_lam", goi_y)
+	_noi_them(giu, "cau_hoi", thua.cau_hoi)
+	thua.chuyen(YC_HUY)
+	_ghi_chu(thua, f"Nội dung đã chuyển sang {giu.name}")
 
 
 def dang_mo(item_code: str) -> dict | None:
 	"""Yêu cầu NCC đang phải trả lời: cái đã gửi mới nhất, chưa gửi cái nào thì nháp."""
-	for trang_thai in (YC_DA_GUI, YC_NHAP):
-		dong = frappe.get_all(
-			YEU_CAU,
-			{"mat_hang": item_code, "trang_thai": trang_thai},
-			["name", "supplier", "trang_thai", "ngay_gui", "han_phan_hoi"],
-			order_by="creation desc",
-			limit=1,
-		)
-		if dong:
-			return dong[0]
-	return None
+	return dang_mo_nhieu([item_code]).get(item_code)
+
+
+def dang_mo_nhieu(cac_ma: list[str], *, chi_xin_so: bool = False) -> dict[str, dict]:
+	"""`dang_mo` của nhiều mặt hàng, đọc một lần. `chi_xin_so`: bỏ yêu cầu chỉ hỏi thêm thông tin (T05)."""
+	theo_ma = {}
+	if not cac_ma:
+		return theo_ma
+	for dong in frappe.get_all(
+		YEU_CAU,
+		{"mat_hang": ("in", cac_ma), "trang_thai": ("in", (YC_DA_GUI, YC_NHAP))},
+		[
+			"name",
+			"mat_hang",
+			"supplier",
+			"trang_thai",
+			"ngay_gui",
+			"han_phan_hoi",
+			"ket_luan",
+			"viec_can_lam",
+		],
+		order_by="creation desc",
+	):
+		if chi_xin_so and not dong.ket_luan and not cstr(dong.viec_can_lam).strip():
+			continue
+		da_co = theo_ma.get(dong.mat_hang)
+		if not da_co or (da_co.trang_thai == YC_NHAP and dong.trang_thai == YC_DA_GUI):
+			theo_ma[dong.mat_hang] = dong
+	return theo_ma
 
 
 # --- Nút trên yêu cầu ---
@@ -156,9 +201,21 @@ def gui(name: str) -> None:
 
 	Không theo công tắc `bat_email`: công tắc đó chỉ dành cho thư nội bộ.
 	"""
+	from miyano_erp.tbyt.trang_thai import khoa_va_doc_trang_thai
+
+	mat_hang = frappe.db.get_value(YEU_CAU, name, "mat_hang")
+	frappe.has_permission(YEU_CAU, "write", name, throw=True)
+	# Khoá mặt hàng trước, cùng thứ tự với `tao_nhap`; số vừa nhập ở phiên khác thì thôi không gửi.
+	trang_thai = khoa_va_doc_trang_thai(mat_hang) or TT_CHUA_PHAN_LOAI
 	doc = _khoa_de_sua(name)
 	if doc.trang_thai != YC_NHAP:
 		frappe.throw(_("Request {0} has already been sent or closed.").format(escape_html(name)))
+	if trang_thai not in TRANG_THAI_CAN_NCC:
+		frappe.throw(
+			_("Item {0} is now {1}: nothing more is needed from the supplier.").format(
+				escape_html(mat_hang), _(trang_thai)
+			)
+		)
 	if not doc.supplier:
 		frappe.throw(_("Please select a supplier before sending."))
 	if not cstr(doc.viec_can_lam).strip() and not cstr(doc.cau_hoi).strip():
@@ -168,7 +225,7 @@ def gui(name: str) -> None:
 	doc.han_phan_hoi = cong_ngay_lam_viec(doc.ngay_gui, HAN_NGAY_LAM_VIEC)
 
 	tieu_de, noi_dung = _soan_thu(doc)
-	frappe.sendmail(
+	thu = frappe.sendmail(
 		recipients=dia_chi,
 		subject=tieu_de,
 		message=noi_dung,
@@ -176,8 +233,8 @@ def gui(name: str) -> None:
 		reference_name=doc.name,
 		add_unsubscribe_link=0,
 	)
-	# Người nhận đã huỷ nhận thư thì `sendmail` bỏ qua, không báo lỗi.
-	if not frappe.db.exists("Email Queue", {"reference_doctype": YEU_CAU, "reference_name": doc.name}):
+	# Trả về thư vừa xếp. Mọi người nhận đã huỷ nhận thư thì trả rỗng, không báo lỗi.
+	if not thu:
 		frappe.throw(
 			_("No email was sent: {0} has unsubscribed from emails.").format(escape_html(doc.email_nhan))
 		)
@@ -242,16 +299,18 @@ def _nguyen_nhan(so: dict, kq: dict) -> str | None:
 		# `goi_y` do bước tra VIMDA ghi; bản chưa có trường này thì coi như không có gợi ý.
 		goi_y = _doc_json(kq.get("goi_y"))
 		return "sai_hau_to" if _chi_khac_hau_to(chu_so, goi_y) else "khong_thay"
-	if "co_so_san_xuat" in lech:
-		return "sai_co_so"
-	if ket_luan == KL_KHONG_KHOP or lech & {"ma", "model"}:
-		return "khong_co_trong_phu_luc"
 	if (
 		ket_luan == KL_HET_HIEU_LUC
 		or cint(kq.get("bi_thu_hoi"))
 		or so.trang_thai in (AUTH_STATUS_EXPIRED, AUTH_STATUS_REVOKED)
 	):
-		return "het_hieu_luc"
+		return "het_hieu_luc"  # số không dùng được nữa thì khớp hay không cũng phải có số mới
+	if "co_so_san_xuat" in lech:
+		return "sai_co_so"
+	if lech & {"ma", "model"} or (ket_luan == KL_KHONG_KHOP and not lech):
+		return "khong_co_trong_phu_luc"
+	if "chu_so_huu" in lech:
+		return "sai_chu_so_huu"
 	return None if chu_so else "chua_co_so"
 
 
@@ -280,6 +339,10 @@ def _cac_viec() -> dict[str, str]:
 		),
 		"khong_co_trong_phu_luc": _(
 			"The product code or model is not in the appendix of the number provided. Please update the dossier or provide another marketing authorization number whose appendix contains this product code.",
+			lang=lang,
+		),
+		"sai_chu_so_huu": _(
+			"The product owner does not match the marketing authorization. Please confirm the owner of this product and provide the document that shows it.",
 			lang=lang,
 		),
 		"het_hieu_luc": _(
@@ -387,8 +450,8 @@ def _khoa(name: str) -> Document:
 	return frappe.get_doc(YEU_CAU, name, for_update=True)
 
 
-def _khoa_nhap(item_code: str) -> Document | None:
-	"""Nháp đang có của mặt hàng, đã khoá. Nơi gọi phải khoá mặt hàng trước."""
+def _khoa_cac_nhap(item_code: str) -> list[Document]:
+	"""Các nháp đang có của mặt hàng, mới nhất trước, đã khoá. Nơi gọi phải khoá mặt hàng trước."""
 	# Tìm không khoá rồi khoá theo tên: khoá cả khoảng trống của chỉ mục thì hai mặt hàng khác nhau
 	# cũng chờ nhau.
 	ten = frappe.get_all(
@@ -396,11 +459,9 @@ def _khoa_nhap(item_code: str) -> Document | None:
 		{"mat_hang": item_code, "trang_thai": YC_NHAP},
 		pluck="name",
 		order_by="creation desc",
-		limit=1,
 	)
-	doc = _khoa(ten[0]) if ten else None
 	# Có thể vừa có người gửi hoặc huỷ nháp đó.
-	return doc if doc and doc.trang_thai == YC_NHAP else None
+	return [doc for doc in map(_khoa, ten) if doc.trang_thai == YC_NHAP]
 
 
 def _luu_nhap(nhap: Document) -> None:
@@ -457,6 +518,16 @@ def _doc_json(chu: str | None) -> list[dict]:
 	except ValueError:
 		return []
 	return [d for d in gia_tri if isinstance(d, dict)] if isinstance(gia_tri, list) else []
+
+
+def _tach_goi_y(chu: str | None) -> tuple[str, str]:
+	"""(phần người dùng viết, các dòng đúng nguyên văn mẫu của hệ thống)."""
+	mau = set(_cac_viec().values())
+	cac_dong = cstr(chu).splitlines()
+	return (
+		"\n".join(dong for dong in cac_dong if dong.strip() not in mau).strip(),
+		"\n".join(dong for dong in cac_dong if dong.strip() in mau),
+	)
 
 
 def _noi_them(doc: Document, truong: str, chu: str | None) -> None:
