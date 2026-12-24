@@ -7,7 +7,7 @@ Cổng chỉ gửi chứng chỉ của mình, thiếu chứng chỉ trung gian, 
 trung gian; khi đó tra báo lỗi TLS và phải thay tệp này. Không bao giờ tắt kiểm chứng chỉ.
 
 Nhịp đúng cả giữa web và worker: cả khối `with PhienVimda()` giữ một khoá tệp của site, còn giờ của
-yêu cầu cuối nằm ở `frappe.cache` để phiên sau, có thể ở tiến trình khác, chờ cho đủ. Khoá KHÔNG lồng
+yêu cầu cuối nằm ở redis của site để phiên sau, có thể ở tiến trình khác, chờ cho đủ. Khoá KHÔNG lồng
 được: mở phiên thứ hai khi đang ở trong một phiên (kể cả cùng tiến trình) sẽ ném `DangTraVimda` sau
 `CHO_KHOA` giây. Nơi gọi không tự lấy khoá này.
 """
@@ -15,11 +15,13 @@ yêu cầu cuối nằm ở `frappe.cache` để phiên sau, có thể ở tiế
 import ssl
 import time
 from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 import certifi
 import frappe
+import redis
 import requests
 from frappe import _
 from frappe.utils.file_lock import LockTimeoutError
@@ -110,6 +112,8 @@ class PhienVimda:
 	"""Chỉ dùng trong `with`."""
 
 	_phien: requests.Session | None = None
+	# Dự phòng khi redis lỗi: nhịp trong cùng tiến trình vẫn giữ
+	_moc_trong_tien_trinh: float | None = None
 
 	def __enter__(self):
 		self._khoa = filelock(TEN_KHOA, is_global=False, timeout=CHO_KHOA)
@@ -143,7 +147,11 @@ class PhienVimda:
 			# Không khai charset thì requests đoán ISO-8859-1; cổng dùng UTF-8
 			khai = "charset" in phan_hoi.headers.get("content-type", "").lower()
 			ma_hoa = requests.utils.get_encoding_from_headers(phan_hoi.headers) if khai else "utf-8"
-			trang = _doc_than(phan_hoi).decode(ma_hoa, errors="replace")
+			than = _doc_than(phan_hoi)
+			try:
+				trang = than.decode(ma_hoa, errors="replace")
+			except LookupError:  # cổng khai một bảng mã không có thật
+				trang = than.decode("utf-8", errors="replace")
 			if kiem:
 				kiem(trang)
 			return trang
@@ -181,7 +189,7 @@ class PhienVimda:
 						raise LoiVimda(_("VIMDA returned status {0}").format(phan_hoi.status_code))
 					return doc(phan_hoi)
 			finally:
-				frappe.cache.set_value(KHOA_MOC, time.time(), expires_in_sec=60)
+				self._ghi_moc()
 		raise LoiVimda(_("VIMDA redirected too many times"))
 
 	def _goi(self, url, tham_so):
@@ -197,9 +205,19 @@ class PhienVimda:
 		except ValueError as e:  # requests tự đọc Location hỏng
 			raise LoiVimda(str(e)) from e
 
+	# Đọc ghi redis bằng lệnh thô: get_value trả bản nhớ frappe.local.cache của chính tiến trình
+	# (set_value luôn ghi vào đó), nên không thấy mốc tiến trình khác ghi.
+	def _ghi_moc(self):
+		PhienVimda._moc_trong_tien_trinh = time.time()
+		with suppress(redis.exceptions.RedisError):
+			frappe.cache.set(frappe.cache.make_key(KHOA_MOC), str(PhienVimda._moc_trong_tien_trinh), ex=60)
+
 	def _cho(self, cho_them: float):
-		# expires=True: đọc thẳng redis, không lấy bản nhớ trong tiến trình
-		moc = frappe.cache.get_value(KHOA_MOC, expires=True)
+		cac_moc = [PhienVimda._moc_trong_tien_trinh]
+		with suppress(redis.exceptions.RedisError):
+			chuoi = frappe.cache.get(frappe.cache.make_key(KHOA_MOC))
+			cac_moc.append(float(chuoi) if chuoi else None)
+		moc = max((m for m in cac_moc if m is not None), default=None)
 		con_lai = 0
 		if moc is not None:
 			# Kẹp: đồng hồ bị chỉnh lùi (mốc ở tương lai) cũng không chờ quá một nhịp

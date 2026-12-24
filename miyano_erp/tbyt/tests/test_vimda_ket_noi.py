@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 import frappe
+import redis
 import requests
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils.synchronization import filelock
@@ -64,8 +65,9 @@ class TestKetNoiVimda(FrappeTestCase):
 			# Chỉ thay đồng hồ của ket_noi: khoá tệp và redis vẫn chạy giờ thật
 			(ket_noi, "time", dong_ho),
 			(requests.adapters.HTTPAdapter, "send", self._gui),
+			(PhienVimda, "_moc_trong_tien_trinh", None),
 		):
-			va = patch.object(doi_tuong, ten, gia)
+			va = patch.object(doi_tuong, ten, gia, create=True)
 			va.start()
 			self.addCleanup(va.stop)
 		frappe.cache.delete_value(ket_noi.KHOA_MOC)
@@ -198,17 +200,39 @@ class TestKetNoiVimda(FrappeTestCase):
 			phien.lay_trang(URL)
 		self.assertEqual(self.lan_cho, [1.5])
 
+	def _tien_trinh_khac_ghi_moc(self, moc):
+		# Ghi thẳng redis: tiến trình khác không đụng được vào bản nhớ frappe.local.cache của ta
+		frappe.cache.set(frappe.cache.make_key(ket_noi.KHOA_MOC), str(moc), ex=60)
+
 	def test_moc_do_tien_trinh_khac_ghi(self):
-		frappe.cache.set_value(ket_noi.KHOA_MOC, self.gio - 1.25, expires_in_sec=60)
+		with PhienVimda() as phien:
+			phien.lay_trang(URL)
+		self.gio += 10
+		self._tien_trinh_khac_ghi_moc(self.gio - 1.25)
 		with PhienVimda() as phien:
 			phien.lay_trang(URL)
 		self.assertEqual(self.lan_cho, [0.75])
 
 	def test_moc_o_tuong_lai_chi_cho_mot_nhip(self):
-		frappe.cache.set_value(ket_noi.KHOA_MOC, self.gio + 3600, expires_in_sec=60)
+		self._tien_trinh_khac_ghi_moc(self.gio + 3600)
 		with PhienVimda() as phien:
 			phien.lay_trang(URL)
 		self.assertEqual(self.lan_cho, [2.0])
+
+	def test_redis_loi_van_giu_nhip_trong_tien_trinh(self):
+		loi = redis.exceptions.ConnectionError("redis tắt")
+		with patch.object(frappe.cache, "get", side_effect=loi):
+			with patch.object(frappe.cache, "set", side_effect=loi):
+				with PhienVimda() as phien:
+					phien.lay_trang(URL)
+				with PhienVimda() as phien:
+					phien.lay_trang(URL)
+		self.assertEqual(self.lan_cho, [2.0])
+
+	def test_charset_la_lui_ve_utf8(self):
+		self.kich_ban = [phan_hoi("Thiết bị".encode(), content_type="text/html; charset=khong-co")]
+		with PhienVimda() as phien:
+			self.assertEqual(phien.lay_trang(URL), "Thiết bị")
 
 	def test_khoa_dang_bi_giu(self):
 		with patch.object(ket_noi, "CHO_KHOA", 0.1), filelock(ket_noi.TEN_KHOA):
