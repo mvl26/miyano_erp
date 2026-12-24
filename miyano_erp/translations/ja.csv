@@ -29717,3 +29717,4 @@ An unexpected error occurred. Please contact the system administrator.,予期し
 Could not export the traceability dossier of {0}: {1},{0}のトレーサビリティ書類を出力できませんでした：{1}
 The traceability dossier of {0} is ready. Click to download. It is deleted after {1} days.,{0}のトレーサビリティ書類の準備ができました。クリックしてダウンロードしてください。ファイルは{1}日後に削除されます。
 "The original files total {0} MB, over the limit of {1} MB. Please export item by item.",元ファイルの合計は{0} MBで、上限の{1} MBを超えています。品目ごとに出力してください。
+Leave blank to keep the current group.,空欄の場合は、現在のグループを維持します。

@@ -22780,3 +22780,4 @@ An unexpected error occurred. Please contact the system administrator.,Có lỗi
 Could not export the traceability dossier of {0}: {1},Không xuất được hồ sơ truy vết của {0}: {1}
 The traceability dossier of {0} is ready. Click to download. It is deleted after {1} days.,Hồ sơ truy vết của {0} đã sẵn sàng. Bấm để tải về. Tệp tự xóa sau {1} ngày.
 "The original files total {0} MB, over the limit of {1} MB. Please export item by item.","Tổng dung lượng tệp gốc là {0} MB, quá giới hạn {1} MB. Hãy xuất theo từng mặt hàng."
+Leave blank to keep the current group.,Để trống thì giữ nhóm đang có.

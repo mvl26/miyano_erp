@@ -625,7 +625,12 @@ async function hcd_hop_dong_y(page) {
 	const loai = ket_qua.phan_loai_vimda || so.phan_loai;
 	if (HCD_LOAI_HANG_THUONG.includes(loai))
 		fields.push(hcd_o_hang_thuong({ default: cint(item.tbyt_hang_hoa_thong_thuong) }));
-	fields.push(hcd_o_nhom_nhap({ default: item.tbyt_nhom_nhap_hang }));
+	fields.push(
+		hcd_o_nhom_nhap({
+			default: item.tbyt_nhom_nhap_hang,
+			description: __("Leave blank to keep the current group."),
+		})
+	);
 	const hop = new frappe.ui.Dialog({
 		title: `${__("Agree")}: ${hcd_chu(item.item_code)}`,
 		fields: [...fields, hcd_o_ly_do(0)],
