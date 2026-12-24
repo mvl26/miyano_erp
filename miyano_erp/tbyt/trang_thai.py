@@ -383,7 +383,13 @@ def _bat(gia_tri) -> bool:
 
 def _giu_truong_he_thong(truoc, doc) -> None:
 	"""Chặn người dùng tự đổi trường hệ thống; giá trị giống DB thì cho qua."""
-	giu = [*TRUONG_HE_THONG, NHOM_NHAP_HANG]
+	if _khac(truoc, doc, NHOM_NHAP_HANG):
+		frappe.throw(
+			_(
+				"The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device Approval."
+			)
+		)
+	giu = list(TRUONG_HE_THONG)
 	if (truoc.get("tbyt_trang_thai") or TT_CHUA_PHAN_LOAI) != TT_CHUA_PHAN_LOAI:
 		giu.append("tbyt_lua_chon")
 	if dang_kiem_soat():

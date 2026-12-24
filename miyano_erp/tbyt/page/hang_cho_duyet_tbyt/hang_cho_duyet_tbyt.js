@@ -30,7 +30,6 @@ const HCD_CAN_THEM = "Cần thêm thông tin";
 const HCD_PHU_KIEN = "Phụ kiện theo máy chủ";
 const HCD_CAC_NHOM = ["TBYT thường", "IVD", HCD_PHU_KIEN];
 const HCD_LOAI_HANG_THUONG = ["B", "C", "D"];
-const HCD_CAC_NHOM_NHAP = ["Thiết bị", "Vật tư tiêu hao"];
 
 frappe.pages["hang-cho-duyet-tbyt"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
@@ -541,8 +540,24 @@ const hcd_o_hang_thuong = (them) => ({
 	...them,
 });
 
-function hcd_hop_phan_loai(page, mat_hang, ket_luan) {
+// Cần meta của Item: nơi gọi chờ `frappe.model.with_doctype("Item")` trước.
+function hcd_o_nhom_nhap(them) {
+	const df = frappe.meta.get_docfield("Item", "tbyt_nhom_nhap_hang");
+	return {
+		fieldname: "nhom_nhap_hang",
+		label: __("Receipt Check Group"),
+		fieldtype: "Select",
+		options: df.options.split("\n").map((value) => ({
+			value,
+			label: value && __(value, null, "Item"),
+		})),
+		...them,
+	};
+}
+
+async function hcd_hop_phan_loai(page, mat_hang, ket_luan) {
 	if (!mat_hang.length) return;
+	await frappe.model.with_doctype("Item");
 	const co_loai_thuong = `eval:${JSON.stringify(HCD_LOAI_HANG_THUONG)}.includes(doc.loai)`;
 	const o_rieng = {
 		[HCD_KHONG_PHAI]: [
@@ -558,19 +573,9 @@ function hcd_hop_phan_loai(page, mat_hang, ket_luan) {
 				options: ["", "A", "B", "C", "D"],
 			},
 			hcd_o_hang_thuong({ depends_on: co_loai_thuong }),
-			{
-				fieldname: "nhom_nhap_hang",
-				label: __("Receipt Check Group"),
-				fieldtype: "Select",
-				options: [
-					{ value: "", label: "" },
-					...HCD_CAC_NHOM_NHAP.map((value) => ({
-						value,
-						label: __(value, null, "Item"),
-					})),
-				],
+			hcd_o_nhom_nhap({
 				description: __("Leave blank to keep the current group of each item."),
-			},
+			}),
 		],
 		[HCD_CAN_THEM]: [
 			{
@@ -613,12 +618,14 @@ function hcd_bao_ket_qua_lo({ xong, loi }) {
 	});
 }
 
-function hcd_hop_dong_y(page) {
+async function hcd_hop_dong_y(page) {
 	const { item, so, ket_qua } = page.hcd.chi_tiet;
+	await frappe.model.with_doctype("Item");
 	const fields = [hcd_o_nhom(item.tbyt_nhom), hcd_o_may_chu(item.tbyt_may_chu)];
 	const loai = ket_qua.phan_loai_vimda || so.phan_loai;
 	if (HCD_LOAI_HANG_THUONG.includes(loai))
 		fields.push(hcd_o_hang_thuong({ default: cint(item.tbyt_hang_hoa_thong_thuong) }));
+	fields.push(hcd_o_nhom_nhap({ default: item.tbyt_nhom_nhap_hang }));
 	const hop = new frappe.ui.Dialog({
 		title: `${__("Agree")}: ${hcd_chu(item.item_code)}`,
 		fields: [...fields, hcd_o_ly_do(0)],

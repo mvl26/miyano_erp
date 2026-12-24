@@ -2,9 +2,12 @@
 
 """Nhóm kiểm tra nhập hàng của mặt hàng, danh sách chứng từ cần có từ PO sang Phiếu nhập (FR-03, FR-16)."""
 
+import re
+
 import frappe
 from erpnext.buying.doctype.purchase_order.purchase_order import make_purchase_receipt
 from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_return
+from frappe import _
 from frappe.permissions import add_user_permission
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import today
@@ -35,6 +38,7 @@ from miyano_erp.tbyt.tests.tien_ich import (
 
 NHOM_MAY = "_Test Nhom May"
 NHOM_KHAC = "_Test Nhom Thuong"
+CAU_DOI_NHOM = "The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device Approval."
 CO, CQ = "co_chung_nhan_xuat_xu", "cq_chung_nhan_chat_luong"
 
 
@@ -88,7 +92,8 @@ class TestNhomNhapHang(FrappeTestCase):
 	def test_chi_nguoi_duyet_sua(self):
 		item = self._tao()
 		item.tbyt_nhom_nhap_hang = NHOM_NHAP_VAT_TU
-		self.assertRaises(frappe.ValidationError, item.save)
+		with self.assertRaisesRegex(frappe.ValidationError, re.escape(_(CAU_DOI_NHOM))):
+			item.save()
 
 		dat_nhom_nhap_hang(item.name, NHOM_NHAP_VAT_TU)
 		self.assertEqual(self._nhom(item), NHOM_NHAP_VAT_TU)
@@ -245,6 +250,33 @@ class TestChungTuCanCo(FrappeTestCase):
 		phieu = make_purchase_receipt(self._po((CO, None)).name)
 		self.assertEqual(self._dong(phieu.insert()), [])
 
+	def _amend(self, phieu):
+		"""Như nút Amend: chép cả trường `no_copy`, trỏ về phiếu đã hủy."""
+		phieu.cancel()
+		moi = frappe.copy_doc(phieu)
+		moi.amended_from = phieu.name
+		moi.docstatus = 0
+		return moi
+
+	def test_amend_da_xoa_thi_khong_dien_lai(self):
+		phieu = make_purchase_receipt(self._po((CO, None)).name).insert()
+		phieu.set("tbyt_chung_tu_can", [])
+		phieu.save()
+		moi = self._amend(phieu.submit())
+		self.assertTrue(moi.items[0].purchase_order)
+		self.assertEqual(self._dong(moi.insert()), [])
+
+	def test_amend_giu_tep_nguoi_amend_khong_doc_duoc(self):
+		tep, tep_la = self._tep(), self._tep()
+		phieu = self._phieu("Purchase Receipt", (CO, None, tep)).insert().submit()
+		moi = self._amend(phieu)
+		self.assertEqual([d.tep for d in moi.tbyt_chung_tu_can], [tep])
+		frappe.set_user(tao_nguoi("_test_nn_giao_nhan_2@example.com", "Stock User", "Purchase User"))
+		moi.append("tbyt_chung_tu_can", {"loai_chung_tu": CQ, "tep": tep_la})
+		self.assertRaises(frappe.PermissionError, moi.insert)
+		moi.tbyt_chung_tu_can.pop()
+		self.assertEqual([d.tep for d in moi.insert().tbyt_chung_tu_can], [tep])
+
 	def test_tao_hang_loat(self):
 		"""Tạo hàng loạt từ danh sách PO chèn phiếu với `ignore_validate`."""
 		phieu = make_purchase_receipt(self._po((CO, None)).name)
@@ -293,6 +325,17 @@ class TestChungTuCanCo(FrappeTestCase):
 		for tep in (self._tep(private=0), "https://example.com/co.pdf", "/private/files/khong-co.pdf"):
 			with self.assertRaises(frappe.ValidationError):
 				self._phieu("Purchase Receipt", (CO, None, tep)).insert()
+
+	def test_chua_kich_hoat_khong_chan_tep(self):
+		"""Phiếu có tệp công khai lưu từ trước vẫn lưu được sau khi kích hoạt; tệp mới thì bị kiểm."""
+		for doctype in ("Purchase Order", "Purchase Receipt"):
+			tat_kiem_soat()
+			phieu = self._phieu(doctype, (CO, None, self._tep(private=0))).insert()
+			phieu.save()
+			bat_kiem_soat()
+			phieu.save()
+			phieu.append("tbyt_chung_tu_can", {"loai_chung_tu": CQ, "tep": self._tep(private=0)})
+			self.assertRaises(frappe.ValidationError, phieu.save)
 
 	def test_nguoi_khac_luu_phieu_da_co_tep(self):
 		"""Tệp đã nằm trên phiếu thì không xét lại: người lưu sau có thể không đọc được tệp."""

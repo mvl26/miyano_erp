@@ -114,6 +114,7 @@ def lay_chi_tiet(item_code: str) -> dict:
 			"tbyt_nhom",
 			"tbyt_may_chu",
 			"tbyt_hang_hoa_thong_thuong",
+			"tbyt_nhom_nhap_hang",
 		],
 		as_dict=True,
 	)

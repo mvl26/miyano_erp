@@ -247,11 +247,12 @@ def duyet_doi_chieu(
 	nhom: str | None = None,
 	may_chu: str | None = None,
 	hang_hoa_thong_thuong: int | None = None,
+	nhom_nhap_hang: str | None = None,
 ) -> None:
 	"""Quyết định một kết luận đối chiếu đang chờ: Đồng ý (T06) hoặc Không đồng ý (T07).
 
-	Khi Đồng ý, `nhom`, `may_chu`, `hang_hoa_thong_thuong` bổ sung cho mặt hàng chưa qua bước phân
-	loại; không đưa thì giữ giá trị đang có.
+	Khi Đồng ý, `nhom`, `may_chu`, `hang_hoa_thong_thuong`, `nhom_nhap_hang` bổ sung cho mặt hàng chưa
+	qua bước phân loại; không đưa thì giữ giá trị đang có.
 	"""
 	kiem_nguoi_duyet()
 	with _bao_phien_khac_vua_doi():
@@ -265,7 +266,7 @@ def duyet_doi_chieu(
 				frappe.PermissionError,
 			)
 		if cint(dong_y):
-			_dong_y(dong, cstr(ly_do).strip() or None, nhom, may_chu, hang_hoa_thong_thuong)
+			_dong_y(dong, cstr(ly_do).strip() or None, nhom, may_chu, hang_hoa_thong_thuong, nhom_nhap_hang)
 		else:
 			ly_do = _can_ly_do(ly_do)
 			_ghi_quyet_dinh(dong.name, QD_KHONG_DONG_Y, ly_do)
@@ -351,7 +352,7 @@ def _khoa_ket_qua_dang_cho(ket_qua: str) -> dict:
 	return dong
 
 
-def _dong_y(dong: dict, ly_do: str | None, nhom, may_chu, hang_hoa_thong_thuong) -> None:
+def _dong_y(dong: dict, ly_do: str | None, nhom, may_chu, hang_hoa_thong_thuong, nhom_nhap_hang) -> None:
 	if (
 		dong.ket_luan not in KET_LUAN_DUYET_DUOC
 		or cint(dong.bi_thu_hoi)
@@ -363,6 +364,9 @@ def _dong_y(dong: dict, ly_do: str | None, nhom, may_chu, hang_hoa_thong_thuong)
 			)
 		)
 	truong = _nhom_khi_dong_y(dong, nhom, may_chu)
+	if nhom_nhap_hang:
+		_trong_danh_sach(_("Receipt Check Group"), nhom_nhap_hang, CAC_NHOM_NHAP_HANG)
+		truong[NHOM_NHAP_HANG] = nhom_nhap_hang
 	so = _so_theo_vimda(dong)
 	truong["phan_loai_tbyt"] = so.phan_loai
 	truong["tbyt_hang_hoa_thong_thuong"] = _hang_hoa_thong_thuong(

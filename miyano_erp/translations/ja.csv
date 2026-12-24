@@ -29706,3 +29706,5 @@ CBMB not met,CBMB要件未充足
 Mat Hang Theo Trang Thai TBYT,管理状態別の品目
 Yeu Cau NCC Bo Sung,仕入先への補足依頼
 Ho So NCC TBYT,仕入先の書類
+"On a new receipt, the list is filled from the purchase orders at the first save if this table is empty.",新しい伝票では、この表が空の場合、初回保存時に発注書から一覧が入力されます。,Purchase Receipt
+"The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device Approval.",入荷検査グループを変更できるのは医療機器の承認者のみです。「医療機器の承認」の「入荷検査グループを変更」ボタンを使用してください。

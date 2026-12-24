@@ -15,6 +15,7 @@
    "name": "Purchase Receipt-tbyt_chung_tu_section"
   },
   {
+   "description": "On a new receipt, the list is filled from the purchase orders at the first save if this table is empty.",
    "doctype": "Custom Field",
    "dt": "Purchase Receipt",
    "fieldname": "tbyt_chung_tu_can",

@@ -393,6 +393,17 @@ class TestDuyetDoiChieu(NenDoiChieu):
 			(NHOM_PHU_KIEN, may_chu, 1),
 		)
 
+	def test_nguoi_duyet_dat_nhom_nhap_hang(self):
+		"""FR-03 điểm 4: không đưa thì giữ, đưa thì ghi, giá trị sai thì chưa quyết gì."""
+		for gui, con_lai in ((None, "Thiết bị"), ("Vật tư tiêu hao", "Vật tư tiêu hao")):
+			ma = tao_mat_hang(self._tao_so(f"NN{len(con_lai)}"), tbyt_nhom_nhap_hang="Thiết bị")
+			ket_qua = ket_qua_dat(ma)
+			with self.assertRaises(frappe.ValidationError):
+				self._duyet(ket_qua, nhom_nhap_hang="Khác")
+			self.assertFalse(quyet_dinh(ket_qua))
+			self._duyet(ket_qua, nhom_nhap_hang=gui)
+			self.assertEqual(item(ma, "tbyt_nhom_nhap_hang"), con_lai)
+
 	def test_nhom_ruo_cu_coi_nhu_chua_co(self):
 		"""Mặt hàng từng là RUO, mở lại phân loại rồi đổi sang "Có" vẫn mang nhóm RUO."""
 		ma = tao_mat_hang(self.so, tbyt_nhom=NHOM_RUO)

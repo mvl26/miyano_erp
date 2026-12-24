@@ -22769,3 +22769,5 @@ CBMB not met,CBMB không đạt
 Mat Hang Theo Trang Thai TBYT,Mặt hàng theo trạng thái kiểm soát
 Yeu Cau NCC Bo Sung,Yêu cầu NCC bổ sung
 Ho So NCC TBYT,Hồ sơ NCC
+"On a new receipt, the list is filled from the purchase orders at the first save if this table is empty.","Phiếu mới: nếu bảng này trống, danh sách được điền từ các đơn mua hàng ở lần lưu đầu.",Purchase Receipt
+"The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device Approval.","Nhóm kiểm tra nhập hàng chỉ người duyệt TBYT đổi được, bằng nút Đổi nhóm kiểm tra nhập hàng trong mục Duyệt TBYT."

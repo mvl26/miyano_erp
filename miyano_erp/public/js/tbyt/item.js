@@ -661,13 +661,10 @@ function tbyt_hop_nhom_nhap_hang(frm, nhan) {
 				label: __("Receipt Check Group"),
 				fieldtype: "Select",
 				reqd: 1,
-				options: [
-					{ value: "", label: "" },
-					...["Thiết bị", "Vật tư tiêu hao"].map((value) => ({
-						value,
-						label: __(value, null, "Item"),
-					})),
-				],
+				options: frappe.meta
+					.get_docfield("Item", "tbyt_nhom_nhap_hang")
+					.options.split("\n")
+					.map((value) => ({ value, label: value && __(value, null, "Item") })),
 				default: frm.doc.tbyt_nhom_nhap_hang,
 			},
 		],

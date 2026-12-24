@@ -22,11 +22,14 @@ def nhom(item: dict) -> str:
 def dien_chung_tu_can(doc, method=None) -> None:
 	"""Cuối `before_validate` của Purchase Receipt: phiếu mới lấy danh sách chứng từ của mọi PO nguồn.
 
-	Chỉ điền khi phiếu mới và bảng còn trống: sau đó danh sách là của người giao nhận. Không mang tệp,
+	Chỉ điền khi phiếu mới và bảng còn trống: sau đó danh sách là của người giao nhận, kể cả trên phiếu
+	sửa lại từ phiếu đã hủy (nút Amend đã chép danh sách của phiếu đó). Không mang tệp,
 	số lô của PO sang, vì chứng từ phải là của lần nhập này. Đọc không theo quyền: người giao nhận có
 	thể không đọc được PO.
 	"""
-	if not doc.is_new() or doc.get("is_return") or doc.get(BANG_CHUNG_TU) or not dang_kiem_soat():
+	if not doc.is_new() or doc.get("is_return") or doc.get("amended_from") or doc.get(BANG_CHUNG_TU):
+		return
+	if not dang_kiem_soat():
 		return
 	cac_po = list(dict.fromkeys(dong.purchase_order for dong in doc.items if dong.get("purchase_order")))
 	if not cac_po:
@@ -47,10 +50,22 @@ def dien_chung_tu_can(doc, method=None) -> None:
 def kiem_tep_chung_tu(doc, method=None) -> None:
 	"""`validate` của Purchase Order, Purchase Receipt: tệp vừa đính phải riêng tư và người lưu đọc được.
 
-	Phải kiểm trước khi lưu, như ở TBYT Supplier Catalogue. Chạy cả khi chưa kích hoạt kiểm soát.
+	Phải kiểm trước khi lưu, như ở TBYT Supplier Catalogue. Tệp đã có trên phiếu, hoặc trên phiếu đã hủy
+	mà phiếu này sửa lại, thì không xét lại: người lưu có thể không đọc được tệp đó.
 	"""
+	if not dang_kiem_soat():
+		return
 	truoc = doc.get_doc_before_save()
-	da_co = {dong.tep for dong in truoc.get(BANG_CHUNG_TU) or []} if truoc else set()
+	if truoc:
+		da_co = {dong.tep for dong in truoc.get(BANG_CHUNG_TU) or []}
+	elif doc.get("amended_from"):
+		da_co = set(
+			frappe.get_all(
+				DONG_CHUNG_TU, {"parenttype": doc.doctype, "parent": doc.amended_from}, pluck="tep"
+			)
+		)
+	else:
+		da_co = set()
 	for dong in doc.get(BANG_CHUNG_TU) or []:
 		if not dong.tep or dong.tep in da_co:
 			continue
