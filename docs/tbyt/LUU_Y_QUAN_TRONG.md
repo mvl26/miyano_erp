@@ -37,6 +37,10 @@ Không phải TBYT, hoặc khi người duyệt đặt cờ tay. File này nói 
   cam kết đều hiện cảnh báo.
 - Người duyệt phải có tên trong TBYT Settings **và** có vai trò Item Manager, kể cả tài khoản Administrator.
 - **Cần ít nhất hai người:** người nhập số lưu hành không tự duyệt được kết quả tra của số đó.
+- **Người duyệt không nên có User Permission loại Supplier, Account, Price List hoặc Customer.** Các loại này có ở bảng con của
+  mặt hàng: Hàng chờ duyệt vẫn liệt kê mặt hàng nhưng mở chi tiết thì bị từ chối. Kiểm trên site chính trước Ngày chạy.
+- Nhà cung cấp có số CBMB sai dạng (đúng dạng là 9 chữ số + `/PCBMB-` + mã tỉnh) bị cảnh báo trên đơn mua loại B, C, D, không bị
+  chặn. Lọc "CBMB không đạt" ở báo cáo Hồ sơ NCC để có danh sách cần sửa.
 - Bản ghi số có từ trước để trống "Người nhập số" (`nguoi_nhap_so`), nên với các bản ghi này hệ thống
   chỉ chặn được người tạo bản ghi tự duyệt. Ai từng điền số vào bản ghi do người khác tạo thì không bị nhận ra.
 
@@ -67,6 +71,18 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
     khai không bán. Muốn khai không bán thì bỏ tích "Dùng để bán" trên biến thể. Cờ mua cũng vậy.
   - Hàng mẫu có trên 30 biến thể: ERPNext cập nhật các biến thể bằng job nền, nên biến thể đổi sau khi lưu mẫu một lúc.
 - Các trường TBYT trên mặt hàng theo `tbyt/custom/item.json`: sửa tay bằng Customize Form sẽ bị ghi đè khi migrate.
+
+## Tra VIMDA
+
+- Công tắc `bat_tra_vimda` trong TBYT Settings, mặc định tắt. Tắt thì không lượt nào gọi cổng.
+- Mặt hàng mới: mỗi giờ một lượt, 08:00–17:30 ngày làm việc. Tra lại số đã dùng (30 ngày một lần) và số CBMB của NCC: từ 22:00 tới 06:00.
+  Các giờ này nằm trong `hooks.py`, phải `bench migrate` mới có hiệu lực.
+- Mỗi yêu cầu cách nhau ít nhất 2 giây, mỗi lúc chỉ một lượt. Lượt khác còn giữ cổng đúng 22:00 thì đêm đó không tra lại.
+- 3 số liên tiếp lỗi thì dừng lượt. Số lỗi chờ ngày làm việc sau; muốn tra ngay thì chạy
+  `frappe.cache.delete_keys("tbyt_vimda_loi")` rồi chờ lượt kế.
+- Cổng đổi cách ghi trạng thái có thể làm nhiều số cùng thành mất hiệu lực trong một đêm. Hiện chưa có ngưỡng tự dừng: thấy
+  hàng loạt mặt hàng bị tạm ngưng sau một đêm thì tắt công tắc và kiểm vài số trên cổng trước.
+- Hồ sơ mẫu dùng cho test là bản lưu từ cổng thật. Cổng đổi giao diện thì lưu lại mẫu rồi mới sửa code đọc.
 
 ## Chờ quyết định
 

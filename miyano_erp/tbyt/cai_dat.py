@@ -96,7 +96,7 @@ def kich_hoat() -> bool:
 
 	Đã kích hoạt rồi thì không làm gì: chép cờ sang giá trị đã khai lần nữa là chép cờ đã bị tắt.
 	Không commit; hỏng ở bước nào thì người gọi rollback cả giao dịch. Riêng thư danh sách đơn hỏng thì
-	chỉ ghi Error Log, trừ xung đột với phiên khác: ném tiếp để làm lại cả lượt. Thư nằm cùng giao dịch với `da_kich_hoat`: mỗi lần kích hoạt gửi đúng một lượt.
+	chỉ ghi Error Log, trừ xung đột với phiên khác và job hết giờ: ném tiếp để làm lại cả lượt. Thư nằm cùng giao dịch với `da_kich_hoat`: mỗi lần kích hoạt gửi đúng một lượt.
 	"""
 	from miyano_erp.tbyt.co_mua_ban import chep_co_vao_da_khai, ghi_co_moi_mat_hang
 

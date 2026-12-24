@@ -127,6 +127,15 @@ class TestManHinhDuyet(NenDoiChieu):
 		self.assertEqual((kq["can_doc_file_goc"], kq["vi_tri_phu_luc"]), (1, "Ảnh scan"))
 		self.assertEqual([t["la_phu_luc"] for t in kq["cac_tep"]], [True])
 
+	def test_khong_doc_duoc_dong_nao_thi_khong_bao_trang_co_phu_luc(self):
+		# "Văn bản đề nghị" cũng là vị trí mặc định khi không đọc ra bảng nào
+		ma = self._bom_moi()
+		ten, goc = frappe.db.get_value(KET_QUA, {"mat_hang": ma}, ["name", "du_lieu"])
+		frappe.db.set_value(KET_QUA, ten, "du_lieu", json.dumps({**json.loads(goc), "phu_luc": []}))
+		kq = self._chi_tiet(ma)["ket_qua"]
+		self.assertEqual(kq["vi_tri_phu_luc"], "Văn bản đề nghị")
+		self.assertFalse(kq["phu_luc_tren_trang"])
+
 	def test_khong_luu_duoc_trang(self):
 		with patch.object(tac_vu_vimda, "luu_trang", return_value=None):
 			kq = self._chi_tiet(self._bom_moi())["ket_qua"]

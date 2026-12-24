@@ -420,7 +420,7 @@ def _them_bang_chung(item: dict, kq: dict, *, can_xem_lai: bool) -> None:
 	if not duoc_doc_so:
 		kq.tep = None
 	kq.khong_luu_duoc_trang = bool(du_lieu.get("khong_luu_duoc_trang"))
-	kq.phu_luc_tren_trang = kq.vi_tri_phu_luc == VAN_BAN_DE_NGHI
+	kq.phu_luc_tren_trang = kq.vi_tri_phu_luc == VAN_BAN_DE_NGHI and bool(du_lieu.get("phu_luc"))
 	kq.cac_tep = _tep_de_doc(so, kq.vi_tri_phu_luc, du_lieu, duoc_doc_so)
 	kq.ban_truoc = [
 		{
