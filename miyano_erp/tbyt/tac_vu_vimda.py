@@ -58,6 +58,7 @@ SO_LAN_GHI = 3
 SO_LOI_LIEN_TIEP = 3
 # Khoá redis ghi ngày gần nhất một số bị lỗi. Mất cache chỉ là hỏi cổng thêm một lần.
 KHOA_LOI = "tbyt_vimda_loi"
+KHOA_LOI_DEM = f"{KHOA_LOI}_dem"  # riêng: lỗi ban đêm không làm lượt hàng giờ bỏ số đó, và ngược lại
 NHO_LOI = 36 * 60 * 60  # giây: quá hết ngày
 # Tệp có thể chứa phụ lục: thiếu thì chưa kết luận được. Các tệp khác chỉ là hồ sơ kèm theo.
 NHAN_SO_KHOP = (THEO_PHU_LUC, NHAN_KET_QUA)
@@ -159,9 +160,9 @@ def _tra_so_moi_nho_loi(phien: PhienVimda, so: str, ban_ghi_so: str) -> list[str
 
 
 # Lệnh redis thô như ở `ket_noi`: `get_value` có thể trả bản nhớ của chính tiến trình.
-def _nho_loi(so: str) -> None:
+def _nho_loi(so: str, khoa: str = KHOA_LOI) -> None:
 	with suppress(redis.exceptions.RedisError):
-		frappe.cache.set(_khoa_loi(so), today(), ex=NHO_LOI)
+		frappe.cache.set(_khoa_loi(so, khoa), today(), ex=NHO_LOI)
 
 
 def _da_loi_hom_nay(so: str) -> bool:
@@ -170,8 +171,8 @@ def _da_loi_hom_nay(so: str) -> bool:
 	return False
 
 
-def _khoa_loi(so: str) -> bytes:
-	return frappe.cache.make_key(f"{KHOA_LOI}:{so_de_so_sanh(so)}")
+def _khoa_loi(so: str, khoa: str = KHOA_LOI) -> bytes:
+	return frappe.cache.make_key(f"{khoa}:{so_de_so_sanh(so)}")
 
 
 def _tra_so_moi(phien: PhienVimda, so: str, ban_ghi_so: str) -> list[str]:
@@ -299,7 +300,7 @@ def chay_tra_lai(ngay=None) -> dict:
 		try:
 			da_chuyen, hong = _tra_lai_so(phien, so, ban_ghi_so)
 		except Exception:
-			_nho_loi(so)
+			_nho_loi(so, KHOA_LOI_DEM)
 			raise
 		chuyen.extend(da_chuyen)
 		return hong
@@ -309,7 +310,7 @@ def chay_tra_lai(ngay=None) -> dict:
 		try:
 			trang_thai = ho_so_ncc.tra_cbmb(phien, ncc)
 		except Exception:
-			_nho_loi(_ten_loi_ncc(ncc))
+			_nho_loi(_ten_loi_ncc(ncc), KHOA_LOI_DEM)
 			raise
 		if trang_thai == ho_so_ncc.CBMB_HET_HIEU_LUC:
 			(van_het if truoc == trang_thai else moi_het).append(ncc)
@@ -389,8 +390,9 @@ def _cac_so_den_han(ngay: date) -> dict[str, str]:
 
 
 def _loi_gan_day(so: str) -> bool:
+	"""Lượt đêm đã gặp lỗi ở số này trong `NHO_LOI` vừa qua."""
 	with suppress(redis.exceptions.RedisError):
-		return bool(frappe.cache.get(_khoa_loi(so)))
+		return bool(frappe.cache.get(_khoa_loi(so, KHOA_LOI_DEM)))
 	return False
 
 

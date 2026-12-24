@@ -16,6 +16,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
 from PIL import Image
+from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt import luu_ho_so, xuat_ho_so
 from miyano_erp.tbyt.constants import (
@@ -592,6 +593,22 @@ class TestLuuHoSo(FrappeTestCase):
 		# "_" là ký tự thường, không phải ký tự đại diện
 		frappe.db.set_value("File", tep.name, "file_name", tep.file_name.replace("__ban_", "xxbanx"))
 		self.assertIsNone(luu_ho_so.ban_truoc_da_luu(self.so.name, ban))
+
+	def test_mat_tep_tren_dia_thi_luu_lai(self):
+		ho_so = self._ho_so()
+		url = luu_trang(self.so.name, ho_so)
+		self.assertEqual(luu_trang(self.so.name, ho_so), url)
+		noi_dung = self._doc(url)
+		Path(frappe.get_site_path(url.lstrip("/"))).unlink()
+		moi = luu_trang(self.so.name, ho_so)
+		self.assertEqual(self._doc(moi), noi_dung)
+		so_tep = len(self._tep_cua_so())
+		self.assertEqual(self._doc(luu_trang(self.so.name, ho_so)), noi_dung)  # bỏ qua bản ghi mất tệp
+		self.assertEqual(len(self._tep_cua_so()), so_tep)
+
+	def test_het_gio_khi_loc_trang_thi_dung(self):
+		with patch.object(luu_ho_so, "loc_trang", side_effect=JobTimeoutException):
+			self.assertRaises(JobTimeoutException, luu_trang, self.so.name, self._ho_so())
 
 	def test_ban_truoc_khong_doc_duoc_thi_coi_nhu_chua_luu(self):
 		ho_so, ban = self._ho_so_co_ban_truoc()

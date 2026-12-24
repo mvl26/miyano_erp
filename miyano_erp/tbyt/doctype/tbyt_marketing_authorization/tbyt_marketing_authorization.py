@@ -59,6 +59,8 @@ class TBYTMarketingAuthorization(Document):
 		truoc = self.get_doc_before_save()
 		if so_de_so_sanh(truoc.so_luu_hanh if truoc else None) == so_de_so_sanh(self.so_luu_hanh):
 			self.nguoi_nhap_so = truoc.get("nguoi_nhap_so") if truoc else None
+			# Tác vụ VIMDA ghi trường này mà không đổi `modified`: form mở từ trước không được đè giá trị cũ
+			self.vimda_khong_thay_tu = truoc.get("vimda_khong_thay_tu") if truoc else None
 		else:
 			self.nguoi_nhap_so = frappe.session.user if self.so_luu_hanh else None
 			self.vimda_khong_thay_tu = None  # của chữ số cũ

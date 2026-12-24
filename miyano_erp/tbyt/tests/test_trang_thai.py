@@ -6,6 +6,7 @@ import frappe
 from frappe.model.rename_doc import rename_doc
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate, today
+from rq.timeouts import JobTimeoutException
 
 from miyano_erp.miyano_material_code.tests.test_item_code_rule import (
 	RULE,
@@ -41,7 +42,7 @@ from miyano_erp.tbyt.tests.tien_ich import (
 	tat_kiem_soat,
 	tra_cai_dat,
 )
-from miyano_erp.tbyt.trang_thai import PhienKhacVuaDoi, chuyen, lua_chon
+from miyano_erp.tbyt.trang_thai import PhienKhacVuaDoi, chuyen, lam_rieng, lua_chon
 from miyano_erp.testing import COMPANY
 
 NHOM = "_Test Nhom Thuong"
@@ -766,6 +767,24 @@ class TestBienThe(FrappeTestCase):
 			frappe.db.get_value("Item", item.name, ["tbyt_trang_thai", "is_purchase_item", "is_sales_item"]),
 			(TT_KHONG_PHAI, 1, 1),
 		)
+
+
+class TestLamRieng(FrappeTestCase):
+	def test_error_log_khong_co_bien_cuc_bo(self):
+		def hong(bi_mat):
+			raise ValueError("hỏng")
+
+		tieu_de = f"TBYT: thử {frappe.generate_hash(length=8)}"
+		self.assertIs(lam_rieng(tieu_de, hong, "-".join(("so", "bi", "mat"))), False)
+		loi = frappe.db.get_value("Error Log", {"method": tieu_de}, "error")
+		self.assertIn("ValueError: hỏng", loi)
+		self.assertNotIn("so-bi-mat", loi)
+
+	def test_het_gio_tac_vu_thi_nem_tiep(self):
+		def het_gio():
+			raise JobTimeoutException
+
+		self.assertRaises(JobTimeoutException, lam_rieng, "TBYT: thử hết giờ", het_gio)
 
 
 class TestHaiNguoiCungLuc(FrappeTestCase):

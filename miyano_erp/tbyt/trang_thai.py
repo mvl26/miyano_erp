@@ -16,6 +16,7 @@ from typing import NamedTuple
 import frappe
 from frappe import _
 from frappe.utils import cint, cstr, escape_html, getdate, now_datetime
+from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt import refresh
 from miyano_erp.tbyt.cai_dat import dang_kiem_soat, la_nguoi_duyet
@@ -579,20 +580,21 @@ def tam_ngung_theo_so(so: str, trang_thai_so: str, tac_vu: str | None = None) ->
 def lam_rieng(tieu_de_loi: str, ham, *args) -> bool:
 	"""Chạy `ham` trong savepoint riêng; hỏng thì bỏ phần nó đã ghi, ghi Error Log và trả False.
 
-	Xung đột với phiên khác vẫn ném tiếp: cả giao dịch đã mất, người gọi phải làm lại.
+	Xung đột với phiên khác vẫn ném tiếp: cả giao dịch đã mất, người gọi phải làm lại. Tác vụ nền hết giờ
+	cũng vậy: phải dừng cả tác vụ. Error Log không kèm biến cục bộ, trong đó có thể có dữ liệu cá nhân.
 	"""
 	diem = f"tbyt_{frappe.generate_hash(length=8)}"  # lồng nhau được
 	so_thong_bao = len(frappe.local.message_log)
 	frappe.db.savepoint(diem)
 	try:
 		ham(*args)
-	except (frappe.QueryDeadlockError, PhienKhacVuaDoi):
+	except (frappe.QueryDeadlockError, PhienKhacVuaDoi, JobTimeoutException):
 		raise
 	except Exception:
 		frappe.db.rollback(save_point=diem)
 		# Lỗi đã được xử lý: bỏ hộp thoại mà frappe.throw xếp sẵn.
 		del frappe.local.message_log[so_thong_bao:]
-		frappe.log_error(title=tieu_de_loi)
+		frappe.log_error(title=tieu_de_loi, message=frappe.get_traceback())
 		return False
 	frappe.db.release_savepoint(diem)
 	return True

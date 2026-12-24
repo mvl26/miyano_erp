@@ -9,7 +9,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, get_datetime, getdate
 
-from miyano_erp.tbyt import doi_chieu, don_hang, tac_vu_vimda
+from miyano_erp.tbyt import core_patches, doi_chieu, don_hang, tac_vu_vimda
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_EXPIRED,
 	AUTH_STATUS_PENDING,
@@ -43,7 +43,7 @@ from miyano_erp.tbyt.tests.test_doi_chieu import (
 	tao_mat_hang,
 )
 from miyano_erp.tbyt.tests.test_vimda_tra_so import PhienGia, bang_thu_hoi, doc_mau
-from miyano_erp.tbyt.tests.tien_ich import CAI_DAT, gia_giao_dich, thu_tu_khoa, vao_ngay
+from miyano_erp.tbyt.tests.tien_ich import CAI_DAT, gia_giao_dich, tat_kiem_soat, thu_tu_khoa, vao_ngay
 from miyano_erp.tbyt.vimda import phu_luc
 from miyano_erp.tbyt.vimda.doc_trang import ChiTiet, HoSo
 from miyano_erp.tbyt.vimda.ket_noi import DangTraVimda, LoiVimda
@@ -112,6 +112,15 @@ class TestSoCoThoiHan(NenDoiChieu):
 		self.assertEqual([so for so in da_doi if so in cac_so], [cac_so[0], cac_so[2]])
 		self.assertEqual([item(m) for m in ma], [TT_TAM_NGUNG, TT_DU_DIEU_KIEN, TT_TAM_NGUNG])
 		self.assertTrue(frappe.db.exists("Error Log", {"method": ("like", f"%{cac_so[1]}%")}))
+
+	def test_chua_kich_hoat_thi_khong_doi_co(self):
+		so = self._so_co_han()
+		ma = self._du_dieu_kien(so)
+		tat_kiem_soat()
+		truoc = co(ma)
+		self.assertIn(so, het_han_so_luu_hanh("2027-01-30"))
+		self.assertEqual((item(ma), self._so(so)), (TT_TAM_NGUNG, AUTH_STATUS_EXPIRED))
+		self.assertEqual((truoc, co(ma)), ((1, 1), (1, 1)))
 
 	def test_xung_dot_thi_lam_lai(self):
 		so = self._so_co_han()
@@ -275,8 +284,8 @@ class TestTraLai(NenDoiChieu):
 			BOM, "c_bom_tiem_dien", tbyt_model="SP-8800", item_name="Bơm tiêm điện", **truong
 		)
 
-	def _bung(self):
-		return self._da_duyet(BUNG, "d_bung_du", chu="Abbott Medical", loai="D", ma="ITV05F180")
+	def _bung(self, ma="ITV05F180"):
+		return self._da_duyet(BUNG, "d_bung_du", chu="Abbott Medical", loai="D", ma=ma)
 
 	def _ket_qua(self, ma):
 		return frappe.get_all(KET_QUA, {"mat_hang": ma}, ["*"], order_by="creation")
@@ -343,17 +352,49 @@ class TestTraLai(NenDoiChieu):
 		)
 		self.assertEqual(self._so(ma, "trang_thai"), AUTH_STATUS_EXPIRED)
 
-	def test_don_hang_khong_doi_khi_tam_ngung(self):
-		"""TC-31: PO, SO không bị sửa, không bị huỷ."""
-		self._bom()
-		truoc = {
-			d: frappe.db.get_all(d, ["name", "modified", "docstatus", "status"])
-			for d in ("Purchase Order", "Sales Order")
+	def _don(self, doctype, ma):
+		ncc = doctype == "Purchase Order"
+		loai = "Supplier" if ncc else "Customer"
+		doi_tac = frappe.new_doc(loai)
+		doi_tac.set(f"{loai.lower()}_name", f"_Test TBYT TL {loai} {self.suffix}")
+		doi_tac.set(f"{loai.lower()}_group", frappe.db.get_value(f"{loai} Group", {"is_group": 0}))
+		doi_tac.insert(ignore_permissions=True)
+		ngay = {
+			"transaction_date": "2026-11-20",
+			"schedule_date": "2026-12-20",
+			"delivery_date": "2026-12-20",
 		}
-		self._dem_bom(gia=PhienGia(thu_hoi="thu_hoi.html", so_thu_hoi=BOM))
-		self.assertEqual(
-			{d: frappe.db.get_all(d, ["name", "modified", "docstatus", "status"]) for d in truoc}, truoc
-		)
+		doc = frappe.new_doc(doctype)
+		doc.update({"company": "Miyano", "currency": "VND", loai.lower(): doi_tac.name, **ngay})
+		doc.append("items", {"item_code": ma, "qty": 1, "rate": 1000, **ngay})
+		return doc.insert(ignore_permissions=True)
+
+	def test_don_hang_khong_doi_khi_tam_ngung(self):
+		"""TC-31: PO nháp, SO đã duyệt không bị sửa, không bị huỷ."""
+		core_patches.apply()
+		ma = self._bom()
+		with vao_ngay("2026-11-20"):
+			po, so = self._don("Purchase Order", ma), self._don("Sales Order", ma)
+			so.submit()
+
+		def hien_tai():
+			return [frappe.get_doc(d.doctype, d.name).as_dict() for d in (po, so)]
+
+		truoc = hien_tai()
+		self.assertEqual([(d.docstatus, d["items"][0].item_code) for d in truoc], [(0, ma), (1, ma)])
+		kq = self._dem_bom(gia=PhienGia(thu_hoi="thu_hoi.html", so_thu_hoi=BOM))
+		self.assertEqual(kq["chuyen"], [(ma, "T09")])
+		self.assertEqual(hien_tai(), truoc)
+
+	def test_chua_kich_hoat_thi_khong_doi_co(self):
+		"""Trước Ngày chạy: trạng thái vẫn theo VIMDA, cờ mua bán giữ nguyên."""
+		ma = self._bom()
+		tat_kiem_soat()
+		self.assertEqual(self._dem_bom()["so_da_tra"], [BOM])
+		gia = PhienGia(thu_hoi="thu_hoi.html", so_thu_hoi=BOM)
+		self.assertEqual(self._dem_bom("2026-12-31", gia=gia)["chuyen"], [(ma, "T09")])
+		self.assertEqual(self._co(ma), (TT_TAM_NGUNG, 1, 1, 0))
+		self.assertEqual(self._so(ma, "trang_thai"), AUTH_STATUS_REVOKED)
 
 	def test_doi_chu_so_huu(self):  # TC-32
 		ma = self._bom()
@@ -375,6 +416,13 @@ class TestTraLai(NenDoiChieu):
 		gia = self._trang("d_bung_du", "9-ITV05F180/60; ", "")
 		self.assertEqual(self._dem(**{BUNG: gia})["chuyen"], [(ma, "T12")])
 		self.assertEqual(self._co(ma), (TT_CHO_NCC, 0, 0, 0))
+
+	def test_chung_so_chi_mot_mat_hang_mat_dong(self):
+		mat, con = self._bung(), self._bung("ITV06F180")
+		gia = self._trang("d_bung_du", "9-ITV05F180/60; ", "")
+		self.assertCountEqual(self._dem(**{BUNG: gia})["chuyen"], [(mat, "T12"), (con, "T11")])
+		self.assertEqual(self._co(mat), (TT_CHO_NCC, 0, 0, 0))
+		self.assertEqual(self._co(con), (TT_DU_DIEU_KIEN, 1, 1, 1))
 
 	def test_them_ma_khac_thi_chi_duyet_lai(self):
 		ma = self._bung()
@@ -452,6 +500,20 @@ class TestTraLai(NenDoiChieu):
 		so.save()
 		self.assertFalse(so.vimda_khong_thay_tu)
 
+	def test_form_mo_tu_truoc_khong_de_lan_khong_thay(self):
+		"""Tác vụ ghi không đổi `modified`, nên form mở từ trước vẫn lưu được."""
+		ma = self._bom()
+		form = frappe.get_doc(SO, {"so_luu_hanh": BOM})
+		self._dem_bom(gia=PhienGia())
+		tu = self._so(ma, "vimda_khong_thay_tu")
+		form.hang_nhap_khau = 0
+		form.save()
+		self.assertEqual((form.vimda_khong_thay_tu, self._so(ma, "vimda_khong_thay_tu")), (tu, tu))
+		form = frappe.get_doc(SO, form.name)
+		self._dem_bom("2026-12-02")
+		form.save()
+		self.assertIsNone(self._so(ma, "vimda_khong_thay_tu"))
+
 	def test_giay_phep_cu_khong_thay_thi_tam_ngung(self):
 		for so in (t20.SO_CU, "123GPNK-BYT"):
 			with self.subTest(so):
@@ -460,6 +522,16 @@ class TestTraLai(NenDoiChieu):
 				self.assertEqual(self._co(ma), (TT_TAM_NGUNG, 0, 0, 0))
 				self.assertEqual(self._so(ma, "trang_thai"), AUTH_STATUS_EXPIRED)
 				self.assertEqual(self._ket_qua(ma)[-1].ket_luan, KL_KHONG_THAY)
+
+	def test_giay_phep_cu_khong_thay_va_nghi_thu_hoi(self):
+		"""Không thấy giấy phép dạng cũ đã đủ để tạm ngưng, nghi thu hồi không làm nhẹ đi."""
+		ma = self._du_dieu_kien(self._so_that(t20.SO_CU, "Hãng thử"))
+		gia = PhienGia(thu_hoi=bang_thu_hoi("X-1", "X-2"), so_thu_hoi=t20.SO_CU)
+		self.assertEqual(self._dem(**{t20.SO_CU: gia})["chuyen"], [(ma, "T09")])
+		self.assertEqual(self._co(ma), (TT_TAM_NGUNG, 0, 0, 0))
+		kq = self._ket_qua(ma)[-1]
+		self.assertEqual((kq.ket_luan, kq.bi_thu_hoi), (KL_KHONG_THAY, 0))
+		self.assertIn("Nghi thu hồi", kq.truong_lech)
 
 	def test_nghi_thu_hoi(self):
 		"""Có dòng ở trang Thu hồi nhưng chưa chắc: người duyệt xem ngay, chưa tắt mua bán."""
@@ -502,6 +574,21 @@ class TestTraLai(NenDoiChieu):
 		self.assertEqual(
 			self._dem("2026-12-02", **theo_so), {**KHONG_LAM, "so_da_tra": [BOM], "so_loi": hong}
 		)
+
+	def test_loi_ban_dem_va_hang_gio_nho_rieng(self):
+		self._bom()
+		moi = tao_mat_hang(frappe.db.get_value(SO, {"so_luu_hanh": BOM}))
+		self._dem_bom(gia=LoiVimda("hỏng"))
+		with vao_ngay("2026-12-01", "23:00:00"):
+			self.assertTrue(tac_vu_vimda._loi_gan_day(BOM))
+			self.assertFalse(tac_vu_vimda._da_loi_hom_nay(BOM))
+			self.assertIn(BOM, tac_vu_vimda._cac_so_cho_tra())
+		frappe.cache.delete_keys(tac_vu_vimda.KHOA_LOI)
+		with vao_ngay("2026-12-02", "09:00:00"):
+			tac_vu_vimda._nho_loi(BOM)
+			self.assertTrue(tac_vu_vimda._da_loi_hom_nay(BOM))
+			self.assertFalse(tac_vu_vimda._loi_gan_day(BOM))
+		self.assertEqual(item(moi), TT_CHO_TRA)
 
 	def test_luot_khac_dang_tra(self):
 		ma = self._bom()

@@ -23,6 +23,7 @@ from urllib.parse import parse_qsl, unquote, urlencode, urljoin, urlsplit
 import frappe
 from frappe.core.doctype.file.utils import get_content_hash
 from frappe.utils import cint, getdate
+from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt.constants import AUTH_DOCUMENT_BY_CLASS, SCOPE_AUTHORIZATION, SCOPE_DOCTYPE, SCOPE_OWNER
 from miyano_erp.tbyt.folders import ensure_folder, slugify
@@ -176,12 +177,11 @@ def luu_trang(so_luu_hanh: str, ho_so: HoSo) -> str | None:
 
 
 def _loc(tieu_de_loi: str, html: str, so: str, ma_ho_so: str, url: str) -> str | None:
-	"""`loc_trang`; hỏng thì ghi Error Log và trả None.
-
-	Không để lỗi ra tới `lam_rieng`: nó ghi cả biến cục bộ, mà ở đây là trang thô còn họ tên, số điện thoại.
-	"""
+	"""`loc_trang`; hỏng thì ghi Error Log, không kèm trang thô còn họ tên, số điện thoại, và trả None."""
 	try:
 		return loc_trang(html, so, ma_ho_so, rut_gon_url(url))
+	except JobTimeoutException:
+		raise
 	except Exception:
 		frappe.log_error(title=tieu_de_loi[:140], message=frappe.get_traceback())
 		return None
@@ -410,11 +410,14 @@ def _luu_rieng(tieu_de_loi: str, ham, so, *args) -> bool:
 
 
 def _gan_vao_so(so, ten: str, noi_dung: bytes) -> str:
-	"""Gắn tệp vào bản ghi số, trả URL. Đã có tệp cùng nội dung thì dùng lại."""
+	"""Gắn tệp vào bản ghi số, trả URL. Đã có tệp cùng nội dung, còn trên đĩa thì dùng lại."""
 	gan = {"attached_to_doctype": SO_LUU_HANH, "attached_to_name": so.name, "is_private": 1}
-	da_co = frappe.db.get_value("File", {**gan, "content_hash": get_content_hash(noi_dung)}, "file_url")
-	if da_co:
-		return da_co
+	for cu in frappe.get_all(
+		"File", {**gan, "content_hash": get_content_hash(noi_dung)}, pluck="name", order_by="creation"
+	):
+		tep = frappe.get_doc("File", cu)
+		if tep.exists_on_disk():
+			return tep.file_url
 	thu_muc = ensure_folder(SCOPE_AUTHORIZATION, so.so_luu_hanh or so.name)
 	return _tao_file(so, ten, noi_dung, folder=thu_muc, **gan).file_url
 
