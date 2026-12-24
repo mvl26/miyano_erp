@@ -29657,3 +29657,12 @@ Our Records,当社の記録
 What we need from you:,お願いしたい事項：
 Question:,質問：
 Please reply by {0}.,{0}までにご回答ください。
+"[SLH-TBYT] Approval queue on {0}: {1} tasks, {2} overdue",[SLH-TBYT] {0}の承認待ち一覧：{1}件、うち期限超過{2}件
+Medical device tasks waiting for approval:,承認待ちの医療機器タスク：
+Tasks waiting more than {0} working days: {1}.,{0}営業日を超えて待機中のタスク：{1}件。
+"For tasks from before the Go-live Date, waiting days are counted from {0}.",運用開始日より前からのタスクは、待機日数を{0}から数えています。
+Open the approval queue,承認待ち一覧を開く
+[SLH-TBYT] Supplier requests past the reply due date on {0}: {1},[SLH-TBYT] {0}時点で回答期限を過ぎた仕入先への依頼：{1}件
+The suppliers have not replied to these requests by the due date.,以下の依頼は、期限を過ぎても仕入先から回答がありません。
+Open the supplier requests,仕入先への依頼一覧を開く
+{0} more rows are not listed here.,ほか{0}行はここに表示していません。

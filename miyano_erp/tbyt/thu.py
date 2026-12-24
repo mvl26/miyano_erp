@@ -19,7 +19,7 @@ def nguoi_nhan(item_group: str) -> dict:
 	"""
 	phu_trach = _phu_trach(item_group)
 	if phu_trach:
-		email = _email_con_lam([phu_trach.nguoi_chinh, phu_trach.du_phong])
+		email = email_con_lam([phu_trach.nguoi_chinh, phu_trach.du_phong])
 		chinh = email.get(phu_trach.nguoi_chinh)
 		du_phong = email.get(phu_trach.du_phong)
 		if chinh:
@@ -28,12 +28,12 @@ def nguoi_nhan(item_group: str) -> dict:
 			return {"to": du_phong, "cc": []}
 
 	mac_dinh = frappe.db.get_single_value(CAI_DAT, "nguoi_nhan_mac_dinh")
-	return {"to": _email_con_lam([mac_dinh]).get(mac_dinh), "cc": []}
+	return {"to": email_con_lam([mac_dinh]).get(mac_dinh), "cc": []}
 
 
 def email_nguoi_duyet() -> list[str]:
 	users = [dong.user for dong in frappe.get_cached_doc(CAI_DAT).nguoi_duyet]
-	return list(_email_con_lam([user for user in users if la_nguoi_duyet(user)]).values())
+	return list(email_con_lam([user for user in users if la_nguoi_duyet(user)]).values())
 
 
 def gui(
@@ -132,7 +132,7 @@ def _phu_trach(item_group):
 	return next((da_giao[nhom] for nhom in cac_nhom if nhom in da_giao), None)
 
 
-def _email_con_lam(users) -> dict[str, str]:
+def email_con_lam(users) -> dict[str, str]:
 	"""`{user: email}` của những người còn đang hoạt động, giữ thứ tự `users`."""
 	users = [user for user in users if user]
 	if not users:

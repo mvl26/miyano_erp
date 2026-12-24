@@ -22724,3 +22724,12 @@ Our Records,Dữ liệu của chúng tôi
 What we need from you:,Đề nghị quý công ty:
 Question:,Câu hỏi:
 Please reply by {0}.,Vui lòng phản hồi trước hết ngày {0}.
+"[SLH-TBYT] Approval queue on {0}: {1} tasks, {2} overdue","[SLH-TBYT] Hàng chờ duyệt ngày {0}: {1} việc, {2} quá hạn"
+Medical device tasks waiting for approval:,Việc TBYT đang chờ duyệt:
+Tasks waiting more than {0} working days: {1}.,Việc chờ quá {0} ngày làm việc: {1}.
+"For tasks from before the Go-live Date, waiting days are counted from {0}.",Việc có từ trước Ngày chạy: số ngày chờ tính từ {0}.
+Open the approval queue,Mở Hàng chờ duyệt
+[SLH-TBYT] Supplier requests past the reply due date on {0}: {1},[SLH-TBYT] Yêu cầu NCC quá hạn phản hồi ngày {0}: {1} yêu cầu
+The suppliers have not replied to these requests by the due date.,NCC chưa phản hồi các yêu cầu dưới đây dù đã quá hạn.
+Open the supplier requests,Mở danh sách yêu cầu NCC
+{0} more rows are not listed here.,Còn {0} dòng nữa không liệt kê ở đây.

@@ -924,6 +924,8 @@ scheduler_events = {
 		# Đối chiếu công nợ: nhắc hạn phản hồi lúc 08:00.
 		"0 8 * * *": [
 			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",
+			# TBYT: việc chờ người duyệt, yêu cầu NCC quá hạn phản hồi (chỉ ngày làm việc).
+			"miyano_erp.tbyt.thu_hang_ngay.gui_hang_ngay",
 		],
 		# Hành chính: `bao_cao_dinh_ky.nhac_bao_cao_dinh_ky` (nhắc nộp báo cáo định kỳ về lao động và
 		# ATVSLĐ, lịch gốc "0 8 * * 1-5") CHƯA được nối. Trên site chính Server Script này lỗi ngay
