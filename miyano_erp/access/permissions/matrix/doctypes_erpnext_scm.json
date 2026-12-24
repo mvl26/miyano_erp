@@ -1037,6 +1037,13 @@
 				"IM": "CRW"
 			}
 		},
+		"TBYT Supplier Catalogue": {
+			"state": "matrix",
+			"perms": {
+				"IC": "CRW",
+				"IM": "CRW"
+			}
+		},
 		"TBYT Marketing Authorization": {
 			"state": "matrix",
 			"perms": {

@@ -29345,3 +29345,43 @@ Backup Owner,副担当者,TBYT Item Group Owner
 Send Email Notifications,メール通知を送信,TBYT Settings
 Default Recipient,既定の受信者,TBYT Settings
 Receives the notices for item groups that have no active owner.,有効な担当者がいない品目グループの通知を受け取ります。,TBYT Settings
+TBYT Supplier Catalogue,NCC医療機器品目付録
+TBYT Supplier Catalogue Item,医療機器品目付録の明細
+Supplier,仕入先,TBYT Supplier Catalogue
+Date,日付,TBYT Supplier Catalogue
+File,ファイル,TBYT Supplier Catalogue
+Rows,明細,TBYT Supplier Catalogue
+Excel file (.xlsx) with the 10 columns of the appendix to the supplier commitment.,仕入先誓約書の付録の10列を含むExcelファイル（.xlsx）。,TBYT Supplier Catalogue
+No.,番号,TBYT Supplier Catalogue Item
+Device Name,医療機器名,TBYT Supplier Catalogue Item
+Model,型式・モデル,TBYT Supplier Catalogue Item
+Product Code (REF),製品コード（REF）,TBYT Supplier Catalogue Item
+Packaging,包装仕様,TBYT Supplier Catalogue Item
+Device Owner,医療機器の所有者,TBYT Supplier Catalogue Item
+Manufacturing Site and Country,製造所・製造国,TBYT Supplier Catalogue Item
+"Class (A, B, C, D)",クラス（A・B・C・D）,TBYT Supplier Catalogue Item
+Marketing Authorization Number,流通番号,TBYT Supplier Catalogue Item
+Authorization Holder,流通番号の所有者,TBYT Supplier Catalogue Item
+Item,品目,TBYT Supplier Catalogue Item
+Result,結果,TBYT Supplier Catalogue Item
+Note,備考,TBYT Supplier Catalogue Item
+Đã ghép,照合済み
+Cần xử lý,要対応
+Đã xử lý,対応済み
+Match Items,品目を照合
+Please save the document first.,先に文書を保存してください。
+Matched: {0}. Needs attention: {1}.,照合済み：{0}件。要対応：{1}件。
+The file is missing these columns: {0},ファイルに次の列がありません：{0}
+Cannot read the file. Please upload an Excel file (.xlsx).,ファイルを読み取れません。Excelファイル（.xlsx）をアップロードしてください。
+The file is too large.,ファイルが大きすぎます。
+The file has more than {0} rows. Please split it.,ファイルが{0}行を超えています。分割してください。
+File {0} not found.,ファイル{0}が見つかりません。
+You do not have permission to read this file.,このファイルを閲覧する権限がありません。
+The row has no product code.,行に製品コードがありません。
+No item has product code {0}.,製品コード{0}の品目がありません。
+Several items have product code {0}: {1},製品コード{0}の品目が複数あります：{1}
+Item {0} is not classified as a medical device (control status: {1}).,品目{0}は医療機器に分類されていません（管理状態：{1}）。
+The row has no marketing authorization number.,行に流通番号がありません。
+Item {0} already has another marketing authorization number: {1},品目{0}には別の流通番号が設定されています：{1}
+"The row has no classification A, B, C or D.",行にクラスA・B・C・Dの記載がありません。
+No manufacturer is named {0}.,{0}という名称の製造業者がありません。

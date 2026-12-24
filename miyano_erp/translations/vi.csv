@@ -22438,3 +22438,43 @@ Backup Owner,Người dự phòng,TBYT Item Group Owner
 Send Email Notifications,Gửi email thông báo,TBYT Settings
 Default Recipient,Người nhận mặc định,TBYT Settings
 Receives the notices for item groups that have no active owner.,Nhận thông báo của các nhóm hàng không còn người phụ trách đang làm việc.,TBYT Settings
+TBYT Supplier Catalogue,Phụ lục danh mục TBYT của NCC
+TBYT Supplier Catalogue Item,Dòng phụ lục danh mục TBYT
+Supplier,Nhà cung cấp,TBYT Supplier Catalogue
+Date,Ngày,TBYT Supplier Catalogue
+File,Tệp,TBYT Supplier Catalogue
+Rows,Các dòng,TBYT Supplier Catalogue
+Excel file (.xlsx) with the 10 columns of the appendix to the supplier commitment.,Tệp Excel (.xlsx) đủ 10 cột của Phụ lục kèm Bản cam kết cung cấp.,TBYT Supplier Catalogue
+No.,STT,TBYT Supplier Catalogue Item
+Device Name,Tên thiết bị y tế,TBYT Supplier Catalogue Item
+Model,Chủng loại / model,TBYT Supplier Catalogue Item
+Product Code (REF),Mã sản phẩm (REF),TBYT Supplier Catalogue Item
+Packaging,Quy cách đóng gói,TBYT Supplier Catalogue Item
+Device Owner,Chủ sở hữu thiết bị y tế,TBYT Supplier Catalogue Item
+Manufacturing Site and Country,"Cơ sở sản xuất, nước sản xuất",TBYT Supplier Catalogue Item
+"Class (A, B, C, D)","Loại (A, B, C, D)",TBYT Supplier Catalogue Item
+Marketing Authorization Number,Số lưu hành,TBYT Supplier Catalogue Item
+Authorization Holder,Chủ sở hữu số lưu hành,TBYT Supplier Catalogue Item
+Item,Mặt hàng,TBYT Supplier Catalogue Item
+Result,Kết quả,TBYT Supplier Catalogue Item
+Note,Ghi chú,TBYT Supplier Catalogue Item
+Đã ghép,Đã ghép
+Cần xử lý,Cần xử lý
+Đã xử lý,Đã xử lý
+Match Items,Ghép mặt hàng
+Please save the document first.,Hãy lưu chứng từ trước.
+Matched: {0}. Needs attention: {1}.,Đã ghép: {0}. Cần xử lý: {1}.
+The file is missing these columns: {0},Tệp thiếu các cột: {0}
+Cannot read the file. Please upload an Excel file (.xlsx).,Không đọc được tệp. Hãy tải lên tệp Excel (.xlsx).
+The file is too large.,Tệp quá lớn.
+The file has more than {0} rows. Please split it.,Tệp có hơn {0} dòng. Hãy tách tệp.
+File {0} not found.,Không tìm thấy tệp {0}.
+You do not have permission to read this file.,Bạn không có quyền đọc tệp này.
+The row has no product code.,Dòng không ghi mã sản phẩm.
+No item has product code {0}.,Không có mặt hàng nào mang mã sản phẩm {0}.
+Several items have product code {0}: {1},Nhiều mặt hàng cùng mã sản phẩm {0}: {1}
+Item {0} is not classified as a medical device (control status: {1}).,Mặt hàng {0} không được phân loại là thiết bị y tế (trạng thái kiểm soát: {1}).
+The row has no marketing authorization number.,Dòng không ghi số lưu hành.
+Item {0} already has another marketing authorization number: {1},Mặt hàng {0} đang gắn số lưu hành khác: {1}
+"The row has no classification A, B, C or D.","Dòng không ghi loại A, B, C hoặc D."
+No manufacturer is named {0}.,Chưa có nhà sản xuất tên {0}.
