@@ -6,7 +6,7 @@ import re
 
 from frappe import _
 
-from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so
+from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, so_de_so_sanh
 from miyano_erp.tbyt.vimda import doc_trang
 from miyano_erp.tbyt.vimda.doc_trang import DongHoSo, HoSo
 from miyano_erp.tbyt.vimda.ket_noi import CONG, LoiVimda
@@ -17,9 +17,9 @@ CONG_KET_QUA = "vanbancongbo_WAR_trangthietbiyteportlet"
 CONG_THU_HOI = "vanbanthuhoi_WAR_trangthietbiyteportlet"
 MOI_TRANG = 200
 TOI_DA_TRANG = 10
-# Số dạng mới, đủ chữ số và hậu tố. Ô tìm khớp một phần chuỗi và trang Thu hồi không có cột số,
+# Số trọn vẹn với hậu tố đã biết. Ô tìm khớp một phần chuỗi và trang Thu hồi không có cột số,
 # nên chỉ số dạng này mới đủ riêng để kết luận thu hồi từ việc tra bằng số; số khác chỉ để nghi.
-SO_DANG_MOI = re.compile(r"^(\d{9}/PCB[AB]|\d{7}ĐKLH/)\S+")
+SO_TRON_VEN = re.compile(r"\d{9}/PCB[AB]-(HN|HCM|BYT)|\d{7}ĐKLH/(BYT-HTTB|BYT-TB-CT|HTTB-ĐKKD)")
 
 
 def phan_so(so: str) -> str:
@@ -32,15 +32,17 @@ def tra(phien, so: str, *, ten: str | None = None, doanh_nghiep: str | None = No
 
 	`ten`, `doanh_nghiep` chỉ để tìm gợi ý khi không thấy số; gợi ý không phải kết quả.
 	"""
-	can_tim = chuan_hoa_so(so)
+	can_tim = so_de_so_sanh(so)  # cổng ghi số viết hoa
+	if not can_tim:
+		raise ValueError("Số lưu hành trống")
 	dung_so = _tim_dong(phien, so, can_tim) or _tim_dong(phien, can_tim, can_tim)
 	if not dung_so:
-		return _khong_co_trong_ket_qua(phien, so, ten, doanh_nghiep)
+		return _khong_co_trong_ket_qua(phien, so, can_tim, ten, doanh_nghiep)
 
 	dong = max(dung_so, key=lambda d: d.lan_cap_nhat)
 	html = phien.lay_trang(dong.url_chi_tiet, kiem=doc_trang.doc_chi_tiet)
 	chi_tiet = doc_trang.doc_chi_tiet(html)
-	thu_hoi = _tra_thu_hoi(phien, dong.ma_ho_so)
+	da_thu_hoi = _thu_hoi_theo_ma(phien, dong.ma_ho_so)
 	ban_truoc = [d for d in dung_so if d is not dong]
 	if dong.lan_cap_nhat:
 		ban_truoc = _lich_su(phien, dong) or ban_truoc
@@ -48,7 +50,8 @@ def tra(phien, so: str, *, ten: str | None = None, doanh_nghiep: str | None = No
 		so=dong.so,
 		tim_thay=True,
 		trang_thai=dong.trang_thai,
-		bi_thu_hoi=dong.ma_ho_so in thu_hoi,
+		bi_thu_hoi=da_thu_hoi is True,
+		nghi_thu_hoi=da_thu_hoi is False,
 		ma_ho_so=dong.ma_ho_so,
 		url=dong.url_chi_tiet,
 		chi_tiet=chi_tiet,
@@ -57,13 +60,16 @@ def tra(phien, so: str, *, ten: str | None = None, doanh_nghiep: str | None = No
 	)
 
 
-def _khong_co_trong_ket_qua(phien, so, ten, doanh_nghiep) -> HoSo:
+def _khong_co_trong_ket_qua(phien, so, can_tim, ten, doanh_nghiep) -> HoSo:
 	# Hồ sơ bị thu hồi biến mất khỏi trang Kết quả
-	can_tim = chuan_hoa_so(so)
-	thu_hoi = _tra_thu_hoi(phien, can_tim)
-	du_rieng = bool(SO_DANG_MOI.match(can_tim.upper()))
-	if thu_hoi and du_rieng:
-		return HoSo(so=so, tim_thay=True, bi_thu_hoi=True, ma_ho_so=min(thu_hoi))
+	html = _trang_thu_hoi(phien, can_tim)
+	thu_hoi = doc_trang.doc_dong_thu_hoi(html)
+	if (
+		SO_TRON_VEN.fullmatch(can_tim)
+		and list(thu_hoi.values()) == [True]
+		and not doc_trang.con_trang_sau(html)
+	):
+		return HoSo(so=so, tim_thay=True, bi_thu_hoi=True, ma_ho_so=next(iter(thu_hoi)))
 	goi_y = []
 	if ten or doanh_nghiep:
 		html = _trang_ket_qua(phien, ten=ten, doanh_nghiep=doanh_nghiep)
@@ -73,16 +79,13 @@ def _khong_co_trong_ket_qua(phien, so, ten, doanh_nghiep) -> HoSo:
 
 def _tim_dong(phien, tu_khoa: str, can_tim: str) -> list[DongHoSo]:
 	"""Các dòng đúng cả số, kể cả hậu tố. Đọc hết mọi trang để không sót mà không báo."""
-	da_thay = set()
 	dung_so = []
 	for trang in range(1, TOI_DA_TRANG + 1):
 		html = _trang_ket_qua(phien, tu_khoa=tu_khoa, trang=trang)
-		moi = [d for d in doc_trang.doc_danh_sach(html) if (d.ma_ho_so, d.so) not in da_thay]
-		da_thay.update((d.ma_ho_so, d.so) for d in moi)
-		dung_so += [d for d in moi if chuan_hoa_so(d.so) == can_tim]
-		if not moi or not doc_trang.con_trang_sau(html):
+		dung_so += [d for d in doc_trang.doc_danh_sach(html) if so_de_so_sanh(d.so) == can_tim]
+		if not doc_trang.con_trang_sau(html):
 			return dung_so
-	raise LoiVimda(_("VIMDA returned too many results for {0}").format(tu_khoa))
+	raise _qua_nhieu(tu_khoa)
 
 
 def _trang_ket_qua(phien, *, tu_khoa="", ten=None, doanh_nghiep=None, trang=1) -> str:
@@ -97,10 +100,25 @@ def _trang_ket_qua(phien, *, tu_khoa="", ten=None, doanh_nghiep=None, trang=1) -
 	return phien.lay_trang(TRANG_KET_QUA, _tham_so(CONG_KET_QUA, tim), kiem=doc_trang.doc_danh_sach)
 
 
-def _tra_thu_hoi(phien, tu_khoa: str) -> set[str]:
-	tim = {"tthcId": 0, "keyword": tu_khoa, "delta": MOI_TRANG, "cur": 1}
-	html = phien.lay_trang(TRANG_THU_HOI, _tham_so(CONG_THU_HOI, tim), kiem=doc_trang.doc_thu_hoi)
-	return doc_trang.doc_thu_hoi(html)
+def _thu_hoi_theo_ma(phien, ma_ho_so: str) -> bool | None:
+	"""None: không có dòng của hồ sơ. False: có dòng nhưng không ghi "Đã thu hồi"."""
+	for trang in range(1, TOI_DA_TRANG + 1):
+		html = _trang_thu_hoi(phien, ma_ho_so, trang)
+		dong = doc_trang.doc_dong_thu_hoi(html)
+		if ma_ho_so in dong:
+			return dong[ma_ho_so]
+		if not doc_trang.con_trang_sau(html):
+			return None
+	raise _qua_nhieu(ma_ho_so)
+
+
+def _trang_thu_hoi(phien, tu_khoa: str, trang=1) -> str:
+	tim = {"tthcId": 0, "keyword": tu_khoa, "delta": MOI_TRANG, "cur": trang}
+	return phien.lay_trang(TRANG_THU_HOI, _tham_so(CONG_THU_HOI, tim), kiem=doc_trang.doc_dong_thu_hoi)
+
+
+def _qua_nhieu(tu_khoa: str) -> LoiVimda:
+	return LoiVimda(_("VIMDA returned too many results for {0}").format(tu_khoa))
 
 
 def _lich_su(phien, dong: DongHoSo) -> list[DongHoSo]:

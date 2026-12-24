@@ -5,6 +5,7 @@
 import json
 from pathlib import Path
 
+from bs4 import BeautifulSoup
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so
@@ -21,9 +22,23 @@ def doc_mau(ten: str) -> str:
 
 
 class PhienGia:
-	"""Đứng thay PhienVimda: trả hồ sơ mẫu theo loại trang, ghi lại mọi yêu cầu."""
+	"""Đứng thay PhienVimda: trả hồ sơ mẫu theo loại trang, ghi lại mọi yêu cầu.
 
-	def __init__(self, thu_muc="", *, danh_sach=None, thu_hoi=None, goi_y=None, chi_tiet=None, trang=None):
+	Ô keyword như cổng thật: khớp chuỗi con, không bỏ khoảng trắng, dấu, hoa thường.
+	"""
+
+	def __init__(
+		self,
+		thu_muc="",
+		*,
+		danh_sach=None,
+		thu_hoi=None,
+		so_thu_hoi="",
+		goi_y=None,
+		chi_tiet=None,
+		trang=None,
+	):
+		self.so_thu_hoi = so_thu_hoi  # số của hồ sơ trong bảng thu hồi: bảng không hiện cột này
 		self.thu_muc = thu_muc
 		self.danh_sach = danh_sach or (thu_muc and f"{thu_muc}/danh_sach.html") or "khong_co_du_lieu.html"
 		self.thu_hoi = thu_hoi or "thu_hoi_khong_co.html"
@@ -34,9 +49,11 @@ class PhienGia:
 
 	def lay_trang(self, url, tham_so=None, *, kiem=None):
 		tham_so = tham_so or {}
+		tu_khoa = None
 		if "van-ban-thu-hoi" in url:
-			loai, ten = "thu_hoi", self.thu_hoi
-			self.goi.append((loai, tham_so[TH + "keyword"]))
+			tu_khoa = tham_so[TH + "keyword"]
+			ten = self.trang_thu_hoi(tham_so[TH + "cur"])
+			self.goi.append(("thu_hoi", tu_khoa))
 		elif "lichsu.jsp" in url:
 			loai, ten = "lich_su", f"{self.thu_muc}/lich_su.html"
 			self.goi.append((loai, url))
@@ -44,6 +61,7 @@ class PhienGia:
 			loai, ten = "chi_tiet", self.chi_tiet
 			self.goi.append((loai, url))
 		elif tham_so.get(KQ + "keyword"):
+			tu_khoa = tham_so[KQ + "keyword"]
 			cur = tham_so[KQ + "cur"]
 			ten = self.trang.get(cur, "khong_co_du_lieu.html") if self.trang else self.danh_sach
 			self.goi.append(("danh_sach", tham_so[KQ + "keyword"]))
@@ -51,20 +69,68 @@ class PhienGia:
 			ten = self.goi_y
 			self.goi.append(("goi_y", (tham_so.get(KQ + "tenTTBYT"), tham_so.get(KQ + "tenDoanhNghiep"))))
 		html = ten if ten.startswith("<") else doc_mau(ten)
+		if tu_khoa is not None:
+			html = self.loc(html, tu_khoa, self.so_thu_hoi if "van-ban-thu-hoi" in url else "")
 		if kiem:
 			kiem(html)
 		return html
+
+	def trang_thu_hoi(self, cur):
+		if isinstance(self.thu_hoi, dict):
+			return self.thu_hoi[cur]
+		return self.thu_hoi
+
+	@staticmethod
+	def loc(html, tu_khoa, so_an):
+		"""Bỏ các dòng mà mã hồ sơ, số công bố đều không chứa từ khoá."""
+		trang = BeautifulSoup(html, "html.parser")
+		dong = [tr for tr in trang.select("table.oep-table tr") if tr.find("td", recursive=False)]
+		bo = []
+		for tr in dong:
+			o = tr.find_all("td", recursive=False)
+			cot = o[1:3] if len(o) == 8 else o[1:2]
+			if not any(tu_khoa in gia_tri for gia_tri in [so_an, *(td.get_text().strip() for td in cot)]):
+				bo.append(tr)
+		if not bo:
+			return html
+		if len(bo) == len(dong):
+			return doc_mau("thu_hoi_khong_co.html" if so_an or len(o) == 5 else "khong_co_du_lieu.html")
+		for tr in bo:
+			tr.decompose()
+		return str(trang)
 
 	def loai_da_goi(self):
 		return [loai for loai, _gia_tri in self.goi]
 
 
-def bang_thu_hoi(*ma_ho_so):
-	dong = "".join(f"<tr><td>1</td><td>{ma}</td><td></td><td></td><td></td></tr>" for ma in ma_ho_so)
+def bang_thu_hoi(*ma_ho_so, chu="Đã thu hồi", thanh=""):
+	dong = "".join(f"<tr><td>1</td><td>{ma}</td><td>{chu}</td><td></td><td></td></tr>" for ma in ma_ho_so)
 	return (
 		"<table class='oep-table'><tr><th>STT</th><th>Mã hồ sơ</th><th>Thông tin hồ sơ</th>"
 		f"<th>Tên doanh nghiệp</th><th>Văn bản thu hồi</th></tr>{dong}</table>"
+		f"<div class='taglib-page-iterator'>{thanh}</div>"
 	)
+
+
+def doi_cot(html, i, j):
+	"""Đổi chỗ hai cột của bảng, cả tiêu đề lẫn dữ liệu."""
+	trang = BeautifulSoup(html, "html.parser")
+	for tr in trang.select_one("table.oep-table").find_all("tr"):
+		o = tr.find_all(["th", "td"], recursive=False)
+		moi = list(o)
+		moi[i], moi[j] = o[j], o[i]
+		for the in o:
+			the.extract()
+		for the in moi:
+			tr.append(the)
+	return str(trang)
+
+
+def co_thanh(html, noi_dung):
+	"""Đặt nội dung vào thanh phân trang (mẫu có thanh trống)."""
+	moc = 'ocerSearchContainerPageIterator">'
+	vi_tri = html.index(moc) + len(moc)
+	return html[:vi_tri] + noi_dung + html[vi_tri:]
 
 
 class TestDocTrang(FrappeTestCase):
@@ -97,6 +163,28 @@ class TestDocTrang(FrappeTestCase):
 		self.assertEqual([d.lan_cap_nhat for d in dong], [0, 1, 2])
 		self.assertEqual({d.so for d in dong}, {"2402699ĐKLH/BYT-HTTB"})
 		self.assertTrue(all("xemhoso" in d.url_chi_tiet for d in dong))
+
+	def test_doi_cho_cot_thi_bao_loi(self):
+		for mau, doc, cot in (
+			("a_oy_osr/danh_sach.html", doc_trang.doc_danh_sach, (1, 2)),
+			("thu_hoi.html", doc_trang.doc_thu_hoi, (1, 3)),
+			("d_bung_du/lich_su.html", doc_trang.doc_lich_su, (1, 2)),
+		):
+			with self.subTest(mau), self.assertRaises(LoiVimda):
+				doc(doi_cot(doc_mau(mau), *cot))
+
+	def test_o_so_hoac_ma_ho_so_trong_thi_bao_loi(self):
+		danh_sach = doc_mau("a_oy_osr/danh_sach.html")
+		for gia_tri in ("240001800/PCBA-HN", "000.00.19.H26-240819-0025"):
+			with self.subTest(gia_tri), self.assertRaises(LoiVimda):
+				doc_trang.doc_danh_sach(danh_sach.replace(f">{gia_tri}<", "><"))
+		with self.assertRaises(LoiVimda):
+			doc_trang.doc_thu_hoi(bang_thu_hoi(""))
+
+	def test_lan_dieu_chinh_la_thi_bao_loi(self):
+		html = doc_mau("d_bung_du/lich_su.html").replace("Cấp mới\n</label>", "Đính chính\n</label>")
+		with self.assertRaises(LoiVimda):
+			doc_trang.doc_lich_su(html)
 
 	def test_tep_dinh_kem(self):
 		tep = doc_trang.doc_chi_tiet(doc_mau("c_bom_tiem_dien/chi_tiet.html")).tep
@@ -168,7 +256,7 @@ class TestTraSo(FrappeTestCase):
 	def test_so_dang_cu_khong_ket_luan_thu_hoi(self):
 		"""Ô keyword khớp một phần: dòng thu hồi của số cũ chỉ đủ để nghi, không để kết luận."""
 		for so in ("12345NK/BYT-TB-CT", "PCBB-HN", "0002566/PCBB-HN", "260002566"):
-			phien = PhienGia(thu_hoi="thu_hoi.html", goi_y="c_bom_tiem_dien/danh_sach.html")
+			phien = PhienGia(thu_hoi="thu_hoi.html", so_thu_hoi=so, goi_y="c_bom_tiem_dien/danh_sach.html")
 			ho_so = tra_so.tra(phien, f" {so} ", ten="Bơm tiêm điện")
 			self.assertIn(("thu_hoi", so), phien.goi, so)
 			self.assertEqual(
@@ -193,13 +281,74 @@ class TestTraSo(FrappeTestCase):
 
 	def test_chi_co_o_trang_thu_hoi(self):
 		for so in ("2401234ĐKLH/BYT-HTTB", "240009999/PCBA-HN"):
-			phien = PhienGia(thu_hoi="thu_hoi.html")
+			phien = PhienGia(thu_hoi="thu_hoi.html", so_thu_hoi=so)
 			ho_so = tra_so.tra(phien, so, ten="Máy thở")
 			self.assertEqual((ho_so.tim_thay, ho_so.bi_thu_hoi), (True, True))
 			self.assertEqual(ho_so.ma_ho_so, "000.00.19.H26-241002-0013")
 			self.assertIsNone(ho_so.chi_tiet)
 			self.assertIn(("thu_hoi", so), phien.goi)
 			self.assertNotIn("goi_y", phien.loai_da_goi())
+
+	def test_so_cut_hau_to_la_hoac_nhieu_ho_so_chi_nghi(self):
+		"""Chỉ kết luận khi số đủ trọn một hậu tố đã biết và cổng trả đúng một mã hồ sơ."""
+		mot = bang_thu_hoi("ho-so-1")
+		for so, bang in (
+			("240009999/PCBA-H", mot),
+			("240009999/PCBA-HNX", mot),
+			("240009999/PCBA-DN", mot),
+			("2401234ĐKLH/BYT", mot),
+			("2401234ĐKLH/BYT-TB", mot),
+			("240009999/PCBA-HN", bang_thu_hoi("ho-so-1", "ho-so-2")),
+			("240009999/PCBA-HN", bang_thu_hoi("ho-so-1", thanh="1 của 2")),
+			("240009999/PCBA-HN", bang_thu_hoi("ho-so-1", chu="Đang xem xét")),
+		):
+			ho_so = tra_so.tra(PhienGia(thu_hoi=bang, so_thu_hoi=so), so)
+			self.assertEqual(
+				(ho_so.tim_thay, ho_so.bi_thu_hoi, ho_so.nghi_thu_hoi), (False, False, True), (so, bang)
+			)
+
+	def test_hau_to_da_biet_thi_ket_luan(self):
+		for so in (
+			"240009999/PCBA-HCM",
+			"240009999/PCBB-BYT",
+			"2401234ĐKLH/BYT-TB-CT",
+			"2401234ĐKLH/HTTB-ĐKKD",
+		):
+			ho_so = tra_so.tra(PhienGia(thu_hoi=bang_thu_hoi("ho-so-1"), so_thu_hoi=so), so)
+			self.assertEqual((ho_so.bi_thu_hoi, ho_so.ma_ho_so), (True, "ho-so-1"), so)
+
+	def test_thu_hoi_theo_ma_o_trang_sau(self):
+		ma = "000.00.19.H26-240819-0025"
+		bang = {1: bang_thu_hoi(ma + "9", thanh="1 của 2"), 2: bang_thu_hoi(ma, thanh="2 của 2")}
+		self.assertTrue(tra_so.tra(PhienGia("a_oy_osr", thu_hoi=bang), "240001800/PCBA-HN").bi_thu_hoi)
+		vo_tan = {cur: bang_thu_hoi(ma + "9", thanh=f"{cur} của 99") for cur in range(1, 100)}
+		with self.assertRaises(LoiVimda):
+			tra_so.tra(PhienGia("a_oy_osr", thu_hoi=vo_tan), "240001800/PCBA-HN")
+
+	def test_dong_thu_hoi_khong_ghi_da_thu_hoi_thi_chi_nghi(self):
+		bang = bang_thu_hoi("000.00.19.H26-240819-0025", chu="Đang xem xét")
+		ho_so = tra_so.tra(PhienGia("a_oy_osr", thu_hoi=bang), "240001800/PCBA-HN")
+		self.assertEqual((ho_so.bi_thu_hoi, ho_so.nghi_thu_hoi), (False, True))
+
+	def test_hai_tu_khoa_theo_thu_tu(self):
+		go = " 2602598 đklh/httb-đkkd "
+		phien = PhienGia("c_bom_tiem_dien")
+		ho_so = tra_so.tra(phien, go)
+		self.assertEqual((ho_so.tim_thay, ho_so.so), (True, "2602598ĐKLH/HTTB-ĐKKD"))
+		self.assertEqual(phien.goi[:2], [("danh_sach", go), ("danh_sach", "2602598ĐKLH/HTTB-ĐKKD")])
+
+	def test_khac_hoa_thuong_van_la_mot_so(self):
+		# gõ thường mà cổng vẫn trả dòng thì dòng đó là đúng số
+		phien = PhienGia("a_oy_osr")
+		phien.loc = lambda html, *_: html
+		self.assertTrue(tra_so.tra(phien, "240001800/pcba-hn").tim_thay)
+
+	def test_so_rong(self):
+		for so in ("", "  \u200b"):
+			phien = PhienGia()
+			with self.assertRaises(ValueError):
+				tra_so.tra(phien, so)
+			self.assertEqual(phien.goi, [])
 
 	def test_thu_hoi(self):
 		ma = "000.00.19.H26-240819-0025"
@@ -214,17 +363,29 @@ class TestTraSo(FrappeTestCase):
 
 	def test_dong_dung_so_o_trang_sau(self):
 		"""Danh sách nhiều trang thì phải đọc hết, không kết luận từ trang đầu."""
-		trang_1 = co_trang_sau(doc_mau("c_myoglobin/danh_sach.html"))
+		so_khac = doc_mau("a_oy_osr/danh_sach.html").replace("240001800/PCBA-HN", "1240001800/PCBA-HN")
+		trang_1 = co_thanh(so_khac, "Các trang trên cổng 1 của 2")
 		phien = PhienGia("a_oy_osr", trang={1: trang_1, 2: "a_oy_osr/danh_sach.html"})
 		self.assertTrue(tra_so.tra(phien, "240001800/PCBA-HN").tim_thay)
+
+	def test_mot_trang_thi_khong_doc_tiep(self):
+		phien = PhienGia("a_giay_dien_tim")  # mẫu có thanh "1 của 1"
+		tra_so.tra(phien, "220000596/PCBA-HCM")
+		self.assertEqual(phien.loai_da_goi().count("danh_sach"), 1)
+
+	def test_con_trang_sau(self):
+		goc = doc_mau("a_oy_osr/danh_sach.html")
+		self.assertFalse(doc_trang.con_trang_sau(goc))
+		self.assertFalse(doc_trang.con_trang_sau(doc_mau("a_giay_dien_tim/danh_sach.html")))
+		self.assertTrue(doc_trang.con_trang_sau(co_thanh(goc, "Các trang trên cổng 2 của 2.859")))
+		for hong in (co_thanh(goc, "<a>Sau</a>"), goc.replace("taglib-page-iterator", "khac")):
+			with self.assertRaises(LoiVimda):
+				doc_trang.doc_danh_sach(hong)
 
 	def test_qua_nhieu_trang_thi_bao_loi(self):
 		class PhienVoTan(PhienGia):
 			def lay_trang(self, url, tham_so=None, *, kiem=None):
-				cur = tham_so[KQ + "cur"]
-				return co_trang_sau(doc_mau("c_myoglobin/danh_sach.html")).replace(
-					"000.00.04", f"{cur}.00.04"
-				)
+				return co_thanh(doc_mau("c_myoglobin/danh_sach.html"), "1 của 99")
 
 		with self.assertRaises(LoiVimda):
 			tra_so.tra(PhienVoTan(), "240001800/PCBA-HN")
@@ -252,17 +413,14 @@ class TestTraSo(FrappeTestCase):
 					self.assertEqual(getattr(ct, truong), mong[truong], truong)
 				# ô ghi "Theo phụ lục" thì danh mục nằm ở phụ lục, việc của phu_luc
 				if ct.chung_loai != ["Theo phụ lục"] and mong["vi_tri_phu_luc"] == "Văn bản đề nghị":
-					# một ô viết "… VÀ …" để nối hai chủng loại, nên so theo chuỗi
-					self.assertEqual(
-						" ".join(ct.chung_loai).replace(" VÀ ", " "), " ".join(mong["chung_loai"])
-					)
+					chung_loai = list(mong["chung_loai"])
+					if thu_muc == "a_giay_dien_tim":
+						# cổng viết "… VÀ …" trong một mục: giữ nguyên như trên trang
+						chung_loai[-2:] = [" VÀ ".join(chung_loai[-2:])]
+					self.assertEqual(ct.chung_loai, chung_loai)
+					self.assertEqual(ct.ma, mong["ma"])
 					self.assertEqual(ct.co_so_san_xuat, mong["co_so_san_xuat"][0])
 				self.assertEqual(
 					[chuan_hoa_so(t.url) for t in ct.tep if t.nhan.startswith("Thông tin công bố")],
 					[t["url"] for t in mong["tep"] if t["nhan"].startswith("Thông tin công bố")],
 				)
-
-
-def co_trang_sau(html: str) -> str:
-	vi_tri = html.index('ocerSearchContainerPageIterator">') + len('ocerSearchContainerPageIterator">')
-	return html[:vi_tri] + "<a href='#'>Sau</a>" + html[vi_tri:]

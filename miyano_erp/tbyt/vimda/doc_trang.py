@@ -13,6 +13,28 @@ from miyano_erp.tbyt.vimda.ket_noi import LoiVimda
 
 KHONG_CO_DU_LIEU = "Không có dữ liệu"
 THEO_PHU_LUC = "Theo phụ lục"
+DA_THU_HOI = "Đã thu hồi"
+# Tiêu đề cột đúng như trên cổng. Ô được đọc theo vị trí nên lệch một chữ, một chỗ là dừng.
+COT_KET_QUA = (
+	"STT",
+	"Mã hồ sơ",
+	"Số công bố",
+	"Thông tin hồ sơ",
+	"Tên doanh nghiệp/Cá nhân",
+	"Tên TBYT",
+	"Trạng thái",
+	"Văn bản công bố",
+)
+COT_THU_HOI = ("STT", "Mã hồ sơ", "Thông tin hồ sơ", "Tên doanh nghiệp", "Văn bản thu hồi")
+COT_LICH_SU = (
+	"STT",
+	"Số văn bản",
+	"Mã hồ sơ",
+	"Thông tin hồ sơ",
+	"Lần điều chỉnh",
+	"Trang thái",  # cổng viết thiếu dấu
+	"Thao tác",
+)
 
 
 @dataclass
@@ -59,14 +81,16 @@ class HoSo:
 	ban_truoc: list[DongHoSo] = field(default_factory=list)
 	goi_y: list[DongHoSo] = field(default_factory=list)
 	html_chi_tiet: str = ""
-	# Số không đủ dạng mới mà trang Thu hồi có dòng khớp một phần: để người xem, không kết luận
+	# Trang Thu hồi có dòng nhưng chưa đủ chắc để kết luận: để người xem
 	nghi_thu_hoi: bool = False
 
 
 def doc_danh_sach(html: str) -> list[DongHoSo]:
 	"""Bảng ở trang Kết quả dịch vụ công."""
 	dong = []
-	for o in _dong_bang(html, "Số công bố", 8):
+	for o in _dong_bang(html, COT_KET_QUA):
+		if not _chu(o[1]) or not _chu(o[2]):
+			raise _thieu()
 		thong_tin = o[3]
 		link = thong_tin.select_one("a[href]")
 		lan = re.search(r"Đã cập nhật lần\s*(\d+)", _chu(thong_tin))
@@ -86,21 +110,34 @@ def doc_danh_sach(html: str) -> list[DongHoSo]:
 				url_lich_su=url_lich_su.group(1) if url_lich_su else "",
 			)
 		)
+	con_trang_sau(html)  # thanh phân trang hỏng cũng là trang hỏng, để được tải lại
 	return dong
 
 
 def doc_thu_hoi(html: str) -> set[str]:
-	"""Mã hồ sơ trong bảng Văn bản thu hồi. Bảng này không có cột số lưu hành."""
-	return {_chu(o[1]) for o in _dong_bang(html, "Văn bản thu hồi", 5)}
+	"""Mã hồ sơ đã thu hồi trong bảng Văn bản thu hồi."""
+	return {ma for ma, da_thu_hoi in doc_dong_thu_hoi(html).items() if da_thu_hoi}
+
+
+def doc_dong_thu_hoi(html: str) -> dict[str, bool]:
+	"""Mã hồ sơ của mọi dòng, kèm dòng đó có ghi "Đã thu hồi" không. Bảng không có cột số."""
+	dong = {}
+	for o in _dong_bang(html, COT_THU_HOI):
+		ma = _chu(o[1])
+		if not ma:
+			raise _thieu()
+		dong[ma] = dong.get(ma, False) or DA_THU_HOI in _chu(o[2])
+	con_trang_sau(html)
+	return dong
 
 
 def doc_lich_su(html: str) -> list[DongHoSo]:
 	"""Popup lịch sử của một số: mỗi dòng một bản, "Cấp mới" là lần 0."""
 	dong = []
-	for o in _dong_bang(html, "Lần điều chỉnh", 7):
+	for o in _dong_bang(html, COT_LICH_SU):
 		link = o[2].select_one("a[href]")
 		lan = _chu(o[4])
-		if not link:
+		if not link or not (lan.isdigit() or lan == "Cấp mới"):
 			raise _thieu()
 		dong.append(
 			DongHoSo(
@@ -117,9 +154,21 @@ def doc_lich_su(html: str) -> list[DongHoSo]:
 
 
 def con_trang_sau(html: str) -> bool:
-	"""Thanh phân trang dưới bảng để trống khi kết quả vừa một trang."""
-	thanh = _sup(html).select_one(".taglib-page-iterator")
-	return bool(thanh and thanh.find(True))
+	"""Thanh phân trang ghi "x của y" trang, để trống khi ít dòng. Bảng có dòng mà không có thanh,
+	hoặc thanh có nội dung nhưng không đọc được số trang, thì không biết còn trang hay không."""
+	trang = _sup(html)
+	thanh = trang.select_one(".taglib-page-iterator")
+	if not thanh:
+		if trang.select_one("table.oep-table tr > td"):
+			raise _thieu()
+		return False
+	if not thanh.find(True) and not _chu(thanh):
+		return False
+	so_trang = re.search(r"(\d[\d.,]*) của (\d[\d.,]*)", _chu(thanh))
+	if not so_trang:
+		raise _thieu()
+	hien_tai, tong = (int(re.sub(r"\D", "", so)) for so in so_trang.groups())
+	return hien_tai < tong
 
 
 def doc_chi_tiet(html: str) -> ChiTiet:
@@ -190,16 +239,16 @@ def _cac_tep(trang, noi_dung) -> list[TepVimda]:
 	return [TepVimda(nhan, url) for url, nhan in nhan_theo_url.items()]
 
 
-def _dong_bang(html: str, cot_rieng: str, so_cot: int) -> list:
-	"""Các dòng dữ liệu của bảng có cột `cot_rieng`. Bảng trống phải kèm đúng câu báo không có
+def _dong_bang(html: str, cot: tuple[str, ...]) -> list:
+	"""Các dòng dữ liệu của bảng có đúng các cột `cot`. Bảng trống phải kèm đúng câu báo không có
 	dữ liệu, riêng popup lịch sử không có câu đó."""
 	trang = _sup(html)
 	for bang in trang.select("table.oep-table"):
-		if cot_rieng not in [_chu(th) for th in bang.find_all("th")]:
+		if tuple(_chu(th) for th in bang.find_all("th")) != cot:
 			continue
 		dong = [tr.find_all("td", recursive=False) for tr in bang.find_all("tr")]
 		dong = [o for o in dong if o]
-		if any(len(o) != so_cot for o in dong):
+		if any(len(o) != len(cot) for o in dong):
 			break
 		if not dong and not any(_chu(a) == KHONG_CO_DU_LIEU for a in trang.select(".alert")):
 			break
