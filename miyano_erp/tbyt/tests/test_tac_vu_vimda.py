@@ -407,6 +407,29 @@ class TestTraHangMoi(NenDoiChieu):
 		self._chay(phien)
 		self.assertFalse(json.loads(self._ket_qua(ma)[-1].du_lieu)["khong_luu_duoc_trang"])
 
+	def test_loc_trang_tu_choi_thi_danh_dau(self):
+		ma = self._bom()
+		with patch.object(luu_ho_so, "loc_trang", side_effect=LoiVimda("trang lạ")):
+			self.assertEqual(self._chay(self._phien_bom()), XONG_BOM)
+		(kq,) = self._ket_qua(ma)
+		self.assertEqual((kq.tep, json.loads(kq.du_lieu)["khong_luu_duoc_trang"]), (None, True))
+
+	def test_error_log_khong_co_bien_cuc_bo(self):
+		"""Trang của cổng nằm trong biến cục bộ, có họ tên và điện thoại của người đại diện."""
+
+		def doc(_html):
+			nguoi = "TRẦN THỊ THỬ NGHIỆM"
+			raise LoiVimda(f"thiếu mục, {len(nguoi)} ký tự")
+
+		self._bom()
+		cu = set(frappe.get_all("Error Log", {"method": ["like", f"%{BOM}%"]}, pluck="name"))
+		with patch.object(tac_vu_vimda.doc_trang, "doc_chi_tiet", doc):
+			self.assertEqual(self._chay(self._phien_bom()), {**KHONG_LAM, "so_loi": [BOM]})
+		log = frappe.get_all("Error Log", {"method": ["like", f"%{BOM}%"]}, ["name", "error"])
+		(moi,) = [d for d in log if d.name not in cu]
+		self.assertIn("thiếu mục", moi.error)
+		self.assertNotIn("TRẦN THỊ THỬ NGHIỆM", moi.error)
+
 	# --- Dữ liệu đổi trong lúc tra ---
 
 	@contextmanager
@@ -532,6 +555,31 @@ class TestTraHangMoi(NenDoiChieu):
 		self.assertEqual((kq.ket_luan, kq.quyet_dinh, kq.bi_thu_hoi), (KL_HET_HIEU_LUC, QD_TU_DONG, 1))
 		(kq,) = self._ket_qua(moi)
 		self.assertEqual((kq.ket_luan, kq.quyet_dinh or "", item(moi)), (KL_HET_HIEU_LUC, "", TT_CHO_TRA))
+
+	def test_luu_ban_truoc_hong_van_tam_ngung(self):
+		moi, dang_ban = self._bom(), self._bom()
+		frappe.db.set_value("Item", dang_ban, "tbyt_trang_thai", TT_DU_DIEU_KIEN)
+		with patch.object(tac_vu_vimda, "luu_ban_truoc", side_effect=OSError("đĩa hỏng")):
+			self.assertEqual(self._chay(self._phien_thu_hoi()), XONG_BOM)
+		self.assertEqual((item(dang_ban), len(self._ket_qua(moi))), (TT_TAM_NGUNG, 1))
+
+	def test_tep_ban_truoc_hong_khong_hong_ca_so(self):
+		ma, gia, phien = self._bung()
+		self._chay(phien)
+		self._huy_ket_qua(ma)
+		doc_that = Path.read_bytes
+
+		def doc(duong_dan):
+			if "__ban_" in duong_dan.name:
+				raise PermissionError("hỏng")
+			return doc_that(duong_dan)
+
+		with patch.object(Path, "read_bytes", doc):
+			self.assertEqual(self._chay(phien), {**KHONG_LAM, "da_tra": [BUNG]})
+		self.assertEqual(gia.loai_da_goi().count("chi_tiet"), 6)  # coi như chưa lưu nên tải lại
+		kq = self._ket_qua(ma)
+		self.assertEqual(len(kq), 2)
+		self.assertEqual([b["loi"] for b in json.loads(kq[-1].du_lieu)["ban_truoc"]], ["Không lưu được"] * 2)
 
 	def test_so_bi_thu_hoi_khi_mat_hang_moi_vua_doi(self):
 		"""Mặt hàng làm phát sinh lượt tra đã đổi, mặt hàng đang bán cùng số vẫn phải ngưng."""

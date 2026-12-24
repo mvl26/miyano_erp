@@ -92,6 +92,13 @@ class HoSo:
 	# Trang chi tiết không lưu được làm bằng chứng
 	khong_luu_duoc_trang: bool = False
 
+	def __repr__(self) -> str:
+		"""Không có trang thô: Error Log ghi cả biến cục bộ, mà trang có dữ liệu cá nhân.
+
+		Phải viết tay: bộ in biến của Error Log bỏ qua `__repr__` tự sinh và `field(repr=False)`.
+		"""
+		return f"HoSo(so={self.so!r}, ma_ho_so={self.ma_ho_so!r}, trang_thai={self.trang_thai!r})"
+
 
 def doc_danh_sach(html: str) -> list[DongHoSo]:
 	"""Bảng ở trang Kết quả dịch vụ công."""

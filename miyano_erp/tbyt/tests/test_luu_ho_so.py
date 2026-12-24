@@ -569,6 +569,70 @@ class TestLuuHoSo(FrappeTestCase):
 			self.assertNotIn(gia_tri, trang)
 		self.assertIn(ho_so.ma_ho_so, trang)
 
+	def _ban_truoc(self, lan=1):
+		return DongHoSo(
+			"2501300ĐKLH/BYT-HTTB", "HS-1", "", "", "Đã thay thế", lan, f"{CONG}/x?lanCapNhat={lan}"
+		)
+
+	def _ho_so_co_ban_truoc(self, html=None):
+		ho_so, ban = self._ho_so(), self._ban_truoc()
+		ho_so.ban_truoc = [ban]
+		ho_so.html_ban_truoc = {ban.url_chi_tiet: html or ho_so.html_chi_tiet}
+		return ho_so, ban
+
+	def test_tim_lai_ban_truoc_da_luu(self):
+		"""Không đưa dấu "\\" vào bộ lọc: Frappe v15 nhân đôi dấu đó nên không bao giờ khớp."""
+		ho_so, ban = self._ho_so_co_ban_truoc()
+		luu_ho_so.luu_ban_truoc(self.so.name, ho_so)
+		(tep,) = self._tep_cua_so()
+		with patch.object(frappe, "get_all", wraps=frappe.get_all) as hoi:
+			self.assertEqual(luu_ho_so.ban_truoc_da_luu(self.so.name, ban)["tep"], tep.file_url)
+		self.assertNotIn("\\", "".join(str(v) for c in hoi.call_args_list for v in c.args[1].values()))
+		self.assertIsNone(luu_ho_so.ban_truoc_da_luu(self.so.name, self._ban_truoc(2)))
+		# "_" là ký tự thường, không phải ký tự đại diện
+		frappe.db.set_value("File", tep.name, "file_name", tep.file_name.replace("__ban_", "xxbanx"))
+		self.assertIsNone(luu_ho_so.ban_truoc_da_luu(self.so.name, ban))
+
+	def test_ban_truoc_khong_doc_duoc_thi_coi_nhu_chua_luu(self):
+		ho_so, ban = self._ho_so_co_ban_truoc()
+		luu_ho_so.luu_ban_truoc(self.so.name, ho_so)
+		with patch.object(Path, "read_bytes", side_effect=PermissionError("hỏng")):
+			self.assertIsNone(luu_ho_so.ban_truoc_da_luu(self.so.name, ban))
+		self.assertTrue(luu_ho_so.ban_truoc_da_luu(self.so.name, ban))
+
+	def test_error_log_khong_co_du_lieu_ca_nhan(self):
+		html = (
+			'<div id="oep-hoso-content"><p>2. Người đại diện hợp pháp:</p>'
+			f"<p>Họ và tên: {CA_NHAN['Họ và tên']}</p><p>Điện thoại: {CA_NHAN['Điện thoại']}</p></div>"
+		)
+
+		def luu_hong():
+			luu_ho_so._luu_rieng(
+				f"TBYT: thử {self.so.name}", lambda _so: luu_trang(self.so.name, ho_so), self.so
+			)
+
+		def error_log():
+			loc = {"method": ["like", f"%{self.so.name}%"]}
+			return frappe.get_all("Error Log", loc, ["name", "method", "error"])
+
+		cu = {d.name for d in error_log()}
+		ho_so, _ban = self._ho_so_co_ban_truoc(html)
+		ho_so.html_chi_tiet = html
+		luu_hong()  # bộ lọc từ chối trang
+		luu_ho_so.luu_ban_truoc(self.so.name, ho_so)
+		self.assertEqual((self._tep_cua_so(), ho_so.ban_truoc_da_luu), ([], {}))
+		with (
+			patch.object(luu_ho_so, "loc_trang", return_value="đã lọc"),
+			patch.object(luu_ho_so, "_gan_vao_so", side_effect=ValueError),
+		):  # lọc được mà lưu hỏng
+			luu_hong()
+			luu_ho_so.luu_ban_truoc(self.so.name, ho_so)
+		log = [d for d in error_log() if d.name not in cu]
+		self.assertEqual(len(log), 4)
+		for d in log:
+			for gia_tri in (CA_NHAN["Họ và tên"], CA_NHAN["Điện thoại"]):
+				self.assertNotIn(gia_tri, d.method + d.error)
+
 
 class TestKhongTinhHan(NenDoiChieu):
 	"""TC-23: ngày hết hạn của giấy tờ đi kèm chỉ để tham khảo."""
