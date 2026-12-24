@@ -38,6 +38,7 @@ from miyano_erp.tbyt.constants import (
 )
 from miyano_erp.tbyt.ho_so_ncc import email_lien_he
 from miyano_erp.tbyt.ngay_lam_viec import cong_ngay_lam_viec
+from miyano_erp.tbyt.so_khop import CB_GHI_CHU, CB_HAN_TREN_GIAY, CB_NGHI_THU_HOI
 from miyano_erp.tbyt.so_luu_hanh import co_so, so_de_so_sanh
 from miyano_erp.tbyt.thu import bang_html
 
@@ -55,6 +56,9 @@ MA_CO_SO_MOI = ("T08", "T13")
 # Không phải TBYT, Đủ điều kiện, mở lại phân loại: không còn gì phải hỏi NCC theo nháp cũ.
 MA_HUY_NHAP = ("T02", "T06", "T16")
 MA_LIEN_QUAN = (*MA_TAO_NHAP, *MA_CO_SO_MOI, *MA_HUY_NHAP)
+
+# Dòng trong `truong_lech` chỉ để người duyệt đọc, không phải thông tin lệch để hỏi NCC.
+CANH_BAO_NOI_BO = (CB_HAN_TREN_GIAY, CB_NGHI_THU_HOI, CB_GHI_CHU)
 
 TRANG_THAI_CAN_NCC = (TT_CHUA_PHAN_LOAI, TT_CHO_NCC, TT_TAM_NGUNG)
 
@@ -406,7 +410,7 @@ def _soan_thu(doc: Document) -> tuple[str, str]:
 		)
 		+ "</ul>",
 	]
-	lech = _doc_json(doc.truong_lech)
+	lech = [d for d in _doc_json(doc.truong_lech) if d.get("truong") not in CANH_BAO_NOI_BO]
 	if lech:
 		nhan = _nhan_truong(lang)
 		phan.append(_doan(_("Information that does not match:", lang=lang)))

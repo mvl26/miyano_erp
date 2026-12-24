@@ -23,9 +23,9 @@ import certifi
 import frappe
 import redis
 import requests
+from filelock import FileLock, Timeout
 from frappe import _
-from frappe.utils.file_lock import LockTimeoutError
-from frappe.utils.synchronization import filelock
+from frappe.utils import get_site_path
 from requests.adapters import HTTPAdapter
 
 CONG = "https://vimda.moh.gov.vn"
@@ -55,7 +55,7 @@ class DangTraVimda(LoiVimda):
 	"""Phiên khác đang giữ cổng: tác vụ bỏ lượt này."""
 
 
-class _TuChoi(LoiVimda):
+class TuChoiVimda(LoiVimda):
 	"""Địa chỉ ngoài cổng, tệp quá lớn: thử lại cũng vậy nên dừng ngay."""
 
 
@@ -84,10 +84,10 @@ def _dia_chi_cua_cong(url: str, goc: str = CONG) -> str:
 		day_du = urljoin(goc, url)
 		phan = urlsplit(day_du)
 	except ValueError as e:
-		raise _TuChoi(_("Address outside the VIMDA portal: {0}").format(url)) from e
+		raise TuChoiVimda(_("Address outside the VIMDA portal: {0}").format(url)) from e
 	# So cả netloc, không chỉ hostname: chặn "tên@máy" và "\\" mà mỗi bộ phân tích hiểu một kiểu
 	if phan.scheme != "https" or phan.netloc.lower() not in (TEN_MIEN, f"{TEN_MIEN}:443"):
-		raise _TuChoi(_("Address outside the VIMDA portal: {0}").format(url))
+		raise TuChoiVimda(_("Address outside the VIMDA portal: {0}").format(url))
 	return day_du
 
 
@@ -96,13 +96,13 @@ def _doc_than(phan_hoi) -> bytes:
 	qua_lon = _("File from VIMDA is larger than {0} MB").format(TOI_DA_TEP // (1024 * 1024))
 	khai = phan_hoi.headers.get("content-length", "")
 	if khai.isdigit() and int(khai) > TOI_DA_TEP:
-		raise _TuChoi(qua_lon)
+		raise TuChoiVimda(qua_lon)
 	han = time.monotonic() + TOI_DA_THOI_GIAN_TAI
 	than = bytearray()
 	for khuc in phan_hoi.iter_content(KHUC):
 		than += khuc
 		if len(than) > TOI_DA_TEP:
-			raise _TuChoi(qua_lon)
+			raise TuChoiVimda(qua_lon)
 		if time.monotonic() > han:
 			raise LoiVimda(_("VIMDA download took longer than {0} seconds").format(TOI_DA_THOI_GIAN_TAI))
 	return bytes(than)
@@ -116,10 +116,12 @@ class PhienVimda:
 	_moc_trong_tien_trinh: float | None = None
 
 	def __enter__(self):
-		self._khoa = filelock(TEN_KHOA, is_global=False, timeout=CHO_KHOA)
+		# Cùng tệp khoá với `frappe.utils.synchronization.filelock`. Không dùng hàm đó vì nó ghi một
+		# Error Log mỗi lần không lấy được khoá, mà lượt sau bỏ qua khi lượt trước còn chạy là thường.
+		self._khoa = FileLock(Path(get_site_path("locks", f"{TEN_KHOA}.lock")).absolute(), timeout=CHO_KHOA)
 		try:
 			self._khoa.__enter__()
-		except LockTimeoutError as e:
+		except Timeout as e:
 			raise DangTraVimda(_("Another VIMDA lookup is running. Try again later.")) from e
 		try:
 			phien = requests.Session()
@@ -168,7 +170,7 @@ class PhienVimda:
 		for lan in range(SO_LAN_THU):
 			try:
 				return self._mot_lan(url, tham_so, doc, CHO_DAU * 2 ** (lan - 1) if lan else 0)
-			except _TuChoi:
+			except TuChoiVimda:
 				raise
 			except (OSError, LoiVimda) as e:  # lỗi của requests là con của OSError
 				loi = e

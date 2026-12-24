@@ -964,6 +964,8 @@ scheduler_events = {
 		"0 * * * *": [
 			"miyano_erp.supply_notification.reminders.run_hourly",
 		],
+		# TBYT: tra VIMDA cho mặt hàng mới, khi TBYT Settings bật; lượt tự dừng lúc 17:30.
+		"0 8-17 * * 1-5": ["miyano_erp.tbyt.tac_vu_vimda.tra_hang_moi"],
 		# Hợp đồng: đúng lịch của các Server Script gốc (giờ máy chủ).
 		"30 1 * * *": ["miyano_erp.contract_management.tai_chinh.tinh_lai_hang_dem"],
 		"0 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_het_han"],

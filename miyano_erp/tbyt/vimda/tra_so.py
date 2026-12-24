@@ -4,6 +4,7 @@
 
 import re
 
+import frappe
 from frappe import _
 
 from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, so_de_so_sanh
@@ -15,7 +16,7 @@ TRANG_KET_QUA = f"{CONG}/web/guest/van-ban-cong-bo"
 TRANG_THU_HOI = f"{CONG}/web/guest/van-ban-thu-hoi"
 CONG_KET_QUA = "vanbancongbo_WAR_trangthietbiyteportlet"
 CONG_THU_HOI = "vanbanthuhoi_WAR_trangthietbiyteportlet"
-MOI_TRANG = 200
+MOI_TRANG = 75  # mức lớn nhất cổng cho chọn
 TOI_DA_TRANG = 10
 # Số trọn vẹn với hậu tố đã biết. Ô tìm khớp một phần chuỗi và trang Thu hồi không có cột số,
 # nên chỉ số dạng này mới đủ riêng để kết luận thu hồi từ việc tra bằng số; số khác chỉ để nghi.
@@ -72,8 +73,11 @@ def _khong_co_trong_ket_qua(phien, so, can_tim, ten, doanh_nghiep) -> HoSo:
 		return HoSo(so=so, tim_thay=True, bi_thu_hoi=True, ma_ho_so=next(iter(thu_hoi)))
 	goi_y = []
 	if ten or doanh_nghiep:
-		html = _trang_ket_qua(phien, ten=ten, doanh_nghiep=doanh_nghiep)
-		goi_y = doc_trang.doc_danh_sach(html)
+		try:
+			html = _trang_ket_qua(phien, ten=ten, doanh_nghiep=doanh_nghiep)
+			goi_y = doc_trang.doc_danh_sach(html)
+		except LoiVimda:  # đã biết chắc không có số; gợi ý chỉ là phần thêm
+			frappe.log_error(title=f"TBYT: không lấy được gợi ý VIMDA cho {so}"[:140])
 	return HoSo(so=so, tim_thay=False, goi_y=goi_y, nghi_thu_hoi=bool(thu_hoi))
 
 

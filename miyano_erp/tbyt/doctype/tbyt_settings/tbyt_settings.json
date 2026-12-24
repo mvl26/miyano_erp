@@ -11,7 +11,9 @@
   "nguoi_duyet",
   "section_break_email",
   "bat_email",
-  "nguoi_nhan_mac_dinh"
+  "nguoi_nhan_mac_dinh",
+  "section_break_vimda",
+  "bat_tra_vimda"
  ],
  "fields": [
   {
@@ -56,12 +58,24 @@
    "fieldtype": "Link",
    "label": "Default Recipient",
    "options": "User"
+  },
+  {
+   "fieldname": "section_break_vimda",
+   "fieldtype": "Section Break",
+   "label": "VIMDA Lookup"
+  },
+  {
+   "default": "0",
+   "description": "Looks up new medical devices on the VIMDA portal every hour, from 08:00 to 17:30 on working days.",
+   "fieldname": "bat_tra_vimda",
+   "fieldtype": "Check",
+   "label": "Look Up VIMDA Automatically"
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-24 11:00:00.000000",
+ "modified": "2026-12-25 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Settings",

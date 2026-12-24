@@ -95,7 +95,7 @@ def xu_ly_tra_lai(item_code: str, ket_qua: str, *, thay_doi: bool, con_trong_phu
 
 	trang_thai_so = _trang_thai_mat_hieu_luc(dong)
 	if trang_thai_so:
-		_ghi_so_mat_hieu_luc(so, trang_thai_so)
+		_ghi_so_mat_hieu_luc(so, trang_thai_so, TAC_VU_TRA_LAI)
 		return "T09"
 	tu = (TT_DU_DIEU_KIEN,)
 	if not con_trong_phu_luc:
@@ -113,6 +113,14 @@ def xu_ly_tra_lai(item_code: str, ket_qua: str, *, thay_doi: bool, con_trong_phu
 		)
 		return "T11"
 	return None
+
+
+def ghi_so_mat_hieu_luc(so: str, *, bi_thu_hoi: bool, tac_vu: str) -> None:
+	"""Cổng cho thấy bản ghi số `so` không còn dùng được: ghi vào bản ghi, tạm ngưng mọi mặt hàng dùng nó.
+
+	Phải khoá số (`khoa_so_cua`) trước khi gọi.
+	"""
+	_ghi_so_mat_hieu_luc(so, AUTH_STATUS_REVOKED if bi_thu_hoi else AUTH_STATUS_EXPIRED, tac_vu)
 
 
 def con_hieu_luc_tren_vimda(trang_thai: str | None) -> bool:
@@ -133,19 +141,19 @@ def _trang_thai_mat_hieu_luc(ket_qua: dict) -> str | None:
 	return AUTH_STATUS_EXPIRED if khac or ket_qua.ket_luan == KL_HET_HIEU_LUC else None
 
 
-def _ghi_so_mat_hieu_luc(so: str, trang_thai: str) -> None:
+def _ghi_so_mat_hieu_luc(so: str, trang_thai: str, tac_vu: str) -> None:
 	"""Đổi trạng thái bản ghi số, tạm ngưng mọi mặt hàng dùng nó, kể cả khi bản ghi cũ không lưu được."""
 	doc = frappe.get_doc(SO_LUU_HANH, so)
 	if doc.trang_thai == AUTH_STATUS_REVOKED:
 		trang_thai = AUTH_STATUS_REVOKED  # đã thu hồi thì không hạ thành Hết hiệu lực
 	if doc.trang_thai != trang_thai:
 		doc.trang_thai = trang_thai
-		doc.flags.tbyt_tac_vu = TAC_VU_TRA_LAI
+		doc.flags.tbyt_tac_vu = tac_vu
 		if not lam_rieng(f"TBYT: không lưu được số lưu hành {so}", _luu, doc):
 			# Bản ghi nhập trước khi có kiểm định dạng: ghi thẳng, việc chặn mua bán không chờ sửa dữ liệu.
 			frappe.db.set_value(SO_LUU_HANH, so, "trang_thai", trang_thai)
 	# Còn việc khi bản ghi không lưu qua form được, hoặc số đã mất hiệu lực từ trước.
-	tam_ngung_theo_so(so, trang_thai, TAC_VU_TRA_LAI)
+	tam_ngung_theo_so(so, trang_thai, tac_vu)
 
 
 def _luu(doc) -> None:

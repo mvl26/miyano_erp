@@ -5,6 +5,7 @@
 import json
 from pathlib import Path
 
+import frappe
 from bs4 import BeautifulSoup
 from frappe.tests.utils import FrappeTestCase
 
@@ -252,6 +253,22 @@ class TestTraSo(FrappeTestCase):
 		self.assertIn(("goi_y", ("Bơm tiêm điện", "AN SINH")), phien.goi)
 		self.assertEqual([d.so for d in ho_so.goi_y], ["2602598ĐKLH/HTTB-ĐKKD"])
 		self.assertEqual((ho_so.ma_ho_so, ho_so.trang_thai, ho_so.url), ("", "", ""))
+
+	def test_goi_y_loi_khong_hong_ca_luot(self):
+		class HongGoiY(PhienGia):
+			def lay_trang(self, url, tham_so=None, *, kiem=None):
+				html = super().lay_trang(url, tham_so, kiem=kiem)
+				if self.goi[-1][0] == "goi_y":
+					raise LoiVimda("hỏng")
+				return html
+
+		so_loi = frappe.db.count("Error Log")
+		ho_so = tra_so.tra(HongGoiY(), "12345NK/BYT-TB-CT", ten="Bơm tiêm điện")
+		self.assertEqual((ho_so.tim_thay, ho_so.goi_y), (False, []))
+		self.assertEqual(frappe.db.count("Error Log"), so_loi + 1)
+
+	def test_so_dong_moi_trang_trong_muc_cong_cho_chon(self):
+		self.assertLessEqual(tra_so.MOI_TRANG, 75)
 
 	def test_so_dang_cu_khong_ket_luan_thu_hoi(self):
 		"""Ô keyword khớp một phần: dòng thu hồi của số cũ chỉ đủ để nghi, không để kết luận."""

@@ -17,7 +17,7 @@ import frappe
 from frappe.utils import get_datetime, today
 
 CAI_DAT = "TBYT Settings"
-TRUONG_DON = ("ngay_chay", "da_kich_hoat", "nguoi_nhan_mac_dinh", "bat_email")
+TRUONG_DON = ("ngay_chay", "da_kich_hoat", "nguoi_nhan_mac_dinh", "bat_email", "bat_tra_vimda")
 
 
 @contextmanager

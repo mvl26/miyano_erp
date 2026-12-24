@@ -22904,3 +22904,6 @@ VIMDA returned too many results for {0},VIMDA trả quá nhiều kết quả cho
 Another VIMDA lookup is running. Try again later.,Đang có lượt tra VIMDA khác. Hãy thử lại sau.
 VIMDA download took longer than {0} seconds,Tải từ VIMDA quá {0} giây
 Expired mandatory documents,Chứng từ bắt buộc đã hết hạn
+VIMDA Lookup,Tra VIMDA,TBYT Settings
+Look Up VIMDA Automatically,Tự động tra VIMDA,TBYT Settings
+"Looks up new medical devices on the VIMDA portal every hour, from 08:00 to 17:30 on working days.","Mỗi giờ tra các thiết bị y tế mới trên cổng VIMDA, từ 08:00 đến 17:30 ngày làm việc.",TBYT Settings

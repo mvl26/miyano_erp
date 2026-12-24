@@ -559,6 +559,22 @@ class TestGui(NenYeuCau):
 		frappe.get_doc({"doctype": "Email Unsubscribe", "email": EMAIL_NCC, "global_unsubscribe": 1}).insert()
 		self._khong_gui_duoc(self._nhap(self._hang()))
 
+	def test_canh_bao_cho_nguoi_duyet_khong_vao_thu(self):
+		canh_bao = [
+			{"truong": truong, "erp": "", "vimda": f"nội bộ {truong}", "ghi_chu": "x"}
+			for truong in ("Hạn trên giấy", "Nghi thu hồi", "Ghi chú")
+		]
+		for lech, co_bang in ((canh_bao, False), (LECH_MA + canh_bao, True)):
+			ma = self._hang(self.so)
+			self._duyet(ket_qua_dat(ma, KL_MOT_PHAN, truong_lech=json.dumps(lech)), 0, ly_do="x")
+			doc = self._nhap(ma)
+			self._sua(doc, viec_can_lam="Gửi lại số")
+			yeu_cau_ncc.gui(doc.name)
+			noi_dung = self._noi_dung_thu(doc)
+			self.assertNotIn("nội bộ", noi_dung)
+			self.assertEqual("9-ITV05F180/60" in noi_dung, co_bang)
+			self.assertEqual("VIMDA</th>" in noi_dung, co_bang)
+
 	def test_noi_dung_thu(self):
 		ma = self._hang(self.so, item_name="Ống <script>x</script> thông")
 		ket_qua = ket_qua_dat(ma, KL_MOT_PHAN, truong_lech=json.dumps(LECH_MA), url="javascript:alert(1)")
