@@ -3,15 +3,18 @@
 """Email tổng hợp 08:00 cho người duyệt và người quản lý sản phẩm (FR-19). Thư kiểm qua Email Queue."""
 
 import email
+import re
 from email.header import decode_header, make_header
-from unittest.mock import patch
+from html import unescape
+from unittest.mock import call, patch
+from urllib.parse import parse_qs, urlsplit
 
 import frappe
 from frappe.utils import getdate
 
 from miyano_erp import hooks
 from miyano_erp.tbyt import thu_hang_ngay
-from miyano_erp.tbyt.constants import YC_DA_GUI, YC_DA_PHAN_HOI
+from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, YC_DA_GUI, YC_DA_PHAN_HOI
 from miyano_erp.tbyt.tests.test_doi_chieu import NGUOI_DUYET, ket_qua_dat, tao_mat_hang
 from miyano_erp.tbyt.tests.test_yeu_cau_ncc import NenYeuCau
 from miyano_erp.tbyt.tests.tien_ich import bat_kiem_soat, dat_nguoi_duyet, tao_nguoi, tat_kiem_soat, vao_ngay
@@ -77,6 +80,17 @@ class NenThuHangNgay(NenYeuCau):
 			cac_thu.append((nguoi, str(make_header(decode_header(goc["Subject"]))), html))
 		return sorted(cac_thu)
 
+	def _so_cua(self, ma):
+		return frappe.db.get_value("Item", ma, "so_luu_hanh")
+
+	def _dong_bang(self, html, chu):
+		"""Các ô của dòng bảng có ô đúng bằng `chu`."""
+		for dong in re.findall(r"<tr>(.*?)</tr>", html, re.S):
+			cac_o = re.findall(r"<td[^>]*>(.*?)</td>", dong, re.S)
+			if chu in cac_o:
+				return cac_o
+		self.fail(f"Không có dòng {chu}")
+
 	def _error_log(self):
 		"""Error Log do bài test này tạo ra."""
 		return [
@@ -108,6 +122,30 @@ class TestNguoiDuyet(NenThuHangNgay):
 		self.assertIn("2 việc, 1 quá hạn", tieu_de)
 		self.assertIn("Kết quả tra: 1", html)
 		self.assertLess(html.index(cu), html.index(moi))
+
+	def test_qua_han_cho_lau_nhat_len_truoc(self):
+		"""Kết quả tra đứng trước trong hàng chờ, nhưng Phân loại chờ lâu hơn thì lên trước."""
+		tra = tao_mat_hang(self.so)
+		frappe.db.set_value("TBYT VIMDA Check", ket_qua_dat(tra), "thoi_diem", "2026-12-17 09:00:00")
+		phan_loai = self._chua_phan_loai("2026-12-14")
+		((_, tieu_de, html),) = self._chay("2026-12-23")
+		self.assertIn("2 việc, 2 quá hạn", tieu_de)
+		self.assertLess(html.index(phan_loai), html.index(tra))
+
+	def test_so_luu_hanh_trong_bang(self):
+		tra = tao_mat_hang(self.so)
+		ket_qua_dat(tra)
+		chua_co = self._chua_phan_loai()
+		dang_ky = self._chua_phan_loai(so_luu_hanh=self._tao_so("CHO", trang_thai=AUTH_STATUS_PENDING))
+		frappe.db.set_value(
+			"TBYT Marketing Authorization", self._so_cua(dang_ky), "so_luu_hanh", "Chưa được cấp"
+		)
+		((_, _td, html),) = self._chay("2026-12-23")
+		so = frappe.db.get_value("TBYT Marketing Authorization", self.so, "so_luu_hanh")
+		self.assertIn("Số lưu hành", html)
+		self.assertIn(so, self._dong_bang(html, tra))
+		for ma in (chua_co, dang_ky):
+			self.assertIn("—", self._dong_bang(html, ma))
 
 	def test_qua_han_tinh_tu_ngay_chay(self):
 		"""Mặt hàng cũ vào hàng chờ từ ngày tạo: đồng hồ của thư chỉ chạy từ Ngày chạy."""
@@ -210,10 +248,47 @@ class TestNguoiDuyet(NenThuHangNgay):
 		self.assertEqual(len(self._error_log()), 1)
 		self.assertEqual([t[0] for t in self._chay("2026-12-23")], [NGUOI_DUYET])
 
-	def test_deadlock_nem_tiep(self):
+	def _hong_vi_deadlock(self, so_lan, nguoi=DUYET_2):
+		"""`sendmail` gặp deadlock `so_lan` lần đầu khi gửi cho `nguoi`.
+
+		Rollback của job gốc chỉ được lùi về trước lần chạy, nếu không dữ liệu của bài test cũng mất.
+		"""
+		gui_that, rollback_that = frappe.sendmail, frappe.db.rollback
+		con_lai = [so_lan]
+		frappe.db.savepoint("truoc_khi_chay")
+
+		def sendmail(**doi_so):
+			if doi_so["recipients"] == [nguoi] and con_lai[0]:
+				con_lai[0] -= 1
+				raise frappe.QueryDeadlockError
+			return gui_that(**doi_so)
+
+		def rollback(*, save_point=None, **doi_so):
+			rollback_that(save_point=save_point or "truoc_khi_chay", **doi_so)
+
+		self.enterContext(patch.object(frappe, "sendmail", sendmail))
+		return self.enterContext(patch.object(frappe.db, "rollback", side_effect=rollback))
+
+	def test_deadlock_chay_lai_ca_luot(self):
+		"""Thư của người đầu mất theo rollback rồi được gửi lại: mỗi người đúng một thư."""
 		self._chua_phan_loai()
-		with patch.object(frappe, "sendmail", side_effect=frappe.QueryDeadlockError):
-			self.assertRaises(frappe.QueryDeadlockError, self._chay, "2026-12-23")
+		dat_nguoi_duyet(NGUOI_DUYET, DUYET_2)
+		rollback = self._hong_vi_deadlock(2)
+		self.assertEqual([t[0] for t in self._chay("2026-12-23")], sorted([NGUOI_DUYET, DUYET_2]))
+		self.assertEqual(rollback.call_args_list, [call(), call()])
+
+	def test_deadlock_khong_gui_lai_thu_da_commit(self):
+		self._chua_phan_loai()
+		dat_nguoi_duyet(NGUOI_DUYET)
+		self.assertEqual(len(self._chay("2026-12-23")), 1)
+		dat_nguoi_duyet(NGUOI_DUYET, DUYET_2)
+		self._hong_vi_deadlock(1)
+		self.assertEqual([t[0] for t in self._chay("2026-12-23")], [DUYET_2])
+
+	def test_deadlock_mai_thi_nem(self):
+		self._chua_phan_loai()
+		self._hong_vi_deadlock(99, NGUOI_DUYET)
+		self.assertRaises(frappe.QueryDeadlockError, self._chay, "2026-12-23")
 
 	def test_hang_cho_hong_van_nhac_yeu_cau(self):
 		self._yeu_cau("2026-12-21", nguoi_phu_trach=PHU_TRACH)
@@ -230,6 +305,22 @@ class TestNguoiDuyet(NenThuHangNgay):
 		self.assertIn(NGUOI_DUYET, loi.error)
 		self.assertNotIn(DUYET_2, loi.error)
 
+	def test_nguoi_duyet_khong_co_email(self):
+		self._chua_phan_loai()
+		dat_nguoi_duyet(NGUOI_DUYET, DUYET_2)
+		frappe.db.set_value("User", NGUOI_DUYET, "email", "")
+		self.assertEqual([t[0] for t in self._chay("2026-12-23")], [DUYET_2])
+		(loi,) = self._error_log()
+		self.assertIn(NGUOI_DUYET, loi.error)
+
+	def test_administrator_trong_danh_sach(self):
+		"""Được giao duyệt thì nhận thư như người khác, ở địa chỉ của tài khoản."""
+		self._chua_phan_loai()
+		frappe.db.set_value("User", "Administrator", "email", "tbyt-thn-admin@example.com")
+		dat_nguoi_duyet("Administrator")
+		self.assertEqual([t[0] for t in self._chay("2026-12-23")], ["tbyt-thn-admin@example.com"])
+		self.assertEqual(self._error_log(), [])
+
 
 class TestNhacYeuCau(NenThuHangNgay):
 	def test_nhac_yeu_cau_qua_han(self):
@@ -244,6 +335,26 @@ class TestNhacYeuCau(NenThuHangNgay):
 		self.assertIn(
 			frappe.utils.escape_html(frappe.db.get_value("Supplier", self.ncc, "supplier_name")), html
 		)
+
+	def test_so_luu_hanh_va_nhom_hang(self):
+		co_so, chua_co = self._yeu_cau(), self._yeu_cau()
+		ma = frappe.db.get_value(YC, chua_co, "mat_hang")
+		frappe.db.set_value("Item", ma, "so_luu_hanh", None)
+		((_, _td, html),) = self._chay("2026-12-29")
+		so = frappe.db.get_value("TBYT Marketing Authorization", self.so, "so_luu_hanh")
+		self.assertIn(so, self._dong_bang(html, co_so))
+		self.assertIn("_Test Nhom Thuong", self._dong_bang(html, co_so))
+		self.assertIn("—", self._dong_bang(html, chua_co))
+
+	def test_bi_cat_thi_link_loc_san(self):
+		self._yeu_cau()
+		self._yeu_cau()
+		with patch.object(thu_hang_ngay, "SO_DONG_TOI_DA", 1):
+			((_, _td, html),) = self._chay("2026-12-29")
+		self.assertIn("Còn 1 dòng nữa", html)
+		(link,) = re.findall(r'href="([^"]*tbyt-supplier-request[^"]*)"', html)
+		loc = parse_qs(urlsplit(unescape(link)).query)
+		self.assertEqual(loc, {"trang_thai": [YC_DA_GUI], "han_phan_hoi": ['["<", "2026-12-29"]']})
 
 	def test_chi_yeu_cau_dang_cho_ncc(self):
 		self._yeu_cau("2026-12-21", trang_thai=YC_DA_PHAN_HOI)

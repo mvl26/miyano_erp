@@ -6,7 +6,9 @@ Cả lượt nằm trong một giao dịch, do scheduler commit: thư và dấu 
 mất, nên chạy lại trong ngày chỉ gửi bù phần chưa gửi được.
 """
 
+import json
 from datetime import date
+from urllib.parse import urlencode
 
 import frappe
 from frappe import _
@@ -26,9 +28,11 @@ from miyano_erp.tbyt.page.hang_cho_duyet_tbyt.hang_cho_duyet_tbyt import (
 	hang_cho,
 )
 from miyano_erp.tbyt.trang_thai import lam_rieng
-from miyano_erp.tbyt.yeu_cau_ncc import NGON_NGU_THU, YEU_CAU
+from miyano_erp.tbyt.yeu_cau_ncc import NGON_NGU_THU, SO_LUU_HANH, YEU_CAU
 
 SO_DONG_TOI_DA = 50
+SO_LAN_CHAY = 3
+TRONG = "—"
 # `parent` của các dòng DefaultValue ghi ngày gửi gần nhất, mỗi người nhận mỗi loại thư một dòng.
 DA_GUI = "tbyt_thu_hang_ngay"
 # Mặt hàng nhập bằng script do các tài khoản này tạo: không phải người để nhắc việc.
@@ -36,7 +40,22 @@ TAI_KHOAN_HE_THONG = ("Administrator", "Guest")
 
 
 def gui_hang_ngay(ngay=None) -> None:
-	"""Gọi từ scheduler. Thoát êm khi site chưa migrate, chưa bật email, hoặc không phải ngày làm việc."""
+	"""Chỉ gọi từ scheduler: gặp deadlock thì rollback cả giao dịch rồi chạy lại từ đầu.
+
+	Scheduler không tự chạy lại job hỏng. Thư chưa commit mất theo rollback, thư đã commit còn dấu đã
+	gửi, nên chạy lại không gửi trùng.
+	"""
+	for lan in range(1, SO_LAN_CHAY + 1):
+		try:
+			return _chay(ngay)
+		except frappe.QueryDeadlockError:
+			if lan == SO_LAN_CHAY:
+				raise
+			frappe.db.rollback()
+
+
+def _chay(ngay) -> None:
+	"""Thoát êm khi site chưa migrate, chưa bật email, hoặc không phải ngày làm việc."""
 	if not _san_sang():
 		return
 	ngay, nghi = getdate(ngay or today()), ngay_nghi()
@@ -78,7 +97,7 @@ def _gui_nguoi_duyet(ngay: date, ngay_chay: date | None, nghi: set[date]) -> Non
 
 
 def _tinh_qua_han(viec: list[dict], ngay: date, ngay_chay: date | None, nghi: set[date]) -> list[dict]:
-	"""Tính lại `so_ngay_cho`, `qua_han` từ Ngày chạy trở đi, rồi đưa việc quá hạn lên đầu.
+	"""Tính lại `so_ngay_cho`, `qua_han` từ Ngày chạy trở đi, rồi đưa việc quá hạn lên đầu, chờ lâu nhất trước.
 
 	Mặt hàng có từ trước vào hàng chờ từ ngày tạo mã: tính như trang hàng chờ thì ngay ngày đầu cả
 	nghìn dòng quá hạn. Chưa có Ngày chạy, hoặc chưa tới, thì chưa việc nào quá hạn.
@@ -90,7 +109,8 @@ def _tinh_qua_han(viec: list[dict], ngay: date, ngay_chay: date | None, nghi: se
 		if tu not in da_dem:
 			da_dem[tu] = so_ngay_lam_viec(tu, ngay, nghi)
 		ket_qua.append({**dong, "so_ngay_cho": da_dem[tu], "qua_han": da_dem[tu] > HAN_NGAY_LAM_VIEC})
-	return sorted(ket_qua, key=lambda d: not d["qua_han"])
+	# Bằng nhau, và việc chưa quá hạn, thì giữ thứ tự của hàng chờ.
+	return sorted(ket_qua, key=lambda d: (not d["qua_han"], -d["so_ngay_cho"] if d["qua_han"] else 0))
 
 
 def _thu_nguoi_duyet(viec: list[dict], ngay: date, ngay_chay: date | None) -> tuple[str, str]:
@@ -102,6 +122,8 @@ def _thu_nguoi_duyet(viec: list[dict], ngay: date, ngay_chay: date | None) -> tu
 		PHAN_LOAI: _("Classify", lang=lang),
 	}
 	qua_han = sum(d["qua_han"] for d in viec)
+	trong_bang = viec[:SO_DONG_TOI_DA]
+	so = _so_luu_hanh([d["item_code"] for d in trong_bang])
 	tieu_de = _("[SLH-TBYT] Approval queue on {0}: {1} tasks, {2} overdue", lang=lang).format(
 		_ngay(ngay), len(viec), qua_han
 	)
@@ -132,6 +154,7 @@ def _thu_nguoi_duyet(viec: list[dict], ngay: date, ngay_chay: date | None) -> tu
 				_("Item Code", lang=lang),
 				_("Item Name", lang=lang),
 				_("Item Group", lang=lang),
+				_("Marketing Authorization Number", lang=lang),
 				_("Supplier", lang=lang),
 				_("In Queue Since", lang=lang),
 				_("Working Days Waiting", lang=lang),
@@ -143,11 +166,12 @@ def _thu_nguoi_duyet(viec: list[dict], ngay: date, ngay_chay: date | None) -> tu
 					d["item_code"],
 					d["item_name"],
 					d["item_group"],
+					so.get(d["item_code"], TRONG),
 					d["ten_ncc"] or d["supplier"],
 					_ngay(d["ngay_vao"]),
 					d["so_ngay_cho"],
 				]
-				for d in viec[:SO_DONG_TOI_DA]
+				for d in trong_bang
 			],
 			len(viec),
 		),
@@ -204,6 +228,7 @@ def _yeu_cau_qua_han(ngay: date) -> list[dict]:
 			yc.ngay_gui,
 			yc.han_phan_hoi,
 			item.item_name,
+			item.item_group,
 			item.owner.as_("nguoi_tao"),
 			ncc.supplier_name,
 		)
@@ -218,6 +243,12 @@ def _thu_nhac(yeu_cau: list[dict], ngay: date) -> tuple[str, str]:
 	tieu_de = _("[SLH-TBYT] Supplier requests past the reply due date on {0}: {1}", lang=lang).format(
 		_ngay(ngay), len(yeu_cau)
 	)
+	trong_bang = yeu_cau[:SO_DONG_TOI_DA]
+	so = _so_luu_hanh([yc.mat_hang for yc in trong_bang])
+	link = get_url_to_list(YEU_CAU)
+	if len(yeu_cau) > len(trong_bang):
+		loc = {"trang_thai": YC_DA_GUI, "han_phan_hoi": json.dumps(["<", str(ngay)])}
+		link += f"?{urlencode(loc)}"
 	noi_dung = [
 		_doan(_("The suppliers have not replied to these requests by the due date.", lang=lang)),
 		_bang(
@@ -225,6 +256,8 @@ def _thu_nhac(yeu_cau: list[dict], ngay: date) -> tuple[str, str]:
 				_("TBYT Supplier Request", lang=lang),
 				_("Item Code", lang=lang),
 				_("Item Name", lang=lang),
+				_("Item Group", lang=lang),
+				_("Marketing Authorization Number", lang=lang),
 				_("Supplier", lang=lang),
 				_("Sent On", lang=lang, context="TBYT Supplier Request"),
 				_("Reply Due Date", lang=lang, context="TBYT Supplier Request"),
@@ -234,15 +267,17 @@ def _thu_nhac(yeu_cau: list[dict], ngay: date) -> tuple[str, str]:
 					yc.name,
 					yc.mat_hang,
 					yc.item_name,
+					yc.item_group,
+					so.get(yc.mat_hang, TRONG),
 					yc.supplier_name or yc.supplier,
 					_ngay(yc.ngay_gui),
 					_ngay(yc.han_phan_hoi),
 				]
-				for yc in yeu_cau[:SO_DONG_TOI_DA]
+				for yc in trong_bang
 			],
 			len(yeu_cau),
 		),
-		_link(get_url_to_list(YEU_CAU), _("Open the supplier requests", lang=lang)),
+		_link(link, _("Open the supplier requests", lang=lang)),
 	]
 	return tieu_de, "".join(noi_dung)
 
@@ -271,6 +306,19 @@ def _ghi_bo_qua(tieu_de: str, cac_dong: list[str]) -> None:
 
 
 # --- Dựng thư ---
+
+
+def _so_luu_hanh(cac_ma: list[str]) -> dict[str, str]:
+	"""Số lưu hành theo mã mặt hàng. Bản ghi chưa được cấp số thì coi là chưa có, như `co_so`."""
+	item, so = frappe.qb.DocType("Item"), frappe.qb.DocType(SO_LUU_HANH)
+	dong = (
+		frappe.qb.from_(item)
+		.join(so)
+		.on(so.name == item.so_luu_hanh)
+		.select(item.name, so.so_luu_hanh)
+		.where(item.name.isin(cac_ma))
+	).run()
+	return {ma: chu for ma, chu in dong if any(ky_tu.isdigit() for ky_tu in chu or "")}
 
 
 def _bang(cot: list[str], dong: list[list], tong: int) -> str:
