@@ -23,6 +23,7 @@ from miyano_erp.tbyt.constants import (
 from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
 	make_authorization,
 )
+from miyano_erp.tbyt.doi_chieu import ghi_ket_qua_tra
 from miyano_erp.tbyt.duyet import mo_lai_phan_loai, phan_loai
 from miyano_erp.tbyt.ngay_lam_viec import cong_ngay_lam_viec, la_ngay_lam_viec, so_ngay_lam_viec
 from miyano_erp.tbyt.page.hang_cho_duyet_tbyt.hang_cho_duyet_tbyt import (
@@ -137,18 +138,8 @@ class TestHangCho(FrappeTestCase):
 	def _cho_duyet(self, ket_luan=KL_KHOP, **truong):
 		"""Mặt hàng có kết quả đối chiếu chưa ai quyết."""
 		ma = self._tao("Có", so_luu_hanh=self.so, tbyt_nhom=NHOM_THUONG)
-		ket_qua = frappe.get_doc(
-			{
-				"doctype": "TBYT VIMDA Check",
-				"mat_hang": ma,
-				"so_luu_hanh": self.so,
-				"thoi_diem": frappe.utils.now(),
-				"ket_luan": ket_luan,
-				"trang_thai_vimda": "Còn hiệu lực",
-				**truong,
-			}
-		).insert(ignore_permissions=True)
-		return ma, ket_qua.name
+		truong = {"trang_thai_vimda": "Còn hiệu lực", **truong}
+		return ma, ghi_ket_qua_tra(ma, ket_luan, so_luu_hanh=self.so, **truong)
 
 	def _can_xem_lai(self):
 		ma = self._tao("Có", so_luu_hanh=self.so)
@@ -304,9 +295,21 @@ class TestHangCho(FrappeTestCase):
 
 	def test_chi_tiet_so_do_minh_nhap(self):
 		ma, _ket_qua = self._cho_duyet()
-		frappe.db.set_value("TBYT Marketing Authorization", self.so, "owner", NGUOI_DUYET)
 		with self.set_user(NGUOI_DUYET):
-			self.assertTrue(lay_chi_tiet(ma)["tu_nhap_so"])
+			self.assertFalse(lay_chi_tiet(ma)["tu_nhap_so"])
+		for truong in ("owner", "nguoi_nhap_so"):
+			frappe.db.set_value(
+				"TBYT Marketing Authorization",
+				self.so,
+				{"owner": "Administrator", "nguoi_nhap_so": "Administrator", truong: NGUOI_DUYET},
+			)
+			with self.set_user(NGUOI_DUYET):
+				self.assertTrue(lay_chi_tiet(ma)["tu_nhap_so"], truong)
+
+	def test_chi_tiet_chu_trang_thai_viet_khac_hoa_thuong(self):
+		ma, _ket_qua = self._cho_duyet(trang_thai_vimda="CÒN  hiệu lực")
+		with self.set_user(NGUOI_DUYET):
+			self.assertTrue(lay_chi_tiet(ma)["ket_qua"]["dong_y_duoc"])
 
 	def test_chi_tiet_du_lieu_hong_va_toi_da_20_dong_lich_su(self):
 		ma, _ket_qua = self._cho_duyet(truong_lech="không phải JSON", dong_phu_luc="[1]")

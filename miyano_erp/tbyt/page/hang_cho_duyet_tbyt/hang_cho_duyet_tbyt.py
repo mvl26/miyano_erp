@@ -14,13 +14,13 @@ from frappe.utils import cint, cstr, escape_html, getdate, today
 
 from miyano_erp.tbyt.cai_dat import VAI_TRO_DUYET, la_nguoi_duyet
 from miyano_erp.tbyt.constants import (
-	AUTH_STATUS_VALID,
 	CHON_KHONG,
 	KET_LUAN_DUYET_DUOC,
 	TT_CHO_TRA,
 	TT_CHUA_PHAN_LOAI,
 	TT_DU_DIEU_KIEN,
 )
+from miyano_erp.tbyt.doi_chieu import con_hieu_luc_tren_vimda
 from miyano_erp.tbyt.ngay_lam_viec import ngay_nghi, so_ngay_lam_viec
 
 KET_QUA_TRA = "TBYT VIMDA Check"
@@ -126,7 +126,7 @@ def lay_chi_tiet(item_code: str) -> dict:
 			frappe.db.get_value(
 				"TBYT Marketing Authorization",
 				item.so_luu_hanh,
-				["name", "so_luu_hanh", "trang_thai", "phan_loai", "chu_so_huu", "owner"],
+				["name", "so_luu_hanh", "trang_thai", "phan_loai", "chu_so_huu", "owner", "nguoi_nhap_so"],
 				as_dict=True,
 			)
 			or {}
@@ -138,7 +138,7 @@ def lay_chi_tiet(item_code: str) -> dict:
 		"so": so,
 		"loai_viec": None if item.disabled else _loai_viec(item, dang_cho),
 		"co_the_duyet": la_nguoi_duyet(),
-		"tu_nhap_so": bool(so) and so.owner == frappe.session.user,
+		"tu_nhap_so": bool(so) and frappe.session.user in (so.owner, so.nguoi_nhap_so),
 		"ket_qua": ket_qua,
 		"so_sanh": _so_sanh(item, so, ket_qua) if ket_qua else [],
 		"phan_loai": _ket_luan_phan_loai_gan_nhat(item_code),
@@ -347,7 +347,7 @@ def _ket_qua_gan_nhat(item: dict) -> dict | None:
 	kq.dong_phu_luc = _doc_json(kq.dong_phu_luc, dict)
 	kq.truong_lech = [d for d in _doc_json(kq.truong_lech, list) if isinstance(d, dict)]
 	# Cùng điều kiện với `duyet._dong_y`, để không mời người duyệt bấm một nút chắc chắn bị từ chối.
-	kq.con_dung_duoc = not cint(kq.bi_thu_hoi) and kq.trang_thai_vimda == AUTH_STATUS_VALID
+	kq.con_dung_duoc = not cint(kq.bi_thu_hoi) and con_hieu_luc_tren_vimda(kq.trang_thai_vimda)
 	kq.dong_y_duoc = kq.con_dung_duoc and kq.ket_luan in KET_LUAN_DUYET_DUOC
 	return kq
 
