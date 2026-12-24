@@ -7,6 +7,7 @@
  "engine": "InnoDB",
  "field_order": [
   "tep",
+  "ma_bam",
   "section_break_dong",
   "dong"
  ],
@@ -18,6 +19,14 @@
    "in_list_view": 1,
    "label": "File",
    "reqd": 1
+  },
+  {
+   "description": "SHA-256 of the file whose rows were read.",
+   "fieldname": "ma_bam",
+   "fieldtype": "Data",
+   "label": "File Checksum",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "section_break_dong",
@@ -34,7 +43,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-24 14:00:00.000000",
+ "modified": "2026-12-24 18:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Decision Import",

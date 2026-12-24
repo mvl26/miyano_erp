@@ -22869,8 +22869,19 @@ Rows are read from the file and cannot be changed by hand.,"Các dòng được 
 The file has already been read. Create a new import for another file.,Tệp đã được đọc. Hãy tạo bản nhập mới cho tệp khác.
 Check File,Kiểm tra tệp
 Import Decisions,Nhập quyết định
-Import the decisions in this file? The control status of the items changes immediately.,Nhập các quyết định trong tệp này? Trạng thái kiểm soát của các mặt hàng đổi ngay.
 Check result. Nothing was imported.,Kết quả kiểm tra. Chưa nhập gì.
 Import finished.,Đã nhập xong.
 Valid: {0}. Skipped: {1}. Errors: {2}.,Hợp lệ: {0}. Bỏ qua: {1}. Lỗi: {2}.
 Skipped,Bỏ qua
+File Checksum,Mã băm của tệp,TBYT Decision Import
+SHA-256 of the file whose rows were read.,SHA-256 của tệp đã đọc các dòng.,TBYT Decision Import
+Several sheets have the decision columns: {0}. Keep only one.,Nhiều trang tính có đủ các cột quyết định: {0}. Chỉ giữ một trang.
+The file is not the one that was checked. Check the file again before importing.,Tệp không phải bản đã kiểm tra. Hãy kiểm tra lại tệp trước khi nhập.
+The file has changed since its rows were read. Create a new import for the new file.,Tệp đã thay đổi sau khi đọc các dòng. Hãy tạo bản nhập mới cho tệp mới.
+These cells do not apply to the conclusion and are not recorded: {0},Các ô này không hợp với kết luận nên không được ghi: {0}
+"The conclusion in the file contradicts the item. Control status: {0}. Nothing was changed; if the file is right, reopen the classification first.",Kết luận trong tệp trái với hiện trạng của mặt hàng. Trạng thái kiểm soát: {0}. Không đổi gì; nếu tệp đúng thì mở lại phân loại trước.
+The device group and class in the file were not recorded; add them when approving the VIMDA comparison.,"Nhóm, loại trong tệp không được ghi; hãy bổ sung khi duyệt đối chiếu VIMDA."
+The approval date {0} is before {1}.,Ngày duyệt {0} trước {1}.
+Imported: {0}. Skipped: {1}. Errors: {2}.,Đã nhập: {0}. Bỏ qua: {1}. Lỗi: {2}.
+Import not finished,Chưa nhập hết
+The import stopped before the last row. Check the file again to continue.,Việc nhập dừng trước dòng cuối. Hãy kiểm tra lại tệp để nhập tiếp.

@@ -534,16 +534,33 @@ def _phan_phan_loai(item_code: str) -> dict:
 		"dong": [
 			(
 				_gio(d.thoi_diem),
-				_nguoi(d.nguoi),
+				_nguoi_phan_loai(d),
 				*map(_chu, (d.lua_chon, d.ket_luan, d.nhom, d.loai, d.may_chu)),
 			)
 			for d in _lich_su(
 				"TBYT Classification",
 				item_code,
-				["thoi_diem", "nguoi", "lua_chon", "ket_luan", "nhom", "loai", "may_chu"],
+				[
+					"thoi_diem",
+					"nguoi",
+					"lua_chon",
+					"ket_luan",
+					"nhom",
+					"loai",
+					"may_chu",
+					"nguon",
+					"nguoi_nhap",
+				],
 			)
 		],
 	}
+
+
+def _nguoi_phan_loai(d: dict) -> str:
+	"""Quyết định nhập từ bảng tính: người đọc phải biết tên người duyệt là do tệp ghi."""
+	if not d.nguon:
+		return _nguoi(d.nguoi)
+	return f"{_nguoi(d.nguoi)} (nhập từ bản {d.nguon} bởi {_nguoi(d.nguoi_nhap)})"
 
 
 def _phan_tra(item_code: str) -> dict:

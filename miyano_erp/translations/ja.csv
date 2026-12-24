@@ -29815,8 +29815,19 @@ Rows are read from the file and cannot be changed by hand.,明細はファイル
 The file has already been read. Create a new import for another file.,ファイルは読込済みです。別のファイルには新しい取込を作成してください。
 Check File,ファイルを確認
 Import Decisions,決定を取り込む
-Import the decisions in this file? The control status of the items changes immediately.,このファイルの決定を取り込みますか？品目の管理ステータスはすぐに変わります。
 Check result. Nothing was imported.,確認結果です。まだ何も取り込んでいません。
 Import finished.,取込が完了しました。
 Valid: {0}. Skipped: {1}. Errors: {2}.,有効：{0}件。スキップ：{1}件。エラー：{2}件。
 Skipped,スキップ
+File Checksum,ファイルのハッシュ値,TBYT Decision Import
+SHA-256 of the file whose rows were read.,明細を読み込んだファイルのSHA-256。,TBYT Decision Import
+Several sheets have the decision columns: {0}. Keep only one.,決定の列を含むシートが複数あります：{0}。1つだけ残してください。
+The file is not the one that was checked. Check the file again before importing.,確認したファイルと異なります。取り込む前にもう一度ファイルを確認してください。
+The file has changed since its rows were read. Create a new import for the new file.,明細の読込後にファイルが変更されました。新しいファイルには新しい取込を作成してください。
+These cells do not apply to the conclusion and are not recorded: {0},次の項目は結論に該当しないため登録されません：{0}
+"The conclusion in the file contradicts the item. Control status: {0}. Nothing was changed; if the file is right, reopen the classification first.",ファイルの結論が品目の現状と矛盾しています。管理ステータス：{0}。変更はありません。ファイルが正しい場合は、先に分類を再開してください。
+The device group and class in the file were not recorded; add them when approving the VIMDA comparison.,ファイルの機器グループとクラスは登録されていません。VIMDA照合の承認時に追加してください。
+The approval date {0} is before {1}.,承認日{0}が{1}より前です。
+Imported: {0}. Skipped: {1}. Errors: {2}.,取込済み：{0}件。スキップ：{1}件。エラー：{2}件。
+Import not finished,取込は未完了です
+The import stopped before the last row. Check the file again to continue.,最後の行の前に取込が停止しました。続行するには、もう一度ファイルを確認してください。
