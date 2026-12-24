@@ -65,6 +65,8 @@ doctype_js = {
 		"public/js/einvoice/sales_invoice.js",
 		# Hợp đồng: lọc ô Hợp đồng theo đối tác.
 		"public/js/contract_management/sales_invoice.js",
+		# TBYT: ô mã hàng tìm được cả hàng bị kiểm soát tắt cờ (FR-15 điểm 6).
+		"public/js/tbyt/loc_mat_hang.js",
 	],
 	# Hợp đồng: form Hợp đồng (MST, thời hạn, nút tạo nhanh, gia hạn, tiến độ khung, liên hệ
 	# đối tác) và ô Hợp đồng trên chứng từ mua/bán — trước đây là Client Script trong database.
@@ -74,15 +76,26 @@ doctype_js = {
 		# Mua bán: địa chỉ giao hàng Kho Himedic / Kho Long Biên; đồ dùng văn phòng nhập giá
 		# theo hóa đơn; điền đơn giá theo bảng giá mua; bảng tình trạng nhận hàng.
 		"public/js/miyano_buying_selling/purchase_order.js",
+		# TBYT: trạng thái, cảnh báo trên dòng; lý do không chọn được mặt hàng.
+		"public/js/tbyt/don_hang.js",
 	],
 	"Sales Order": [
 		"public/js/contract_management/sales_order.js",
 		# Mua bán: cột Item Tax Template trong bảng hàng chỉ hiện thuế suất.
 		"public/js/miyano_buying_selling/sales_order.js",
+		# TBYT: như trên Purchase Order.
+		"public/js/tbyt/don_hang.js",
 	],
+	"Quotation": [
+		# TBYT: nhãn trạng thái trên dòng; chọn được mặt hàng chưa duyệt (FR-15 điểm 5).
+		"public/js/tbyt/don_hang.js",
+		"public/js/tbyt/loc_mat_hang.js",
+	],
+	"Supplier Quotation": ["public/js/tbyt/loc_mat_hang.js"],
 	"Purchase Invoice": [
 		"public/js/contract_management/purchase_invoice.js",
 		"public/js/miyano_buying_selling/purchase_invoice.js",
+		"public/js/tbyt/loc_mat_hang.js",
 	],
 	# Mua bán: chế độ đồ dùng văn phòng; trạng thái đơn mua theo NCC trên yêu cầu mua.
 	"Material Request": "public/js/miyano_buying_selling/material_request.js",
@@ -92,6 +105,7 @@ doctype_js = {
 		# Hóa đơn điện tử: phần xem HĐĐT trên phiếu giao.
 		"public/js/einvoice/delivery_note.js",
 		"public/js/contract_management/delivery_note.js",
+		"public/js/tbyt/loc_mat_hang.js",
 	],
 	# Warehouse Operations: nút và hộp thoại quản lý vị trí trên form của ERPNext —
 	# trước đây khai trong erpnext/hooks.py của bản erpnext đã sửa.
@@ -104,6 +118,7 @@ doctype_js = {
 		"public/js/warehouse_operations/purchase_receipt.js",
 		"public/js/contract_management/purchase_receipt.js",
 		"public/js/miyano_buying_selling/purchase_receipt.js",
+		"public/js/tbyt/loc_mat_hang.js",
 	],
 	"Item": [
 		# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
@@ -810,6 +825,8 @@ doc_events = {
 			# TBYT: chặn mặt hàng chưa đủ điều kiện mua (FR-15) — sau các luật có sẵn.
 			"miyano_erp.tbyt.don_hang.kiem_tra_don",
 		],
+		# TBYT: nhật ký cảnh báo khi lưu, khi duyệt (FR-14).
+		"on_update": "miyano_erp.tbyt.don_hang.ghi_nhat_ky",
 		"before_submit": "miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
 		"before_update_after_submit": [
 			"miyano_erp.miyano_buying_selling.don_mua.ghi_nhan_ncc_phan_hoi",
@@ -839,6 +856,8 @@ doc_events = {
 			# TBYT: chặn mặt hàng chưa đủ điều kiện bán (FR-15) — sau các luật có sẵn.
 			"miyano_erp.tbyt.don_hang.kiem_tra_don",
 		],
+		# TBYT: nhật ký cảnh báo khi lưu, khi duyệt (FR-14).
+		"on_update": "miyano_erp.tbyt.don_hang.ghi_nhat_ky",
 		# Mua bán: hủy bằng nút Cancel chuẩn thì trạng thái workflow cũng về "Đã hủy".
 		"on_cancel": "miyano_erp.miyano_buying_selling.chung_tu.dong_bo_workflow_don_ban_khi_huy",
 	},

@@ -13,7 +13,7 @@ from collections.abc import Iterable
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, escape_html, getdate
+from frappe.utils import cint, cstr, date_diff, escape_html, getdate, now_datetime, today
 
 from miyano_erp.miyano_material_code.default_supplier import get_default_supplier
 from miyano_erp.tbyt.cai_dat import CAI_DAT, dang_kiem_soat
@@ -28,10 +28,30 @@ from miyano_erp.tbyt.constants import (
 	TT_CHO_NCC,
 	TT_CHO_TRA,
 	TT_CHUA_PHAN_LOAI,
+	TT_DU_DIEU_KIEN,
+	TT_KHONG_PHAI,
 	TT_TAM_NGUNG,
 )
+from miyano_erp.tbyt.intake import _escape_like
 
 CO_THEO_DON = {"Purchase Order": "mua", "Sales Order": "ban"}
+CAC_DON = (*CO_THEO_DON, "Quotation")
+
+SO_NGAY_CANH_BAO = 30
+TRUONG_CANH_BAO = (
+	"name",
+	"tbyt_trang_thai",
+	"la_thiet_bi_y_te",
+	"so_luu_hanh",
+	"tbyt_ngay_tra",
+	"tbyt_can_duyet_lai",
+	"tbyt_ruo",
+)
+DIEM_LUU_NHAT_KY = "tbyt_nhat_ky_canh_bao"
+
+SO_LY_DO_TOI_DA = 5
+SO_KY_TU_TOI_THIEU = 3
+SO_UNG_VIEN = 100
 
 
 def loc_mat_hang_kiem_co(items: list[str], fieldname: str) -> list[str]:
@@ -174,3 +194,204 @@ def _dang_cho(item_code: str, trang_thai: str, co: str) -> str:
 	if co == "mua":
 		return _("the approver to turn purchasing back on")
 	return _("the approver to turn selling back on")
+
+
+# --- Cảnh báo trên dòng đơn, không chặn (FR-14) ---
+
+
+def canh_bao(item: dict, loai_don: str, ngay=None) -> list[str]:
+	"""Mã các cảnh báo vàng của một mặt hàng trên PO, SO vào `ngay` (mặc định hôm nay).
+
+	`item` phải có các trường `TRUONG_CANH_BAO`. Báo giá không có cảnh báo, chỉ có nhãn trạng thái.
+	"""
+	if loai_don not in CO_THEO_DON:
+		return []
+	ma = []
+	if _la_tbyt(item):
+		ngay_tra = item.get("tbyt_ngay_tra")
+		if not ngay_tra or date_diff(ngay or today(), ngay_tra) > SO_NGAY_CANH_BAO:
+			ma.append("qua_30_ngay")
+		if cint(item.get("tbyt_can_duyet_lai")):
+			ma.append("can_duyet_lai")
+	if loai_don == "Sales Order" and cint(item.get("tbyt_ruo")):
+		ma.append("ruo")
+	return ma
+
+
+def _la_tbyt(item: dict) -> bool:
+	trang_thai = item.get("tbyt_trang_thai") or TT_CHUA_PHAN_LOAI
+	if trang_thai == TT_CHUA_PHAN_LOAI:
+		return bool(cint(item.get("la_thiet_bi_y_te")))
+	return trang_thai != TT_KHONG_PHAI
+
+
+def _cau_canh_bao(ma: str, item: dict) -> str:
+	if ma == "qua_30_ngay":
+		if not item["tbyt_ngay_tra"]:
+			return _("The marketing authorization has not been checked on VIMDA yet.")
+		return _("The marketing authorization was last checked more than {0} days ago.").format(
+			SO_NGAY_CANH_BAO
+		)
+	if ma == "can_duyet_lai":
+		return _("The information on VIMDA has changed; the item is waiting for re-approval.")
+	if ma == "ruo":
+		return _("For research use only (RUO), not to be sold for diagnostic purposes.")
+	raise ValueError(f"Cảnh báo chưa có câu: {ma}")
+
+
+def ghi_nhat_ky(doc: Document, method=None) -> None:
+	"""`on_update` của PO, SO: mỗi cảnh báo trên mỗi dòng là một dòng nhật ký.
+
+	Nhật ký hỏng thì đơn vẫn lưu, có Error Log. Deadlock, quá giờ truy vấn thì DB đã hỏng giao dịch:
+	ném tiếp.
+	"""
+	if not dang_kiem_soat():
+		return
+	so_thong_bao = len(frappe.local.message_log)
+	frappe.db.savepoint(DIEM_LUU_NHAT_KY)
+	try:
+		mat_hang = _doc_mat_hang({dong.item_code for dong in doc.items if dong.item_code})
+		for dong in doc.items:
+			item = mat_hang.get(dong.item_code)
+			for ma in canh_bao(item, doc.doctype) if item else ():
+				_ghi_mot_canh_bao(doc, dong, item, ma)
+	except (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
+		raise
+	except Exception:
+		frappe.db.rollback(save_point=DIEM_LUU_NHAT_KY)
+		del frappe.local.message_log[so_thong_bao:]
+		frappe.log_error(
+			title="TBYT: không ghi được nhật ký cảnh báo",
+			reference_doctype=doc.doctype,
+			reference_name=doc.name,
+		)
+		return
+	frappe.db.release_savepoint(DIEM_LUU_NHAT_KY)
+
+
+def _ghi_mot_canh_bao(doc: Document, dong: Document, item: dict, ma: str) -> None:
+	frappe.get_doc(
+		{
+			"doctype": "TBYT Alert Log",
+			"loai_chung_tu": doc.doctype,
+			"so_chung_tu": doc.name,
+			"dong": dong.idx,
+			"mat_hang": item.name,
+			"trang_thai": item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI,
+			"ngay_tra": item.tbyt_ngay_tra,
+			"loai_canh_bao": ma,
+			"su_kien": "submit" if doc._action == "submit" else "lưu",
+			# Ghi rõ: khi nhập dữ liệu, Frappe không điền giá trị mặc định của trường.
+			"nguoi": frappe.session.user,
+			"thoi_diem": now_datetime(),
+		}
+	).insert(ignore_permissions=True)
+
+
+def _doc_mat_hang(ten: set[str]) -> dict[str, frappe._dict]:
+	if not ten:
+		return {}
+	return {
+		item.name: item for item in frappe.get_all("Item", {"name": ["in", list(ten)]}, list(TRUONG_CANH_BAO))
+	}
+
+
+# --- API cho script của form ---
+
+
+@frappe.whitelist()
+def kiem_soat_dang_bat() -> bool:
+	"""Script của form hỏi trước khi đổi bộ lọc ô chọn mặt hàng."""
+	return dang_kiem_soat()
+
+
+@frappe.whitelist()
+def thong_tin_dong(doctype: str, mat_hang: str | list) -> dict:
+	"""`{mã: trạng thái, màu, ngày tra, link kết quả, câu cảnh báo}` để vẽ lên dòng đơn.
+
+	Không có mặt hàng Không phải TBYT mà không có cảnh báo. Mọi giá trị là chữ thường, nơi hiển thị
+	tự escape. Đọc gộp cho cả đơn, không gọi VIMDA.
+	"""
+	_kiem_quyen_don(doctype)
+	if not dang_kiem_soat():
+		return {}
+	items = _doc_mat_hang({cstr(ma) for ma in frappe.parse_json(mat_hang) or [] if ma})
+	ket_qua = _ket_qua_tra_moi_nhat(items)
+	xem_duoc_ket_qua = frappe.has_permission("TBYT VIMDA Check", "read")
+
+	thong_tin = {}
+	for ma, item in items.items():
+		cac_canh_bao = canh_bao(item, doctype)
+		trang_thai = item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI
+		if trang_thai == TT_KHONG_PHAI and not cac_canh_bao:
+			continue
+		tra = ket_qua.get(ma) or frappe._dict()
+		thong_tin[ma] = {
+			"trang_thai": trang_thai,
+			"mau": "green" if trang_thai == TT_DU_DIEU_KIEN and not cac_canh_bao else "yellow",
+			"ngay_tra": item.tbyt_ngay_tra,
+			"url": tra.url if cstr(tra.url).startswith(("https://", "http://")) else None,
+			"ket_qua": tra.name if xem_duoc_ket_qua else None,
+			"canh_bao": [_cau_canh_bao(ma_canh_bao, item) for ma_canh_bao in cac_canh_bao],
+		}
+	return thong_tin
+
+
+@frappe.whitelist()
+def ly_do_khong_chon(doctype: str, txt: str) -> list[str]:
+	"""Vì sao gõ `txt` vào ô mã hàng không ra gợi ý: câu `thong_bao` (HTML) của các mặt hàng bị tắt.
+
+	Chỉ xét mặt hàng do kiểm soát tắt và người gọi được xem. Báo giá vẫn chọn được nên không có lý do.
+	"""
+	_kiem_quyen_don(doctype)
+	txt = cstr(txt).strip()
+	co = CO_THEO_DON.get(doctype)
+	if not co or len(txt) < SO_KY_TU_TOI_THIEU or not dang_kiem_soat():
+		return []
+	if not (frappe.has_permission("Item", "select") or frappe.has_permission("Item", "read")):
+		return []
+
+	khai_bao = CAC_CO[co]
+	item = frappe.qb.DocType("Item")
+	mau = f"%{_escape_like(txt)}%"
+	ung_vien = (
+		frappe.qb.from_(item)
+		.select(item.name)
+		.where(item[khai_bao.truong] == 0)
+		.where(item[khai_bao.da_khai] == 1)
+		.where(item.disabled == 0)
+		.where(item.has_variants == 0)
+		.where(item.name.like(mau) | item.item_name.like(mau))
+		.orderby(item.name)
+		.limit(SO_UNG_VIEN)
+		.run(pluck=True)
+	)
+	if not ung_vien:
+		return []
+	# `get_list` để áp User Permission trên Item.
+	duoc_xem = frappe.get_list(
+		"Item", {"name": ["in", ung_vien]}, pluck="name", order_by="name", limit=SO_LY_DO_TOI_DA
+	)
+	return [thong_bao(ma, co) for ma in duoc_xem]
+
+
+def _kiem_quyen_don(doctype: str) -> None:
+	if doctype not in CAC_DON:
+		frappe.throw(_("Not available for {0}.").format(escape_html(doctype)))
+	frappe.has_permission(doctype, "read", throw=True)
+
+
+def _ket_qua_tra_moi_nhat(items: dict[str, frappe._dict]) -> dict[str, frappe._dict]:
+	"""Lần tra mới nhất của từng mặt hàng với đúng số lưu hành đang gắn."""
+	if not items:
+		return {}
+	moi_nhat = {}
+	for tra in frappe.get_all(
+		"TBYT VIMDA Check",
+		{"mat_hang": ["in", list(items)]},
+		["name", "mat_hang", "so_luu_hanh", "url"],
+		order_by="thoi_diem asc, creation asc",
+	):
+		if (tra.so_luu_hanh or None) == (items[tra.mat_hang].so_luu_hanh or None):
+			moi_nhat[tra.mat_hang] = tra
+	return moi_nhat
