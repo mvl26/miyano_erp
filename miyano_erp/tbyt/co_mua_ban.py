@@ -11,7 +11,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_months, cint, getdate, now, today
 
-from miyano_erp.tbyt.cai_dat import dang_kiem_soat, kich_hoat_dem, kiem_nguoi_duyet
+from miyano_erp.tbyt.cai_dat import dang_kiem_soat, kich_hoat, kiem_nguoi_duyet
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_REVOKED,
 	CHON_CHUA_RO,
@@ -25,6 +25,9 @@ TAT = "Tắt"
 BO = "Bỏ"
 
 SO_THANG_TOI_DA = 12
+
+SO_LAN_CHAY_DEM = 3
+XUNG_DOT = (frappe.QueryDeadlockError, frappe.QueryTimeoutError)
 
 
 class Co(NamedTuple):
@@ -98,16 +101,38 @@ def co_tay_hien_hanh(item_code: str, co: str, ngay=None) -> frappe._dict | None:
 
 
 def tac_vu_hang_dem() -> None:
-	"""Job đêm: kích hoạt nếu đến Ngày chạy, rồi tính lại cờ mọi mặt hàng (cờ tay hết hạn, cờ lệch)."""
-	if not kich_hoat_dem() and dang_kiem_soat():
-		ghi_co_moi_mat_hang()
+	"""Job đêm: kích hoạt nếu đến Ngày chạy, không thì tính lại cờ mọi mặt hàng (cờ tay hết hạn, cờ lệch).
+
+	Chỉ gọi từ scheduler, vốn không tự chạy lại job hỏng: gặp deadlock hoặc chờ khoá quá giờ thì
+	rollback cả giao dịch rồi chạy lại. Thư của lần hỏng mất theo rollback nên không gửi lặp.
+	"""
+	for lan in range(1, SO_LAN_CHAY_DEM + 1):
+		try:
+			if not kich_hoat() and dang_kiem_soat():
+				ghi_co_moi_mat_hang()
+			break
+		except Exception as loi:
+			if isinstance(loi, XUNG_DOT) and lan < SO_LAN_CHAY_DEM:
+				frappe.db.rollback()
+				continue
+			# Scheduler sẽ rollback: việc phải xếp ngay, chờ commit là mất.
+			_xep_viec_xoa_ho_so_cu(sau_commit=False)
+			frappe.enqueue(
+				"miyano_erp.tbyt.thu_ngay_chay.bao_job_dem_hong",
+				queue="short",
+				ly_do=str(loi),
+				chi_tiet=frappe.get_traceback(),
+			)
+			raise
 	_xep_viec_xoa_ho_so_cu()
 
 
-def _xep_viec_xoa_ho_so_cu() -> None:
-	"""Xoá ZIP hồ sơ truy vết quá hạn ở tác vụ riêng, sau commit: việc đó hỏng không mất phần tính cờ."""
+def _xep_viec_xoa_ho_so_cu(sau_commit: bool = True) -> None:
+	"""Xoá ZIP hồ sơ truy vết quá hạn ở tác vụ riêng: việc đó hỏng không mất phần tính cờ."""
 	try:
-		frappe.enqueue("miyano_erp.tbyt.xuat_ho_so.xoa_file_cu", queue="long", enqueue_after_commit=True)
+		frappe.enqueue(
+			"miyano_erp.tbyt.xuat_ho_so.xoa_file_cu", queue="long", enqueue_after_commit=sau_commit
+		)
 	except Exception:
 		frappe.log_error(title="TBYT: không xếp được việc xoá hồ sơ truy vết cũ")
 

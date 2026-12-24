@@ -18,7 +18,7 @@ from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, add_months, today
 
 from miyano_erp.access.permissions.ui_roles import _set_custom_role
-from miyano_erp.tbyt import cai_dat, constants, thu_ngay_chay
+from miyano_erp.tbyt import cai_dat, co_mua_ban, constants, thu_ngay_chay
 from miyano_erp.tbyt.co_mua_ban import tac_vu_hang_dem
 from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
 	make_authorization,
@@ -445,7 +445,7 @@ class TestKichHoatHong(NenSanSang):
 		self._luu(ngay)
 		self._job_hong(frappe.ValidationError("Bản vá <b>không</b> khớp"), ngay)
 		self.assertFalse(self._da_kich_hoat())
-		(goi,) = [g for g in self.enqueue.call_args_list if "bao_kich_hoat_hong" in str(g)]
+		(goi,) = [g for g in self.enqueue.call_args_list if "bao_job_dem_hong" in str(g)]
 		doi_so = {**goi.kwargs}
 		self.assertEqual(doi_so.pop("queue"), "short")
 		# Có `enqueue_after_commit` là mất tin: giao dịch này sẽ rollback.
@@ -455,7 +455,7 @@ class TestKichHoatHong(NenSanSang):
 		tieu_de, html = self._thu()[self.mac_dinh]
 		self.assertIn("Không kích hoạt được", tieu_de)
 		self.assertIn("Bản vá không khớp", html)
-		self.assertTrue([loi for loi in self._loi() if "không kích hoạt được" in loi])
+		self.assertTrue([loi for loi in self._loi() if "tác vụ đêm" in loi])
 
 	def test_khong_bao_khi_het_chuyen(self):
 		"""Tác vụ báo chạy sau: đã kích hoạt được, đã bỏ hoặc chưa tới Ngày chạy thì thôi."""
@@ -465,34 +465,92 @@ class TestKichHoatHong(NenSanSang):
 			{"ngay_chay": add_days(today(), 1), "da_kich_hoat": 0},
 		):
 			self._cai(**cai)
-			thu_ngay_chay.bao_kich_hoat_hong("x", "y")
-		self.assertEqual((self._thu(), self._loi()), ({}, []))
+			thu_ngay_chay.bao_job_dem_hong("x", "y")
+		self.assertEqual(self._thu(), {})
+		self.assertEqual(len([loi for loi in self._loi() if "tác vụ đêm" in loi]), 3)
 
 	def test_chua_co_nguoi_mac_dinh_thi_bao_nguoi_duyet(self):
 		duyet = tao_nguoi(f"tbyt-ss-duyet-{self.suffix}@example.com", "Item Manager")
 		dat_nguoi_duyet(duyet)
 		self._cai(nguoi_nhan_mac_dinh=None, ngay_chay=today())
-		thu_ngay_chay.bao_kich_hoat_hong("x", "y")
+		thu_ngay_chay.bao_job_dem_hong("x", "y")
 		self.assertEqual(list(self._thu()), [duyet])
 
-	def test_deadlock_chay_lai(self):
-		ngay = add_days(today(), 1)
-		self._luu(ngay)
-		loi = frappe.QueryDeadlockError("deadlock")
-		with (
-			vao_ngay(ngay),
-			patch.object(frappe.db, "rollback") as rollback,
-			patch.object(cai_dat, "kiem_ban_va", side_effect=[loi, None]),
-		):
-			tac_vu_hang_dem()
-			# Lần gọi còn lại là việc của `lam_rieng`, có `save_point`.
-			self.assertEqual([g for g in rollback.call_args_list if not g.kwargs], [((), {})])
-		self.assertTrue(self._da_kich_hoat())
-		self.assertFalse([g for g in self.enqueue.call_args_list if "bao_kich_hoat_hong" in str(g)])
+	def _viec(self, ten):
+		return [g for g in self.enqueue.call_args_list if ten in str(g)]
 
-	def test_deadlock_mai_thi_bao(self):
-		ngay = add_days(today(), 1)
-		self._luu(ngay)
-		with patch.object(frappe.db, "rollback"):
-			self._job_hong(frappe.QueryDeadlockError("deadlock"), ngay)
-		self.assertIn("bao_kich_hoat_hong", str(self.enqueue.call_args_list))
+	def _chay_xung_dot(self, ham, cac_loi):
+		"""Chạy job đêm, `ham` của co_mua_ban lần lượt gặp `cac_loi` (None: chạy thật) sau khi đã làm việc.
+
+		`rollback` cả giao dịch được thay bằng rollback về savepoint, để giữ dữ liệu của bài test.
+		"""
+		goc_ham, goc_rollback, con_lai = getattr(co_mua_ban, ham), frappe.db.rollback, list(cac_loi)
+		so_lan = []
+		frappe.db.savepoint("dau_job_dem")
+
+		def chay():
+			ket_qua = goc_ham()
+			loi = con_lai.pop(0)
+			if loi:
+				raise loi
+			return ket_qua
+
+		def rollback(*, save_point=None, **khac):
+			if not save_point:
+				so_lan.append(1)
+			goc_rollback(save_point=save_point or "dau_job_dem")
+
+		with (
+			patch.object(co_mua_ban, ham, side_effect=chay),
+			patch.object(frappe.db, "rollback", side_effect=rollback),
+		):
+			if cac_loi[-1]:
+				self.assertRaises(type(cac_loi[-1]), tac_vu_hang_dem)
+			else:
+				tac_vu_hang_dem()
+		self.assertEqual(con_lai, [])
+		return len(so_lan)
+
+	def test_xung_dot_lan_dau_khi_kich_hoat(self):
+		cho = self._mat_hang("CHO")
+		self._don("Purchase Order", [cho])
+		self._cai(ngay_chay=today())
+		for loi in co_mua_ban.XUNG_DOT:
+			with self.subTest(loi.__name__):
+				self.enqueue.reset_mock()
+				self._cai(da_kich_hoat=0)
+				frappe.db.delete("Email Queue Recipient", {"recipient": self.mac_dinh})
+				self.thu_cu = set(frappe.get_all("Email Queue", pluck="name"))
+				self.assertEqual(self._chay_xung_dot("kich_hoat", [loi("x"), None]), 1)
+				self.assertTrue(self._da_kich_hoat())
+				# `_thu` hỏng nếu một người có hai thư.
+				self.assertEqual(list(self._thu()), [self.mac_dinh])
+				(xoa,) = self._viec("xoa_file_cu")
+				self.assertTrue(xoa.kwargs["enqueue_after_commit"])
+				self.assertFalse(self._viec("bao_job_dem_hong"))
+
+	def test_xung_dot_lan_dau_dem_thuong(self):
+		self._cai(ngay_chay=today(), da_kich_hoat=1)
+		for loi in co_mua_ban.XUNG_DOT:
+			with self.subTest(loi.__name__):
+				self.enqueue.reset_mock()
+				lech = self._mat_hang(f"L{loi.__name__}")
+				frappe.db.set_value("Item", lech, "is_purchase_item", 1)
+				self.assertEqual(self._chay_xung_dot("ghi_co_moi_mat_hang", [loi("x"), None]), 1)
+				self.assertEqual(frappe.db.get_value("Item", lech, "is_purchase_item"), 0)
+				self.assertEqual(len(self._viec("xoa_file_cu")), 1)
+
+	def test_xung_dot_ca_ba_lan(self):
+		for loi in co_mua_ban.XUNG_DOT:
+			for ham, da_kich_hoat in (("kich_hoat", 0), ("ghi_co_moi_mat_hang", 1)):
+				with self.subTest(loi=loi.__name__, ham=ham):
+					self.enqueue.reset_mock()
+					self._cai(ngay_chay=today(), da_kich_hoat=da_kich_hoat)
+					self.assertEqual(self._chay_xung_dot(ham, [loi("x")] * 3), 2)
+					(xoa,) = self._viec("xoa_file_cu")
+					self.assertFalse(xoa.kwargs["enqueue_after_commit"])
+					self.assertEqual(len(self._viec("bao_job_dem_hong")), 1)
+
+	def test_loi_khac_khong_chay_lai(self):
+		self._cai(ngay_chay=today())
+		self.assertEqual(self._chay_xung_dot("kich_hoat", [RuntimeError("x")]), 0)

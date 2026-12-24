@@ -23,8 +23,6 @@ NHOM_DON_MO, NHOM_PHAT_SINH, NHOM_CON_LAI = "a", "b", "c"
 CAC_NHOM_UU_TIEN = (NHOM_DON_MO, NHOM_PHAT_SINH, NHOM_CON_LAI)
 SO_THANG_PHAT_SINH = 6
 
-SO_LAN_KICH_HOAT = 3
-
 
 def dang_kiem_soat() -> bool:
 	"""Kiểm soát đã kích hoạt chưa. Chưa thì không chặn, không cảnh báo, không đổi cờ mua bán."""
@@ -113,28 +111,6 @@ def kich_hoat() -> bool:
 	ghi_co_moi_mat_hang()
 	lam_rieng("TBYT: không gửi được danh sách đơn đang mở lúc kích hoạt", gui_danh_sach_don, today())
 	return True
-
-
-def kich_hoat_dem() -> bool:
-	"""`kich_hoat` cho job đêm, gọi đầu giao dịch: gặp deadlock thì chạy lại, hỏng hẳn thì báo rồi ném.
-
-	Scheduler rollback mà không ghi Error Log, và không ai đứng trước màn hình để thấy lỗi. Tin báo đi
-	bằng tác vụ riêng, không chờ commit, nên không mất theo rollback.
-	"""
-	for lan in range(1, SO_LAN_KICH_HOAT + 1):
-		try:
-			return kich_hoat()
-		except Exception as loi:
-			if isinstance(loi, frappe.QueryDeadlockError) and lan < SO_LAN_KICH_HOAT:
-				frappe.db.rollback()
-				continue
-			frappe.enqueue(
-				"miyano_erp.tbyt.thu_ngay_chay.bao_kich_hoat_hong",
-				queue="short",
-				ly_do=str(loi),
-				chi_tiet=frappe.get_traceback(),
-			)
-			raise
 
 
 def gui_danh_sach_don(ngay) -> int:
@@ -333,7 +309,7 @@ def thieu_serial_lo(mat_hang: list[dict]) -> list[dict]:
 
 	Thiết bị cần serial, còn lại cần lô (FR-16). Đã có giao dịch thì ERPNext không cho bật thêm.
 	"""
-	from miyano_erp.tbyt.don_hang import _la_tbyt
+	from miyano_erp.tbyt.don_hang import la_tbyt
 
 	da_giao_dich = _mat_hang_co_giao_dich_kho()
 	return [
@@ -341,7 +317,7 @@ def thieu_serial_lo(mat_hang: list[dict]) -> list[dict]:
 		for item in mat_hang
 		if item.name in da_giao_dich
 		and cint(item.is_stock_item)
-		and _la_tbyt(item)
+		and la_tbyt(item)
 		and not cint(item[co_can_bat(item)])
 	]
 

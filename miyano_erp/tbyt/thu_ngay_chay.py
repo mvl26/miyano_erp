@@ -98,16 +98,17 @@ def _ten_trang_thai(trang_thai: str) -> str:
 	return _(trang_thai, lang=NGON_NGU_THU)
 
 
-def bao_kich_hoat_hong(ly_do: str, chi_tiet: str) -> None:
-	"""Tác vụ nền do `cai_dat.kich_hoat_dem` xếp khi hỏng: ghi Error Log và báo người nhận mặc định.
+def bao_job_dem_hong(ly_do: str, chi_tiet: str) -> None:
+	"""Tác vụ nền do `co_mua_ban.tac_vu_hang_dem` xếp khi hỏng: ghi Error Log; đã tới Ngày chạy mà chưa
+	kích hoạt thì gửi thư cho người nhận mặc định, không có thì người duyệt.
 
-	Chờ khoá Settings rồi mới xét: trong lúc đó có người đã kích hoạt được, hoặc đã bỏ Ngày chạy, thì
-	không báo. Chưa có người nhận mặc định thì báo người duyệt.
+	Chờ khoá Settings rồi mới xét gửi thư: trong lúc đó có người đã kích hoạt được, hoặc đã bỏ Ngày
+	chạy, thì thôi.
 	"""
+	frappe.log_error(title="TBYT: tác vụ đêm kích hoạt, tính cờ mua bán bị lỗi", message=chi_tiet)
 	ngay_chay, da_kich_hoat = doc_ngay_chay()
 	if da_kich_hoat or not ngay_chay or ngay_chay > getdate(today()):
 		return
-	frappe.log_error(title="TBYT: không kích hoạt được kiểm soát vào Ngày chạy", message=chi_tiet)
 
 	lang = NGON_NGU_THU
 	mac_dinh = frappe.db.get_single_value(CAI_DAT, "nguoi_nhan_mac_dinh")
