@@ -45,6 +45,8 @@ CUM_TIEU_DE = (
 	"nhasanxuat",
 	"nhamaysanxuat",
 	"noisanxuat",
+	"tendonvisanxuat",
+	"manufacturer",
 	"xuatxu",
 	"diachicososanxuat",
 	"tencosochusohuu/hang,nuocchusohuu",
@@ -54,22 +56,32 @@ CUM_TIEU_DE = (
 	"ghichu",
 )
 TEN_STT = ("stt", "tt", "sott", "sothutu")
-VAI_THEO_TIEU_DE = (
-	(BO, r"^diachi|mahs|magmdn|globalmedical|maso(thue|hs)"),
-	(CO_SO, r"^ten.*diachi.*sanxuat|(coso|congty|hang|nhamay|nha|noi)([,/]|va)?(nuoc)?sanxuat"),
-	(BO, r"chusohuu|baohanh|diachi|nuocsanxuat|xuatxu|quocgia|donvi|^dvt|soluong|ghichu|phanloai"),
-	(BO, r"tenthuongmai|mucdich|tieuchuan|handung|hansudung"),
-	(MA, r"^(ma|cacma)(sanpham|hang|hieu|so|sp|vattu|thietbi|trangthietbi|code|ref|catalog|\W|$)|masanpham"),
-	(MA, r"^ref|catalog|\bcat\.?no|^cat\.|^(product)?code|refcode|part(no|number)|item(no|number|code)"),
+MAU_CO_SO = re.compile(
+	r"(?<!diachi)(coso|congty|donvi|hang|nhamay|nha|noi)([,/]|va)?(nuoc)?(sanxuat|sx)|manufacturer"
+	r"|diachi.*ten.*sanxuat|^ten.*diachi.*sanxuat"
+)
+# các cụm của cột cố ý bỏ; bỏ chúng đi mà tiêu đề còn chữ của cột cần đọc thì là cột không rõ
+MAU_BO = re.compile(
+	r"(hang[,/]?)?(nuoc)?chusohuu|(diachi)(coso|congty|hang|nhamay|nha|noi|donvi)?(sanxuat|baohanh)?|baohanh"
+	r"|nuocsanxuat|xuatxu|quocgia|donvi(tinh)?|\bdvt|soluong|ghichu|phanloai|tenthuongmai|mucdich|tieuchuan"
+	r"|handung|hansudung|ma(hs|so(hs|thue)|gmdn)(?!\w*sanpham)|globalmedical.*"
+)
+MAU_VAI = (
+	(
+		MA,
+		r"(^|\W|cac)ma(sanpham|hang|hieu|so|sp|vattu|thietbi|trangthietbi|code|ref|catalog|\W|$)|masanpham"
+		r"|(^|\W)ref|catalog|(^|\W)cat\.|catno|^(product)?code|part(no|number)|item(no|number|code)",
+	),
 	(CHUNG_LOAI, r"chungloai|model|kyhieu"),
 	(QUY_CACH, r"quycach|donggoi"),
-	(TEN, r"thietbi|tensanpham|tenhang"),
+	(TEN, r"ten(trang)?thietbi|tensanpham|tenhang(?!san|sx)"),
 )
 # chữ sau bảng, xét ở đầu một mẩu chữ
 HET_BANG = re.compile(
 	r"\W*(noinhan|(nguoi)?daidien|(tong)?giamdoc|kyten|xacnhanbang|(\D{0,25},)?ngay\d*thang\d*nam|ghichu:)"
 )
-CHAN_TRANG = re.compile(r"trang\d+(/\d+)?|\d+/\d+")
+CHAN_TRANG = re.compile(r"trang\d+(/\d+)?")
+SO_TRANG = re.compile(r"\W*(\d{1,3})(?:/(\d{1,3}))?\W*")
 TIEU_DE_BANG = re.compile(r"(phuluc:?)?(bangkechitiet.*|phuluc.*)")
 THAM_CHIEU = re.compile(r"phuluc|bangke|danhmucdinhkem|filedinhkem|tailieudinhkem")
 
@@ -128,6 +140,7 @@ class _Phan:
 	than: list[_Chu]
 	# các dòng chữ sau chỗ coi là hết bảng
 	sau_cat: list[list[_Chu]] = field(default_factory=list)
+	nghi: bool = False
 	theo_vai: dict[str, list[_Chu]] = field(default_factory=lambda: defaultdict(list))
 
 
@@ -146,7 +159,7 @@ def doc_bang(trang: list[str]) -> KetQuaBang:
 	dang_mo = False
 	for i, chu in enumerate(trang):
 		dong = _tach_dong(chu)
-		cac_phan, con_mo = _tach_phan(dong)
+		cac_phan, con_mo = _tach_phan(dong, (i + 1, len(trang)))
 		if cac_phan:
 			if kq.trang_dau is None:
 				kq.trang_dau = i
@@ -156,7 +169,7 @@ def doc_bang(trang: list[str]) -> KetQuaBang:
 				_soi_sau_cat(cac_bang[-1], phan.sau_cat)
 			dang_mo = con_mo
 		elif dang_mo and any(dong):
-			if not all(_la_chan_trang(d) for d in dong if d):
+			if not all(_la_chan_trang(d) or _la_so_trang(d, (i + 1, len(trang))) for d in dong if d):
 				# bảng chạy sang trang không lặp tiêu đề: không biết cột nằm đâu
 				kq.chac = False
 				dang_mo = False
@@ -189,8 +202,15 @@ def _la_chan_trang(dong: list[_Chu]) -> bool:
 	return bool(CHAN_TRANG.fullmatch(_gon("".join(c.chu for c in dong))))
 
 
-def _tach_phan(dong: list[list[_Chu]]) -> tuple[list[_Phan], bool]:
-	"""Các phần bảng của một trang, và phần cuối có chạy tới hết trang hay không."""
+def _la_so_trang(dong: list[_Chu], trang: tuple[int, int]) -> bool:
+	"""Dòng chỉ có một số tối đa ba chữ số, hoặc đúng "trang này/tổng số trang" của file."""
+	m = SO_TRANG.fullmatch(dong[0].chu) if len(dong) == 1 else None
+	return bool(m) and (not m[2] or (int(m[1]), int(m[2])) == trang)
+
+
+def _tach_phan(dong: list[list[_Chu]], trang: tuple[int, int]) -> tuple[list[_Phan], bool]:
+	"""Các phần bảng của một trang, và phần cuối có chạy tới hết trang hay không. `trang` là số của
+	trang này và tổng số trang."""
 	tieu_de = []
 	for y, d in enumerate(dong):
 		if any(_gon(c.chu) in TEN_STT for c in d):
@@ -218,8 +238,12 @@ def _tach_phan(dong: list[list[_Chu]]) -> tuple[list[_Phan], bool]:
 			gon = _gon("".join(c.chu for c in d))
 			if not d or _la_chan_trang(d) or (len(d) == 1 and TIEU_DE_BANG.fullmatch(gon)):
 				continue
-			if y == co_chu[-1] and len(d) == 1 and gon.isdigit() and d[0].x0 > cot[0].x1 + 5:
-				continue  # số trang
+			if y == co_chu[-1] and len(d) == 1 and SO_TRANG.fullmatch(d[0].chu) and d[0].x0 > cot[0].x1 + 5:
+				# số trang hay phần cuối của ô bị xuống dòng
+				duoi_cot = _cot_cua(d[0], cot, cot).vai in (CHUNG_LOAI, MA)
+				if _la_so_trang(d, trang) and not dong[y - 1] and not duoi_cot:
+					continue
+				phan.nghi = True
 			phan.than += d
 		cac_phan.append(phan)
 	return cac_phan, con_mo
@@ -246,7 +270,18 @@ def _cot_tieu_de(cac_chu: list[_Chu]) -> list[_Cot]:
 def _vai(tieu_de: str) -> str:
 	if tieu_de in TEN_STT:
 		return STT
-	return next((vai for vai, mau in VAI_THEO_TIEU_DE if re.search(mau, tieu_de)), LA)
+	co = [vai for vai, mau in MAU_VAI if re.search(mau, tieu_de)]
+	if MAU_CO_SO.search(tieu_de):
+		return LA if co else CO_SO
+	con_lai, bo = MAU_BO.subn("", tieu_de)
+	if bo and not co and not re.search(r"sanxuat|(^|\W)hang(\W|$)", con_lai):
+		return BO
+	if co in ([MA], [CHUNG_LOAI], [QUY_CACH], [TEN]) and not bo:
+		return co[0]
+	# "Chủng loại/Mã sản phẩm": đọc vào cột mã, người gọi báo không chắc
+	if co == [MA, CHUNG_LOAI] and not bo:
+		return MA
+	return TEN if not co and not bo and "thietbi" in tieu_de else LA
 
 
 def _gan_cot(cac_phan: list[_Phan]) -> None:
@@ -304,7 +339,9 @@ def _noi_vao_bang(cac_bang: list[_Bang], phan: _Phan) -> None:
 		cac_bang.append(_Bang())
 	bang = cac_bang[-1]
 	# cột gộp "Chủng loại/Mã sản phẩm": không biết chữ trong ô là loại nào
-	bang.nghi = bang.nghi or nghi or any(o.vai == MA and "chungloai" in o.tieu_de for o in phan.cot)
+	bang.nghi = (
+		bang.nghi or phan.nghi or nghi or any(o.vai == MA and "chungloai" in o.tieu_de for o in phan.cot)
+	)
 	# nối liền dòng cuối trang trước với dòng đầu trang này
 	doi = bang.cuoi - min((c.y for c in phan.than), default=0)
 	bang.stt += [(y + doi, n) for y, n in so]
@@ -321,7 +358,8 @@ def _soi_sau_cat(bang: _Bang, dong: list[list[_Chu]]) -> None:
 		_dang(t) for c in bang.theo_vai[MA] for t in re.split(r"[\s;,]+", c.chu) if re.search(r"\d", t)
 	}
 	for d in dong:
-		co_stt = len(d) > 1 and d[0].chu.rstrip(".") == so_ke
+		dau = re.fullmatch(r"(\d{1,4})\.?( .+)?", d[0].chu) if d else None
+		co_stt = dau and dau[1] == so_ke and (dau[2] or len(d) > 1)
 		co_ma = any(
 			_dang(t) in dang_ma
 			or (t == c.chu and re.search(r"\d", t) and re.search(r"[^\W\d_]", t) and la_ma(t))

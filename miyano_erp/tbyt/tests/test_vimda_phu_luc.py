@@ -281,6 +281,7 @@ class TestVimdaPhuLuc(FrappeTestCase):
 		cac_ma = "Mã sản phẩm|Mã hiệu|Mã số|Mã|Code|Part number|Mã hàng hóa|Item No.|Cat. No."
 		cac_co_so = (
 			"Tên, địa chỉ cơ sở sản xuất|Nhà máy sản xuất|Cơ sở sản xuất/Chủ sở hữu|Nơi sản xuất|Nhà sản xuất"
+			"|Tên đơn vị sản xuất|Manufacturer|Tên hãng sản xuất"
 		)
 		for i, cac_ten in ((3, cac_ma), (4, cac_co_so)):
 			for ten in cac_ten.split("|"):
@@ -369,3 +370,53 @@ class TestVimdaPhuLuc(FrappeTestCase):
 		mot_o = [["1", *HAI_DONG[0][1:]], *(["", "", "SP-1", d[3], "Hãng A"] for d in dong[:398])]
 		self.assertFalse(doc_bang([ve_bang(COT, [*mot_o, HAI_DONG[1]])]).chac)
 		self.assertLess(time.monotonic() - bat_dau, 30)
+
+	def test_tieu_de_nua_dung_nua_bo(self):
+		"""Tiêu đề vừa giống cột cố ý bỏ vừa giống cột cần đọc: không bỏ im lặng."""
+		for i, cac_ten in (
+			(2, "Chủng loại/Phân loại|Model, xuất xứ"),
+			(
+				3,
+				"Mã hàng của chủ sở hữu|Mã sản phẩm (xem ghi chú)|Mã hàng/Số lượng|Mã, đơn vị tính|Mã sản phẩm/ĐVT"
+				"|Mã HS/Mã sản phẩm|REF/Mã chủ sở hữu|Mã SP của nhà sản xuất|Tên thiết bị/Mã sản phẩm",
+			),
+			(4, "Chủ sở hữu và sản xuất|Hãng/Quốc gia|Xuất xứ (hãng)"),
+		):
+			for ten in cac_ten.split("|"):
+				with self.subTest(ten):
+					bang = doc_bang([ve_bang([*COT[:i], ten, *COT[i + 1 :]], HAI_DONG)])
+					self.assertFalse(bang.chac)
+					self.assertTrue(all(d.bang_co_co_so for d in bang.dong))
+		for ten in ("Địa chỉ cơ sở sản xuất", "Nước sản xuất", "Hãng, nước chủ sở hữu", "Mã HS", "Phân loại"):
+			with self.subTest(ten):
+				bang = doc_bang([ve_bang([*COT, ten], [[*d, "9018"] for d in HAI_DONG])])
+				self.assertTrue(bang.chac)
+				self.assertEqual([d.ma for d in bang.dong], ["CT-0001", "CT-0002"])
+
+	def test_ma_toan_so_khong_phai_so_trang(self):
+		def ma(cac_ma, sau=""):
+			dong = [["1", "Kim", "SP-1", cac_ma[0], "Hãng A"], *(["", "", "", m, ""] for m in cac_ma[1:])]
+			bang = doc_bang([ve_bang(COT, dong) + sau])
+			return [d.ma for d in bang.dong], bang.chac
+
+		self.assertEqual(ma(["0825263,", "0825264"]), (["0825263", "0825264"], True))
+		self.assertEqual(ma(["0825263", "0825264"]), (["0825263", "0825264"], True))
+		for cat_doi in (["0825262", "9190"], ["10/20", "30/40"], ["0825262", "919"], ["0825263,", "264"]):
+			with self.subTest(cat_doi):
+				cac_ma, chac = ma(cat_doi)
+				self.assertEqual(len(cac_ma), 2)
+				self.assertFalse(chac)
+
+		# số trang: cách bảng một dòng trống, không nằm dưới cột mã, chủng loại
+		for so in ("2", "1/1", "Trang 1/3", "- 2 -"):
+			with self.subTest(so):
+				self.assertEqual(ma(["CT-0001"], "\n\n" + " " * 70 + so), (["CT-0001"], True))
+		for so in ("\n" + " " * 70 + "2", "\n\n" + " " * 70 + "5/9", "\n\n" + " " * 42 + "264"):
+			with self.subTest(so):
+				self.assertFalse(ma(["CT-0001"], so)[1])
+
+	def test_dong_sau_chu_ky_so_thu_tu_dinh_ten(self):
+		het = ve_bang(COT, HAI_DONG) + "\nGIÁM ĐỐC"
+		for dong in ("3 Kim   Loại lớn   Hãng C", " 3. Kim tiêm"):
+			self.assertFalse(doc_bang([het, dong]).chac)
+			self.assertFalse(doc_bang([f"{het}\n{dong}"]).chac)
