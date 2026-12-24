@@ -23,6 +23,13 @@ class ChiThem(Document):
 				frappe.PermissionError,
 			)
 
+	def before_cancel(self):
+		# Huỷ không đi qua `validate`; bản ghi tạo qua API có thể mang docstatus = 1.
+		frappe.throw(
+			_("{0} records cannot be changed once created.").format(_(self.doctype)),
+			frappe.PermissionError,
+		)
+
 	def on_trash(self):
 		frappe.throw(
 			_("{0} records cannot be deleted.").format(_(self.doctype)),

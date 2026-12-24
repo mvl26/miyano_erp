@@ -11,23 +11,31 @@ from contextlib import contextmanager
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, escape_html
+from frappe.utils import cint, cstr, escape_html, now_datetime
 
 from miyano_erp.tbyt.cai_dat import kiem_nguoi_duyet
 from miyano_erp.tbyt.constants import (
+	AUTH_STATUS_VALID,
 	CAC_KET_LUAN_PHAN_LOAI,
 	CAC_NHOM,
 	CAC_TRANG_THAI,
 	DEVICE_CLASSES,
+	KET_LUAN_DUYET_DUOC,
 	NHOM_PHU_KIEN,
 	NHOM_RUO,
 	PL_CAN_THEM,
 	PL_KHONG_PHAI,
 	PL_TBYT,
+	QD_DONG_Y,
+	QD_KHONG_DONG_Y,
+	TT_CHO_NCC,
 	TT_CHO_TRA,
 	TT_CHUA_PHAN_LOAI,
+	TT_DU_DIEU_KIEN,
 	TT_KHONG_PHAI,
+	TT_TAM_NGUNG,
 )
+from miyano_erp.tbyt.so_luu_hanh import loai_theo_so
 from miyano_erp.tbyt.trang_thai import (
 	PhienKhacVuaDoi,
 	chuyen,
@@ -35,6 +43,9 @@ from miyano_erp.tbyt.trang_thai import (
 	huy_ket_luan_dang_cho,
 	trang_thai_tbyt,
 )
+
+KET_QUA_TRA = "TBYT VIMDA Check"
+SO_LUU_HANH = "TBYT Marketing Authorization"
 
 # Loại được mua bán như hàng hóa thông thường khi thuộc danh mục Điều 42 (FR-03 điểm 5).
 LOAI_HANG_HOA_THONG_THUONG = ("B", "C", "D")
@@ -184,6 +195,195 @@ def _cac_ma(mat_hang: str | list) -> list[str]:
 	if not cac_ma:
 		frappe.throw(_("Please select at least one item."))
 	return cac_ma
+
+
+# --- Đối chiếu với VIMDA (FR-08, FR-11) ---
+
+
+@frappe.whitelist(methods=["POST"])
+def duyet_doi_chieu(
+	ket_qua: str,
+	dong_y: int,
+	ly_do: str | None = None,
+	nhom: str | None = None,
+	may_chu: str | None = None,
+	hang_hoa_thong_thuong: int | None = None,
+) -> None:
+	"""Quyết định một kết luận đối chiếu đang chờ: Đồng ý (T06) hoặc Không đồng ý (T07).
+
+	Khi Đồng ý, `nhom`, `may_chu`, `hang_hoa_thong_thuong` bổ sung cho mặt hàng chưa qua bước phân
+	loại; không đưa thì giữ giá trị đang có.
+	"""
+	kiem_nguoi_duyet()
+	with _bao_phien_khac_vua_doi():
+		dong = _khoa_ket_qua_dang_cho(ket_qua)
+		if frappe.db.get_value(SO_LUU_HANH, dong.so_luu_hanh, "owner") == frappe.session.user:
+			frappe.throw(
+				_("You cannot decide on a marketing authorization number that you entered yourself."),
+				frappe.PermissionError,
+			)
+		if cint(dong_y):
+			_dong_y(dong, cstr(ly_do).strip() or None, nhom, may_chu, hang_hoa_thong_thuong)
+		else:
+			ly_do = _can_ly_do(ly_do)
+			_ghi_quyet_dinh(dong.name, QD_KHONG_DONG_Y, ly_do)
+			chuyen(dong.mat_hang, "T07", TT_CHO_NCC, tu=(TT_CHO_TRA,), ly_do=ly_do)
+
+
+@frappe.whitelist(methods=["POST"])
+def xem_lai(item_code: str, van_dat: int, ly_do: str) -> None:
+	"""Xem xong thay đổi trên VIMDA: Vẫn đạt thì gỡ cờ cần duyệt lại, Không đạt thì về Chờ NCC (T15)."""
+	kiem_nguoi_duyet()
+	ly_do = _can_ly_do(ly_do)
+	with _bao_phien_khac_vua_doi():
+		can_duyet_lai = frappe.db.get_value("Item", item_code, "tbyt_can_duyet_lai", for_update=True)
+		if not cint(can_duyet_lai):
+			frappe.throw(
+				_("Item {0} is no longer waiting for a re-review. Please reload.").format(
+					escape_html(item_code)
+				)
+			)
+		tu = (TT_DU_DIEU_KIEN,)
+		if cint(van_dat):
+			# Trạng thái không đổi nên không có mã chuyển; dòng lịch sử ghi ai đã xem, lúc nào.
+			chuyen(item_code, "", TT_DU_DIEU_KIEN, tu=tu, ly_do=f"Vẫn đạt: {ly_do}", tbyt_can_duyet_lai=0)
+		else:
+			chuyen(item_code, "T15", TT_CHO_NCC, tu=tu, ly_do=ly_do)
+
+
+@frappe.whitelist(methods=["POST"])
+def yeu_cau_tra_lai(item_code: str, ly_do: str) -> None:
+	"""Đưa mặt hàng Tạm ngưng về Chờ tra để tra lại đúng số cũ (T17); đạt thì vẫn phải duyệt."""
+	kiem_nguoi_duyet()
+	ly_do = _can_ly_do(ly_do)
+	with _bao_phien_khac_vua_doi():
+		chuyen(item_code, "T17", TT_CHO_TRA, tu=(TT_TAM_NGUNG,), ly_do=ly_do)
+
+
+def _khoa_ket_qua_dang_cho(ket_qua: str) -> dict:
+	"""Khoá mặt hàng rồi kết quả tra (cùng thứ tự với lúc lưu mặt hàng), kiểm còn duyệt được không."""
+	item_code = frappe.db.get_value(KET_QUA_TRA, ket_qua, "mat_hang")
+	item = item_code and frappe.db.get_value(
+		"Item",
+		item_code,
+		["tbyt_trang_thai", "so_luu_hanh", "tbyt_nhom", "tbyt_may_chu", "tbyt_hang_hoa_thong_thuong"],
+		as_dict=True,
+		for_update=True,
+	)
+	if not item:
+		frappe.throw(_("Check result {0} not found").format(escape_html(ket_qua)), frappe.DoesNotExistError)
+	dong = frappe.db.get_value(
+		KET_QUA_TRA,
+		ket_qua,
+		[
+			"name",
+			"mat_hang",
+			"so_luu_hanh",
+			"ket_luan",
+			"bi_thu_hoi",
+			"trang_thai_vimda",
+			"phan_loai_vimda",
+			"ngay_cap",
+			"quyet_dinh",
+		],
+		as_dict=True,
+		for_update=True,
+	)
+	if dong.quyet_dinh:
+		frappe.throw(
+			_("This result has already been decided: {0}. Please reload.").format(_(dong.quyet_dinh))
+		)
+	if item.tbyt_trang_thai != TT_CHO_TRA:
+		frappe.throw(
+			_("The control status of item {0} is now {1}. Please reload and try again.").format(
+				escape_html(item_code), _(item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI)
+			)
+		)
+	if not dong.so_luu_hanh or dong.so_luu_hanh != item.so_luu_hanh:
+		frappe.throw(
+			_(
+				"Item {0} now has a different marketing authorization number. It must be checked again."
+			).format(escape_html(item_code))
+		)
+	dong.item = item
+	return dong
+
+
+def _dong_y(dong: dict, ly_do: str | None, nhom, may_chu, hang_hoa_thong_thuong) -> None:
+	if (
+		dong.ket_luan not in KET_LUAN_DUYET_DUOC
+		or cint(dong.bi_thu_hoi)
+		or dong.trang_thai_vimda != AUTH_STATUS_VALID
+	):
+		frappe.throw(
+			_(
+				"Only a full or partial match with a number that is valid and not revoked on VIMDA can be approved."
+			)
+		)
+	truong = _nhom_khi_dong_y(dong, nhom, may_chu)
+	_ghi_quyet_dinh(dong.name, QD_DONG_Y, ly_do)
+	loai = _cap_nhat_so_theo_vimda(dong)
+	truong["phan_loai_tbyt"] = loai
+	truong["tbyt_hang_hoa_thong_thuong"] = _hang_hoa_thong_thuong(dong.item, hang_hoa_thong_thuong, loai)
+	chuyen(dong.mat_hang, "T06", TT_DU_DIEU_KIEN, tu=(TT_CHO_TRA,), ly_do=ly_do, **truong)
+
+
+def _nhom_khi_dong_y(dong: dict, nhom: str | None, may_chu: str | None) -> dict:
+	# Mặt hàng từng là RUO rồi mở lại phân loại vẫn mang nhóm cũ: coi như chưa có nhóm.
+	nhom = nhom or (dong.item.tbyt_nhom if dong.item.tbyt_nhom != NHOM_RUO else None)
+	if not nhom:
+		frappe.throw(_("Device Group is required for a medical device."))
+	_trong_danh_sach(_("Device Group"), nhom, CAC_NHOM)
+	if nhom == NHOM_RUO:
+		frappe.throw(_("Research use only (RUO) goes only with the conclusion {0}.").format(_(PL_KHONG_PHAI)))
+	if nhom != NHOM_PHU_KIEN:
+		return {"tbyt_nhom": nhom, "tbyt_may_chu": None}
+	may_chu = may_chu or dong.item.tbyt_may_chu
+	if not may_chu:
+		frappe.throw(_("Host Device is required for an accessory."))
+	if may_chu == dong.mat_hang:
+		frappe.throw(_("Item {0} cannot be its own host device.").format(escape_html(may_chu)))
+	if not frappe.db.exists("Item", may_chu):
+		frappe.throw(_("Item {0} not found").format(escape_html(may_chu)), frappe.DoesNotExistError)
+	return {"tbyt_nhom": nhom, "tbyt_may_chu": may_chu}
+
+
+def _hang_hoa_thong_thuong(item: dict, chon: int | None, loai: str) -> int:
+	if loai in LOAI_HANG_HOA_THONG_THUONG:
+		return cint(item.tbyt_hang_hoa_thong_thuong if chon is None else chon)
+	if cint(chon):
+		frappe.throw(_("Only class B, C or D medical devices can be traded as ordinary goods."))
+	return 0
+
+
+def _cap_nhat_so_theo_vimda(dong: dict) -> str:
+	"""Bản ghi số lấy trạng thái, phân loại, ngày cấp theo VIMDA; trả phân loại."""
+	so = frappe.get_doc(SO_LUU_HANH, dong.so_luu_hanh)
+	loai_vimda = cstr(dong.phan_loai_vimda).strip()
+	loai_cua_so = loai_theo_so(so.so_luu_hanh)
+	if loai_vimda and loai_cua_so and loai_vimda not in loai_cua_so:
+		# Số loại A, B tự quyết định phân loại khi lưu: không kiểm ở đây thì loại VIMDA bị bỏ lặng lẽ.
+		frappe.throw(
+			_("VIMDA shows class {0}, but marketing authorization number {1} can only be {2}.").format(
+				escape_html(loai_vimda), escape_html(so.so_luu_hanh), " / ".join(loai_cua_so)
+			)
+		)
+	so.trang_thai = AUTH_STATUS_VALID
+	so.phan_loai = loai_vimda or so.phan_loai
+	so.ngay_cap = dong.ngay_cap or so.ngay_cap
+	if not so.ngay_het_han:
+		so.khong_thoi_han = 1  # mặc định của số lưu hành (FR-04 điểm 3)
+	so.save(ignore_permissions=True)
+	return so.phan_loai
+
+
+def _ghi_quyet_dinh(ket_qua: str, quyet_dinh: str, ly_do: str | None) -> None:
+	frappe.get_doc(KET_QUA_TRA, ket_qua).ghi_quyet_dinh(
+		quyet_dinh=quyet_dinh,
+		nguoi_duyet=frappe.session.user,
+		thoi_diem_duyet=now_datetime(),
+		ly_do_duyet=ly_do,
+	)
 
 
 # --- Dùng chung ---

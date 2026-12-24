@@ -61,6 +61,19 @@ class TestDuLieuNen(FrappeTestCase):
 		self.assertRaises(frappe.PermissionError, frappe.delete_doc, "TBYT Status Log", log.name, force=True)
 		self.assertFalse(frappe.db.get_value("TBYT Status Log", log.name, "ly_do"))
 
+	def test_khong_huy_duoc_ban_ghi_da_submit(self):
+		"""DocType không cho submit, nhưng Administrator vẫn tạo được bản ghi mang docstatus = 1."""
+		log = frappe.get_doc(
+			{
+				"doctype": "TBYT Status Log",
+				"mat_hang": self.item,
+				"den": constants.TT_CHUA_PHAN_LOAI,
+				"docstatus": 1,
+			}
+		).insert(ignore_permissions=True)
+		self.assertRaises(frappe.PermissionError, log.cancel)
+		self.assertEqual(frappe.db.get_value("TBYT Status Log", log.name, "docstatus"), 1)
+
 	def test_nam_doctype_chi_them_dung_lop_goc_va_khong_ai_co_quyen_ghi(self):
 		from miyano_erp.tbyt.chi_them import ChiThem
 

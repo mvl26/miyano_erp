@@ -176,6 +176,9 @@ KL_HET_HIEU_LUC = "Hết hiệu lực hoặc Đã thu hồi"
 
 CAC_KET_LUAN_TRA = (KL_KHOP, KL_MOT_PHAN, KL_KHONG_KHOP, KL_KHONG_THAY, KL_HET_HIEU_LUC)
 
+# Chỉ hai kết luận này được người duyệt Đồng ý.
+KET_LUAN_DUYET_DUOC = (KL_KHOP, KL_MOT_PHAN)
+
 # --- Quyết định trên một kết luận đối chiếu (FR-08) ---
 QD_DONG_Y = "Đồng ý"
 QD_KHONG_DONG_Y = "Không đồng ý"

@@ -16,6 +16,7 @@ from frappe.utils import cint, escape_html, getdate
 from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, LOAI_HINH_BY_CLASS
 from miyano_erp.tbyt.refresh import refresh_for_authorization
 from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, kiem_dinh_dang, loai_theo_so
+from miyano_erp.tbyt.trang_thai import khi_so_luu_hanh_doi
 
 
 class TBYTMarketingAuthorization(Document):
@@ -27,6 +28,7 @@ class TBYTMarketingAuthorization(Document):
 		self._validate_date_order()
 
 	def on_update(self):
+		khi_so_luu_hanh_doi(self)
 		refresh_for_authorization(self)
 
 	def _kiem_tra_so(self):
