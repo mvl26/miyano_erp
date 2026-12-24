@@ -294,7 +294,9 @@ def _cau_canh_bao(ma: str, item: dict) -> str:
 	if ma == "chua_cam_ket":
 		return _("The supplier does not have a signed commitment yet.")
 	if ma == "cbmb":
-		return _("The supplier's trading eligibility declaration (CBMB) is missing or no longer valid.")
+		return _(
+			"The supplier's trading eligibility declaration (CBMB) is missing, not in the right format, or no longer valid."
+		)
 	raise ValueError(f"Cảnh báo chưa có câu: {ma}")
 
 

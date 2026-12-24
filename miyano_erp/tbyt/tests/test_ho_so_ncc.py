@@ -130,14 +130,32 @@ class TestHoSoNCC(FrappeTestCase):
 		don.submit()
 		self.assertEqual(self._nhat_ky(don), ((1, "cbmb", "lưu"), (1, "cbmb", "submit")))
 
+	def test_cbmb_sai_dang(self):
+		"""Chỉ cảnh báo, không chặn đơn mua."""
+		for so in ("Chưa có", "260002566/PCBB-HCM"):
+			with self.subTest(so):
+				self._sua_ncc(**CAM_KET, tbyt_so_cbmb=so)
+				self.assertEqual(self._canh_bao(self.hang), ["cbmb"])
+				(chu,) = don_hang.thong_tin_dong(PO, [self.hang], self.ncc)[self.hang]["canh_bao"]
+				self.assertIn("not in the right format", chu)
+				don = self._don(PO, self.hang).insert()
+				don.submit()
+				self.assertEqual(self._nhat_ky(don), ((1, "cbmb", "lưu"), (1, "cbmb", "submit")))
+
 	def test_cbmb_dat(self):
 		for so, trang_thai, dat in (
 			(None, None, False),
 			("  ", None, False),
 			(None, "Còn hiệu lực", False),
-			("1/PCBMB", None, True),  # chưa tra lần nào
-			("1/PCBMB", "Còn hiệu lực", True),
-			("1/PCBMB", "Không còn hiệu lực", False),
+			(CBMB["tbyt_so_cbmb"], None, True),  # chưa tra lần nào
+			(CBMB["tbyt_so_cbmb"], "Còn hiệu lực", True),
+			(CBMB["tbyt_so_cbmb"], "Không còn hiệu lực", False),
+			(" 230000001/pcbmb \u2013 hn", None, True),
+			# sai dạng thì không tra được trên VIMDA
+			("Chưa có", None, False),
+			("1/PCBMB-HN", None, False),
+			("260002566/PCBB-HCM", None, False),
+			("260002566/PCBB-HCM", "Còn hiệu lực", False),
 		):
 			with self.subTest(so=so, trang_thai=trang_thai):
 				self._sua_ncc(tbyt_so_cbmb=so, tbyt_cbmb_trang_thai=trang_thai)

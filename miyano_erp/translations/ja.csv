@@ -29449,7 +29449,7 @@ The information on VIMDA has changed; the item is waiting for re-approval.,VIMDA
 The marketing authorization has not been checked on VIMDA yet.,流通登録番号はまだVIMDAで照会されていません。
 The marketing authorization was last checked more than {0} days ago.,流通登録番号の前回照会から{0}日を超えています。
 The supplier does not have a signed commitment yet.,仕入先の署名済み誓約書がまだありません。
-The supplier's trading eligibility declaration (CBMB) is missing or no longer valid.,仕入先の販売要件公表（CBMB）がないか、有効ではなくなっています。
+"The supplier's trading eligibility declaration (CBMB) is missing, not in the right format, or no longer valid.",仕入先の販売要件公表（CBMB）がないか、番号の形式が正しくないか、有効ではなくなっています。
 Not available for {0}.,{0}では使用できません。
 Only users with the {0} role can view this queue.,この一覧を閲覧できるのは{0}ロールのユーザーのみです。
 Activated is set by the system from the Go-live Date and cannot be edited. Reload the form and try again.,「有効化済み」は運用開始日に基づきシステムが設定するため、編集できません。フォームを再読み込みしてからやり直してください。

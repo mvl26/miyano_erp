@@ -22543,7 +22543,7 @@ The information on VIMDA has changed; the item is waiting for re-approval.,Thôn
 The marketing authorization has not been checked on VIMDA yet.,Số lưu hành chưa được tra trên VIMDA.
 The marketing authorization was last checked more than {0} days ago.,Lần tra số lưu hành gần nhất đã quá {0} ngày.
 The supplier does not have a signed commitment yet.,NCC chưa có bản cam kết đã ký.
-The supplier's trading eligibility declaration (CBMB) is missing or no longer valid.,NCC chưa có số công bố đủ điều kiện mua bán (CBMB) hoặc số không còn hiệu lực.
+"The supplier's trading eligibility declaration (CBMB) is missing, not in the right format, or no longer valid.","NCC chưa có số công bố đủ điều kiện mua bán (CBMB), số sai dạng hoặc không còn hiệu lực."
 Not available for {0}.,Không dùng được cho {0}.
 Only users with the {0} role can view this queue.,Chỉ người có vai trò {0} xem được hàng chờ này.
 Activated is set by the system from the Go-live Date and cannot be edited. Reload the form and try again.,"Ô Đã kích hoạt do hệ thống đặt theo Ngày chạy, không sửa được. Hãy tải lại biểu mẫu và thử lại."

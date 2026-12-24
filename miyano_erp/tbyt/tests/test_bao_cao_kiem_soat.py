@@ -237,16 +237,22 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 	# --- Hồ sơ NCC ---
 
 	def test_ho_so_ncc(self):
-		thieu_ngay = self._ncc("THIEU", tbyt_cam_ket_tep="/private/files/ck.pdf", tbyt_so_cbmb="01/CBMB")
+		thieu_ngay = self._ncc(
+			"THIEU", tbyt_cam_ket_tep="/private/files/ck.pdf", tbyt_so_cbmb="230000001/PCBMB-HN"
+		)
 		du = self._ncc(
 			"DU",
 			tbyt_cam_ket_tep="/private/files/ck.pdf",
 			tbyt_cam_ket_ngay_ky=today(),
-			tbyt_so_cbmb="02/CBMB",
+			tbyt_so_cbmb="230000002/PCBMB-HN",
 		)
-		het = self._ncc("HET", tbyt_so_cbmb="03/CBMB", tbyt_cbmb_trang_thai="Không còn hiệu lực")
+		het = self._ncc("HET", tbyt_so_cbmb="230000003/PCBMB-HN", tbyt_cbmb_trang_thai="Không còn hiệu lực")
 
 		khong_so = self._ncc("KHONGSO", tbyt_cam_ket_tep="/private/files/ck.pdf")
+		sai_dang = [
+			self._ncc("CHUACO", tbyt_so_cbmb="Chưa có"),
+			self._ncc("PCBB", tbyt_so_cbmb="260002566/PCBB-HCM"),
+		]
 
 		chua = self._dong(HO_SO, "supplier", chua_cam_ket=1)
 		self.assertIn(thieu_ngay, chua)
@@ -257,6 +263,8 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 		khong_dat = self._dong(HO_SO, "supplier", cbmb_khong_dat=1)
 		self.assertIn(het, khong_dat)
 		self.assertIn(khong_so, khong_dat)
+		for ncc in sai_dang:
+			self.assertIn(ncc, khong_dat)
 		self.assertNotIn(thieu_ngay, khong_dat)
 		self.assertNotIn(du, khong_dat)
 		self.assertEqual(self._dong(HO_SO, "supplier")[du]["cam_ket"], 1)
@@ -296,9 +304,9 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 		self.assertNotIn(yc_ngoai, yeu_cau)
 
 	def test_gioi_han_ncc(self):
-		trong = self._ncc("TRONG", tbyt_so_cbmb="01/CBMB")
+		trong = self._ncc("TRONG", tbyt_so_cbmb="230000001/PCBMB-HN")
 		khac = self._nhom("Supplier Group", "khac")
-		ngoai = self._ncc("NGOAI", supplier_group=khac, tbyt_so_cbmb="02/CBMB")
+		ngoai = self._ncc("NGOAI", supplier_group=khac, tbyt_so_cbmb="230000002/PCBMB-HN")
 		yc_trong = self._yeu_cau(self._mat_hang("1"), trong)
 		yc_ngoai = self._yeu_cau(self._mat_hang("2"), ngoai)
 		nguoi = self._nguoi("Purchase User")
@@ -315,13 +323,13 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 		cap = self._khoa_vai_tro_theo_ma_tran()
 		so = make_authorization(so_luu_hanh=f"_TEST-SLH-BC-{self.suffix}", phan_loai="B").name
 		hang = self._mat_hang("A", so_luu_hanh=so, tbyt_ngay_tra=today())
-		ncc = self._ncc("A", tbyt_so_cbmb="01/CBMB")
+		ncc = self._ncc("A", tbyt_so_cbmb="230000001/PCBMB-HN")
 		ten_ncc = frappe.db.get_value("Supplier", ncc, "supplier_name")
 		yc = self._yeu_cau(hang, ncc)
 		mong = {
 			MAT_HANG: ("mat_hang", hang, {"so_luu_hanh": so, "item_group": "_Test Nhom TBYT"}),
 			YEU_CAU: ("yeu_cau", yc, {"supplier": ncc, "supplier_name": ten_ncc, "mat_hang": hang}),
-			HO_SO: ("supplier", ncc, {"supplier_name": ten_ncc, "so_cbmb": "01/CBMB"}),
+			HO_SO: ("supplier", ncc, {"supplier_name": ten_ncc, "so_cbmb": "230000001/PCBMB-HN"}),
 		}
 		frappe.db.set_value("Item", hang, "item_group", "_Test Nhom TBYT")
 		for bao_cao, vai_tro_duoc_cap in cap.items():
@@ -375,9 +383,9 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 		nhom_con = frappe.get_doc("Supplier Group", con)
 		nhom_con.parent_supplier_group = cha
 		nhom_con.save(ignore_permissions=True)
-		trong = self._ncc("TRONG", supplier_group=con, tbyt_so_cbmb="01/CBMB")
+		trong = self._ncc("TRONG", supplier_group=con, tbyt_so_cbmb="230000001/PCBMB-HN")
 		khac = self._nhom("Supplier Group", "khac")
-		ngoai = self._ncc("NGOAI", supplier_group=khac, tbyt_so_cbmb="02/CBMB")
+		ngoai = self._ncc("NGOAI", supplier_group=khac, tbyt_so_cbmb="230000002/PCBMB-HN")
 		yc_trong = self._yeu_cau(self._mat_hang("1"), trong)
 		yc_ngoai = self._yeu_cau(self._mat_hang("2"), ngoai)
 

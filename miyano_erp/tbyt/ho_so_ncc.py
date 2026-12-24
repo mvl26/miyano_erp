@@ -31,7 +31,7 @@ def du_cam_ket(tep: str | None, ngay_ky) -> bool:
 
 
 def cbmb_dat(supplier: str) -> bool:
-	"""NCC có số CBMB và lần tra gần nhất không báo hết hiệu lực. Chưa tra lần nào vẫn là đạt."""
+	"""NCC có số CBMB đúng dạng và lần tra gần nhất không báo hết hiệu lực. Chưa tra lần nào vẫn là đạt."""
 	so, trang_thai = frappe.get_cached_value(
 		"Supplier", supplier, ["tbyt_so_cbmb", "tbyt_cbmb_trang_thai"]
 	) or (None, None)
@@ -40,7 +40,7 @@ def cbmb_dat(supplier: str) -> bool:
 
 def so_cbmb_dat(so: str | None, trang_thai: str | None) -> bool:
 	"""`cbmb_dat` cho người gọi đã đọc sẵn hồ sơ."""
-	return bool(cstr(so).strip()) and trang_thai != CBMB_HET_HIEU_LUC
+	return la_so_cbmb(so) and trang_thai != CBMB_HET_HIEU_LUC
 
 
 def email_lien_he(supplier: str) -> str | None:
