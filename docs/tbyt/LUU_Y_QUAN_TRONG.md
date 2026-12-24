@@ -20,6 +20,9 @@ Không phải TBYT, hoặc khi người duyệt đặt cờ tay. File này nói 
 
 - Phải `bench migrate`, `bench build --app miyano_erp`, rồi khởi động lại web và worker. Chưa khởi động lại mà trình duyệt
   đã nạp script mới thì form báo lỗi không tìm thấy hàm.
+- Chưa migrate thì không tạo được Yêu cầu NCC bổ sung: số YC-NCC lấy từ một SEQUENCE trong MariaDB, chỉ `bench migrate` mới tạo.
+- **Nhập bản cam kết đã ký của các NCC trước Ngày chạy.** Từ Ngày chạy, mọi dòng TBYT trên đơn mua của NCC chưa có
+  cam kết đều hiện cảnh báo.
 - Người duyệt phải có tên trong TBYT Settings **và** có vai trò Item Manager, kể cả tài khoản Administrator.
 - **Cần ít nhất hai người:** người nhập số lưu hành không tự duyệt được kết quả tra của số đó.
 - Bản ghi số có từ trước để trống "Người nhập số" (`nguoi_nhap_so`), nên với các bản ghi này hệ thống
@@ -40,6 +43,11 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
 - **Cờ tay Bật không có tác dụng khi số lưu hành đã bị thu hồi.** Máy chủ vẫn ghi dòng cờ; form báo rõ khi đặt.
 - Form mặt hàng chỉ hiện nhãn trạng thái, lịch sử và nút Đặt cờ tay khi đang kiểm soát. Nút Mở lại phân
   loại, Tra lại số cũ hiện cho người duyệt cả trước Ngày chạy, vì hàng cũ được phân loại trong giai đoạn đó.
+- Số YC-NCC có thể nhảy cóc (ví dụ 00012 rồi 00014): lần tạo bị hủy giữa chừng vẫn dùng mất một số. Không phải mất dữ liệu.
+- Phần "việc cần làm" gợi ý sẵn trong Yêu cầu NCC lấy từ bản dịch (`translations/vi.csv`). Đổi câu ở đó thì các nháp đã có
+  giữ câu cũ: hệ thống coi đó là chữ người dùng viết nên không thay, chỉ thêm câu mới bên dưới. Sửa tay câu cũ trong nháp.
+- Dòng "Chỉ dùng cho nghiên cứu (RUO)" in trên Phiếu giao hàng, Hóa đơn bán hàng **cả trước Ngày chạy**, hễ mặt hàng có cờ
+  RUO. Mẫu Standard, các mẫu Tax Invoice và Sales Invoice Return không in tên hàng nên không có dòng này.
 - Đổi mã mặt hàng có tên trùng mã thì ERPNext đổi luôn tên. Việc này **không** đưa mặt hàng về chờ tra lại.
 - Gộp mã bị chặn khi một trong hai mã còn cờ tay hiệu lực; người duyệt phải bỏ cờ trước.
 - Biến thể:
