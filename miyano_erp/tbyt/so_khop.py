@@ -21,9 +21,11 @@ from miyano_erp.tbyt.constants import (
 	KL_KHOP,
 	KL_MOT_PHAN,
 	NHOM_PHU_KIEN,
+	TEN_NUOC,
+	TEN_NUOC_DE_NHAM,
 )
 from miyano_erp.tbyt.doi_chieu import con_hieu_luc_tren_vimda
-from miyano_erp.tbyt.so_luu_hanh import KHOANG_TRANG
+from miyano_erp.tbyt.so_luu_hanh import CHU_D_GIONG, KHOANG_TRANG
 
 if TYPE_CHECKING:
 	from miyano_erp.tbyt.vimda.doc_trang import HoSo
@@ -40,23 +42,48 @@ TOI_THIEU_KY_TU_CHUNG = 5  # phần ngắn hơn mức này nằm trong mã khác
 TI_LE_TU = 0.6
 TOI_DA_GIA_TRI = 10
 
-KHONG_GHI = {"NA", "KHONGCO", "KHONGAPDUNG"}
+# ô chỉ ghi những chữ này là ô trống
+KHONG_GHI = {"NA", "KHONG", "KHONGCO", "KHONGAPDUNG", "KHONGGHI", "CHUACO", "NONE", "NIL", "THEOPHULUC"}
 
-DUOI_PHAP_NHAN = set(
-	"co company ltd limited inc incorporated corp corporation llc llp lp plc gmbh ag kg kgaa se sa sas sarl"
-	" srl spa sl bv nv ab as aps oy kk pte pty sdn bhd ltda tnhh".split()
+# Từ không giúp nhận ra mặt hàng khi so theo tên, đã bỏ dấu
+TU_DEM = set(
+	"bo cac cai chiec cho co cua dung hang khong kho la loai size tai theo trong va ve voi mm cm ml".split()
 )
-DAU_PHAP_NHAN = re.compile(
-	r"^(?:cong ty|cty)\b(?: (?:tnhh|trach nhiem huu han|co phan|cp|mtv|(?:mot|1) thanh vien|lien doanh)\b)*"
+
+PHAP_NHAN = set(
+	"co company ltd limited inc incorporated corp corporation llc llp plc gmbh kgaa pte pty sdn bhd ltda"
+	" sarl srl tnhh".split()
 )
-TEN_NUOC = set(
-	"usa|us|uk|united states|united kingdom|germany|deutschland|france|italy|spain|ireland|switzerland"
-	"|netherlands|belgium|austria|sweden|denmark|finland|norway|poland|turkey|japan|china|pr china"
-	"|korea|south korea|republic of korea|taiwan|hong kong|singapore|malaysia|thailand|indonesia|philippines"
-	"|india|pakistan|israel|australia|canada|mexico|brazil|russia|vietnam|viet nam"
-	"|my|anh|duc|phap|y|tay ban nha|thuy si|ha lan|bi|ao|thuy dien|dan mach|phan lan|ba lan|tho nhi ky"
-	"|nhat|nhat ban|trung quoc|han quoc|dai loan|thai lan|an do|uc|nga".split("|")
+# chỉ là đuôi pháp nhân khi đứng cuối; ở đầu có thể là tên riêng ("AB Medica")
+PHAP_NHAN_CUOI = PHAP_NHAN | set("lp ag kg se sa sas spa sl bv nv ab as aps oy kk".split())
+CUM_PHAP_NHAN = re.compile(
+	r"\b(?:cong ty|cty)\b(?: (?:tnhh|trach nhiem huu han|co phan|cp|mtv|(?:mot|1) thanh vien|lien doanh)\b)*"
 )
+
+# Từ chung và địa danh: tên chỉ còn những từ này thì không nhận ra được công ty nào
+CUM_CHUNG = re.compile(
+	r"\b(?:trang thiet bi|thiet bi|vat tu|y te|thuong mai|dich vu|san xuat|xuat nhap khau|nhap khau|xuat khau"
+	r"|cong nghe|ky thuat|khoa hoc|duoc pham|nha may|tap doan|quoc te|phat trien|dau tu|chi nhanh|co so|co phan|va"
+	r"|ha noi|ho chi minh|tp hcm|sai gon|da nang|hai phong|can tho|binh duong|dong nai|new york|hong kong)\b"
+)
+TU_CHUNG = set(
+	"medical medicals medicine healthcare health care hospital surgical dental diagnostic diagnostics"
+	" pharma pharmaceutical pharmaceuticals biotech laboratory laboratories lab instrument instruments device"
+	" devices equipment apparatus technology technologies tech technical science sciences scientific industry"
+	" industries industrial international global group holding holdings manufacturing manufacturer manufacture"
+	" factory trading trade import export commercial product products solution solutions system systems service"
+	" services supply supplies development enterprise enterprises of the and for hcm"
+	" shanghai beijing shenzhen guangzhou guangdong hangzhou zhejiang suzhou jiangsu changzhou nanjing tianjin"
+	" ningbo wuhan chengdu seoul tokyo osaka taipei berlin paris london".split()
+)
+NUOC_THEO_TEN = {ten: ma for ma, cac_ten in TEN_NUOC.items() for ten in cac_ten}
+TRONG_CAU = re.compile(rf"\b(?:{'|'.join(sorted(NUOC_THEO_TEN, key=len, reverse=True))})\b")
+
+# Kết quả so hai tên công ty
+TRUNG = "trùng"
+GAN = "gần trùng"  # tên này nằm trọn trong tên kia
+KHONG_RO = "không rõ"
+KHAC = "khác"
 
 
 @dataclass
@@ -71,13 +98,16 @@ def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> KetLuan:
 	`co_so_san_xuat`, `loai`, `nhom`; thêm `chu_so_huu_la_hang` khi số chưa ghi chủ sở hữu và
 	`chu_so_huu` là hãng sản xuất lấy thay.
 
+	Trùng mã mà phụ lục cần đọc file gốc thì vẫn chỉ Khớp một phần: dòng đọc được có thể ghép sai cột.
 	`dong` để None khi không chỉ ra được dòng phụ lục nào của mặt hàng.
 	"""
-	if not ho_so.tim_thay:
-		nghi = [_lech(CB_NGHI_THU_HOI, "", "", "trang Thu hồi có dòng khớp một phần với số này")]
-		return KetLuan(KL_KHONG_THAY, nghi if ho_so.nghi_thu_hoi else [])
-
 	canh_bao = []
+	if ho_so.nghi_thu_hoi:
+		ly_do = "trang Thu hồi có dòng khớp một phần với số này"
+		canh_bao.append(_lech(CB_NGHI_THU_HOI, "", "", ly_do))
+	if not ho_so.tim_thay:
+		return KetLuan(KL_KHONG_THAY, canh_bao)
+
 	han = phu_luc.han_tren_giay
 	if han and han < getdate():
 		canh_bao.append(
@@ -91,15 +121,10 @@ def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> KetLuan:
 	if loai and chi_tiet.loai and loai != chi_tiet.loai:
 		canh_bao.append(_lech("loai", loai, chi_tiet.loai))
 
-	chu = cstr(mat_hang.get("chu_so_huu")).strip()
-	thieu_chu = not chu or not chi_tiet.chu_so_huu
-	if thieu_chu:
-		noi = "VIMDA" if chu else "ERP"
-		canh_bao.append(_lech(CB_GHI_CHU, chu, chi_tiet.chu_so_huu, f"{noi} chưa ghi chủ sở hữu"))
-	elif not cung_ten_cong_ty(chu, chi_tiet.chu_so_huu):
-		lech = _lech("chu_so_huu", chu, chi_tiet.chu_so_huu)
-		lech["erp_la_hang"] = bool(mat_hang.get("chu_so_huu_la_hang"))
-		return KetLuan(KL_KHONG_KHOP, [lech, *canh_bao])
+	lech_chu, dung_chu = _so_chu_so_huu(mat_hang, chi_tiet.chu_so_huu)
+	canh_bao = lech_chu + canh_bao
+	if dung_chu is None:
+		return KetLuan(KL_KHONG_KHOP, canh_bao)
 
 	tim = _tim_dong(mat_hang, phu_luc.dong)
 	if tim:
@@ -108,7 +133,7 @@ def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> KetLuan:
 		lech += lech_co_so
 		if phu_luc.can_doc_file_goc:
 			lech.append(_lech(CB_GHI_CHU, "", "", "phụ lục đọc chưa chắc đủ, cần xem file gốc"))
-		dat = chac and dung_co_so and not thieu_chu
+		dat = chac and dung_co_so and dung_chu and not phu_luc.can_doc_file_goc
 		return KetLuan(KL_KHOP if dat else KL_MOT_PHAN, lech + canh_bao, dong)
 
 	lech = _lech_ma(mat_hang, phu_luc.dong)
@@ -124,15 +149,60 @@ def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> KetLuan:
 
 
 def khoa_dong(dong: dict) -> str:
-	"""Khoá nhận lại một dòng phụ lục ở lần tra sau: mã, không có thì chủng loại, rồi tên."""
-	ma = _chi_chu_so(dong.get("ma"))
-	return (ma not in KHONG_GHI and ma) or _chi_chu_so(dong.get("chung_loai")) or _chi_chu_so(dong.get("ten"))
+	"""Khoá nhận lại một dòng phụ lục ở lần tra sau: mã, không có thì chủng loại, rồi tên.
+
+	Không đổi khi hoa thường, khoảng trắng, gạch nối giữa hai chữ hay thứ tự "A; B" khác đi. Các ký tự
+	khác được giữ, nên "A-1.5" khác "A-15", "A+" khác "A-".
+
+	Tra lại (Task 21): khoá đổi khi hồ sơ thêm cột mã, vì cùng dòng đó chuyển từ khoá chủng loại sang
+	khoá mã. Không thấy khoá cũ thì so thêm khoá của dòng mới khi bỏ `ma`, rồi mới kết luận mất dòng.
+	Khoá rỗng là dòng không có gì để nhận lại.
+	"""
+	for truong in ("ma", "chung_loai", "ten"):
+		phan = {_khoa(g) for g in cstr(dong.get(truong)).split(";") if _gia_tri(g)}
+		if phan:
+			return ";".join(sorted(phan))
+	return ""
 
 
-def cung_ten_cong_ty(a: str | None, b: str | None) -> bool:
-	"""Bỏ dấu, tên nước trong ngoặc và phần pháp nhân; tên này là tập con từ của tên kia thì là một."""
-	tu_a, tu_b = _tu_ten_cong_ty(a), _tu_ten_cong_ty(b)
-	return bool(tu_a and tu_b) and (tu_a <= tu_b or tu_b <= tu_a)
+def so_ten_cong_ty(a: str | None, b: str | None, *, xet_nuoc: bool = False) -> str:
+	"""So hai tên sau khi bỏ dấu, phần pháp nhân, tên nước trong ngoặc: TRUNG, GAN, KHONG_RO, KHAC.
+
+	`xet_nuoc` dùng cho cơ sở sản xuất: hai bên ghi hai nước khác nhau là KHAC dù cùng tên.
+	"""
+	ten_a, ten_b = _tach_ten(a), _tach_ten(b)
+	tu_a, tu_b = ten_a.tu, ten_b.tu
+	mot_ben_co_nuoc = False
+	if xet_nuoc:
+		if ten_a.nuoc and ten_b.nuoc and not ten_a.nuoc & ten_b.nuoc:
+			return KHAC
+		mot_ben_co_nuoc = bool(ten_a.nuoc) != bool(ten_b.nuoc)
+		tu_a, tu_b = tu_a - set(TEN_NUOC), tu_b - set(TEN_NUOC)
+	if not ten_a.rieng or not ten_b.rieng:
+		return KHONG_RO
+	if tu_a == tu_b:
+		return TRUNG
+	if tu_a <= tu_b or tu_b <= tu_a:
+		# phần chữ thừa có thể là một nước không có trong bảng
+		return KHONG_RO if mot_ben_co_nuoc else GAN
+	return KHAC
+
+
+def _so_chu_so_huu(mat_hang: dict, vimda: str) -> tuple[list[dict], bool | None]:
+	"""Trường lệch và: True là đúng chủ, False là chưa đủ để nói, None là chủ khác."""
+	erp, vimda = _gia_tri(mat_hang.get("chu_so_huu")), _gia_tri(vimda)
+	if not erp or not vimda:
+		noi = "VIMDA" if erp else "ERP"
+		return [_lech(CB_GHI_CHU, erp, vimda, f"{noi} chưa ghi chủ sở hữu")], False
+	ket_qua = so_ten_cong_ty(erp, vimda)
+	if ket_qua == KHONG_RO:
+		return [_lech(CB_GHI_CHU, erp, vimda, "tên chủ sở hữu quá chung, chưa so được")], False
+	if ket_qua == KHAC:
+		la_hang = bool(mat_hang.get("chu_so_huu_la_hang"))
+		return [{**_lech("chu_so_huu", erp, vimda), "erp_la_hang": la_hang}], False if la_hang else None
+	if ket_qua == GAN:
+		return [_lech(CB_GHI_CHU, erp, vimda, "tên chủ sở hữu chỉ trùng một phần")], True
+	return [], True
 
 
 # --- Tìm dòng phụ lục của mặt hàng ---
@@ -155,11 +225,17 @@ def _tim_dong(mat_hang: dict, cac_dong: list[DongPhuLuc]) -> tuple[DongPhuLuc, l
 		def gia_tri(dong):
 			return [(m, c) for m in (ma, model) for c in _chung_loai(dong)]
 
-	for giong in (_trung, _gan_trung):
-		thay = [d for d in cac_dong if any(giong(a, b) for a, b in gia_tri(d))]
-		if thay:
-			break
-	else:
+	thay, giong = _loc_dong(cac_dong, gia_tri)
+	khong_ma = False
+	if not thay and co_ma and ma:
+		# phụ lục hỗn hợp: dòng không ghi mã thì chỉ so được bằng chủng loại
+		khong_ma = True
+
+		def gia_tri(dong):
+			return [(m, c) for m in (ma, model) for c in _chung_loai(dong)]
+
+		thay, giong = _loc_dong([d for d in cac_dong if not _ma(d)], gia_tri)
+	if not thay:
 		return None
 
 	dong = max(
@@ -167,15 +243,17 @@ def _tim_dong(mat_hang: dict, cac_dong: list[DongPhuLuc]) -> tuple[DongPhuLuc, l
 		key=lambda d: (
 			any(_chi_chu_so(a) == _chi_chu_so(b) for a, b in gia_tri(d)),
 			any(_trung(model, c) for c in _chung_loai(d)),
-			cung_ten_cong_ty(mat_hang.get("co_so_san_xuat"), d.co_so_san_xuat),
+			_so_co_so(mat_hang, d)[1],
 		),
 	)
-	chac = giong is _trung and len(thay) == 1 and not (co_ma and not ma)
+	chac = giong is _trung and len(thay) == 1 and not khong_ma and not (co_ma and not ma)
 	lech = []
 	if not chac:
 		ly_do = []
 		if co_ma and not ma:
 			ly_do.append("ERP chưa ghi mã sản phẩm")
+		if khong_ma:
+			ly_do.append("dòng phụ lục trùng chủng loại không ghi mã")
 		if giong is _gan_trung:
 			ly_do.append("cách viết khác nhau")
 		if len(thay) > 1:
@@ -183,24 +261,38 @@ def _tim_dong(mat_hang: dict, cac_dong: list[DongPhuLuc]) -> tuple[DongPhuLuc, l
 		if co_ma:
 			lech.append(_lech("ma", ma, _ma(dong), ", ".join(ly_do)))
 		else:
-			trung = next(m for m in (model, ma) if any(giong(m, c) for c in _chung_loai(dong)))
-			lech.append(_lech("model", trung, dong.chung_loai, ", ".join(ly_do)))
-	elif co_ma and model and _chung_loai(dong):
-		if not any(_trung(model, c) or _gan_trung(model, c) for c in _chung_loai(dong)):
-			lech.append(_lech("model", model, dong.chung_loai))
+			truong = "model" if any(giong(model, c) for c in _chung_loai(dong)) else "ma"
+			lech.append(_lech(truong, model if truong == "model" else ma, dong.chung_loai, ", ".join(ly_do)))
+	co_trong_dong = [_ma(dong), *_chung_loai(dong)]
+	if model and _chung_loai(dong) and not any(_gan_trung(model, c) for c in co_trong_dong):
+		lech.append(_lech("model", model, dong.chung_loai))
 	return dong, lech, chac
+
+
+def _loc_dong(cac_dong, gia_tri):
+	"""Các dòng trùng hẳn, không có thì các dòng gần trùng, kèm phép so đã dùng."""
+	for giong in (_trung, _gan_trung):
+		thay = [d for d in cac_dong if any(giong(a, b) for a, b in gia_tri(d))]
+		if thay:
+			return thay, giong
+	return [], None
 
 
 def _so_co_so(mat_hang: dict, dong: DongPhuLuc) -> tuple[list[dict], bool]:
 	"""So với cơ sở sản xuất của chính dòng đó, không phải của cả hồ sơ."""
-	erp, vimda = cstr(mat_hang.get("co_so_san_xuat")).strip(), dong.co_so_san_xuat
+	erp, vimda = _gia_tri(mat_hang.get("co_so_san_xuat")), _gia_tri(dong.co_so_san_xuat)
 	if not erp:
 		return [_lech(CB_GHI_CHU, "", vimda, "ERP chưa ghi cơ sở sản xuất")], True
 	if not vimda:
 		return [_lech(CB_GHI_CHU, erp, "", "hồ sơ không ghi cơ sở sản xuất của dòng này")], False
-	if cung_ten_cong_ty(erp, vimda):
-		return [], True
-	return [_lech("co_so_san_xuat", erp, vimda)], False
+	ket_qua = so_ten_cong_ty(erp, vimda, xet_nuoc=True)
+	if ket_qua == KHAC:
+		return [_lech("co_so_san_xuat", erp, vimda)], False
+	if ket_qua == KHONG_RO:
+		return [_lech(CB_GHI_CHU, erp, vimda, "chưa đủ để so cơ sở sản xuất")], False
+	if ket_qua == GAN:
+		return [_lech(CB_GHI_CHU, erp, vimda, "tên cơ sở sản xuất chỉ trùng một phần")], True
+	return [], True
 
 
 def _lech_ma(mat_hang: dict, cac_dong: list[DongPhuLuc]) -> list[dict]:
@@ -217,21 +309,26 @@ def _lech_ma(mat_hang: dict, cac_dong: list[DongPhuLuc]) -> list[dict]:
 def _trung_ten(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> bool:
 	tu = set(_tu(mat_hang.get("ten")))
 	chu = [ho_so.chi_tiet.ten, *(c for d in phu_luc.dong for c in (d.ten, d.chung_loai))]
-	cua_ho_so = {t for c in chu for t in _tu(c)}
-	return bool(tu) and len(tu & cua_ho_so) >= TI_LE_TU * len(tu)
+	chung = tu & {t for c in chu for t in _tu(c)}
+	co_nghia = [t for t in chung if len(t) > 1 and not t[0].isdigit() and t not in TU_DEM]
+	return len(co_nghia) >= 2 and len(chung) >= TI_LE_TU * len(tu)
 
 
 # --- Chuẩn hoá chữ ---
 
 
+def _gia_tri(chu: str | None) -> str:
+	"""Chữ trong ô, rỗng khi ô chỉ ghi "-", "N/A", "Không có"."""
+	gon = _chi_chu_so(chu)
+	return cstr(chu).strip() if gon and gon not in KHONG_GHI else ""
+
+
 def _ma_model(mat_hang: dict) -> tuple[str, str]:
-	return cstr(mat_hang.get("ma")).strip(), cstr(mat_hang.get("model")).strip()
+	return _gia_tri(mat_hang.get("ma")), _gia_tri(mat_hang.get("model"))
 
 
 def _ma(dong: DongPhuLuc) -> str:
-	"""Mã của dòng, rỗng khi ô chỉ ghi "-", "N/A"."""
-	gon = _chi_chu_so(dong.ma)
-	return cstr(dong.ma).strip() if gon and gon not in KHONG_GHI else ""
+	return _gia_tri(dong.ma)
 
 
 def _co_ma(cac_dong: list[DongPhuLuc]) -> bool:
@@ -240,12 +337,12 @@ def _co_ma(cac_dong: list[DongPhuLuc]) -> bool:
 
 def _chung_loai(dong: DongPhuLuc) -> list[str]:
 	"""Một dòng có thể giữ cả danh sách chủng loại, cách nhau bằng dấu chấm phẩy."""
-	return [c.strip() for c in cstr(dong.chung_loai).split(";") if _chi_chu_so(c)]
+	return [gon for c in cstr(dong.chung_loai).split(";") if (gon := _gia_tri(c))]
 
 
 def _trung(a: str, b: str) -> bool:
 	"""Bằng nhau, không kể hoa thường và khoảng trắng."""
-	a, b = (KHOANG_TRANG.sub("", unicodedata.normalize("NFC", c)).casefold() for c in (a, b))
+	a, b = (KHOANG_TRANG.sub("", _chuan(c)) for c in (a, b))
 	return bool(a) and a == b
 
 
@@ -255,9 +352,23 @@ def _gan_trung(a: str, b: str) -> bool:
 	return bool(ngan) and (ngan == dai or (len(ngan) >= TOI_THIEU_KY_TU_CHUNG and ngan in dai))
 
 
+def _chuan(chu: str | None) -> str:
+	"""NFKC, chữ thường, một dạng chữ đ; giữ dấu và mọi ký tự khác. Bỏ ™ trước khi NFKC đổi nó thành "TM"."""
+	chu = unicodedata.normalize("NFKC", re.sub("[™®©]", "", cstr(chu)))
+	for giong, chu_d in CHU_D_GIONG:
+		chu = chu.replace(giong, chu_d)
+	return chu.casefold()
+
+
 def _bo_dau(chu: str | None) -> str:
-	tach = unicodedata.normalize("NFD", cstr(chu).casefold())
+	tach = unicodedata.normalize("NFKD", _chuan(chu))
 	return "".join(c for c in tach if not unicodedata.combining(c)).replace("đ", "d")
+
+
+def _khoa(chu: str) -> str:
+	chu = KHOANG_TRANG.sub("", _chuan(chu)).upper()
+	chu = re.sub("[\u2010-\u2015\u2212]", "-", chu)
+	return re.sub(r"(?<=\w)-(?=\w)", "", chu)
 
 
 def _chi_chu_so(chu: str | None) -> str:
@@ -268,13 +379,42 @@ def _tu(chu: str | None) -> list[str]:
 	return re.findall(r"[^\W_]+", _bo_dau(chu))
 
 
-def _tu_ten_cong_ty(ten: str | None) -> set[str]:
-	ten = re.sub(r"\b(\w)\.\s?(?=\w\b)", r"\1", _bo_dau(ten))  # "S.p.A." thành "spa"
-	ten = re.sub(r"\(([^()]*)\)", lambda m: " " if " ".join(_tu(m[1])) in TEN_NUOC else m[0], ten)
-	tu = DAU_PHAP_NHAN.sub("", " ".join(_tu(ten))).split()
-	while tu and tu[-1] in DUOI_PHAP_NHAN:
+@dataclass
+class _TenCongTy:
+	tu: set[str]  # tên nước ngoài ngoặc đổi thành mã nước viết hoa
+	nuoc: set[str]
+	rieng: bool  # có từ nào ngoài từ chung, địa danh, tên nước không
+
+
+def _tach_ten(ten: str | None) -> _TenCongTy:
+	chu = re.sub(r"\b(\w)\.\s?(?=\w\b)", r"\1", _bo_dau(_gia_tri(ten)))  # "S.p.A." thành "spa"
+	kq = _TenCongTy(set(), set(), False)
+	for i, doan in enumerate(re.split(r"\(([^()]*)\)", chu)):
+		trong_ngoac = i % 2 == 1
+		for phan in re.split(r"[,;\n]|\s[-\u2013]\s", doan):
+			_them_phan(kq, " ".join(_tu(phan)), trong_ngoac)
+	return kq
+
+
+def _them_phan(kq: _TenCongTy, phan: str, trong_ngoac: bool) -> None:
+	nuoc = NUOC_THEO_TEN.get(phan) or TEN_NUOC_DE_NHAM.get(phan)
+	if nuoc:
+		kq.nuoc.add(nuoc)
+		if not trong_ngoac:
+			kq.tu.add(nuoc)
+		return
+	phan = TRONG_CAU.sub(lambda m: NUOC_THEO_TEN[m[0]], CUM_PHAP_NHAN.sub(" ", phan))
+	tu = phan.split()
+	while tu and tu[-1] in PHAP_NHAN_CUOI and (len(tu) > 1 or kq.tu):
 		tu.pop()
-	return set(tu)
+	con_lai = CUM_CHUNG.sub(" ", " ".join(tu)).split()
+	tu = [t for t in tu if t not in PHAP_NHAN]
+	kq.nuoc.update(t for t in tu if t in TEN_NUOC)
+	kq.tu.update(tu)
+	kq.rieng = kq.rieng or any(
+		len(t) > 1 and not t.isdigit() and t not in (TU_CHUNG | PHAP_NHAN) and t not in TEN_NUOC
+		for t in con_lai
+	)
 
 
 def _liet_ke(gia_tri) -> str:

@@ -18,7 +18,7 @@ from miyano_erp.tbyt.constants import (
 	KL_MOT_PHAN,
 	NHOM_PHU_KIEN,
 )
-from miyano_erp.tbyt.so_khop import cung_ten_cong_ty, khoa_dong, so_khop
+from miyano_erp.tbyt.so_khop import GAN, KHAC, KHONG_RO, TRUNG, khoa_dong, so_khop, so_ten_cong_ty
 from miyano_erp.tbyt.vimda.doc_trang import ChiTiet, HoSo, doc_chi_tiet
 from miyano_erp.tbyt.vimda.phu_luc import DongPhuLuc, PhuLuc, phan_tich, trich_chu
 
@@ -84,6 +84,15 @@ class TestSoKhopLuat(FrappeTestCase):
 		self.assertEqual(self.la(KL_KHONG_THAY, hang(), HoSo("1", False), PhuLuc()).truong_lech, [])
 		kq = self.la(KL_KHONG_THAY, hang(), HoSo("1", False, nghi_thu_hoi=True), PhuLuc())
 		self.assertIn("Nghi thu hồi", theo_truong(kq))
+		pl = phu_luc(dong("A-1"))
+		for ket_luan, mat_hang, them in (
+			(KL_KHOP, hang(ma="A-1"), {}),
+			(KL_KHONG_KHOP, hang(ma="B-9"), {}),
+			(KL_KHONG_KHOP, hang(ma="A-1", chu_so_huu="Mindray"), {}),
+			(KL_HET_HIEU_LUC, hang(ma="A-1"), {"trang_thai": "Hết hiệu lực"}),
+		):
+			kq = self.la(ket_luan, mat_hang, ho_so(nghi_thu_hoi=True, **them), pl)
+			self.assertIn("Nghi thu hồi", theo_truong(kq))
 
 	def test_het_hieu_luc(self):
 		pl = phu_luc(dong("A-1"))
@@ -96,10 +105,45 @@ class TestSoKhopLuat(FrappeTestCase):
 		kq = self.la(KL_KHONG_KHOP, hang(ma="A-1", chu_so_huu="Mindray"), ho_so(), pl)
 		lech = theo_truong(kq)["chu_so_huu"]
 		self.assertEqual((lech["erp"], lech["vimda"], lech["erp_la_hang"]), ("Mindray", CHU, False))
-		kq = self.la(
-			KL_KHONG_KHOP, hang(ma="A-1", chu_so_huu="Mindray", chu_so_huu_la_hang=True), ho_so(), pl
-		)
+
+	def test_hang_san_xuat_thay_chu_so_huu_ma_lech(self):
+		mat_hang = hang(ma="A-1", chu_so_huu="Mindray", chu_so_huu_la_hang=True, co_so_san_xuat=CHU)
+		kq = self.la(KL_MOT_PHAN, mat_hang, ho_so(), phu_luc(dong("A-1")))
 		self.assertTrue(theo_truong(kq)["chu_so_huu"]["erp_la_hang"])
+		self.assertEqual(kq.dong.ma, "A-1")
+		self.la(KL_KHONG_KHOP, {**mat_hang, "ma": "B-9"}, ho_so(), phu_luc(dong("A-1")))
+
+	def test_chu_so_huu_chi_co_tu_chung(self):
+		pl = phu_luc(dong("A-1", co_so=CHU))
+		for chu in (
+			"Medical Technology Co., Ltd.",
+			"Công ty TNHH Thiết bị Y tế",
+			"N/A",
+			"Theo phụ lục",
+			"China",
+		):
+			kq = self.la(KL_MOT_PHAN, hang(ma="A-1", chu_so_huu=chu, co_so_san_xuat=CHU), ho_so(), pl)
+			self.assertIn("chủ sở hữu", theo_truong(kq)["Ghi chú"]["ghi_chu"], chu)
+			self.la(KL_MOT_PHAN, hang(ma="A-1", co_so_san_xuat=CHU), ho_so(chu=chu), pl)
+		kq = self.la(KL_KHOP, hang(ma="A-1", chu_so_huu="TeDan", co_so_san_xuat=CHU), ho_so(), pl)
+		self.assertIn("chủ sở hữu", theo_truong(kq)["Ghi chú"]["ghi_chu"])
+
+	def test_co_so_san_xuat_khac_nuoc(self):
+		for erp, vimda, ket_luan in (
+			("Nipro (Thailand)", "Nipro Corporation, Japan", KL_MOT_PHAN),
+			("Nipro (Thái Lan)", "NIPRO Corporation, Thailand", KL_KHOP),
+			("Nipro Việt Nam", "Nipro Vietnam Co., Ltd.", KL_KHOP),
+			("China", "Shenzhen Mindray, China", KL_MOT_PHAN),
+			("Medical, China", "Mindray Medical, Trung Quốc", KL_MOT_PHAN),
+			("Mindray", "Mindray", KL_KHOP),
+			("N/A", "Mindray", KL_KHOP),
+			("Abbott", "N/A", KL_MOT_PHAN),
+			# một bên có nước, bên kia ghi thêm chữ lạ: chưa chắc cùng nơi
+			("Abbott (Atlantis)", "Abbott (USA)", KL_MOT_PHAN),
+		):
+			with self.subTest(erp=erp, vimda=vimda):
+				mat_hang = hang(ma="A-1", co_so_san_xuat=erp)
+				self.la(ket_luan, mat_hang, ho_so(), phu_luc(dong("A-1", co_so=vimda)))
 
 	def test_thieu_chu_so_huu_thi_khong_khop_han(self):
 		pl = phu_luc(dong("A-1"))
@@ -146,7 +190,28 @@ class TestSoKhopLuat(FrappeTestCase):
 		self.la(KL_MOT_PHAN, hang(ma="T5", model="SP-8800"), ho_so(), pl)
 		# trường lệch nêu đúng giá trị đã khớp gần
 		kq = self.la(KL_MOT_PHAN, hang(ma="SP8800", model="Bơm"), ho_so(), pl)
-		self.assertEqual(theo_truong(kq)["model"]["erp"], "SP8800")
+		self.assertEqual((theo_truong(kq)["ma"]["erp"], theo_truong(kq)["model"]["erp"]), ("SP8800", "Bơm"))
+		kq = self.la(KL_KHOP, hang(ma="T5", model="Khác hẳn"), ho_so(), pl)
+		self.assertEqual(theo_truong(kq)["model"]["vimda"], "T5")
+
+	def test_o_ghi_khong_co_la_rong(self):
+		pl = phu_luc(dong("N/A", "N/A"), dong("A-1", "-"))
+		for rong in ("N/A", "Không có", "-", "n.a."):
+			self.la(KL_KHONG_KHOP, hang(ma=rong, model=rong), ho_so(), pl)
+			self.la(KL_KHONG_KHOP, hang(ma=rong, model=rong), ho_so(), phu_luc(dong(rong, rong)))
+			# mã rỗng thì so bằng model
+			self.la(KL_KHOP, hang(ma=rong, model="T5"), ho_so(), phu_luc(dong(rong, "T5")))
+
+	def test_phu_luc_hon_hop(self):
+		"""Dòng không ghi mã trong phụ lục có mã: trùng chủng loại thì để người duyệt xem."""
+		pl = phu_luc(dong("A-1", "X1"), dong("", "SP-8800"))
+		for mat_hang in (hang(ma="B-9", model="SP-8800"), hang(ma="SP-8800")):
+			self.assertEqual(self.la(KL_MOT_PHAN, mat_hang, ho_so(), pl).dong.chung_loai, "SP-8800")
+		self.la(KL_KHONG_KHOP, hang(ma="B-9", model="X1"), ho_so(), pl)
+
+	def test_chu_viet_la(self):
+		pl = phu_luc(dong("\uff33\uff30-Đ1"))
+		self.la(KL_KHOP, hang(ma="SP-\u00d01"), ho_so(), pl)
 
 	def test_lech_cach_viet_ma(self):
 		pl = phu_luc(dong("9-ITV05F180/60"), dong("AB-12"))
@@ -163,6 +228,10 @@ class TestSoKhopLuat(FrappeTestCase):
 		self.assertIn("ten", theo_truong(kq))
 		self.la(KL_KHONG_KHOP, hang(ten="Giấy in nhiệt khổ lớn"), hs, pl)
 		self.la(KL_KHONG_KHOP, hang(ten=""), hs, pl)
+		for ten in ("Giấy", "Giấy 3", "Giấy cho 60mm"):  # chỉ một từ có nghĩa
+			self.la(KL_KHONG_KHOP, hang(ten=ten), hs, pl)
+		kq = self.la(KL_MOT_PHAN, hang(ten="Giấy điện tim", model="ZZ-1"), hs, pl)
+		self.assertEqual(theo_truong(kq)["model"]["erp"], "ZZ-1")
 
 	def test_phu_kien_ngoai_phu_luc(self):
 		kq = self.la(KL_MOT_PHAN, hang(ma="B-9", nhom=NHOM_PHU_KIEN), ho_so(), phu_luc(dong("A-1")))
@@ -173,9 +242,12 @@ class TestSoKhopLuat(FrappeTestCase):
 		kq = self.la(KL_MOT_PHAN, hang(ma="B-9"), ho_so(), phu_luc(can_doc_file_goc=True))
 		self.assertIsNone(kq.dong)
 		self.assertEqual(theo_truong(kq)["ma"]["ghi_chu"], "chưa đọc được phụ lục")
-		# trùng mã vẫn là Khớp, kèm lời nhắc
+		# dòng đọc được có thể ghép sai cột, nên trùng mã cũng không ra Khớp
 		kq = self.la(
-			KL_KHOP, hang(ma="A-1", co_so_san_xuat=CHU), ho_so(), phu_luc(dong("A-1"), can_doc_file_goc=True)
+			KL_MOT_PHAN,
+			hang(ma="A-1", co_so_san_xuat=CHU),
+			ho_so(),
+			phu_luc(dong("A-1"), can_doc_file_goc=True),
 		)
 		self.assertIn("file gốc", theo_truong(kq)["Ghi chú"]["ghi_chu"])
 
@@ -194,29 +266,47 @@ class TestSoKhopLuat(FrappeTestCase):
 		self.assertEqual(kq.truong_lech, [])
 
 	def test_ten_cong_ty(self):
-		for a, b in (
-			("AMPALL", "AMPALL Co., Ltd."),
-			("Astel", "Astel., Inc"),
-			("Abbott (Ireland)", "ABBOTT GmbH & Co. KG"),
-			("Abbott (U.S.A.)", "Abbott (P.R. China)"),
-			("Esaote", "ESAOTE S.p.A."),
-			("Cty TNHH TTL Dental", "CÔNG TY TNHH TTL DENTAL"),
-			("Đại Việt", "Công ty Cổ phần DAI VIET"),
+		for a, b, mong_doi in (
+			("AMPALL", "AMPALL Co., Ltd.", TRUNG),
+			("Astel", "Astel., Inc", TRUNG),
+			("Abbott (Ireland)", "ABBOTT GmbH & Co. KG", TRUNG),
+			("Abbott (U.S.A.)", "Abbott (P.R. China)", TRUNG),
+			("Esaote", "ESAOTE S.p.A.", TRUNG),
+			("Cty TNHH TTL Dental", "CÔNG TY TNHH TTL DENTAL", TRUNG),
+			("Đại Việt", "Công ty Cổ phần DAI VIET", TRUNG),
+			("Ðại Việt", "Đại Việt", TRUNG),
+			("Foo GmbH Berlin", "Foo Berlin", TRUNG),
+			("Philips S.A., Paris", "Philips, Paris", TRUNG),
+			("Nipro Việt Nam", "Nipro Vietnam", TRUNG),
+			("Abbott", "Abbott Medical", GAN),
+			("Abbott Medical", "Abbott Diagnostics", KHAC),
+			("ABC (Shanghai) Medical", "ABC (Beijing) Medical", KHAC),
+			("Công ty Đức Anh", "Công ty Đức Minh", KHAC),
+			("Co., Ltd.", "AMPALL Co., Ltd.", KHONG_RO),
+			("Công ty TNHH", "CÔNG TY TNHH TTL DENTAL", KHONG_RO),
+			("Thiết bị y tế Hà Nội", "Mindray", KHONG_RO),
+			("Cơ sở sản xuất thiết bị y tế", "Mindray", KHONG_RO),
+			("", "AMPALL", KHONG_RO),
 		):
-			self.assertTrue(cung_ten_cong_ty(a, b), (a, b))
-		for a, b in (
-			("Abbott Medical", "Abbott Diagnostics"),
-			("ABC (Shanghai) Medical", "ABC (Beijing) Medical"),
-			("Co., Ltd.", "AMPALL Co., Ltd."),
-			("Công ty TNHH", "CÔNG TY TNHH TTL DENTAL"),
-			("", "AMPALL"),
-		):
-			self.assertFalse(cung_ten_cong_ty(a, b), (a, b))
+			with self.subTest(a=a, b=b):
+				self.assertEqual(so_ten_cong_ty(a, b), mong_doi)
+				self.assertEqual(so_ten_cong_ty(b, a), mong_doi)
 
 	def test_khoa_dong(self):
-		self.assertEqual(khoa_dong(asdict(dong("9-ITV05F180/60", "X"))), "9ITV05F18060")
-		self.assertEqual(khoa_dong(asdict(dong("", "SP-8800"))), "SP8800")
-		self.assertEqual(khoa_dong({"ma": "-", "chung_loai": None, "ten": "Giấy điện"}), "GIAYDIEN")
+		def khoa(ma="", chung_loai="", ten=""):
+			return khoa_dong({"ma": ma, "chung_loai": chung_loai, "ten": ten})
+
+		self.assertEqual(khoa_dong(asdict(dong("9-ITV05F180/60", "X"))), khoa("9 itv05f180 / 60"))
+		self.assertEqual(khoa("SP-8800"), khoa("sp\u20138800"))
+		self.assertEqual(khoa("SP-8800"), khoa("SP8800"))
+		for a, b in (("A-1.5", "A-15"), ("A+", "A-"), ("A-", "A"), ("A1/5", "A15"), ("-5.0", "+5.0")):
+			self.assertNotEqual(khoa(a), khoa(b))
+		self.assertNotEqual(khoa(chung_loai="Cỡ nhỏ"), khoa(chung_loai="Cỡ nhỡ"))
+		self.assertEqual(khoa(chung_loai="A; B-1"), khoa(chung_loai="b1;A"))
+		self.assertEqual(khoa("N/A", "SP-8800"), khoa("", "SP-8800"))
+		self.assertEqual(khoa("-", "Không có", "Giấy điện"), khoa(ten="GIẤY  ĐIỆN"))
+		self.assertTrue(khoa(ten="Giấy"))
+		self.assertEqual(khoa_dong({"ma": None}), "")
 
 
 class TestSoKhopHoSoMau(FrappeTestCase):
