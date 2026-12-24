@@ -2,20 +2,24 @@
 
 """Xuất hồ sơ truy vết của mặt hàng TBYT thành một file ZIP (FR-21).
 
-`xuat` kiểm quyền rồi xếp tác vụ nền; tác vụ chạy bằng chính người bấm, gắn ZIP riêng tư vào Item hoặc
-Sales Order và báo qua Notification Log. ZIP tự xoá sau 7 ngày.
+`xuat` kiểm quyền rồi xếp tác vụ nền; tác vụ chạy bằng chính người bấm, lưu ZIP thành tệp riêng tư và
+báo qua Notification Log. ZIP không gắn vào Item, Sales Order: gắn thì ai đọc được chứng từ cũng tải
+được, và Amend chép nó sang đơn mới. ZIP tự xoá sau 7 ngày.
 
-Gói này đưa được cho khách và Bán hàng tải được, nên chỉ có những gì FR-21 nêu. Cố ý không có: lý do,
-câu hỏi người duyệt ghi, chứng từ đính ở cờ tay, mọi thông tin nhà cung cấp. Chữ trong gói luôn là
-tiếng Việt, không qua `_()`, như dòng RUO trên bản in.
+Gói gồm PDF tóm tắt (mục FR-21 nêu, thêm lịch sử trạng thái), tệp của các lần tra VIMDA, chứng từ pháp
+lý đang dùng; theo đơn thì thêm số CBMB của Miyano. Lý do và câu hỏi người duyệt ghi, chứng từ đính ở
+cờ tay, NCC trên bản ghi số lưu hành không được in hay đưa vào; nội dung bên trong tệp gốc thì giữ
+nguyên, không xét. Chữ trong gói luôn là tiếng Việt, không qua `_()`, như dòng RUO trên bản in.
 """
 
 import hashlib
 import io
 import os
+import tempfile
 import zipfile
 from collections import defaultdict
 from collections.abc import Iterable
+from contextlib import closing
 from typing import BinaryIO, NamedTuple
 
 import erpnext
@@ -36,7 +40,7 @@ from frappe.utils import (
 )
 from frappe.utils.pdf import get_pdf
 
-from miyano_erp.tbyt.cai_dat import la_nguoi_duyet
+from miyano_erp.tbyt.cai_dat import dang_kiem_soat, la_nguoi_duyet
 from miyano_erp.tbyt.constants import SCOPE_COMPANY
 from miyano_erp.tbyt.folders import slugify
 from miyano_erp.tbyt.resolver import get_item_documents
@@ -45,12 +49,13 @@ from miyano_erp.tbyt.trang_thai import lam_rieng
 LOAI_CHUNG_TU = ("Item", "Sales Order")
 VAI_TRO_BAN_HANG = ("Sales User", "Sales Manager")
 
-# Dấu nhận ZIP do tính năng này tạo: phải có cả hai thì `xoa_file_cu` mới xoá.
-DAU_TRUONG = "tbyt_ho_so_truy_vet"  # `attached_to_field`; Item, Sales Order không có trường tên này
+# Dấu nhận ZIP do tính năng này tạo: `xoa_file_cu` chỉ xoá tệp có dấu trường và thêm một dấu nữa.
+DAU_TRUONG = "tbyt_ho_so_truy_vet"  # `attached_to_field` của tệp không gắn chứng từ nào
+DAU_TEN = "ho-so-truy-vet-"
 DAU_ZIP = b"miyano_erp.tbyt.xuat_ho_so"  # chú thích ghi trong chính file ZIP
 
 SO_NGAY_GIU = 7
-TONG_TOI_DA = 200 * 1024 * 1024  # tổng tệp gốc một gói: cả ZIP nằm trong bộ nhớ của worker lúc ghi File
+TONG_TOI_DA = 200 * 1024 * 1024  # tổng tệp gốc một gói: File của Frappe cần cả ZIP trong bộ nhớ
 KHOI_DOC = 1024 * 1024
 
 BANG_BAM = "SHA256SUMS.txt"
@@ -90,19 +95,28 @@ def xuat(doctype: str, name: str) -> str:
 	return job_id
 
 
+@frappe.whitelist()
+def duoc_xuat() -> bool:
+	"""Form Item, Sales Order có hiện nút xuất cho người đang xem không. `xuat` vẫn kiểm từng chứng từ."""
+	return dang_kiem_soat() and _dung_vai()
+
+
+def _dung_vai() -> bool:
+	return la_nguoi_duyet() or bool(set(VAI_TRO_BAN_HANG).intersection(frappe.get_roles()))
+
+
 def kiem_quyen(doctype: str, name: str) -> None:
 	"""Người duyệt, hoặc Bán hàng đọc được đúng chứng từ đó."""
 	if doctype not in LOAI_CHUNG_TU:
 		frappe.throw(_("Not available for {0}.").format(escape_html(doctype)))
-	nguoi_duyet = la_nguoi_duyet()
-	if not nguoi_duyet and not set(VAI_TRO_BAN_HANG).intersection(frappe.get_roles()):
+	if not _dung_vai():
 		frappe.throw(
 			_("Only medical device approvers and sales users can export the traceability dossier."),
 			frappe.PermissionError,
 		)
 	if not frappe.db.exists(doctype, name):
 		frappe.throw(_("{0} not found").format(escape_html(name)), frappe.DoesNotExistError)
-	if not nguoi_duyet:
+	if not la_nguoi_duyet():
 		frappe.has_permission(doctype, "read", doc=name, throw=True)
 
 
@@ -132,14 +146,14 @@ def pham_vi(doctype: str, name: str) -> tuple[list[str], str | None]:
 
 
 def tao_zip(doctype: str, name: str) -> None:
-	"""Đóng gói, gắn vào chứng từ, báo người bấm. Hỏng thì cũng báo, không để người đó chờ mãi."""
+	"""Đóng gói, lưu thành tệp của người bấm rồi báo người đó. Hỏng thì cũng báo, không để người đó chờ mãi."""
 	nguoi = frappe.session.user
 	with print_language(get_user_lang(nguoi)):
 		try:
 			# Quyền có thể vừa bị rút trong lúc tác vụ chờ.
 			kiem_quyen(doctype, name)
 			mat_hang, company = pham_vi(doctype, name)
-			tep = luu_zip(doctype, name, dong_goi(mat_hang, company=company))
+			tep = luu_zip(name, dong_goi(mat_hang, company=company))
 		except (frappe.QueryDeadlockError, frappe.QueryTimeoutError):
 			raise  # Frappe tự chạy lại tác vụ
 		except Exception as loi:
@@ -166,13 +180,14 @@ def tao_zip(doctype: str, name: str) -> None:
 		)
 
 
-def luu_zip(doctype: str, name: str, noi_dung: bytes):
+def luu_zip(name: str, noi_dung: bytes):
+	"""Tệp riêng tư không gắn chứng từ nào: Frappe chỉ cho chủ tệp (người đang chạy) tải."""
+	# Phần ngẫu nhiên: không ai đoán được đường dẫn để gắn tệp này vào chứng từ của mình.
+	duoi = f"{now_datetime():%Y%m%d-%H%M%S}-{frappe.generate_hash(length=10)}"
 	tep = frappe.get_doc(
 		{
 			"doctype": "File",
-			"file_name": f"ho-so-truy-vet-{_cat(slugify(name), 80)}-{now_datetime():%Y%m%d-%H%M%S}.zip",
-			"attached_to_doctype": doctype,
-			"attached_to_name": name,
+			"file_name": f"{DAU_TEN}{_cat(slugify(name), 80)}-{duoi}.zip",
 			"attached_to_field": DAU_TRUONG,
 			"is_private": 1,
 			"content": noi_dung,
@@ -181,7 +196,6 @@ def luu_zip(doctype: str, name: str, noi_dung: bytes):
 	# Giới hạn dung lượng của site là cho tệp người dùng tải lên; gói này có `TONG_TOI_DA`. Frappe v15
 	# không có cờ bỏ qua giới hạn đó.
 	tep.check_max_file_size = lambda: len(noi_dung)
-	# Bán hàng thường chỉ đọc được Item; quyền trên chứng từ đã kiểm ở `kiem_quyen`.
 	return tep.insert(ignore_permissions=True)
 
 
@@ -205,13 +219,14 @@ def _bao(doctype: str, name: str, noi_dung: str, link: str | None = None) -> Non
 def xoa_file_cu(ngay=None) -> int:
 	"""Xoá các ZIP tạo trước `ngay` (mặc định hôm nay) quá 7 ngày; trả số tệp đã xoá.
 
+	ZIP đã được gắn vào một chứng từ thì để lại: có người đang dùng nó ở đó.
 	Tệp nào hỏng thì có Error Log, các tệp khác vẫn xoá.
 	"""
 	cu = frappe.get_all(
 		"File",
 		{
 			"attached_to_field": DAU_TRUONG,
-			"attached_to_doctype": ["in", LOAI_CHUNG_TU],
+			"attached_to_name": ["is", "not set"],
 			"is_folder": 0,
 			"creation": ["<", add_days(getdate(ngay or today()), -SO_NGAY_GIU)],
 		},
@@ -230,12 +245,15 @@ def _xoa_neu_dung(ten: str, da_xoa: list[str]) -> None:
 
 
 def _la_goi_cua_tinh_nang(tep) -> bool:
-	"""Tên trường đính kèm thì người dùng tự gửi lên được, nên còn phải xem chú thích trong file ZIP."""
+	"""Tên trường đính kèm thì người dùng tự gửi lên được, nên còn phải xem chú thích trong file ZIP.
+
+	Tệp đã mất trên đĩa thì xét tên: khi đó chỉ còn bản ghi trỏ vào chỗ trống.
+	"""
 	try:
 		with zipfile.ZipFile(tep.get_full_path()) as goi:
 			return goi.comment == DAU_ZIP
 	except FileNotFoundError:
-		return True  # không còn tệp để mất, chỉ còn bản ghi trỏ vào chỗ trống
+		return cstr(tep.file_name).startswith(DAU_TEN)
 	except (OSError, zipfile.BadZipFile):
 		return False
 
@@ -244,10 +262,13 @@ def _la_goi_cua_tinh_nang(tep) -> bool:
 
 
 class Goi:
-	"""File ZIP đang ghi: đặt tên không trùng, không thoát thư mục, và nhớ mã băm từng tệp."""
+	"""File ZIP đang ghi: đặt tên không trùng, không thoát thư mục, và nhớ mã băm từng tệp.
+
+	Ghi ra tệp tạm trên đĩa để bộ nhớ chỉ phải giữ ZIP một lần, lúc đọc ra ở `dong`.
+	"""
 
 	def __init__(self):
-		self._dem = io.BytesIO()
+		self._dem = tempfile.TemporaryFile()
 		self._zip = zipfile.ZipFile(self._dem, "w", zipfile.ZIP_DEFLATED)
 		self._zip.comment = DAU_ZIP
 		self._luc = now_datetime().timetuple()[:6]
@@ -290,7 +311,12 @@ class Goi:
 	def dong(self) -> bytes:
 		self._zip.writestr(self._muc(BANG_BAM), "\n".join([*self._bam, *self._ghi_chu, ""]))
 		self._zip.close()
-		return self._dem.getvalue()
+		self._dem.seek(0)
+		return self._dem.read()
+
+	def close(self) -> None:
+		self._zip.close()
+		self._dem.close()
 
 	def _muc(self, duong_dan: str) -> zipfile.ZipInfo:
 		muc = zipfile.ZipInfo(duong_dan, self._luc)
@@ -305,17 +331,17 @@ def dong_goi(mat_hang: list[str], *, company: str | None = None) -> bytes:
 	cong_ty = _cong_ty(company) if company else None
 	_kiem_dung_luong([*tep_theo_ma.values(), cong_ty.tep if cong_ty else []])
 
-	goi = Goi()
-	for ma, cac_tep in tep_theo_ma.items():
-		thu_muc = goi.dat_ten("", ma)
-		goi.ghi(thu_muc, "tom_tat.pdf", io.BytesIO(_tom_tat(ma)))
-		for tep in cac_tep:
-			goi.ghi_tep(thu_muc, tep)
-	if cong_ty:
-		goi.ghi(THU_MUC_MIYANO, "so_cbmb.txt", io.BytesIO(cong_ty.noi_dung.encode()))
-		for tep in cong_ty.tep:
-			goi.ghi_tep(THU_MUC_MIYANO, tep)
-	return goi.dong()
+	with closing(Goi()) as goi:
+		for ma, cac_tep in tep_theo_ma.items():
+			thu_muc = goi.dat_ten("", ma)
+			goi.ghi(thu_muc, "tom_tat.pdf", io.BytesIO(_tom_tat(ma)))
+			for tep in cac_tep:
+				goi.ghi_tep(thu_muc, tep)
+		if cong_ty:
+			goi.ghi(THU_MUC_MIYANO, "so_cbmb.txt", io.BytesIO(cong_ty.noi_dung.encode()))
+			for tep in cong_ty.tep:
+				goi.ghi_tep(THU_MUC_MIYANO, tep)
+		return goi.dong()
 
 
 def _cat(chu: str, so_byte: int) -> str:
@@ -369,8 +395,9 @@ def _tep_goc(item_code: str, company: str | None) -> list[Tep]:
 def _doc_tep(doctype: str, name: str, url: str) -> Tep:
 	"""Tệp `url` đính ở bản ghi (`doctype`, `name`).
 
-	Chỉ nhận khi có File gắn với đúng bản ghi đó: Frappe kiểm quyền đọc lúc tạo bản ghi File này, nên
-	gõ đường dẫn tệp riêng của người khác vào ô đính kèm không lấy được tệp qua gói. Không mở URL ngoài.
+	Chỉ nhận khi có File gắn với đúng bản ghi đó: gõ đường dẫn tệp riêng đã gắn ở chứng từ khác vào ô
+	đính kèm thì Frappe không tạo File cho người không đọc được tệp. Không chặn được tệp chưa gắn vào
+	đâu: app `assetcore` tự gắn loại này mà không xét quyền. Không mở URL ngoài.
 	"""
 	if url.startswith(("http://", "https://")):
 		return Tep(url, None, "liên kết ngoài, không tải")

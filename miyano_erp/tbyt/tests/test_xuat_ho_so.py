@@ -10,6 +10,7 @@ import zipfile
 from unittest.mock import patch
 
 import frappe
+from frappe.core.doctype.file.utils import find_file_by_url
 from frappe.permissions import add_user_permission
 from frappe.utils import add_days, now_datetime, today
 from pypdf import PdfReader
@@ -25,7 +26,7 @@ from miyano_erp.tbyt.tests.test_doi_chieu import (
 	tao_mat_hang,
 )
 from miyano_erp.tbyt.tests.test_expiry import make_regulatory_document
-from miyano_erp.tbyt.tests.tien_ich import dat_trang_thai, tao_nguoi
+from miyano_erp.tbyt.tests.tien_ich import dat_nguoi_duyet, dat_trang_thai, tao_nguoi, tat_kiem_soat
 
 CONG_TY = "Miyano"
 BAN_HANG = "tbyt-ban-hang-xuat@example.com"
@@ -103,20 +104,19 @@ class TestXuatHoSo(NenDoiChieu):
 		)
 		return ghi_chu
 
-	def _tep_da_xuat(self, doctype, name):
+	def _tep_da_xuat(self, user):
 		return frappe.get_all(
 			"File",
-			{
-				"attached_to_doctype": doctype,
-				"attached_to_name": name,
-				"attached_to_field": xuat_ho_so.DAU_TRUONG,
-			},
-			["name", "file_url", "is_private", "owner"],
+			{"attached_to_field": xuat_ho_so.DAU_TRUONG, "owner": user},
+			["name", "file_url", "is_private", "attached_to_doctype", "attached_to_name"],
 		)
 
 	def _thong_bao(self, user):
 		return frappe.get_all(
-			"Notification Log", {"for_user": user}, ["subject", "link"], order_by="creation desc"
+			"Notification Log",
+			{"for_user": user},
+			["subject", "link", "document_type", "document_name"],
+			order_by="creation desc",
 		)
 
 	# --- Nội dung gói ---
@@ -228,6 +228,7 @@ class TestXuatHoSo(NenDoiChieu):
 
 	def test_ten_trong_goi(self):
 		goi = xuat_ho_so.Goi()
+		self.addCleanup(goi.close)
 		ten = [
 			goi.dat_ten("", "Miyano"),
 			goi.dat_ten("A", "../../etc/passwd"),
@@ -244,7 +245,6 @@ class TestXuatHoSo(NenDoiChieu):
 			ten_dai = goi.dat_ten("A", dai)
 			self.assertLessEqual(len(ten_dai.encode()), 130)
 		self.assertTrue(goi.dat_ten("A", "c" * 300 + ".pdf").endswith(".pdf"))
-		goi.dong()
 
 	def test_qua_lon(self):
 		ma = self._du_dieu_kien()
@@ -299,17 +299,55 @@ class TestXuatHoSo(NenDoiChieu):
 			self.assertTrue(goi.kwargs["deduplicate"])
 			self.assertIn(goi.kwargs["job_id"], {*tac_vu, tac_vu_khac})
 
-	def test_tac_vu_gan_tep_va_bao(self):
+	def test_tac_vu_luu_tep_va_bao(self):
 		ma = self._du_dieu_kien()
 		with self.set_user(BAN_HANG), patch("frappe.core.api.file.get_max_file_size", return_value=10):
 			xuat_ho_so.tao_zip("Item", ma)
-		[tep] = self._tep_da_xuat("Item", ma)
-		self.assertEqual((tep.is_private, tep.owner), (1, BAN_HANG))
+		[tep] = self._tep_da_xuat(BAN_HANG)
+		self.assertEqual((tep.is_private, tep.attached_to_doctype, tep.attached_to_name), (1, None, None))
 		thong_bao = self._thong_bao(BAN_HANG)[0]
 		self.assertEqual(thong_bao.link, f"{tep.file_url}?fid={tep.name}")
 		self.assertIn(ma, thong_bao.subject)
+		self.assertEqual((thong_bao.document_type, thong_bao.document_name), ("Item", ma))
 		with open(frappe.get_doc("File", tep.name).get_full_path(), "rb") as f:
 			self._kiem_bam(self._mo(f.read()))
+
+	def test_chi_nguoi_bam_tai_duoc(self):
+		"""Đọc được mặt hàng thì chưa đủ: Thủ kho, và cả người bán hàng khác, không tải được gói."""
+		ma = self._du_dieu_kien()
+		khac = tao_nguoi("tbyt-ban-hang-khac@example.com", "Sales User")
+		with self.set_user(BAN_HANG):
+			xuat_ho_so.tao_zip("Item", ma)
+		[tep] = self._tep_da_xuat(BAN_HANG)
+		for user, duoc in ((KHO, False), (khac, False), (BAN_HANG, True)):
+			with self.subTest(user=user), self.set_user(user):
+				self.assertTrue(frappe.has_permission("Item", "read", ma))
+				self.assertEqual(bool(find_file_by_url(tep.file_url, name=tep.name)), duoc)
+
+	def test_amend_don_da_xuat(self):
+		"""Gói lớn hơn giới hạn tải lên không chặn Amend, và không có bản chép nào."""
+		don = frappe.get_doc("Sales Order", self._don_ban(self._du_dieu_kien()))
+		don.submit()
+		xuat_ho_so.tao_zip("Sales Order", don.name)
+		don.cancel()
+		moi = frappe.copy_doc(don)
+		moi.update({"docstatus": 0, "amended_from": don.name})
+		with patch("frappe.core.api.file.get_max_file_size", return_value=10):
+			moi.insert()
+		self.assertEqual(
+			frappe.get_all("File", {"attached_to_doctype": "Sales Order", "attached_to_name": moi.name}), []
+		)
+
+	def test_ai_thay_nut(self):
+		for user, duoc in ((KHO, False), (BAN_HANG, True), (NGUOI_DUYET, True)):
+			with self.subTest(user=user), self.set_user(user):
+				self.assertEqual(xuat_ho_so.duoc_xuat(), duoc)
+		dat_nguoi_duyet()  # còn vai trò Item Manager nhưng không có tên trong danh sách
+		with self.set_user(NGUOI_DUYET):
+			self.assertFalse(xuat_ho_so.duoc_xuat())
+		tat_kiem_soat()
+		with self.set_user(BAN_HANG):
+			self.assertFalse(xuat_ho_so.duoc_xuat())
 
 	def test_tac_vu_hong_thi_bao(self):
 		ma = self._du_dieu_kien()
@@ -319,7 +357,7 @@ class TestXuatHoSo(NenDoiChieu):
 			self.set_user(BAN_HANG),
 		):
 			xuat_ho_so.tao_zip("Item", ma)
-		self.assertEqual(self._tep_da_xuat("Item", ma), [])
+		self.assertEqual(self._tep_da_xuat(BAN_HANG), [])
 		thong_bao = self._thong_bao(BAN_HANG)[0]
 		self.assertIn(ma, thong_bao.subject)
 		self.assertNotIn("bí mật", thong_bao.subject)
@@ -328,7 +366,7 @@ class TestXuatHoSo(NenDoiChieu):
 	# --- Xoá sau 7 ngày ---
 
 	def _zip_da_xuat(self, ma, so_ngay):
-		ten = xuat_ho_so.luu_zip("Item", ma, xuat_ho_so.dong_goi([ma])).name
+		ten = xuat_ho_so.luu_zip(ma, xuat_ho_so.dong_goi([ma])).name
 		self._lui_ngay(ten, so_ngay)
 		return ten
 
@@ -342,11 +380,14 @@ class TestXuatHoSo(NenDoiChieu):
 		with patch.object(xuat_ho_so, "get_pdf", side_effect=lambda *a, **k: frappe.generate_hash().encode()):
 			cu, moi = self._zip_da_xuat(ma, 8), self._zip_da_xuat(ma, 6)
 		cung_ten = frappe.db.get_value("File", cu, "file_name")
+		goi_that = frappe.get_doc("File", moi).get_content()
 		kem = {"attached_to_doctype": "Item", "attached_to_name": ma}
 		nguoi_dung = [
 			tao_tep(cung_ten, b"PK zip cua nguoi dung", **kem).name,
 			# Trùng cả dấu ở trường nhưng không phải gói của tính năng này.
-			tao_tep("cua-toi.zip", b"khong phai zip", attached_to_field=xuat_ho_so.DAU_TRUONG, **kem).name,
+			tao_tep("cua-toi.zip", b"khong phai zip", attached_to_field=xuat_ho_so.DAU_TRUONG).name,
+			# Gói thật người dùng đã đính vào chứng từ của mình.
+			tao_tep("da-dinh.zip", goi_that, **kem).name,
 		]
 		for ten in nguoi_dung:
 			self._lui_ngay(ten, 30)
@@ -356,7 +397,10 @@ class TestXuatHoSo(NenDoiChieu):
 		self.assertEqual(con, {moi, *nguoi_dung})
 		# Tệp trên đĩa đã mất: bản ghi trỏ vào chỗ trống cũng dọn.
 		os.remove(frappe.get_doc("File", moi).get_full_path())
+		mat_ten_la = tao_tep("ten-la.zip", b"PK", attached_to_field=xuat_ho_so.DAU_TRUONG)
+		os.remove(mat_ten_la.get_full_path())
 		self.assertEqual(xuat_ho_so.xoa_file_cu(add_days(today(), 3)), 1)
+		self.assertTrue(frappe.db.exists("File", mat_ten_la.name))
 
 	def test_mot_tep_hong_khong_dung_viec_xoa(self):
 		ma = self._du_dieu_kien()

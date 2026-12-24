@@ -491,10 +491,7 @@ async function tbyt_ve_kiem_soat(frm) {
 	if (luot !== frm.tbyt_luot) return;
 	tbyt_khoa_co_mua_ban(frm, dang_bat);
 	if (frm.is_new()) return;
-	if (dang_bat) {
-		tbyt_ve_nhan(frm);
-		tbyt_nut_xuat_ho_so(frm);
-	}
+	if (dang_bat) tbyt_ve_nhan(frm);
 
 	// Lịch sử chỉ người có vai trò này đọc được, như Hàng chờ duyệt TBYT; người duyệt cũng phải có nó.
 	if (!frappe.user_roles.includes("Item Manager")) return;
@@ -602,26 +599,6 @@ function tbyt_ve_lich_su(frm, lich_su, co_tay, bi_thu_hoi) {
 			frappe.set_route("List", $(e.currentTarget).attr("data-tbyt-xem"));
 		})
 		.appendTo(tab.wrapper);
-}
-
-// Người duyệt và Bán hàng (FR-21); máy chủ kiểm lại quyền. Cùng nút với `don_hang.js`.
-function tbyt_nut_xuat_ho_so(frm) {
-	if (!frappe.user.has_role(["Item Manager", "Sales User", "Sales Manager"])) return;
-	frm.add_custom_button(__("Export Traceability Dossier"), () =>
-		frappe.call({
-			method: "miyano_erp.tbyt.xuat_ho_so.xuat",
-			type: "POST",
-			args: { doctype: frm.doctype, name: frm.doc.name },
-			freeze: true,
-			callback: () =>
-				frappe.show_alert(
-					__(
-						"The traceability dossier is being prepared. You will get a notification with the download link."
-					),
-					10
-				),
-		})
-	);
 }
 
 // --- Việc của người duyệt ---

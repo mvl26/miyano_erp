@@ -85,6 +85,8 @@ doctype_js = {
 		"public/js/miyano_buying_selling/sales_order.js",
 		# TBYT: như trên Purchase Order.
 		"public/js/tbyt/don_hang.js",
+		# TBYT: nút Xuất hồ sơ truy vết (FR-21), chung với Item.
+		"public/js/tbyt/xuat_ho_so.js",
 	],
 	"Quotation": [
 		# TBYT: nhãn trạng thái trên dòng; chọn được mặt hàng chưa duyệt (FR-15 điểm 5).
@@ -126,6 +128,7 @@ doctype_js = {
 		# TBYT: tab Hồ sơ TBYT trên Item (trạng thái, việc của người duyệt, bảng chứng từ,
 		# hộp thoại nộp chứng từ) — trước đây nằm trong erpnext/stock/doctype/item/item.js.
 		"public/js/tbyt/item.js",
+		"public/js/tbyt/xuat_ho_so.js",
 		# Warehouse Operations: gán vị trí cố định cho mặt hàng.
 		"public/js/warehouse_operations/item.js",
 		# Sinh mã vật tư: mã dự kiến, phần còn thiếu, vật tư cùng mã hàng NCC; NCC mặc định
