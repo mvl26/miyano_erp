@@ -11,6 +11,8 @@ if (!frappe.ui.form.tbyt_da_dang_ky_phieu_nhap) {
 		refresh(frm) {
 			$(frm.wrapper).find(".tbyt-kiem-phieu").remove();
 			if (frm.is_new() || frm.doc.docstatus !== 0 || frm.doc.is_return) return;
+			// Cờ do loc_mat_hang.js hỏi ở lần refresh trước; chưa có cờ thì cứ hỏi máy chủ.
+			if (frm.tbyt_dang_kiem_soat === false) return;
 			const phieu = frm.doc.name;
 			frappe
 				.xcall("miyano_erp.tbyt.nhap_hang.thong_tin_kiem", { phieu_nhap: phieu })

@@ -29749,7 +29749,8 @@ Attached,添付済み,TBYT Receipt Check
 Not Attached,未添付,TBYT Receipt Check
 Nothing is missing or mismatched.,不足・不一致はありません。
 Medical device document check,医療機器の書類確認
-"The document check found missing or mismatched items. Fix them, or choose an accepted result in Document Check Result and enter the reason.",書類確認で不足または不一致が見つかりました。修正するか、書類確認結果で承認を選び、理由を入力してください。
+"The document check found missing items. Complete them, or choose an accepted result in Document Check Result and enter the reason.",書類確認で不足が見つかりました。補足するか、書類確認結果で承認を選び、理由を入力してください。
+"The goods do not match the item. Correct the rows below, or choose {0} in Document Check Result and enter the reason.",入荷した品が品目の情報と一致しません。以下の行を修正するか、書類確認結果で「{0}」を選び、理由を入力してください。
 Enter the Document Check Reason for the accepted result.,承認した結果について、書類確認の理由を入力してください。
 Document {0} has no file attached.,書類{0}にファイルが添付されていません。
 The item does not track serial numbers.,この品目はシリアル番号で管理されていません。

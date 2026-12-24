@@ -27,6 +27,7 @@ GOI_JS_CO_CHUOI = re.compile(r"\b__\(\s*[\"'`]")
 # `_()` nhận biến chỉ khi biến mang giá trị đã được quét ở chỗ khác: giá trị Select, tên DocType, nhãn
 # trường, tên vai trò. Câu thông báo phải viết thẳng trong `_()`, không thì không ai biết nó chưa dịch.
 BIEN_DUOC_PHEP = {
+	"KQ_LECH",
 	"PL_KHONG_PHAI",
 	"VAI_TRO_DUYET",
 	"den",

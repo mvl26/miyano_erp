@@ -5,6 +5,7 @@
 import json
 
 import frappe
+from erpnext.stock.doctype.delivery_note.delivery_note import make_inter_company_purchase_receipt
 from erpnext.stock.doctype.purchase_receipt.purchase_receipt import make_purchase_return
 from frappe.permissions import add_user_permission
 from frappe.tests.utils import FrappeTestCase
@@ -258,6 +259,34 @@ class TestNhapHang(FrappeTestCase):
 		phieu.submit()
 		self.assertEqual(self._nhat_ky(phieu)[0].ket_qua, KQ_DU)
 
+	# --- Kết quả kiểm tra ---
+
+	def test_da_bo_sung_du_thi_ket_qua_la_du(self):
+		"""Chọn "chấp nhận" từ lúc nháp, sau đó bổ sung đủ: lần duyệt ghi Đủ, có lý do cũ hay không."""
+		for ly_do in ("NCC gửi CO sau", None):
+			kim = self._kim()
+			phieu = self._phieu((kim, {"batch_no": self._lo(kim)}), chung_tu=[(CO, None)])
+			phieu.update({"tbyt_ket_qua_kiem": KQ_THIEU, "tbyt_ly_do_kiem": ly_do}).save()
+			phieu.tbyt_chung_tu_can[0].tep = self._tep()
+			phieu.save()
+			phieu.submit()
+			phieu.reload()
+			self.assertEqual((phieu.tbyt_ket_qua_kiem, phieu.tbyt_ly_do_kiem or None), (KQ_DU, None))
+			(nhat_ky,) = self._nhat_ky(phieu)
+			self.assertEqual((nhat_ky.ket_qua, nhat_ky.ly_do or None), (KQ_DU, None))
+
+	def test_con_muc_lech_thi_phai_chon_lech(self):
+		may = self._may(tbyt_model="HS-500")
+		phieu = self._phieu(
+			(may, {"serial_no": self._serial(), "tbyt_model": "HS-600"}), chung_tu=[(CO, None)]
+		)
+		phieu.update({"tbyt_ket_qua_kiem": KQ_THIEU, "tbyt_ly_do_kiem": "NCC gửi sau"}).save()
+		self._khong_duyet(phieu, KQ_LECH, "HS-600")
+		phieu.tbyt_ket_qua_kiem = KQ_LECH
+		phieu.save()
+		phieu.submit()
+		self.assertEqual(self._nhat_ky(phieu)[0].ket_qua, KQ_LECH)
+
 	# --- Vật tư tiêu hao ---
 
 	def test_thieu_lo_va_thieu_co(self):
@@ -316,13 +345,14 @@ class TestNhapHang(FrappeTestCase):
 		xoa_cache_kho(self.kho)
 		self.addCleanup(dam_bao_kho_khong_vi_tri)
 		self.assertEqual(self._muc(phieu), [(1, kim, "chan")])
-		self._khong_duyet(phieu, "Batch Entry")
+		# Phần kiểm TBYT đứng trước phép chặn của kho.
+		self._khong_duyet(phieu, "The batch number is missing. Enter it with a Batch Entry.")
 
 		# Có lô gõ tay: phần kiểm TBYT cho qua, phép chặn của kho vẫn chạy sau đó.
 		phieu.items[0].batch_no = self._lo(kim)
 		phieu.save()
 		self.assertEqual(self._muc(phieu), [])
-		self._khong_duyet(phieu)
+		self._khong_duyet(phieu, "was typed manually, not through a Batch Entry")
 
 	def test_mat_hang_chua_bat_lo(self):
 		kim = self._kim(has_batch_no=0)
@@ -377,6 +407,136 @@ class TestNhapHang(FrappeTestCase):
 		self.assertIn("&lt;img", tin)
 		self.assertNotIn("<img", tin)
 
+	def test_chi_bao_lai_khi_danh_sach_muc_doi(self):
+		def so_hop(phieu):
+			frappe.clear_messages()
+			phieu.save()
+			return len([m for m in frappe.get_message_log() if "document check" in str(m)])
+
+		kim = self._kim()
+		phieu = self._phieu((kim, {}), chung_tu=[(CO, None)])
+		phieu.remarks = "ghi chú"
+		self.assertEqual(so_hop(phieu), 0)
+		phieu.items[0].batch_no = self._lo(kim)
+		self.assertEqual(so_hop(phieu), 1)
+		self.assertEqual(so_hop(phieu), 0)
+
+	def test_don_vi_quy_doi(self):
+		"""Một hộp 5 máy cần 5 serial."""
+		may = self._may(uoms=[{"uom": "Box", "conversion_factor": 5}])
+		dong = {"uom": "Box", "conversion_factor": 5}
+		phieu = self._phieu((may, {**dong, "serial_no": self._serial(4)}))
+		self.assertEqual(phieu.items[0].stock_qty, 5)
+		self._khong_duyet(phieu, "4 of 5")
+		self.assertEqual(self._muc(self._phieu((may, {**dong, "serial_no": self._serial(5)}))), [])
+
+	def test_dong_chi_co_hang_loai(self):
+		"""Không nhận vào kho cái nào thì không đòi serial, model, chứng từ."""
+		kho_loai = frappe.get_doc(
+			{"doctype": "Warehouse", "warehouse_name": f"_Test Loai {self.suffix}", "company": self.cong_ty}
+		).insert(ignore_permissions=True)
+		may = self._may(tbyt_model="HS-500")
+		loai = {"qty": 0, "rejected_qty": 1, "rejected_warehouse": kho_loai.name, "tbyt_model": "HS-600"}
+		phieu = self._phieu((may, {**loai, "rejected_serial_no": self._serial()}), chung_tu=[(CO, may)])
+		self.assertEqual(self._muc(phieu), [])
+		phieu.submit()
+		self.assertEqual(self._nhat_ky(phieu), [])
+
+	def test_nhap_tu_cong_ty_noi_bo(self):
+		"""Phiếu nhập từ phiếu giao của công ty kia: ERPNext chép gói lô lúc lưu, phần kiểm đọc trong đó."""
+		ben_giao = frappe.db.get_value("Company", {"name": ("!=", self.cong_ty), "abbr": "M"})
+		kho_giao = frappe.get_doc(
+			{"doctype": "Warehouse", "warehouse_name": f"_Test Giao {self.suffix}", "company": ben_giao}
+		).insert(ignore_permissions=True)
+		kim = self._kim()
+		lo = self._lo(kim)
+		frappe.get_doc(
+			{
+				"doctype": "Stock Entry",
+				"stock_entry_type": "Material Receipt",
+				"company": ben_giao,
+				"items": [
+					{
+						"item_code": kim,
+						"qty": 5,
+						"t_warehouse": kho_giao.name,
+						"basic_rate": 1000,
+						"batch_no": lo,
+						"use_serial_batch_fields": 1,
+					}
+				],
+			}
+		).insert().submit()
+		khach, ncc = self._doi_tac_noi_bo(ben_giao)
+		giao = frappe.get_doc(
+			{
+				"doctype": "Delivery Note",
+				"company": ben_giao,
+				"customer": khach,
+				"currency": "VND",
+				"items": [
+					{
+						"item_code": kim,
+						"qty": 3,
+						"rate": 1000,
+						"warehouse": kho_giao.name,
+						"batch_no": lo,
+						"use_serial_batch_fields": 1,
+					}
+				],
+			}
+		)
+		giao.selling_price_list = (
+			frappe.get_doc(
+				{
+					"doctype": "Price List",
+					"price_list_name": f"_Test Noi Bo {self.suffix}",
+					"currency": "VND",
+					"buying": 1,
+					"selling": 1,
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+		giao.insert().submit()
+
+		phieu = make_inter_company_purchase_receipt(giao.name)
+		self.assertEqual(phieu.supplier, ncc)
+		phieu.items[0].update({"warehouse": self.kho, "batch_no": None})
+		phieu.insert()
+		self.assertTrue(phieu.items[0].serial_and_batch_bundle)
+		self.assertEqual(nhap_hang.serial_va_lo(phieu.items[0]), ([], [lo]))
+		self.assertEqual(self._muc(phieu), [])
+		phieu.submit()
+		self.assertEqual(self._nhat_ky(phieu)[0].ket_qua, KQ_DU)
+
+	def _doi_tac_noi_bo(self, ben_giao):
+		"""Khách nội bộ của `ben_giao` đại diện công ty nhập, NCC nội bộ của công ty nhập đại diện `ben_giao`."""
+		# Mỗi công ty chỉ có một khách, một NCC nội bộ đại diện: site đã có thì gỡ trong giao dịch này.
+		for doctype, truong, cong_ty in (
+			("Customer", "is_internal_customer", self.cong_ty),
+			("Supplier", "is_internal_supplier", ben_giao),
+		):
+			for ten in frappe.get_all(doctype, {truong: 1, "represents_company": cong_ty}, pluck="name"):
+				frappe.db.set_value(doctype, ten, {truong: 0, "represents_company": None})
+		khach = frappe.get_doc(
+			{
+				"doctype": "Customer",
+				"customer_name": f"_Test Khach Noi Bo {self.suffix}",
+				"customer_group": frappe.db.get_value("Customer Group", {"is_group": 0}),
+				"territory": frappe.db.get_value("Territory", {"is_group": 0}),
+				"is_internal_customer": 1,
+				"represents_company": self.cong_ty,
+				"companies": [{"company": ben_giao}],
+			}
+		).insert(ignore_permissions=True)
+		ncc = frappe.get_doc("Supplier", self.ncc)
+		ncc.update({"is_internal_supplier": 1, "represents_company": ben_giao})
+		ncc.append("companies", {"company": self.cong_ty})
+		ncc.save(ignore_permissions=True)
+		return khach.name, ncc.name
+
 	# --- Nhật ký ---
 
 	def test_ket_qua_khong_sua_duoc(self):
@@ -400,6 +560,47 @@ class TestNhapHang(FrappeTestCase):
 		ban_sua.insert()
 		ban_sua.submit()
 		self.assertEqual((len(self._nhat_ky(phieu)), len(self._nhat_ky(ban_sua))), (1, 1))
+
+	def _ban_sua(self, phieu, **truong):
+		"""Bản Amend như form tạo ra: chép cả hai ô kết quả, dù trường đặt `no_copy`."""
+		ban_sua = frappe.copy_doc(phieu)
+		return ban_sua.update(
+			{
+				"amended_from": phieu.name,
+				"docstatus": 0,
+				"tbyt_ket_qua_kiem": phieu.tbyt_ket_qua_kiem,
+				"tbyt_ly_do_kiem": phieu.tbyt_ly_do_kiem,
+				**truong,
+			}
+		)
+
+	def test_ban_sua_doi_phai_chon_lai_ket_qua(self):
+		may = self._may(has_serial_no=0)
+		phieu = self._phieu((may, {}))
+		phieu.update({"tbyt_ket_qua_kiem": KQ_THIEU, "tbyt_ly_do_kiem": "Mã cũ"}).save()
+		phieu.submit()
+		phieu.reload()
+		phieu.cancel()
+
+		ban_sua = self._ban_sua(phieu).insert()
+		self.assertFalse(ban_sua.tbyt_ket_qua_kiem or ban_sua.tbyt_ly_do_kiem)
+		self._khong_duyet(ban_sua, may)
+		# Chọn lại đúng như cũ ở lần lưu sau thì là quyết định mới, không bị xoá.
+		ban_sua.update({"tbyt_ket_qua_kiem": KQ_THIEU, "tbyt_ly_do_kiem": "Mã cũ"}).save()
+		ban_sua.submit()
+		self.assertEqual(self._nhat_ky(ban_sua)[0].ly_do, "Mã cũ")
+
+	def test_ban_sua_doi_da_chon_khac_thi_giu(self):
+		may = self._may(has_serial_no=0)
+		phieu = self._phieu((may, {}))
+		phieu.update({"tbyt_ket_qua_kiem": KQ_THIEU, "tbyt_ly_do_kiem": "Mã cũ"}).save()
+		phieu.submit()
+		phieu.reload()
+		phieu.cancel()
+		ban_sua = self._ban_sua(phieu, tbyt_ly_do_kiem="Xem lại ngày 24/12").insert()
+		self.assertEqual(
+			(ban_sua.tbyt_ket_qua_kiem, ban_sua.tbyt_ly_do_kiem), (KQ_THIEU, "Xem lại ngày 24/12")
+		)
 
 	# --- Người giao nhận ---
 

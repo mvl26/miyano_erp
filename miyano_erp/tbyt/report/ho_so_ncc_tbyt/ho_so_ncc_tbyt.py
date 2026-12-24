@@ -11,7 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint
 
-from miyano_erp.tbyt.don_hang import _la_tbyt
+from miyano_erp.tbyt.don_hang import la_tbyt
 from miyano_erp.tbyt.ho_so_ncc import du_cam_ket, so_cbmb_dat
 from miyano_erp.tbyt.quyen_bao_cao import bo_link_khong_doc_duoc, trong_pham_vi
 
@@ -95,7 +95,7 @@ def _ncc_lien_quan_tbyt() -> set[str]:
 	mat_hang = [
 		item.name
 		for item in frappe.get_all("Item", fields=["name", "tbyt_trang_thai", "la_thiet_bi_y_te"])
-		if _la_tbyt(item)
+		if la_tbyt(item)
 	]
 	ncc = set(frappe.get_all("TBYT Supplier Request", pluck="supplier", distinct=True))
 	if not mat_hang:

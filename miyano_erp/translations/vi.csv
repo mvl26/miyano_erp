@@ -22806,7 +22806,8 @@ Attached,Đã đính,TBYT Receipt Check
 Not Attached,Chưa đính,TBYT Receipt Check
 Nothing is missing or mismatched.,Không có mục thiếu hoặc lệch.
 Medical device document check,Kiểm tra chứng từ TBYT
-"The document check found missing or mismatched items. Fix them, or choose an accepted result in Document Check Result and enter the reason.","Kiểm tra chứng từ thấy mục thiếu hoặc lệch. Hãy bổ sung, hoặc chọn kết quả chấp nhận ở Kết quả kiểm tra chứng từ và ghi lý do."
+"The document check found missing items. Complete them, or choose an accepted result in Document Check Result and enter the reason.","Kiểm tra chứng từ thấy mục còn thiếu. Hãy bổ sung, hoặc chọn kết quả chấp nhận ở Kết quả kiểm tra chứng từ và ghi lý do."
+"The goods do not match the item. Correct the rows below, or choose {0} in Document Check Result and enter the reason.","Hàng nhận được lệch với mặt hàng. Hãy sửa các dòng dưới đây, hoặc chọn {0} ở Kết quả kiểm tra chứng từ và ghi lý do."
 Enter the Document Check Reason for the accepted result.,Hãy ghi Lý do kết quả kiểm tra cho kết quả chấp nhận.
 Document {0} has no file attached.,Chứng từ {0} chưa đính tệp.
 The item does not track serial numbers.,Mặt hàng chưa bật quản lý serial.

@@ -11,8 +11,8 @@ from frappe import _
 from frappe.utils import cint, cstr, escape_html, flt, now_datetime
 
 from miyano_erp.tbyt.cai_dat import dang_kiem_soat
-from miyano_erp.tbyt.constants import KQ_DU, NHOM_NHAP_THIET_BI, NHOM_NHAP_VAT_TU
-from miyano_erp.tbyt.don_hang import _la_tbyt
+from miyano_erp.tbyt.constants import KQ_DU, KQ_LECH, NHOM_NHAP_THIET_BI, NHOM_NHAP_VAT_TU
+from miyano_erp.tbyt.don_hang import la_tbyt
 from miyano_erp.tbyt.nhap_phu_luc import tep_doc_duoc
 from miyano_erp.warehouse_operations.vitri.kho import kho_co_quan_ly_vi_tri
 
@@ -124,20 +124,39 @@ def kiem_phieu(doc) -> list[dict]:
 	return _kiem(doc, _mat_hang_can_kiem(doc))
 
 
+def bo_ket_qua_phieu_cu(doc, method=None) -> None:
+	"""`before_validate`: bản sửa đổi không mang theo kết quả kiểm của phiếu đã huỷ.
+
+	Nút Amend chép cả trường `no_copy`. Chỉ xoá ở lần lưu đầu và khi còn nguyên như phiếu cũ: người dùng
+	đã chọn hoặc ghi khác đi thì đó là quyết định mới.
+	"""
+	if not doc.is_new() or not doc.get("amended_from"):
+		return
+	hai_o = ("tbyt_ket_qua_kiem", "tbyt_ly_do_kiem")
+	cu = frappe.db.get_value("Purchase Receipt", doc.amended_from, hai_o)
+	if cu and [cstr(doc.get(o)) for o in hai_o] == [cstr(gia_tri) for gia_tri in cu]:
+		doc.update(dict.fromkeys(hai_o))
+
+
 def canh_bao_phieu(doc, method=None) -> None:
 	"""`validate` của Purchase Receipt: báo các mục thiếu, lệch, không chặn lưu.
 
-	Lúc duyệt thì `chan_khi_duyet` lo, không báo hai lần.
+	Danh sách như lần lưu trước thì thôi: trên form đã có bảng. Lúc duyệt thì `chan_khi_duyet` lo.
 	"""
 	if doc._action == "submit":
 		return
 	cac_muc = kiem_phieu(doc)
-	if cac_muc:
+	truoc = doc.get_doc_before_save()
+	if cac_muc and not (truoc and kiem_phieu(truoc) == cac_muc):
 		frappe.msgprint(_liet_ke(cac_muc), title=_("Medical device document check"), indicator="orange")
 
 
 def chan_khi_duyet(doc, method=None) -> None:
-	"""Đầu `before_submit`: thiếu serial, lô, hạn dùng thì chặn; mục khác phải được chấp nhận kèm lý do."""
+	"""Đầu `before_submit`: thiếu serial, lô, hạn dùng thì chặn; mục khác phải được chấp nhận kèm lý do.
+
+	Không còn mục nào thì kết quả là Đủ, kể cả khi người nhận đã chọn chấp nhận từ lúc nháp. Còn mục lệch
+	thì chỉ nhận `KQ_LECH`.
+	"""
 	mat_hang = _mat_hang_can_kiem(doc)
 	if not mat_hang:
 		return
@@ -146,18 +165,28 @@ def chan_khi_duyet(doc, method=None) -> None:
 	if chan:
 		frappe.throw(_liet_ke(chan), title=_("Medical device document check"))
 
-	if cac_muc and doc.get("tbyt_ket_qua_kiem") in (None, "", KQ_DU):
+	lech = [muc for muc in cac_muc if muc["muc"] == MUC_LECH]
+	if not cac_muc:
+		doc.update({"tbyt_ket_qua_kiem": KQ_DU, "tbyt_ly_do_kiem": None})
+	elif lech and doc.get("tbyt_ket_qua_kiem") != KQ_LECH:
 		frappe.throw(
 			_(
-				"The document check found missing or mismatched items. Fix them, or choose an accepted result in Document Check Result and enter the reason."
+				"The goods do not match the item. Correct the rows below, or choose {0} in Document Check Result and enter the reason."
+			).format(_(KQ_LECH, context="Purchase Receipt"))
+			+ "<br>"
+			+ _liet_ke(lech),
+			title=_("Medical device document check"),
+		)
+	elif doc.get("tbyt_ket_qua_kiem") in (None, "", KQ_DU):
+		frappe.throw(
+			_(
+				"The document check found missing items. Complete them, or choose an accepted result in Document Check Result and enter the reason."
 			)
 			+ "<br>"
 			+ _liet_ke(cac_muc),
 			title=_("Medical device document check"),
 		)
-	if not doc.get("tbyt_ket_qua_kiem"):
-		doc.tbyt_ket_qua_kiem = KQ_DU
-	if doc.tbyt_ket_qua_kiem != KQ_DU and not cstr(doc.get("tbyt_ly_do_kiem")).strip():
+	elif not cstr(doc.get("tbyt_ly_do_kiem")).strip():
 		frappe.throw(_("Enter the Document Check Reason for the accepted result."))
 	doc.flags.tbyt_muc_kiem = cac_muc
 
@@ -218,7 +247,7 @@ def _mat_hang_can_kiem(doc) -> dict[str, frappe._dict]:
 	return {
 		item.name: item
 		for item in frappe.get_all("Item", {"name": ["in", list(ten)]}, list(TRUONG_KIEM))
-		if _la_tbyt(item)
+		if la_tbyt(item)
 	}
 
 

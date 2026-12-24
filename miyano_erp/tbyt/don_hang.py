@@ -248,7 +248,7 @@ def canh_bao(item: dict, loai_don: str, ngay=None, ncc: str | None = None) -> li
 	ma = []
 	if qua_han_tra(item, ngay):
 		ma.append("qua_30_ngay")
-	if _la_tbyt(item):
+	if la_tbyt(item):
 		if cint(item.get("tbyt_can_duyet_lai")):
 			ma.append("can_duyet_lai")
 		if loai_don == "Purchase Order" and ncc:
@@ -263,13 +263,13 @@ def canh_bao(item: dict, loai_don: str, ngay=None, ncc: str | None = None) -> li
 
 def qua_han_tra(item: dict, ngay=None) -> bool:
 	"""Mặt hàng TBYT chưa tra VIMDA lần nào, hoặc tra lần cuối đã quá `SO_NGAY_CANH_BAO` ngày."""
-	if not _la_tbyt(item):
+	if not la_tbyt(item):
 		return False
 	ngay_tra = item.get("tbyt_ngay_tra")
 	return not ngay_tra or date_diff(ngay or today(), ngay_tra) > SO_NGAY_CANH_BAO
 
 
-def _la_tbyt(item: dict) -> bool:
+def la_tbyt(item: dict) -> bool:
 	trang_thai = item.get("tbyt_trang_thai") or TT_CHUA_PHAN_LOAI
 	if trang_thai == TT_CHUA_PHAN_LOAI:
 		return bool(cint(item.get("la_thiet_bi_y_te")))

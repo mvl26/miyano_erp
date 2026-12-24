@@ -756,6 +756,8 @@ doc_events = {
 			"miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
 			# TBYT: phiếu mới lấy danh sách chứng từ cần có của các đơn mua (FR-16).
 			"miyano_erp.tbyt.nhap_hang.dien_chung_tu_can",
+			# TBYT: bản sửa đổi phải kiểm lại, không mang kết quả của phiếu đã huỷ.
+			"miyano_erp.tbyt.nhap_hang.bo_ket_qua_phieu_cu",
 		],
 		"validate": [
 			# TBYT: tệp chứng từ phải riêng tư, không đính được tệp riêng của người khác.
