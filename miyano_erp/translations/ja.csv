@@ -29838,3 +29838,5 @@ File from VIMDA is larger than {0} MB,VIMDA のファイルが {0} MB を超え�
 VIMDA request failed after {0} attempts: {1},VIMDA への要求が {0} 回失敗しました: {1}
 VIMDA returned status {0},VIMDA がステータス {0} を返しました
 VIMDA redirected too many times,VIMDA のリダイレクトが多すぎます
+VIMDA page is missing expected content,VIMDA のページに必要な内容がありません
+VIMDA returned too many results for {0},VIMDA が {0} に対して多すぎる結果を返しました

@@ -1,0 +1,123 @@
+# Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
+
+"""Tra trọn một số lưu hành trên cổng VIMDA (FR-05)."""
+
+import re
+
+from frappe import _
+
+from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so
+from miyano_erp.tbyt.vimda import doc_trang
+from miyano_erp.tbyt.vimda.doc_trang import DongHoSo, HoSo
+from miyano_erp.tbyt.vimda.ket_noi import CONG, LoiVimda
+
+TRANG_KET_QUA = f"{CONG}/web/guest/van-ban-cong-bo"
+TRANG_THU_HOI = f"{CONG}/web/guest/van-ban-thu-hoi"
+CONG_KET_QUA = "vanbancongbo_WAR_trangthietbiyteportlet"
+CONG_THU_HOI = "vanbanthuhoi_WAR_trangthietbiyteportlet"
+MOI_TRANG = 200
+TOI_DA_TRANG = 10
+# Số dạng mới, đủ chữ số và hậu tố. Ô tìm khớp một phần chuỗi và trang Thu hồi không có cột số,
+# nên chỉ số dạng này mới đủ riêng để kết luận thu hồi từ việc tra bằng số.
+SO_DANG_MOI = re.compile(r"^(\d{9}/PCB[AB]|\d{7}ĐKLH/)\S+")
+
+
+def phan_so(so: str) -> str:
+	"""Phần chữ số ở đầu: 9 chữ số với loại A, B; 7 với loại C, D."""
+	return re.match(r"\d*", chuan_hoa_so(so)).group()
+
+
+def tra(phien, so: str, *, ten: str | None = None, doanh_nghiep: str | None = None) -> HoSo:
+	"""Tra một số. Cổng lỗi hoặc trang hỏng thì ném LoiVimda, không bao giờ trả "không thấy".
+
+	`ten`, `doanh_nghiep` chỉ để tìm gợi ý khi không thấy số; gợi ý không phải kết quả.
+	"""
+	can_tim = chuan_hoa_so(so)
+	dung_so = _tim_dong(phien, so, can_tim) or _tim_dong(phien, can_tim, can_tim)
+	if not dung_so:
+		return _khong_co_trong_ket_qua(phien, so, ten, doanh_nghiep)
+
+	dong = max(dung_so, key=lambda d: d.lan_cap_nhat)
+	html = phien.lay_trang(dong.url_chi_tiet, kiem=doc_trang.doc_chi_tiet)
+	chi_tiet = doc_trang.doc_chi_tiet(html)
+	thu_hoi = _tra_thu_hoi(phien, dong.ma_ho_so)
+	ban_truoc = [d for d in dung_so if d is not dong]
+	if dong.lan_cap_nhat:
+		ban_truoc = _lich_su(phien, dong) or ban_truoc
+	return HoSo(
+		so=dong.so,
+		tim_thay=True,
+		trang_thai=dong.trang_thai,
+		bi_thu_hoi=dong.ma_ho_so in thu_hoi,
+		ma_ho_so=dong.ma_ho_so,
+		url=dong.url_chi_tiet,
+		chi_tiet=chi_tiet,
+		ban_truoc=sorted(ban_truoc, key=lambda d: d.lan_cap_nhat, reverse=True),
+		html_chi_tiet=html,
+	)
+
+
+def _khong_co_trong_ket_qua(phien, so, ten, doanh_nghiep) -> HoSo:
+	# Hồ sơ bị thu hồi biến mất khỏi trang Kết quả
+	can_tim = chuan_hoa_so(so)
+	if SO_DANG_MOI.match(can_tim.upper()):
+		thu_hoi = _tra_thu_hoi(phien, can_tim)
+		if thu_hoi:
+			return HoSo(so=so, tim_thay=True, bi_thu_hoi=True, ma_ho_so=min(thu_hoi))
+	goi_y = []
+	if ten or doanh_nghiep:
+		html = _trang_ket_qua(phien, ten=ten, doanh_nghiep=doanh_nghiep)
+		goi_y = doc_trang.doc_danh_sach(html)
+	return HoSo(so=so, tim_thay=False, goi_y=goi_y)
+
+
+def _tim_dong(phien, tu_khoa: str, can_tim: str) -> list[DongHoSo]:
+	"""Các dòng đúng cả số, kể cả hậu tố. Đọc hết mọi trang để không sót mà không báo."""
+	da_thay = set()
+	dung_so = []
+	for trang in range(1, TOI_DA_TRANG + 1):
+		html = _trang_ket_qua(phien, tu_khoa=tu_khoa, trang=trang)
+		moi = [d for d in doc_trang.doc_danh_sach(html) if (d.ma_ho_so, d.so) not in da_thay]
+		da_thay.update((d.ma_ho_so, d.so) for d in moi)
+		dung_so += [d for d in moi if chuan_hoa_so(d.so) == can_tim]
+		if not moi or not doc_trang.con_trang_sau(html):
+			return dung_so
+	raise LoiVimda(_("VIMDA returned too many results for {0}").format(tu_khoa))
+
+
+def _trang_ket_qua(phien, *, tu_khoa="", ten=None, doanh_nghiep=None, trang=1) -> str:
+	tim = {
+		"tthcId": 0,
+		"keyword": tu_khoa,
+		"tenTTBYT": ten or "",
+		"tenDoanhNghiep": doanh_nghiep or "",
+		"delta": MOI_TRANG,
+		"cur": trang,
+	}
+	return phien.lay_trang(TRANG_KET_QUA, _tham_so(CONG_KET_QUA, tim), kiem=doc_trang.doc_danh_sach)
+
+
+def _tra_thu_hoi(phien, tu_khoa: str) -> set[str]:
+	tim = {"tthcId": 0, "keyword": tu_khoa, "delta": MOI_TRANG, "cur": 1}
+	html = phien.lay_trang(TRANG_THU_HOI, _tham_so(CONG_THU_HOI, tim), kiem=doc_trang.doc_thu_hoi)
+	return doc_trang.doc_thu_hoi(html)
+
+
+def _lich_su(phien, dong: DongHoSo) -> list[DongHoSo]:
+	"""Các bản trước, lấy ở popup lịch sử: danh sách chỉ có một dòng mỗi số."""
+	if not dong.url_lich_su:
+		raise LoiVimda(_("VIMDA page is missing expected content"))
+	html = phien.lay_trang(dong.url_lich_su, kiem=doc_trang.doc_lich_su)
+	return [d for d in doc_trang.doc_lich_su(html) if d.lan_cap_nhat < dong.lan_cap_nhat]
+
+
+def _tham_so(cong: str, tim: dict) -> dict:
+	chung = {
+		"p_p_id": cong,
+		"p_p_lifecycle": 0,
+		"p_p_state": "normal",
+		"p_p_mode": "view",
+		"p_p_col_id": "column-1",
+		"p_p_col_count": 1,
+	}
+	return chung | {f"_{cong}_{ten}": gia_tri for ten, gia_tri in tim.items()}

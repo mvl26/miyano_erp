@@ -22892,3 +22892,5 @@ File from VIMDA is larger than {0} MB,Tệp từ VIMDA lớn hơn {0} MB
 VIMDA request failed after {0} attempts: {1},Gọi VIMDA thất bại sau {0} lần: {1}
 VIMDA returned status {0},VIMDA trả mã {0}
 VIMDA redirected too many times,VIMDA chuyển hướng quá nhiều lần
+VIMDA page is missing expected content,"Trang VIMDA thiếu nội dung cần đọc"
+VIMDA returned too many results for {0},VIMDA trả quá nhiều kết quả cho {0}
