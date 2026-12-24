@@ -437,6 +437,13 @@ class TestGhep(FrappeTestCase):
 		self.assertEqual(self._so_ban_ghi(), 0)
 		self.assertIn("do not have permission", self._dong_sau(phu_luc)[0].ghi_chu)
 
+	def test_thieu_tep_bao_truong_bat_buoc(self):
+		phu_luc = self._phu_luc()
+		moi = frappe.new_doc("TBYT Supplier Catalogue", supplier=phu_luc.supplier)
+		self.assertRaises(frappe.MandatoryError, moi.insert)
+		phu_luc.tep = None
+		self.assertRaises(frappe.MandatoryError, phu_luc.save)
+
 	def test_dinh_tep_rieng_cua_nguoi_khac(self):
 		"""Móc đính kèm của Frappe chép tệp cho người lưu, nên phải chặn trước đó."""
 		url = self._tep([self._dong("A")])

@@ -15,7 +15,8 @@ class TBYTSupplierCatalogue(Document):
 		if not self.is_new() and (self.has_value_changed("tep") or self.has_value_changed("supplier")):
 			self.set("dong", [])
 		# Phải kiểm ở đây: sau khi lưu, Frappe chép bản ghi File cho người lưu và họ đọc được tệp.
-		if self.has_value_changed("tep"):
+		# Thiếu tệp thì để Frappe báo trường bắt buộc.
+		if self.tep and self.has_value_changed("tep"):
 			tep_doc_duoc(self.tep)
 		self._chan_dong_them_tay()
 
