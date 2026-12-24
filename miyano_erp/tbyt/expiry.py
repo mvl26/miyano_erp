@@ -9,8 +9,10 @@ và trạng thái do job đặt không bao giờ lệch nhau.
 
 import frappe
 from frappe.utils import add_days, cint, getdate
+from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt.constants import (
+	AUTH_STATUS_VALID,
 	DOC_STATUS_EXPIRED,
 	DOC_STATUS_EXPIRING,
 	DOC_STATUS_SUPERSEDED,
@@ -18,6 +20,8 @@ from miyano_erp.tbyt.constants import (
 	EXPIRY_WARNING_DAYS,
 	KHONG_TINH_HAN,
 )
+
+SO_LUU_HANH = "TBYT Marketing Authorization"
 
 
 def compute_document_status(is_active, khong_thoi_han, ngay_het_han, today=None, document_type=None) -> str:
@@ -56,9 +60,13 @@ def update_document_status() -> dict:
 
 	Bản ghi vô thời hạn bị loại khỏi truy vấn NGAY TỪ ĐẦU — không đọc lên rồi
 	mới bỏ qua. Đây là lý do cảnh báo hằng ngày giữ được uy tín.
+
+	Có commit giữa chừng: chỉ gọi từ tác vụ nền.
 	"""
-	from miyano_erp.tbyt.constants import AUTH_STATUS_EXPIRED, AUTH_STATUS_VALID
 	from miyano_erp.tbyt.refresh import refresh_items
+
+	# Trước tiên: việc tạm ngưng mua bán không chờ các việc khác.
+	authorizations = het_han_so_luu_hanh()
 
 	documents = 0
 	for row in frappe.get_all(
@@ -78,32 +86,61 @@ def update_document_status() -> dict:
 			)
 			documents += 1
 
-	authorizations = 0
-	lapsed = frappe.get_all(
-		"TBYT Marketing Authorization",
-		filters={
-			"trang_thai": AUTH_STATUS_VALID,
-			"khong_thoi_han": 0,
-			"ngay_het_han": ("<", getdate()),
-		},
-		pluck="name",
-	)
-	for name in lapsed:
-		frappe.db.set_value(
-			"TBYT Marketing Authorization",
-			name,
-			"trang_thai",
-			AUTH_STATUS_EXPIRED,
-			update_modified=False,
-		)
-		authorizations += 1
+	frappe.db.commit()  # không giữ khoá chứng từ, số lưu hành trong lúc làm mới mặt hàng
 
 	# Lưới an toàn cho việc làm mới tức thời (Task 11): nếu một job nền chết
 	# giữa chừng thì đêm nay hệ thống tự sửa lại.
 	items = frappe.get_all("Item", filters={"la_thiet_bi_y_te": 1}, pluck="name")
 	refresh_items(items)
 
-	return {"documents": documents, "authorizations": authorizations, "items": len(items)}
+	return {"documents": documents, "authorizations": len(authorizations), "items": len(items)}
+
+
+def het_han_so_luu_hanh(ngay=None) -> list[str]:
+	"""Số có thời hạn đã đến ngày hết hạn: Hết hiệu lực, mọi mặt hàng dùng số đó Tạm ngưng (T09).
+
+	Trả các bản ghi số vừa đổi. Mỗi số một giao dịch, theo thứ tự tên; số nào lỗi thì có Error Log và
+	đêm sau làm lại. Bản ghi cũ không lưu qua form được thì mặt hàng vẫn bị tạm ngưng.
+	"""
+	from miyano_erp.tbyt.tac_vu_vimda import ghi_co_lam_lai
+
+	ngay = getdate(ngay)
+	da_doi = []
+	for so in frappe.get_all(
+		SO_LUU_HANH,
+		filters={"trang_thai": AUTH_STATUS_VALID, "khong_thoi_han": 0, "ngay_het_han": ("<=", ngay)},
+		pluck="name",
+		order_by="name",
+	):
+		try:
+			if ghi_co_lam_lai(_het_han_mot_so, so, ngay):
+				da_doi.append(so)
+		except JobTimeoutException:
+			raise
+		except Exception:
+			frappe.db.rollback()
+			frappe.log_error(title=f"TBYT: không chuyển được số {so} sang Hết hiệu lực")
+			frappe.db.commit()
+	return da_doi
+
+
+def _het_han_mot_so(so: str, ngay) -> bool:
+	from miyano_erp.tbyt.doi_chieu import TAC_VU_HET_HAN, ghi_so_mat_hieu_luc
+
+	# Đọc lại dưới khoá: người dùng có thể vừa gia hạn.
+	hien_tai = frappe.db.get_value(
+		SO_LUU_HANH, so, ["trang_thai", "khong_thoi_han", "ngay_het_han"], as_dict=True, for_update=True
+	)
+	if (
+		not hien_tai
+		or hien_tai.trang_thai != AUTH_STATUS_VALID
+		or cint(hien_tai.khong_thoi_han)
+		or not hien_tai.ngay_het_han
+		or getdate(hien_tai.ngay_het_han) > ngay
+	):
+		return False
+	ghi_so_mat_hieu_luc(so, bi_thu_hoi=False, tac_vu=TAC_VU_HET_HAN)
+	return True
 
 
 def get_expiring_documents(days=None) -> list[dict]:

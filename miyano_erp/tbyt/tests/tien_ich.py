@@ -86,6 +86,26 @@ def _dat(**gia_tri):
 	frappe.clear_document_cache(CAI_DAT, CAI_DAT)
 
 
+def gia_giao_dich(bai) -> None:
+	"""Thay `commit`, `rollback` cả giao dịch bằng một savepoint chạy theo, tới hết bài `bai`.
+
+	Bài vẫn thấy đúng phần nào còn, phần nào mất, mà tác vụ tự commit không để lại gì trên site.
+	"""
+	rollback = frappe.db.rollback
+
+	def commit():
+		frappe.db.savepoint("tbyt_giao_dich")
+
+	def lui(*, save_point=None):
+		rollback(save_point=save_point or "tbyt_giao_dich")
+
+	for ten, gia in (("commit", commit), ("rollback", lui)):
+		va = patch.object(frappe.db, ten, gia)
+		va.start()
+		bai.addCleanup(va.stop)
+	commit()
+
+
 def thu_tu_khoa(ham, *doctype) -> list[str]:
 	"""Chạy `ham`, trả các `doctype` có dòng bị khoá hoặc sửa, theo thứ tự lần đầu.
 

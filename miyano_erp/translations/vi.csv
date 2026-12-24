@@ -22907,3 +22907,10 @@ Expired mandatory documents,Chứng từ bắt buộc đã hết hạn
 VIMDA Lookup,Tra VIMDA,TBYT Settings
 Look Up VIMDA Automatically,Tự động tra VIMDA,TBYT Settings
 "Looks up new medical devices on the VIMDA portal every hour, from 08:00 to 17:30 on working days.","Mỗi giờ tra các thiết bị y tế mới trên cổng VIMDA, từ 08:00 đến 17:30 ngày làm việc.",TBYT Settings
+Type of Number with Expiry,Loại số có thời hạn,TBYT Marketing Authorization
+Only these kinds of numbers have an expiry date. On that date the items using the number are suspended.,"Chỉ các loại số này có ngày hết hạn. Đến ngày đó, mặt hàng dùng số bị tạm ngưng.",TBYT Marketing Authorization
+Not Found on VIMDA Since,Không thấy trên VIMDA từ,TBYT Marketing Authorization
+"Set by the system the first time a periodic check does not find this number on VIMDA, cleared when it is found again.","Hệ thống ghi khi lần đầu tra lại định kỳ không thấy số này trên VIMDA, xoá khi thấy lại.",TBYT Marketing Authorization
+A number of type {0} has an expiry date. Uncheck No Expiry or clear the type.,Số loại {0} có thời hạn. Bỏ tích Vô thời hạn hoặc xoá loại.
+Type of Number with Expiry is required when No Expiry is not checked.,Chưa tích Vô thời hạn thì bắt buộc phải chọn Loại số có thời hạn.
+File is no longer on VIMDA: {0},Tệp không còn trên VIMDA: {0}

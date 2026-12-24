@@ -20,6 +20,8 @@
   "section_break_ma_1",
   "trang_thai",
   "khong_thoi_han",
+  "loai_co_thoi_han",
+  "vimda_khong_thay_tu",
   "column_break_ma_2",
   "ngay_cap",
   "ngay_het_han",
@@ -121,11 +123,29 @@
    "reqd": 1
   },
   {
-   "default": "0",
+   "default": "1",
    "description": "The marketing authorization number is issued with no expiry. When checked, no expiry warning is ever raised.",
    "fieldname": "khong_thoi_han",
    "fieldtype": "Check",
    "label": "No Expiry"
+  },
+  {
+   "depends_on": "eval:!doc.khong_thoi_han || doc.loai_co_thoi_han",
+   "description": "Only these kinds of numbers have an expiry date. On that date the items using the number are suspended.",
+   "fieldname": "loai_co_thoi_han",
+   "fieldtype": "Select",
+   "label": "Type of Number with Expiry",
+   "mandatory_depends_on": "eval:doc.__islocal && !doc.khong_thoi_han",
+   "options": "\nSố cấp khẩn cấp\nGiấy chứng nhận sản xuất trong nước (cũ)\nSố IVD cấp từ 2020"
+  },
+  {
+   "depends_on": "vimda_khong_thay_tu",
+   "description": "Set by the system the first time a periodic check does not find this number on VIMDA, cleared when it is found again.",
+   "fieldname": "vimda_khong_thay_tu",
+   "fieldtype": "Datetime",
+   "label": "Not Found on VIMDA Since",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "column_break_ma_2",
@@ -156,7 +176,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-24 09:00:00.000000",
+ "modified": "2026-12-25 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Marketing Authorization",

@@ -37,7 +37,7 @@ from miyano_erp.tbyt.setup import DOCUMENT_TYPES, setup_tbyt_masters
 from miyano_erp.tbyt.tests.pdf_mau import minimal_pdf_bytes
 from miyano_erp.tbyt.tests.test_doi_chieu import NenDoiChieu, item, ket_qua_dat, tao_mat_hang
 from miyano_erp.tbyt.tests.test_expiry import make_regulatory_document
-from miyano_erp.tbyt.tests.tien_ich import thu_tu_khoa
+from miyano_erp.tbyt.tests.tien_ich import gia_giao_dich, thu_tu_khoa
 from miyano_erp.tbyt.vimda.doc_trang import DongHoSo, HoSo, TepVimda, doc_chi_tiet, doc_danh_sach
 from miyano_erp.tbyt.vimda.ket_noi import CONG, LoiVimda
 from miyano_erp.tbyt.vimda.loc_trang import DA_BO, loc_trang
@@ -587,6 +587,7 @@ class TestKhongTinhHan(NenDoiChieu):
 		)
 
 	def test_iso_qua_han_khong_canh_bao(self):
+		gia_giao_dich(self)
 		ma = self._du_dieu_kien()
 		truoc = item(ma)
 		iso = make_regulatory_document(
@@ -607,6 +608,7 @@ class TestKhongTinhHan(NenDoiChieu):
 
 	def test_trang_thai_cu_duoc_dua_ve_con_hieu_luc(self):
 		"""Giấy đã mang "Hết hạn", "Sắp hết hạn" từ trước: tác vụ đêm sửa lại, và chỉ báo của mặt hàng theo."""
+		gia_giao_dich(self)
 		ma = tao_mat_hang(so=self.so)
 		doi_tuong = get_scope_values(ma)
 		for d in get_item_documents(ma):

@@ -423,6 +423,8 @@ def _so_theo_vimda(dong: dict) -> Document:
 	so.phan_loai = loai_vimda or (loai_cua_so[0] if len(loai_cua_so) == 1 else so.phan_loai)
 	so.ngay_cap = dong.ngay_cap or so.ngay_cap
 	if not so.ngay_het_han:
+		if so.loai_co_thoi_han:
+			frappe.throw(_("Expiry Date is required when No Expiry is not checked."))
 		so.khong_thoi_han = 1  # mặc định của số lưu hành (FR-04 điểm 3)
 	elif not cint(so.khong_thoi_han) and getdate(so.ngay_het_han) <= getdate():
 		frappe.throw(

@@ -29856,3 +29856,13 @@ Expired mandatory documents,期限切れの必須書類
 VIMDA Lookup,VIMDA照会,TBYT Settings
 Look Up VIMDA Automatically,VIMDAを自動照会,TBYT Settings
 "Looks up new medical devices on the VIMDA portal every hour, from 08:00 to 17:30 on working days.","新しい医療機器を営業日の08:00から17:30まで1時間ごとにVIMDAポータルで照会します。",TBYT Settings
+Type of Number with Expiry,有効期限付き番号の種類,TBYT Marketing Authorization
+Only these kinds of numbers have an expiry date. On that date the items using the number are suspended.,有効期限があるのはこれらの種類の番号のみです。期限日になると、この番号を使用する品目は一時停止されます。,TBYT Marketing Authorization
+Số cấp khẩn cấp,緊急時に交付された番号
+Giấy chứng nhận sản xuất trong nước (cũ),国内製造品の登録証明書（旧）
+Số IVD cấp từ 2020,2020年以降に交付されたIVD番号
+Not Found on VIMDA Since,VIMDAで未検出となった日時,TBYT Marketing Authorization
+"Set by the system the first time a periodic check does not find this number on VIMDA, cleared when it is found again.",定期照会でこの番号が初めてVIMDAに見つからなかった時にシステムが設定し、再び見つかると消去します。,TBYT Marketing Authorization
+A number of type {0} has an expiry date. Uncheck No Expiry or clear the type.,種類が{0}の番号には有効期限があります。「無期限」のチェックを外すか、種類を消去してください。
+Type of Number with Expiry is required when No Expiry is not checked.,「無期限」にチェックしない場合、「有効期限付き番号の種類」は必須です。
+File is no longer on VIMDA: {0},ファイルはVIMDAに存在しなくなりました: {0}

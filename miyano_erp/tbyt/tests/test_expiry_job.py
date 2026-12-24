@@ -18,6 +18,7 @@ from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_au
 from miyano_erp.tbyt.expiry import get_expiring_documents, update_document_status
 from miyano_erp.tbyt.tests.test_expiry import make_regulatory_document
 from miyano_erp.tbyt.tests.test_item_fields import make_item
+from miyano_erp.tbyt.tests.tien_ich import gia_giao_dich
 
 AUTH_DOCTYPE = "TBYT Marketing Authorization"
 
@@ -31,6 +32,7 @@ class TestExpiryJob(FrappeTestCase):
 		setup_tbyt_masters()
 
 	def setUp(self):
+		gia_giao_dich(self)
 		self.suffix = frappe.generate_hash(length=6)
 		self.auth = make_authorization(so_luu_hanh=f"_TEST-SLH-JOB-{self.suffix}")
 		self.item = make_item(f"_TEST-TBYT-JOB-{self.suffix}", la_thiet_bi_y_te=1, so_luu_hanh=self.auth.name)

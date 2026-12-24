@@ -39,6 +39,7 @@ BIEN_DUOC_PHEP = {
 	"item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI",
 	"nhom",
 	"self.doctype",
+	"self.loai_co_thoi_han",
 	"self.trang_thai",
 	"trang_thai",
 }

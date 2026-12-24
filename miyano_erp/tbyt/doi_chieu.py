@@ -35,6 +35,7 @@ SO_LUU_HANH = "TBYT Marketing Authorization"
 
 TAC_VU_TRA = "Tra VIMDA"
 TAC_VU_TRA_LAI = "Tra lại VIMDA"
+TAC_VU_HET_HAN = "Số hết hạn"
 
 
 def ghi_ket_qua_tra(item_code: str, ket_luan: str, *, so_luu_hanh: str, **truong) -> str:

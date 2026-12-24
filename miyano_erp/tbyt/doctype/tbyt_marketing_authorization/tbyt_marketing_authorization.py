@@ -11,7 +11,7 @@ lần mà mọi Item dưới nó vẫn tra được.
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, escape_html, getdate
+from frappe.utils import cint, cstr, escape_html, getdate
 
 from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, LOAI_HINH_BY_CLASS, NHOM_IVD
 from miyano_erp.tbyt.refresh import refresh_for_authorization
@@ -26,6 +26,7 @@ class TBYTMarketingAuthorization(Document):
 		self._derive_loai_hinh()
 		self._validate_dates_required_unless_pending()
 		self._validate_expiry_is_unambiguous()
+		self._kiem_loai_co_thoi_han()
 		self._validate_date_order()
 
 	def on_update(self):
@@ -60,6 +61,7 @@ class TBYTMarketingAuthorization(Document):
 			self.nguoi_nhap_so = truoc.get("nguoi_nhap_so") if truoc else None
 		else:
 			self.nguoi_nhap_so = frappe.session.user if self.so_luu_hanh else None
+			self.vimda_khong_thay_tu = None  # của chữ số cũ
 
 	def _derive_loai_hinh(self):
 		"""`loai_hinh` không phải lựa chọn độc lập — nó suy trực tiếp từ `phan_loai`
@@ -97,6 +99,30 @@ class TBYTMarketingAuthorization(Document):
 				_("Expiry Date cannot be filled in when No Expiry is checked. Remove one of the two.")
 			)
 
+	def _kiem_loai_co_thoi_han(self):
+		"""Chỉ ba loại số có thời hạn (FR-12 điểm 1), và số có thời hạn phải ghi rõ ngày.
+
+		Bản ghi nhập trước khi có ô này chỉ bị kiểm khi phần thời hạn đổi, để vẫn sửa được chỗ khác.
+		"""
+		truoc = self.get_doc_before_save()
+		if truoc and _thoi_han(truoc) == _thoi_han(self):
+			return
+		if cint(self.khong_thoi_han):
+			if self.loai_co_thoi_han:
+				frappe.throw(
+					_("A number of type {0} has an expiry date. Uncheck No Expiry or clear the type.").format(
+						_(self.loai_co_thoi_han)
+					)
+				)
+			return
+		if not self.loai_co_thoi_han:
+			frappe.throw(
+				_("Type of Number with Expiry is required when No Expiry is not checked."),
+				frappe.MandatoryError,
+			)
+		if not self.ngay_het_han:
+			frappe.throw(_("Expiry Date is required when No Expiry is not checked."), frappe.MandatoryError)
+
 	def _validate_date_order(self):
 		if self.ngay_cap and self.ngay_het_han and getdate(self.ngay_het_han) < getdate(self.ngay_cap):
 			frappe.throw(_("Expiry Date cannot be before Issue Date."))
@@ -109,6 +135,11 @@ class TBYTMarketingAuthorization(Document):
 		from miyano_erp.tbyt.constants import AUTH_STATUS_EXPIRED, AUTH_STATUS_REVOKED
 
 		return self.trang_thai in (AUTH_STATUS_EXPIRED, AUTH_STATUS_REVOKED)
+
+
+def _thoi_han(doc) -> tuple:
+	ngay = doc.get("ngay_het_han")
+	return cint(doc.get("khong_thoi_han")), cstr(doc.get("loai_co_thoi_han")), ngay and getdate(ngay)
 
 
 def get_condition_context(authorization: str, item: dict | None = None) -> dict:
