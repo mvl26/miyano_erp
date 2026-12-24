@@ -69,6 +69,19 @@ def update_document_status() -> dict:
 	authorizations = het_han_so_luu_hanh()
 	bao_so_sap_het_han()
 
+	documents = _cap_nhat_chung_tu()
+	frappe.db.commit()  # không giữ khoá chứng từ, số lưu hành trong lúc làm mới mặt hàng
+
+	# Lưới an toàn cho việc làm mới tức thời (Task 11): nếu một job nền chết
+	# giữa chừng thì đêm nay hệ thống tự sửa lại.
+	items = frappe.get_all("Item", filters={"la_thiet_bi_y_te": 1}, pluck="name")
+	refresh_items(items)
+
+	return {"documents": documents, "authorizations": len(authorizations), "items": len(items)}
+
+
+def _cap_nhat_chung_tu() -> int:
+	"""Đồng bộ trạng thái hiệu lực của chứng từ có thời hạn; trả số chứng từ đã đổi."""
 	documents = 0
 	for row in frappe.get_all(
 		"TBYT Regulatory Document",
@@ -86,15 +99,7 @@ def update_document_status() -> dict:
 				"TBYT Regulatory Document", row.name, "trang_thai", wanted, update_modified=False
 			)
 			documents += 1
-
-	frappe.db.commit()  # không giữ khoá chứng từ, số lưu hành trong lúc làm mới mặt hàng
-
-	# Lưới an toàn cho việc làm mới tức thời (Task 11): nếu một job nền chết
-	# giữa chừng thì đêm nay hệ thống tự sửa lại.
-	items = frappe.get_all("Item", filters={"la_thiet_bi_y_te": 1}, pluck="name")
-	refresh_items(items)
-
-	return {"documents": documents, "authorizations": len(authorizations), "items": len(items)}
+	return documents
 
 
 def het_han_so_luu_hanh(ngay=None) -> list[str]:

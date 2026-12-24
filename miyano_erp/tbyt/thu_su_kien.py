@@ -401,7 +401,7 @@ def gui_so_sap_het_han(ngay) -> int:
 	"""Báo các số còn từ 1 tới `SO_NGAY_BAO_TRUOC` ngày là hết hạn, mỗi nhóm hàng một thư; trả số thư đã xếp.
 
 	Mỗi (số, ngày hết hạn) báo một lần: `da_bao_het_han` trên bản ghi số giữ ngày hết hạn đã báo, ghi
-	cùng giao dịch với thư, chỉ khi có thư đã xếp. Hôm trước không chạy, số mới duyệt còn dưới 30 ngày hay
+	cùng giao dịch với thư, chỉ khi có thư đã xếp và mọi mặt hàng của số đã nằm trong bảng. Hôm trước không chạy, số mới duyệt còn dưới 30 ngày hay
 	số chưa có mặt hàng nào dùng thì các ngày sau vẫn báo. Chỉ gọi qua `ghi_co_lam_lai`.
 	"""
 	from miyano_erp.tbyt.tac_vu_vimda import _cho_khoa_qua_gio_thi_lam_lai
@@ -412,13 +412,15 @@ def gui_so_sap_het_han(ngay) -> int:
 	theo_nhom = {}
 	for dong in _dong_sap_het_han(ngay, _cac_so_sap_het_han(ngay)):
 		theo_nhom.setdefault(dong["nhom"], []).append(dong)
-	so_thu, da_bao = [], {}
+	so_thu, da_bao, bi_cat = [], {}, set()
 
 	def gui(nhom, dong):
 		so = _gui_nhom_sap_het_han(nhom, dong)
 		if so:
 			so_thu.append(so)
-			da_bao.update({d["ban_ghi_so"]: d["het_han"] for d in dong})
+			xong, cat = _so_da_liet_ke(dong)
+			da_bao.update(xong)
+			bi_cat.update(cat)
 
 	for nhom, dong in theo_nhom.items():
 		lam_rieng(
@@ -429,8 +431,19 @@ def gui_so_sap_het_han(ngay) -> int:
 			dong,
 		)
 	for so, het_han in da_bao.items():
-		frappe.db.set_value(SO_LUU_HANH, so, "da_bao_het_han", het_han, update_modified=False)
+		if so not in bi_cat:
+			frappe.db.set_value(SO_LUU_HANH, so, "da_bao_het_han", het_han, update_modified=False)
 	return sum(so_thu)
+
+
+def _so_da_liet_ke(dong: list[dict]) -> tuple[dict[str, date], set[str]]:
+	"""({số có mọi dòng trong bảng: ngày hết hạn}, các số bị cắt bớt dòng) của thư một nhóm hàng.
+
+	Số bị cắt chưa được đánh dấu, hôm sau báo tiếp. Riêng số đứng đầu bảng thì luôn tính là xong: một mình
+	nó đã dài hơn bảng, để lại thì ngày nào cũng báo và chặn các số sau. Thư có ghi số dòng còn lại.
+	"""
+	bi_cat = {d["ban_ghi_so"] for d in dong[SO_DONG_TOI_DA:]} - {dong[0]["ban_ghi_so"]}
+	return {d["ban_ghi_so"]: d["het_han"] for d in dong if d["ban_ghi_so"] not in bi_cat}, bi_cat
 
 
 def _gui_nhom_sap_het_han(nhom: str, dong: list[dict]) -> int:
@@ -496,7 +509,7 @@ def _dong_sap_het_han(ngay: date, cac_so: list[str]) -> list[dict]:
 	for dong in cac_dong:
 		han = het_han[dong["ban_ghi_so"]]
 		dong.update(het_han=han, ly_do=ly_do.format(_ngay(han)), viec=viec.format(_ngay(han)))
-	return cac_dong
+	return sorted(cac_dong, key=lambda d: (d["het_han"], d["ban_ghi_so"]))  # xem `_so_da_liet_ke`
 
 
 # --- Các dòng của thư gộp ---

@@ -88,6 +88,7 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
 
 - Công tắc `bat_email` trong TBYT Settings, mặc định tắt. Bật rồi thì thư được gửi **cả trước Ngày chạy**; khi đó thư
   ghi rõ mặt hàng vẫn còn mua, bán được.
+- **Trước khi bật `bat_email`**: điền người nhận mặc định (`nguoi_nhan_mac_dinh`) và người phụ trách nhóm hàng.
 - Tạm ngưng (T09) và về chờ NCC do tra lại (T12): gửi ngay, mỗi mặt hàng một thư, không có ngưỡng dừng. Cổng đổi cách ghi
   trạng thái thì mỗi mặt hàng bị tạm ngưng là một thư, có thể rất nhiều trong một đêm. Lỗi thư, kể cả chờ khoá quá giờ, thì
   mất thư (có Error Log) mà mặt hàng vẫn chuyển trạng thái.
@@ -98,6 +99,7 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
   số; sửa ngày hết hạn thì báo lại. Hôm trước không chạy thì hôm sau báo bù. Lần đầu bật `bat_email` là báo mọi số đang còn
   dưới 30 ngày. Dấu theo số, không theo nhóm: số dùng ở nhiều nhóm mà chỉ một số nhóm xếp được thư thì các nhóm còn lại
   không được báo bù, và mặt hàng gắn vào số sau khi đã báo cũng không có thư riêng.
+  Thư chỉ liệt kê 200 dòng; số chưa liệt kê đủ mặt hàng thì hôm sau báo tiếp.
 - Thư gộp gửi cuối lượt tra đêm, mỗi nhóm hàng một thư; tắt `bat_tra_vimda` thì không có. Chạy lại trong đêm chỉ gửi dòng
   mới và bản thư chưa xếp được. Dấu của đêm quá dài (khoảng 4.000 dòng một nhóm) thì lần chạy lại không gửi thêm cho nhóm đó.
 - Mặt hàng quá 30 ngày chưa tra được: báo đêm đầu tiên, rồi mỗi thứ Hai. NCC có số CBMB hết hiệu lực: báo đêm phát hiện, rồi

@@ -15,7 +15,7 @@ import frappe
 from frappe.utils import add_days, getdate, today
 from rq.timeouts import JobTimeoutException
 
-from miyano_erp.tbyt import doi_chieu, ho_so_ncc, tac_vu_vimda, thu, thu_su_kien
+from miyano_erp.tbyt import doi_chieu, expiry, ho_so_ncc, tac_vu_vimda, thu, thu_su_kien
 from miyano_erp.tbyt import trang_thai as mod_trang_thai
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_EXPIRED,
@@ -906,7 +906,65 @@ class TestSapHetHan(NenThuSuKien):
 		self.assertEqual(con_lai, [])
 
 	def test_tac_vu_hang_ngay_goi(self):
+		"""Các bước khác của tác vụ được giả, để không đụng chứng từ, mặt hàng có sẵn trên site."""
 		self._hang_ban(so=self._so_co_han(add_days(today(), 30)))
-		with patch("miyano_erp.tbyt.refresh.refresh_items"):
+		with (
+			patch.object(expiry, "het_han_so_luu_hanh", return_value=[]),
+			patch.object(expiry, "_cap_nhat_chung_tu", return_value=0),
+			patch("miyano_erp.tbyt.refresh.refresh_items"),
+		):
 			self.assertEqual(len(self._thu(update_document_status)), 1)
 			self.assertEqual(self._thu(update_document_status), [])
+
+	def test_qua_gioi_han_dong_thi_hom_sau_bao_tiep(self):
+		"""Chỉ đánh dấu số có mọi mặt hàng đã nằm trong bảng, số hết hạn sớm nhất đi trước."""
+		som, muon = self._so_co_han("2027-01-20", "SOM1"), self._so_co_han("2027-01-25", "MUON1")
+		cua_muon = [self._hang_ban(so=muon) for _ in range(2)]
+		cua_som = [self._hang_ban(so=som) for _ in range(2)]
+		with patch.object(thu_su_kien, "SO_DONG_TOI_DA", 3):
+			((_, _, html),) = self._ngay("2026-12-31")
+			self.assertTrue(all(ma in html for ma in cua_som))
+			self.assertEqual(sum(ma in html for ma in cua_muon), 1)
+			self.assertEqual((self._da_bao(som), self._da_bao(muon)), (getdate("2027-01-20"), None))
+			((_, _, html),) = self._ngay("2027-01-01")
+			self.assertTrue(all(ma in html for ma in cua_muon))
+			self.assertFalse(any(ma in html for ma in cua_som))
+			self.assertEqual(self._ngay("2027-01-02"), [])
+
+	def test_so_nhieu_hon_gioi_han_van_xong(self):
+		dau, lon = self._so_co_han("2027-01-20", "DAU1"), self._so_co_han("2027-01-25", "LON1")
+		self._hang_ban(so=dau)
+		for _ in range(3):
+			self._hang_ban(so=lon)
+		with patch.object(thu_su_kien, "SO_DONG_TOI_DA", 2):
+			self.assertEqual(len(self._ngay("2026-12-31")), 1)
+			self.assertEqual((bool(self._da_bao(dau)), self._da_bao(lon)), (True, None))
+			((_, _, html),) = self._ngay("2027-01-01")
+			self.assertIn("Còn 1 dòng nữa", self._chu(html))
+			self.assertEqual(self._ngay("2027-01-02"), [])
+
+	def test_bi_cat_o_mot_nhom_thi_chua_danh_dau(self):
+		"""Số đủ dòng ở nhóm này nhưng bị cắt ở nhóm kia: hôm sau báo lại, không để nhóm kia mất tên."""
+		som, chung = self._so_co_han("2027-01-20", "SOM1"), self._so_co_han("2027-01-25", "CHUNG1")
+		self._hang_ban(so=som)
+		bi_cat = self._hang_ban(so=chung)
+		self._hang_ban(so=chung, item_group=self._nhom_moi("Khac"))
+		with patch.object(thu_su_kien, "SO_DONG_TOI_DA", 1):
+			self.assertEqual(len(self._ngay("2026-12-31")), 2)
+			self.assertIsNone(self._da_bao(chung))
+			self.assertTrue(any(bi_cat in html for _, _, html in self._ngay("2027-01-01")))
+			self.assertEqual(self._ngay("2027-01-02"), [])
+
+	def test_api_khong_ghi_duoc_dau(self):
+		"""Client gửi sẵn dấu lúc tạo, lúc sửa hay lúc đổi chữ số đều bị bỏ."""
+		han = "2027-01-30"
+		moi = frappe.copy_doc(frappe.get_doc(SO, self._so_co_han(han)))
+		moi.update({"so_luu_hanh": f"_TEST-TSK-8{self.suffix}", "da_bao_het_han": han})
+		so = moi.insert().name
+		self.assertIsNone(self._da_bao(so))
+		for truong in ({}, {"so_luu_hanh": f"_TEST-TSK-9{self.suffix}"}):
+			with self.subTest(truong):
+				doc = frappe.get_doc(SO, so)
+				doc.update({"da_bao_het_han": han, **truong})
+				doc.save()
+				self.assertIsNone(self._da_bao(so))
