@@ -627,6 +627,9 @@ function tbyt_them_nut(frm, dang_bat, bi_thu_hoi) {
 			tbyt_hop_ly_do(frm, nhan, "miyano_erp.tbyt.duyet.yeu_cau_tra_lai")
 		);
 	}
+	if (trang_thai !== TBYT_KHONG_PHAI) {
+		them(__("Change Receipt Check Group"), (nhan) => tbyt_hop_nhom_nhap_hang(frm, nhan));
+	}
 	if (dang_bat) {
 		them(__("Set Manual Flag"), (nhan) => tbyt_hop_co_tay(frm, nhan, bi_thu_hoi));
 	}
@@ -643,6 +646,38 @@ function tbyt_hop_ly_do(frm, nhan, method) {
 				hop,
 				method,
 				{ ly_do },
+				{ message: __("Saved", null, "miyano_erp"), indicator: "green" }
+			),
+	});
+	hop.show();
+}
+
+function tbyt_hop_nhom_nhap_hang(frm, nhan) {
+	const hop = new frappe.ui.Dialog({
+		title: nhan,
+		fields: [
+			{
+				fieldname: "nhom",
+				label: __("Receipt Check Group"),
+				fieldtype: "Select",
+				reqd: 1,
+				options: [
+					{ value: "", label: "" },
+					...["Thiết bị", "Vật tư tiêu hao"].map((value) => ({
+						value,
+						label: __(value, null, "Item"),
+					})),
+				],
+				default: frm.doc.tbyt_nhom_nhap_hang,
+			},
+		],
+		primary_action_label: __("Save"),
+		primary_action: ({ nhom }) =>
+			tbyt_goi(
+				frm,
+				hop,
+				"miyano_erp.tbyt.duyet.dat_nhom_nhap_hang",
+				{ nhom },
 				{ message: __("Saved", null, "miyano_erp"), indicator: "green" }
 			),
 	});

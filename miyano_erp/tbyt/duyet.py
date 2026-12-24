@@ -19,6 +19,7 @@ from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_VALID,
 	CAC_KET_LUAN_PHAN_LOAI,
 	CAC_NHOM,
+	CAC_NHOM_NHAP_HANG,
 	CAC_TRANG_THAI,
 	DEVICE_CLASSES,
 	KET_LUAN_DUYET_DUOC,
@@ -39,6 +40,7 @@ from miyano_erp.tbyt.constants import (
 from miyano_erp.tbyt.doi_chieu import con_hieu_luc_tren_vimda
 from miyano_erp.tbyt.so_luu_hanh import loai_theo_so
 from miyano_erp.tbyt.trang_thai import (
+	NHOM_NHAP_HANG,
 	PhienKhacVuaDoi,
 	chuyen,
 	ghi_phan_loai,
@@ -67,8 +69,11 @@ def phan_loai(
 	cau_hoi: str | None = None,
 	ruo: int = 0,
 	hang_hoa_thong_thuong: int = 0,
+	nhom_nhap_hang: str | None = None,
 ) -> dict:
 	"""Kết luận phân loại một hoặc nhiều mặt hàng Chưa phân loại (T02 đến T05).
+
+	`nhom_nhap_hang` chỉ dùng với kết luận TBYT; trống thì mỗi mặt hàng giữ giá trị đang có.
 
 	Đầu vào sai thì ném lỗi, không làm gì. Lỗi riêng của một mặt hàng nằm trong `loi` của kết quả
 	(`ly_do` là HTML đã escape), các mặt hàng khác vẫn xong. Riêng `PhienKhacVuaDoi` làm hỏng cả lô.
@@ -78,6 +83,8 @@ def phan_loai(
 	ket_qua_phan_loai = _kiem_phan_loai(
 		ket_luan, ly_do, nhom, loai, may_chu, cau_hoi, cint(ruo), cint(hang_hoa_thong_thuong)
 	)
+	if nhom_nhap_hang:
+		_trong_danh_sach(_("Receipt Check Group"), nhom_nhap_hang, CAC_NHOM_NHAP_HANG)
 
 	xong, loi = [], []
 	for item_code in cac_ma:
@@ -85,7 +92,7 @@ def phan_loai(
 		with _bao_phien_khac_vua_doi():
 			frappe.db.savepoint("tbyt_phan_loai")
 			try:
-				_phan_loai_mot(item_code, ket_qua_phan_loai, cint(hang_hoa_thong_thuong))
+				_phan_loai_mot(item_code, ket_qua_phan_loai, cint(hang_hoa_thong_thuong), nhom_nhap_hang)
 			except PhienKhacVuaDoi:
 				raise  # savepoint đã mất cùng các mặt hàng làm trước đó
 			except frappe.ValidationError as e:
@@ -110,7 +117,21 @@ def mo_lai_phan_loai(item_code: str, ly_do: str) -> None:
 		huy_ket_luan_dang_cho(item_code)
 
 
-def _phan_loai_mot(item_code: str, ket_qua: dict, hang_hoa_thong_thuong: int) -> None:
+@frappe.whitelist(methods=["POST"])
+def dat_nhom_nhap_hang(item_code: str, nhom: str) -> None:
+	"""Đổi Nhóm kiểm tra nhập hàng của mặt hàng (FR-16 điểm 1); trạng thái kiểm soát không đổi."""
+	kiem_nguoi_duyet()
+	_trong_danh_sach(_("Receipt Check Group"), nhom, CAC_NHOM_NHAP_HANG)
+	with _bao_phien_khac_vua_doi():
+		ten = frappe.db.get_value("Item", item_code, "name", for_update=True)
+		if not ten:
+			frappe.throw(_("Item {0} not found").format(escape_html(item_code)), frappe.DoesNotExistError)
+		frappe.db.set_value("Item", ten, NHOM_NHAP_HANG, nhom)
+
+
+def _phan_loai_mot(
+	item_code: str, ket_qua: dict, hang_hoa_thong_thuong: int, nhom_nhap_hang: str | None
+) -> None:
 	# Khoá trước khi đọc số lưu hành: trạng thái đích tính theo số đang có.
 	item = frappe.db.get_value("Item", item_code, ["name", "so_luu_hanh"], as_dict=True, for_update=True)
 	if not item:
@@ -129,6 +150,8 @@ def _phan_loai_mot(item_code: str, ket_qua: dict, hang_hoa_thong_thuong: int) ->
 		den = trang_thai_tbyt(item)
 		ma = "T03" if den == TT_CHO_TRA else "T04"
 		truong["tbyt_hang_hoa_thong_thuong"] = hang_hoa_thong_thuong
+		if nhom_nhap_hang:
+			truong[NHOM_NHAP_HANG] = nhom_nhap_hang
 
 	ghi_phan_loai(item_code, **ket_qua)
 	chuyen(item_code, ma, den, tu=(TT_CHUA_PHAN_LOAI,), ly_do=ket_qua["ly_do"], **truong)

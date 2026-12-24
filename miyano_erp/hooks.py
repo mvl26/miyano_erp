@@ -746,8 +746,14 @@ doc_events = {
 		],
 	},
 	"Purchase Receipt": {
-		# Hợp đồng: phiếu nhập lấy hợp đồng của đơn mua; nhập trực tiếp thì bắt buộc chọn.
-		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+		"before_validate": [
+			# Hợp đồng: phiếu nhập lấy hợp đồng của đơn mua; nhập trực tiếp thì bắt buộc chọn.
+			"miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+			# TBYT: phiếu mới lấy danh sách chứng từ cần có của các đơn mua (FR-16).
+			"miyano_erp.tbyt.nhap_hang.dien_chung_tu_can",
+		],
+		# TBYT: tệp chứng từ phải riêng tư, không đính được tệp riêng của người khác.
+		"validate": "miyano_erp.tbyt.nhap_hang.kiem_tep_chung_tu",
 		"before_submit": "miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_lo_go_tay_khi_duyet",
 		# Thay cho dòng "Batch Entry" từng chèn vào `ignore_linked_doctypes` trong
 		# `PurchaseReceipt.on_cancel` của bản erpnext đã sửa.
@@ -835,6 +841,8 @@ doc_events = {
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
 			# TBYT: chặn mặt hàng chưa đủ điều kiện mua (FR-15) — sau các luật có sẵn.
 			"miyano_erp.tbyt.don_hang.kiem_tra_don",
+			# TBYT: tệp chứng từ cần có, như trên Purchase Receipt.
+			"miyano_erp.tbyt.nhap_hang.kiem_tep_chung_tu",
 		],
 		# TBYT: nhật ký cảnh báo khi lưu, khi duyệt (FR-14).
 		"on_update": "miyano_erp.tbyt.don_hang.ghi_nhat_ky",

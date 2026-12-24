@@ -30,6 +30,7 @@ const HCD_CAN_THEM = "Cần thêm thông tin";
 const HCD_PHU_KIEN = "Phụ kiện theo máy chủ";
 const HCD_CAC_NHOM = ["TBYT thường", "IVD", HCD_PHU_KIEN];
 const HCD_LOAI_HANG_THUONG = ["B", "C", "D"];
+const HCD_CAC_NHOM_NHAP = ["Thiết bị", "Vật tư tiêu hao"];
 
 frappe.pages["hang-cho-duyet-tbyt"].on_page_load = function (wrapper) {
 	const page = frappe.ui.make_app_page({
@@ -557,6 +558,19 @@ function hcd_hop_phan_loai(page, mat_hang, ket_luan) {
 				options: ["", "A", "B", "C", "D"],
 			},
 			hcd_o_hang_thuong({ depends_on: co_loai_thuong }),
+			{
+				fieldname: "nhom_nhap_hang",
+				label: __("Receipt Check Group"),
+				fieldtype: "Select",
+				options: [
+					{ value: "", label: "" },
+					...HCD_CAC_NHOM_NHAP.map((value) => ({
+						value,
+						label: __(value, null, "Item"),
+					})),
+				],
+				description: __("Leave blank to keep the current group of each item."),
+			},
 		],
 		[HCD_CAN_THEM]: [
 			{

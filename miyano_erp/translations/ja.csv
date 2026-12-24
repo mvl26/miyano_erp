@@ -29666,6 +29666,24 @@ Open the approval queue,承認待ち一覧を開く
 The suppliers have not replied to these requests by the due date.,以下の依頼は、期限を過ぎても仕入先から回答がありません。
 Open the supplier requests,仕入先への依頼一覧を開く
 {0} more rows are not listed here.,ほか{0}行はここに表示していません。
+TBYT Required Document,医療機器の必要書類
+Document Type,書類タイプ,TBYT Required Document
+Item,品目,TBYT Required Document
+Leave blank if the document is needed for every medical device on this form.,この伝票のすべての医療機器に必要な書類の場合は、空欄にしてください。,TBYT Required Document
+Batch / Serial No,ロット／シリアル番号,TBYT Required Document
+File,ファイル,TBYT Required Document
+Required Documents,必要書類
+Medical Device Documents,医療機器の書類
+Receipt Check Group,入荷検査グループ
+Default for new items in this group.,このグループの新しい品目の既定値です。,Item Group
+"Taken from the item group if left blank. After that, only a medical device approver can change it.",空欄の場合は品目グループの値を使用します。以後は医療機器の承認者のみ変更できます。,Item
+Thiết bị,機器,Item
+Thiết bị,機器,Item Group
+Vật tư tiêu hao,消耗品,Item
+Vật tư tiêu hao,消耗品,Item Group
+Leave blank to keep the current group of each item.,空欄の場合は、各品目の現在のグループを維持します。
+Change Receipt Check Group,入荷検査グループを変更
+Row {0} of Required Documents: file {1} is public. Please attach it as a private file.,必要書類の{0}行目：ファイル{1}は公開ファイルです。非公開ファイルとして添付してください。
 The product owner does not match the marketing authorization. Please confirm the owner of this product and provide the document that shows it.,製品所有者が流通登録番号の情報と一致しません。この製品の所有者をご確認のうえ、それを示す書類をご提供ください。
 Item {0} is now {1}: nothing more is needed from the supplier.,品目{0}は現在「{1}」です。仕入先からの追加情報は不要です。
 "Request {0} is no longer a draft, so its content cannot be changed.",依頼{0}は下書きではないため、内容を変更できません。

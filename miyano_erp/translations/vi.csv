@@ -22733,6 +22733,20 @@ Open the approval queue,Mở Hàng chờ duyệt
 The suppliers have not replied to these requests by the due date.,NCC chưa phản hồi các yêu cầu dưới đây dù đã quá hạn.
 Open the supplier requests,Mở danh sách yêu cầu NCC
 {0} more rows are not listed here.,Còn {0} dòng nữa không liệt kê ở đây.
+TBYT Required Document,Chứng từ cần có TBYT
+Document Type,Loại chứng từ,TBYT Required Document
+Item,Mặt hàng,TBYT Required Document
+Leave blank if the document is needed for every medical device on this form.,Để trống nếu mọi mặt hàng TBYT trên phiếu đều cần chứng từ này.,TBYT Required Document
+Batch / Serial No,Số lô / serial,TBYT Required Document
+File,Tệp,TBYT Required Document
+Required Documents,Chứng từ cần có
+Medical Device Documents,Chứng từ TBYT
+Receipt Check Group,Nhóm kiểm tra nhập hàng
+Default for new items in this group.,Giá trị mặc định cho mặt hàng mới trong nhóm này.,Item Group
+"Taken from the item group if left blank. After that, only a medical device approver can change it.",Để trống thì lấy theo nhóm hàng. Sau đó chỉ người duyệt TBYT sửa được.,Item
+Leave blank to keep the current group of each item.,Để trống thì mỗi mặt hàng giữ nhóm đang có.
+Change Receipt Check Group,Đổi nhóm kiểm tra nhập hàng
+Row {0} of Required Documents: file {1} is public. Please attach it as a private file.,Dòng {0} của bảng Chứng từ cần có: tệp {1} đang công khai. Hãy đính lại dưới dạng tệp riêng tư.
 The product owner does not match the marketing authorization. Please confirm the owner of this product and provide the document that shows it.,Chủ sở hữu của sản phẩm không khớp với số lưu hành. Đề nghị xác nhận chủ sở hữu của sản phẩm này và cung cấp giấy tờ thể hiện.
 Item {0} is now {1}: nothing more is needed from the supplier.,Mặt hàng {0} hiện là {1}: không còn cần NCC bổ sung.
 "Request {0} is no longer a draft, so its content cannot be changed.",Yêu cầu {0} không còn là nháp nên không sửa được nội dung.

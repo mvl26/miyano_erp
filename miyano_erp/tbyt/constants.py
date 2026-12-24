@@ -167,6 +167,12 @@ NHOM_RUO = "RUO"
 
 CAC_NHOM = (NHOM_THUONG, NHOM_IVD, NHOM_PHU_KIEN, NHOM_RUO)
 
+# --- Nhóm kiểm tra nhập hàng (FR-16) ---
+NHOM_NHAP_THIET_BI = "Thiết bị"
+NHOM_NHAP_VAT_TU = "Vật tư tiêu hao"
+
+CAC_NHOM_NHAP_HANG = (NHOM_NHAP_THIET_BI, NHOM_NHAP_VAT_TU)
+
 # --- Kết luận đối chiếu với VIMDA (FR-06) ---
 KL_KHOP = "Khớp"
 KL_MOT_PHAN = "Khớp một phần"

@@ -53,6 +53,8 @@ TRUONG_HE_THONG = (
 	"tbyt_hang_hoa_thong_thuong",
 )
 TRUONG_CO = tuple(co.truong for co in CAC_CO.values())
+# Người tạo chọn được, trống thì lấy của nhóm hàng; sau đó chỉ người duyệt đổi.
+NHOM_NHAP_HANG = "tbyt_nhom_nhap_hang"
 
 # Mã chuyển khi số lưu hành của mặt hàng đổi; trạng thái khác là T10.
 MA_KHI_DOI_SO = {TT_CHO_NCC: "T08", TT_TAM_NGUNG: "T13"}
@@ -363,6 +365,8 @@ def _chuan_bi_ban_moi(doc) -> None:
 		doc.tbyt_lua_chon = CHON_CO if cint(doc.get("la_thiet_bi_y_te")) else CHON_CHUA_RO
 	for truong in TRUONG_HE_THONG:
 		doc.set(truong, 0 if doc.meta.get_field(truong).fieldtype == "Check" else None)
+	if not doc.get(NHOM_NHAP_HANG):
+		doc.set(NHOM_NHAP_HANG, frappe.db.get_value("Item Group", doc.item_group, NHOM_NHAP_HANG))
 	for co in CAC_CO.values():
 		if _chep_tu_mau(doc, co.truong):
 			# Cờ của hàng mẫu đang tắt theo trạng thái của mẫu, không phải do khai.
@@ -379,7 +383,7 @@ def _bat(gia_tri) -> bool:
 
 def _giu_truong_he_thong(truoc, doc) -> None:
 	"""Chặn người dùng tự đổi trường hệ thống; giá trị giống DB thì cho qua."""
-	giu = list(TRUONG_HE_THONG)
+	giu = [*TRUONG_HE_THONG, NHOM_NHAP_HANG]
 	if (truoc.get("tbyt_trang_thai") or TT_CHUA_PHAN_LOAI) != TT_CHUA_PHAN_LOAI:
 		giu.append("tbyt_lua_chon")
 	if dang_kiem_soat():
