@@ -230,6 +230,12 @@ class TestSoKhopLuat(FrappeTestCase):
 		self.la(KL_KHONG_KHOP, hang(ten=""), hs, pl)
 		for ten in ("Giấy", "Giấy 3", "Giấy cho 60mm"):  # chỉ một từ có nghĩa
 			self.la(KL_KHONG_KHOP, hang(ten=ten), hs, pl)
+		# tên trùng hẳn thì không cần hai từ có nghĩa
+		for ten in ("Stent", "Bộ khăn", "Dung dịch"):
+			self.la(KL_MOT_PHAN, hang(ten=ten.upper()), ho_so(ten=ten), phu_luc(dong(chung_loai="X", ten="")))
+			self.la(KL_MOT_PHAN, hang(ten=ten), ho_so(ten="Khác"), phu_luc(dong(chung_loai="X", ten=ten)))
+		self.la(KL_KHONG_KHOP, hang(ten="Stent"), ho_so(ten="Stent mạch vành"), phu_luc(dong(chung_loai="X")))
+		self.la(KL_KHONG_KHOP, hang(ten="N/A"), ho_so(ten="N/A"), phu_luc(dong(chung_loai="X", ten="")))
 		kq = self.la(KL_MOT_PHAN, hang(ten="Giấy điện tim", model="ZZ-1"), hs, pl)
 		self.assertEqual(theo_truong(kq)["model"]["erp"], "ZZ-1")
 
@@ -279,8 +285,12 @@ class TestSoKhopLuat(FrappeTestCase):
 			("Philips S.A., Paris", "Philips, Paris", TRUNG),
 			("Nipro Việt Nam", "Nipro Vietnam", TRUNG),
 			("Abbott", "Abbott Medical", GAN),
-			("Abbott Medical", "Abbott Diagnostics", KHAC),
-			("ABC (Shanghai) Medical", "ABC (Beijing) Medical", KHAC),
+			("Abbott Medical", "Abbott Diagnostics", KHONG_RO),
+			("ABC (Shanghai) Medical", "ABC (Beijing) Medical", KHONG_RO),
+			("Samsung Medison Korea", "Samsung Medison Seoul", KHONG_RO),
+			("Shenzhen Mindray", "Mindray Bio-Medical Electronics", KHONG_RO),
+			("Samsung Medison Korea", "Samsung Electronics Korea", KHAC),
+			("Shenzhen Mindray", "Shenzhen Comen", KHAC),
 			("Công ty Đức Anh", "Công ty Đức Minh", KHAC),
 			("Co., Ltd.", "AMPALL Co., Ltd.", KHONG_RO),
 			("Công ty TNHH", "CÔNG TY TNHH TTL DENTAL", KHONG_RO),
@@ -291,6 +301,15 @@ class TestSoKhopLuat(FrappeTestCase):
 			with self.subTest(a=a, b=b):
 				self.assertEqual(so_ten_cong_ty(a, b), mong_doi)
 				self.assertEqual(so_ten_cong_ty(b, a), mong_doi)
+
+	def test_ten_chi_khac_tu_chung(self):
+		mat_hang = hang(ma="A-1", chu_so_huu="Samsung Medison Korea", co_so_san_xuat=CHU)
+		kq = self.la(KL_MOT_PHAN, mat_hang, ho_so(chu="Samsung Medison Seoul"), phu_luc(dong("A-1")))
+		self.assertIn("chủ sở hữu", theo_truong(kq)["Ghi chú"]["ghi_chu"])
+		# cơ sở sản xuất ở hai thành phố là lệch thật
+		mat_hang = hang(ma="A-1", co_so_san_xuat="Nipro Shanghai")
+		kq = self.la(KL_MOT_PHAN, mat_hang, ho_so(), phu_luc(dong("A-1", co_so="Nipro Beijing")))
+		self.assertIn("co_so_san_xuat", theo_truong(kq))
 
 	def test_khoa_dong(self):
 		def khoa(ma="", chung_loai="", ten=""):

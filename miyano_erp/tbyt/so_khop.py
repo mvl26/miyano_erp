@@ -67,9 +67,9 @@ CUM_CHUNG = re.compile(
 	r"|ha noi|ho chi minh|tp hcm|sai gon|da nang|hai phong|can tho|binh duong|dong nai|new york|hong kong)\b"
 )
 TU_CHUNG = set(
-	"medical medicals medicine healthcare health care hospital surgical dental diagnostic diagnostics"
+	"medical medicals biomedical bio medicine healthcare health care hospital surgical dental diagnostic diagnostics"
 	" pharma pharmaceutical pharmaceuticals biotech laboratory laboratories lab instrument instruments device"
-	" devices equipment apparatus technology technologies tech technical science sciences scientific industry"
+	" electronic electronics devices equipment apparatus technology technologies tech technical science sciences scientific industry"
 	" industries industrial international global group holding holdings manufacturing manufacturer manufacture"
 	" factory trading trade import export commercial product products solution solutions system systems service"
 	" services supply supplies development enterprise enterprises of the and for hcm"
@@ -154,8 +154,12 @@ def khoa_dong(dong: dict) -> str:
 	Không đổi khi hoa thường, khoảng trắng, gạch nối giữa hai chữ hay thứ tự "A; B" khác đi. Các ký tự
 	khác được giữ, nên "A-1.5" khác "A-15", "A+" khác "A-".
 
-	Tra lại (Task 21): khoá đổi khi hồ sơ thêm cột mã, vì cùng dòng đó chuyển từ khoá chủng loại sang
-	khoá mã. Không thấy khoá cũ thì so thêm khoá của dòng mới khi bỏ `ma`, rồi mới kết luận mất dòng.
+	Khoá có hai chỗ yếu: "1-12" và "11-2" ra cùng khoá vì gạch nối bị bỏ; "SP.8800" và "SP 8800" ra khác
+	khoá vì dấu chấm được giữ. Khoá cũng đổi khi hồ sơ thêm cột mã, vì cùng dòng đó chuyển từ khoá chủng
+	loại sang khoá mã.
+
+	Tra lại (Task 21): không thấy khoá cũ chưa phải là mất dòng. Phải so lại bằng chủng loại (khoá của
+	dòng mới khi bỏ `ma`) hoặc bằng `so_khop`, vẫn không thấy mới kết luận mất dòng.
 	Khoá rỗng là dòng không có gì để nhận lại.
 	"""
 	for truong in ("ma", "chung_loai", "ten"):
@@ -185,6 +189,8 @@ def so_ten_cong_ty(a: str | None, b: str | None, *, xet_nuoc: bool = False) -> s
 	if tu_a <= tu_b or tu_b <= tu_a:
 		# phần chữ thừa có thể là một nước không có trong bảng
 		return KHONG_RO if mot_ben_co_nuoc else GAN
+	if not xet_nuoc and not (tu_a ^ tu_b) & (ten_a.rieng | ten_b.rieng):
+		return KHONG_RO  # cùng tên riêng, chỉ khác từ chung, địa danh, tên nước
 	return KHAC
 
 
@@ -307,8 +313,11 @@ def _lech_ma(mat_hang: dict, cac_dong: list[DongPhuLuc]) -> list[dict]:
 
 
 def _trung_ten(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> bool:
-	tu = set(_tu(mat_hang.get("ten")))
-	chu = [ho_so.chi_tiet.ten, *(c for d in phu_luc.dong for c in (d.ten, d.chung_loai))]
+	tu = set(_tu(_gia_tri(mat_hang.get("ten"))))
+	cac_ten = [ho_so.chi_tiet.ten, *(d.ten for d in phu_luc.dong)]
+	if tu and any(tu == set(_tu(ten)) for ten in cac_ten):
+		return True
+	chu = [*cac_ten, *(d.chung_loai for d in phu_luc.dong)]
 	chung = tu & {t for c in chu for t in _tu(c)}
 	co_nghia = [t for t in chung if len(t) > 1 and not t[0].isdigit() and t not in TU_DEM]
 	return len(co_nghia) >= 2 and len(chung) >= TI_LE_TU * len(tu)
@@ -383,12 +392,12 @@ def _tu(chu: str | None) -> list[str]:
 class _TenCongTy:
 	tu: set[str]  # tên nước ngoài ngoặc đổi thành mã nước viết hoa
 	nuoc: set[str]
-	rieng: bool  # có từ nào ngoài từ chung, địa danh, tên nước không
+	rieng: set[str]  # các từ ngoài từ chung, địa danh, tên nước
 
 
 def _tach_ten(ten: str | None) -> _TenCongTy:
 	chu = re.sub(r"\b(\w)\.\s?(?=\w\b)", r"\1", _bo_dau(_gia_tri(ten)))  # "S.p.A." thành "spa"
-	kq = _TenCongTy(set(), set(), False)
+	kq = _TenCongTy(set(), set(), set())
 	for i, doan in enumerate(re.split(r"\(([^()]*)\)", chu)):
 		trong_ngoac = i % 2 == 1
 		for phan in re.split(r"[,;\n]|\s[-\u2013]\s", doan):
@@ -411,9 +420,10 @@ def _them_phan(kq: _TenCongTy, phan: str, trong_ngoac: bool) -> None:
 	tu = [t for t in tu if t not in PHAP_NHAN]
 	kq.nuoc.update(t for t in tu if t in TEN_NUOC)
 	kq.tu.update(tu)
-	kq.rieng = kq.rieng or any(
-		len(t) > 1 and not t.isdigit() and t not in (TU_CHUNG | PHAP_NHAN) and t not in TEN_NUOC
+	kq.rieng.update(
+		t
 		for t in con_lai
+		if len(t) > 1 and not t.isdigit() and t not in (TU_CHUNG | PHAP_NHAN) and t not in TEN_NUOC
 	)
 
 
