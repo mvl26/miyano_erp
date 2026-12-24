@@ -130,6 +130,8 @@ def bo_ket_qua_phieu_cu(doc, method=None) -> None:
 	Nút Amend chép cả trường `no_copy`. Chỉ xoá ở lần lưu đầu và khi còn nguyên như phiếu cũ: người dùng
 	đã chọn hoặc ghi khác đi thì đó là quyết định mới.
 	"""
+	if not dang_kiem_soat():
+		return
 	if not doc.is_new() or not doc.get("amended_from"):
 		return
 	hai_o = ("tbyt_ket_qua_kiem", "tbyt_ly_do_kiem")

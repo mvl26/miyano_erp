@@ -395,9 +395,10 @@ def _tep_goc(item_code: str, company: str | None) -> list[Tep]:
 def _doc_tep(doctype: str, name: str, url: str) -> Tep:
 	"""Tệp `url` đính ở bản ghi (`doctype`, `name`).
 
-	Chỉ nhận khi có File gắn với đúng bản ghi đó: gõ đường dẫn tệp riêng đã gắn ở chứng từ khác vào ô
-	đính kèm thì Frappe không tạo File cho người không đọc được tệp. Không chặn được tệp chưa gắn vào
-	đâu: app `assetcore` tự gắn loại này mà không xét quyền. Không mở URL ngoài.
+	Chỉ nhận khi có File gắn với đúng bản ghi đó. Gõ đường dẫn tệp riêng đã gắn ở chứng từ khác vào ô
+	đính kèm thì Frappe v16 không tạo File cho người không đọc được tệp; frappe 15.120.1 chưa kiểm quyền
+	đó nên vẫn tạo, và tệp lọt qua đây. Cũng không chặn được tệp chưa gắn vào đâu: app `assetcore` tự gắn
+	loại này mà không xét quyền. Không mở URL ngoài.
 	"""
 	if url.startswith(("http://", "https://")):
 		return Tep(url, None, "liên kết ngoài, không tải")

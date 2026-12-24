@@ -399,6 +399,19 @@ class TestNhapHang(FrappeTestCase):
 		self.assertFalse(phieu.tbyt_ket_qua_kiem)
 		self.assertEqual(self._nhat_ky(phieu), [])
 
+	def test_chua_kich_hoat_thi_ban_sua_doi_giu_ket_qua(self):
+		cu = self._phieu((self._kim(), {}))
+		gia_tri = {"tbyt_ket_qua_kiem": KQ_THIEU, "tbyt_ly_do_kiem": "Mã cũ"}
+		frappe.db.set_value("Purchase Receipt", cu.name, dict(gia_tri))
+		ban_sua = frappe.new_doc("Purchase Receipt")
+		ban_sua.update({"amended_from": cu.name, **gia_tri})
+		tat_kiem_soat()
+		nhap_hang.bo_ket_qua_phieu_cu(ban_sua)
+		self.assertEqual({o: ban_sua.get(o) for o in gia_tri}, gia_tri)
+		bat_kiem_soat()
+		nhap_hang.bo_ket_qua_phieu_cu(ban_sua)
+		self.assertFalse(ban_sua.tbyt_ket_qua_kiem or ban_sua.tbyt_ly_do_kiem)
+
 	def test_luu_nhap_thi_canh_bao_va_escape(self):
 		may = self._may(tbyt_model="A")
 		frappe.clear_messages()

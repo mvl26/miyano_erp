@@ -25,8 +25,9 @@ def bo_link_khong_doc_duoc(cac_cot: list[dict]) -> list[dict]:
 def trong_pham_vi(doctype: str, nguon: str | None = None) -> Callable[[str | None], bool]:
 	"""Hàm cho biết người dùng hiện tại được thấy bản ghi `doctype` nào theo User Permission.
 
-	Cùng luật với danh sách của Frappe (theo chính bản ghi và các trường Link của nó, gồm cây nhóm,
-	`applicable_for`, chế độ nghiêm ngặt), nhưng áp cả khi vai trò không đọc được DocType.
+	Theo luật danh sách của Frappe (theo chính bản ghi và các trường Link của nó, gồm cây nhóm,
+	`applicable_for`, chế độ nghiêm ngặt), nhưng áp cả khi vai trò không đọc được DocType. Khác một chỗ:
+	người có cả quyền chung lẫn quyền áp riêng cho `nguon` thì báo cáo lấy giao của hai quyền.
 	Dòng không ghi bản ghi nào thì theo chế độ nghiêm ngặt.
 
 	`nguon` là DocType mà dòng báo cáo lấy ra: quyền trên `doctype` áp riêng (Apply To) cho `nguon`
