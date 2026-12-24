@@ -567,7 +567,8 @@ function tbyt_link(url, nhan) {
 
 // Các lần tra VIMDA, và các số gần giống khi lần gần nhất không tìm thấy số.
 function tbyt_html_lich_su_tra({ lich_su_tra, ket_qua }) {
-	if (!lich_su_tra.length) return "";
+	// Máy chủ chưa trả phần này khi web chưa khởi động lại sau lúc cập nhật app.
+	if (!(lich_su_tra || []).length) return "";
 	const chu = (gia_tri) => frappe.utils.escape_html(cstr(gia_tri));
 	const dich = (gia_tri) => (gia_tri ? chu(__(gia_tri)) : "—");
 	const bang = (cot, cac_dong) => `<div style="overflow: auto; max-height: 420px">
@@ -582,7 +583,7 @@ function tbyt_html_lich_su_tra({ lich_su_tra, ket_qua }) {
 		"Nghi thu hồi": __("Possibly revoked"),
 	};
 	const cac_lan = lich_su_tra.map((d) => {
-		const canh_bao = d.canh_bao.map((cb) => nhan_canh_bao[cb] || cb);
+		const canh_bao = (d.canh_bao || []).map((cb) => nhan_canh_bao[cb] || cb);
 		if (cint(d.can_doc_file_goc)) canh_bao.push(__("The original file must be read."));
 		return [
 			chu(frappe.datetime.str_to_user(d.thoi_diem)),

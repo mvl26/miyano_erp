@@ -9,6 +9,7 @@ import json
 
 import frappe
 from frappe import _
+from frappe.query_builder import Order
 from frappe.query_builder.functions import Coalesce, NullIf
 from frappe.utils import cint, cstr, escape_html, getdate, today
 
@@ -29,7 +30,14 @@ from miyano_erp.tbyt.doi_chieu import SO_LUU_HANH, con_hieu_luc_tren_vimda, noi_
 from miyano_erp.tbyt.ngay_lam_viec import ngay_nghi, so_ngay_lam_viec
 from miyano_erp.tbyt.so_khop import CB_GHI_CHU, CB_HAN_TREN_GIAY, CB_NGHI_THU_HOI
 from miyano_erp.tbyt.vimda.doc_trang import THEO_PHU_LUC
-from miyano_erp.tbyt.vimda.phu_luc import FILE_RIENG, NHAN_CAP_NHAT, NHAN_KET_QUA
+from miyano_erp.tbyt.vimda.phu_luc import (
+	ANH_SCAN,
+	FILE_KET_QUA,
+	FILE_RIENG,
+	NHAN_CAP_NHAT,
+	NHAN_KET_QUA,
+	VAN_BAN_DE_NGHI,
+)
 
 KET_QUA_TRA = "TBYT VIMDA Check"
 LICH_SU = "TBYT Status Log"
@@ -49,6 +57,8 @@ SO_LAN_TRA = 20
 SO_DONG_KHAC = 50
 
 CHUNG_TU = "TBYT Regulatory Document"
+# Vị trí phụ lục -> nhãn của file chứa nó. Văn bản đề nghị là chính trang chi tiết, không phải file.
+NHAN_FILE_PHU_LUC = {FILE_RIENG: THEO_PHU_LUC, FILE_KET_QUA: NHAN_KET_QUA, ANH_SCAN: NHAN_KET_QUA}
 CANH_BAO = (CB_HAN_TREN_GIAY, CB_NGHI_THU_HOI, CB_GHI_CHU)
 
 # Trường so khớp -> khoá của dòng phụ lục chứa giá trị trên VIMDA.
@@ -75,7 +85,7 @@ def lay_danh_sach(
 	if loai_viec and loai_viec not in CAC_LOAI_VIEC:
 		frappe.throw(_("Invalid {0}: {1}").format(_("Task Type"), escape_html(loai_viec)))
 
-	dong = hang_cho()
+	dong = _chi_mat_hang_doc_duoc(hang_cho())
 	if item_group:
 		nhom = {item_group, *frappe.db.get_descendants("Item Group", item_group)}
 		dong = [d for d in dong if d["item_group"] in nhom]
@@ -133,6 +143,7 @@ def lay_chi_tiet(item_code: str) -> dict:
 	)
 	if not item:
 		frappe.throw(_("Item {0} not found").format(escape_html(item_code)), frappe.DoesNotExistError)
+	frappe.has_permission("Item", "read", doc=item.item_code, throw=True)
 
 	so = {}
 	if item.so_luu_hanh:
@@ -175,6 +186,16 @@ def lay_chi_tiet(item_code: str) -> dict:
 		),
 		"lich_su_tra": _lich_su_tra(item_code),
 	}
+
+
+def _chi_mat_hang_doc_duoc(dong: list[dict]) -> list[dict]:
+	"""Bỏ mặt hàng mà User Permission không cho người đang xem đọc."""
+	if not dong:
+		return []
+	duoc = set(
+		frappe.get_list("Item", {"name": ("in", [d["item_code"] for d in dong])}, pluck="name", limit=0)
+	)
+	return [d for d in dong if d["item_code"] in duoc]
 
 
 # --- Hàng chờ: không kiểm quyền ---
@@ -348,6 +369,7 @@ def _ket_qua_gan_nhat(item: dict) -> dict | None:
 		[
 			"name",
 			"creation",
+			"so_luu_hanh",
 			"thoi_diem",
 			"ket_luan",
 			"can_doc_file_goc",
@@ -393,9 +415,13 @@ def _them_bang_chung(item: dict, kq: dict, *, can_xem_lai: bool) -> None:
 	"""
 	du_lieu = _doc_json(kq.pop("du_lieu"), dict)
 	creation = kq.pop("creation")
-	duoc_doc_so = bool(frappe.has_permission(SO_LUU_HANH, "read", doc=item.so_luu_hanh))
+	so = kq.pop("so_luu_hanh")
+	duoc_doc_so = _doc_duoc_so(so)
+	if not duoc_doc_so:
+		kq.tep = None
 	kq.khong_luu_duoc_trang = bool(du_lieu.get("khong_luu_duoc_trang"))
-	kq.cac_tep = _tep_de_doc(item.so_luu_hanh, kq.vi_tri_phu_luc, du_lieu, duoc_doc_so)
+	kq.phu_luc_tren_trang = kq.vi_tri_phu_luc == VAN_BAN_DE_NGHI
+	kq.cac_tep = _tep_de_doc(so, kq.vi_tri_phu_luc, du_lieu, duoc_doc_so)
 	kq.ban_truoc = [
 		{
 			"lan": cint(b.get("lan")),
@@ -425,28 +451,36 @@ def _them_bang_chung(item: dict, kq: dict, *, can_xem_lai: bool) -> None:
 		]
 
 
+def _doc_duoc_so(so: str | None) -> bool:
+	"""Người đang xem có đọc được bản ghi số không; không thì trang này không đưa đường dẫn tệp nào của số."""
+	return bool(so and frappe.has_permission(SO_LUU_HANH, "read", doc=so))
+
+
 def _tep_de_doc(so: str, vi_tri: str | None, du_lieu: dict, duoc_doc_so: bool) -> list[dict]:
 	"""File kết quả và phụ lục trên cổng, kèm bản đã lưu. `la_phu_luc`: file mà bảng kê nằm trong đó."""
-	nhan_phu_luc = THEO_PHU_LUC if vi_tri == FILE_RIENG else NHAN_KET_QUA
 	cac_tep = [
 		t
 		for t in _cac_dict(du_lieu.get("tep"))
 		if t.get("nhan") in (THEO_PHU_LUC, NHAN_KET_QUA, NHAN_CAP_NHAT)
 	]
-	ban_luu = _ban_luu(so, {cstr(t.get("sha256")) for t in cac_tep} - {""}, duoc_doc_so)
+	ban_luu = _ban_luu(so, {cstr(t.get("sha256")) for t in cac_tep} - {""}) if duoc_doc_so else {}
 	return [
 		{
 			"nhan": t["nhan"],
 			"url": t.get("url"),
-			"la_phu_luc": t["nhan"] == nhan_phu_luc,
+			"la_phu_luc": t["nhan"] == NHAN_FILE_PHU_LUC.get(vi_tri),
 			"ban_luu": ban_luu.get(t.get("sha256")),
+			# Cùng chữ với `loi` của bản trước ở `luu_ho_so`
+			"loi": "Không tải được"
+			if not t.get("sha256")
+			else ("Không lưu được" if not t.get("da_luu") else None),
 		}
 		for t in cac_tep
 	]
 
 
-def _ban_luu(so: str, cac_sha256: set[str], duoc_doc_so: bool) -> dict[str, str]:
-	"""{SHA-256: URL tệp đã lưu}, chỉ gồm tệp của bản ghi mà người đang xem đọc được."""
+def _ban_luu(so: str, cac_sha256: set[str]) -> dict[str, str]:
+	"""{SHA-256: URL tệp đã lưu}: tệp gắn vào số, và tệp của các chứng từ mà người đang xem đọc được."""
 	ban_luu = {}
 	if not cac_sha256:
 		return ban_luu
@@ -455,29 +489,32 @@ def _ban_luu(so: str, cac_sha256: set[str], duoc_doc_so: bool) -> dict[str, str]
 			CHUNG_TU, {"sha256": ("in", list(cac_sha256)), "file": ("is", "set")}, ["sha256", "file"], limit=0
 		):
 			ban_luu[d.sha256] = d.file
-	if duoc_doc_so:
-		for f in frappe.get_all(
-			"File",
-			{"attached_to_doctype": SO_LUU_HANH, "attached_to_name": so, "is_folder": 0},
-			["file_name", "file_url"],
-		):
-			# `luu_ho_so.TepTai.ten` đặt 12 ký tự đầu của mã băm vào tên tệp
-			for sha in cac_sha256:
-				if f"__{sha[:12]}" in cstr(f.file_name):
-					ban_luu.setdefault(sha, f.file_url)
+	for f in frappe.get_all(
+		"File",
+		{"attached_to_doctype": SO_LUU_HANH, "attached_to_name": so, "is_folder": 0},
+		["file_name", "file_url"],
+	):
+		# `luu_ho_so.TepTai.ten` đặt 12 ký tự đầu của mã băm vào tên tệp
+		for sha in cac_sha256:
+			if f"__{sha[:12]}" in cstr(f.file_name):
+				ban_luu.setdefault(sha, f.file_url)
 	return ban_luu
 
 
 def _lan_nguoi_duyet_xem(item_code: str):
 	"""Lúc người duyệt chấp nhận mặt hàng lần gần nhất: Đồng ý (T06), hoặc Vẫn đạt (không có mã chuyển)."""
-	dong = frappe.get_all(
-		LICH_SU,
-		{"mat_hang": item_code, "den": TT_DU_DIEU_KIEN, "ma_chuyen": ("in", ["T06", ""])},
-		["creation"],
-		order_by="creation desc",
-		limit=1,
-	)
-	return dong[0].creation if dong else None
+	log = frappe.qb.DocType(LICH_SU)
+	dong = (
+		frappe.qb.from_(log)
+		.select(log.creation)
+		.where(log.mat_hang == item_code)
+		.where(log.den == TT_DU_DIEU_KIEN)
+		# Tự xử lý NULL, không dựa vào cách từng bản Frappe thêm IFNULL cho `in`.
+		.where(Coalesce(log.ma_chuyen, "").isin(["T06", ""]))
+		.orderby(log.creation, order=Order.desc)
+		.limit(1)
+	).run()
+	return dong[0][0] if dong else None
 
 
 def _ly_do_duyet_lai(item_code: str, da_xem) -> list[dict]:
@@ -495,6 +532,7 @@ def _lan_truoc(item: dict, kq: dict, creation, du_lieu: dict, da_xem) -> dict | 
 
 	Không so với lần tra liền trước: cờ để qua kỳ tra sau thì hai lần tra cuối giống nhau, mà thay đổi vẫn
 	chưa ai xem. Chưa có lần nào như vậy (duyệt bằng tệp quyết định) thì lấy lần tra đầu tiên.
+	`so_duoc` là False khi một trong hai lần thiếu dữ liệu, kể cả lần này không tìm thấy hồ sơ.
 	"""
 	khong_du = (KL_KHONG_THAY, KL_HET_HIEU_LUC)
 	loc = {
@@ -514,7 +552,10 @@ def _lan_truoc(item: dict, kq: dict, creation, du_lieu: dict, da_xem) -> dict | 
 		return None
 	truoc = dong[0]
 	cu = _doc_json(truoc.pop("du_lieu"), dict)
-	khac = noi_khac_lan_truoc(cu, du_lieu) if cu and kq.ket_luan not in khong_du else {}
+	truoc.so_duoc = kq.ket_luan not in khong_du and _du_de_so(cu) and _du_de_so(du_lieu)
+	khac = noi_khac_lan_truoc(cu, du_lieu) if truoc.so_duoc else {}
+	if not _doc_duoc_so(item.so_luu_hanh):
+		truoc.tep = None
 	truoc.khac = [
 		{
 			"muc": muc,
@@ -526,6 +567,14 @@ def _lan_truoc(item: dict, kq: dict, creation, du_lieu: dict, da_xem) -> dict | 
 		for muc, (bo, them) in khac.items()
 	]
 	return truoc
+
+
+def _du_de_so(du_lieu: dict) -> bool:
+	"""`du_lieu` của một lần tra có đủ phần để so: thiếu thì mọi mục đều thành "khác"."""
+	phu_luc = du_lieu.get("phu_luc")
+	return (
+		bool(du_lieu.get("ten")) and isinstance(phu_luc, list) and all(isinstance(d, dict) for d in phu_luc)
+	)
 
 
 def _lich_su_tra(item_code: str) -> list[dict]:
@@ -544,11 +593,15 @@ def _lich_su_tra(item_code: str) -> list[dict]:
 			"quyet_dinh",
 			"nguoi_duyet",
 			"truong_lech",
+			"so_luu_hanh",
 		],
 		order_by="creation desc",
 		limit=SO_LAN_TRA,
 	)
+	so_doc_duoc = {so for so in {d.so_luu_hanh for d in dong} if _doc_duoc_so(so)}
 	for d in dong:
+		if d.pop("so_luu_hanh") not in so_doc_duoc:
+			d.tep = None
 		cac_truong = {c.get("truong") for c in _cac_dict(_doc_json(d.pop("truong_lech"), list))}
 		d.canh_bao = [cb for cb in (CB_HAN_TREN_GIAY, CB_NGHI_THU_HOI) if cb in cac_truong]
 	return dong

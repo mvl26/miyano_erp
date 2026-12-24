@@ -10,10 +10,12 @@ import frappe
 from miyano_erp.tbyt import tac_vu_vimda
 from miyano_erp.tbyt.constants import KL_KHONG_THAY, KL_KHOP, KL_MOT_PHAN, QD_TU_DONG, TT_CHO_NCC
 from miyano_erp.tbyt.doi_chieu import khac_lan_truoc, noi_khac_lan_truoc
+from miyano_erp.tbyt.duyet import xem_lai
 from miyano_erp.tbyt.page.hang_cho_duyet_tbyt import hang_cho_duyet_tbyt as trang
 from miyano_erp.tbyt.tests import test_tac_vu_vimda as t20
 from miyano_erp.tbyt.tests import test_tra_lai as t21
 from miyano_erp.tbyt.tests.test_doi_chieu import KET_QUA, NGUOI_DUYET, SO, NenDoiChieu, item, tao_mat_hang
+from miyano_erp.tbyt.tests.test_item_fields import make_item_group
 from miyano_erp.tbyt.tests.test_vimda_tra_so import PhienGia, bang_thu_hoi, doc_mau
 from miyano_erp.tbyt.tests.tien_ich import CAI_DAT, gia_giao_dich, tao_nguoi, vao_ngay
 from miyano_erp.tbyt.vimda import phu_luc
@@ -84,7 +86,9 @@ class TestManHinhDuyet(NenDoiChieu):
 		self.assertTrue(kq["tep"].startswith("/private/files/"))
 		self.assertFalse(kq["khong_luu_duoc_trang"])
 		(tep,) = kq["cac_tep"]
-		self.assertEqual((tep["nhan"], tep["la_phu_luc"]), ("Thông tin công bố", True))
+		self.assertEqual((tep["nhan"], tep["la_phu_luc"], tep["loi"]), ("Thông tin công bố", False, None))
+		# bảng kê nằm ngay trên trang chi tiết, không ở file nào
+		self.assertTrue(kq["phu_luc_tren_trang"])
 		self.assertTrue(tep["url"].startswith(CONG))
 		self.assertTrue(tep["ban_luu"].startswith("/private/files/VIMDA__"))
 		self.assertEqual(
@@ -101,6 +105,7 @@ class TestManHinhDuyet(NenDoiChieu):
 			{"Thông tin công bố": False, "Theo phụ lục": True},
 		)
 		self.assertTrue(all(t["ban_luu"] for t in kq["cac_tep"]))
+		self.assertFalse(kq["phu_luc_tren_trang"])
 		(han,) = (d for d in kq["canh_bao"] if d["truong"] == "Hạn trên giấy")
 		self.assertRegex(han["vimda"], r"^\d\d/\d\d/\d{4}$")
 		# dòng cảnh báo không phải trường lệch
@@ -245,16 +250,109 @@ class TestManHinhDuyet(NenDoiChieu):
 		self.assertNotIn("du_lieu", ct["ket_qua"])
 		with self.set_user(BAN_HANG):
 			self.assertRaises(frappe.PermissionError, trang.lay_chi_tiet, ma)
-		# không đọc được bản ghi số, chứng từ thì cũng không thấy đường dẫn tệp của chúng
+
+	def _cam_doc(self, *doctype):
 		that = frappe.has_permission
-		cam = (SO, "TBYT Regulatory Document")
-		with patch.object(
+		return patch.object(
 			frappe,
 			"has_permission",
-			lambda doctype=None, *a, **kw: doctype not in cam and that(doctype, *a, **kw),
-		):
-			kq = self._chi_tiet(ma, QUAN_LY)["ket_qua"]
-		self.assertEqual([t["ban_luu"] for t in kq["cac_tep"]], [None])
+			lambda dt=None, *a, **kw: dt not in doctype and that(dt, *a, **kw),
+		)
+
+	def test_khong_doc_duoc_so_thi_khong_thay_duong_dan_tep(self):
+		ma = self._bung()
+		gia = self._trang("d_bung_du", "9-ITV05F180/60; ", "9-ITV05F180/60; 9-ITV05F180/90; ")
+		self._dem(**{BUNG: gia})
+
+		def duong_dan(ct):
+			kq = ct["ket_qua"]
+			return [
+				kq["tep"],
+				kq["lan_truoc"]["tep"],
+				*(t["ban_luu"] for t in kq["cac_tep"]),
+				*(b["tep"] for b in kq["ban_truoc"]),
+				*(d["tep"] for d in ct["lich_su_tra"]),
+			]
+
+		self.assertTrue(all(duong_dan(self._chi_tiet(ma))))
+		with self._cam_doc(SO):
+			ct = self._chi_tiet(ma)
+		self.assertFalse(any(duong_dan(ct)))
+		self.assertTrue(ct["ket_qua"]["url"])
+		self.assertEqual([t["loi"] for t in ct["ket_qua"]["cac_tep"]], [None] * 3)  # không phải lỗi lưu
+
+	def test_quyen_theo_mat_hang(self):
+		"""User Permission theo nhóm hàng: không thấy mặt hàng nhóm khác, cả ở danh sách lẫn chi tiết."""
+		tao_nguoi(QUAN_LY, "Item Manager")
+		nhom = [make_item_group(f"_Test MH {i} {self.suffix}", la_tbyt=0) for i in "AB"]
+		duoc, cam = (tao_mat_hang(tbyt_lua_chon="Chưa rõ", item_group=n) for n in nhom)
+		frappe.get_doc(
+			{"doctype": "User Permission", "user": QUAN_LY, "allow": "Item Group", "for_value": nhom[0]}
+		).insert(ignore_permissions=True)
+		with self.set_user(QUAN_LY):
+			self.assertRaises(frappe.PermissionError, trang.lay_chi_tiet, cam)
+			self.assertEqual(trang.lay_chi_tiet(duoc)["item"]["item_code"], duoc)
+			ds = [trang.lay_danh_sach(item_group=n) for n in nhom]
+		self.assertEqual([(d["tong"], d["dem"]["phan_loai"]) for d in ds], [(1, 1), (0, 0)])
+		with self.set_user(NGUOI_DUYET):
+			self.assertEqual(trang.lay_danh_sach(item_group=nhom[1])["tong"], 1)
+
+	def test_tep_khong_tai_khong_luu_duoc(self):
+		phien = PhienGia("d_chi_phau_thuat")
+		ma = self._tra_moi(CHI, phien, chu=t20.USM, loai="D", ma="KAA")
+		ten = self._ket_qua(ma)[0].name
+		du_lieu = json.loads(frappe.db.get_value(KET_QUA, ten, "du_lieu"))
+		for t in du_lieu["tep"]:
+			t["da_luu"] = False
+			if t["nhan"] == "Theo phụ lục":
+				t["sha256"] = None
+		frappe.db.set_value(KET_QUA, ten, "du_lieu", json.dumps(du_lieu))
+		self.assertEqual(
+			{t["nhan"]: t["loi"] for t in self._chi_tiet(ma)["ket_qua"]["cac_tep"]},
+			{"Thông tin công bố": "Không lưu được", "Theo phụ lục": "Không tải được"},
+		)
+
+	def test_van_dat_roi_doi_tiep(self):
+		"""So với lần người duyệt vừa xem; lý do đã xem không hiện lại. Log cũ có thể để NULL mã chuyển."""
+		ma = self._bom()
+		self._dem_bom(gia=self._trang("c_bom_tiem_dien", "Y TẾ AN SINH", "Y TẾ BÌNH AN"))
+		with vao_ngay("2026-12-02"), self.set_user(NGUOI_DUYET):
+			xem_lai(ma, 1, "Đã xem")
+		self._dem_bom("2027-01-01", gia=self._trang("c_bom_tiem_dien", "Y TẾ AN SINH", "Y TẾ HOÀ BÌNH"))
+		van_dat = {"mat_hang": ma, "ly_do": ("like", "Vẫn đạt%")}
+		for ma_chuyen in ("", None):
+			with self.subTest(ma_chuyen=ma_chuyen):
+				frappe.db.set_value("TBYT Status Log", van_dat, "ma_chuyen", ma_chuyen)
+				kq = self._chi_tiet(ma)["ket_qua"]
+				self.assertEqual(str(kq["lan_truoc"]["thoi_diem"])[:10], "2026-12-01")
+				(khac,) = kq["lan_truoc"]["khac"]
+				self.assertIn("BÌNH AN", khac["cu"][0])
+				self.assertIn("HOÀ BÌNH", khac["moi"][0])
+				self.assertEqual(len(kq["ly_do_duyet_lai"]), 1)
+
+	def test_khong_khac_va_khong_so_duoc(self):
+		ma = self._bom()
+		self._dem_bom(gia=PhienGia("c_bom_tiem_dien", thu_hoi=bang_thu_hoi("X-1"), so_thu_hoi=BOM))
+		frappe.db.set_value("Item", ma, "tbyt_can_duyet_lai", 1)
+		cu, moi = self._ket_qua(ma)
+
+		def lan_truoc():
+			kq = self._chi_tiet(ma)["ket_qua"]["lan_truoc"]
+			return kq["so_duoc"], kq["khac"]
+
+		self.assertEqual(lan_truoc(), (True, []))
+		tot = json.loads(moi.du_lieu)
+		for ten in (cu.name, moi.name):
+			goc = frappe.db.get_value(KET_QUA, ten, "du_lieu")
+			for hong in (
+				None,
+				"{}",
+				*(json.dumps({**tot, "phu_luc": x}) for x in (None, "x", [1], {"a": 1})),
+			):
+				with self.subTest(ten=ten, hong=(hong or "")[-40:]):
+					frappe.db.set_value(KET_QUA, ten, "du_lieu", hong)
+					self.assertEqual(lan_truoc(), (False, []))
+			frappe.db.set_value(KET_QUA, ten, "du_lieu", goc)
 
 	def test_du_lieu_hong(self):
 		ma = self._bom_moi()

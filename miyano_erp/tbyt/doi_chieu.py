@@ -101,7 +101,7 @@ def noi_khac_lan_truoc(cu: dict, moi: dict) -> dict[str, tuple[list[str], list[s
 
 	def phu_luc(ho_so: dict) -> list[tuple[str, str]]:
 		return [
-			(khoa_dong(d), " | ".join(filter(None, (d.get("ma"), d.get("chung_loai"), d.get("ten")))))
+			(khoa_dong(d), " | ".join(filter(None, (cstr(d.get(k)) for k in ("ma", "chung_loai", "ten")))))
 			for d in ho_so.get("phu_luc") or []
 		]
 

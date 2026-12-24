@@ -355,7 +355,18 @@ function hcd_dong_chi_tiet(page) {
 	page.main.find(".hcd-ct").empty();
 }
 
+// Phần máy chủ chưa trả khi web chưa khởi động lại sau lúc cập nhật app.
+const HCD_KET_QUA_TRONG = {
+	canh_bao: [],
+	ly_do_duyet_lai: [],
+	lan_truoc: null,
+	cac_tep: [],
+	goi_y: [],
+	ban_truoc: [],
+};
+
 function hcd_chi_tiet(ct) {
+	if (ct.ket_qua) ct = { ...ct, ket_qua: { ...HCD_KET_QUA_TRONG, ...ct.ket_qua } };
 	const { item, ket_qua } = ct;
 	return `<div class="hcd-the">
 		<h4>${hcd_link_item(item.item_code)} ${hcd_chu(item.item_name)}</h4>
@@ -484,6 +495,14 @@ function hcd_can_duyet_lai(kq) {
 						],
 						khac
 				  )
+				: truoc && kq.ket_luan !== HCD_KHONG_THAY
+				? `<p>${
+						truoc.so_duoc
+							? __("The dossier has not changed since this earlier check.")
+							: __(
+									"The two checks cannot be compared because one of them has incomplete data."
+							  )
+				  }</p>`
 				: ""
 		}
 		${
@@ -545,7 +564,7 @@ function hcd_bang_so_sanh(ct) {
 }
 
 function hcd_dong_phu_luc(kq) {
-	if (kq.ket_luan === HCD_KHONG_THAY) return "";
+	if (kq.ket_luan === HCD_KHONG_THAY || kq.co_dong === undefined) return "";
 	const d = kq.dong_phu_luc;
 	const chu = (gia_tri) => hcd_chu(Array.isArray(gia_tri) ? gia_tri.join(", ") : gia_tri);
 	return `<h5>${__("Matching Appendix Row")}</h5>
@@ -579,20 +598,20 @@ function hcd_dong_phu_luc(kq) {
 }
 
 function hcd_bang_chung(kq) {
+	const co_phu_luc = `<b>(${__("contains the appendix")})</b>`;
 	const tep = kq.cac_tep.map((t) => {
 		// Nhãn tệp là chữ trên cổng.
-		const nhan = `${hcd_chu(t.nhan)}${
-			t.la_phu_luc ? ` <b>(${__("contains the appendix")})</b>` : ""
+		const nhan = `${hcd_chu(t.nhan)}${t.la_phu_luc ? ` ${co_phu_luc}` : ""}${
+			t.loi ? ` <span class="text-danger">${hcd_dich(t.loi)}</span>` : ""
 		}`;
 		return `<li>${nhan} ${hcd_link(t.ban_luu, __("Open Saved File"))} ${hcd_link(
 			t.url,
 			__("Open VIMDA")
 		)}</li>`;
 	});
-	return `<p>${hcd_link(kq.url, __("Open VIMDA"))} ${hcd_link(
-		kq.tep,
-		__("Saved VIMDA Page")
-	)}</p>
+	return `<p>${hcd_link(kq.url, __("Open VIMDA"))} ${hcd_link(kq.tep, __("Saved VIMDA Page"))} ${
+		kq.phu_luc_tren_trang ? co_phu_luc : ""
+	}</p>
 		${tep.length ? `<ul class="hcd-tep">${tep.join("")}</ul>` : ""}`;
 }
 
