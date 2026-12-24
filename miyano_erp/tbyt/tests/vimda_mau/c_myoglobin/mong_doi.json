@@ -1,0 +1,33 @@
+{
+ "so": "2300926ĐKLH/BYT-HTTB",
+ "ma_ho_so": "000.00.04.G18-201011-0001",
+ "loai": "C",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "26/09/2023",
+ "lan_cap_nhat": 0,
+ "ten": "Thuốc thử xét nghiệm định lượng myoglobin",
+ "chung_loai": [
+  "MYO2"
+ ],
+ "ma": [
+  "08252629190"
+ ],
+ "chu_so_huu": "Roche Diagnostics GmbH",
+ "co_so_san_xuat": [
+  "Roche Diagnostics GmbH"
+ ],
+ "vi_tri_phu_luc": "Văn bản đề nghị",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/47050623/BIENBAN_CAPSO_DKLH_142657_1695724868914.pdf?version=1.0&fileId=47094240",
+   "file": "ket_qua.txt"
+  }
+ ],
+ "khac_tai_lieu_04": {
+  "vi_tri_phu_luc": "Ảnh scan",
+  "anh_scan": true
+ }
+}

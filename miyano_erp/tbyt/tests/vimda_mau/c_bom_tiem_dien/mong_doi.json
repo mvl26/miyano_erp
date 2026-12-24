@@ -1,0 +1,36 @@
+{
+ "so": "2602598ĐKLH/HTTB-ĐKKD",
+ "ma_ho_so": "000.00.04.G18-260528-0009",
+ "loai": "C",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "24/06/2026",
+ "lan_cap_nhat": 0,
+ "ten": "Bơm tiêm điện",
+ "chung_loai": [
+  "SP-8800"
+ ],
+ "ma": [],
+ "chu_so_huu": "AMPALL Co., Ltd.",
+ "co_so_san_xuat": [
+  "AMPALL Co., Ltd."
+ ],
+ "vi_tri_phu_luc": "Văn bản đề nghị",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/84996879/BIENBAN_CAPSO_DKLH_721613_1782293259747.pdf?version=1.0&fileId=85033965",
+   "file": "ket_qua.txt"
+  },
+  {
+   "nhan": "Van ban DKLH SP800.pdf",
+   "url": "/documents/10182/83793773/upload_00012147_1780019964474.pdf?version=1.0&fileId=83799195",
+   "file": "van_ban_scan.txt"
+  }
+ ],
+ "khac_tai_lieu_04": {
+  "vi_tri_phu_luc": "Ảnh scan",
+  "anh_scan": true
+ }
+}

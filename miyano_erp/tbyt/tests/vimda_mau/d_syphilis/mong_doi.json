@@ -1,0 +1,39 @@
+{
+ "so": "2503740ĐKLH/HTTB-ĐKKD",
+ "ma_ho_so": "000.00.04.G18-250905-0004",
+ "loai": "D",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "26/11/2025",
+ "lan_cap_nhat": 0,
+ "ten": "Bộ IVD xét nghiệm định tính kháng thể kháng Treponema pallidum (TP)",
+ "chung_loai": [
+  "Alinity i Syphilis TP Calibrator",
+  "Alinity i Syphilis TP Controls",
+  "Alinity i Syphilis TP Reagent Kit"
+ ],
+ "ma": [
+  "07P6001",
+  "07P6010",
+  "07P6022",
+  "07P6032"
+ ],
+ "chu_so_huu": "Abbott GmbH",
+ "co_so_san_xuat": [
+  "Abbott GmbH"
+ ],
+ "vi_tri_phu_luc": "File riêng",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/76448406/BIENBAN_CAPSO_DKLH_580505_1764149152911.pdf?version=1.0&fileId=76522353",
+   "file": "ket_qua.txt"
+  },
+  {
+   "nhan": "Theo phụ lục",
+   "url": "/documents/10182/72811841/PHU_LUC_1587302_1757039074537.pdf?version=1.0&fileId=72814488",
+   "file": "phu_luc.pdf"
+  }
+ ]
+}

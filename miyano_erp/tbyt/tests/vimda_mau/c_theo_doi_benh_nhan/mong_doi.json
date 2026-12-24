@@ -1,0 +1,33 @@
+{
+ "so": "2501300ĐKLH/BYT-HTTB",
+ "ma_ho_so": "000.00.04.G18-220315-0022",
+ "loai": "C",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "23/04/2025",
+ "lan_cap_nhat": 0,
+ "ten": "Máy theo dõi bệnh nhân",
+ "chung_loai": [
+  "Maglife RT-1",
+  "Physiogard Touch 7"
+ ],
+ "ma": [],
+ "chu_so_huu": "Schiller Medical",
+ "co_so_san_xuat": [
+  "Schiller Medical"
+ ],
+ "vi_tri_phu_luc": "File riêng",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/67275231/BIENBAN_CAPSO_DKLH_222617_1745405222107.pdf?version=1.0&fileId=67336125",
+   "file": "ket_qua.txt"
+  },
+  {
+   "nhan": "Theo phụ lục",
+   "url": "/documents/10182/62109667/PHU_LUC_1226960_1733899187525.pdf?version=1.0&fileId=62147466",
+   "file": "phu_luc.pdf"
+  }
+ ]
+}
