@@ -16,16 +16,21 @@ from miyano_erp.tbyt.constants import (
 	DOC_STATUS_SUPERSEDED,
 	DOC_STATUS_VALID,
 	EXPIRY_WARNING_DAYS,
+	KHONG_TINH_HAN,
 )
 
 
-def compute_document_status(is_active, khong_thoi_han, ngay_het_han, today=None) -> str:
+def compute_document_status(is_active, khong_thoi_han, ngay_het_han, today=None, document_type=None) -> str:
 	"""Trả về một trong bốn giá trị DOC_STATUS_*.
 
 	`today` để test bơm ngày cố định; bỏ trống thì lấy ngày hệ thống.
+	Loại trong `KHONG_TINH_HAN` không bao giờ hết hạn.
 	"""
 	if not cint(is_active):
 		return DOC_STATUS_SUPERSEDED
+
+	if document_type in KHONG_TINH_HAN:
+		return DOC_STATUS_VALID
 
 	# Vô thời hạn: thoát sớm, không bao giờ so ngày. Đây là nhánh giữ cho giấy
 	# cấp vô thời hạn khỏi bị job réo hằng ngày.
@@ -59,12 +64,13 @@ def update_document_status() -> dict:
 	for row in frappe.get_all(
 		"TBYT Regulatory Document",
 		filters={"is_active": 1, "khong_thoi_han": 0, "ngay_het_han": ("is", "set")},
-		fields=["name", "is_active", "khong_thoi_han", "ngay_het_han", "trang_thai"],
+		fields=["name", "document_type", "is_active", "khong_thoi_han", "ngay_het_han", "trang_thai"],
 	):
 		wanted = compute_document_status(
 			is_active=row.is_active,
 			khong_thoi_han=row.khong_thoi_han,
 			ngay_het_han=row.ngay_het_han,
+			document_type=row.document_type,
 		)
 		if wanted != row.trang_thai:
 			frappe.db.set_value(
@@ -101,13 +107,14 @@ def update_document_status() -> dict:
 
 
 def get_expiring_documents(days=None) -> list[dict]:
-	"""Chứng từ sắp hết hạn trong `days` ngày tới. Vô thời hạn không bao giờ lọt vào."""
+	"""Chứng từ sắp hết hạn trong `days` ngày tới. Vô thời hạn và loại không tính hạn không lọt vào."""
 	window = EXPIRY_WARNING_DAYS if days is None else days
 	return frappe.get_all(
 		"TBYT Regulatory Document",
 		filters={
 			"is_active": 1,
 			"khong_thoi_han": 0,
+			"document_type": ("not in", KHONG_TINH_HAN),
 			"ngay_het_han": ("between", [getdate(), add_days(getdate(), window)]),
 		},
 		fields=["name", "document_type", "so_hieu", "ngay_het_han", "trang_thai"],

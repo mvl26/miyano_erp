@@ -22621,6 +22621,9 @@ TBYT Settings,Cài đặt TBYT
 TBYT,TBYT
 Authorization,Số lưu hành,TBYT Document Type
 Authorization,Số lưu hành,TBYT Regulatory Document
+From VIMDA,Lấy từ VIMDA,TBYT Regulatory Document
+Source URL,Địa chỉ nguồn,TBYT Regulatory Document
+SHA-256,SHA-256,TBYT Regulatory Document
 Document,Chứng từ,TBYT Alert Log
 Row,Dòng,TBYT Alert Log
 Alert Type,Loại cảnh báo,TBYT Alert Log
@@ -22642,6 +22645,9 @@ Decision,Quyết định,TBYT VIMDA Check
 Approver,Người duyệt,TBYT VIMDA Check
 Decision Time,Thời điểm duyệt,TBYT VIMDA Check
 Decision Reason,Lý do duyệt,TBYT VIMDA Check
+Appendix Location,Vị trí phụ lục,TBYT VIMDA Check
+Similar Numbers on VIMDA,Số gần giống trên VIMDA,TBYT VIMDA Check
+Data Read from VIMDA,Dữ liệu đọc từ VIMDA,TBYT VIMDA Check
 Flag,Cờ,TBYT Manual Flag
 Case,Trường hợp,TBYT Manual Flag
 Supporting Document,Chứng từ đính kèm,TBYT Manual Flag

@@ -29540,6 +29540,9 @@ Không đồng ý,不同意
 Không còn hiệu lực,無効
 Authorization,流通登録番号,TBYT Document Type
 Authorization,流通登録番号,TBYT Regulatory Document
+From VIMDA,VIMDA から取得,TBYT Regulatory Document
+Source URL,取得元 URL,TBYT Regulatory Document
+SHA-256,SHA-256,TBYT Regulatory Document
 Document,伝票,TBYT Alert Log
 Row,行,TBYT Alert Log
 Alert Type,警告種別,TBYT Alert Log
@@ -29562,6 +29565,9 @@ Decision,決定,TBYT VIMDA Check
 Approver,承認者,TBYT VIMDA Check
 Decision Time,決定日時,TBYT VIMDA Check
 Decision Reason,決定理由,TBYT VIMDA Check
+Appendix Location,付録の場所,TBYT VIMDA Check
+Similar Numbers on VIMDA,VIMDA 上の類似番号,TBYT VIMDA Check
+Data Read from VIMDA,VIMDA から読み取ったデータ,TBYT VIMDA Check
 Flag,フラグ,TBYT Manual Flag
 mua,購買,TBYT Manual Flag
 bán,販売,TBYT Manual Flag

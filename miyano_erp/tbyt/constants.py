@@ -96,6 +96,15 @@ AUTH_DOCUMENT_BY_CLASS = {
 	"D": "gcn_dang_ky_luu_hanh",
 }
 
+# Giấy tờ đi kèm: ngày hết hạn chỉ để tham khảo, không tính trạng thái, không cảnh báo (QĐ-06, BR-30).
+KHONG_TINH_HAN = (
+	"iso_13485_nha_san_xuat",
+	"cfs_giay_luu_hanh",
+	"giay_uy_quyen_csh",
+	"uy_quyen_nhap_khau",
+	"giay_xac_nhan_bao_hanh",
+)
+
 # Số ngày trước hạn thì bắt đầu cảnh báo.
 EXPIRY_WARNING_DAYS = 90
 

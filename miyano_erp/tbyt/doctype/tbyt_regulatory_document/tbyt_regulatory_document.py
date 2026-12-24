@@ -20,6 +20,7 @@ from miyano_erp.tbyt.refresh import refresh_for_document
 
 class TBYTRegulatoryDocument(Document):
 	def validate(self):
+		self._giu_nguon_vimda()
 		self._fill_scope_doctype()
 		self._validate_expiry_is_declared()
 		self._validate_scope_count()
@@ -52,6 +53,17 @@ class TBYTRegulatoryDocument(Document):
 		"""
 		self._fill_scope_doctype()
 		super()._validate_links()
+
+	def _giu_nguon_vimda(self):
+		"""Dấu nguồn VIMDA chỉ `luu_ho_so` ghi. Người dùng đổi tệp thì đây là bản của người dùng, và lần
+		tra sau không được thay nó; mã băm cũ cũng không còn đúng với tệp mới."""
+		if self.flags.tbyt_tu_vimda:
+			return
+		truoc = self.get_doc_before_save()
+		con_nguon = truoc and truoc.file == self.file
+		for truong in ("tu_vimda", "url_nguon", "sha256"):
+			self.set(truong, truoc.get(truong) if con_nguon else None)
+		self.tu_vimda = cint(self.tu_vimda)
 
 	def _fill_scope_doctype(self):
 		"""Người dùng chỉ chọn đối tượng; cấp phạm vi suy từ loại chứng từ."""
@@ -100,6 +112,7 @@ class TBYTRegulatoryDocument(Document):
 			is_active=self.is_active,
 			khong_thoi_han=self.khong_thoi_han,
 			ngay_het_han=self.ngay_het_han,
+			document_type=self.document_type,
 		)
 
 	def _validate_scope_count(self):
