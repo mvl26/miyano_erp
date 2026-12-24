@@ -6,13 +6,19 @@ frappe.query_reports["Yeu Cau NCC Bo Sung"] = {
 			fieldname: "trang_thai",
 			label: __("Status", null, "TBYT Supplier Request"),
 			fieldtype: "Select",
-			options: ["", "Nháp", "Đã gửi", "Đã phản hồi", "Đóng", "Hủy"],
+			options: [
+				"",
+				{ value: "Nháp", label: __("Nháp", null, "TBYT Supplier Request") },
+				{ value: "Đã gửi", label: __("Đã gửi", null, "TBYT Supplier Request") },
+				{ value: "Đã phản hồi", label: __("Đã phản hồi", null, "TBYT Supplier Request") },
+				{ value: "Đóng", label: __("Đóng", null, "TBYT Supplier Request") },
+				{ value: "Hủy", label: __("Hủy", null, "TBYT Supplier Request") },
+			],
 		},
 		{
 			fieldname: "supplier",
 			label: __("Supplier"),
-			fieldtype: "Link",
-			options: "Supplier",
+			fieldtype: "Data",
 		},
 		{
 			fieldname: "qua_han",

@@ -2,19 +2,29 @@
 
 """Ba báo cáo kiểm soát số lưu hành (FR-22), chạy qua `query_report.run` như trình duyệt gọi."""
 
+import json
+from pathlib import Path
+
 import frappe
 from frappe import _
 from frappe.desk.query_report import run
+from frappe.model.db_query import DatabaseQuery
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, formatdate, today
 
+from miyano_erp.access.permissions.ui_roles import _set_custom_role
 from miyano_erp.tbyt import constants
+from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
+	make_authorization,
+)
 from miyano_erp.tbyt.tests.test_item_fields import make_item, make_item_group
 from miyano_erp.tbyt.tests.tien_ich import dat_trang_thai, tao_nguoi
 
 MAT_HANG = "Mat Hang Theo Trang Thai TBYT"
 YEU_CAU = "Yeu Cau NCC Bo Sung"
 HO_SO = "Ho So NCC TBYT"
+
+MA_TRAN = Path(__file__).resolve().parents[2] / "access" / "permissions" / "matrix"
 
 
 class TestBaoCaoKiemSoat(FrappeTestCase):
@@ -81,6 +91,34 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 		frappe.get_doc(
 			{"doctype": "User Permission", "user": nguoi, "allow": doctype, "for_value": ten}
 		).insert(ignore_permissions=True)
+
+	def _khoa_vai_tro_theo_ma_tran(self):
+		"""Đặt Custom Role như sync RBAC; trả `{báo cáo: tên vai trò được cấp}`."""
+		ma = json.loads((MA_TRAN / "roles.json").read_text(encoding="utf-8"))["roles"]
+		bao_cao = json.loads((MA_TRAN / "reports_ui.json").read_text(encoding="utf-8"))["reports"]
+		cap = {}
+		for ten in (MAT_HANG, YEU_CAU, HO_SO):
+			tat_ca = [vai_tro for m in bao_cao[ten] for vai_tro in ma[m]["names"]]
+			for vai_tro in tat_ca:
+				if not frappe.db.exists("Role", vai_tro):
+					frappe.get_doc({"doctype": "Role", "role_name": vai_tro}).insert(ignore_permissions=True)
+			_set_custom_role("report", ten, tat_ca, "Item")
+			cap[ten] = [ma[m]["names"][0] for m in bao_cao[ten]]
+		return cap
+
+	def _kiem_cot_link(self, ket_qua, nguoi):
+		"""Frappe v15 dựng điều kiện quyền cho đích của từng cột Link và ném lỗi nếu không đọc được."""
+		for cot in ket_qua["columns"]:
+			if cot["fieldtype"] == "Link":
+				DatabaseQuery(cot["options"], user=nguoi).build_match_conditions(as_condition=False)
+
+	def _nhom(self, doctype, ten):
+		truong = frappe.scrub(doctype)
+		return (
+			frappe.get_doc({"doctype": doctype, f"{truong}_name": f"_Test TBYT BC {ten} {self.suffix}"})
+			.insert(ignore_permissions=True)
+			.name
+		)
 
 	# --- Mặt hàng theo trạng thái ---
 
@@ -194,6 +232,8 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 		)
 		het = self._ncc("HET", tbyt_so_cbmb="03/CBMB", tbyt_cbmb_trang_thai="Không còn hiệu lực")
 
+		khong_so = self._ncc("KHONGSO", tbyt_cam_ket_tep="/private/files/ck.pdf")
+
 		chua = self._dong(HO_SO, "supplier", chua_cam_ket=1)
 		self.assertIn(thieu_ngay, chua)
 		self.assertIn(het, chua)
@@ -202,6 +242,7 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 
 		khong_dat = self._dong(HO_SO, "supplier", cbmb_khong_dat=1)
 		self.assertIn(het, khong_dat)
+		self.assertIn(khong_so, khong_dat)
 		self.assertNotIn(thieu_ngay, khong_dat)
 		self.assertNotIn(du, khong_dat)
 		self.assertEqual(self._dong(HO_SO, "supplier")[du]["cam_ket"], 1)
@@ -241,7 +282,9 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 		self.assertNotIn(yc_ngoai, yeu_cau)
 
 	def test_gioi_han_ncc(self):
-		trong, ngoai = self._ncc("TRONG"), self._ncc("NGOAI")
+		trong = self._ncc("TRONG", tbyt_so_cbmb="01/CBMB")
+		khac = self._nhom("Supplier Group", "khac")
+		ngoai = self._ncc("NGOAI", supplier_group=khac, tbyt_so_cbmb="02/CBMB")
 		yc_trong = self._yeu_cau(self._mat_hang("1"), trong)
 		yc_ngoai = self._yeu_cau(self._mat_hang("2"), ngoai)
 		nguoi = self._nguoi("Purchase User")
@@ -253,3 +296,120 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 		self.assertIn(yc_trong, yeu_cau)
 		self.assertNotIn(yc_ngoai, yeu_cau)
 		self.assertEqual(list(self._dong(HO_SO, "supplier")), [trong])
+
+	def test_tung_vai_tro(self):
+		cap = self._khoa_vai_tro_theo_ma_tran()
+		so = make_authorization(so_luu_hanh=f"_TEST-SLH-BC-{self.suffix}", phan_loai="B").name
+		hang = self._mat_hang("A", so_luu_hanh=so, tbyt_ngay_tra=today())
+		ncc = self._ncc("A", tbyt_so_cbmb="01/CBMB")
+		ten_ncc = frappe.db.get_value("Supplier", ncc, "supplier_name")
+		yc = self._yeu_cau(hang, ncc)
+		mong = {
+			MAT_HANG: ("mat_hang", hang, {"so_luu_hanh": so, "item_group": "_Test Nhom TBYT"}),
+			YEU_CAU: ("yeu_cau", yc, {"supplier": ncc, "supplier_name": ten_ncc, "mat_hang": hang}),
+			HO_SO: ("supplier", ncc, {"supplier_name": ten_ncc, "so_cbmb": "01/CBMB"}),
+		}
+		frappe.db.set_value("Item", hang, "item_group", "_Test Nhom TBYT")
+		for bao_cao, vai_tro_duoc_cap in cap.items():
+			khoa, ten, gia_tri = mong[bao_cao]
+			for vai_tro in vai_tro_duoc_cap:
+				with self.subTest(bao_cao=bao_cao, vai_tro=vai_tro):
+					nguoi = self._nguoi(vai_tro)
+					frappe.set_user(nguoi)
+					try:
+						ket_qua = run(bao_cao)
+						dong = {d[khoa]: d for d in ket_qua["result"]}
+						self.assertIn(ten, dong)
+						self.assertEqual({k: dong[ten][k] for k in gia_tri}, gia_tri)
+						self._kiem_cot_link(ket_qua, nguoi)
+					finally:
+						frappe.set_user("Administrator")
+
+	def test_loc_ncc_theo_ma_hoac_ten(self):
+		"""Người không đọc được Supplier vẫn lọc được: ô lọc là chữ, không phải Link."""
+		a, b = self._ncc("LOC-A"), self._ncc("LOC-B")
+		yc_a = self._yeu_cau(self._mat_hang("1"), a)
+		yc_b = self._yeu_cau(self._mat_hang("2"), b)
+		frappe.set_user(self._nguoi("Item Manager"))
+
+		self.assertEqual(list(self._dong(YEU_CAU, "yeu_cau", supplier=f"BC LOC-A {self.suffix}")), [yc_a])
+		self.assertEqual(list(self._dong(YEU_CAU, "yeu_cau", supplier=b)), [yc_b])
+		self.assertEqual(self._dong(YEU_CAU, "yeu_cau", supplier=f"khong co {self.suffix}"), {})
+		js = Path(__file__).resolve().parents[1] / "report" / "yeu_cau_ncc_bo_sung" / "yeu_cau_ncc_bo_sung.js"
+		self.assertNotIn('options: "Supplier"', js.read_text(encoding="utf-8"))
+
+	def test_gioi_han_nhom_mat_hang(self):
+		trong_nhom = make_item_group(f"_Test TBYT BC trong {self.suffix}")
+		trong = self._mat_hang("TRONG", item_group=trong_nhom)
+		ngoai = self._mat_hang("NGOAI", item_group=make_item_group(f"_Test TBYT BC ngoai {self.suffix}"))
+		ncc = self._ncc("A")
+		yc_trong, yc_ngoai = self._yeu_cau(trong, ncc), self._yeu_cau(ngoai, ncc)
+		nguoi = self._nguoi("Item Manager")
+		self._gioi_han(nguoi, "Item Group", trong_nhom)
+
+		frappe.set_user(nguoi)
+
+		self.assertEqual(list(self._hang()), [trong])
+		yeu_cau = self._dong(YEU_CAU, "yeu_cau")
+		self.assertIn(yc_trong, yeu_cau)
+		self.assertNotIn(yc_ngoai, yeu_cau)
+
+	def test_gioi_han_nhom_ncc_va_ncc_khi_khong_doc_duoc_supplier(self):
+		cha = self._nhom("Supplier Group", "cha")
+		frappe.db.set_value("Supplier Group", cha, "is_group", 1)
+		con = self._nhom("Supplier Group", "con")
+		nhom_con = frappe.get_doc("Supplier Group", con)
+		nhom_con.parent_supplier_group = cha
+		nhom_con.save(ignore_permissions=True)
+		trong = self._ncc("TRONG", supplier_group=con, tbyt_so_cbmb="01/CBMB")
+		khac = self._nhom("Supplier Group", "khac")
+		ngoai = self._ncc("NGOAI", supplier_group=khac, tbyt_so_cbmb="02/CBMB")
+		yc_trong = self._yeu_cau(self._mat_hang("1"), trong)
+		yc_ngoai = self._yeu_cau(self._mat_hang("2"), ngoai)
+
+		for doctype, ten in (("Supplier Group", cha), ("Supplier", trong)):
+			with self.subTest(gioi_han=doctype):
+				nguoi = self._nguoi("Item Manager")
+				self._gioi_han(nguoi, doctype, ten)
+				frappe.set_user(nguoi)
+				try:
+					yeu_cau = self._dong(YEU_CAU, "yeu_cau")
+					self.assertIn(yc_trong, yeu_cau)
+					self.assertNotIn(yc_ngoai, yeu_cau)
+					self.assertEqual(list(self._dong(HO_SO, "supplier")), [trong])
+				finally:
+					frappe.set_user("Administrator")
+
+	def test_ho_so_chi_ncc_co_mat_hang_tbyt_hoac_co_du_lieu(self):
+		van_phong = self._ncc("VPP")
+		cua_hang_tbyt = self._ncc("BANG")
+		qua_don = self._ncc("DON")
+		co_du_lieu = self._ncc("DULIEU", tbyt_lien_he_email="a@example.com")
+
+		for ma, ncc, trang_thai in (
+			("T", cua_hang_tbyt, constants.TT_CHO_NCC),
+			("K", van_phong, constants.TT_KHONG_PHAI),
+		):
+			item = frappe.get_doc("Item", self._mat_hang(ma, trang_thai))
+			item.append("supplier_items", {"supplier": ncc})
+			item.flags.ignore_validate = True
+			item.save(ignore_permissions=True)
+			dat_trang_thai(item.name, trang_thai)
+		self._dong_po(self._mat_hang("PO"), qua_don)
+		self._dong_po(self._mat_hang("VPP", constants.TT_KHONG_PHAI), van_phong)
+
+		dong = self._dong(HO_SO, "supplier")
+
+		self.assertNotIn(van_phong, dong)
+		for ncc in (cua_hang_tbyt, qua_don, co_du_lieu):
+			self.assertIn(ncc, dong)
+
+	def _dong_po(self, item, ncc):
+		"""Một PO nháp ghi thẳng DB: báo cáo chỉ đọc NCC và mã hàng."""
+		po = frappe.generate_hash(length=10)
+		frappe.db.bulk_insert("Purchase Order", ["name", "supplier", "docstatus"], [(po, ncc, 0)])
+		frappe.db.bulk_insert(
+			"Purchase Order Item",
+			["name", "parent", "parenttype", "item_code"],
+			[(f"{po}-1", po, "Purchase Order", item)],
+		)

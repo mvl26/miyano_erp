@@ -2,8 +2,7 @@
 
 """Mặt hàng theo trạng thái kiểm soát (FR-22 điểm 3).
 
-Đọc gộp: mặt hàng và cờ tay mỗi thứ một truy vấn. Quyền xem từng mặt hàng do `query_report` lọc
-theo các cột Link.
+Đọc gộp: mặt hàng và cờ tay mỗi thứ một truy vấn. Quyền xem: `tbyt.quyen_bao_cao`.
 """
 
 import frappe
@@ -13,6 +12,7 @@ from frappe.utils import add_days, cint, date_diff, formatdate, getdate, today
 from miyano_erp.tbyt.co_mua_ban import BAT, CAC_CO, _con_hieu_luc
 from miyano_erp.tbyt.constants import TT_CHUA_PHAN_LOAI
 from miyano_erp.tbyt.don_hang import qua_han_tra
+from miyano_erp.tbyt.quyen_bao_cao import bo_link_khong_doc_duoc, trong_pham_vi
 
 SO_NGAY_CO_TAY_SAP_HET = 30
 
@@ -35,10 +35,12 @@ def get_columns():
 		("co_tay", _("Manual Flags in Effect"), "Data", None, 260),
 		("chung_tu", _("Documentation Status"), "Data", None, 170),
 	]
-	return [
-		{"fieldname": ten, "label": nhan, "fieldtype": loai, "options": options, "width": rong}
-		for ten, nhan, loai, options, rong in cot
-	]
+	return bo_link_khong_doc_duoc(
+		[
+			{"fieldname": ten, "label": nhan, "fieldtype": loai, "options": options, "width": rong}
+			for ten, nhan, loai, options, rong in cot
+		]
+	)
 
 
 def get_data(filters):
@@ -70,6 +72,8 @@ def get_data(filters):
 		],
 		order_by="name",
 	)
+	duoc_xem = trong_pham_vi("Item")
+	items = [item for item in items if duoc_xem(item.name)]
 	if cint(filters.qua_30_ngay):
 		# Cùng luật với cảnh báo vàng trên đơn: mặt hàng TBYT chưa tra lần nào cũng là quá hạn.
 		items = [item for item in items if qua_han_tra(item)]
