@@ -86,6 +86,17 @@ def _dat(**gia_tri):
 	frappe.clear_document_cache(CAI_DAT, CAI_DAT)
 
 
+def chi_so_cua_bai(bai, co_san: set[str]) -> None:
+	"""Tác vụ hằng ngày trong bài `bai` không xử lý các bản ghi số `co_san` trên site."""
+	from miyano_erp.tbyt import expiry, thu_su_kien
+
+	for mo_dun, ten in ((expiry, "_cac_so_het_han"), (thu_su_kien, "_cac_so_sap_het_han")):
+		that = getattr(mo_dun, ten)
+		va = patch.object(mo_dun, ten, lambda ngay, that=that: [so for so in that(ngay) if so not in co_san])
+		va.start()
+		bai.addCleanup(va.stop)
+
+
 def gia_giao_dich(bai) -> None:
 	"""Thay `commit`, `rollback` cả giao dịch bằng một savepoint chạy theo, tới hết bài `bai`.
 

@@ -67,6 +67,7 @@ def update_document_status() -> dict:
 
 	# Trước tiên: việc tạm ngưng mua bán không chờ các việc khác.
 	authorizations = het_han_so_luu_hanh()
+	bao_so_sap_het_han()
 
 	documents = 0
 	for row in frappe.get_all(
@@ -106,12 +107,7 @@ def het_han_so_luu_hanh(ngay=None) -> list[str]:
 
 	ngay = getdate(ngay)
 	da_doi = []
-	for so in frappe.get_all(
-		SO_LUU_HANH,
-		filters={"trang_thai": AUTH_STATUS_VALID, "khong_thoi_han": 0, "ngay_het_han": ("<=", ngay)},
-		pluck="name",
-		order_by="name",
-	):
+	for so in _cac_so_het_han(ngay):
 		try:
 			if ghi_co_lam_lai(_het_han_mot_so, so, ngay):
 				da_doi.append(so)
@@ -122,6 +118,31 @@ def het_han_so_luu_hanh(ngay=None) -> list[str]:
 			frappe.log_error(title=f"TBYT: không chuyển được số {so} sang Hết hiệu lực")
 			frappe.db.commit()
 	return da_doi
+
+
+def _cac_so_het_han(ngay) -> list[str]:
+	return frappe.get_all(
+		SO_LUU_HANH,
+		filters={"trang_thai": AUTH_STATUS_VALID, "khong_thoi_han": 0, "ngay_het_han": ("<=", ngay)},
+		pluck="name",
+		order_by="name",
+	)
+
+
+def bao_so_sap_het_han(ngay=None) -> int:
+	"""Email báo số sắp hết hạn (FR-12 điểm 2); trả số thư đã xếp. Lỗi thì có Error Log, hôm sau báo bù."""
+	from miyano_erp.tbyt.tac_vu_vimda import ghi_co_lam_lai
+	from miyano_erp.tbyt.thu_su_kien import gui_so_sap_het_han
+
+	try:
+		return ghi_co_lam_lai(gui_so_sap_het_han, getdate(ngay))
+	except JobTimeoutException:
+		raise
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="TBYT: không gửi được email số sắp hết hạn", message=frappe.get_traceback())
+		frappe.db.commit()
+		return 0
 
 
 def _het_han_mot_so(so: str, ngay) -> bool:

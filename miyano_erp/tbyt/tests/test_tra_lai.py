@@ -43,7 +43,14 @@ from miyano_erp.tbyt.tests.test_doi_chieu import (
 	tao_mat_hang,
 )
 from miyano_erp.tbyt.tests.test_vimda_tra_so import PhienGia, bang_thu_hoi, doc_mau
-from miyano_erp.tbyt.tests.tien_ich import CAI_DAT, gia_giao_dich, tat_kiem_soat, thu_tu_khoa, vao_ngay
+from miyano_erp.tbyt.tests.tien_ich import (
+	CAI_DAT,
+	chi_so_cua_bai,
+	gia_giao_dich,
+	tat_kiem_soat,
+	thu_tu_khoa,
+	vao_ngay,
+)
 from miyano_erp.tbyt.vimda import phu_luc
 from miyano_erp.tbyt.vimda.doc_trang import ChiTiet, HoSo
 from miyano_erp.tbyt.vimda.ket_noi import DangTraVimda, LoiVimda
@@ -64,8 +71,10 @@ LOAI_IVD = "Số IVD cấp từ 2020"
 
 class TestSoCoThoiHan(NenDoiChieu):
 	def setUp(self):
+		co_san = set(frappe.get_all(SO, pluck="name"))
 		super().setUp()
 		gia_giao_dich(self)
+		chi_so_cua_bai(self, co_san)
 
 	def _so_co_han(self, duoi="HAN", han="2027-01-30"):
 		return self._tao_so(duoi, khong_thoi_han=0, loai_co_thoi_han=LOAI_IVD, ngay_het_han=han)

@@ -22961,7 +22961,7 @@ Send supplier request {0}.,Gửi Yêu cầu NCC bổ sung {0}.
 Create a supplier request for this item.,Lập Yêu cầu NCC bổ sung cho mặt hàng này.
 Not in any item group,Chưa thuộc nhóm hàng nào
 Needs re-approval,Cần duyệt lại
-Number expires in {0} days,Số còn {0} ngày là hết hạn
+Number is about to expire,Số sắp hết hạn
 CBMB number of the supplier is not valid,Số CBMB của NCC không còn hiệu lực
 Not checked for more than {0} days,Quá {0} ngày chưa tra được
 Draft or Open Orders,"PO, SO nháp hoặc đang mở"
@@ -22973,3 +22973,8 @@ Last checked on VIMDA on {0}.,Lần tra được gần nhất trên VIMDA: {0}.
 "Person in charge: check the number on VIMDA by hand, and tell the system administrator if it keeps failing.","Người phụ trách: tự kiểm số trên VIMDA, báo quản trị hệ thống nếu nhiều đêm liền không tra được."
 CBMB number {0} of the supplier is no longer valid on VIMDA. Its items are not suspended.,Số CBMB {0} của NCC không còn hiệu lực trên VIMDA. Các mặt hàng của NCC không bị tạm ngưng.
 Person in charge: ask the supplier for a valid CBMB number.,Người phụ trách: đề nghị NCC cung cấp số CBMB còn hiệu lực.
+[SLH-TBYT] Marketing authorization number about to expire – {0},[SLH-TBYT] Số lưu hành sắp hết hạn – {0}
+The marketing authorization numbers of these items expire within {0} days:,Số lưu hành của các mặt hàng sau hết hạn trong vòng {0} ngày tới:
+You cannot view suppliers: ask someone who can open the Supplier Dossier report which supplier this is.,"Bạn không có quyền xem NCC: để biết là NCC nào, nhờ người có quyền xem báo cáo Hồ sơ NCC."
+Expiry Date Already Announced,Ngày hết hạn đã báo
+Set by the system: the expiry date that was already announced by email.,Hệ thống tự ghi: ngày hết hạn đã báo qua email.

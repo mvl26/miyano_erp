@@ -326,7 +326,7 @@ def chay_tra_lai(ngay=None) -> dict:
 			ket_qua_ncc = tra_lan_luot(
 				_cac_ncc_den_han(getdate(ngay)), tra_ncc, con_chay=_trong_dem, phien=phien
 			)
-		_gui_thu_gop(dem, moi_het, van_het)
+		_gui_thu_gop(dem, moi_het)
 	return {
 		"so_da_tra": ket_qua["da_tra"],
 		"chuyen": chuyen,
@@ -338,10 +338,10 @@ def chay_tra_lai(ngay=None) -> dict:
 	}
 
 
-def _gui_thu_gop(dem: date, moi_het: list[str], van_het: list[str]) -> None:
+def _gui_thu_gop(dem: date, moi_het: list[str]) -> None:
 	"""Thư gộp trong giao dịch riêng: lỗi ở đây không đụng kết quả của lượt, vốn đã commit."""
 	try:
-		ghi_co_lam_lai(thu_su_kien.gui_tong_hop_dem, dem, moi_het, van_het)
+		ghi_co_lam_lai(thu_su_kien.gui_tong_hop_dem, dem, moi_het)
 	except JobTimeoutException:
 		raise
 	except Exception:

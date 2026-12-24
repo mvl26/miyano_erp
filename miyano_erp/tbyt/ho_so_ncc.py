@@ -133,18 +133,25 @@ def _ghi_cbmb(supplier: str, so: str, trang_thai: str) -> str | None:
 	return trang_thai
 
 
-def cbmb_het_hieu_luc(cac_ncc: list[str]) -> list[dict]:
-	"""Các NCC trong `cac_ncc` có số CBMB không còn hiệu lực, cho email gộp theo nhóm hàng (FR-19).
+def cbmb_het_hieu_luc(cac_ncc: list[str] | None = None) -> list[dict]:
+	"""Các NCC đang dùng có số CBMB không còn hiệu lực, cho email gộp theo nhóm hàng (FR-19).
+
+	`cac_ncc` None là mọi NCC.
 
 	Mỗi dòng: `supplier`, `supplier_name`, `so_cbmb`, `nhom_hang`: các nhóm có mặt hàng TBYT đang dùng
 	nhận NCC này làm mặc định, có thể trống.
 	"""
 	from miyano_erp.tbyt.don_hang import la_tbyt
 
+	if cac_ncc is not None and not cac_ncc:
+		return []
+	loc = {"disabled": 0, "tbyt_cbmb_trang_thai": CBMB_HET_HIEU_LUC}
+	if cac_ncc:
+		loc["name"] = ("in", cac_ncc)
 	ket_qua = []
 	for ncc in frappe.get_all(
 		"Supplier",
-		{"name": ("in", cac_ncc), "tbyt_cbmb_trang_thai": CBMB_HET_HIEU_LUC},
+		loc,
 		["name", "supplier_name", "tbyt_so_cbmb"],
 		order_by="name",
 	):

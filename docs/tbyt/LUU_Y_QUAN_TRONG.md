@@ -88,12 +88,23 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
 
 - Công tắc `bat_email` trong TBYT Settings, mặc định tắt. Bật rồi thì thư được gửi **cả trước Ngày chạy**; khi đó thư
   ghi rõ mặt hàng vẫn còn mua, bán được.
-- Tạm ngưng (T09) và về chờ NCC do tra lại (T12): gửi ngay, mỗi mặt hàng một thư. Cổng đổi cách ghi trạng thái thì mỗi mặt hàng bị
-  tạm ngưng là một thư, có thể rất nhiều trong một đêm.
-- Thư gộp gửi cuối lượt tra đêm, mỗi nhóm hàng một thư. Tắt `bat_tra_vimda` thì không có lượt đêm, nên **không có cả
-  thư báo số còn 30 ngày là hết hạn**. Số chỉ được báo đúng một đêm; đêm đó lượt không chạy thì không báo lại.
-- Mặt hàng quá 30 ngày chưa tra được: báo đêm đầu tiên, rồi mỗi thứ Hai. NCC có số CBMB hết hiệu lực cũng vậy.
-- Người nhận không có quyền đọc NCC hoặc khách hàng thì nhận bản không có tên đối tác.
+- Tạm ngưng (T09) và về chờ NCC do tra lại (T12): gửi ngay, mỗi mặt hàng một thư, không có ngưỡng dừng. Cổng đổi cách ghi
+  trạng thái thì mỗi mặt hàng bị tạm ngưng là một thư, có thể rất nhiều trong một đêm. Lỗi thư, kể cả chờ khoá quá giờ, thì
+  mất thư (có Error Log) mà mặt hàng vẫn chuyển trạng thái.
+- **Số sắp hết hạn** (còn từ 1 tới 30 ngày): tác vụ hằng ngày `update_document_status` báo, mỗi nhóm hàng một thư, chỉ cần
+  `bat_email`, không cần `bat_tra_vimda`. Mỗi (số, ngày hết hạn) báo một lần, dấu là trường ẩn `da_bao_het_han` trên bản ghi
+  số; sửa ngày hết hạn thì báo lại. Hôm trước không chạy thì hôm sau báo bù. Lần đầu bật `bat_email` là báo mọi số đang còn
+  dưới 30 ngày. Dấu theo số, không theo nhóm: số dùng ở nhiều nhóm mà chỉ một số nhóm xếp được thư thì các nhóm còn lại
+  không được báo bù, và mặt hàng gắn vào số sau khi đã báo cũng không có thư riêng.
+- Thư gộp gửi cuối lượt tra đêm, mỗi nhóm hàng một thư; tắt `bat_tra_vimda` thì không có. Chạy lại trong đêm chỉ gửi dòng
+  mới và bản thư chưa xếp được. Dấu của đêm quá dài (khoảng 4.000 dòng một nhóm) thì lần chạy lại không gửi thêm cho nhóm đó.
+- Mặt hàng quá 30 ngày chưa tra được: báo đêm đầu tiên, rồi mỗi thứ Hai. NCC có số CBMB hết hiệu lực: báo đêm phát hiện, rồi
+  mỗi thứ Hai mọi NCC đang dùng còn ở trạng thái đó, kể cả đêm không tra được.
+- Người nhận không có quyền đọc NCC hoặc khách hàng thì nhận bản không có tên đối tác. Dòng CBMB khi đó dặn nhờ người có
+  quyền xem báo cáo Hồ sơ NCC. Chỉ xét quyền đọc DocType, **không xét User Permission**: người bị giới hạn theo từng NCC,
+  khách hàng vẫn thấy tên mọi đối tác trong thư.
+- Lượt tra đêm bị cắt trước khi gửi thư gộp và không chạy lại trong đêm thì người phụ trách mất các dòng cần duyệt lại của
+  đêm đó; người duyệt vẫn thấy ở thư 08:00 và trang Hàng chờ duyệt.
 
 ## Chờ quyết định
 

@@ -25,6 +25,7 @@
   "column_break_ma_2",
   "ngay_cap",
   "ngay_het_han",
+  "da_bao_het_han",
   "section_break_ct",
   "chung_tu_html"
  ],
@@ -164,6 +165,16 @@
    "mandatory_depends_on": "eval:doc.trang_thai !== \"Đang đăng ký\" && !doc.khong_thoi_han"
   },
   {
+   "description": "Set by the system: the expiry date that was already announced by email.",
+   "fieldname": "da_bao_het_han",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Expiry Date Already Announced",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "section_break_ct",
    "fieldtype": "Section Break",
    "label": "Attached Documents"
@@ -176,7 +187,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-25 13:00:00.000000",
+ "modified": "2026-12-25 13:30:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Marketing Authorization",

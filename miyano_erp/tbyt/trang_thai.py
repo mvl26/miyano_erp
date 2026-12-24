@@ -15,7 +15,7 @@ from typing import NamedTuple
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, escape_html, getdate, now_datetime
+from frappe.utils import cint, cstr, escape_html, formatdate, getdate, now_datetime
 from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt import refresh
@@ -570,9 +570,15 @@ def tam_ngung_theo_so(so: str, trang_thai_so: str, tac_vu: str | None = None) ->
 	Mặt hàng nào không chuyển được theo đường thường vẫn bị chặn mua bán, có Error Log và thông báo;
 	các mặt hàng khác không bị ảnh hưởng. Chạy lại không sao.
 	"""
+	from miyano_erp.tbyt.doi_chieu import TAC_VU_HET_HAN
+
 	co_loi = []
-	so_hien_thi = frappe.db.get_value("TBYT Marketing Authorization", so, "so_luu_hanh") or so
-	ly_do = f"{so_hien_thi}: {trang_thai_so}"
+	so_hien_thi, het_han = frappe.db.get_value(
+		"TBYT Marketing Authorization", so, ["so_luu_hanh", "ngay_het_han"]
+	) or (None, None)
+	ly_do = f"{so_hien_thi or so}: {trang_thai_so}"
+	if tac_vu == TAC_VU_HET_HAN and het_han:
+		ly_do += f" (ngày hết hạn {formatdate(het_han, 'dd/MM/yyyy')})"
 	thu_hoi = trang_thai_so == AUTH_STATUS_REVOKED
 	for item in _khoa_mat_hang_cung_so(so):
 		if not lam_rieng(

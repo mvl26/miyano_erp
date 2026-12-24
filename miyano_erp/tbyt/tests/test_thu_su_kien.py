@@ -12,6 +12,7 @@ from html import unescape
 from unittest.mock import patch
 
 import frappe
+from frappe.utils import add_days, getdate, today
 from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt import doi_chieu, ho_so_ncc, tac_vu_vimda, thu, thu_su_kien
@@ -26,7 +27,7 @@ from miyano_erp.tbyt.constants import (
 	TT_TAM_NGUNG,
 	YC_NHAP,
 )
-from miyano_erp.tbyt.expiry import het_han_so_luu_hanh
+from miyano_erp.tbyt.expiry import bao_so_sap_het_han, het_han_so_luu_hanh, update_document_status
 from miyano_erp.tbyt.tests import test_tac_vu_vimda as t20
 from miyano_erp.tbyt.tests import test_tra_lai as t21
 from miyano_erp.tbyt.tests.test_doi_chieu import NGUOI_DUYET, SO, cac_ma, item, tao_mat_hang
@@ -34,6 +35,7 @@ from miyano_erp.tbyt.tests.test_vimda_tra_so import PhienGia
 from miyano_erp.tbyt.tests.test_yeu_cau_ncc import NenYeuCau, cac_yeu_cau
 from miyano_erp.tbyt.tests.tien_ich import (
 	CAI_DAT,
+	chi_so_cua_bai,
 	dat_nguoi_duyet,
 	gia_giao_dich,
 	tao_nguoi,
@@ -87,6 +89,13 @@ class NenThuSuKien(NenYeuCau):
 			"_dong_mat_hang",
 			lambda *a: [d for d in dong_mat_hang(*a) if d["mat_hang"] not in co_san["Item"]],
 		)
+		cbmb = ho_so_ncc.cbmb_het_hieu_luc
+		self._va(
+			ho_so_ncc,
+			"cbmb_het_hieu_luc",
+			lambda *a: [d for d in cbmb(*a) if d["supplier"] not in co_san["Supplier"]],
+		)
+		chi_so_cua_bai(self, co_san[SO])
 		tao_nguoi(CHINH, *DOC_DOI_TAC)
 		for nguoi in (DU_PHONG, MAC_DINH):
 			tao_nguoi(nguoi)
@@ -182,6 +191,9 @@ class NenThuSuKien(NenYeuCau):
 	def _thu_hoi(self, so=None):
 		doi_chieu.ghi_so_mat_hieu_luc(so or self.so, bi_thu_hoi=True, tac_vu="Tra lại VIMDA")
 
+	def _so_co_han(self, han="2027-01-30", duoi="HAN1"):
+		return self._tao_so(duoi, khong_thoi_han=0, loai_co_thoi_han=t21.LOAI_IVD, ngay_het_han=han)
+
 	def _hang_ban(self, **truong):
 		ncc = [{"supplier": self.ncc, "is_default": 1}]
 		return self._du_dieu_kien(**{"supplier_items": ncc, "item_group": self.nhom, **truong})
@@ -248,11 +260,11 @@ class TestThuNgay(NenThuSuKien):
 		self.assertEqual(thu_xep.reference_doctype, "Item")
 
 	def test_het_han_cung_co_thu(self):
-		so = self._tao_so("HAN", khong_thoi_han=0, loai_co_thoi_han=t21.LOAI_IVD, ngay_het_han="2027-01-30")
+		so = self._tao_so("HAN1", khong_thoi_han=0, loai_co_thoi_han=t21.LOAI_IVD, ngay_het_han="2027-01-30")
 		ma = self._hang_ban(so=so)
 		((_, tieu_de, html),) = self._thu(lambda: het_han_so_luu_hanh("2027-01-30"))
 		self.assertIn(f"Tạm ngưng – {ma}", tieu_de)
-		self.assertIn(AUTH_STATUS_EXPIRED, self._chu(html))
+		self.assertIn(f"{AUTH_STATUS_EXPIRED} (ngày hết hạn 30/01/2027)", self._chu(html))
 		self.assertNotIn("quyết định thu hồi", self._chu(html))
 		self.assertEqual(self._thu(lambda: het_han_so_luu_hanh("2027-01-30")), [])
 
@@ -343,10 +355,17 @@ class TestThuNgay(NenThuSuKien):
 		for loi in (JobTimeoutException, frappe.QueryDeadlockError):
 			for cho in ("miyano_erp.tbyt.thu_su_kien.don_dang_mo", "frappe.sendmail"):
 				with self.subTest(loi=loi.__name__, cho=cho):
-					so = self._tao_so(frappe.generate_hash(length=5))
+					so = self._tao_so(f"1{frappe.generate_hash(length=5)}")
 					self._hang_ban(so=so)
 					with patch(cho, side_effect=loi), self.assertRaises(loi):
 						self._thu_hoi(so)
+
+	def test_cho_khoa_qua_gio_thi_chi_mat_thu(self):
+		"""Cố ý: tạm ngưng quan trọng hơn thư."""
+		ma = self._hang_ban()
+		with patch("frappe.sendmail", side_effect=frappe.QueryTimeoutError):
+			self.assertEqual(self._thu(self._thu_hoi), [])
+		self.assertEqual((item(ma), len(self._error_log())), (TT_TAM_NGUNG, 1))
 
 	def test_rollback_thi_thu_khong_di(self):
 		ma = self._hang_ban()
@@ -361,7 +380,7 @@ class TestThuNgay(NenThuSuKien):
 		self.assertEqual(item(ma), TT_DU_DIEU_KIEN)
 
 	def test_ghi_lai_thi_chi_mot_thu(self):
-		so = self._tao_so("LL", khong_thoi_han=0, loai_co_thoi_han=t21.LOAI_IVD, ngay_het_han="2027-01-30")
+		so = self._tao_so("LL1", khong_thoi_han=0, loai_co_thoi_han=t21.LOAI_IVD, ngay_het_han="2027-01-30")
 		ma = self._hang_ban(so=so)
 		that, con_lai = doi_chieu.ghi_so_mat_hieu_luc, [frappe.QueryDeadlockError]
 
@@ -422,9 +441,6 @@ class TestThuGop(NenThuSuKien):
 		ma = self._hang_ban(**truong)
 		frappe.db.set_value("Item", ma, "tbyt_ngay_tra", ngay)
 		return ma
-
-	def _so_co_han(self, han="2027-01-30"):
-		return self._tao_so("HAN", khong_thoi_han=0, loai_co_thoi_han=t21.LOAI_IVD, ngay_het_han=han)
 
 	def _dem_ncc(self, ngay, gia=None, **kw):
 		return self._thu(lambda: self._dem(ngay, **{CBMB: gia or PhienGia()}, **kw))
@@ -514,6 +530,19 @@ class TestThuGop(NenThuSuKien):
 				self.assertEqual([ma in html for _, _, html in cac_thu], [True] if co else [])
 		self.assertIn("31/10/2026", self._dong(cac_thu[0][2], ma))
 
+	def test_chua_tra_lan_nao_chi_bao_thu_hai_mot_dong(self):
+		chua, cu = self._da_tra(None), self._da_tra("2026-10-01")
+		self.assertEqual(self._thu(lambda: self._dem("2026-12-08")), [])
+		((_, _, html),) = self._thu(lambda: self._dem("2026-12-14"))
+		self.assertIn("Số lưu hành chưa được tra trên VIMDA", self._dong(html, chua))
+		self.assertIn("01/10/2026", self._dong(html, cu))
+		self.assertEqual(self._chu(html).count("Quá 30 ngày chưa tra được"), 2)
+
+	def test_khong_co_t11_thi_khong_lay_nham_mat_hang(self):
+		with patch.object(thu_su_kien.frappe, "get_all", return_value=[]) as get_all:
+			self.assertEqual(thu_su_kien._dong_duyet_lai(getdate("2026-12-01")), [])
+			self.assertEqual([c.args[0] for c in get_all.call_args_list], ["TBYT Status Log"])
+
 	def test_vua_tra_duoc_thi_khong_bao_qua_han(self):
 		self._bom(ngay="2026-10-01")
 		self.assertEqual(self._thu(lambda: self._dem("2026-12-07", **{BOM: PhienGia("c_bom_tiem_dien")})), [])
@@ -523,20 +552,6 @@ class TestThuGop(NenThuSuKien):
 		((_, _, html),) = self._thu(lambda: self._dem("2026-12-01", **{BOM: LoiVimda("hỏng")}))
 		self.assertIn(ma, html)
 		self.assertEqual(item(ma), TT_DU_DIEU_KIEN)
-
-	# --- Số có thời hạn ---
-
-	def test_con_30_ngay(self):  # TC-35 phần 1
-		ma = self._da_tra("2026-12-30", so=self._so_co_han())
-		cho_tra = tao_mat_hang(item(ma, "so_luu_hanh"), item_group=self.nhom)
-		self._da_tra("2026-12-30")  # số vô thời hạn
-		self.assertEqual(self._thu(lambda: self._dem("2026-12-30")), [])
-		((_, tieu_de, html),) = self._thu(lambda: self._dem("2026-12-31"))
-		self.assertIn("31/12/2026", tieu_de)
-		self.assertIn("30/01/2027", self._dong(html, ma))
-		self.assertIn(cho_tra, html)
-		self.assertEqual(item(cho_tra), TT_CHO_TRA)
-		self.assertEqual(self._thu(lambda: self._dem("2027-01-01")), [])
 
 	# --- CBMB ---
 
@@ -550,6 +565,7 @@ class TestThuGop(NenThuSuKien):
 		self.assertTrue(tieu_de.endswith(f"– {self.nhom}"))
 		dong = self._dong(html, CBMB)
 		self.assertIn(f"_Test Vietmed {self.suffix}", dong)
+		self.assertNotIn("nhờ người có quyền", dong)
 		self.assertEqual((item(ma, "*"), cac_ma(ma)), truoc)
 
 		self.assertEqual(self._dem_ncc("2026-12-02"), [])
@@ -558,6 +574,26 @@ class TestThuGop(NenThuSuKien):
 		self.assertIn(CBMB, html)
 		self.assertEqual(self._dem_ncc("2026-12-08"), [])
 		self.assertEqual(self._dem_ncc("2026-12-14", PhienGia("cbmb")), [])
+
+	def test_cbmb_thu_hai_khong_phu_thuoc_tra_duoc(self):
+		self._da_tra("2026-12-01")
+		vo_hieu = self._tao_ncc("Vo Hieu")
+		for ncc, so, tat in ((self.ncc, CBMB, 0), (vo_hieu, "260000011/PCBMB-HN", 1)):
+			frappe.db.set_value(
+				"Supplier",
+				ncc,
+				{
+					"tbyt_so_cbmb": so,
+					"tbyt_cbmb_trang_thai": ho_so_ncc.CBMB_HET_HIEU_LUC,
+					"tbyt_cbmb_ngay_tra": "2026-12-01",
+					"disabled": tat,
+				},
+			)
+		self.assertEqual(self._dem_ncc("2026-12-08", LoiVimda("hỏng")), [])
+		((_, _, html),) = self._dem_ncc("2026-12-14", LoiVimda("hỏng"))
+		self.assertEqual(self.ket_qua["cbmb_van_het"], [])
+		self.assertIn(CBMB, html)
+		self.assertNotIn("260000011/PCBMB-HN", html)
 
 	def test_cbmb_nhieu_nhom_va_khong_nhom(self):
 		nhom = [self._nhom_moi(i) for i in range(2)]
@@ -575,6 +611,8 @@ class TestThuGop(NenThuSuKien):
 		self.assertEqual(theo_so, {CBMB: nhom, "260000011/PCBMB-HN": ["Chưa thuộc nhóm hàng nào"]})
 		# MAC_DINH không có quyền đọc NCC
 		self.assertFalse(any(f"_Test Vietmed {self.suffix}" in t[2] for t in cac_thu))
+		for t in cac_thu:
+			self.assertIn("nhờ người có quyền xem báo cáo Hồ sơ NCC", self._chu(t[2]))
 
 	# --- Gửi trùng, ngày của lượt ---
 
@@ -614,19 +652,73 @@ class TestThuGop(NenThuSuKien):
 		self.assertIn("07/12/2026", tieu_de)
 
 	def test_xung_dot_thi_gui_lai_mot_lan(self):
-		ma = self._da_tra("2026-10-31")
-		that, con_lai = thu.gui, [frappe.QueryDeadlockError]
+		"""Deadlock, chờ khoá quá giờ: làm lại cả lượt gửi, không mất thư, không gửi hai lần."""
+		that = thu.gui
+		for ngay, loi in (
+			("2026-12-01", frappe.QueryDeadlockError),
+			("2026-12-02", frappe.QueryTimeoutError),
+		):
+			with self.subTest(loi.__name__):
+				ma = self._da_tra(add_days(ngay, -31))
+				con_lai = [loi]
 
-		def gui(*args, **kw):
-			ket_qua = that(*args, **kw)
-			if con_lai:
-				raise con_lai.pop()
-			return ket_qua
+				def gui(*args, con_lai=con_lai, **kw):
+					ket_qua = that(*args, **kw)
+					if con_lai:
+						raise con_lai.pop()
+					return ket_qua
+
+				with patch.object(thu, "gui", gui):
+					((_, _, html),) = self._thu(lambda n=ngay: self._dem(n))
+				self.assertIn(ma, html)
+				self.assertEqual(con_lai, [])
+
+	def test_gui_duoc_mot_phan_thi_chi_gui_bu_ban_loi(self):
+		self._them_du_phong(DU_PHONG)  # không đọc được NCC: bản riêng
+		ma = self._da_tra("2026-10-31")
+		that = thu.gui
+
+		def gui(to, *args, **kw):
+			return False if DU_PHONG in to else that(to, *args, **kw)
 
 		with patch.object(thu, "gui", gui):
-			((_, _, html),) = self._thu(lambda: self._dem("2026-12-01"))
+			((nguoi, _, _html),) = self._thu(lambda: self._dem("2026-12-01"))
+		self.assertEqual(nguoi, [CHINH])
+		((nguoi, _, html),) = self._thu(lambda: self._dem("2026-12-01", "23:00:00"))
+		self.assertEqual(nguoi, [DU_PHONG])
 		self.assertIn(ma, html)
-		self.assertEqual(con_lai, [])
+		self.assertEqual(self._thu(lambda: self._dem("2026-12-02", "01:00:00")), [])
+
+	def test_dau_qua_dai_van_gui(self):
+		"""Ô ghi dấu có giới hạn: quá dài thì ghi "đã báo hết", thư vẫn đi và không gửi trùng."""
+		self._da_tra("2026-10-31")
+		with patch.object(thu_su_kien, "DAU_TOI_DA", 10):
+			self.assertEqual(len(self._thu(lambda: self._dem("2026-12-01"))), 1)
+			self.assertEqual(self._thu(lambda: self._dem("2026-12-01", "23:00:00")), [])
+		self._da_tra("2026-11-01")
+		self.assertEqual(len(self._thu(lambda: self._dem("2026-12-02"))), 1)
+
+	def test_nhieu_nghin_dong_khong_tran_o_ghi_dau(self):
+		dong = [
+			{
+				"loai": thu_su_kien.QUA_HAN,
+				"nhom": self.nhom,
+				"mat_hang": f"_TEST-TSK-{i}",
+				"ban_ghi_so": None,
+				"ten": "x",
+				"ncc": None,
+				"so": "1",
+				"trang_thai": "x",
+				"luc": "x",
+				"ly_do": "x",
+				"viec": "x",
+			}
+			for i in range(9000)
+		]
+		with patch.object(thu_su_kien, "SO_DONG_TOI_DA", 1):
+			self.assertEqual(len(self._thu(lambda: thu_su_kien.gui_tong_hop("2026-12-01", dong))), 1)
+			self.assertEqual(self._thu(lambda: thu_su_kien.gui_tong_hop("2026-12-01", dong)), [])
+		self.assertEqual(self._error_log(), [])
 
 	def test_thu_gop_loi_khong_mat_ket_qua_luot(self):
 		ma = self._bung()
@@ -662,14 +754,14 @@ class TestThuGop(NenThuSuKien):
 		self.assertEqual(len(self._thu(lambda: self._dem("2026-12-01"))), 1)
 
 	def test_luot_khac_dang_tra_van_bao(self):
-		"""Cổng đang bận thì không tra, nhưng hạn 30 ngày chỉ báo được đúng đêm này."""
-		self._da_tra("2026-12-30", so=self._so_co_han())
+		"""Cổng bận thì không tra, nhưng mặt hàng vừa quá hạn vẫn được báo đúng đêm này."""
+		self._da_tra("2026-10-31")
 
 		def ban():
 			raise DangTraVimda
 
 		def chay():
-			with vao_ngay("2026-12-31", "22:00:00"), patch.object(tac_vu_vimda, "PhienVimda", ban):
+			with vao_ngay("2026-12-01", "22:00:00"), patch.object(tac_vu_vimda, "PhienVimda", ban):
 				return tac_vu_vimda.chay_tra_lai()
 
 		self.assertEqual(len(self._thu(chay)), 1)
@@ -681,3 +773,140 @@ class TestThuGop(NenThuSuKien):
 		self.assertNotIn("<img src=x>", html)
 		self.assertEqual(sum(ma in html for ma in cac_hang), 2)
 		self.assertIn("Còn 1 dòng nữa", self._chu(html))
+
+
+class TestSapHetHan(NenThuSuKien):
+	"""FR-12 điểm 2: tác vụ hằng ngày báo, không cần bật tra VIMDA."""
+
+	def setUp(self):
+		super().setUp()
+		self._va(tac_vu_vimda, "bat_tra_vimda", lambda: False)
+
+	def _ngay(self, ngay):
+		return self._thu(lambda: bao_so_sap_het_han(ngay))
+
+	def _da_bao(self, so):
+		return frappe.db.get_value(SO, so, "da_bao_het_han")
+
+	def test_con_30_ngay(self):  # TC-35 phần 1
+		so = self._so_co_han()
+		ma, cho_tra = self._hang_ban(so=so), tao_mat_hang(so, item_group=self.nhom)
+		self._hang_ban()  # số vô thời hạn
+		po = self._don("Purchase Order", ma)
+		self.assertEqual(self._ngay("2026-12-30"), [])
+		((nguoi, tieu_de, html),) = self._ngay("2026-12-31")
+		self.assertEqual(nguoi, [CHINH])
+		self.assertEqual(tieu_de, f"[SLH-TBYT] Số lưu hành sắp hết hạn – {self.nhom}")
+		self.assertIn("30/01/2027", self._dong(html, ma))
+		self.assertIn(po, self._dong(html, ma))
+		self.assertIn(cho_tra, html)
+		self.assertEqual(self._da_bao(so), getdate("2027-01-30"))
+		self.assertEqual(self._ngay("2027-01-01"), [])
+
+	def test_hom_truoc_khong_chay_thi_bao_bu(self):
+		so = self._so_co_han()
+		self._hang_ban(so=so)
+		self.assertEqual(len(self._ngay("2027-01-01")), 1)
+		self.assertEqual(self._ngay("2027-01-02"), [])
+
+	def test_duyet_khi_con_duoi_30_ngay(self):
+		"""Chưa mặt hàng nào dùng thì chưa báo ai, nên chưa ghi dấu."""
+		so = self._so_co_han()
+		self.assertEqual(self._ngay("2027-01-05"), [])
+		self.assertIsNone(self._da_bao(so))
+		self._hang_ban(so=so)
+		self.assertEqual(len(self._ngay("2027-01-10")), 1)
+
+	def test_ngay_het_han_khong_con_la_sap(self):
+		self._hang_ban(so=self._so_co_han())
+		for ngay in ("2027-01-30", "2027-02-01"):
+			self.assertEqual(self._ngay(ngay), [])
+
+	def test_doi_ngay_het_han_thi_bao_lai(self):
+		so = self._so_co_han()
+		self._hang_ban(so=so)
+		self.assertEqual(len(self._ngay("2026-12-31")), 1)
+		doc = frappe.get_doc(SO, so)
+		doc.ngay_het_han = "2027-02-15"
+		doc.save()
+		self.assertEqual(self._ngay("2027-01-10"), [])
+		self.assertEqual(len(self._ngay("2027-01-16")), 1)
+
+	def test_form_cu_khong_de_dau(self):
+		so = self._so_co_han()
+		self._hang_ban(so=so)
+		form = frappe.get_doc(SO, so)
+		self.assertEqual(len(self._ngay("2026-12-31")), 1)
+		form.save()
+		self.assertEqual(self._da_bao(so), getdate("2027-01-30"))
+		self.assertEqual(self._ngay("2027-01-01"), [])
+		self.assertIsNone(frappe.copy_doc(frappe.get_doc(SO, so), ignore_no_copy=False).da_bao_het_han)
+
+	def test_moi_nhom_mot_thu(self):
+		"""Hai số cùng nhóm chung một thư; một số ở hai nhóm thì mỗi nhóm một thư."""
+		a, b = self._so_co_han(), self._so_co_han("2027-01-20", "HAN2")
+		khac = self._nhom_moi("Khac")
+		cac_hang = [self._hang_ban(so=a), self._hang_ban(so=b)]
+		o_khac = self._hang_ban(so=a, item_group=khac)
+		theo_nhom = {t[1].split(" – ")[1]: t[2] for t in self._ngay("2026-12-31")}
+		self.assertCountEqual(theo_nhom, [self.nhom, khac])
+		self.assertTrue(all(ma in theo_nhom[self.nhom] for ma in cac_hang))
+		self.assertIn(o_khac, theo_nhom[khac])
+
+	def test_thu_gop_dem_khong_bao_trung(self):
+		ma = self._hang_ban(so=self._so_co_han())
+		frappe.db.set_value("Item", ma, "tbyt_ngay_tra", "2026-12-30")
+		self._va(tac_vu_vimda, "bat_tra_vimda", lambda: True)
+		phien = t20.PhienNhieuSo(self)
+
+		def dem():
+			with vao_ngay("2026-12-31", "22:00:00"), patch.object(tac_vu_vimda, "PhienVimda", lambda: phien):
+				tac_vu_vimda.chay_tra_lai()
+
+		self.assertEqual(self._thu(dem), [])
+
+	def test_tat_email_thi_khong_ghi_dau(self):
+		so = self._so_co_han()
+		self._hang_ban(so=so)
+		self._dat("bat_email", 0)
+		self.assertEqual(self._ngay("2026-12-31"), [])
+		self.assertIsNone(self._da_bao(so))
+		self._dat("bat_email", 1)
+		self.assertEqual(len(self._ngay("2027-01-02")), 1)
+
+	def test_khong_ai_nhan_thi_khong_ghi_dau(self):
+		self._dat("nguoi_nhan_mac_dinh", None)
+		so = self._so_co_han()
+		self._hang_ban(so=so, item_group=self._nhom_moi("Khong ai"))
+		self.assertEqual(self._ngay("2026-12-31"), [])
+		self.assertIsNone(self._da_bao(so))
+
+	def test_loi_thi_khong_ghi_dau_va_khong_nem(self):
+		so = self._so_co_han()
+		self._hang_ban(so=so)
+		with patch.object(thu_su_kien, "don_dang_mo", side_effect=ValueError("hỏng")):
+			self.assertEqual(self._ngay("2026-12-31"), [])
+		self.assertIsNone(self._da_bao(so))
+		self.assertEqual(len(self._error_log()), 1)
+		self.assertEqual(len(self._ngay("2027-01-01")), 1)
+
+	def test_xung_dot_thi_lam_lai(self):
+		self._hang_ban(so=self._so_co_han())
+		that = thu.gui
+		con_lai = [frappe.QueryTimeoutError, frappe.QueryDeadlockError]
+
+		def gui(*args, **kw):
+			ket_qua = that(*args, **kw)
+			if con_lai:
+				raise con_lai.pop()
+			return ket_qua
+
+		with patch.object(thu, "gui", gui):
+			self.assertEqual(len(self._ngay("2026-12-31")), 1)
+		self.assertEqual(con_lai, [])
+
+	def test_tac_vu_hang_ngay_goi(self):
+		self._hang_ban(so=self._so_co_han(add_days(today(), 30)))
+		with patch("miyano_erp.tbyt.refresh.refresh_items"):
+			self.assertEqual(len(self._thu(update_document_status)), 1)
+			self.assertEqual(self._thu(update_document_status), [])

@@ -29919,7 +29919,7 @@ Send supplier request {0}.,仕入先への依頼{0}を送信してください�
 Create a supplier request for this item.,この品目について仕入先への依頼を作成してください。
 Not in any item group,品目グループなし
 Needs re-approval,再承認が必要
-Number expires in {0} days,番号の有効期限まであと{0}日
+Number is about to expire,番号の有効期限が間近
 CBMB number of the supplier is not valid,仕入先のCBMB番号が無効
 Not checked for more than {0} days,{0}日を超えて照会できていません
 Draft or Open Orders,下書き・未完了の注文
@@ -29931,3 +29931,8 @@ Last checked on VIMDA on {0}.,VIMDAでの最終照会日：{0}。
 "Person in charge: check the number on VIMDA by hand, and tell the system administrator if it keeps failing.",担当者：VIMDAで番号を手動で確認し、照会の失敗が続く場合はシステム管理者に連絡してください。
 CBMB number {0} of the supplier is no longer valid on VIMDA. Its items are not suspended.,仕入先のCBMB番号{0}はVIMDA上で無効になっています。この仕入先の品目は一時停止されません。
 Person in charge: ask the supplier for a valid CBMB number.,担当者：有効なCBMB番号の提出を仕入先に依頼してください。
+[SLH-TBYT] Marketing authorization number about to expire – {0},[SLH-TBYT] まもなく有効期限を迎える番号 – {0}
+The marketing authorization numbers of these items expire within {0} days:,次の品目の番号は{0}日以内に有効期限を迎えます：
+You cannot view suppliers: ask someone who can open the Supplier Dossier report which supplier this is.,仕入先を閲覧する権限がありません。どの仕入先かは、レポート「仕入先の書類」を閲覧できる人に確認してください。
+Expiry Date Already Announced,通知済みの有効期限
+Set by the system: the expiry date that was already announced by email.,システムが自動で記録：メールで通知済みの有効期限。
