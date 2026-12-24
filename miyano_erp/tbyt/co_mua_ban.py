@@ -11,7 +11,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import add_months, cint, getdate, now, today
 
-from miyano_erp.tbyt.cai_dat import dang_kiem_soat, kich_hoat, kiem_nguoi_duyet
+from miyano_erp.tbyt.cai_dat import dang_kiem_soat, kich_hoat_dem, kiem_nguoi_duyet
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_REVOKED,
 	CHON_CHUA_RO,
@@ -98,7 +98,7 @@ def co_tay_hien_hanh(item_code: str, co: str, ngay=None) -> frappe._dict | None:
 
 def tac_vu_hang_dem() -> None:
 	"""Job đêm: kích hoạt nếu đến Ngày chạy, rồi tính lại cờ mọi mặt hàng (cờ tay hết hạn, cờ lệch)."""
-	if not kich_hoat() and dang_kiem_soat():
+	if not kich_hoat_dem() and dang_kiem_soat():
 		ghi_co_moi_mat_hang()
 	_xep_viec_xoa_ho_so_cu()
 

@@ -14,6 +14,9 @@ from frappe.utils import add_days, getdate, today
 
 from miyano_erp.tbyt import cai_dat, constants
 from miyano_erp.tbyt.co_mua_ban import dat_co_tay, tac_vu_hang_dem
+from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
+	make_authorization,
+)
 from miyano_erp.tbyt.tests.test_item_fields import make_item
 from miyano_erp.tbyt.tests.tien_ich import (
 	dat_nguoi_duyet,
@@ -33,6 +36,8 @@ class TestNgayChay(FrappeTestCase):
 		for doi_tuong, thuoc_tinh, thay in (
 			(frappe.db, "commit", {"side_effect": AssertionError("test không được commit")}),
 			(cai_dat.core_patches, "da_va", {"return_value": True}),
+			# Kích hoạt hỏng thì xếp tác vụ báo ngay, không chờ commit: đừng để nó tới worker của site.
+			(frappe, "enqueue", {}),
 		):
 			va = patch.object(doi_tuong, thuoc_tinh, **thay)
 			va.start()
@@ -103,6 +108,24 @@ class TestNgayChay(FrappeTestCase):
 		self._luu(today())
 		self.assertEqual(self._doc(self.chua_phan_loai, CO), (0, 1))
 		self.assertEqual(self._doc(self.chi_mua, CO), (0, 0))
+
+	def test_kich_hoat_so_bi_thu_hoi(self):
+		"""Số bị thu hồi thì cờ tay Bật không có tác dụng, cờ tay Tắt vẫn có."""
+		thu_hoi = make_authorization(so_luu_hanh=f"_TEST-SLH-NC-{self.suffix}").name
+		con_hieu_luc = make_authorization(so_luu_hanh=f"_TEST-SLH-NC2-{self.suffix}").name
+		frappe.db.set_value(
+			"TBYT Marketing Authorization", thu_hoi, "trang_thai", constants.AUTH_STATUS_REVOKED
+		)
+		bi_thu_hoi = self._mat_hang("TH", constants.TT_TAM_NGUNG, 1, 1, so_luu_hanh=thu_hoi)
+		binh_thuong = self._mat_hang("CHL", constants.TT_TAM_NGUNG, 1, 1, so_luu_hanh=con_hieu_luc)
+		bi_tat = self._mat_hang("THT", constants.TT_DU_DIEU_KIEN, 1, 1, so_luu_hanh=thu_hoi)
+		self._co_tay(bi_thu_hoi, "ban", "Bật", add_days(today(), 5))
+		self._co_tay(binh_thuong, "ban", "Bật", add_days(today(), 5))
+		self._co_tay(bi_tat, "ban", "Tắt", add_days(today(), 5))
+		self._luu(today())
+		self.assertEqual(self._doc(bi_thu_hoi, CO), (0, 0))
+		self.assertEqual(self._doc(binh_thuong, CO), (0, 1))
+		self.assertEqual(self._doc(bi_tat, CO), (1, 0))
 
 	def test_ghi_hang_loat_khop_ghi_tung_cai(self):
 		"""Kích hoạt tính cả loạt; `ghi_co` tính từng cái. Hai đường phải ra cùng một kết quả."""

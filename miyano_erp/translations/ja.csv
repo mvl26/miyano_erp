@@ -29763,3 +29763,22 @@ The model is not entered; the item has {0}.,型式が未入力です。品目の
 The manufacturer part number is not entered; the item has {0}.,メーカー品番が未入力です。品目の品番は{0}です。
 Model {0} differs from the item's model {1}.,型式{0}が品目の型式{1}と異なります。
 Manufacturer part number {0} differs from the item's number {1}.,メーカー品番{0}が品目の品番{1}と異なります。
+San Sang Ngay Chay TBYT,運用開始日の準備状況
+Readiness Group,準備区分
+(a) Open orders,(a) 未完了の注文あり
+(b) Transactions in the last 6 months,(b) 直近6か月に取引あり
+(c) Other items,(c) その他の品目
+Serial or batch not enabled,シリアル番号・ロット番号が未設定
+Items with open orders: {0}% done ({1} of {2}),未完了の注文がある品目：{0}%完了（{2}件中{1}件）
+Items with transactions in the last 6 months: {0}% done ({1} of {2}),直近6か月に取引がある品目：{0}%完了（{2}件中{1}件）
+These two groups should be 100% done before the Go-live Date. The go-live readiness report lists the items that are left.,この2区分は運用開始日までに100%完了している必要があります。残りの品目は「運用開始日の準備状況」レポートで確認できます。
+The readiness percentages could not be calculated.,準備状況の割合を計算できませんでした。
+[SLH-TBYT] Go-live on {0}: {1} open orders with items not yet cleared,[SLH-TBYT] 運用開始日{0}：未承認の品目を含む未完了の注文{1}件
+The medical device control is now active. These open orders have items that are not cleared yet. Please get these items approved first.,医療機器の管理が有効になりました。以下の未完了の注文には未承認の品目が含まれています。これらの品目を優先して承認してください。
+Order Number,注文番号
+Supplier or Customer,仕入先または得意先
+Open the go-live readiness report,運用開始日の準備状況レポートを開く
+[SLH-TBYT] The control could not be activated on {0},[SLH-TBYT] {0}に管理を有効化できませんでした
+The Go-live Date is {0} but the medical device control is still off. Items that are not cleared can still be bought and sold.,運用開始日は{0}ですが、医療機器の管理はまだ無効です。未承認の品目も引き続き売買できます。
+"The system tries again every night. After fixing the cause, a System Manager can set the Go-live Date in TBYT Settings to today to activate it now.",システムは毎晩再試行します。原因を解消した後、システム管理者が医療機器設定の運用開始日を今日に設定すると、すぐに有効化できます。
+Open TBYT Settings,医療機器設定を開く

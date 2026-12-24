@@ -1,20 +1,29 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""TBYT Settings: đang kiểm soát hay chưa, ai là người duyệt; kích hoạt và tắt kiểm soát."""
+"""TBYT Settings: đang kiểm soát hay chưa, ai là người duyệt; kích hoạt và tắt kiểm soát; mức sẵn sàng
+cho Ngày chạy."""
 
 import erpnext
 import frappe
 from frappe import _
 from frappe.query_builder.functions import Coalesce, NullIf
-from frappe.utils import cint, getdate, today
+from frappe.utils import add_months, cint, getdate, today
 
 from miyano_erp.tbyt import core_patches
+from miyano_erp.tbyt.constants import NHOM_NHAP_THIET_BI, TRANG_THAI_CHO_PHEP, TT_CHUA_PHAN_LOAI
 
 CAI_DAT = "TBYT Settings"
 VAI_TRO_DUYET = "Item Manager"
 
 # Đơn đã duyệt ở các trạng thái này không còn chờ giao, nhận.
 DON_DA_XONG = ("Closed", "Completed", "Delivered", "Cancelled")
+
+# Nhóm ưu tiên phân loại trước Ngày chạy (SRS mục 10 điểm 2).
+NHOM_DON_MO, NHOM_PHAT_SINH, NHOM_CON_LAI = "a", "b", "c"
+CAC_NHOM_UU_TIEN = (NHOM_DON_MO, NHOM_PHAT_SINH, NHOM_CON_LAI)
+SO_THANG_PHAT_SINH = 6
+
+SO_LAN_KICH_HOAT = 3
 
 
 def dang_kiem_soat() -> bool:
@@ -47,8 +56,9 @@ def kiem_nguoi_duyet() -> None:
 def doc_ngay_chay() -> tuple:
 	"""(Ngày chạy, đã kích hoạt) đang có trong DB, khoá lại đến hết giao dịch.
 
-	Lưu Settings và job đêm cùng đi qua khoá này: bên đến sau thấy kết quả của bên trước, nên không
-	bao giờ kích hoạt hai lần.
+	Lưu Settings và job đêm cùng đi qua khoá này: bên đến sau chờ rồi đọc kết quả của bên trước, hoặc
+	bị DB báo deadlock; cả hai đều không kích hoạt lần thứ hai. Settings chưa lưu lần nào thì chưa có
+	dòng để khoá, nhưng khi đó trong DB cũng chưa có Ngày chạy nên job đêm không làm gì.
 	"""
 	dong = dict(
 		frappe.db.sql(
@@ -85,9 +95,11 @@ def kich_hoat() -> bool:
 	"""Bật kiểm soát nếu đã đến Ngày chạy. Trả về True nếu chính lần gọi này kích hoạt.
 
 	Đã kích hoạt rồi thì không làm gì: chép cờ sang giá trị đã khai lần nữa là chép cờ đã bị tắt.
-	Không commit; hỏng ở bước nào thì người gọi rollback cả giao dịch.
+	Không commit; hỏng ở bước nào thì người gọi rollback cả giao dịch. Riêng thư danh sách đơn hỏng thì
+	chỉ ghi Error Log. Thư nằm cùng giao dịch với `da_kich_hoat`: mỗi lần kích hoạt gửi đúng một lượt.
 	"""
 	from miyano_erp.tbyt.co_mua_ban import chep_co_vao_da_khai, ghi_co_moi_mat_hang
+	from miyano_erp.tbyt.trang_thai import lam_rieng
 
 	ngay_chay, da_kich_hoat = doc_ngay_chay()
 	if da_kich_hoat or not ngay_chay or ngay_chay > getdate(today()):
@@ -99,7 +111,37 @@ def kich_hoat() -> bool:
 	# `modified` giữ nguyên để form vừa lưu còn lưu tiếp được; form cũ bị TBYTSettings.validate chặn.
 	frappe.db.set_single_value(CAI_DAT, "da_kich_hoat", 1, update_modified=False)
 	ghi_co_moi_mat_hang()
+	lam_rieng("TBYT: không gửi được danh sách đơn đang mở lúc kích hoạt", gui_danh_sach_don, today())
 	return True
+
+
+def kich_hoat_dem() -> bool:
+	"""`kich_hoat` cho job đêm, gọi đầu giao dịch: gặp deadlock thì chạy lại, hỏng hẳn thì báo rồi ném.
+
+	Scheduler rollback mà không ghi Error Log, và không ai đứng trước màn hình để thấy lỗi. Tin báo đi
+	bằng tác vụ riêng, không chờ commit, nên không mất theo rollback.
+	"""
+	for lan in range(1, SO_LAN_KICH_HOAT + 1):
+		try:
+			return kich_hoat()
+		except Exception as loi:
+			if isinstance(loi, frappe.QueryDeadlockError) and lan < SO_LAN_KICH_HOAT:
+				frappe.db.rollback()
+				continue
+			frappe.enqueue(
+				"miyano_erp.tbyt.thu_ngay_chay.bao_kich_hoat_hong",
+				queue="short",
+				ly_do=str(loi),
+				chi_tiet=frappe.get_traceback(),
+			)
+			raise
+
+
+def gui_danh_sach_don(ngay) -> int:
+	"""Gửi mỗi người phụ trách một thư: PO, SO đang mở có mặt hàng chưa duyệt. Trả về số thư đã xếp."""
+	from miyano_erp.tbyt import thu_ngay_chay
+
+	return thu_ngay_chay.gui_danh_sach_don(ngay)
 
 
 def tat() -> None:
@@ -144,34 +186,223 @@ def don_dang_mo(mat_hang: list[str]) -> dict:
 
 
 def _don_mua_dang_mo(mat_hang: list[str]) -> list[dict]:
-	return _don_dang_mo("Purchase Order", "supplier", "received_qty", mat_hang)
+	return _don_dang_mo("Purchase Order", mat_hang)
 
 
 def _don_ban_dang_mo(mat_hang: list[str]) -> list[dict]:
-	return _don_dang_mo("Sales Order", "customer", "delivered_qty", mat_hang)
+	return _don_dang_mo("Sales Order", mat_hang)
 
 
-def _don_dang_mo(loai: str, doi_tac: str, da_xong: str, mat_hang: list[str]) -> list[dict]:
+def _don_dang_mo(loai: str, mat_hang: list[str]) -> list[dict]:
 	if not mat_hang:
 		return []
+	truy_van, don, _dong = _truy_van_don_mo(loai, mat_hang)
+	return _chon_don(truy_van, loai, don).run(as_dict=True)
+
+
+def _truy_van_don_mo(loai: str, mat_hang: list[str] | None = None) -> tuple:
+	"""(truy vấn chưa chọn cột, bảng đơn, bảng dòng) của các dòng đơn đang mở; None là mọi mặt hàng.
+
+	Đang mở: đơn nháp, hoặc đơn đã duyệt chưa đóng mà dòng còn phải nhận, phải giao. SO bỏ qua phiếu
+	giao (`skip_delivery_note`) không có số đã giao: dòng còn mở khi chưa xuất hoá đơn hết.
+	"""
 	don = frappe.qb.DocType(loai)
 	dong = frappe.qb.DocType(f"{loai} Item")
-	return (
+	if loai == "Purchase Order":
+		con_lai = dong.received_qty < dong.qty
+	else:
+		bo_phieu_giao = Coalesce(don.skip_delivery_note, 0)
+		con_lai = ((bo_phieu_giao == 0) & (dong.delivered_qty < dong.qty)) | (
+			(bo_phieu_giao == 1) & (dong.billed_amt < dong.amount)
+		)
+	truy_van = (
 		frappe.qb.from_(don)
 		.join(dong)
 		.on((dong.parent == don.name) & (dong.parenttype == loai))
-		.select(
+		.where((don.docstatus == 0) | ((don.docstatus == 1) & don.status.notin(DON_DA_XONG) & con_lai))
+	)
+	if mat_hang is not None:
+		truy_van = truy_van.where(dong.item_code.isin(list(mat_hang)))
+	return truy_van, don, dong
+
+
+def _chon_don(truy_van, loai: str, don):
+	doi_tac = "supplier" if loai == "Purchase Order" else "customer"
+	return (
+		truy_van.select(
 			don.name,
 			Coalesce(NullIf(don[f"{doi_tac}_name"], ""), don[doi_tac]).as_("doi_tac"),
 			don.transaction_date.as_("ngay"),
 			don.status.as_("trang_thai"),
 		)
 		.distinct()
-		.where(dong.item_code.isin(list(mat_hang)))
-		.where(
-			(don.docstatus == 0)
-			| ((don.docstatus == 1) & don.status.notin(DON_DA_XONG) & (dong[da_xong] < dong.qty))
-		)
 		.orderby(don.transaction_date)
 		.orderby(don.name)
-	).run(as_dict=True)
+	)
+
+
+# --- Sẵn sàng cho Ngày chạy (SRS mục 10) ---
+
+
+@frappe.whitelist()
+def san_sang(ngay: str | None = None) -> dict:
+	"""`{"a" | "b" | "c": {tong, da_xong, phan_tram}}` của các mặt hàng đang dùng.
+
+	`ngay` là Ngày chạy định đặt: cờ tay hết hạn trước ngày đó không tính là xong.
+	"""
+	frappe.has_permission(CAI_DAT, "write", throw=True)
+	return tong_hop(danh_sach_mat_hang(ngay))
+
+
+def tong_hop(mat_hang: list[dict]) -> dict:
+	"""Phần trăm làm tròn xuống, nên 100 nghĩa là không còn mặt hàng nào; nhóm trống cũng là 100."""
+	ket_qua = {}
+	for nhom in CAC_NHOM_UU_TIEN:
+		cua_nhom = [item["da_xong"] for item in mat_hang if item["nhom"] == nhom]
+		tong, da_xong = len(cua_nhom), sum(cua_nhom)
+		ket_qua[nhom] = {
+			"tong": tong,
+			"da_xong": da_xong,
+			"phan_tram": 100 * da_xong // tong if tong else 100,
+		}
+	return ket_qua
+
+
+def nhom_uu_tien(item_code: str) -> str:
+	"""Nhóm ưu tiên của một mặt hàng, tính đến hôm nay; luật ở `_nhom_a_b`."""
+	return _nhom(item_code, *_nhom_a_b(today(), [item_code]))
+
+
+def danh_sach_mat_hang(ngay=None) -> list[dict]:
+	"""Mọi mặt hàng đang dùng, kèm `nhom` (a, b, c) và `da_xong`. Không kiểm quyền: người gọi lo.
+
+	Đã xong: Không phải TBYT, Đủ điều kiện, hoặc có cờ tay (Bật hay Tắt) còn hạn vào `ngay`. Bỏ trống
+	`ngay` thì lấy Ngày chạy đã đặt nếu chưa tới, không thì hôm nay.
+	"""
+	if not ngay:
+		ngay = max(getdate(today()), getdate(frappe.db.get_single_value(CAI_DAT, "ngay_chay") or today()))
+	ngay = getdate(ngay)
+	don_mo, phat_sinh = _nhom_a_b(ngay)
+	co_tay = _mat_hang_co_co_tay(ngay)
+	mat_hang = frappe.get_all(
+		"Item",
+		filters={"disabled": 0},
+		fields=[
+			"name",
+			"item_name",
+			"item_group",
+			"tbyt_trang_thai",
+			"so_luu_hanh",
+			"la_thiet_bi_y_te",
+			"tbyt_nhom_nhap_hang",
+			"is_stock_item",
+			"has_serial_no",
+			"has_batch_no",
+		],
+		order_by="name",
+	)
+	for item in mat_hang:
+		# Mặt hàng có từ trước tính năng này để trống ô trạng thái.
+		item.tbyt_trang_thai = item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI
+		item.nhom = _nhom(item.name, don_mo, phat_sinh)
+		item.da_xong = item.tbyt_trang_thai in TRANG_THAI_CHO_PHEP or item.name in co_tay
+	return mat_hang
+
+
+def don_cho_duyet(ngay) -> list[dict]:
+	"""Dòng PO, SO đang mở của mặt hàng chưa xong: đơn, đối tác và mặt hàng, không có giá."""
+	chua_xong = {item.name: item for item in danh_sach_mat_hang(ngay) if not item.da_xong}
+	ket_qua = []
+	for loai in ("Purchase Order", "Sales Order"):
+		truy_van, don, dong = _truy_van_don_mo(loai)
+		for d in _chon_don(truy_van, loai, don).select(dong.item_code).run(as_dict=True):
+			item = chua_xong.get(d.item_code)
+			if item:
+				d.update(
+					loai=loai,
+					item_name=item.item_name,
+					item_group=item.item_group,
+					kiem_soat=item.tbyt_trang_thai,
+				)
+				ket_qua.append(d)
+	return ket_qua
+
+
+def thieu_serial_lo(mat_hang: list[dict]) -> list[dict]:
+	"""Các TBYT trong `mat_hang` đã có giao dịch kho mà chưa bật serial, lô theo nhóm kiểm tra.
+
+	Thiết bị cần serial, còn lại cần lô (FR-16). Đã có giao dịch thì ERPNext không cho bật thêm.
+	"""
+	from miyano_erp.tbyt.don_hang import _la_tbyt
+
+	da_giao_dich = _mat_hang_co_giao_dich_kho()
+	return [
+		item
+		for item in mat_hang
+		if item.name in da_giao_dich
+		and cint(item.is_stock_item)
+		and _la_tbyt(item)
+		and not cint(item[co_can_bat(item)])
+	]
+
+
+def co_can_bat(item: dict) -> str:
+	from miyano_erp.tbyt.nhap_hang import nhom
+
+	return "has_serial_no" if nhom(item) == NHOM_NHAP_THIET_BI else "has_batch_no"
+
+
+def _nhom(item_code: str, don_mo: set[str], phat_sinh: set[str]) -> str:
+	if item_code in don_mo:
+		return NHOM_DON_MO
+	return NHOM_PHAT_SINH if item_code in phat_sinh else NHOM_CON_LAI
+
+
+def _nhom_a_b(ngay, mat_hang: list[str] | None = None) -> tuple[set[str], set[str]]:
+	"""(mặt hàng có đơn đang mở, mặt hàng có phát sinh); mặt hàng ở cả hai thuộc nhóm (a).
+
+	Phát sinh: có giao dịch kho chưa huỷ, hoặc PO, SO đã duyệt, trong 6 tháng tính lùi từ `ngay`. Ngày
+	chạy còn ở tương lai thì lùi từ hôm nay, để không bỏ sót các tháng đã qua.
+	"""
+	moc = add_months(min(getdate(ngay), getdate(today())), -SO_THANG_PHAT_SINH)
+	don_mo, phat_sinh = set(), _mat_hang_co_giao_dich_kho(moc, mat_hang)
+	for loai in ("Purchase Order", "Sales Order"):
+		truy_van, _don, dong = _truy_van_don_mo(loai, mat_hang)
+		don_mo.update(ma for (ma,) in truy_van.select(dong.item_code).distinct().run())
+
+		don, dong = frappe.qb.DocType(loai), frappe.qb.DocType(f"{loai} Item")
+		truy_van = (
+			frappe.qb.from_(don)
+			.join(dong)
+			.on((dong.parent == don.name) & (dong.parenttype == loai))
+			.select(dong.item_code)
+			.distinct()
+			.where((don.docstatus == 1) & (don.transaction_date >= moc))
+		)
+		if mat_hang is not None:
+			truy_van = truy_van.where(dong.item_code.isin(mat_hang))
+		phat_sinh.update(ma for (ma,) in truy_van.run())
+	return don_mo, phat_sinh
+
+
+def _mat_hang_co_giao_dich_kho(tu_ngay=None, mat_hang: list[str] | None = None) -> set[str]:
+	so_kho = frappe.qb.DocType("Stock Ledger Entry")
+	truy_van = frappe.qb.from_(so_kho).select(so_kho.item_code).distinct().where(so_kho.is_cancelled == 0)
+	if tu_ngay:
+		truy_van = truy_van.where(so_kho.posting_date >= tu_ngay)
+	if mat_hang is not None:
+		truy_van = truy_van.where(so_kho.item_code.isin(mat_hang))
+	return {ma for (ma,) in truy_van.run()}
+
+
+def _mat_hang_co_co_tay(ngay) -> set[str]:
+	from miyano_erp.tbyt.co_mua_ban import _con_hieu_luc
+
+	moi_nhat = {}
+	for dong in frappe.get_all(
+		"TBYT Manual Flag",
+		fields=["mat_hang", "co", "hanh_dong", "ngay_het_han"],
+		order_by="creation asc",
+	):
+		moi_nhat[dong.mat_hang, dong.co] = dong
+	return {mat_hang for (mat_hang, _co), dong in moi_nhat.items() if _con_hieu_luc(dong, ngay)}
