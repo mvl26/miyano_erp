@@ -173,6 +173,11 @@ NHOM_NHAP_VAT_TU = "Vật tư tiêu hao"
 
 CAC_NHOM_NHAP_HANG = (NHOM_NHAP_THIET_BI, NHOM_NHAP_VAT_TU)
 
+# --- Kết quả kiểm tra chứng từ trên Phiếu nhập (FR-16) ---
+KQ_DU = "Đủ"
+KQ_THIEU = "Thiếu – chấp nhận"
+KQ_LECH = "Lệch – chấp nhận"
+
 # --- Kết luận đối chiếu với VIMDA (FR-06) ---
 KL_KHOP = "Khớp"
 KL_MOT_PHAN = "Khớp một phần"

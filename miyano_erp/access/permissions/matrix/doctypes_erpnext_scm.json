@@ -1134,6 +1134,17 @@
 				"IM": "R"
 			}
 		},
+		"TBYT Receipt Check": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R",
+				"PU": "R",
+				"PM": "R",
+				"STU": "R",
+				"STM": "R"
+			}
+		},
 		"Stock Settings": {
 			"state": "ref_master",
 			"perms": {

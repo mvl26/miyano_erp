@@ -3,7 +3,7 @@
 """Lớp gốc của các bản ghi chỉ thêm: đã tạo thì không ai sửa, xoá được, kể cả Administrator.
 
 Đổi mã mặt hàng vẫn kéo theo lịch sử, vì `rename_doc` cập nhật trường Link thẳng trong DB chứ
-không lưu lại từng bản ghi. Xoá mặt hàng thì lịch sử ở lại: năm DocType này nằm trong
+không lưu lại từng bản ghi. Xoá mặt hàng thì lịch sử ở lại: các DocType này nằm trong
 `ignore_links_on_delete` của hooks.py.
 """
 

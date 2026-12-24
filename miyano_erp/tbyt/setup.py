@@ -294,7 +294,15 @@ def _upsert_document_type(spec):
 
 def after_migrate():
 	tao_day_so_yeu_cau()
-	for doctype in ("Item", "Item Group", "Supplier", "Company", "Purchase Order", "Purchase Receipt"):
+	for doctype in (
+		"Item",
+		"Item Group",
+		"Supplier",
+		"Company",
+		"Purchase Order",
+		"Purchase Receipt",
+		"Purchase Receipt Item",
+	):
 		dong_bo_truong(doctype)
 
 

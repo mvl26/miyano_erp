@@ -119,6 +119,8 @@ doctype_js = {
 		"public/js/contract_management/purchase_receipt.js",
 		"public/js/miyano_buying_selling/purchase_receipt.js",
 		"public/js/tbyt/loc_mat_hang.js",
+		# TBYT: chứng từ cần có, mục thiếu hoặc lệch theo từng dòng.
+		"public/js/tbyt/purchase_receipt.js",
 	],
 	"Item": [
 		# TBYT: tab Hồ sơ TBYT trên Item (trạng thái, việc của người duyệt, bảng chứng từ,
@@ -752,9 +754,18 @@ doc_events = {
 			# TBYT: phiếu mới lấy danh sách chứng từ cần có của các đơn mua (FR-16).
 			"miyano_erp.tbyt.nhap_hang.dien_chung_tu_can",
 		],
-		# TBYT: tệp chứng từ phải riêng tư, không đính được tệp riêng của người khác.
-		"validate": "miyano_erp.tbyt.nhap_hang.kiem_tep_chung_tu",
-		"before_submit": "miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_lo_go_tay_khi_duyet",
+		"validate": [
+			# TBYT: tệp chứng từ phải riêng tư, không đính được tệp riêng của người khác.
+			"miyano_erp.tbyt.nhap_hang.kiem_tep_chung_tu",
+			# TBYT: báo serial, lô, mã, chứng từ còn thiếu hoặc lệch (FR-16).
+			"miyano_erp.tbyt.nhap_hang.canh_bao_phieu",
+		],
+		"before_submit": [
+			# TBYT: phải đứng đầu, thiếu serial, lô, hạn dùng thì không duyệt được.
+			"miyano_erp.tbyt.nhap_hang.chan_khi_duyet",
+			"miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_lo_go_tay_khi_duyet",
+		],
+		"on_submit": "miyano_erp.tbyt.nhap_hang.ghi_ket_qua",
 		# Thay cho dòng "Batch Entry" từng chèn vào `ignore_linked_doctypes` trong
 		# `PurchaseReceipt.on_cancel` của bản erpnext đã sửa.
 		"on_cancel": "miyano_erp.warehouse_operations.overrides.purchase_receipt.bo_qua_batch_entry_khi_huy",
@@ -1076,7 +1087,7 @@ auto_cancel_exempted_doctypes = ["Batch Entry"]
 
 # Nhật ký HĐĐT là vết kiểm toán, không phải quan hệ nghiệp vụ: nó không được
 # khóa việc xóa chính chứng từ mà nó ghi lại.
-# Năm bản ghi chỉ thêm của TBYT cũng vậy: không ai xoá được chúng, nên thiếu dòng này thì mặt
+# Các bản ghi chỉ thêm của TBYT cũng vậy: không ai xoá được chúng, nên thiếu dòng này thì mặt
 # hàng, đơn hàng, người dùng từng có lịch sử sẽ không bao giờ xoá được.
 ignore_links_on_delete = [
 	"Fast EInvoice Log",
@@ -1085,6 +1096,7 @@ ignore_links_on_delete = [
 	"TBYT Manual Flag",
 	"TBYT Status Log",
 	"TBYT Alert Log",
+	"TBYT Receipt Check",
 	# Yêu cầu NCC bổ sung cũng là vết: hệ thống tự tạo khi mặt hàng thiếu số.
 	"TBYT Supplier Request",
 ]

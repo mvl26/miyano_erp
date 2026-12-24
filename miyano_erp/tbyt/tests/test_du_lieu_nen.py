@@ -26,6 +26,7 @@ CHI_THEM = (
 	"TBYT Manual Flag",
 	"TBYT Status Log",
 	"TBYT Alert Log",
+	"TBYT Receipt Check",
 )
 
 
@@ -74,7 +75,7 @@ class TestDuLieuNen(FrappeTestCase):
 		self.assertRaises(frappe.PermissionError, log.cancel)
 		self.assertEqual(frappe.db.get_value("TBYT Status Log", log.name, "docstatus"), 1)
 
-	def test_nam_doctype_chi_them_dung_lop_goc_va_khong_ai_co_quyen_ghi(self):
+	def test_cac_doctype_chi_them_dung_lop_goc_va_khong_ai_co_quyen_ghi(self):
 		from miyano_erp.tbyt.chi_them import ChiThem
 
 		for doctype in CHI_THEM:

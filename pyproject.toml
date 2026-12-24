@@ -79,6 +79,8 @@ typing-modules = ["frappe.types.DF"]
 "miyano_erp/miyano_office/**" = ["RUF001", "RUF002", "RUF003"]
 "miyano_erp/miyano_reports/**" = ["RUF001", "RUF002", "RUF003"]
 "miyano_erp/miyano_workspace/**" = ["RUF001", "RUF002", "RUF003"]
+# Giá trị "Thiếu – chấp nhận", "Lệch – chấp nhận" của Phiếu nhập viết đúng theo SRS.
+"miyano_erp/tbyt/constants.py" = ["RUF001"]
 
 [tool.ruff.format]
 quote-style = "double"

@@ -29718,3 +29718,48 @@ Could not export the traceability dossier of {0}: {1},{0}のトレーサビリ�
 The traceability dossier of {0} is ready. Click to download. It is deleted after {1} days.,{0}のトレーサビリティ書類の準備ができました。クリックしてダウンロードしてください。ファイルは{1}日後に削除されます。
 "The original files total {0} MB, over the limit of {1} MB. Please export item by item.",元ファイルの合計は{0} MBで、上限の{1} MBを超えています。品目ごとに出力してください。
 Leave blank to keep the current group.,空欄の場合は、現在のグループを維持します。
+TBYT Receipt Check,TBYT入荷書類確認
+Document Check Result,書類確認結果
+Document Check Reason,書類確認の理由
+Leave blank if nothing is missing: the system fills it in on submit.,不足がなければ空欄のままにしてください。確定時に自動入力されます。,Purchase Receipt
+Required when the result is not Đủ.,結果が「充足」以外の場合は必須です。,Purchase Receipt
+Model,型式・モデル,Purchase Receipt Item
+Medical device: the model printed on the received goods.,医療機器：入荷した品に記載された型式。,Purchase Receipt Item
+Đủ,充足,Purchase Receipt
+Thiếu – chấp nhận,不足・承認,Purchase Receipt
+Lệch – chấp nhận,不一致・承認,Purchase Receipt
+Đủ,充足,TBYT Receipt Check
+Thiếu – chấp nhận,不足・承認,TBYT Receipt Check
+Lệch – chấp nhận,不一致・承認,TBYT Receipt Check
+Purchase Receipt,入荷伝票,TBYT Receipt Check
+Reason,理由,TBYT Receipt Check
+User,ユーザー,TBYT Receipt Check
+Time,日時,TBYT Receipt Check
+Details,詳細,TBYT Receipt Check
+Row {0},{0}行目,TBYT Receipt Check
+Row,行,TBYT Receipt Check
+Document,書類,TBYT Receipt Check
+File,ファイル,TBYT Receipt Check
+Code,コード,TBYT Receipt Check
+Check,確認,TBYT Receipt Check
+Required,必須,TBYT Receipt Check
+Missing,不足,TBYT Receipt Check
+Mismatch,不一致,TBYT Receipt Check
+Attached,添付済み,TBYT Receipt Check
+Not Attached,未添付,TBYT Receipt Check
+Nothing is missing or mismatched.,不足・不一致はありません。
+Medical device document check,医療機器の書類確認
+"The document check found missing or mismatched items. Fix them, or choose an accepted result in Document Check Result and enter the reason.",書類確認で不足または不一致が見つかりました。修正するか、書類確認結果で承認を選び、理由を入力してください。
+Enter the Document Check Reason for the accepted result.,承認した結果について、書類確認の理由を入力してください。
+Document {0} has no file attached.,書類{0}にファイルが添付されていません。
+The item does not track serial numbers.,この品目はシリアル番号で管理されていません。
+Serial numbers are missing: {0} of {1} entered.,シリアル番号が不足しています：{1}件中{0}件入力済み。
+The item does not track batch numbers.,この品目はロットで管理されていません。
+Batch {0} has no expiry date.,ロット{0}に有効期限がありません。
+The batch number is missing. Enter it with a Batch Entry.,ロット番号がありません。ロット登録伝票で入力してください。
+The batch number is missing.,ロット番号がありません。
+The batch created automatically would have no expiry date. Enter a batch that has an expiry date.,自動作成されるロットには有効期限が設定されません。有効期限のあるロットを入力してください。
+The model is not entered; the item has {0}.,型式が未入力です。品目の型式は{0}です。
+The manufacturer part number is not entered; the item has {0}.,メーカー品番が未入力です。品目の品番は{0}です。
+Model {0} differs from the item's model {1}.,型式{0}が品目の型式{1}と異なります。
+Manufacturer part number {0} differs from the item's number {1}.,メーカー品番{0}が品目の品番{1}と異なります。

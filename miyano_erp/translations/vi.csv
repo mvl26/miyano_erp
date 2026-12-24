@@ -22781,3 +22781,42 @@ Could not export the traceability dossier of {0}: {1},Không xuất được h�
 The traceability dossier of {0} is ready. Click to download. It is deleted after {1} days.,Hồ sơ truy vết của {0} đã sẵn sàng. Bấm để tải về. Tệp tự xóa sau {1} ngày.
 "The original files total {0} MB, over the limit of {1} MB. Please export item by item.","Tổng dung lượng tệp gốc là {0} MB, quá giới hạn {1} MB. Hãy xuất theo từng mặt hàng."
 Leave blank to keep the current group.,Để trống thì giữ nhóm đang có.
+TBYT Receipt Check,Kiểm tra chứng từ nhập hàng TBYT
+Document Check Result,Kết quả kiểm tra chứng từ
+Document Check Reason,Lý do kết quả kiểm tra
+Leave blank if nothing is missing: the system fills it in on submit.,Không thiếu gì thì để trống: hệ thống tự điền khi duyệt.,Purchase Receipt
+Required when the result is not Đủ.,Bắt buộc khi kết quả khác Đủ.,Purchase Receipt
+Model,Chủng loại / model,Purchase Receipt Item
+Medical device: the model printed on the received goods.,TBYT: model ghi trên hàng nhận được.,Purchase Receipt Item
+Purchase Receipt,Phiếu nhập hàng,TBYT Receipt Check
+Reason,Lý do,TBYT Receipt Check
+User,Người dùng,TBYT Receipt Check
+Time,Thời điểm,TBYT Receipt Check
+Details,Chi tiết,TBYT Receipt Check
+Row {0},Dòng {0},TBYT Receipt Check
+Row,Dòng,TBYT Receipt Check
+Document,Chứng từ,TBYT Receipt Check
+File,Tệp,TBYT Receipt Check
+Code,Mã,TBYT Receipt Check
+Check,Kiểm tra,TBYT Receipt Check
+Required,Bắt buộc,TBYT Receipt Check
+Missing,Thiếu,TBYT Receipt Check
+Mismatch,Lệch,TBYT Receipt Check
+Attached,Đã đính,TBYT Receipt Check
+Not Attached,Chưa đính,TBYT Receipt Check
+Nothing is missing or mismatched.,Không có mục thiếu hoặc lệch.
+Medical device document check,Kiểm tra chứng từ TBYT
+"The document check found missing or mismatched items. Fix them, or choose an accepted result in Document Check Result and enter the reason.","Kiểm tra chứng từ thấy mục thiếu hoặc lệch. Hãy bổ sung, hoặc chọn kết quả chấp nhận ở Kết quả kiểm tra chứng từ và ghi lý do."
+Enter the Document Check Reason for the accepted result.,Hãy ghi Lý do kết quả kiểm tra cho kết quả chấp nhận.
+Document {0} has no file attached.,Chứng từ {0} chưa đính tệp.
+The item does not track serial numbers.,Mặt hàng chưa bật quản lý serial.
+Serial numbers are missing: {0} of {1} entered.,Thiếu số serial: đã nhập {0} trên {1}.
+The item does not track batch numbers.,Mặt hàng chưa bật quản lý lô.
+Batch {0} has no expiry date.,Lô {0} chưa có hạn dùng.
+The batch number is missing. Enter it with a Batch Entry.,Thiếu số lô. Hãy nhập bằng phiếu nhập lô.
+The batch number is missing.,Thiếu số lô.
+The batch created automatically would have no expiry date. Enter a batch that has an expiry date.,Lô tự sinh sẽ không có hạn dùng. Hãy nhập lô có hạn dùng.
+The model is not entered; the item has {0}.,Chưa nhập model; mặt hàng có {0}.
+The manufacturer part number is not entered; the item has {0}.,Chưa nhập mã nhà sản xuất; mặt hàng có {0}.
+Model {0} differs from the item's model {1}.,Model {0} khác model {1} của mặt hàng.
+Manufacturer part number {0} differs from the item's number {1}.,Mã nhà sản xuất {0} khác mã {1} của mặt hàng.
