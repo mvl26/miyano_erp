@@ -528,6 +528,13 @@ class TestLuuHoSo(FrappeTestCase):
 		self.assertEqual(co["gcn_dang_ky_luu_hanh"].ngay_het_han, date(2030, 1, 30))
 		self.assertEqual(co["giay_uy_quyen_csh"].khong_thoi_han, 1)
 
+	def test_loai_co_thoi_han_khong_thanh_vo_thoi_han(self):
+		so = self._tao_so()
+		frappe.db.set_value(SO, so.name, "loai_co_thoi_han", "Số IVD cấp từ 2020")
+		ho_so = self._ho_so()
+		luu_tep(so.name, ho_so, self._tep(ho_so))
+		self.assertNotIn("gcn_dang_ky_luu_hanh", self._chung_tu(so))
+
 	def test_tep_khong_luu_duoc_khong_lam_mat_tep_khac(self):
 		"""Frappe từ chối PDF có JavaScript: bỏ tệp đó, có Error Log, các tệp khác vẫn lưu."""
 		ho_so = self._ho_so()

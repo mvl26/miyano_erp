@@ -22,6 +22,9 @@ CHU_D_GIONG = (
 # Khoảng trắng, kể cả ký tự rộng 0 hay đi kèm khi chép từ PDF, trang web.
 KHOANG_TRANG = re.compile(r"[\s\u200b\ufeff]+")
 
+# Giấy phép nhập khẩu cũ, không còn được dùng (FR-12 điểm 4)
+GIAY_PHEP_CU = re.compile(r"NK/BYT-TB-CT|GPNK")
+
 # (mẫu dò trên số đã viết hoa, các phân loại ứng với mẫu)
 LOAI_THEO_HAU_TO = (
 	(re.compile(r"/PCBA-"), ("A",)),
@@ -69,6 +72,10 @@ def loai_theo_so(so: str) -> tuple[str, ...]:
 		if mau.search(hoa):
 			return loai
 	return ()
+
+
+def la_giay_phep_cu(so: str | None) -> bool:
+	return bool(GIAY_PHEP_CU.search(so_de_so_sanh(so)))
 
 
 def co_so(item: dict) -> bool:

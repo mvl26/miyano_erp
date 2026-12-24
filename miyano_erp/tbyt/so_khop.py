@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import TYPE_CHECKING
 
 from frappe.utils import cstr, getdate
@@ -167,6 +167,30 @@ def khoa_dong(dong: dict) -> str:
 		if phan:
 			return ";".join(sorted(phan))
 	return ""
+
+
+def con_dong_da_duyet(da_duyet: dict, mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> bool:
+	"""Dòng phụ lục đã duyệt cho mặt hàng còn trong hồ sơ mới tra không (FR-11 điểm 2.4).
+
+	Không có dòng nào được duyệt, hoặc lần này đọc phụ lục không chắc đủ, thì coi là còn: thiếu dữ liệu
+	không phải là mất dòng. Chỉ trả False khi khoá dòng, chủng loại và `so_khop` đều không thấy.
+	"""
+	khoa = khoa_dong(da_duyet)
+	if not khoa or phu_luc.can_doc_file_goc or not phu_luc.dong:
+		return True
+	cac_dong = [asdict(d) for d in phu_luc.dong]
+	if khoa in {khoa_dong(d) for d in cac_dong}:
+		return True
+	# Hồ sơ thêm hoặc bỏ cột mã thì khoá đổi. Cả hai bên đều có mã thì chủng loại không nói lên gì:
+	# nhiều mã chung một chủng loại, mã này bị bỏ mà các mã kia vẫn còn.
+	co_ma = _gia_tri(da_duyet.get("ma"))
+	theo_chung_loai = {
+		khoa_dong({**d, "ma": ""}) for d in cac_dong if not (co_ma and _gia_tri(d.get("ma")))
+	} - {""}
+	if khoa_dong({**da_duyet, "ma": ""}) in theo_chung_loai:
+		return True
+	# Bỏ chủ sở hữu: đổi chủ thì `so_khop` dừng trước khi tìm dòng, mà ở đây chỉ hỏi về dòng.
+	return so_khop({**mat_hang, "chu_so_huu": None}, ho_so, phu_luc).dong is not None
 
 
 def so_ten_cong_ty(a: str | None, b: str | None, *, xet_nuoc: bool = False) -> str:

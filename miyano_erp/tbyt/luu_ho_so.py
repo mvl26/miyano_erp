@@ -154,17 +154,37 @@ def luu_tep(so_luu_hanh: str, ho_so: HoSo, tep: dict[str, bytes]) -> list[str]:
 	return chung_tu
 
 
-def luu_trang(so_luu_hanh: str, ho_so: HoSo) -> str:
+def luu_trang(so_luu_hanh: str, ho_so: HoSo) -> str | None:
 	"""Lưu bản tải trang chi tiết, đã lọc dữ liệu cá nhân, vào bản ghi số; trả URL của tệp.
 
 	Rỗng khi hồ sơ không có trang chi tiết (không thấy, hoặc chỉ còn ở trang Thu hồi). Đặt URL này vào
-	`TBYT VIMDA Check.tep`: Frappe tự tạo thêm File gắn với bản ghi đó.
+	`TBYT VIMDA Check.tep`: Frappe tự tạo thêm File gắn với bản ghi đó. None khi bộ lọc từ chối trang.
 	"""
 	if not ho_so.html_chi_tiet:
 		return ""
-	trang = loc_trang(ho_so.html_chi_tiet, ho_so.so, ho_so.ma_ho_so, rut_gon_url(ho_so.url))
+	trang = _loc(
+		f"TBYT: không lọc được trang VIMDA của {so_luu_hanh}",
+		ho_so.html_chi_tiet,
+		ho_so.so,
+		ho_so.ma_ho_so,
+		ho_so.url,
+	)
+	if trang is None:
+		return None
 	ten = f"VIMDA__{slugify(ho_so.so)[:60]}__{slugify(ho_so.ma_ho_so)[:60]}.html"
 	return _gan_vao_so(frappe.get_doc(SO_LUU_HANH, so_luu_hanh), ten, trang.encode())
+
+
+def _loc(tieu_de_loi: str, html: str, so: str, ma_ho_so: str, url: str) -> str | None:
+	"""`loc_trang`; hỏng thì ghi Error Log và trả None.
+
+	Không để lỗi ra tới `lam_rieng`: nó ghi cả biến cục bộ, mà ở đây là trang thô còn họ tên, số điện thoại.
+	"""
+	try:
+		return loc_trang(html, so, ma_ho_so, rut_gon_url(url))
+	except Exception:
+		frappe.log_error(title=tieu_de_loi[:140], message=frappe.get_traceback())
+		return None
 
 
 def luu_ban_truoc(so_luu_hanh: str, ho_so: HoSo) -> None:
@@ -175,48 +195,45 @@ def luu_ban_truoc(so_luu_hanh: str, ho_so: HoSo) -> None:
 	so = frappe.get_doc(SO_LUU_HANH, so_luu_hanh)
 	ho_so.ban_truoc_da_luu = {}
 	for ban in ho_so.ban_truoc:
-		html = ho_so.html_ban_truoc.get(ban.url_chi_tiet)
-		if html and not ban_truoc_da_luu(so_luu_hanh, ban):
-			_luu_rieng(
-				f"TBYT: không lưu được bản trước {ban.lan_cap_nhat} của {so_luu_hanh}",
-				_luu_mot_ban_truoc,
-				so,
-				ban,
-				html,
-			)
+		if ban.url_chi_tiet in ho_so.html_ban_truoc and not ban_truoc_da_luu(so_luu_hanh, ban):
+			tieu_de_loi = f"TBYT: không lưu được bản trước {ban.lan_cap_nhat} của {so_luu_hanh}"
+			# Ghi cả lần cập nhật vào trang: nội dung không trùng với tệp nào khác, nên luôn có tệp mang tên này
+			ma = f"{ban.ma_ho_so} (bản {ban.lan_cap_nhat})"
+			trang = _loc(tieu_de_loi, ho_so.html_ban_truoc[ban.url_chi_tiet], ban.so, ma, ban.url_chi_tiet)
+			if trang is not None:
+				_luu_rieng(tieu_de_loi, _gan_vao_so, so, f"{_ten_ban_truoc(ban)}.html", trang.encode())
 		if da_luu := ban_truoc_da_luu(so_luu_hanh, ban):
 			ho_so.ban_truoc_da_luu[ban.url_chi_tiet] = da_luu
 
 
 def ban_truoc_da_luu(so_luu_hanh: str, ban: DongHoSo) -> dict | None:
-	"""{"tep": URL, "sha256"} của trang bản trước đã lưu cho số này, None nếu chưa có hoặc mất tệp."""
+	"""{"tep": URL, "sha256"} của trang bản trước đã lưu cho số này, None nếu chưa có, mất tệp hoặc không đọc được."""
+	da_luu = []
+
+	def doc(ten: str) -> None:
+		tep = frappe.get_doc("File", ten)
+		duong_dan = Path(tep.get_full_path())
+		if duong_dan.is_file():
+			sha256 = hashlib.sha256(duong_dan.read_bytes()).hexdigest()
+			da_luu.append({"tep": tep.file_url, "sha256": sha256})
+
+	# So tên ở đây, không dùng `like`: "_" là ký tự đại diện, mà Frappe v15 không cho thoát nó.
 	for tep in frappe.get_all(
 		"File",
-		{
-			"attached_to_doctype": SO_LUU_HANH,
-			"attached_to_name": so_luu_hanh,
-			# Frappe thêm đuôi vào tên khi trùng tên tệp trên đĩa
-			"file_name": ["like", _ten_ban_truoc(ban).replace("_", r"\_") + "%"],
-		},
-		pluck="name",
+		{"attached_to_doctype": SO_LUU_HANH, "attached_to_name": so_luu_hanh},
+		["name", "file_name"],
 		order_by="creation",
 	):
-		doc = frappe.get_doc("File", tep)
-		duong_dan = Path(doc.get_full_path())
-		if duong_dan.is_file():
-			return {"tep": doc.file_url, "sha256": hashlib.sha256(duong_dan.read_bytes()).hexdigest()}
+		# Frappe thêm đuôi vào tên khi trùng tên tệp trên đĩa
+		if (tep.file_name or "").startswith(_ten_ban_truoc(ban)):
+			lam_rieng(f"TBYT: không đọc được tệp {tep.name} của {so_luu_hanh}", doc, tep.name)
+			if da_luu:
+				return da_luu[0]
 	return None
 
 
 def _ten_ban_truoc(ban: DongHoSo) -> str:
 	return f"VIMDA__{slugify(ban.so)[:50]}__{slugify(ban.ma_ho_so)[:50]}__ban_{ban.lan_cap_nhat:03d}"
-
-
-def _luu_mot_ban_truoc(so, ban: DongHoSo, html: str) -> None:
-	# Ghi cả lần cập nhật vào trang: nội dung không trùng với tệp nào khác, nên luôn có tệp mang tên này
-	ma = f"{ban.ma_ho_so} (bản {ban.lan_cap_nhat})"
-	trang = loc_trang(html, ban.so, ma, rut_gon_url(ban.url_chi_tiet))
-	_gan_vao_so(so, f"{_ten_ban_truoc(ban)}.html", trang.encode())
 
 
 def _mot_ban_truoc(ho_so: HoSo, ban: DongHoSo) -> dict:
@@ -326,7 +343,8 @@ def _luu_chung_tu(
 		return
 
 	han = None
-	if moi.nhan == NHAN_KET_QUA and not cint(so.khong_thoi_han):
+	# Số thuộc loại có thời hạn thì không bao giờ ghi giấy là vô thời hạn, kể cả khi bản ghi số khai trái nhau.
+	if moi.nhan == NHAN_KET_QUA and (so.loai_co_thoi_han or not cint(so.khong_thoi_han)):
 		han = so.ngay_het_han and getdate(so.ngay_het_han)
 		if not han or han < ngay_cap:
 			frappe.log_error(

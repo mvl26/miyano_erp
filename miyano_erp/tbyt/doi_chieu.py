@@ -75,11 +75,43 @@ def ghi_ket_qua_tra(item_code: str, ket_luan: str, *, so_luu_hanh: str, **truong
 	return ket_qua.name
 
 
-def xu_ly_tra_lai(item_code: str, ket_qua: str, *, thay_doi: bool, con_trong_phu_luc: bool) -> str | None:
+def khac_lan_truoc(cu: dict, moi: dict) -> list[str]:
+	"""Các mục khác nhau giữa hai lần tra (FR-11 điểm 2.3), theo tên người đọc hiểu; rỗng là như cũ.
+
+	`cu`, `moi` là `TBYT VIMDA Check.du_lieu` của hai lần tra thấy hồ sơ. Không kể hoa thường, dấu câu,
+	khoảng trắng, thứ tự các dòng phụ lục.
+	"""
+	from miyano_erp.tbyt.so_khop import khoa_dong  # `so_khop` import module này
+
+	def chu(gia_tri) -> str:
+		return "".join(c for c in _gon(gia_tri) if c.isalnum())
+
+	def co_so(ho_so: dict) -> set[str]:
+		# trang chi tiết có khi chỉ ghi "Theo phụ lục", tên nằm ở từng dòng
+		cac_o = [ho_so, *(ho_so.get("phu_luc") or [])]
+		return {chu(ten) for o in cac_o for ten in cstr(o.get("co_so_san_xuat")).split(";")} - {""}
+
+	def phu_luc(ho_so: dict) -> set[str]:
+		return {khoa_dong(d) for d in ho_so.get("phu_luc") or []} - {""}
+
+	cac_muc = (
+		("chủ sở hữu số", lambda ho_so: chu(ho_so.get("chu_so_huu_so"))),
+		("chủ sở hữu thiết bị", lambda ho_so: chu(ho_so.get("chu_so_huu"))),
+		("cơ sở sản xuất", co_so),
+		("tên thiết bị", lambda ho_so: chu(ho_so.get("ten"))),
+		("phụ lục", phu_luc),
+	)
+	return [ten for ten, lay in cac_muc if lay(cu) != lay(moi)]
+
+
+def xu_ly_tra_lai(
+	item_code: str, ket_qua: str, *, thay_doi: bool, con_trong_phu_luc: bool, ly_do: str | None = None
+) -> str | None:
 	"""Chuyển mặt hàng Đủ điều kiện theo kết quả tra lại (FR-11 điểm 2), trả mã chuyển hoặc None.
 
 	`thay_doi`: thông tin trên VIMDA khác lần tra trước. `con_trong_phu_luc`: dòng phụ lục đã duyệt
 	cho mặt hàng vẫn còn. T09 ghi cả bản ghi số, nên mọi mặt hàng chung số đều Tạm ngưng.
+	`ly_do` của T11, T12 trống thì lấy kết luận.
 	"""
 	khoa_so_cua([item_code])  # trước Item: T09 ghi số
 	if khoa_va_doc_trang_thai(item_code) != TT_DU_DIEU_KIEN:
@@ -99,8 +131,9 @@ def xu_ly_tra_lai(item_code: str, ket_qua: str, *, thay_doi: bool, con_trong_phu
 		_ghi_so_mat_hieu_luc(so, trang_thai_so, TAC_VU_TRA_LAI)
 		return "T09"
 	tu = (TT_DU_DIEU_KIEN,)
+	ly_do = ly_do or dong.ket_luan
 	if not con_trong_phu_luc:
-		chuyen(item_code, "T12", TT_CHO_NCC, tu=tu, ly_do=dong.ket_luan, tac_vu=TAC_VU_TRA_LAI)
+		chuyen(item_code, "T12", TT_CHO_NCC, tu=tu, ly_do=ly_do, tac_vu=TAC_VU_TRA_LAI)
 		return "T12"
 	if thay_doi:
 		chuyen(
@@ -108,7 +141,7 @@ def xu_ly_tra_lai(item_code: str, ket_qua: str, *, thay_doi: bool, con_trong_phu
 			"T11",
 			TT_DU_DIEU_KIEN,
 			tu=tu,
-			ly_do=dong.ket_luan,
+			ly_do=ly_do,
 			tac_vu=TAC_VU_TRA_LAI,
 			tbyt_can_duyet_lai=1,
 		)
