@@ -1044,6 +1044,13 @@
 				"IM": "CRW"
 			}
 		},
+		"TBYT Decision Import": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "CRW"
+			}
+		},
 		"TBYT Supplier Request": {
 			"state": "matrix",
 			"perms": {

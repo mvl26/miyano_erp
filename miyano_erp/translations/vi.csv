@@ -22840,3 +22840,35 @@ Open the go-live readiness report,Mở báo cáo Sẵn sàng cho Ngày chạy
 The Go-live Date is {0} but the medical device control is still off. Items that are not cleared can still be bought and sold.,Ngày chạy là {0} nhưng kiểm soát số lưu hành vẫn đang tắt. Mặt hàng chưa duyệt vẫn mua bán được.
 "The system tries again every night. After fixing the cause, a System Manager can set the Go-live Date in TBYT Settings to today to activate it now.","Mỗi đêm hệ thống thử lại. Sau khi xử lý nguyên nhân, System Manager có thể đặt Ngày chạy trong Cài đặt TBYT là hôm nay để kích hoạt ngay."
 Open TBYT Settings,Mở Cài đặt TBYT
+TBYT Decision Import,Nhập quyết định phân loại TBYT
+TBYT Decision Import Item,Dòng quyết định phân loại TBYT
+File,Tệp,TBYT Decision Import
+Rows,Các dòng,TBYT Decision Import
+"Excel file (.xlsx) with 9 columns: Mã hàng, Kết luận, Nhóm, Loại, Máy chủ, Nhóm kiểm tra nhập hàng, Lý do, Người duyệt (email), Ngày duyệt (dd/mm/yyyy).","Tệp Excel (.xlsx) có 9 cột: Mã hàng, Kết luận, Nhóm, Loại, Máy chủ, Nhóm kiểm tra nhập hàng, Lý do, Người duyệt (email), Ngày duyệt (dd/mm/yyyy).",TBYT Decision Import
+Row,Dòng,TBYT Decision Import Item
+Reason,Lý do,TBYT Decision Import Item
+Approver,Người duyệt,TBYT Decision Import Item
+Approval Date,Ngày duyệt,TBYT Decision Import Item
+Result,Kết quả,TBYT Decision Import Item
+Note,Ghi chú,TBYT Decision Import Item
+Imported By,Người nhập,TBYT Classification
+Source,Nguồn,TBYT Classification
+Who imported this decision from a file. Empty when it was recorded directly.,Người nhập quyết định này từ tệp. Để trống nếu ghi trực tiếp.,TBYT Classification
+This row has already been imported.,Dòng này đã nhập rồi.
+The row has no item code.,Dòng không ghi mã hàng.
+The item is already classified. Control status: {0}.,Mặt hàng đã được phân loại. Trạng thái kiểm soát: {0}.
+Item {0} is on more than one row of the file.,Mặt hàng {0} nằm ở nhiều dòng trong tệp.
+Host device {0} is concluded as not a medical device in the same file.,Máy chủ {0} được kết luận Không phải TBYT trong cùng tệp.
+This decision was already imported by {0}.,Quyết định này đã được nhập ở {0}.
+The approver in the file is not a medical device approver listed in TBYT Settings: {0},Người duyệt trong tệp không phải người duyệt TBYT trong Cài đặt TBYT: {0}
+The approval date {0} is in the future.,Ngày duyệt {0} ở tương lai.
+Invalid approval date: {0}. Use dd/mm/yyyy.,Ngày duyệt không hợp lệ: {0}. Hãy ghi dạng dd/mm/yyyy.
+Rows are read from the file and cannot be changed by hand.,"Các dòng được đọc từ tệp, không sửa tay được."
+The file has already been read. Create a new import for another file.,Tệp đã được đọc. Hãy tạo bản nhập mới cho tệp khác.
+Check File,Kiểm tra tệp
+Import Decisions,Nhập quyết định
+Import the decisions in this file? The control status of the items changes immediately.,Nhập các quyết định trong tệp này? Trạng thái kiểm soát của các mặt hàng đổi ngay.
+Check result. Nothing was imported.,Kết quả kiểm tra. Chưa nhập gì.
+Import finished.,Đã nhập xong.
+Valid: {0}. Skipped: {1}. Errors: {2}.,Hợp lệ: {0}. Bỏ qua: {1}. Lỗi: {2}.
+Skipped,Bỏ qua

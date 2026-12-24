@@ -67,19 +67,28 @@ COT_QUET_TOI_DA = 50
 def doc_file(noi_dung: bytes) -> list[dict]:
 	"""Các dòng kê khai trong tệp Excel `noi_dung`, mỗi dòng là dict theo tên trường của `COT`.
 
-	Dòng tiêu đề tìm theo tên cột, ở trang tính nào cũng được. Dòng chỉ có số thứ tự thì bỏ qua.
+	Dòng chỉ có số thứ tự thì bỏ qua.
+	"""
+	return [dong for _so_dong, dong in doc_bang_tinh(noi_dung, COT)]
+
+
+def doc_bang_tinh(noi_dung: bytes, cac_cot: tuple, khop=str.startswith) -> list[tuple[int, dict]]:
+	"""(số dòng trong Excel, các ô theo `cac_cot`) của mỗi dòng có dữ liệu dưới dòng tiêu đề.
+
+	Dòng tiêu đề tìm theo tên cột, ở trang tính nào cũng được. `khop(tên trong tệp, tên ở cac_cot)` so
+	hai tên đã viết thường.
 	"""
 	wb = _mo_tep(noi_dung)
 	try:
-		thieu_it_nhat = COT
+		thieu_it_nhat = cac_cot
 		for ws in wb.worksheets:
 			ws.reset_dimensions()  # có tệp ghi sai kích thước trang, đọc theo đó thì mất dòng
 			hang = ws.iter_rows(max_col=COT_QUET_TOI_DA)
 			for so_dong, o in enumerate(hang, 1):
-				vi_tri = _vi_tri_cot(o)
-				thieu = tuple(cot for cot in COT if cot[0] not in vi_tri)
+				vi_tri = _vi_tri_cot(o, cac_cot, khop)
+				thieu = tuple(cot for cot in cac_cot if cot[0] not in vi_tri)
 				if not thieu:
-					return _doc_cac_dong(hang, vi_tri)
+					return _doc_cac_dong(hang, vi_tri, so_dong)
 				if len(thieu) < len(thieu_it_nhat):
 					thieu_it_nhat = thieu
 				if so_dong >= 100:
@@ -103,23 +112,23 @@ def _mo_tep(noi_dung: bytes):
 	frappe.throw(_("The file is too large."))
 
 
-def _vi_tri_cot(o) -> dict:
+def _vi_tri_cot(o, cac_cot: tuple, khop) -> dict:
 	vi_tri = {}
 	for thu_tu, gia_tri in enumerate(o):
 		ten = " ".join(unicodedata.normalize("NFC", cstr(gia_tri.value)).split()).casefold()
-		for truong, dau, _nhan in COT:
-			if ten.startswith(dau):
+		for truong, dau, _nhan in cac_cot:
+			if khop(ten, dau):
 				vi_tri.setdefault(truong, thu_tu)
 	return vi_tri
 
 
-def _doc_cac_dong(hang, vi_tri: dict) -> list[dict]:
+def _doc_cac_dong(hang, vi_tri: dict, dong_tieu_de: int) -> list[tuple[int, dict]]:
 	cac_dong = []
 	trong_lien_tiep = 0
 	for so_dong, o in enumerate(hang, 1):
-		dong = {truong: _chuoi(o[vi_tri[truong]]) if vi_tri[truong] < len(o) else "" for truong, *_bo in COT}
+		dong = {truong: _chuoi(o[cot]) if cot < len(o) else "" for truong, cot in vi_tri.items()}
 		if any(gia_tri for truong, gia_tri in dong.items() if truong != "stt"):
-			cac_dong.append(dong)
+			cac_dong.append((dong_tieu_de + so_dong, dong))
 			trong_lien_tiep = 0
 		else:
 			trong_lien_tiep += 1

@@ -29783,3 +29783,38 @@ Open the go-live readiness report,運用開始日の準備状況レポートを�
 The Go-live Date is {0} but the medical device control is still off. Items that are not cleared can still be bought and sold.,運用開始日は{0}ですが、医療機器の管理はまだ無効です。未承認の品目も引き続き売買できます。
 "The system tries again every night. After fixing the cause, a System Manager can set the Go-live Date in TBYT Settings to today to activate it now.",システムは毎晩再試行します。原因を解消した後、システム管理者が医療機器設定の運用開始日を今日に設定すると、すぐに有効化できます。
 Open TBYT Settings,医療機器設定を開く
+TBYT Decision Import,医療機器分類決定の取込
+TBYT Decision Import Item,医療機器分類決定の取込明細
+File,ファイル,TBYT Decision Import
+Rows,明細,TBYT Decision Import
+"Excel file (.xlsx) with 9 columns: Mã hàng, Kết luận, Nhóm, Loại, Máy chủ, Nhóm kiểm tra nhập hàng, Lý do, Người duyệt (email), Ngày duyệt (dd/mm/yyyy).",次の9列を含むExcelファイル（.xlsx）：Mã hàng、Kết luận、Nhóm、Loại、Máy chủ、Nhóm kiểm tra nhập hàng、Lý do、Người duyệt (email)、Ngày duyệt（dd/mm/yyyy）。,TBYT Decision Import
+Row,行,TBYT Decision Import Item
+Reason,理由,TBYT Decision Import Item
+Approver,承認者,TBYT Decision Import Item
+Approval Date,承認日,TBYT Decision Import Item
+Result,結果,TBYT Decision Import Item
+Note,備考,TBYT Decision Import Item
+Đã nhập,取込済み,TBYT Decision Import Item
+Bỏ qua,スキップ,TBYT Decision Import Item
+Lỗi,エラー,TBYT Decision Import Item
+Imported By,取込者,TBYT Classification
+Source,取込元,TBYT Classification
+Who imported this decision from a file. Empty when it was recorded directly.,この決定をファイルから取り込んだユーザー。直接登録した場合は空欄です。,TBYT Classification
+This row has already been imported.,この行は取込済みです。
+The row has no item code.,行に品目コードがありません。
+The item is already classified. Control status: {0}.,品目は分類済みです。管理ステータス：{0}。
+Item {0} is on more than one row of the file.,品目{0}がファイルの複数の行にあります。
+Host device {0} is concluded as not a medical device in the same file.,本体機器{0}は、同じファイルで医療機器ではないと結論付けられています。
+This decision was already imported by {0}.,この決定は{0}で取込済みです。
+The approver in the file is not a medical device approver listed in TBYT Settings: {0},ファイルの承認者は、医療機器設定に登録された承認者ではありません：{0}
+The approval date {0} is in the future.,承認日{0}が未来の日付です。
+Invalid approval date: {0}. Use dd/mm/yyyy.,承認日が無効です：{0}。dd/mm/yyyy形式で入力してください。
+Rows are read from the file and cannot be changed by hand.,明細はファイルから読み込むため、手動では変更できません。
+The file has already been read. Create a new import for another file.,ファイルは読込済みです。別のファイルには新しい取込を作成してください。
+Check File,ファイルを確認
+Import Decisions,決定を取り込む
+Import the decisions in this file? The control status of the items changes immediately.,このファイルの決定を取り込みますか？品目の管理ステータスはすぐに変わります。
+Check result. Nothing was imported.,確認結果です。まだ何も取り込んでいません。
+Import finished.,取込が完了しました。
+Valid: {0}. Skipped: {1}. Errors: {2}.,有効：{0}件。スキップ：{1}件。エラー：{2}件。
+Skipped,スキップ

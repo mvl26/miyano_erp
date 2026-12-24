@@ -137,8 +137,7 @@ def _phan_loai_mot(
 	if not item:
 		frappe.throw(_("Item {0} not found").format(escape_html(item_code)), frappe.DoesNotExistError)
 	item_code = item.name  # tên thật: người gọi có thể viết khác hoa thường
-	if ket_qua["may_chu"] == item_code:
-		frappe.throw(_("Item {0} cannot be its own host device.").format(escape_html(item_code)))
+	_khong_tu_lam_may_chu(item_code, ket_qua["may_chu"])
 
 	truong = {"tbyt_nhom": ket_qua["nhom"], "tbyt_may_chu": ket_qua["may_chu"]}
 	if ket_qua["ket_luan"] == PL_CAN_THEM:
@@ -209,6 +208,11 @@ def _kiem_may_chu(may_chu: str | None) -> str:
 			)
 		)
 	return may.name
+
+
+def _khong_tu_lam_may_chu(item_code: str, may_chu: str | None) -> None:
+	if may_chu == item_code:
+		frappe.throw(_("Item {0} cannot be its own host device.").format(escape_html(item_code)))
 
 
 def _ket_qua(ket_luan, ly_do, *, nhom=None, loai=None, may_chu=None, cau_hoi=None) -> dict:
@@ -391,8 +395,7 @@ def _nhom_khi_dong_y(dong: dict, nhom: str | None, may_chu: str | None) -> dict:
 	if nhom != NHOM_PHU_KIEN:
 		return {"tbyt_nhom": nhom, "tbyt_may_chu": None}
 	may_chu = _kiem_may_chu(may_chu or dong.item.tbyt_may_chu)
-	if may_chu == dong.mat_hang:
-		frappe.throw(_("Item {0} cannot be its own host device.").format(escape_html(may_chu)))
+	_khong_tu_lam_may_chu(dong.mat_hang, may_chu)
 	return {"tbyt_nhom": nhom, "tbyt_may_chu": may_chu}
 
 
