@@ -794,12 +794,21 @@ doc_events = {
 			"miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
+			# TBYT: chặn mặt hàng chưa đủ điều kiện mua (FR-15) — sau các luật có sẵn.
+			"miyano_erp.tbyt.don_hang.kiem_tra_don",
 		],
 		"before_submit": "miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
 		"before_update_after_submit": [
 			"miyano_erp.miyano_buying_selling.don_mua.ghi_nhan_ncc_phan_hoi",
 			"miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
 		],
+	},
+	# TBYT: "Update Items" trên PO, SO đã duyệt chèn thẳng dòng con, không qua `validate` của đơn.
+	"Purchase Order Item": {
+		"before_insert": "miyano_erp.tbyt.don_hang.kiem_dong_them_sau_duyet",
+	},
+	"Sales Order Item": {
+		"before_insert": "miyano_erp.tbyt.don_hang.kiem_dong_them_sau_duyet",
 	},
 	# Mua bán: yêu cầu mua sinh từ đơn bán không mang giá bán sang.
 	"Material Request": {
@@ -812,6 +821,8 @@ doc_events = {
 			"miyano_erp.access.pricing_guard.validate",
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
+			# TBYT: chặn mặt hàng chưa đủ điều kiện bán (FR-15) — sau các luật có sẵn.
+			"miyano_erp.tbyt.don_hang.kiem_tra_don",
 		],
 		# Mua bán: hủy bằng nút Cancel chuẩn thì trạng thái workflow cũng về "Đã hủy".
 		"on_cancel": "miyano_erp.miyano_buying_selling.chung_tu.dong_bo_workflow_don_ban_khi_huy",
@@ -948,6 +959,8 @@ before_tests = [
 	"miyano_erp.miyano_core.core_patches.apply",
 	# Mã vật tư V1.7: luồng mua hàng lõi đọc NCC mặc định ở Supplier Items.
 	"miyano_erp.miyano_material_code.core_patches.apply",
+	# TBYT: báo giá, phiếu nhập, phiếu giao, hoá đơn không bị chặn vì cờ mua bán do kiểm soát tắt.
+	"miyano_erp.tbyt.core_patches.apply",
 ]
 
 # Overriding Methods
@@ -1024,6 +1037,8 @@ before_request = [
 	# Mã vật tư V1.7 (`miyano_erp/miyano_material_code/core_patches.py`): PO, Yêu cầu vật tư, Kế
 	# hoạch sản xuất, báo cáo so sánh báo giá đọc NCC mặc định ở dòng tích của Supplier Items.
 	"miyano_erp.miyano_material_code.core_patches.apply",
+	# TBYT: chỉ PO, SO bị chặn vì cờ mua bán do kiểm soát tắt (`miyano_erp/tbyt/core_patches.py`).
+	"miyano_erp.tbyt.core_patches.apply",
 ]
 # Miyano Core: chèn nút "Về ERP" vào trang Raven toàn trang (/raven/...). Trang Raven không
 # nạp JS của Desk; chèn ở đây thì không phải sửa / build lại app Raven.
@@ -1037,6 +1052,7 @@ before_job = [
 	"miyano_erp.access.core_patches.apply",
 	"miyano_erp.miyano_core.core_patches.apply",
 	"miyano_erp.miyano_material_code.core_patches.apply",
+	"miyano_erp.tbyt.core_patches.apply",
 ]
 
 # User Data Protection
