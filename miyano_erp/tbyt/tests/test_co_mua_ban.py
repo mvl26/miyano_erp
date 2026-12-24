@@ -2,6 +2,8 @@
 
 """Cờ mua bán theo trạng thái kiểm soát và cờ tay của người duyệt (FR-13)."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, add_months, getdate, today
@@ -22,6 +24,7 @@ from miyano_erp.tbyt.tests.tien_ich import (
 	thu_tu_khoa,
 	tra_cai_dat,
 )
+from miyano_erp.tbyt.trang_thai import PhienKhacVuaDoi
 
 SO = "TBYT Marketing Authorization"
 TRUONG_HOP_THUONG = constants.CAC_TRUONG_HOP_CO_TAY[0]
@@ -276,6 +279,10 @@ class TestCoMuaBan(FrappeTestCase):
 		ghi_co(self.item)
 		self.assertEqual(self._co_tren_item(), (0, 0))
 
+	def test_xung_dot_khi_ghi_co_bao_tai_lai(self):
+		with patch.object(co_mua_ban, "ghi_co", side_effect=frappe.QueryDeadlockError):
+			self.assertRaises(PhienKhacVuaDoi, self._co_tay)
+
 	# --- Thứ tự khoá ---
 
 	def test_khoa_so_truoc_mat_hang(self):
@@ -321,8 +328,6 @@ class TestThuHoiOPhienKhac(FrappeTestCase):
 		frappe.db.commit()
 
 	def test_dat_co_tay(self):
-		from miyano_erp.tbyt.trang_thai import PhienKhacVuaDoi
-
 		self.assertRaises(PhienKhacVuaDoi, dat_co_tay, self.item, "ban", "Bỏ", "Thử")
 
 	def test_tinh_hang_loat(self):

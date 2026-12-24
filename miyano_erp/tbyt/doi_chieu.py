@@ -11,6 +11,7 @@ import frappe
 from frappe import _
 from frappe.utils import cint, cstr, escape_html, getdate, now
 
+from miyano_erp.tbyt.co_mua_ban import khoa_so_cua
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_EXPIRED,
 	AUTH_STATUS_REVOKED,
@@ -44,6 +45,7 @@ def ghi_ket_qua_tra(item_code: str, ket_luan: str, *, so_luu_hanh: str, **truong
 	Chỉ mặt hàng Chờ tra cần người duyệt kết luận. Riêng Không tìm thấy thì về Chờ NCC ngay (T07).
 	Mặt hàng Đủ điều kiện: gọi tiếp `xu_ly_tra_lai`. VIMDA lỗi thì đừng gọi hàm này.
 	"""
+	khoa_so_cua([item_code])  # trước Item: `xu_ly_tra_lai` gọi tiếp trong cùng giao dịch có thể ghi số
 	trang_thai = khoa_va_doc_trang_thai(item_code)
 	if not so_luu_hanh or so_luu_hanh != frappe.db.get_value("Item", item_code, "so_luu_hanh"):
 		frappe.throw(
@@ -78,6 +80,7 @@ def xu_ly_tra_lai(item_code: str, ket_qua: str, *, thay_doi: bool, con_trong_phu
 	`thay_doi`: thông tin trên VIMDA khác lần tra trước. `con_trong_phu_luc`: dòng phụ lục đã duyệt
 	cho mặt hàng vẫn còn. T09 ghi cả bản ghi số, nên mọi mặt hàng chung số đều Tạm ngưng.
 	"""
+	khoa_so_cua([item_code])  # trước Item: T09 ghi số
 	if khoa_va_doc_trang_thai(item_code) != TT_DU_DIEU_KIEN:
 		return None
 	dong = frappe.db.get_value(

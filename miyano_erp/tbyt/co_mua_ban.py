@@ -18,6 +18,7 @@ from miyano_erp.tbyt.constants import (
 	TH_TON_TRUOC_2022,
 	TRANG_THAI_CHO_PHEP,
 )
+from miyano_erp.tbyt.phien import bao_phien_khac_vua_doi
 
 BAT = "Bật"
 TAT = "Tắt"
@@ -161,6 +162,9 @@ def khoa_so_cua(mat_hang: list[str] | None = None) -> dict[str, str]:
 	Phải gọi TRƯỚC khi khoá Item: lưu bản ghi số khoá số rồi mới tới các mặt hàng dùng nó
 	(`trang_thai.tam_ngung_theo_so`), khoá ngược lại là deadlock. Số vừa bị phiên khác đổi sau khi
 	phiên này đọc thì MariaDB báo `QueryDeadlockError`.
+
+	Danh sách lớn (hoặc mọi mặt hàng) thì MariaDB khoá gần như cả bảng số: tới khi commit, phiên khác
+	không sửa được số nào và cũng không thêm được số mới.
 	"""
 	loc = {"so_luu_hanh": ["is", "set"]}
 	if mat_hang is not None:
@@ -280,34 +284,24 @@ def dat_co_tay(
 
 	# Khoá số: số vừa bị thu hồi ở phiên khác thì cờ Bật không được tính theo trạng thái cũ.
 	# Khoá dòng Item: hai người cùng đặt cờ một mặt hàng thì lần lượt, dòng sau là dòng hiện hành.
-	try:
+	with bao_phien_khac_vua_doi():
 		khoa_so_cua([item_code])
-		co_item = frappe.db.get_value("Item", item_code, "name", for_update=True)
-	except frappe.QueryDeadlockError:
-		from miyano_erp.tbyt.trang_thai import PhienKhacVuaDoi
+		if not frappe.db.get_value("Item", item_code, "name", for_update=True):
+			frappe.throw(
+				_("Item {0} not found").format(frappe.utils.escape_html(item_code)), frappe.DoesNotExistError
+			)
 
-		frappe.throw(
-			_(
-				"The data has just been changed by someone else. Nothing was saved. Please reload and try again."
-			),
-			PhienKhacVuaDoi,
-		)
-	if not co_item:
-		frappe.throw(
-			_("Item {0} not found").format(frappe.utils.escape_html(item_code)), frappe.DoesNotExistError
-		)
-
-	dong = frappe.get_doc(
-		{
-			"doctype": "TBYT Manual Flag",
-			"mat_hang": item_code,
-			"co": khai_bao.luu,
-			"hanh_dong": hanh_dong,
-			"ly_do": ly_do,
-			**chi_tiet,
-		}
-	).insert(ignore_permissions=True)
-	ghi_co(item_code)
+		dong = frappe.get_doc(
+			{
+				"doctype": "TBYT Manual Flag",
+				"mat_hang": item_code,
+				"co": khai_bao.luu,
+				"hanh_dong": hanh_dong,
+				"ly_do": ly_do,
+				**chi_tiet,
+			}
+		).insert(ignore_permissions=True)
+		ghi_co(item_code)
 	return dong.name
 
 

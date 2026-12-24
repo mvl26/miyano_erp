@@ -465,6 +465,25 @@ class TestTraLai(NenDoiChieu):
 				self.assertEqual((cac_ma(ma)[-1], cac_ma(chung_so)[-1]), ("T09", "T09"))
 				self.assertEqual(frappe.db.get_value(SO, so, "trang_thai"), trang_thai_so)
 
+	def test_khoa_so_truoc_mat_hang(self):
+		"""Tra lại ra T09 thì ghi số: khoá Item trước là deadlock với đặt cờ tay, duyệt, tác vụ đêm."""
+		for noi_tiep in (False, True):
+			with self.subTest(noi_tiep=noi_tiep):
+				ma = self._du_dieu_kien(self._tao_so(frappe.generate_hash(length=4)))
+				if noi_tiep:
+					thu_tu = thu_tu_khoa(lambda: self._tra_lai(ma, bi_thu_hoi=1), SO, "Item")
+				else:
+					ket_qua = []
+					ghi = thu_tu_khoa(lambda: ket_qua.append(ket_qua_dat(ma, bi_thu_hoi=1)), SO, "Item")
+					self.assertEqual(ghi, [SO, "Item"])
+					thu_tu = thu_tu_khoa(
+						lambda: xu_ly_tra_lai(ma, ket_qua[0], thay_doi=False, con_trong_phu_luc=True),
+						SO,
+						"Item",
+					)
+				self.assertEqual(thu_tu, [SO, "Item"])
+				self.assertEqual(cac_ma(ma)[-1], "T09")
+
 	def test_ban_ghi_so_cu_khong_luu_duoc_van_tam_ngung(self):
 		"""Bản ghi nhập trước khi có kiểm định dạng: việc chặn mua bán không chờ sửa dữ liệu."""
 		ma = self._du_dieu_kien()

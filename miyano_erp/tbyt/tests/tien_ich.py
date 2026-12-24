@@ -87,7 +87,11 @@ def _dat(**gia_tri):
 
 
 def thu_tu_khoa(ham, *doctype) -> list[str]:
-	"""Chạy `ham`, trả các `doctype` có dòng bị khoá hoặc sửa, theo thứ tự lần đầu."""
+	"""Chạy `ham`, trả các `doctype` có dòng bị khoá hoặc sửa, theo thứ tự lần đầu.
+
+	Chỉ ghi lần khoá đầu của mỗi bảng: không thấy lần khoá sau, cũng không thấy thứ tự các dòng trong
+	cùng một bảng.
+	"""
 	thu_tu = []
 	goc = frappe.db.sql
 

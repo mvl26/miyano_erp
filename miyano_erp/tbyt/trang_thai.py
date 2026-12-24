@@ -35,6 +35,7 @@ from miyano_erp.tbyt.constants import (
 	TT_KHONG_PHAI,
 	TT_TAM_NGUNG,
 )
+from miyano_erp.tbyt.phien import PhienKhacVuaDoi
 from miyano_erp.tbyt.so_luu_hanh import co_so, so_de_so_sanh
 
 # Trạng thái "trước" của mặt hàng vừa tạo, chưa chuyển lần nào.
@@ -58,10 +59,6 @@ NHOM_NHAP_HANG = "tbyt_nhom_nhap_hang"
 
 # Mã chuyển khi số lưu hành của mặt hàng đổi; trạng thái khác là T10.
 MA_KHI_DOI_SO = {TT_CHO_NCC: "T08", TT_TAM_NGUNG: "T13"}
-
-
-class PhienKhacVuaDoi(frappe.ValidationError):
-	"""Phiên khác vừa đổi mặt hàng: MariaDB đã huỷ CẢ giao dịch, kể cả savepoint, nên không được làm tiếp."""
 
 
 class Buoc(NamedTuple):

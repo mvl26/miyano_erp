@@ -6,8 +6,6 @@ Mọi API ở đây gọi `kiem_nguoi_duyet` đầu tiên: `trang_thai.chuyen` k
 """
 
 import json
-from collections.abc import Iterator
-from contextlib import contextmanager
 
 import frappe
 from frappe import _
@@ -39,10 +37,11 @@ from miyano_erp.tbyt.constants import (
 	TT_TAM_NGUNG,
 )
 from miyano_erp.tbyt.doi_chieu import con_hieu_luc_tren_vimda
+from miyano_erp.tbyt.phien import PhienKhacVuaDoi
+from miyano_erp.tbyt.phien import bao_phien_khac_vua_doi as _bao_phien_khac_vua_doi
 from miyano_erp.tbyt.so_luu_hanh import loai_theo_so
 from miyano_erp.tbyt.trang_thai import (
 	NHOM_NHAP_HANG,
-	PhienKhacVuaDoi,
 	chuyen,
 	ghi_phan_loai,
 	huy_ket_luan_dang_cho,
@@ -453,17 +452,3 @@ def _can_ly_do(ly_do: str | None) -> str:
 def _trong_danh_sach(nhan: str, gia_tri: str, danh_sach: tuple[str, ...]) -> None:
 	if gia_tri not in danh_sach:
 		frappe.throw(_("Invalid {0}: {1}").format(nhan, escape_html(cstr(gia_tri))))
-
-
-@contextmanager
-def _bao_phien_khac_vua_doi() -> Iterator[None]:
-	"""Xung đột với phiên khác ở câu lệnh nào cũng thành một thông báo hiểu được, và cả yêu cầu hỏng."""
-	try:
-		yield
-	except frappe.QueryDeadlockError:
-		frappe.throw(
-			_(
-				"The data has just been changed by someone else. Nothing was saved. Please reload and try again."
-			),
-			PhienKhacVuaDoi,
-		)
