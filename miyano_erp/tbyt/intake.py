@@ -123,7 +123,7 @@ def _get_doc_type(document_key: str) -> dict | None:
 	)
 
 
-def _escape_like(value: str) -> str:
+def escape_like(value: str) -> str:
 	"""Thoát `%`, `_` và dấu gạch chéo ngược trước khi nhúng vào một mẫu LIKE.
 
 	Không thoát thì một số hiệu có gạch dưới thật (rất phổ biến, ví dụ
@@ -185,7 +185,7 @@ def find_documents_by_so_hieu(
 		order by rd.modified desc
 		limit 10
 		""",
-		{"pattern": f"%{_escape_like(so_hieu)}%"},
+		{"pattern": f"%{escape_like(so_hieu)}%"},
 		as_dict=True,
 	)
 	if not rows:

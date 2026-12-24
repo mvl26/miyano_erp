@@ -33,7 +33,7 @@ from miyano_erp.tbyt.constants import (
 	TT_TAM_NGUNG,
 )
 from miyano_erp.tbyt.ho_so_ncc import cbmb_dat, co_cam_ket
-from miyano_erp.tbyt.intake import _escape_like
+from miyano_erp.tbyt.intake import escape_like
 
 CO_THEO_DON = {"Purchase Order": "mua", "Sales Order": "ban"}
 CAC_DON = (*CO_THEO_DON, "Quotation")
@@ -330,17 +330,21 @@ def kiem_soat_dang_bat() -> bool:
 
 
 @frappe.whitelist()
-def thong_tin_dong(doctype: str, mat_hang: str | list, supplier: str | None = None) -> dict:
+def thong_tin_dong(
+	doctype: str, mat_hang: str | list, supplier: str | None = None, don: str | None = None
+) -> dict:
 	"""`{mã: trạng thái, màu, ngày tra, link kết quả, câu cảnh báo}` để vẽ lên dòng đơn.
 
 	Không có mặt hàng Không phải TBYT mà không có cảnh báo. Mọi giá trị là chữ thường, nơi hiển thị
 	tự escape. Đọc gộp cho cả đơn, không gọi VIMDA. Người gọi không đọc được `supplier` thì không có
-	cảnh báo về NCC trên form; nhật ký lúc lưu đơn vẫn ghi đủ.
+	cảnh báo về NCC trên form; nhật ký lúc lưu đơn vẫn ghi đủ. Mã người gọi không được xem thì bỏ qua,
+	trừ mã đã lưu trên `don` (tên đơn) mà người đó đọc được.
 	"""
 	_kiem_quyen_don(doctype)
 	if not dang_kiem_soat():
 		return {}
-	items = _doc_mat_hang({cstr(ma) for ma in frappe.parse_json(mat_hang) or [] if ma})
+	cac_ma = {cstr(ma) for ma in frappe.parse_json(mat_hang) or [] if ma}
+	items = _doc_mat_hang(_ma_tren_don(doctype, don, cac_ma) | set(_ma_duoc_xem(cac_ma)))
 	ket_qua = _ket_qua_tra_moi_nhat(items)
 	ncc = _ncc_duoc_xem(supplier) if doctype == "Purchase Order" else None
 	xem_duoc_ket_qua = frappe.has_permission("TBYT VIMDA Check", "read")
@@ -374,12 +378,10 @@ def ly_do_khong_chon(doctype: str, txt: str) -> list[str]:
 	co = CO_THEO_DON.get(doctype)
 	if not co or len(txt) < SO_KY_TU_TOI_THIEU or not dang_kiem_soat():
 		return []
-	if not (frappe.has_permission("Item", "select") or frappe.has_permission("Item", "read")):
-		return []
 
 	khai_bao = CAC_CO[co]
 	item = frappe.qb.DocType("Item")
-	mau = f"%{_escape_like(txt)}%"
+	mau = f"%{escape_like(txt)}%"
 	ung_vien = (
 		frappe.qb.from_(item)
 		.select(item.name)
@@ -392,19 +394,36 @@ def ly_do_khong_chon(doctype: str, txt: str) -> list[str]:
 		.limit(SO_UNG_VIEN)
 		.run(pluck=True)
 	)
-	if not ung_vien:
-		return []
-	# `get_list` để áp User Permission trên Item.
-	duoc_xem = frappe.get_list(
-		"Item", {"name": ["in", ung_vien]}, pluck="name", order_by="name", limit=SO_LY_DO_TOI_DA
-	)
-	return [thong_bao(ma, co) for ma in duoc_xem]
+	return [thong_bao(ma, co) for ma in _ma_duoc_xem(ung_vien)[:SO_LY_DO_TOI_DA]]
 
 
 def _kiem_quyen_don(doctype: str) -> None:
 	if doctype not in CAC_DON:
 		frappe.throw(_("Not available for {0}.").format(escape_html(doctype)))
 	frappe.has_permission(doctype, "read", throw=True)
+
+
+def _ma_duoc_xem(cac_ma: Iterable[str]) -> list[str]:
+	"""Các mã có thật mà người gọi được xem, tính cả User Permission trên Item."""
+	if not cac_ma or not (frappe.has_permission("Item", "select") or frappe.has_permission("Item", "read")):
+		return []
+	return frappe.get_list("Item", {"name": ["in", list(cac_ma)]}, pluck="name", order_by="name", limit=0)
+
+
+def _ma_tren_don(doctype: str, don: str | None, cac_ma: set[str]) -> set[str]:
+	"""Những mã trong `cac_ma` đã lưu trên đơn `don`; đơn không có hoặc không đọc được thì rỗng."""
+	don = cstr(don)
+	if not don or not cac_ma or not frappe.db.exists(doctype, don):
+		return set()
+	if not frappe.has_permission(doctype, "read", don):
+		return set()
+	return set(
+		frappe.get_all(
+			f"{doctype} Item",
+			{"parent": don, "parenttype": doctype, "item_code": ["in", list(cac_ma)]},
+			pluck="item_code",
+		)
+	)
 
 
 def _ncc_duoc_xem(supplier: str | None) -> str | None:

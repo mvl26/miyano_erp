@@ -1,32 +1,34 @@
 // Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 //
 // Kiểm soát TBYT chỉ chặn chọn hàng trên PO, SO (FR-15 điểm 5, 6). Ở báo giá, phiếu nhập, phiếu giao
-// và hóa đơn, ô mã hàng phải tìm được cả mặt hàng bị kiểm soát tắt cờ mua, bán: lọc theo giá trị
-// người dùng đã khai thay cho cờ của ERPNext. Các điều kiện lọc khác giữ nguyên.
+// và hóa đơn, ô mã hàng phải tìm được cả mặt hàng bị kiểm soát tắt cờ mua, bán: thay query của ERPNext
+// bằng `tim_mat_hang`, bộ lọc gửi đi giữ nguyên.
 
-const TBYT_CO_DA_KHAI = {
-	is_purchase_item: "tbyt_dung_de_mua",
-	is_sales_item: "tbyt_dung_de_ban",
-};
+const TBYT_QUERY_GOC = "erpnext.controllers.queries.item_query";
+const TBYT_QUERY_TIM = "miyano_erp.tbyt.tim_mat_hang.tim_mat_hang";
 
-[
-	"Quotation",
-	"Supplier Quotation",
-	"Purchase Receipt",
-	"Purchase Invoice",
-	"Delivery Note",
-	"Sales Invoice",
-].forEach((doctype) => {
-	frappe.ui.form.on(doctype, {
-		refresh(frm) {
-			tbyt_boc_bo_loc_mat_hang(frm);
-			if (frm.doc.docstatus !== 0) return;
-			frappe
-				.xcall("miyano_erp.tbyt.don_hang.kiem_soat_dang_bat")
-				.then((dang_bat) => (frm.tbyt_dang_kiem_soat = dang_bat));
-		},
+// Frappe chạy lại file này với từng DocType và mỗi lần nạp lại meta: chỉ đăng ký một lần.
+if (!frappe.ui.form.tbyt_da_dang_ky_loc_mat_hang) {
+	frappe.ui.form.tbyt_da_dang_ky_loc_mat_hang = true;
+	[
+		"Quotation",
+		"Supplier Quotation",
+		"Purchase Receipt",
+		"Purchase Invoice",
+		"Delivery Note",
+		"Sales Invoice",
+	].forEach((doctype) => {
+		frappe.ui.form.on(doctype, {
+			refresh(frm) {
+				tbyt_boc_bo_loc_mat_hang(frm);
+				if (frm.doc.docstatus !== 0) return;
+				frappe
+					.xcall("miyano_erp.tbyt.don_hang.kiem_soat_dang_bat")
+					.then((dang_bat) => (frm.tbyt_dang_kiem_soat = dang_bat));
+			},
+		});
 	});
-});
+}
 
 // ERPNext và phần đồ dùng văn phòng đặt lại `get_query` nhiều lần, có lần sau hơn một giây. Bọc ngay
 // tại thuộc tính nên bộ lọc nào đang đặt cũng được đổi, không phụ thuộc thứ tự chạy.
@@ -38,8 +40,7 @@ function tbyt_boc_bo_loc_mat_hang(frm) {
 	o.tbyt_da_boc = true;
 
 	let goc = o.get_query;
-	const doi = (truy_van) =>
-		frm.tbyt_dang_kiem_soat ? tbyt_loc_theo_da_khai(truy_van) : truy_van;
+	const doi = (truy_van) => (frm.tbyt_dang_kiem_soat ? tbyt_doi_query(truy_van) : truy_van);
 	Object.defineProperty(o, "get_query", {
 		configurable: true,
 		enumerable: true, // form của dòng chép thuộc tính bằng $.extend
@@ -57,11 +58,7 @@ function tbyt_boc_bo_loc_mat_hang(frm) {
 	});
 }
 
-function tbyt_loc_theo_da_khai(truy_van) {
-	if (!truy_van || !$.isPlainObject(truy_van.filters)) return truy_van;
-	const filters = {};
-	Object.entries(truy_van.filters).forEach(([truong, gia_tri]) => {
-		filters[TBYT_CO_DA_KHAI[truong] || truong] = gia_tri;
-	});
-	return { ...truy_van, filters };
+function tbyt_doi_query(truy_van) {
+	if (!truy_van || truy_van.query !== TBYT_QUERY_GOC) return truy_van;
+	return { ...truy_van, query: TBYT_QUERY_TIM };
 }

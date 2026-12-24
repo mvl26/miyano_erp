@@ -7,30 +7,34 @@
 const TBYT_CHO_GOI_Y = 600; // ms chờ sau phím cuối
 const TBYT_SO_LAN_CHO = 10; // số lần chờ thêm khi ô tìm chưa trả lời
 
-["Purchase Order", "Sales Order", "Quotation"].forEach((doctype) => {
-	frappe.ui.form.on(doctype, {
-		refresh(frm) {
-			tbyt_gan_su_kien(frm);
-			// Hỏi lại mọi mặt hàng: trạng thái có thể vừa đổi.
+// Frappe chạy lại file này với từng DocType và mỗi lần nạp lại meta: chỉ đăng ký một lần.
+if (!frappe.ui.form.tbyt_da_dang_ky_don_hang) {
+	frappe.ui.form.tbyt_da_dang_ky_don_hang = true;
+	["Purchase Order", "Sales Order", "Quotation"].forEach((doctype) => {
+		frappe.ui.form.on(doctype, {
+			refresh(frm) {
+				tbyt_gan_su_kien(frm);
+				// Hỏi lại mọi mặt hàng: trạng thái có thể vừa đổi.
+				frm.tbyt_mat_hang = {};
+				tbyt_nap_thong_tin(frm);
+			},
+		});
+		frappe.ui.form.on(`${doctype} Item`, {
+			item_code(frm) {
+				tbyt_ve_moi_dong(frm);
+				tbyt_nap_thong_tin(frm);
+			},
+		});
+	});
+
+	// Cảnh báo về hồ sơ NCC phụ thuộc NCC trên đơn: đổi NCC thì hỏi lại mọi dòng.
+	frappe.ui.form.on("Purchase Order", {
+		supplier(frm) {
 			frm.tbyt_mat_hang = {};
 			tbyt_nap_thong_tin(frm);
 		},
 	});
-	frappe.ui.form.on(`${doctype} Item`, {
-		item_code(frm) {
-			tbyt_ve_moi_dong(frm);
-			tbyt_nap_thong_tin(frm);
-		},
-	});
-});
-
-// Cảnh báo về hồ sơ NCC phụ thuộc NCC trên đơn: đổi NCC thì hỏi lại mọi dòng.
-frappe.ui.form.on("Purchase Order", {
-	supplier(frm) {
-		frm.tbyt_mat_hang = {};
-		tbyt_nap_thong_tin(frm);
-	},
-});
+}
 
 function tbyt_gan_su_kien(frm) {
 	$(frm.wrapper)
@@ -57,12 +61,14 @@ function tbyt_nap_thong_tin(frm) {
 			doctype: frm.doctype,
 			mat_hang: can_hoi,
 			supplier: frm.doctype === "Purchase Order" ? frm.doc.supplier : undefined,
+			don: frm.is_new() ? undefined : frm.doc.name,
 		})
 		.then((thong_tin) => {
 			if (frm.tbyt_mat_hang !== da_hoi) return; // form đã refresh, có lượt hỏi mới hơn
 			Object.assign(da_hoi, thong_tin);
 			tbyt_ve_moi_dong(frm);
-		});
+		})
+		.catch(() => can_hoi.forEach((ma) => delete da_hoi[ma])); // Frappe đã báo lỗi; lần sau hỏi lại
 }
 
 function tbyt_ve_moi_dong(frm) {

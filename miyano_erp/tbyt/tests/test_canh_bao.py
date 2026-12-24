@@ -298,6 +298,51 @@ class TestCanhBao(FrappeTestCase):
 		frappe.set_user(mua)
 		self.assertEqual(don_hang.ly_do_khong_chon(PO, tat), [])
 
+	def test_thong_tin_dong_theo_quyen_item(self):
+		"""Chỉ trả mã người gọi được xem, và mã đã nằm trên đơn mà người đó đọc được."""
+		tren_don, ngoai = self._mat_hang("D"), self._mat_hang("N")
+		don = self._don(PO, tren_don).insert()
+		mua = tao_nguoi(f"tbyt-mua-{self.suffix}@example.com", "Purchase User")
+		khac = tao_nguoi(f"tbyt-ban-{self.suffix}@example.com", "Sales User")
+		for nguoi in (mua, khac):
+			frappe.get_doc(
+				{
+					"doctype": "User Permission",
+					"user": nguoi,
+					"allow": "Item",
+					"for_value": self.hang,
+					"apply_to_all_doctypes": 0,
+					"applicable_for": "Item",
+				}
+			).insert(ignore_permissions=True)
+		hoi = [self.hang, tren_don, ngoai]
+
+		frappe.set_user(mua)
+		self.assertEqual(set(don_hang.thong_tin_dong(PO, hoi)), {self.hang})
+		self.assertEqual(set(don_hang.thong_tin_dong(PO, hoi, don=don.name)), {self.hang, tren_don})
+		self.assertEqual(set(don_hang.thong_tin_dong(PO, hoi, don="không có")), {self.hang})
+
+		# Đơn không đọc được, hoặc đơn thuộc DocType khác, thì không mở thêm mã nào.
+		frappe.set_user("Administrator")
+		frappe.get_doc(
+			{
+				"doctype": "User Permission",
+				"user": mua,
+				"allow": "Supplier",
+				"for_value": self._doi_tac_khac(),
+			}
+		).insert(ignore_permissions=True)
+		frappe.set_user(mua)
+		self.assertFalse(frappe.has_permission(PO, "read", don.name))
+		self.assertEqual(set(don_hang.thong_tin_dong(PO, hoi, don=don.name)), {self.hang})
+		frappe.set_user(khac)
+		self.assertEqual(set(don_hang.thong_tin_dong(SO, hoi, don=don.name)), {self.hang})
+
+	def _doi_tac_khac(self):
+		doc = frappe.copy_doc(frappe.get_doc("Supplier", self.ncc))
+		doc.supplier_name += " khác"
+		return doc.insert(ignore_permissions=True).name
+
 	def test_chua_kich_hoat(self):
 		tat = self._mat_hang("TAT", constants.TT_CHO_NCC, tbyt_can_duyet_lai=1)
 		self.assertIs(don_hang.kiem_soat_dang_bat(), True)
