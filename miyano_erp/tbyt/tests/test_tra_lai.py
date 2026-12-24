@@ -55,7 +55,8 @@ KHONG_LAM = {
 	"chuyen": [],
 	"so_loi": [],
 	"mat_hang_loi": [],
-	"cbmb_het_hieu_luc": [],
+	"cbmb_moi_het": [],
+	"cbmb_van_het": [],
 	"ncc_loi": [],
 }
 LOAI_IVD = "Số IVD cấp từ 2020"

@@ -289,10 +289,11 @@ def chay_tra_lai(ngay=None) -> dict:
 	Sau các số lưu hành là số CBMB của NCC đến hạn (FR-17), trong cùng phiên.
 
 	Trả `so_da_tra`: các số đã tra; `chuyen`: các `(mặt hàng, mã chuyển)` T09, T11, T12; `so_loi`,
-	`mat_hang_loi` như `tra_lan_luot`; `cbmb_het_hieu_luc`: các NCC vừa tra mà số CBMB không còn hiệu
-	lực; `ncc_loi`: các NCC tra lỗi. Có commit: chỉ gọi từ tác vụ nền hoặc console.
+	`mat_hang_loi` như `tra_lan_luot`; `cbmb_moi_het`: các NCC có số CBMB vừa chuyển sang không
+	còn hiệu lực; `cbmb_van_het`: các NCC lần trước đã vậy, nay vẫn vậy; `ncc_loi`: các NCC tra lỗi.
+	Có commit: chỉ gọi từ tác vụ nền hoặc console.
 	"""
-	chuyen, cbmb_het = [], []
+	chuyen, moi_het, van_het = [], [], []
 
 	def tra(phien: PhienVimda, so: str, ban_ghi_so: str) -> list[str]:
 		try:
@@ -304,34 +305,50 @@ def chay_tra_lai(ngay=None) -> dict:
 		return hong
 
 	def tra_ncc(phien: PhienVimda, ncc: str, _du_lieu) -> None:
+		truoc = frappe.db.get_value("Supplier", ncc, "tbyt_cbmb_trang_thai")
 		try:
 			trang_thai = ho_so_ncc.tra_cbmb(phien, ncc)
 		except Exception:
 			_nho_loi(_ten_loi_ncc(ncc))
 			raise
 		if trang_thai == ho_so_ncc.CBMB_HET_HIEU_LUC:
-			cbmb_het.append(ncc)
+			(van_het if truoc == trang_thai else moi_het).append(ncc)
 
-	cac_so, cac_ncc = {}, {}
+	ket_qua, ket_qua_ncc = _ket_qua_trong(), _ket_qua_trong()
 	if _trong_dem():
 		cac_so = _cac_so_den_han(getdate(ngay))
-		# NCC lỗi gần đây xếp cuối, cùng lý do như ở `_cac_so_den_han`
-		den_han = ho_so_ncc.den_han(getdate(ngay))
-		cac_ncc = dict.fromkeys(sorted(den_han, key=lambda ncc: _loi_gan_day(_ten_loi_ncc(ncc))))
-	ket_qua, ket_qua_ncc = _ket_qua_trong(), _ket_qua_trong()
-	if cac_so or cac_ncc:
 		with suppress(DangTraVimda), PhienVimda() as phien:
 			ket_qua = tra_lan_luot(cac_so, tra, con_chay=_trong_dem, phien=phien)
 			# Đếm lỗi liên tiếp lại từ đầu: vài số lưu hành hỏng mãi không được chặn phần NCC
-			ket_qua_ncc = tra_lan_luot(cac_ncc, tra_ncc, con_chay=_trong_dem, phien=phien)
+			ket_qua_ncc = tra_lan_luot(
+				_cac_ncc_den_han(getdate(ngay)), tra_ncc, con_chay=_trong_dem, phien=phien
+			)
 	return {
 		"so_da_tra": ket_qua["da_tra"],
 		"chuyen": chuyen,
 		"so_loi": ket_qua["so_loi"],
 		"mat_hang_loi": ket_qua["mat_hang_loi"],
-		"cbmb_het_hieu_luc": cbmb_het,
+		"cbmb_moi_het": moi_het,
+		"cbmb_van_het": van_het,
 		"ncc_loi": ket_qua_ncc["so_loi"],
 	}
+
+
+def _cac_ncc_den_han(ngay: date) -> dict[str, None]:
+	"""NCC đến hạn tra số CBMB, NCC lỗi gần đây xếp cuối như ở `_cac_so_den_han`.
+
+	Lỗi ở đây chỉ mất phần NCC: các số lưu hành đã tra xong, kết quả còn phải trả về.
+	"""
+	try:
+		den_han = ho_so_ncc.den_han(ngay)
+	except JobTimeoutException:
+		raise
+	except Exception:
+		frappe.db.rollback()
+		_ghi_loi("TBYT: không tìm được NCC đến hạn tra số CBMB")
+		frappe.db.commit()
+		return {}
+	return dict.fromkeys(sorted(den_han, key=lambda ncc: _loi_gan_day(_ten_loi_ncc(ncc))))
 
 
 def _ten_loi_ncc(ncc: str) -> str:

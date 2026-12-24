@@ -8,7 +8,7 @@ from dataclasses import replace
 import frappe
 from frappe import _
 
-from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, so_de_so_sanh
+from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_cbmb, chuan_hoa_so, la_so_cbmb, so_de_so_sanh
 from miyano_erp.tbyt.vimda import doc_trang
 from miyano_erp.tbyt.vimda.doc_trang import DA_THU_HOI, DongHoSo, HoSo
 from miyano_erp.tbyt.vimda.ket_noi import CONG, LoiVimda
@@ -21,7 +21,7 @@ MOI_TRANG = 75  # mức lớn nhất cổng cho chọn
 TOI_DA_TRANG = 10
 # Số trọn vẹn với hậu tố đã biết. Ô tìm khớp một phần chuỗi và trang Thu hồi không có cột số,
 # nên chỉ số dạng này mới đủ riêng để kết luận thu hồi từ việc tra bằng số; số khác chỉ để nghi.
-SO_TRON_VEN = re.compile(r"\d{9}/PC(B[AB]|BMB)-(HN|HCM|BYT)|\d{7}ĐKLH/(BYT-HTTB|BYT-TB-CT|HTTB-ĐKKD)")
+SO_TRON_VEN = re.compile(r"\d{9}/PCB[AB]-(HN|HCM|BYT)|\d{7}ĐKLH/(BYT-HTTB|BYT-TB-CT|HTTB-ĐKKD)")
 
 
 def phan_so(so: str) -> str:
@@ -66,13 +66,12 @@ def tra_cbmb(phien, so: str) -> DongHoSo | None:
 	"""Tra số công bố đủ điều kiện mua bán (CBMB) của nhà cung cấp: dòng của số, None khi không thấy.
 
 	Hồ sơ đã thu hồi thì `trang_thai` là "Đã thu hồi", dù trang Kết quả còn dòng hay không. Cổng lỗi
-	thì ném LoiVimda như `tra`.
+	thì ném LoiVimda như `tra`. Chỉ nhận số đúng dạng CBMB: số lưu hành nhập nhầm mà còn hiệu lực
+	không được thành CBMB còn hiệu lực.
 	"""
-	can_tim = so_de_so_sanh(so)
-	if not can_tim:
-		raise ValueError("Số CBMB trống")
-	if not any(ky_tu.isdigit() for ky_tu in can_tim):
-		return None  # ô ghi "Chưa có": cổng khớp một phần chuỗi nên hỏi chỉ ra kết quả lạc
+	if not la_so_cbmb(so):
+		raise ValueError("Không phải số CBMB")
+	can_tim = chuan_hoa_cbmb(so)
 	dung_so = _tim_dong(phien, can_tim, can_tim)
 	if not dung_so:
 		ma_ho_so, _co_dong = _thu_hoi_theo_so(phien, can_tim)
@@ -124,7 +123,7 @@ def _thu_hoi_theo_so(phien, can_tim: str) -> tuple[str | None, bool]:
 	html = _trang_thu_hoi(phien, can_tim)
 	thu_hoi = doc_trang.doc_dong_thu_hoi(html)
 	chac = (
-		SO_TRON_VEN.fullmatch(can_tim)
+		(SO_TRON_VEN.fullmatch(can_tim) or la_so_cbmb(can_tim))
 		and list(thu_hoi.values()) == [True]
 		and not doc_trang.con_trang_sau(html)
 	)

@@ -22771,6 +22771,7 @@ Manual flag expiring within 30 days,Cờ tay hết hạn trong 30 ngày
 Overdue Only,Chỉ quá hạn
 No signed commitment,Chưa cam kết
 CBMB not met,CBMB không đạt
+"CBMB Number {0} does not look like 220001975/PCBMB-HN, so it will not be checked on VIMDA.","Số CBMB {0} không giống dạng 220001975/PCBMB-HN nên sẽ không được tra trên VIMDA."
 Mat Hang Theo Trang Thai TBYT,Mặt hàng theo trạng thái kiểm soát
 Yeu Cau NCC Bo Sung,Yêu cầu NCC bổ sung
 Ho So NCC TBYT,Hồ sơ NCC

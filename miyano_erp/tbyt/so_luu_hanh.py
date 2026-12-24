@@ -25,6 +25,11 @@ KHOANG_TRANG = re.compile(r"[\s\u200b\ufeff]+")
 # Giấy phép nhập khẩu cũ, không còn được dùng (FR-12 điểm 4)
 GIAY_PHEP_CU = re.compile(r"NK/BYT-TB-CT|GPNK")
 
+# Số công bố đủ điều kiện mua bán (CBMB) của nhà cung cấp, sau `chuan_hoa_cbmb`
+SO_CBMB = re.compile(r"\d{9}/PCBMB-[^\W\d_]+")
+# Các gạch nối, gạch dài nhìn giống "-", hay đi kèm khi chép từ Word, PDF
+GACH_NGANG = re.compile("[\u2010-\u2015\u2212]")
+
 # (mẫu dò trên số đã viết hoa, các phân loại ứng với mẫu)
 LOAI_THEO_HAU_TO = (
 	(re.compile(r"/PCBA-"), ("A",)),
@@ -44,6 +49,16 @@ def chuan_hoa_so(so: str | None) -> str:
 def so_de_so_sanh(so: str | None) -> str:
 	"""Hai lần viết cùng một số cho cùng giá trị: bỏ khoảng trắng, không phân biệt hoa thường."""
 	return chuan_hoa_so(so).upper()
+
+
+def chuan_hoa_cbmb(so: str | None) -> str:
+	"""Như `so_de_so_sanh`, và mọi kiểu gạch ngang thành "-"."""
+	return GACH_NGANG.sub("-", so_de_so_sanh(so))
+
+
+def la_so_cbmb(so: str | None) -> bool:
+	"""Đúng dạng số CBMB (`220001975/PCBMB-HN`), hậu tố chữ nào cũng được."""
+	return bool(SO_CBMB.fullmatch(chuan_hoa_cbmb(so)))
 
 
 def kiem_dinh_dang(so: str) -> None:

@@ -29708,6 +29708,7 @@ Manual flag expiring within 30 days,手動フラグが30日以内に期限切れ
 Overdue Only,期限超過のみ
 No signed commitment,誓約書なし
 CBMB not met,CBMB要件未充足
+"CBMB Number {0} does not look like 220001975/PCBMB-HN, so it will not be checked on VIMDA.",CBMB番号{0}は「220001975/PCBMB-HN」の形式ではないため、VIMDAでは照会されません。
 Mat Hang Theo Trang Thai TBYT,管理状態別の品目
 Yeu Cau NCC Bo Sung,仕入先への補足依頼
 Ho So NCC TBYT,仕入先の書類

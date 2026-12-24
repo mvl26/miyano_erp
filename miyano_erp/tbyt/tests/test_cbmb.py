@@ -22,12 +22,23 @@ from miyano_erp.tbyt.vimda.ket_noi import DangTraVimda, LoiVimda
 CBMB, MA_HO_SO = "220001975/PCBMB-HN", "000.00.19.H26-220629-0039"
 BOM = t20.BOM
 CON = "Còn hiệu lực"
+SAI_DANG = (
+	" ",
+	"Chưa có",
+	"220001975",
+	"20001975/PCBMB-HN",
+	"220001975/PCBMB",
+	"220001975/PCBMB-1",
+	"260002566/PCBB-HCM",
+	"2602598ĐKLH/HTTB-ĐKKD",
+)
 KHONG_LAM = {
 	"so_da_tra": [],
 	"chuyen": [],
 	"so_loi": [],
 	"mat_hang_loi": [],
-	"cbmb_het_hieu_luc": [],
+	"cbmb_moi_het": [],
+	"cbmb_van_het": [],
 	"ncc_loi": [],
 }
 
@@ -44,12 +55,17 @@ class TestTraSoCBMB(FrappeTestCase):
 		self.assertEqual(phien.goi, [("danh_sach", CBMB), ("thu_hoi", MA_HO_SO)])
 
 	def test_cach_viet_so(self):
-		for so in (" 220001975/pcbmb-hn ", "220001975 / PCBMB-HN"):
+		for so in (
+			" 220001975/pcbmb-hn ",
+			"220001975 / PCBMB-HN",
+			"220001975/PCBMB\u2013HN",
+			"220001975/PCBMB\u2011HN",
+		):
 			with self.subTest(so):
 				self.assertEqual(tra_so.tra_cbmb(PhienGia("cbmb"), so).so, CBMB)
 
 	def test_khop_mot_phan_khong_phai_la_thay(self):
-		for so in ("220001975", "220001975/PCBMB-HCM", "20001975/PCBMB-HN"):
+		for so in ("220001975/PCBMB-HCM", "220001975/PCBMB-H"):
 			with self.subTest(so):
 				self.assertIsNone(tra_so.tra_cbmb(PhienGia("cbmb"), so))
 
@@ -66,11 +82,17 @@ class TestTraSoCBMB(FrappeTestCase):
 		self.assertIsNone(tra_so.tra_cbmb(phien, CBMB))
 		self.assertEqual(phien.loai_da_goi(), ["danh_sach", "thu_hoi"])
 
-	def test_so_rong_va_o_khong_co_chu_so(self):
-		phien = PhienGia()
-		self.assertRaises(ValueError, tra_so.tra_cbmb, phien, " ")
-		self.assertIsNone(tra_so.tra_cbmb(phien, "Chưa có"))
+	def test_sai_dang_thi_khong_hoi_cong(self):
+		phien = PhienGia("cbmb")
+		for so in SAI_DANG:
+			with self.subTest(so):
+				self.assertRaises(ValueError, tra_so.tra_cbmb, phien, so)
 		self.assertEqual(phien.goi, [])
+
+	def test_hau_to_bat_ky(self):
+		for so in ("220001975/PCBMB-ĐN", "220001975/PCBMB-CT"):
+			phien = PhienGia(thu_hoi="thu_hoi.html", so_thu_hoi=so)
+			self.assertEqual(tra_so.tra_cbmb(phien, so).trang_thai, DA_THU_HOI)
 
 
 class TestTraCBMB(NenDoiChieu):
@@ -141,7 +163,7 @@ class TestTraCBMB(NenDoiChieu):
 		):
 			with self.subTest(ten):
 				self._dat_kq()
-				self.assertEqual(self._dem(**{CBMB: gia}), {**KHONG_LAM, "cbmb_het_hieu_luc": [self.ncc]})
+				self.assertEqual(self._dem(**{CBMB: gia}), {**KHONG_LAM, "cbmb_moi_het": [self.ncc]})
 				self.assertEqual(self._kq(), (CBMB_HET_HIEU_LUC, getdate("2026-12-01")))
 				self.assertFalse(ho_so_ncc.cbmb_dat(self.ncc))
 		self.assertEqual((frappe.db.get_value("Item", ma, "*"), cac_ma(ma)), truoc)
@@ -177,16 +199,58 @@ class TestTraCBMB(NenDoiChieu):
 		self._dat_kq()
 		self.assertEqual(ho_so_ncc.den_han("2026-11-30"), [])
 		self.assertEqual(ho_so_ncc.den_han("2026-12-01"), [self.ncc])
-		cu, moi = self._ncc("B", tbyt_so_cbmb="1/PCBMB-HN"), self._ncc("C", tbyt_so_cbmb="2/PCBMB-HN")
-		self._dat_kq(CBMB_HET_HIEU_LUC, "2026-10-01", cu)
+		cu, moi = (
+			self._ncc("B", tbyt_so_cbmb="260000011/PCBMB-HN"),
+			self._ncc("C", tbyt_so_cbmb="260000012/PCBMB-HN"),
+		)
+		self._dat_kq(ngay="2026-10-01", ncc=cu)
 		self._ncc("D", tbyt_so_cbmb=" ")
 		self._ncc("E")
 		self._ncc("F", tbyt_so_cbmb=CBMB, disabled=1)
 		self.assertEqual(ho_so_ncc.den_han("2026-12-01"), [moi, cu, self.ncc])
 
-	def test_sau_cac_so_luu_hanh_cung_mot_phien(self):
+	def test_so_sai_dang_khong_tra(self):
+		for so in SAI_DANG:
+			with self.subTest(so):
+				frappe.db.set_value("Supplier", self.ncc, "tbyt_so_cbmb", so)
+				self.assertEqual((self._dem(), self.phien.da_hoi), (KHONG_LAM, []))
+				self.assertEqual(self._kq(), (None, None))
+
+	def test_het_hieu_luc_thi_tra_lai_dem_sau(self):
+		"""Cổng trả nhầm một lần thì đêm sau tự khỏi; vẫn hết thì không bị coi là mới."""
+		self.assertEqual(self._dem(**{CBMB: PhienGia()})["cbmb_moi_het"], [self.ncc])
+		self.assertEqual(
+			self._dem("2026-12-02", **{CBMB: PhienGia()}), {**KHONG_LAM, "cbmb_van_het": [self.ncc]}
+		)
+		self.assertEqual(self._dem("2026-12-03"), KHONG_LAM)
+		self.assertEqual(self._kq(), (CON, getdate("2026-12-03")))
+		self.assertEqual((self._dem("2026-12-04"), self.phien.da_hoi), (KHONG_LAM, []))
+		self._dat_kq()
+		self.assertEqual(self._dem("2026-12-05", **{CBMB: PhienGia()})["cbmb_moi_het"], [self.ncc])
+
+	def _bom(self):
 		ma = tao_mat_hang(self._so_that(BOM, "AMPALL"), tbyt_model="SP-8800")
 		frappe.db.set_value("Item", ma, "tbyt_trang_thai", TT_DU_DIEU_KIEN)
+		return ma
+
+	def test_phan_ncc_loi_khong_mat_ket_qua_so_luu_hanh(self):
+		ma = self._bom()
+		thu_hoi = {BOM: PhienGia(thu_hoi="thu_hoi.html", so_thu_hoi=BOM), CBMB: LoiVimda("hỏng")}
+		self.assertEqual(
+			self._dem(**thu_hoi),
+			{**KHONG_LAM, "so_da_tra": [BOM], "chuyen": [(ma, "T09")], "ncc_loi": [self.ncc]},
+		)
+
+	def test_tim_ncc_den_han_loi_khong_mat_ket_qua_so_luu_hanh(self):
+		ma = self._bom()
+		thu_hoi = {BOM: PhienGia(thu_hoi="thu_hoi.html", so_thu_hoi=BOM)}
+		with patch.object(ho_so_ncc, "den_han", side_effect=ValueError("hỏng")):
+			kq = self._dem(**thu_hoi)
+		self.assertEqual(kq, {**KHONG_LAM, "so_da_tra": [BOM], "chuyen": [(ma, "T09")]})
+		self.assertTrue(frappe.db.exists("Error Log", {"method": ("like", "%NCC đến hạn%")}))
+
+	def test_sau_cac_so_luu_hanh_cung_mot_phien(self):
+		self._bom()
 		kq = self._dem(**{BOM: PhienGia("c_bom_tiem_dien"), CBMB: PhienGia("cbmb")})
 		self.assertEqual((kq["so_da_tra"], self.phien.da_hoi), ([BOM], [BOM, CBMB]))
 		self.assertEqual(self.phien.so_lan_mo, 1)
@@ -219,6 +283,37 @@ class TestTraCBMB(NenDoiChieu):
 		doc.update(truong)
 		doc.save(ignore_permissions=True)
 
+	def test_ncc_moi_khong_mang_san_ket_qua(self):
+		ma = (
+			frappe.get_doc(
+				{
+					"doctype": "Supplier",
+					"supplier_name": f"_Test TBYT CBMB MOI {self.suffix}",
+					"supplier_group": frappe.db.get_value("Supplier Group", {"is_group": 0}),
+					"tbyt_so_cbmb": CBMB,
+					"tbyt_cbmb_trang_thai": CON,
+					"tbyt_cbmb_ngay_tra": "2026-12-01",
+				}
+			)
+			.insert(ignore_permissions=True)
+			.name
+		)
+		self.assertEqual(self._kq(ma), (None, None))
+		self.assertIn(ma, ho_so_ncc.den_han("2026-12-01"))
+
+	def test_bao_so_sai_dang(self):
+		def bao(so):
+			frappe.clear_messages()
+			self._sua(tbyt_so_cbmb=so)
+			return len(frappe.get_message_log())
+
+		self.assertEqual(bao("230000001/PCBMB\u2013hn"), 0)
+		for so in SAI_DANG[1:]:
+			with self.subTest(so):
+				self.assertEqual((bao(so), bao(so)), (1, 0))  # chỉ báo khi vừa nhập
+				self.assertEqual(frappe.db.get_value("Supplier", self.ncc, "tbyt_so_cbmb"), so)
+		self.assertEqual(bao(""), 0)
+
 	def test_doi_so_xoa_ket_qua_cu(self):
 		cu = (CBMB_HET_HIEU_LUC, getdate("2026-11-01"))
 		self._dat_kq(*cu)
@@ -249,6 +344,10 @@ class TestTraCBMB(NenDoiChieu):
 
 		with patch.object(tra_so, "tra_cbmb", tra):
 			return self._dem(**{CBMB: PhienGia()})
+
+	def test_vo_hieu_giua_chung(self):
+		self.assertEqual(self._dem_xen(disabled=1), KHONG_LAM)
+		self.assertEqual(self._kq(), (None, None))
 
 	def test_doi_so_giua_chung(self):
 		self.assertEqual(self._dem_xen(tbyt_so_cbmb="230000001/PCBMB-HN"), KHONG_LAM)
@@ -285,8 +384,8 @@ class TestTraCBMB(NenDoiChieu):
 		self._hang(self.ncc, nhom[0])
 		frappe.db.set_value("Item", self._hang(self.ncc, nhom[2]), "tbyt_trang_thai", "Không phải TBYT")
 		frappe.db.set_value("Item", self._hang(self.ncc, nhom[3]), "disabled", 1)
-		khong_hang = self._ncc("B", tbyt_so_cbmb="1/PCBMB-HN", tbyt_cbmb_trang_thai=CBMB_HET_HIEU_LUC)
-		con = self._ncc("C", tbyt_so_cbmb="2/PCBMB-HN", tbyt_cbmb_trang_thai=CON)
+		khong_hang = self._ncc("B", tbyt_so_cbmb="260000011/PCBMB-HN", tbyt_cbmb_trang_thai=CBMB_HET_HIEU_LUC)
+		con = self._ncc("C", tbyt_so_cbmb="260000012/PCBMB-HN", tbyt_cbmb_trang_thai=CON)
 		self._dat_kq(CBMB_HET_HIEU_LUC)
 		ds = ho_so_ncc.cbmb_het_hieu_luc([self.ncc, khong_hang, con])
 		self.assertEqual(
