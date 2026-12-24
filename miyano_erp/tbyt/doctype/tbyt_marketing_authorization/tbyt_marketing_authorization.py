@@ -15,13 +15,14 @@ from frappe.utils import cint, escape_html, getdate
 
 from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, LOAI_HINH_BY_CLASS
 from miyano_erp.tbyt.refresh import refresh_for_authorization
-from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, kiem_dinh_dang, loai_theo_so
+from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, kiem_dinh_dang, loai_theo_so, so_de_so_sanh
 from miyano_erp.tbyt.trang_thai import khi_so_luu_hanh_doi
 
 
 class TBYTMarketingAuthorization(Document):
 	def validate(self):
 		self._kiem_tra_so()
+		self._ghi_nguoi_nhap_so()
 		self._derive_loai_hinh()
 		self._validate_dates_required_unless_pending()
 		self._validate_expiry_is_unambiguous()
@@ -51,6 +52,14 @@ class TBYTMarketingAuthorization(Document):
 					escape_html(self.so_luu_hanh), " / ".join(loai)
 				)
 			)
+
+	def _ghi_nguoi_nhap_so(self):
+		"""Người nhập chữ số hiện tại, để không tự duyệt số mình nhập. Giá trị client gửi lên bị bỏ."""
+		truoc = self.get_doc_before_save()
+		if so_de_so_sanh(truoc.so_luu_hanh if truoc else None) == so_de_so_sanh(self.so_luu_hanh):
+			self.nguoi_nhap_so = truoc.get("nguoi_nhap_so") if truoc else None
+		else:
+			self.nguoi_nhap_so = frappe.session.user if self.so_luu_hanh else None
 
 	def _derive_loai_hinh(self):
 		"""`loai_hinh` không phải lựa chọn độc lập — nó suy trực tiếp từ `phan_loai`

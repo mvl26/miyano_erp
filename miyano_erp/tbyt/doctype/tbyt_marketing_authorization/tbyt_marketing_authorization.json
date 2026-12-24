@@ -8,6 +8,7 @@
  "field_order": [
   "naming_series",
   "so_luu_hanh",
+  "nguoi_nhap_so",
   "loai_hinh",
   "phan_loai",
   "column_break_ma_1",
@@ -41,6 +42,15 @@
    "in_list_view": 1,
    "label": "Marketing Authorization Number",
    "unique": 1
+  },
+  {
+   "description": "Set by the system when the number is entered or changed. This person cannot approve check results of this number.",
+   "fieldname": "nguoi_nhap_so",
+   "fieldtype": "Link",
+   "label": "Number Entered By",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
   },
   {
    "description": "Derived from Classification: A/B is a Standards Declaration Number, C/D is a Registration Number. Do not edit manually.",

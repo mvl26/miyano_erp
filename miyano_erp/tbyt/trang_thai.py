@@ -35,7 +35,7 @@ from miyano_erp.tbyt.constants import (
 	TT_KHONG_PHAI,
 	TT_TAM_NGUNG,
 )
-from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, co_so
+from miyano_erp.tbyt.so_luu_hanh import co_so, so_de_so_sanh
 
 # Trạng thái "trước" của mặt hàng vừa tạo, chưa chuyển lần nào.
 MOI = ""
@@ -505,7 +505,7 @@ def khi_so_luu_hanh_doi(doc, method=None) -> None:
 		return
 	if doc.trang_thai != truoc.trang_thai and doc.trang_thai in (AUTH_STATUS_EXPIRED, AUTH_STATUS_REVOKED):
 		tam_ngung_theo_so(doc.name, doc.trang_thai, doc.flags.tbyt_tac_vu)
-	if _so_de_so(truoc) != _so_de_so(doc):
+	if so_de_so_sanh(truoc.so_luu_hanh) != so_de_so_sanh(doc.so_luu_hanh):
 		_doi_so_cua_mat_hang(doc.name, f"{truoc.so_luu_hanh or '-'} → {doc.so_luu_hanh or '-'}")
 
 
@@ -515,37 +515,83 @@ def tam_ngung_theo_so(so: str, trang_thai_so: str, tac_vu: str | None = None) ->
 	Mặt hàng nào không chuyển được theo đường thường vẫn bị chặn mua bán, có Error Log và thông báo;
 	các mặt hàng khác không bị ảnh hưởng. Chạy lại không sao.
 	"""
-	hong = []
+	co_loi = []
 	so_hien_thi = frappe.db.get_value("TBYT Marketing Authorization", so, "so_luu_hanh") or so
 	ly_do = f"{so_hien_thi}: {trang_thai_so}"
+	thu_hoi = trang_thai_so == AUTH_STATUS_REVOKED
 	for item in _khoa_mat_hang_cung_so(so):
-		frappe.db.savepoint("tbyt_tam_ngung")
-		try:
-			_mat_hieu_luc(item, trang_thai_so == AUTH_STATUS_REVOKED, ly_do, tac_vu)
-		except (frappe.QueryDeadlockError, PhienKhacVuaDoi):
-			raise  # cả giao dịch đã mất, người gọi phải làm lại
-		except Exception:
-			frappe.db.rollback(save_point="tbyt_tam_ngung")
-			frappe.log_error(title=f"TBYT: tạm ngưng {item.name} không theo đường thường")
-			_chan_mua_ban(item)
-			hong.append(item.name)
-	if hong:
+		if not lam_rieng(
+			f"TBYT: tạm ngưng {item.name} không theo đường thường",
+			_mat_hieu_luc,
+			item,
+			thu_hoi,
+			ly_do,
+			tac_vu,
+		):
+			_mat_hieu_luc_du_phong(item, thu_hoi, ly_do, tac_vu)
+			co_loi.append(item.name)
+	if co_loi:
 		frappe.msgprint(
-			_(
-				"Buying and selling were blocked for these items, but the change was not fully recorded: {0}. See Error Log."
-			).format(", ".join(escape_html(ten) for ten in hong)),
+			_("Buying and selling were blocked for these items, but with errors: {0}. See Error Log.").format(
+				", ".join(escape_html(ten) for ten in co_loi)
+			),
 			indicator="red",
 		)
 
 
+def lam_rieng(tieu_de_loi: str, ham, *args) -> bool:
+	"""Chạy `ham` trong savepoint riêng; hỏng thì bỏ phần nó đã ghi, ghi Error Log và trả False.
+
+	Xung đột với phiên khác vẫn ném tiếp: cả giao dịch đã mất, người gọi phải làm lại.
+	"""
+	diem = f"tbyt_{frappe.generate_hash(length=8)}"  # lồng nhau được
+	so_thong_bao = len(frappe.local.message_log)
+	frappe.db.savepoint(diem)
+	try:
+		ham(*args)
+	except (frappe.QueryDeadlockError, PhienKhacVuaDoi):
+		raise
+	except Exception:
+		frappe.db.rollback(save_point=diem)
+		# Lỗi đã được xử lý: bỏ hộp thoại mà frappe.throw xếp sẵn.
+		del frappe.local.message_log[so_thong_bao:]
+		frappe.log_error(title=tieu_de_loi)
+		return False
+	frappe.db.release_savepoint(diem)
+	return True
+
+
 def _mat_hieu_luc(item: dict, thu_hoi: bool, ly_do: str, tac_vu: str | None) -> None:
-	# Kết luận đạt đang chờ dựa trên lúc số còn hiệu lực: phải tra lại.
-	huy_ket_luan_dang_cho(item.name, ket_luan=("in", KET_LUAN_DUYET_DUOC))
+	_huy_ket_luan_dat(item.name)
 	da_bo = thu_hoi and _bo_co_tay_dang_bat(item.name, ly_do)
 	if item.tbyt_trang_thai == TT_DU_DIEU_KIEN:
 		chuyen(item.name, "T09", TT_TAM_NGUNG, tu=(TT_DU_DIEU_KIEN,), ly_do=ly_do, tac_vu=tac_vu)
 	elif da_bo:
 		ghi_co(item.name)
+
+
+def _mat_hieu_luc_du_phong(item: dict, thu_hoi: bool, ly_do: str, tac_vu: str | None) -> None:
+	"""Khi `_mat_hieu_luc` hỏng: chặn mua bán bằng cách ghi thẳng, rồi thử riêng từng việc còn lại."""
+	_chan_mua_ban(item)
+	if item.tbyt_trang_thai == TT_DU_DIEU_KIEN:
+		lam_rieng(
+			f"TBYT: không ghi được lịch sử T09 của {item.name}",
+			_ghi_lich_su,
+			item.name,
+			TT_DU_DIEU_KIEN,
+			TT_TAM_NGUNG,
+			"T09",
+			ly_do,
+			tac_vu,
+		)
+	if thu_hoi:
+		lam_rieng(f"TBYT: không bỏ được cờ tay của {item.name}", _bo_co_tay_dang_bat, item.name, ly_do)
+	lam_rieng(f"TBYT: không huỷ được kết luận đang chờ của {item.name}", _huy_ket_luan_dat, item.name)
+
+
+def _huy_ket_luan_dat(item_code: str) -> None:
+	"""Kết luận đạt đang chờ dựa trên lúc số còn hiệu lực: phải tra lại."""
+	huy_ket_luan_dang_cho(item_code, ket_luan=("in", KET_LUAN_DUYET_DUOC))
 
 
 def _bo_co_tay_dang_bat(item_code: str, ly_do: str) -> bool:
@@ -580,7 +626,7 @@ def _bo_co_tay_dang_bat(item_code: str, ly_do: str) -> bool:
 
 
 def _chan_mua_ban(item: dict) -> None:
-	"""Đường dự phòng của T09: ghi thẳng, không lịch sử. Job đêm tính lại cờ theo trạng thái và cờ tay."""
+	"""Ghi thẳng Tạm ngưng và cờ 0. Job đêm tính lại cờ theo trạng thái và cờ tay."""
 	gia_tri = dict.fromkeys(TRUONG_CO, 0) if dang_kiem_soat() else {}
 	if item.tbyt_trang_thai == TT_DU_DIEU_KIEN:
 		gia_tri.update({"tbyt_trang_thai": TT_TAM_NGUNG, **_truong_theo_trang_thai(TT_TAM_NGUNG)})
@@ -619,8 +665,3 @@ def _khoa_mat_hang_cung_so(so: str) -> list[frappe._dict]:
 			),
 			PhienKhacVuaDoi,
 		)
-
-
-def _so_de_so(doc) -> str:
-	"""Số đã chuẩn hoá: bản ghi cũ còn khoảng trắng, lưu lại không bị coi là đổi số."""
-	return chuan_hoa_so(doc.so_luu_hanh).upper()

@@ -95,7 +95,8 @@ def quyet_dinh(ket_qua):
 
 
 def ket_qua_dat(ma, ket_luan=KL_KHOP, **truong):
-	return ghi_ket_qua_tra(ma, ket_luan, **{"trang_thai_vimda": AUTH_STATUS_VALID, **truong})
+	mac_dinh = {"trang_thai_vimda": AUTH_STATUS_VALID, "so_luu_hanh": item(ma, "so_luu_hanh")}
+	return ghi_ket_qua_tra(ma, ket_luan, **{**mac_dinh, **truong})
 
 
 def bat_co_tay(ma, hanh_dong="Bật", co_nao="bán", han=None):
@@ -166,16 +167,104 @@ class TestGhiKetQua(NenDoiChieu):
 
 	def test_khong_tim_thay_tu_dong(self):
 		ma = tao_mat_hang(self.so)
-		ket_qua = ghi_ket_qua_tra(ma, KL_KHONG_THAY)
+		ket_qua = ghi_ket_qua_tra(ma, KL_KHONG_THAY, so_luu_hanh=self.so)
 		self.assertEqual((item(ma), cac_ma(ma)[-1], quyet_dinh(ket_qua)), (TT_CHO_NCC, "T07", QD_TU_DONG))
 
 	def test_chi_mat_hang_cho_tra_can_nguoi_duyet(self):
 		ma = self._du_dieu_kien()
-		ket_qua = ghi_ket_qua_tra(ma, KL_KHONG_THAY)
+		ket_qua = ghi_ket_qua_tra(ma, KL_KHONG_THAY, so_luu_hanh=self.so)
 		self.assertEqual((item(ma), quyet_dinh(ket_qua)), (TT_DU_DIEU_KIEN, QD_TU_DONG))
+
+	def test_ket_qua_cua_so_khac_bi_tu_choi(self):
+		"""Mặt hàng đổi số trong lúc đang tra: kết quả của số cũ không được ghi."""
+		ma, chua_co_so = tao_mat_hang(self.so), tao_mat_hang()
+		cu = ket_qua_dat(ma)
+		for ten, so in ((ma, self._tao_so("2")), (ma, None), (chua_co_so, None)):
+			with self.subTest(ten=ten, so=so):
+				self.assertRaises(frappe.ValidationError, ghi_ket_qua_tra, ten, KL_KHONG_THAY, so_luu_hanh=so)
+		self.assertRaises(TypeError, ghi_ket_qua_tra, ma, KL_KHOP)
+		self.assertEqual((item(ma), quyet_dinh(cu) or ""), (TT_CHO_TRA, ""))
 
 
 class TestDuyetDoiChieu(NenDoiChieu):
+	def test_so_da_qua_han(self):
+		"""FR-12 điểm 3: đến ngày hết hạn là phải ngưng, nên không được duyệt."""
+		for so_ngay, duoc in ((-1, False), (0, False), (1, True)):
+			with self.subTest(so_ngay=so_ngay):
+				so = self._tao_so(f"HAN{so_ngay}", khong_thoi_han=0, ngay_het_han=add_days(today(), so_ngay))
+				ma = tao_mat_hang(so)
+				ket_qua = ket_qua_dat(ma)
+				if duoc:
+					self._duyet(ket_qua)
+					self.assertEqual(item(ma), TT_DU_DIEU_KIEN)
+				else:
+					with self.assertRaisesRegex(frappe.ValidationError, "Expiry Date"):
+						self._duyet(ket_qua)
+					self.assertEqual((item(ma), quyet_dinh(ket_qua) or ""), (TT_CHO_TRA, ""))
+
+	def test_nguoi_dien_so_khong_tu_duyet(self):
+		"""TC-26: A tạo bản ghi chưa có số, B điền số thì B cũng không được duyệt."""
+		khac = tao_nguoi("tbyt-duyet-dc-2@example.com", "Item Manager")
+		dat_nguoi_duyet(NGUOI_DUYET, khac)
+		so = frappe.get_doc(
+			{
+				"doctype": SO,
+				"phan_loai": "C",
+				"chu_so_huu": make_manufacturer(),
+				"trang_thai": AUTH_STATUS_PENDING,
+				"nguoi_nhap_so": khac,
+			}
+		).insert()
+		self.assertFalse(so.nguoi_nhap_so)
+		with self.set_user(NGUOI_DUYET):
+			doc = frappe.get_doc(SO, so.name)
+			doc.update({"so_luu_hanh": f"_TEST-DC-{self.suffix}-8", "nguoi_nhap_so": khac})
+			doc.save()
+		self.assertEqual(frappe.db.get_value(SO, so.name, "nguoi_nhap_so"), NGUOI_DUYET)
+
+		ma = tao_mat_hang(so.name)
+		ket_qua = ket_qua_dat(ma, ngay_cap="2026-01-01")
+		self.assertRaises(frappe.PermissionError, self._duyet, ket_qua)
+		self.assertRaises(frappe.PermissionError, self._duyet, ket_qua, 0, ly_do="x")
+		with self.set_user(khac):
+			duyet_doi_chieu(ket_qua, 1)
+		self.assertEqual(item(ma), TT_DU_DIEU_KIEN)
+		# Đồng ý lưu bản ghi số nhưng không đổi chữ số.
+		self.assertEqual(frappe.db.get_value(SO, so.name, "nguoi_nhap_so"), NGUOI_DUYET)
+
+	def test_nguoi_nhap_so_chi_doi_khi_chu_so_doi(self):
+		self.assertEqual(frappe.db.get_value(SO, self.so, "nguoi_nhap_so"), "Administrator")
+		so = frappe.db.get_value(SO, self.so, "so_luu_hanh")
+		with self.set_user(NGUOI_DUYET):
+			self._doi_so(so_luu_hanh=f" {so.lower()} ", nguoi_nhap_so=NGUOI_DUYET)
+			self.assertEqual(frappe.db.get_value(SO, self.so, "nguoi_nhap_so"), "Administrator")
+			self._doi_so(so_luu_hanh=f"{so}-9")
+			self.assertEqual(frappe.db.get_value(SO, self.so, "nguoi_nhap_so"), NGUOI_DUYET)
+		self.assertFalse(frappe.copy_doc(frappe.get_doc(SO, self.so), ignore_no_copy=False).nguoi_nhap_so)
+
+	def test_ban_ghi_cu_khong_biet_nguoi_nhap_so(self):
+		frappe.db.set_value(SO, self.so, "nguoi_nhap_so", None)
+		ma = tao_mat_hang(self.so)
+		self._duyet(ket_qua_dat(ma))
+		self.assertEqual(item(ma), TT_DU_DIEU_KIEN)
+		self.assertFalse(frappe.db.get_value(SO, self.so, "nguoi_nhap_so"))
+
+	def test_chu_con_hieu_luc_viet_khac(self):
+		ma = tao_mat_hang(self.so)
+		self._duyet(ket_qua_dat(ma, trang_thai_vimda=" CÒN  hiệu lực\n"))
+		self.assertEqual(item(ma), TT_DU_DIEU_KIEN)
+		ket_qua = ket_qua_dat(ma, trang_thai_vimda="còn hiệu lực ")
+		self.assertIsNone(xu_ly_tra_lai(ma, ket_qua, thay_doi=False, con_trong_phu_luc=True))
+
+	def test_loi_o_buoc_nao_cung_chua_ghi_quyet_dinh(self):
+		"""Không dựa vào rollback của request: gọi trong cùng giao dịch vẫn không được ghi dở."""
+		so = self._tao_so("LOI")
+		ma = tao_mat_hang(so)
+		ket_qua = ket_qua_dat(ma)
+		frappe.db.set_value(SO, so, "ngay_cap", None)
+		self.assertRaises(frappe.ValidationError, self._duyet, ket_qua)
+		self.assertFalse(quyet_dinh(ket_qua))
+
 	def test_dong_y_khop(self):
 		"""TC-24."""
 		so = frappe.get_doc(
@@ -318,7 +407,9 @@ class TestDuyetDoiChieu(NenDoiChieu):
 		self.assertEqual(item(giu, "tbyt_hang_hoa_thong_thuong"), 1)
 
 		loai_a = tao_mat_hang(self._tao_so("A", phan_loai="A"))
-		self.assertRaises(frappe.ValidationError, self._duyet, ket_qua_dat(loai_a), hang_hoa_thong_thuong=1)
+		ket_qua = ket_qua_dat(loai_a)
+		self.assertRaises(frappe.ValidationError, self._duyet, ket_qua, hang_hoa_thong_thuong=1)
+		self.assertFalse(quyet_dinh(ket_qua))
 
 	def test_loai_vimda_trai_voi_so(self):
 		so = make_authorization(so_luu_hanh=f"26{self.suffix}/PCBA-HN", phan_loai="A").name
@@ -365,7 +456,9 @@ class TestTraLai(NenDoiChieu):
 		"""Bản ghi nhập trước khi có kiểm định dạng: việc chặn mua bán không chờ sửa dữ liệu."""
 		ma = self._du_dieu_kien()
 		frappe.db.set_value(SO, self.so, "so_luu_hanh", f"{self.suffix}DKLH/BYT-HTTB")
+		frappe.clear_messages()
 		self.assertEqual(self._tra_lai(ma, bi_thu_hoi=1), "T09")
+		self.assertFalse(frappe.get_message_log(), "Lỗi đã xử lý xong thì không hiện hộp thoại")
 		self.assertEqual((item(ma), co(ma)), (TT_TAM_NGUNG, (0, 0)))
 		self.assertEqual(frappe.db.get_value(SO, self.so, "trang_thai"), AUTH_STATUS_REVOKED)
 
@@ -455,7 +548,7 @@ class TestSoLuuHanhDoi(NenDoiChieu):
 
 		def ghi(item_code, *args):
 			if item_code == hong:
-				raise frappe.ValidationError("hỏng")
+				frappe.throw("hỏng")
 			goc(item_code, *args)
 
 		frappe.clear_messages()
@@ -464,8 +557,31 @@ class TestSoLuuHanhDoi(NenDoiChieu):
 		for ma in cac_ma_hang:
 			self.assertEqual((item(ma), co(ma)), (TT_TAM_NGUNG, (0, 0)))
 			self.assertFalse(duoc_phep(ma, "ban"))
+		# Việc nào ghi được thì vẫn ghi: chỉ dòng lịch sử hỏng.
+		self.assertEqual(co_tay(hong)[-1].hanh_dong, "Bỏ")
+		self.assertNotIn("T09", cac_ma(hong))
+		self.assertFalse(any("hỏng" in str(m) for m in frappe.get_message_log()))
 		self.assertTrue(any(hong in str(m) for m in frappe.get_message_log()))
 		self.assertTrue(frappe.db.exists("Error Log", {"method": ("like", f"%{hong}%")}))
+
+	def test_ghi_co_hong_van_du_lich_su_va_bo_co_tay(self):
+		"""FR-23 điểm 3; cờ Bật không được sống lại khi số được khôi phục."""
+		ma, cho_tra = self._du_dieu_kien(), tao_mat_hang(self.so)
+		ket_qua = ket_qua_dat(cho_tra)
+		bat_co_tay(ma)
+		with patch.object(mod_trang_thai, "ghi_co", side_effect=RuntimeError("hỏng")):
+			self._doi_so(trang_thai=AUTH_STATUS_REVOKED)
+		self.assertEqual((item(ma), co(ma)), (TT_TAM_NGUNG, (0, 0)))
+		self.assertEqual(cac_ma(ma), ["T03", "T06", "T09"])
+		self.assertEqual([d.hanh_dong for d in co_tay(ma)], ["Bật", "Bỏ"])
+		self.assertEqual(quyet_dinh(ket_qua), QD_DA_HUY)
+		self._doi_so(trang_thai=AUTH_STATUS_VALID)
+		self.assertFalse(duoc_phep(ma, "ban"))
+
+	def test_xung_dot_khong_bi_nuot(self):
+		self._du_dieu_kien()
+		with patch.object(mod_trang_thai, "ghi_co", side_effect=frappe.QueryDeadlockError):
+			self.assertRaises(frappe.QueryDeadlockError, self._doi_so, trang_thai=AUTH_STATUS_REVOKED)
 
 	def test_doi_chu_so(self):
 		du, tam_ngung, cho_tra = self._du_dieu_kien(), self._du_dieu_kien(), tao_mat_hang(self.so)
@@ -509,7 +625,7 @@ class TestHaiNguoiDuyet(FrappeTestCase):
 		chup = chup_cai_dat()
 		dat_nguoi_duyet("Administrator")
 		so = make_authorization(so_luu_hanh=f"_TEST-DC-KHOA-{frappe.generate_hash(length=6)}", phan_loai="C")
-		frappe.db.set_value(SO, so.name, "owner", "Guest")
+		frappe.db.set_value(SO, so.name, {"owner": "Guest", "nguoi_nhap_so": "Guest"})
 		ma = tao_mat_hang(so.name)
 		ket_qua = ket_qua_dat(ma)
 		chinh = frappe.local.db

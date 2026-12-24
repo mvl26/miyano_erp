@@ -38,6 +38,11 @@ def chuan_hoa_so(so: str | None) -> str:
 	return KHOANG_TRANG.sub("", so)
 
 
+def so_de_so_sanh(so: str | None) -> str:
+	"""Hai lần viết cùng một số cho cùng giá trị: bỏ khoảng trắng, không phân biệt hoa thường."""
+	return chuan_hoa_so(so).upper()
+
+
 def kiem_dinh_dang(so: str) -> None:
 	"""Chặn số viết thiếu dấu và số giấy phép nhập khẩu. Số không nhận ra thì cho qua."""
 	hoa = chuan_hoa_so(so).upper()

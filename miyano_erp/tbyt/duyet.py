@@ -11,7 +11,8 @@ from contextlib import contextmanager
 
 import frappe
 from frappe import _
-from frappe.utils import cint, cstr, escape_html, now_datetime
+from frappe.model.document import Document
+from frappe.utils import cint, cstr, escape_html, formatdate, getdate, now_datetime
 
 from miyano_erp.tbyt.cai_dat import kiem_nguoi_duyet
 from miyano_erp.tbyt.constants import (
@@ -35,6 +36,7 @@ from miyano_erp.tbyt.constants import (
 	TT_KHONG_PHAI,
 	TT_TAM_NGUNG,
 )
+from miyano_erp.tbyt.doi_chieu import con_hieu_luc_tren_vimda
 from miyano_erp.tbyt.so_luu_hanh import loai_theo_so
 from miyano_erp.tbyt.trang_thai import (
 	PhienKhacVuaDoi,
@@ -217,7 +219,10 @@ def duyet_doi_chieu(
 	kiem_nguoi_duyet()
 	with _bao_phien_khac_vua_doi():
 		dong = _khoa_ket_qua_dang_cho(ket_qua)
-		if frappe.db.get_value(SO_LUU_HANH, dong.so_luu_hanh, "owner") == frappe.session.user:
+		# Bản ghi có từ trước chưa biết ai nhập số: chỉ xét được người tạo.
+		if frappe.session.user in frappe.db.get_value(
+			SO_LUU_HANH, dong.so_luu_hanh, ["owner", "nguoi_nhap_so"]
+		):
 			frappe.throw(
 				_("You cannot decide on a marketing authorization number that you entered yourself."),
 				frappe.PermissionError,
@@ -313,7 +318,7 @@ def _dong_y(dong: dict, ly_do: str | None, nhom, may_chu, hang_hoa_thong_thuong)
 	if (
 		dong.ket_luan not in KET_LUAN_DUYET_DUOC
 		or cint(dong.bi_thu_hoi)
-		or dong.trang_thai_vimda != AUTH_STATUS_VALID
+		or not con_hieu_luc_tren_vimda(dong.trang_thai_vimda)
 	):
 		frappe.throw(
 			_(
@@ -321,10 +326,14 @@ def _dong_y(dong: dict, ly_do: str | None, nhom, may_chu, hang_hoa_thong_thuong)
 			)
 		)
 	truong = _nhom_khi_dong_y(dong, nhom, may_chu)
+	so = _so_theo_vimda(dong)
+	truong["phan_loai_tbyt"] = so.phan_loai
+	truong["tbyt_hang_hoa_thong_thuong"] = _hang_hoa_thong_thuong(
+		dong.item, hang_hoa_thong_thuong, so.phan_loai
+	)
+	# Lưu số trước: `validate` của nó là bước kiểm cuối cùng còn có thể từ chối.
+	so.save(ignore_permissions=True)
 	_ghi_quyet_dinh(dong.name, QD_DONG_Y, ly_do)
-	loai = _cap_nhat_so_theo_vimda(dong)
-	truong["phan_loai_tbyt"] = loai
-	truong["tbyt_hang_hoa_thong_thuong"] = _hang_hoa_thong_thuong(dong.item, hang_hoa_thong_thuong, loai)
 	chuyen(dong.mat_hang, "T06", TT_DU_DIEU_KIEN, tu=(TT_CHO_TRA,), ly_do=ly_do, **truong)
 
 
@@ -356,8 +365,8 @@ def _hang_hoa_thong_thuong(item: dict, chon: int | None, loai: str) -> int:
 	return 0
 
 
-def _cap_nhat_so_theo_vimda(dong: dict) -> str:
-	"""Bản ghi số lấy trạng thái, phân loại, ngày cấp theo VIMDA; trả phân loại."""
+def _so_theo_vimda(dong: dict) -> Document:
+	"""Bản ghi số đã lấy trạng thái, phân loại, ngày cấp theo VIMDA, chưa lưu."""
 	so = frappe.get_doc(SO_LUU_HANH, dong.so_luu_hanh)
 	loai_vimda = cstr(dong.phan_loai_vimda).strip()
 	loai_cua_so = loai_theo_so(so.so_luu_hanh)
@@ -369,12 +378,17 @@ def _cap_nhat_so_theo_vimda(dong: dict) -> str:
 			)
 		)
 	so.trang_thai = AUTH_STATUS_VALID
-	so.phan_loai = loai_vimda or so.phan_loai
+	so.phan_loai = loai_vimda or (loai_cua_so[0] if len(loai_cua_so) == 1 else so.phan_loai)
 	so.ngay_cap = dong.ngay_cap or so.ngay_cap
 	if not so.ngay_het_han:
 		so.khong_thoi_han = 1  # mặc định của số lưu hành (FR-04 điểm 3)
-	so.save(ignore_permissions=True)
-	return so.phan_loai
+	elif not cint(so.khong_thoi_han) and getdate(so.ngay_het_han) <= getdate():
+		frappe.throw(
+			_(
+				"The Expiry Date of marketing authorization number {0} ({1}) has been reached. Correct the date on that record before approving."
+			).format(escape_html(so.so_luu_hanh), formatdate(so.ngay_het_han))
+		)
+	return so
 
 
 def _ghi_quyet_dinh(ket_qua: str, quyet_dinh: str, ly_do: str | None) -> None:
