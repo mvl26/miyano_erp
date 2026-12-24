@@ -22894,3 +22894,5 @@ VIMDA returned status {0},VIMDA trả mã {0}
 VIMDA redirected too many times,VIMDA chuyển hướng quá nhiều lần
 VIMDA page is missing expected content,"Trang VIMDA thiếu nội dung cần đọc"
 VIMDA returned too many results for {0},VIMDA trả quá nhiều kết quả cho {0}
+Another VIMDA lookup is running. Try again later.,Đang có lượt tra VIMDA khác. Hãy thử lại sau.
+VIMDA download took longer than {0} seconds,Tải từ VIMDA quá {0} giây

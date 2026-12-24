@@ -5,6 +5,11 @@
 Cổng chỉ gửi chứng chỉ của mình, thiếu chứng chỉ trung gian, nên phải nạp thêm chứng chỉ ở
 `chung_chi/` (docs/tbyt/ket-qua-ban-thu-vimda.md mục 2). Lần gia hạn chứng chỉ của cổng có thể đổi
 trung gian; khi đó tra báo lỗi TLS và phải thay tệp này. Không bao giờ tắt kiểm chứng chỉ.
+
+Nhịp đúng cả giữa web và worker: cả khối `with PhienVimda()` giữ một khoá tệp của site, còn giờ của
+yêu cầu cuối nằm ở `frappe.cache` để phiên sau, có thể ở tiến trình khác, chờ cho đủ. Khoá KHÔNG lồng
+được: mở phiên thứ hai khi đang ở trong một phiên (kể cả cùng tiến trình) sẽ ném `DangTraVimda` sau
+`CHO_KHOA` giây. Nơi gọi không tự lấy khoá này.
 """
 
 import ssl
@@ -14,8 +19,11 @@ from pathlib import Path
 from urllib.parse import urljoin, urlsplit
 
 import certifi
+import frappe
 import requests
 from frappe import _
+from frappe.utils.file_lock import LockTimeoutError
+from frappe.utils.synchronization import filelock
 from requests.adapters import HTTPAdapter
 
 CONG = "https://vimda.moh.gov.vn"
@@ -28,12 +36,21 @@ SO_LAN_THU = 3
 CHO_DAU = 1.0
 THOI_GIAN_CHO = (10, 30)  # giây: nối máy, chờ giữa hai lần nhận
 TOI_DA_TEP = 50 * 1024 * 1024
-KHUC = 64 * 1024
+TOI_DA_THOI_GIAN_TAI = 120  # giây cho thân một phản hồi
+# Một khúc chỉ trả về khi đủ byte, nên khúc nhỏ thì hạn tổng thời gian mới được xét đủ thường
+KHUC = 16 * 1024
+TEN_KHOA = "tbyt_vimda"
+CHO_KHOA = 5  # giây
+KHOA_MOC = "tbyt_vimda_lan_cuoi"  # giờ thật lúc yêu cầu cuối xong
 TOI_DA_CHUYEN_HUONG = 3
 
 
 class LoiVimda(Exception):
 	pass
+
+
+class DangTraVimda(LoiVimda):
+	"""Phiên khác đang giữ cổng: tác vụ bỏ lượt này."""
 
 
 class _TuChoi(LoiVimda):
@@ -59,28 +76,63 @@ class _BoTiep(HTTPAdapter):
 		return may_chu, kho
 
 
-def _dia_chi_cua_cong(url: str) -> str:
+def _dia_chi_cua_cong(url: str, goc: str = CONG) -> str:
 	"""Địa chỉ đầy đủ, chỉ nhận https của đúng cổng (kể cả địa chỉ tương đối lấy từ trang)."""
-	day_du = urljoin(CONG, url)
-	phan = urlsplit(day_du)
-	# So cả netloc, không chỉ hostname: chặn "tên@máy" và "\" mà mỗi bộ phân tích hiểu một kiểu
+	try:
+		day_du = urljoin(goc, url)
+		phan = urlsplit(day_du)
+	except ValueError as e:
+		raise _TuChoi(_("Address outside the VIMDA portal: {0}").format(url)) from e
+	# So cả netloc, không chỉ hostname: chặn "tên@máy" và "\\" mà mỗi bộ phân tích hiểu một kiểu
 	if phan.scheme != "https" or phan.netloc.lower() not in (TEN_MIEN, f"{TEN_MIEN}:443"):
 		raise _TuChoi(_("Address outside the VIMDA portal: {0}").format(url))
 	return day_du
 
 
+def _doc_than(phan_hoi) -> bytes:
+	"""Đọc thân theo khúc, dừng khi quá lớn hoặc quá lâu."""
+	qua_lon = _("File from VIMDA is larger than {0} MB").format(TOI_DA_TEP // (1024 * 1024))
+	khai = phan_hoi.headers.get("content-length", "")
+	if khai.isdigit() and int(khai) > TOI_DA_TEP:
+		raise _TuChoi(qua_lon)
+	han = time.monotonic() + TOI_DA_THOI_GIAN_TAI
+	than = bytearray()
+	for khuc in phan_hoi.iter_content(KHUC):
+		than += khuc
+		if len(than) > TOI_DA_TEP:
+			raise _TuChoi(qua_lon)
+		if time.monotonic() > han:
+			raise LoiVimda(_("VIMDA download took longer than {0} seconds").format(TOI_DA_THOI_GIAN_TAI))
+	return bytes(than)
+
+
 class PhienVimda:
-	# Chung cho mọi phiên trong tiến trình: mở phiên mới không được bỏ qua giãn cách
-	_lan_cuoi: float | None = None
+	"""Chỉ dùng trong `with`."""
+
+	_phien: requests.Session | None = None
 
 	def __enter__(self):
-		self._phien = requests.Session()
-		self._phien.headers["User-Agent"] = USER_AGENT
-		self._phien.mount("https://", _BoTiep())
+		self._khoa = filelock(TEN_KHOA, is_global=False, timeout=CHO_KHOA)
+		try:
+			self._khoa.__enter__()
+		except LockTimeoutError as e:
+			raise DangTraVimda(_("Another VIMDA lookup is running. Try again later.")) from e
+		try:
+			phien = requests.Session()
+			phien.headers["User-Agent"] = USER_AGENT
+			phien.mount("https://", _BoTiep())
+		except BaseException:
+			self._khoa.__exit__(None, None, None)
+			raise
+		self._phien = phien
 		return self
 
 	def __exit__(self, *loi):
-		self._phien.close()
+		try:
+			self._phien.close()
+		finally:
+			self._phien = None
+			self._khoa.__exit__(None, None, None)
 
 	def lay_trang(
 		self, url: str, tham_so: dict | None = None, *, kiem: Callable[[str], None] | None = None
@@ -88,9 +140,10 @@ class PhienVimda:
 		"""Nội dung trang. `kiem` ném LoiVimda khi trang thiếu phần cần đọc, để được tải lại."""
 
 		def doc(phan_hoi):
-			if "charset" not in phan_hoi.headers.get("content-type", "").lower():
-				phan_hoi.encoding = "utf-8"
-			trang = phan_hoi.text
+			# Không khai charset thì requests đoán ISO-8859-1; cổng dùng UTF-8
+			khai = "charset" in phan_hoi.headers.get("content-type", "").lower()
+			ma_hoa = requests.utils.get_encoding_from_headers(phan_hoi.headers) if khai else "utf-8"
+			trang = _doc_than(phan_hoi).decode(ma_hoa, errors="replace")
 			if kiem:
 				kiem(trang)
 			return trang
@@ -98,21 +151,11 @@ class PhienVimda:
 		return self._lay(url, tham_so, doc)
 
 	def lay_tep(self, url: str) -> bytes:
-		def doc(phan_hoi):
-			qua_lon = _("File from VIMDA is larger than {0} MB").format(TOI_DA_TEP // (1024 * 1024))
-			khai = phan_hoi.headers.get("content-length", "")
-			if khai.isdigit() and int(khai) > TOI_DA_TEP:
-				raise _TuChoi(qua_lon)
-			tep = bytearray()
-			for khuc in phan_hoi.iter_content(KHUC):
-				tep += khuc
-				if len(tep) > TOI_DA_TEP:
-					raise _TuChoi(qua_lon)
-			return bytes(tep)
-
-		return self._lay(url, None, doc)
+		return self._lay(url, None, _doc_than)
 
 	def _lay(self, url, tham_so, doc):
+		if self._phien is None:
+			raise RuntimeError("PhienVimda chỉ dùng trong khối with")
 		url = _dia_chi_cua_cong(url)
 		for lan in range(SO_LAN_THU):
 			try:
@@ -129,28 +172,37 @@ class PhienVimda:
 			cho_them = 0
 			try:
 				# Không để requests tự chuyển hướng: mỗi chặng phải qua kiểm tên miền và giãn cách
-				with self._phien.get(
-					url,
-					params=tham_so,
-					timeout=THOI_GIAN_CHO,
-					verify=True,
-					stream=True,
-					allow_redirects=False,
-				) as phan_hoi:
+				with self._goi(url, tham_so) as phan_hoi:
 					if phan_hoi.is_redirect:
-						url = _dia_chi_cua_cong(urljoin(url, phan_hoi.headers["location"]))
+						url = _dia_chi_cua_cong(phan_hoi.headers["location"], url)
 						tham_so = None
 						continue
 					if phan_hoi.status_code != 200:
 						raise LoiVimda(_("VIMDA returned status {0}").format(phan_hoi.status_code))
 					return doc(phan_hoi)
 			finally:
-				PhienVimda._lan_cuoi = time.monotonic()
+				frappe.cache.set_value(KHOA_MOC, time.time(), expires_in_sec=60)
 		raise LoiVimda(_("VIMDA redirected too many times"))
 
+	def _goi(self, url, tham_so):
+		try:
+			return self._phien.get(
+				url,
+				params=tham_so,
+				timeout=THOI_GIAN_CHO,
+				verify=True,
+				stream=True,
+				allow_redirects=False,
+			)
+		except ValueError as e:  # requests tự đọc Location hỏng
+			raise LoiVimda(str(e)) from e
+
 	def _cho(self, cho_them: float):
+		# expires=True: đọc thẳng redis, không lấy bản nhớ trong tiến trình
+		moc = frappe.cache.get_value(KHOA_MOC, expires=True)
 		con_lai = 0
-		if PhienVimda._lan_cuoi is not None:
-			con_lai = max(0, PhienVimda._lan_cuoi + GIAN_CACH - time.monotonic())
+		if moc is not None:
+			# Kẹp: đồng hồ bị chỉnh lùi (mốc ở tương lai) cũng không chờ quá một nhịp
+			con_lai = min(GIAN_CACH, max(0, moc + GIAN_CACH - time.time()))
 		if con_lai + cho_them > 0:
 			time.sleep(con_lai + cho_them)
