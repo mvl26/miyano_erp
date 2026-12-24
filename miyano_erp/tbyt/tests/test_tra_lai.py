@@ -50,7 +50,14 @@ from miyano_erp.tbyt.vimda.ket_noi import DangTraVimda, LoiVimda
 from miyano_erp.tbyt.vimda.phu_luc import DongPhuLuc, PhuLuc
 
 BOM, BUNG = t20.BOM, "2402699ĐKLH/BYT-HTTB"
-KHONG_LAM = {"so_da_tra": [], "chuyen": [], "so_loi": [], "mat_hang_loi": []}
+KHONG_LAM = {
+	"so_da_tra": [],
+	"chuyen": [],
+	"so_loi": [],
+	"mat_hang_loi": [],
+	"cbmb_het_hieu_luc": [],
+	"ncc_loi": [],
+}
 LOAI_IVD = "Số IVD cấp từ 2020"
 
 
@@ -233,7 +240,8 @@ class TestTraLai(NenDoiChieu):
 		super().setUp()
 		self.addCleanup(frappe.db.rollback)  # các bài dùng chung số thật, mà số là duy nhất
 		gia_giao_dich(self)
-		# Mặt hàng có sẵn trên site không được lẫn vào lượt tra của bài
+		# Mặt hàng, NCC có sẵn trên site không được lẫn vào lượt tra của bài
+		frappe.db.sql("update `tabSupplier` set tbyt_so_cbmb = null")
 		frappe.db.sql("update `tabItem` set disabled = 1 where tbyt_trang_thai = %s", TT_DU_DIEU_KIEN)
 		frappe.db.set_single_value(CAI_DAT, "bat_tra_vimda", 1)
 		self.addCleanup(frappe.cache.delete_keys, tac_vu_vimda.KHOA_LOI)

@@ -3,13 +3,14 @@
 """Tra trọn một số lưu hành trên cổng VIMDA (FR-05)."""
 
 import re
+from dataclasses import replace
 
 import frappe
 from frappe import _
 
 from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, so_de_so_sanh
 from miyano_erp.tbyt.vimda import doc_trang
-from miyano_erp.tbyt.vimda.doc_trang import DongHoSo, HoSo
+from miyano_erp.tbyt.vimda.doc_trang import DA_THU_HOI, DongHoSo, HoSo
 from miyano_erp.tbyt.vimda.ket_noi import CONG, LoiVimda
 
 TRANG_KET_QUA = f"{CONG}/web/guest/van-ban-cong-bo"
@@ -20,7 +21,7 @@ MOI_TRANG = 75  # mức lớn nhất cổng cho chọn
 TOI_DA_TRANG = 10
 # Số trọn vẹn với hậu tố đã biết. Ô tìm khớp một phần chuỗi và trang Thu hồi không có cột số,
 # nên chỉ số dạng này mới đủ riêng để kết luận thu hồi từ việc tra bằng số; số khác chỉ để nghi.
-SO_TRON_VEN = re.compile(r"\d{9}/PCB[AB]-(HN|HCM|BYT)|\d{7}ĐKLH/(BYT-HTTB|BYT-TB-CT|HTTB-ĐKKD)")
+SO_TRON_VEN = re.compile(r"\d{9}/PC(B[AB]|BMB)-(HN|HCM|BYT)|\d{7}ĐKLH/(BYT-HTTB|BYT-TB-CT|HTTB-ĐKKD)")
 
 
 def phan_so(so: str) -> str:
@@ -61,16 +62,30 @@ def tra(phien, so: str, *, ten: str | None = None, doanh_nghiep: str | None = No
 	)
 
 
+def tra_cbmb(phien, so: str) -> DongHoSo | None:
+	"""Tra số công bố đủ điều kiện mua bán (CBMB) của nhà cung cấp: dòng của số, None khi không thấy.
+
+	Hồ sơ đã thu hồi thì `trang_thai` là "Đã thu hồi", dù trang Kết quả còn dòng hay không. Cổng lỗi
+	thì ném LoiVimda như `tra`.
+	"""
+	can_tim = so_de_so_sanh(so)
+	if not can_tim:
+		raise ValueError("Số CBMB trống")
+	if not any(ky_tu.isdigit() for ky_tu in can_tim):
+		return None  # ô ghi "Chưa có": cổng khớp một phần chuỗi nên hỏi chỉ ra kết quả lạc
+	dung_so = _tim_dong(phien, can_tim, can_tim)
+	if not dung_so:
+		ma_ho_so, _co_dong = _thu_hoi_theo_so(phien, can_tim)
+		return ma_ho_so and DongHoSo(so, ma_ho_so, "", "", DA_THU_HOI, 0, "")
+	dong = max(dung_so, key=lambda d: d.lan_cap_nhat)
+	return replace(dong, trang_thai=DA_THU_HOI) if _thu_hoi_theo_ma(phien, dong.ma_ho_so) else dong
+
+
 def _khong_co_trong_ket_qua(phien, so, can_tim, ten, doanh_nghiep) -> HoSo:
 	# Hồ sơ bị thu hồi biến mất khỏi trang Kết quả
-	html = _trang_thu_hoi(phien, can_tim)
-	thu_hoi = doc_trang.doc_dong_thu_hoi(html)
-	if (
-		SO_TRON_VEN.fullmatch(can_tim)
-		and list(thu_hoi.values()) == [True]
-		and not doc_trang.con_trang_sau(html)
-	):
-		return HoSo(so=so, tim_thay=True, bi_thu_hoi=True, ma_ho_so=next(iter(thu_hoi)))
+	ma_ho_so, co_dong = _thu_hoi_theo_so(phien, can_tim)
+	if ma_ho_so:
+		return HoSo(so=so, tim_thay=True, bi_thu_hoi=True, ma_ho_so=ma_ho_so)
 	goi_y = []
 	if ten or doanh_nghiep:
 		try:
@@ -78,7 +93,7 @@ def _khong_co_trong_ket_qua(phien, so, can_tim, ten, doanh_nghiep) -> HoSo:
 			goi_y = doc_trang.doc_danh_sach(html)
 		except LoiVimda:  # đã biết chắc không có số; gợi ý chỉ là phần thêm
 			frappe.log_error(title=f"TBYT: không lấy được gợi ý VIMDA cho {so}"[:140])
-	return HoSo(so=so, tim_thay=False, goi_y=goi_y, nghi_thu_hoi=bool(thu_hoi))
+	return HoSo(so=so, tim_thay=False, goi_y=goi_y, nghi_thu_hoi=co_dong)
 
 
 def _tim_dong(phien, tu_khoa: str, can_tim: str) -> list[DongHoSo]:
@@ -102,6 +117,18 @@ def _trang_ket_qua(phien, *, tu_khoa="", ten=None, doanh_nghiep=None, trang=1) -
 		"cur": trang,
 	}
 	return phien.lay_trang(TRANG_KET_QUA, _tham_so(CONG_KET_QUA, tim), kiem=doc_trang.doc_danh_sach)
+
+
+def _thu_hoi_theo_so(phien, can_tim: str) -> tuple[str | None, bool]:
+	"""(mã hồ sơ khi chắc chắn số đã bị thu hồi, trang có dòng nào khớp một phần không)."""
+	html = _trang_thu_hoi(phien, can_tim)
+	thu_hoi = doc_trang.doc_dong_thu_hoi(html)
+	chac = (
+		SO_TRON_VEN.fullmatch(can_tim)
+		and list(thu_hoi.values()) == [True]
+		and not doc_trang.con_trang_sau(html)
+	)
+	return next(iter(thu_hoi)) if chac else None, bool(thu_hoi)
 
 
 def _thu_hoi_theo_ma(phien, ma_ho_so: str) -> bool | None:

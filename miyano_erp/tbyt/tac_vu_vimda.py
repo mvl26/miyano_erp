@@ -11,7 +11,7 @@ lại phần ghi. Cả lượt dùng một `PhienVimda`, vốn giữ khoá khôn
 
 import json
 from collections.abc import Callable
-from contextlib import suppress
+from contextlib import nullcontext, suppress
 from datetime import date, time
 from typing import NamedTuple
 
@@ -20,6 +20,7 @@ import redis
 from frappe.utils import add_days, add_to_date, cint, get_datetime, getdate, now, today
 from rq.timeouts import JobTimeoutException
 
+from miyano_erp.tbyt import ho_so_ncc
 from miyano_erp.tbyt.cai_dat import CAI_DAT
 from miyano_erp.tbyt.constants import KL_HET_HIEU_LUC, KL_KHONG_THAY, QD_DONG_Y, TT_CHO_TRA, TT_DU_DIEU_KIEN
 from miyano_erp.tbyt.doi_chieu import (
@@ -285,10 +286,13 @@ def tra_lai_dinh_ky() -> None:
 def chay_tra_lai(ngay=None) -> dict:
 	"""Tra lại các số đến hạn ở ngày `ngay` (trống: hôm nay); tới 06:00 thì dừng, phần còn lại để đêm sau.
 
+	Sau các số lưu hành là số CBMB của NCC đến hạn (FR-17), trong cùng phiên.
+
 	Trả `so_da_tra`: các số đã tra; `chuyen`: các `(mặt hàng, mã chuyển)` T09, T11, T12; `so_loi`,
-	`mat_hang_loi` như `tra_lan_luot`. Có commit: chỉ gọi từ tác vụ nền hoặc console.
+	`mat_hang_loi` như `tra_lan_luot`; `cbmb_het_hieu_luc`: các NCC vừa tra mà số CBMB không còn hiệu
+	lực; `ncc_loi`: các NCC tra lỗi. Có commit: chỉ gọi từ tác vụ nền hoặc console.
 	"""
-	chuyen = []
+	chuyen, cbmb_het = [], []
 
 	def tra(phien: PhienVimda, so: str, ban_ghi_so: str) -> list[str]:
 		try:
@@ -299,16 +303,39 @@ def chay_tra_lai(ngay=None) -> dict:
 		chuyen.extend(da_chuyen)
 		return hong
 
-	cac_so = _cac_so_den_han(getdate(ngay)) if _trong_dem() else {}
-	ket_qua = tra_lan_luot(cac_so, tra, con_chay=_trong_dem)
-	# Số CBMB của NCC (FR-17) tra nối ở đây, sau các số lưu hành: thêm một `tra_lan_luot` nữa, cùng
-	# `con_chay=_trong_dem`. Phiên ở trên đã đóng nên không vướng khoá.
+	def tra_ncc(phien: PhienVimda, ncc: str, _du_lieu) -> None:
+		try:
+			trang_thai = ho_so_ncc.tra_cbmb(phien, ncc)
+		except Exception:
+			_nho_loi(_ten_loi_ncc(ncc))
+			raise
+		if trang_thai == ho_so_ncc.CBMB_HET_HIEU_LUC:
+			cbmb_het.append(ncc)
+
+	cac_so, cac_ncc = {}, {}
+	if _trong_dem():
+		cac_so = _cac_so_den_han(getdate(ngay))
+		# NCC lỗi gần đây xếp cuối, cùng lý do như ở `_cac_so_den_han`
+		den_han = ho_so_ncc.den_han(getdate(ngay))
+		cac_ncc = dict.fromkeys(sorted(den_han, key=lambda ncc: _loi_gan_day(_ten_loi_ncc(ncc))))
+	ket_qua, ket_qua_ncc = _ket_qua_trong(), _ket_qua_trong()
+	if cac_so or cac_ncc:
+		with suppress(DangTraVimda), PhienVimda() as phien:
+			ket_qua = tra_lan_luot(cac_so, tra, con_chay=_trong_dem, phien=phien)
+			# Đếm lỗi liên tiếp lại từ đầu: vài số lưu hành hỏng mãi không được chặn phần NCC
+			ket_qua_ncc = tra_lan_luot(cac_ncc, tra_ncc, con_chay=_trong_dem, phien=phien)
 	return {
 		"so_da_tra": ket_qua["da_tra"],
 		"chuyen": chuyen,
 		"so_loi": ket_qua["so_loi"],
 		"mat_hang_loi": ket_qua["mat_hang_loi"],
+		"cbmb_het_hieu_luc": cbmb_het,
+		"ncc_loi": ket_qua_ncc["so_loi"],
 	}
+
+
+def _ten_loi_ncc(ncc: str) -> str:
+	return f"NCC:{ncc}"
 
 
 def _trong_dem() -> bool:
@@ -504,6 +531,7 @@ def tra_lan_luot(
 	lam: Callable[[PhienVimda, str, object], list[str] | None],
 	*,
 	con_chay: Callable[[], bool],
+	phien: PhienVimda | None = None,
 ) -> dict[str, list[str]]:
 	"""Làm lần lượt từng việc trong một phiên; việc nào hỏng thì rollback, ghi Error Log, đi tiếp.
 
@@ -511,14 +539,14 @@ def tra_lan_luot(
 	tự commit phần nó ghi, trả tên các phần con hỏng nếu có. `con_chay` được hỏi trước mỗi việc.
 	Trả `da_tra`: các việc xong; `so_loi`: các việc hỏng; `mat_hang_loi`: các phần con hỏng của việc xong.
 	Lượt khác đang tra thì bỏ lượt. `SO_LOI_LIEN_TIEP` việc liên tiếp ném LoiVimda thì dừng lượt; việc
-	chưa tới không nằm trong kết quả.
+	chưa tới không nằm trong kết quả. `phien` là phiên người gọi đang mở; trống thì tự mở một phiên.
 	"""
-	ket_qua = {"da_tra": [], "so_loi": [], "mat_hang_loi": []}
+	ket_qua = _ket_qua_trong()
 	loi_cong = 0
 	if not cac_viec:
 		return ket_qua
 	try:
-		with PhienVimda() as phien:
+		with nullcontext(phien) if phien else PhienVimda() as phien:
 			for ten, du_lieu in cac_viec.items():
 				if loi_cong >= SO_LOI_LIEN_TIEP or not con_chay():
 					break
@@ -540,6 +568,10 @@ def tra_lan_luot(
 	except DangTraVimda:
 		pass
 	return ket_qua
+
+
+def _ket_qua_trong() -> dict[str, list[str]]:
+	return {"da_tra": [], "so_loi": [], "mat_hang_loi": []}
 
 
 def _ghi_loi(tieu_de: str) -> None:

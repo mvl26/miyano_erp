@@ -637,6 +637,8 @@ doc_events = {
 		"on_update": "miyano_erp.miyano_helpdesk.ticket.dong_bo_khach_hang",
 	},
 	"Supplier": {
+		# TBYT: đổi số CBMB thì bỏ kết quả tra VIMDA của số cũ
+		"validate": "miyano_erp.tbyt.ho_so_ncc.giu_ket_qua_cbmb",
 		"on_update": "miyano_erp.miyano_helpdesk.ticket.dong_bo_nha_cung_cap",
 	},
 	**{
