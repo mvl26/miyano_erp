@@ -1,0 +1,64 @@
+# TBYT (hồ sơ pháp lý và kiểm soát số lưu hành) — lưu ý khi triển khai
+
+Module có hai phần: hồ sơ pháp lý (chứng từ theo phân loại, báo cáo tình trạng hồ sơ) và kiểm soát
+số lưu hành. Kiểm soát chỉ cho mua, bán một mặt hàng khi trạng thái kiểm soát là Đủ điều kiện hoặc
+Không phải TBYT, hoặc khi người duyệt đặt cờ tay. File này nói về phần kiểm soát.
+
+## Bật, tắt kiểm soát
+
+- **Không đặt Ngày chạy trước khi xong cả 4 đợt.** Trước đó hàng y tế chưa có đủ đường để lên Đủ
+  điều kiện: đặt Ngày chạy là dừng mua bán hàng loạt mặt hàng.
+- Ngày chạy trống thì không cờ mua bán nào đổi, không đơn nào bị chặn. Thay đổi thấy ngay sau khi cài:
+  - ô "Là thiết bị y tế?" bắt buộc khi tạo mặt hàng trên form;
+  - ô "Là thiết bị / vật tư y tế" chỉ đọc và không còn tự tích theo nhóm hàng.
+- **Tắt khẩn cấp:** mở TBYT Settings (Cài đặt TBYT), xóa trống Ngày chạy, lưu. Cờ mua, cờ bán của mọi mặt hàng trở về
+  giá trị đã khai ("Dùng để mua", "Dùng để bán"), kể cả mặt hàng đang có cờ tay. Trạng thái, lịch sử,
+  cờ tay vẫn còn trong dữ liệu.
+- Khi đang kiểm soát, Ngày chạy chỉ xóa trống được, không đổi sang ngày khác.
+
+## Trước khi dùng
+
+- Phải `bench migrate`, `bench build --app miyano_erp`, rồi khởi động lại web và worker. Chưa khởi động lại mà trình duyệt
+  đã nạp script mới thì form báo lỗi không tìm thấy hàm.
+- Người duyệt phải có tên trong TBYT Settings **và** có vai trò Item Manager, kể cả tài khoản Administrator.
+- **Cần ít nhất hai người:** người nhập số lưu hành không tự duyệt được kết quả tra của số đó.
+- Bản ghi số có từ trước để trống "Người nhập số" (`nguoi_nhap_so`), nên với các bản ghi này hệ thống
+  chỉ chặn được người tạo bản ghi tự duyệt. Ai từng điền số vào bản ghi do người khác tạo thì không bị nhận ra.
+
+## Nâng ERPNext
+
+Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (`erpnext.controllers.buying_controller`)
+để chỉ đơn mua, đơn bán bị chặn. Bản vá so mã băm của hàm gốc; hiện nhận v15.128.0 và v16.63.0.
+
+- Bản ERPNext mới đổi hàm này thì bản vá **không được áp**. Phải đọc lại hàm gốc, xem đoạn neo còn đúng chỗ, rồi mới thêm mã băm.
+- Mã băm lệch khi **đang kiểm soát**: ERPNext chặn cả báo giá, phiếu nhập, phiếu giao, hoá đơn của mặt
+  hàng bị tắt cờ. Dấu hiệu là mỗi ngày một dòng Error Log tên "TBYT: core patch not applied".
+- Mã băm lệch khi chưa kiểm soát: không đặt được Ngày chạy, form báo bản vá không khớp.
+
+## Hành vi cố ý
+
+- **Cờ tay Bật không có tác dụng khi số lưu hành đã bị thu hồi.** Máy chủ vẫn ghi dòng cờ; form báo rõ khi đặt.
+- Form mặt hàng chỉ hiện nhãn trạng thái, lịch sử và nút của người duyệt khi đang kiểm soát. Trước Ngày
+  chạy, người duyệt phân loại ở Hàng chờ duyệt TBYT; chưa có nút Mở lại phân loại trên màn hình nào.
+- Đổi mã mặt hàng có tên trùng mã thì ERPNext đổi luôn tên. Việc này **không** đưa mặt hàng về chờ tra lại.
+- Gộp mã bị chặn khi một trong hai mã còn cờ tay hiệu lực; người duyệt phải bỏ cờ trước.
+- Biến thể:
+  - Hàng mẫu đang bị tắt bán mà lưu biến thể với cờ bán = 0 thì hệ thống coi đó là giá trị chép từ mẫu, không phải người dùng
+    khai không bán. Muốn khai không bán thì bỏ tích "Dùng để bán" trên biến thể. Cờ mua cũng vậy.
+  - Hàng mẫu có trên 30 biến thể: ERPNext cập nhật các biến thể bằng job nền, nên biến thể đổi sau khi lưu mẫu một lúc.
+- Các trường TBYT trên mặt hàng theo `tbyt/custom/item.json`: sửa tay bằng Customize Form sẽ bị ghi đè khi migrate.
+
+## Chờ quyết định
+
+- **Đơn bán hàng có Product Bundle** hiện chỉ xét mã của bộ, không xét từng thành phần. Thành phần chưa
+  đủ điều kiện vẫn đi theo bộ được.
+
+## Chưa làm, thuộc đợt nào
+
+| Việc | Đợt |
+|---|---|
+| Tra VIMDA, đối chiếu tự động, tải hồ sơ, tra lại 30 ngày, tạm ngưng khi số hết thời hạn | 2 |
+| Yêu cầu NCC bổ sung, email cảnh báo và email tổng hợp, tra số công bố đủ điều kiện mua bán của NCC | 3 |
+| Nhóm kiểm tra nhập hàng, kiểm tra chứng từ trên Phiếu nhập, dòng RUO khi in, xuất hồ sơ truy vết, báo cáo, nhập quyết định cho hàng cũ | 4 |
+
+Chưa có đợt 2 thì kết quả tra chỉ tạo được từ code, nên trên giao diện không mặt hàng nào lên được Đủ điều kiện.

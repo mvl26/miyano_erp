@@ -34,7 +34,7 @@ Fork `erpnext` là bản v15.83.0 cộng **462 commit** của Miyano. So với b
 |---|---|---|---|---|
 | 1 | Hóa đơn điện tử Fast | `erpnext/einvoice/`, `public/js/einvoice/` | 5 DocType, 1 report, 3 job theo lịch | ✅ PR #3, module **"Miyano Einvoice"** (xem lưu ý 4.1) |
 | 2 | Kho theo vị trí, PDA, tem lô | `erpnext/warehouse_operations/` | 12 DocType, 4 page, 4 report, workspace "Quản lý kho" | ✅ PR #4. Còn thiếu sửa lỗi địa chỉ và phần RBAC (lưu ý 4.3) |
-| 3 | Hồ sơ pháp lý TBYT | `erpnext/tbyt/` | 5 DocType, 1 report, 8 trường trên Item | ✅ PR #5 |
+| 3 | Hồ sơ pháp lý TBYT | `erpnext/tbyt/` | 5 DocType, 1 report, 8 trường trên Item | ✅ PR #5. Phần kiểm soát số lưu hành (12/2026) là tính năng mới của `miyano_erp`, không có trong fork: `docs/tbyt/LUU_Y_QUAN_TRONG.md` |
 | 4 | Đối chiếu công nợ (BB 131/331) | `erpnext/debt_reconciliation/` | 2 DocType, 2 report, 2 mẫu in, workspace | ✅ PR #6, module **"Miyano Debt Reconciliation"** (lưu ý 4.1) |
 | 5 | Thông báo chuỗi cung ứng | `erpnext/supply_notification/`, `setup/department_catalog.py` | 12 DocType, 2 page, 2 report, workspace "Thông báo" | 🟡 PR #7 đang mở |
 | 6 | Kế toán VN TT99 | `regional/vietnam/`, `regional/report/` (15), `regional/print_format/` (4), `vn_chart_of_accounts.json`, `country_wise_tax.json`, `company.py` | 15 report, 4 phiếu, hệ thống tài khoản, mẫu thuế | 🟡 Nhánh `feat/vn-accounting-tt99-miyano`. Thiếu `FS *` và làm tròn VND (lưu ý 4.2) |

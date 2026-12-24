@@ -29389,3 +29389,218 @@ You do not have permission to change the item or the marketing authorization num
 The cell holds several marketing authorization numbers. Keep one number per row.,セルに複数の流通番号があります。1行につき1つの番号にしてください。
 Marketing Authorization Number {0} has status: {1}.,流通番号{0}の状態：{1}。
 Rows are read from the file and cannot be added by hand.,明細はファイルから読み込むため、手動では追加できません。
+Reason is required.,理由は必須です。
+Expiry Date cannot be in the past.,有効期限に過去の日付は指定できません。
+"Case, supporting document and expiry date are required to set a manual flag.",手動フラグの設定には、該当ケース、証憑、有効期限が必要です。
+Invalid manual flag action: {0},手動フラグの操作が無効です：{0}
+Invalid flag: {0},フラグが無効です：{0}
+Expiry Date cannot be more than {0} months from today for this case.,このケースの有効期限は本日から{0}か月以内にしてください。
+Supporting document {0} is not a file on this site.,証憑{0}はこのサイト上のファイルではありません。
+An item using this marketing authorization has just been changed by someone else. Nothing was saved. Please reload and try again.,この流通登録番号を使用する品目が他のユーザーによって変更されました。何も保存されていません。再読み込みしてからやり直してください。
+The control status of item {0} is now {1}. Please reload and try again.,品目{0}の管理状態は現在{1}です。再読み込みしてからやり直してください。
+These fields are set by the system and cannot be edited directly: {0},次の項目はシステムが設定するため、直接編集できません：{0}
+Cannot merge: {0} still has a manual buying or selling flag in effect. A medical device approver must remove it first.,統合できません：{0}には有効な購買または販売の手動フラグがあります。先に医療機器の承認者が解除してください。
+"Buying and selling were blocked for these items, but with errors: {0}. See Error Log.",次の品目の購買と販売を停止しましたが、エラーが発生しました：{0}。Error Logを確認してください。
+Item {0} has just been changed by someone else. Please reload and try again.,品目{0}は他のユーザーによって変更されました。再読み込みしてからやり直してください。
+A decision has already been recorded.,すでに決定が記録されています。
+A valid decision is required.,有効な決定が必要です。
+{0} records cannot be changed once created.,{0}の記録は作成後に変更できません。
+{0} records cannot be deleted.,{0}の記録は削除できません。
+Not part of the approval section: {0},承認欄の項目ではありません：{0}
+"{0} is an import licence number, not a marketing authorization number.",{0}は輸入許可番号であり、流通登録番号ではありません。
+"Marketing Authorization Number {0} must be written with ""ĐKLH"" (Đ with a stroke), not ""DKLH"".",流通登録番号{0}は「DKLH」ではなく「ĐKLH」（横線付きのĐ）と記載してください。
+Classification of Marketing Authorization Number {0} must be {1}.,流通登録番号{0}の分類は{1}でなければなりません。
+Conclusion,結論
+Device Group,機器グループ
+"Only class B, C or D medical devices can be traded as ordinary goods.",通常商品として売買できるのは、クラスB・C・Dの医療機器のみです。
+Device Group is required for a medical device.,医療機器には機器グループが必要です。
+Host Device is required for an accessory.,付属品には本体機器が必要です。
+"Item {0} is classified as not a medical device, so it cannot be a host device.",品目{0}は医療機器ではないと分類されているため、本体機器にはできません。
+This is the manufacturer; no product owner is recorded.,これは製造元です。製品所有者は記録されていません。
+Please select at least one item.,品目を1つ以上選択してください。
+Only a full or partial match with a number that is valid and not revoked on VIMDA can be approved.,承認できるのは、結論が一致または一部一致で、番号がVIMDA上で有効かつ取り消されていない場合のみです。
+A question for the supplier is required.,仕入先への質問は必須です。
+You cannot decide on a marketing authorization number that you entered yourself.,自分が入力した流通登録番号について決定することはできません。
+The data has just been changed by someone else. Nothing was saved. Please reload and try again.,データが他のユーザーによって変更されました。何も保存されていません。再読み込みしてからやり直してください。
+Item {0} cannot be its own host device.,品目{0}を自身の本体機器にすることはできません。
+Research use only (RUO) goes only with the conclusion {0}.,研究用（RUO）は結論が「{0}」の場合にのみ指定できます。
+Device group {0} goes only with a medical device.,機器グループ「{0}」は医療機器にのみ指定できます。
+Check result {0} not found,照会結果{0}が見つかりません。
+This result has already been decided: {0}. Please reload.,この結果はすでに決定済みです：{0}。再読み込みしてください。
+Item {0} now has a different marketing authorization number. It must be checked again.,品目{0}には現在、別の流通登録番号が設定されています。再照会が必要です。
+"VIMDA shows class {0}, but marketing authorization number {1} can only be {2}.",VIMDAではクラス{0}ですが、流通登録番号{1}はクラス{2}のみ可能です。
+Item {0} is no longer waiting for a re-review. Please reload.,品目{0}は再確認待ちではなくなりました。再読み込みしてください。
+The Expiry Date of marketing authorization number {0} ({1}) has been reached. Correct the date on that record before approving.,流通登録番号{0}は有効期限（{1}）に達しています。承認前にその記録の日付を修正してください。
+Only a medical device approver listed in TBYT Settings can do this.,この操作は、医療機器設定に登録された承認者のみ実行できます。
+The Go-live Date needs at least one approver who is enabled and has the {0} role.,運用開始日を設定するには、有効かつ{0}ロールを持つ承認者が1名以上必要です。
+The core patch for the medical device control does not match ERPNext {0}. The Go-live Date cannot be used until the app is updated.,医療機器管理のコアパッチがERPNext {0}に対応していません。アプリを更新するまで運用開始日は使用できません。
+Item {0} is in control status {1}; waiting for {2}.,品目{0}の管理状態は「{1}」です。待機中の内容：{2}。
+the approver to classify it,承認者による分類
+the system to look it up on VIMDA,システムによるVIMDA照会
+the approver to review the comparison result,承認者による照合結果の確認
+supplier {0} to provide the marketing authorization number,仕入先{0}からの流通登録番号の提供
+the supplier to provide the marketing authorization number,仕入先からの流通登録番号の提供
+a new marketing authorization number,新しい流通登録番号
+the approver to turn purchasing back on,承認者による購買フラグの再有効化
+the approver to turn selling back on,承認者による販売フラグの再有効化
+The order can be saved as a draft but cannot be submitted yet.,伝票は下書き保存できますが、まだ確定できません。
+The information on VIMDA has changed; the item is waiting for re-approval.,VIMDAの情報が変更されました。品目は再承認待ちです。
+"For research use only (RUO), not to be sold for diagnostic purposes.",研究用（RUO）のため、診断目的では販売できません。
+The marketing authorization has not been checked on VIMDA yet.,流通登録番号はまだVIMDAで照会されていません。
+The marketing authorization was last checked more than {0} days ago.,流通登録番号の前回照会から{0}日を超えています。
+The supplier does not have a signed commitment yet.,仕入先の署名済み誓約書がまだありません。
+The supplier's trading eligibility declaration (CBMB) is missing or no longer valid.,仕入先の販売要件公表（CBMB）がないか、有効ではなくなっています。
+Not available for {0}.,{0}では使用できません。
+Only users with the {0} role can view this queue.,この一覧を閲覧できるのは{0}ロールのユーザーのみです。
+Activated is set by the system from the Go-live Date and cannot be edited. Reload the form and try again.,「有効化済み」は運用開始日に基づきシステムが設定するため、編集できません。フォームを再読み込みしてからやり直してください。
+The control is active. Clear the Go-live Date before deleting these settings.,管理が有効です。この設定を削除する前に運用開始日を空にしてください。
+"The control is already active. The Go-live Date can only be cleared, not changed.",管理はすでに有効です。運用開始日は空にすることのみ可能で、変更はできません。
+The Go-live Date cannot be in the past.,運用開始日に過去の日付は指定できません。
+"From {0}, {1} items can no longer be bought or sold until they are cleared. Open orders with these items: {2} purchase orders, {3} sales orders. Save this Go-live Date?",{0}以降、{1}件の品目は要件を満たすまで売買できなくなります。該当品目を含む未完了の伝票：発注{2}件、受注{3}件。この運用開始日を保存しますか？
+View on VIMDA,VIMDAで表示
+Check Result,照会結果
+Not checked yet,未照会
+Control Status,管理状態
+Last Check Date,最終照会日
+Re-review,再確認
+Confirm Not a Medical Device,医療機器ではないことの確認
+Classify,分類する
+Product Code,製品コード
+Product Owner,製品所有者
+Manufacturing Site,製造所
+Medical Device Approval Queue,医療機器の承認待ち一覧
+Hàng chờ duyệt TBYT,医療機器の承認待ち一覧
+All Task Types,すべての作業種別
+Overdue (more than 2 working days),期限超過（2営業日超）
+View only: you are not on the approver list in TBYT Settings.,閲覧のみ：医療機器設定の承認者リストに登録されていません。
+Creator's Choice,作成者の選択
+Creator's Reason,作成者の理由
+In Queue Since,待機開始日
+Working Days Waiting,待機営業日数
+Select all on this page,このページをすべて選択
+{0}–{1} of {2},{2}件中{0}–{1}件
+Nothing is waiting for approval.,承認待ちはありません。
+{0} items classified.,{0}件の品目を分類しました。
+Some items could not be classified,分類できなかった品目があります
+Agree,同意
+Disagree,不同意
+Still Compliant,引き続き適合
+Not Compliant,不適合
+This item is no longer waiting for approval.,この品目は承認待ちではなくなりました。
+"You entered this marketing authorization number, so another approver must decide.",この流通登録番号はあなたが入力したため、別の承認者が決定する必要があります。
+MISMATCH,不一致
+Revoked on VIMDA,VIMDAで取消済み
+Not revoked,取消なし
+The original file must be read.,原本ファイルの確認が必要です。
+Open VIMDA,VIMDAを開く
+Appendix File,付録ファイル
+Host Device,本体機器
+Last Classification,直近の分類
+History,履歴
+Traded as Ordinary Goods,通常商品として売買
+Research Use Only (RUO),研究用（RUO）
+Expected Classification,想定クラス
+Question for Supplier,仕入先への質問
+Saved,保存しました
+Changing this field stops buying and selling of the item until it is approved again. Continue?,この項目を変更すると、再承認されるまで品目の売買が停止されます。続行しますか？
+All Status Changes,すべての状態変更
+Classification History,分類履歴
+VIMDA Check History,VIMDA照会履歴
+Manual Flag History,手動フラグ履歴
+Manual Flags in Effect,有効な手動フラグ
+Medical Device Approval,医療機器の承認
+Reopen Classification,分類をやり直す
+Check Old Number Again,旧番号を再照会
+Set Manual Flag,手動フラグを設定
+The marketing authorization number of this item has been revoked: a manual flag that is turned on has no effect.,この品目の流通登録番号は取り消されています。手動フラグをオンにしても効果はありません。
+TBYT Approver,医療機器の承認者
+TBYT Alert Log,医療機器警告ログ
+TBYT Classification,医療機器分類記録
+TBYT VIMDA Check,VIMDA照会結果
+TBYT Manual Flag,医療機器手動フラグ
+TBYT Status Log,医療機器状態履歴
+TBYT Settings,医療機器設定
+Chưa phân loại,未分類
+Không phải TBYT,医療機器ではない
+"TBYT, chờ tra VIMDA",医療機器：VIMDA照会待ち
+"TBYT, chờ NCC bổ sung",医療機器：仕入先の補足待ち
+Đủ điều kiện,要件充足
+Tạm ngưng,一時停止
+Có,はい
+Không,いいえ
+Chưa rõ,不明
+Cần thêm thông tin,追加情報が必要
+TBYT thường,一般医療機器
+Phụ kiện theo máy chủ,本体機器の付属品
+Khớp một phần,一部一致
+Không khớp,不一致
+Không tìm thấy,該当なし
+Hết hiệu lực hoặc Đã thu hồi,失効または取消済み
+Không đồng ý,不同意
+Không còn hiệu lực,無効
+Authorization,流通登録番号,TBYT Document Type
+Authorization,流通登録番号,TBYT Regulatory Document
+Document,伝票,TBYT Alert Log
+Row,行,TBYT Alert Log
+Alert Type,警告種別,TBYT Alert Log
+Event,イベント,TBYT Alert Log
+submit,確定,TBYT Alert Log
+lưu,保存,TBYT Alert Log
+Marketing Authorization,流通登録番号,TBYT VIMDA Check
+Original File Must Be Read,原本ファイルの確認が必要,TBYT VIMDA Check
+VIMDA Status,VIMDA上の状態,TBYT VIMDA Check
+Revoked,取消済み,TBYT VIMDA Check
+Dossier Code,申請書類番号,TBYT VIMDA Check
+Classification on VIMDA,VIMDA上の分類,TBYT VIMDA Check
+Comparison,照合,TBYT VIMDA Check
+Appendix Row,付録の行,TBYT VIMDA Check
+Mismatched Fields,不一致の項目,TBYT VIMDA Check
+File,ファイル,TBYT VIMDA Check
+Approval,承認,TBYT VIMDA Check
+Decision,決定,TBYT VIMDA Check
+Đồng ý,同意,TBYT VIMDA Check
+Approver,承認者,TBYT VIMDA Check
+Decision Time,決定日時,TBYT VIMDA Check
+Decision Reason,決定理由,TBYT VIMDA Check
+Flag,フラグ,TBYT Manual Flag
+mua,購買,TBYT Manual Flag
+bán,販売,TBYT Manual Flag
+Bật,オン,TBYT Manual Flag
+Tắt,オフ,TBYT Manual Flag
+Bỏ,解除,TBYT Manual Flag
+Case,該当ケース,TBYT Manual Flag
+Supporting Document,証憑,TBYT Manual Flag
+"Nghiên cứu, thử nghiệm, đào tạo, sửa chữa",研究、試験、研修、修理,TBYT Manual Flag
+"Viện trợ, nhân đạo, hội chợ, triển lãm, quà tặng",援助、人道支援、見本市、展示会、贈答,TBYT Manual Flag
+"Cấp bách phòng chống dịch, thiên tai",感染症・自然災害への緊急対応,TBYT Manual Flag
+"Sản xuất để xuất khẩu, triển lãm ở nước ngoài",輸出または海外展示用の製造,TBYT Manual Flag
+"Hàng nhập, sản xuất trước 01/01/2022",2022年1月1日より前に輸入・製造された商品,TBYT Manual Flag
+From,変更前,TBYT Status Log
+To,変更後,TBYT Status Log
+Transition Code,遷移コード,TBYT Status Log
+Job,ジョブ,TBYT Status Log
+Go-live Date,運用開始日,TBYT Settings
+"From this date, medical devices that are not cleared can no longer be bought or sold. Clear it to turn the control off.",この日以降、要件を満たさない医療機器は売買できません。空にすると管理が無効になります。,TBYT Settings
+Activated,有効化済み,TBYT Settings
+An approver must be listed here and also have the Item Manager role.,承認者はここに登録され、かつ品目マネージャーロールを持つ必要があります。,TBYT Settings
+Number Entered By,番号入力者,TBYT Marketing Authorization
+Set by the system when the number is entered or changed. This person cannot approve check results of this number.,番号の入力時または変更時にシステムが設定します。この人はこの番号の照会結果を承認できません。,TBYT Marketing Authorization
+Authorization Holder,流通登録番号の所有者,TBYT Marketing Authorization
+Supplier Commitment,仕入先の誓約書,Supplier
+Signed Commitment,署名済み誓約書,Supplier
+Signing Date,署名日,Supplier
+Signed By,署名者,Supplier
+Template Version,様式の版,Supplier
+Medical Device Contact,医療機器の連絡先,Supplier
+Distribution Chain,流通経路,Supplier
+Distribution Chain Documents,流通経路の証明書類,Supplier
+Trading Eligibility Declaration (CBMB),販売要件公表（CBMB）
+CBMB Number,CBMB番号
+CBMB Date,CBMB公表日
+CBMB Status,CBMBの状態
+CBMB File,CBMBファイル
+Is Medical Device?,医療機器ですか？,Item
+Needs Re-approval,再承認が必要,Item
+Used for Purchase,購買に使用,Item
+Used for Sale,販売に使用,Item
+Model,型式・モデル,Item

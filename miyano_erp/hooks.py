@@ -121,7 +121,7 @@ doctype_js = {
 		"public/js/tbyt/loc_mat_hang.js",
 	],
 	"Item": [
-		# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
+		# TBYT: tab Hồ sơ TBYT trên Item (trạng thái, việc của người duyệt, bảng chứng từ,
 		# hộp thoại nộp chứng từ) — trước đây nằm trong erpnext/stock/doctype/item/item.js.
 		"public/js/tbyt/item.js",
 		# Warehouse Operations: gán vị trí cố định cho mặt hàng.
