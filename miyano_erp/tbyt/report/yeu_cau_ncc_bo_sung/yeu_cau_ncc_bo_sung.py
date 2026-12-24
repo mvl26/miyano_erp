@@ -60,7 +60,8 @@ def get_data(filters):
 		fields=["name", "supplier", "mat_hang", "trang_thai", "ngay_gui", "han_phan_hoi"],
 		order_by="creation desc",
 	)
-	xem_hang, xem_ncc = trong_pham_vi("Item"), trong_pham_vi("Supplier")
+	nguon = "TBYT Supplier Request"
+	xem_hang, xem_ncc = trong_pham_vi("Item", nguon), trong_pham_vi("Supplier", nguon)
 	yeu_cau = [yc for yc in yeu_cau if xem_hang(yc.mat_hang) and xem_ncc(yc.supplier)]
 	ten_ncc = dict(
 		frappe.get_all(
@@ -98,6 +99,11 @@ def get_data(filters):
 def _ncc_theo_chu(chu: str) -> list[str]:
 	"""Các NCC có mã hoặc tên chứa `chu`. Ô lọc là chữ để người không đọc được Supplier vẫn lọc."""
 	mau = f"%{escape_like(chu.strip())}%"
-	return frappe.get_all(
-		"Supplier", or_filters={"name": ["like", mau], "supplier_name": ["like", mau]}, pluck="name"
+	# Query builder: `get_all` của v15 tự nhân đôi `\` trong mẫu LIKE, thành thoát hai lần.
+	ncc = frappe.qb.DocType("Supplier")
+	return (
+		frappe.qb.from_(ncc)
+		.select(ncc.name)
+		.where(ncc.name.like(mau) | ncc.supplier_name.like(mau))
+		.run(pluck=True)
 	)

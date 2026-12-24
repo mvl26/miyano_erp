@@ -4,6 +4,7 @@
 
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import frappe
 from frappe import _
@@ -86,11 +87,12 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 	def _nguoi(self, *vai_tro):
 		return tao_nguoi(f"tbyt-bc-{frappe.generate_hash(length=8)}@example.com", *vai_tro)
 
-	def _gioi_han(self, nguoi, doctype, ten):
+	def _gioi_han(self, nguoi, doctype, ten, chi_cho=None):
 		self.addCleanup(frappe.cache.hdel, "user_permissions", nguoi)
-		frappe.get_doc(
-			{"doctype": "User Permission", "user": nguoi, "allow": doctype, "for_value": ten}
-		).insert(ignore_permissions=True)
+		quyen = {"doctype": "User Permission", "user": nguoi, "allow": doctype, "for_value": ten}
+		if chi_cho:
+			quyen.update(apply_to_all_doctypes=0, applicable_for=chi_cho)
+		frappe.get_doc(quyen).insert(ignore_permissions=True)
 
 	def _khoa_vai_tro_theo_ma_tran(self):
 		"""Đặt Custom Role như sync RBAC; trả `{báo cáo: tên vai trò được cấp}`."""
@@ -413,3 +415,52 @@ class TestBaoCaoKiemSoat(FrappeTestCase):
 			["name", "parent", "parenttype", "item_code"],
 			[(f"{po}-1", po, "Purchase Order", item)],
 		)
+
+	def test_loc_ncc_co_ky_tu_cua_like(self):
+		"""`_`, `%`, `\\` là chữ thường, kể cả trên v15 nơi `get_all` tự nhân đôi `\\` của mẫu LIKE."""
+		cac_ncc = {ma: self._ncc(ma) for ma in ("K_1", "KX1", "K%2", "K22", "K\\3")}
+		yeu_cau = {
+			ma: self._yeu_cau(self._mat_hang(f"L{i}"), ncc) for i, (ma, ncc) in enumerate(cac_ncc.items())
+		}
+		goc = frappe.get_all
+
+		def get_all_v15(*args, **kwargs):
+			for khoa in ("filters", "or_filters"):
+				if isinstance(kwargs.get(khoa), dict):
+					kwargs[khoa] = {
+						truong: [gia_tri[0], gia_tri[1].replace("\\", "\\\\")]
+						if isinstance(gia_tri, list | tuple) and gia_tri[0] == "like"
+						else gia_tri
+						for truong, gia_tri in kwargs[khoa].items()
+					}
+			return goc(*args, **kwargs)
+
+		for gia_lap in (goc, get_all_v15):
+			with patch.object(frappe, "get_all", gia_lap):
+				for ma in ("K_1", "K%2", "K\\3"):
+					with self.subTest(chu=ma, v15=gia_lap is get_all_v15):
+						dong = self._dong(YEU_CAU, "yeu_cau", supplier=f"{ma} {self.suffix}")
+						self.assertEqual(list(dong), [yeu_cau[ma]])
+
+	def test_quyen_ap_rieng_cho_yeu_cau(self):
+		"""User Permission chỉ áp cho TBYT Supplier Request, người xem không đọc được Supplier."""
+		ncc_a, ncc_b = self._ncc("A"), self._ncc("B")
+		hang_1, hang_2 = self._mat_hang("1"), self._mat_hang("2")
+		yc_a, yc_b = self._yeu_cau(hang_1, ncc_a), self._yeu_cau(hang_2, ncc_b)
+
+		for doctype, ten in (("Supplier", ncc_a), ("Item", hang_1)):
+			with self.subTest(gioi_han=doctype):
+				nguoi = self._nguoi("Item Manager")
+				self._gioi_han(nguoi, doctype, ten, chi_cho="TBYT Supplier Request")
+				frappe.set_user(nguoi)
+				try:
+					dong = self._dong(YEU_CAU, "yeu_cau")
+					self.assertIn(yc_a, dong)
+					self.assertNotIn(yc_b, dong)
+				finally:
+					frappe.set_user("Administrator")
+
+	def test_ho_so_gom_ncc_co_yeu_cau(self):
+		ncc = self._ncc("YC")
+		self._yeu_cau(self._mat_hang("1"), ncc)
+		self.assertIn(ncc, self._dong(HO_SO, "supplier"))

@@ -2,8 +2,9 @@
 
 """Hồ sơ TBYT của nhà cung cấp: bản cam kết và số CBMB (FR-22 điểm 4).
 
-Chỉ NCC cung cấp mặt hàng TBYT (bảng Supplier Items, gồm NCC mặc định, hoặc đơn mua chưa huỷ) hoặc
-đã có dữ liệu hồ sơ TBYT: NCC khác không phải cam kết. Quyền xem: `tbyt.quyen_bao_cao`.
+Chỉ NCC cung cấp mặt hàng TBYT (bảng Supplier Items, gồm NCC mặc định, hoặc đơn mua chưa huỷ), có
+yêu cầu bổ sung hoặc đã có dữ liệu hồ sơ TBYT: NCC khác không phải cam kết.
+Quyền xem: `tbyt.quyen_bao_cao`.
 """
 
 import frappe
@@ -56,7 +57,7 @@ def get_columns():
 
 
 def get_data(filters):
-	co_hang = _ncc_co_hang_tbyt()
+	lien_quan = _ncc_lien_quan_tbyt()
 	duoc_xem = trong_pham_vi("Supplier")
 	rows = []
 	for ncc in frappe.get_all(
@@ -65,7 +66,7 @@ def get_data(filters):
 		fields=["name", "supplier_name", *TRUONG_HO_SO],
 		order_by="name",
 	):
-		if not (ncc.name in co_hang or any(ncc[truong] for truong in TRUONG_HO_SO)):
+		if not (ncc.name in lien_quan or any(ncc[truong] for truong in TRUONG_HO_SO)):
 			continue
 		if not duoc_xem(ncc.name):
 			continue
@@ -89,15 +90,17 @@ def get_data(filters):
 	return rows
 
 
-def _ncc_co_hang_tbyt() -> set[str]:
+def _ncc_lien_quan_tbyt() -> set[str]:
+	"""NCC cung cấp mặt hàng TBYT hoặc có yêu cầu bổ sung."""
 	mat_hang = [
 		item.name
 		for item in frappe.get_all("Item", fields=["name", "tbyt_trang_thai", "la_thiet_bi_y_te"])
 		if _la_tbyt(item)
 	]
+	ncc = set(frappe.get_all("TBYT Supplier Request", pluck="supplier", distinct=True))
 	if not mat_hang:
-		return set()
-	ncc = set(
+		return ncc
+	ncc.update(
 		frappe.get_all("Item Supplier", {"parenttype": "Item", "parent": ["in", mat_hang]}, pluck="supplier")
 	)
 	don, dong = frappe.qb.DocType("Purchase Order"), frappe.qb.DocType("Purchase Order Item")

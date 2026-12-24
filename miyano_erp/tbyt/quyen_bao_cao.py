@@ -22,12 +22,15 @@ def bo_link_khong_doc_duoc(cac_cot: list[dict]) -> list[dict]:
 	return cac_cot
 
 
-def trong_pham_vi(doctype: str) -> Callable[[str | None], bool]:
+def trong_pham_vi(doctype: str, nguon: str | None = None) -> Callable[[str | None], bool]:
 	"""Hàm cho biết người dùng hiện tại được thấy bản ghi `doctype` nào theo User Permission.
 
 	Cùng luật với danh sách của Frappe (theo chính bản ghi và các trường Link của nó, gồm cây nhóm,
 	`applicable_for`, chế độ nghiêm ngặt), nhưng áp cả khi vai trò không đọc được DocType.
 	Dòng không ghi bản ghi nào thì theo chế độ nghiêm ngặt.
+
+	`nguon` là DocType mà dòng báo cáo lấy ra: quyền trên `doctype` áp riêng (Apply To) cho `nguon`
+	cũng phải thoả, vì cột hiện dạng chữ thì Frappe không xét quyền đó.
 	"""
 	quyen = get_user_permissions(frappe.session.user)
 	truong = [("name", doctype)] + [
@@ -40,13 +43,22 @@ def trong_pham_vi(doctype: str) -> Callable[[str | None], bool]:
 		duoc_phep = get_allowed_docs_for_doctype(quyen.get(dich, []), doctype)
 		if duoc_phep:
 			dieu_kien[ten] = set(duoc_phep)
-	if not dieu_kien:
+	cho_nguon = set(get_allowed_docs_for_doctype(quyen.get(doctype, []), nguon)) if nguon else set()
+	if not (dieu_kien or cho_nguon):
 		return lambda ten: True
 
 	cho_trong = not frappe.get_system_settings("apply_strict_user_permissions")
-	duoc_xem = {
-		dong.name
-		for dong in frappe.get_all(doctype, fields=list({"name", *dieu_kien}))
-		if all(dong[ten] in gia_tri or (cho_trong and not dong[ten]) for ten, gia_tri in dieu_kien.items())
-	}
-	return lambda ten: ten in duoc_xem if ten else cho_trong
+	duoc_xem = None
+	if dieu_kien:
+		duoc_xem = {
+			dong.name
+			for dong in frappe.get_all(doctype, fields=list({"name", *dieu_kien}))
+			if all(dong[t] in gia_tri or (cho_trong and not dong[t]) for t, gia_tri in dieu_kien.items())
+		}
+
+	def thay_duoc(ten: str | None) -> bool:
+		if not ten:
+			return cho_trong
+		return (duoc_xem is None or ten in duoc_xem) and (not cho_nguon or ten in cho_nguon)
+
+	return thay_duoc
