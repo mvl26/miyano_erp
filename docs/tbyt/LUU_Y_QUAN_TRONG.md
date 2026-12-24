@@ -7,7 +7,7 @@ Không phải TBYT, hoặc khi người duyệt đặt cờ tay. File này nói 
 ## Bật, tắt kiểm soát
 
 - **Không đặt Ngày chạy trước khi xong cả 4 đợt.** Trước đó hàng y tế chưa có đủ đường để lên Đủ
-  điều kiện: đặt Ngày chạy là dừng mua bán hàng loạt mặt hàng.
+  điều kiện: đặt Ngày chạy là dừng mua bán hàng loạt mặt hàng. Các bước chuẩn bị ở [hướng dẫn Ngày chạy](huong-dan-ngay-chay.md).
 - Ngày chạy trống thì không cờ mua bán nào đổi, không đơn nào bị chặn. Thay đổi thấy ngay sau khi cài:
   - ô "Là thiết bị y tế?" bắt buộc khi tạo mặt hàng trên form;
   - ô "Là thiết bị / vật tư y tế" chỉ đọc và không còn tự tích theo nhóm hàng.
@@ -36,6 +36,7 @@ Không phải TBYT, hoặc khi người duyệt đặt cờ tay. File này nói 
 - **Nhập bản cam kết đã ký của các NCC trước Ngày chạy.** Từ Ngày chạy, mọi dòng TBYT trên đơn mua của NCC chưa có
   cam kết đều hiện cảnh báo.
 - Người duyệt phải có tên trong TBYT Settings **và** có vai trò Item Manager, kể cả tài khoản Administrator.
+- Nút Đặt cờ tay chỉ hiện khi đang kiểm soát, nên trước Ngày chạy không đặt cờ tay được trên form, dù báo cáo sẵn sàng có tính cờ tay.
 - **Cần ít nhất hai người:** người nhập số lưu hành không tự duyệt được kết quả tra của số đó.
 - **Người duyệt không nên có User Permission loại Supplier, Account, Price List hoặc Customer.** Các loại này có ở bảng con của
   mặt hàng: Hàng chờ duyệt vẫn liệt kê mặt hàng nhưng mở chi tiết thì bị từ chối. Kiểm trên site chính trước Ngày chạy.
@@ -71,6 +72,28 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
     khai không bán. Muốn khai không bán thì bỏ tích "Dùng để bán" trên biến thể. Cờ mua cũng vậy.
   - Hàng mẫu có trên 30 biến thể: ERPNext cập nhật các biến thể bằng job nền, nên biến thể đổi sau khi lưu mẫu một lúc.
 - Các trường TBYT trên mặt hàng theo `tbyt/custom/item.json`: sửa tay bằng Customize Form sẽ bị ghi đè khi migrate.
+
+## Người phụ trách nhóm hàng
+
+- Danh sách "Người phụ trách nhóm hàng TBYT" (`TBYT Item Group Owner`): mỗi nhóm hàng một người chính, một người dự phòng. Chỉ người duyệt sửa được.
+- Nhóm không có dòng riêng thì lấy nhóm cha gần nhất. Người chính đã nghỉ thì gửi người dự phòng.
+  Không có ai, hoặc cả hai đã nghỉ, thì gửi người nhận mặc định.
+- Người dự phòng nhận bản sao khi cùng quyền đọc NCC, khách hàng với người chính; khác quyền thì nhận thư riêng. Thư danh sách đơn của
+  Ngày chạy luôn gửi riêng từng người.
+
+## Lịch các tác vụ
+
+Giờ của máy chủ, khai trong `hooks.py`; đổi lịch phải `bench migrate`.
+
+| Khi nào | Hàm (trong `miyano_erp.tbyt`) | Việc | Chỉ chạy khi |
+|---|---|---|---|
+| Mỗi giờ 08:00–17:00, thứ Hai đến thứ Sáu | `tac_vu_vimda.tra_hang_moi` | Tra số của mặt hàng chờ tra; lượt tự dừng lúc 17:30 | Bật `bat_tra_vimda`, là ngày làm việc |
+| 22:00 mỗi đêm | `tac_vu_vimda.tra_lai_dinh_ky` | Tra lại số đã 30 ngày, số CBMB của NCC, gửi thư gộp; dừng lúc 06:00 | Bật `bat_tra_vimda` |
+| 08:00 mỗi ngày | `thu_hang_ngay.gui_hang_ngay` | Thư cho người duyệt, nhắc yêu cầu NCC quá hạn | Bật `bat_email`, là ngày làm việc |
+| Hằng ngày | `expiry.update_document_status` | Số, chứng từ hết hạn; báo số sắp hết hạn | Luôn chạy; thư cần `bat_email` |
+| Hằng ngày | `co_mua_ban.tac_vu_hang_dem` | Kích hoạt khi tới Ngày chạy, tính lại cờ (cờ tay hết hạn), xóa tệp ZIP hồ sơ truy vết cũ | Luôn chạy; tính cờ khi đang kiểm soát |
+
+Ngày làm việc: thứ Hai đến thứ Sáu, trừ Holiday List mặc định của công ty mặc định.
 
 ## Tra VIMDA
 
@@ -115,12 +138,10 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
 - **Đơn bán hàng có Product Bundle** hiện chỉ xét mã của bộ, không xét từng thành phần. Thành phần chưa
   đủ điều kiện vẫn đi theo bộ được.
 
-## Chưa làm, thuộc đợt nào
+## Chưa làm
 
-| Việc | Đợt |
-|---|---|
-| Tra VIMDA, đối chiếu tự động, tải hồ sơ, tra lại 30 ngày, tạm ngưng khi số hết thời hạn | 2 |
-| Yêu cầu NCC bổ sung, email cảnh báo và email tổng hợp, tra số công bố đủ điều kiện mua bán của NCC | 3 |
-| Nhóm kiểm tra nhập hàng, kiểm tra chứng từ trên Phiếu nhập, dòng RUO khi in, xuất hồ sơ truy vết, báo cáo, nhập quyết định cho hàng cũ | 4 |
-
-Chưa có đợt 2 thì kết quả tra chỉ tạo được từ code, nên trên giao diện không mặt hàng nào lên được Đủ điều kiện.
+- **Tra số tồn (`chay_tra_so_ton`, Task 36b) chưa có trong code**, chờ người dùng đồng ý. Bản ghi số "Đang đăng ký" mà không còn mặt hàng nào chờ
+  tra thì không tác vụ nào tra: trạng thái, loại, ngày cấp khai sai vẫn nằm đó, phải sửa tay. Số có mặt hàng chờ tra thì đi đường duyệt bình thường.
+- Chưa có ngưỡng tự dừng khi cổng VIMDA đổi cách ghi trạng thái (xem mục Tra VIMDA và Email cảnh báo).
+- Chưa thử trên cổng VIMDA thật, trên trình duyệt và trên v15; chưa đo thời gian lượt tra đêm và thời gian hiện chỉ báo trên đơn 50 dòng.
+  Danh sách ở [bảng nghiệm thu](nghiem-thu-kiem-soat-so-luu-hanh.md).
