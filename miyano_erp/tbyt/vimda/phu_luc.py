@@ -13,6 +13,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 from pypdf import PdfReader
+from rq.timeouts import BaseTimeoutException
 
 from miyano_erp.tbyt.vimda.doc_bang import DongBang, doc_bang, la_tham_chieu
 from miyano_erp.tbyt.vimda.doc_trang import THEO_PHU_LUC, ChiTiet
@@ -28,7 +29,12 @@ NHAN_CAP_NHAT = "Thông tin công bố cập nhật"
 # trang ít chữ hơn mức này là ảnh scan
 KY_TU_TOI_THIEU = 20
 
-NGAY = r"\d{1,2}/\d{1,2}/\d{4}"
+NGAY = r"\d{1,2}(?:[/.-]\d{1,2}[/.-]| tháng \d{1,2} năm )\d{4}"
+CAU_HIEU_LUC = re.compile(
+	rf"Số lưu hành,? có hiệu lực từ(?: ngày)? ?:? ?(?P<tu>{NGAY})?"
+	rf"[ ,]*đến(?: hết)?(?: ngày)? ?:? ?(?P<den>{NGAY})?",
+	re.I,
+)
 
 
 @dataclass
@@ -73,6 +79,8 @@ def trich_chu(noi_dung: bytes, giu_cot: bool = True) -> list[str] | None:
 			trang.extract_text(extraction_mode=che_do) or ""
 			for trang in PdfReader(io.BytesIO(noi_dung)).pages
 		]
+	except BaseTimeoutException:
+		raise  # hết giờ của job nền, không phải lỗi của file
 	except Exception:  # pypdf ném đủ loại lỗi với file lạ; người gọi báo cần đọc file gốc
 		return None
 
@@ -138,7 +146,7 @@ def _dong_tu_bang(bang: list[DongBang], chi_tiet: ChiTiet) -> list[DongPhuLuc]:
 			chung_loai=d.chung_loai,
 			ma=d.ma,
 			quy_cach=d.quy_cach,
-			co_so_san_xuat=d.co_so_san_xuat or co_so_chung,
+			co_so_san_xuat=d.co_so_san_xuat if d.bang_co_co_so else co_so_chung,
 			nguyen_van=d.nguyen_van,
 		)
 		for i, d in enumerate(bang, start=1)
@@ -181,33 +189,34 @@ def _la_anh_scan(trang: list[str]) -> bool:
 
 
 def _han_cua_ket_qua(chi_tiet: ChiTiet, chu: dict[str, list[str] | None]) -> date | None:
-	for url in _url(chi_tiet, NHAN_KET_QUA):
-		for trang in chu.get(url) or []:
-			if han := doc_han_tren_giay(trang):
-				return han
-	return None
+	han = {
+		h
+		for url in _url(chi_tiet, NHAN_KET_QUA)
+		for trang in chu.get(url) or []
+		if (h := doc_han_tren_giay(trang))
+	}
+	return han.pop() if len(han) == 1 else None
 
 
 def doc_han_tren_giay(trang: str) -> date | None:
-	"""Ngày sau chữ "đến" của câu "hiệu lực từ ngày … đến ngày …". Ngày có thể nằm ngay trong câu,
-	hoặc ở lớp chữ riêng: khi đó lấy khi cả trang có đúng một cặp ngày đứng cạnh nhau."""
+	"""Ngày sau chữ "đến" của câu "Số lưu hành có hiệu lực từ ngày … đến ngày …". Giấy có khi để trống
+	hai chỗ đó và in ngày ở lớp chữ riêng: khi ấy lấy cặp ngày đứng cạnh nhau trên trang. Đọc ra nhiều
+	ngày khác nhau thì coi như không đọc được."""
 	gon = " ".join(unicodedata.normalize("NFC", trang).split())
-	cau = re.search(r"hiệu lực từ\b(?:(?!hiệu lực).){0,80}?\bđến\b", gon, re.I)
-	if not cau:
+	cac_cau = list(CAU_HIEU_LUC.finditer(gon))
+	cap = {(c["tu"], c["den"]) for c in cac_cau if c["tu"] or c["den"]}
+	if cac_cau and not cap:
+		cap = set(re.findall(rf"({NGAY}) ({NGAY})", gon))
+	han = {(_ngay(tu), _ngay(den)) for tu, den in cap}
+	if len(han) != 1:
 		return None
-	trong_cau = re.match(
-		rf"hiệu lực từ\D{{0,20}}({NGAY})\D{{0,20}}\bđến\D{{0,20}}({NGAY})", gon[cau.start() :], re.I
-	)
-	cap = [trong_cau.groups()] if trong_cau else list(dict.fromkeys(re.findall(rf"({NGAY})\s+({NGAY})", gon)))
-	if len(cap) != 1:
-		return None
-	tu, den = (_ngay(n) for n in cap[0])
+	tu, den = han.pop()
 	return den if tu and den and tu < den else None
 
 
-def _ngay(chu: str) -> date | None:
-	ngay, thang, nam = map(int, chu.split("/"))
+def _ngay(chu: str | None) -> date | None:
+	so = [int(n) for n in re.findall(r"\d+", chu or "")]
 	try:
-		return date(nam, thang, ngay)
+		return date(so[2], so[1], so[0]) if len(so) == 3 else None
 	except ValueError:
 		return None

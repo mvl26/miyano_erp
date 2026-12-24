@@ -12,6 +12,8 @@ from dataclasses import dataclass, field
 from itertools import pairwise
 
 STT, TEN, CHUNG_LOAI, MA, QUY_CACH, CO_SO = "stt", "ten", "chung_loai", "ma", "quy_cach", "co_so"
+# BO: cột hiểu được nhưng không dùng; LA: cột không hiểu tiêu đề
+BO, LA = "bo", "la"
 COT_GIU = (TEN, CHUNG_LOAI, MA, QUY_CACH, CO_SO)
 COT_QUAN_TRONG = (CHUNG_LOAI, MA, CO_SO)
 
@@ -20,6 +22,7 @@ COT_QUAN_TRONG = (CHUNG_LOAI, MA, CO_SO)
 CUM_TIEU_DE = (
 	"stt",
 	"sothutu",
+	"sott",
 	"tentrangthietbiyte",
 	"tensanpham",
 	"donvitinh",
@@ -28,11 +31,20 @@ CUM_TIEU_DE = (
 	"chungloai/masanpham",
 	"kyhieu/model",
 	"masanpham(neuco)",
-	"mahang/catalogue/refcode",
+	"mahanghoa/catalogue/refcode",
+	"mahieu",
+	"masotrangthietbiyte",
+	"partnumber",
+	"itemno.",
+	"cat.no.",
 	"quycachdonggoi(neuco)",
 	"tencososanxuat/hang,nuocsanxuat",
+	"ten,diachicososanxuat",
+	"cososanxuat/chusohuu",
 	"hangsanxuat",
 	"nhasanxuat",
+	"nhamaysanxuat",
+	"noisanxuat",
 	"xuatxu",
 	"diachicososanxuat",
 	"tencosochusohuu/hang,nuocchusohuu",
@@ -41,10 +53,29 @@ CUM_TIEU_DE = (
 	"diachicosobaohanh",
 	"ghichu",
 )
-HET_BANG = re.compile(r"noinhan|nguoidaidien|giamdoc|kyten|xacnhanbang|ngay\d*thang|^ghichu:")
+TEN_STT = ("stt", "tt", "sott", "sothutu")
+VAI_THEO_TIEU_DE = (
+	(BO, r"^diachi|mahs|magmdn|globalmedical|maso(thue|hs)"),
+	(CO_SO, r"^ten.*diachi.*sanxuat|(coso|congty|hang|nhamay|nha|noi)([,/]|va)?(nuoc)?sanxuat"),
+	(BO, r"chusohuu|baohanh|diachi|nuocsanxuat|xuatxu|quocgia|donvi|^dvt|soluong|ghichu|phanloai"),
+	(BO, r"tenthuongmai|mucdich|tieuchuan|handung|hansudung"),
+	(MA, r"^(ma|cacma)(sanpham|hang|hieu|so|sp|vattu|thietbi|trangthietbi|code|ref|catalog|\W|$)|masanpham"),
+	(MA, r"^ref|catalog|\bcat\.?no|^cat\.|^(product)?code|refcode|part(no|number)|item(no|number|code)"),
+	(CHUNG_LOAI, r"chungloai|model|kyhieu"),
+	(QUY_CACH, r"quycach|donggoi"),
+	(TEN, r"thietbi|tensanpham|tenhang"),
+)
+# chữ sau bảng, xét ở đầu một mẩu chữ
+HET_BANG = re.compile(
+	r"\W*(noinhan|(nguoi)?daidien|(tong)?giamdoc|kyten|xacnhanbang|(\D{0,25},)?ngay\d*thang\d*nam|ghichu:)"
+)
 CHAN_TRANG = re.compile(r"trang\d+(/\d+)?|\d+/\d+")
 TIEU_DE_BANG = re.compile(r"(phuluc:?)?(bangkechitiet.*|phuluc.*)")
 THAM_CHIEU = re.compile(r"phuluc|bangke|danhmucdinhkem|filedinhkem|tailieudinhkem")
+
+# Vượt các mức này thì không cố chia dòng: phụ lục thật ngắn hơn nhiều, còn thời gian chia tăng nhanh
+SO_DONG_CHU_TOI_DA = 5000
+SO_DONG_CHU_MOT_O = 200
 
 
 @dataclass
@@ -55,6 +86,8 @@ class DongBang:
 	quy_cach: str
 	co_so_san_xuat: str
 	nguyen_van: str
+	# bảng có ghi cơ sở sản xuất, kể cả khi dòng này không đọc được
+	bang_co_co_so: bool = True
 
 
 @dataclass
@@ -84,7 +117,7 @@ class _Cot:
 	x0: int
 	x1: int
 	tieu_de: str
-	vai: str | None = None
+	vai: str = LA
 
 
 @dataclass
@@ -93,6 +126,8 @@ class _Phan:
 
 	cot: list[_Cot]
 	than: list[_Chu]
+	# các dòng chữ sau chỗ coi là hết bảng
+	sau_cat: list[list[_Chu]] = field(default_factory=list)
 	theo_vai: dict[str, list[_Chu]] = field(default_factory=lambda: defaultdict(list))
 
 
@@ -101,6 +136,7 @@ class _Bang:
 	stt: list[tuple[int, int]] = field(default_factory=list)
 	theo_vai: dict[str, list[_Chu]] = field(default_factory=lambda: defaultdict(list))
 	cuoi: int = 0
+	nghi: bool = False
 
 
 def doc_bang(trang: list[str]) -> KetQuaBang:
@@ -109,21 +145,26 @@ def doc_bang(trang: list[str]) -> KetQuaBang:
 	cac_bang: list[_Bang] = []
 	dang_mo = False
 	for i, chu in enumerate(trang):
-		cac_phan, con_mo = _tach_phan(chu)
+		dong = _tach_dong(chu)
+		cac_phan, con_mo = _tach_phan(dong)
 		if cac_phan:
 			if kq.trang_dau is None:
 				kq.trang_dau = i
 			_gan_cot(cac_phan)
 			for phan in cac_phan:
 				_noi_vao_bang(cac_bang, phan)
+				_soi_sau_cat(cac_bang[-1], phan.sau_cat)
 			dang_mo = con_mo
-		elif dang_mo and re.search(r"\S", chu):
-			# bảng chạy sang trang không lặp tiêu đề: không biết cột nằm đâu
-			kq.chac = False
-			dang_mo = False
+		elif dang_mo and any(dong):
+			if not all(_la_chan_trang(d) for d in dong if d):
+				# bảng chạy sang trang không lặp tiêu đề: không biết cột nằm đâu
+				kq.chac = False
+				dang_mo = False
+		elif cac_bang:
+			_soi_sau_cat(cac_bang[-1], dong)
 	for bang in cac_bang:
-		dong, chac = _doc_dong(bang)
-		kq.dong += dong
+		dong_bang, chac = _doc_dong(bang)
+		kq.dong += dong_bang
 		kq.chac = kq.chac and chac
 	return kq
 
@@ -137,15 +178,22 @@ def la_tham_chieu(chu: str) -> bool:
 # --- Tiêu đề, cột ---
 
 
-def _tach_phan(trang: str) -> tuple[list[_Phan], bool]:
-	"""Các phần bảng của một trang, và phần cuối có chạy tới hết trang hay không."""
-	dong = [
+def _tach_dong(trang: str) -> list[list[_Chu]]:
+	return [
 		[_Chu(y, m.start(), m.end(), m.group()) for m in re.finditer(r"\S+(?: \S+)*", d)]
 		for y, d in enumerate(unicodedata.normalize("NFC", trang).split("\n"))
 	]
+
+
+def _la_chan_trang(dong: list[_Chu]) -> bool:
+	return bool(CHAN_TRANG.fullmatch(_gon("".join(c.chu for c in dong))))
+
+
+def _tach_phan(dong: list[list[_Chu]]) -> tuple[list[_Phan], bool]:
+	"""Các phần bảng của một trang, và phần cuối có chạy tới hết trang hay không."""
 	tieu_de = []
 	for y, d in enumerate(dong):
-		if any(_gon(c.chu) in ("stt", "tt") for c in d):
+		if any(_gon(c.chu) in TEN_STT for c in d):
 			dau, cuoi = y, y
 			while dau > 0 and y - dau < 3 and _la_tieu_de(dong[dau - 1]):
 				dau -= 1
@@ -159,18 +207,21 @@ def _tach_phan(trang: str) -> tuple[list[_Phan], bool]:
 	co_chu = [y for y, d in enumerate(dong) if d]
 	for i, (_dau, cuoi, cot) in enumerate(tieu_de):
 		het = tieu_de[i + 1][0] if i + 1 < len(tieu_de) else len(dong)
-		than, con_mo = [], True
-		for d in dong[cuoi + 1 : het]:
-			gon = _gon("".join(c.chu for c in d))
-			if HET_BANG.search(gon):
+		phan, con_mo = _Phan(cot, []), True
+		for y in range(cuoi + 1, het):
+			d = dong[y]
+			co_stt = d and re.match(r"\d{1,4}\.?(\s|$)", d[0].chu) and d[0].x0 <= cot[0].x1
+			if not co_stt and any(HET_BANG.match(_gon(c.chu)) for c in d):
+				phan.sau_cat = dong[y:het]
 				con_mo = False
 				break
-			if not d or CHAN_TRANG.fullmatch(gon) or (len(d) == 1 and TIEU_DE_BANG.fullmatch(gon)):
+			gon = _gon("".join(c.chu for c in d))
+			if not d or _la_chan_trang(d) or (len(d) == 1 and TIEU_DE_BANG.fullmatch(gon)):
 				continue
-			if d[0].y == co_chu[-1] and len(d) == 1 and gon.isdigit() and d[0].x0 > cot[0].x1 + 5:
+			if y == co_chu[-1] and len(d) == 1 and gon.isdigit() and d[0].x0 > cot[0].x1 + 5:
 				continue  # số trang
-			than += d
-		cac_phan.append(_Phan(cot, than))
+			phan.than += d
+		cac_phan.append(phan)
 	return cac_phan, con_mo
 
 
@@ -192,22 +243,10 @@ def _cot_tieu_de(cac_chu: list[_Chu]) -> list[_Cot]:
 	return cot
 
 
-def _vai(tieu_de: str) -> str | None:
-	if tieu_de in ("stt", "tt", "sothutu"):
+def _vai(tieu_de: str) -> str:
+	if tieu_de in TEN_STT:
 		return STT
-	if re.search(r"chusohuu|baohanh|diachi", tieu_de):
-		return None
-	if re.search(r"(coso|hang|nha)sanxuat", tieu_de):
-		return CO_SO
-	if re.search(r"masanpham|mahang|masp|catalog|^ref|refcode", tieu_de):
-		return MA
-	if re.search(r"chungloai|model|kyhieu", tieu_de):
-		return CHUNG_LOAI
-	if "quycach" in tieu_de:
-		return QUY_CACH
-	if re.search(r"thietbi|tensanpham", tieu_de):
-		return TEN
-	return None
+	return next((vai for vai, mau in VAI_THEO_TIEU_DE if re.search(mau, tieu_de)), LA)
 
 
 def _gan_cot(cac_phan: list[_Phan]) -> None:
@@ -231,7 +270,7 @@ def _gan_cot(cac_phan: list[_Phan]) -> None:
 		for p in cung:
 			for c in p.than:
 				vai = _cot_cua(c, goc, rong).vai
-				if vai:
+				if vai != BO:
 					p.theo_vai[vai].append(c)
 
 
@@ -240,7 +279,7 @@ def _cot_cua(c: _Chu, goc: list[_Cot], rong: list[_Cot]) -> _Cot:
 		chong = sorted((o for o in cac_cot if c.chong(o) > 0), key=c.chong, reverse=True)
 		if chong:
 			# một mẩu chữ phủ hai cột có nghĩa: hai ô dính nhau
-			c.nghi = c.nghi or len({o.vai for o in chong if o.vai}) > 1
+			c.nghi = c.nghi or len({o.vai for o in chong if o.vai != BO}) > 1
 			return chong[0]
 	gan = sorted(rong, key=c.chong, reverse=True)
 	if len(gan) > 1 and c.chong(gan[0]) < 0.75 * c.chong(gan[1]):
@@ -250,18 +289,22 @@ def _cot_cua(c: _Chu, goc: list[_Cot], rong: list[_Cot]) -> _Cot:
 
 def _noi_vao_bang(cac_bang: list[_Bang], phan: _Phan) -> None:
 	"""Phần có số thứ tự bắt đầu lại từ 1 là bảng mới, còn lại là phần nối tiếp của bảng trước."""
-	so = []
+	so, nghi = [], False
 	for c in phan.theo_vai.pop(STT, []):
 		# "1 Bơm tiêm": số thứ tự dính tên thiết bị
 		m = re.fullmatch(r"(\d{1,4})\.?(?: (.+))?", c.chu)
 		if m:
 			so.append((c.y, int(m.group(1))))
+		else:
+			nghi = True  # "1.1", "II": bảng có dòng phụ, dòng nhóm
 		phan_con_lai = m.group(2) if m else c.chu
 		if phan_con_lai:
 			phan.theo_vai[TEN].insert(0, _Chu(c.y, c.x0, c.x1, phan_con_lai, not m))
 	if not cac_bang or (cac_bang[-1].stt and so and so[0][1] == 1):
 		cac_bang.append(_Bang())
 	bang = cac_bang[-1]
+	# cột gộp "Chủng loại/Mã sản phẩm": không biết chữ trong ô là loại nào
+	bang.nghi = bang.nghi or nghi or any(o.vai == MA and "chungloai" in o.tieu_de for o in phan.cot)
 	# nối liền dòng cuối trang trước với dòng đầu trang này
 	doi = bang.cuoi - min((c.y for c in phan.than), default=0)
 	bang.stt += [(y + doi, n) for y, n in so]
@@ -271,6 +314,25 @@ def _noi_vao_bang(cac_bang: list[_Bang], phan: _Phan) -> None:
 	bang.cuoi = max((c.y + doi + 1 for c in phan.than), default=bang.cuoi)
 
 
+def _soi_sau_cat(bang: _Bang, dong: list[list[_Chu]]) -> None:
+	"""Sau chỗ coi là hết bảng mà còn dòng trông như của bảng thì chỗ cắt có thể sai."""
+	so_ke = str(bang.stt[-1][1] + 1) if bang.stt else "1"
+	dang_ma = {
+		_dang(t) for c in bang.theo_vai[MA] for t in re.split(r"[\s;,]+", c.chu) if re.search(r"\d", t)
+	}
+	for d in dong:
+		co_stt = len(d) > 1 and d[0].chu.rstrip(".") == so_ke
+		co_ma = any(
+			_dang(t) in dang_ma
+			or (t == c.chu and re.search(r"\d", t) and re.search(r"[^\W\d_]", t) and la_ma(t))
+			for c in d
+			for t in c.chu.split(" ")
+		)
+		if co_stt or co_ma:
+			bang.nghi = True
+			return
+
+
 # --- Dòng ---
 
 
@@ -278,8 +340,10 @@ def _doc_dong(bang: _Bang) -> tuple[list[DongBang], bool]:
 	so = [n for _y, n in bang.stt]
 	co_chu = any(bang.theo_vai[vai] for vai in COT_GIU)
 	if not so:
-		return [], not co_chu
-	chac = so == list(range(1, len(so) + 1))
+		return [], not co_chu and not bang.nghi
+	if bang.cuoi > SO_DONG_CHU_TOI_DA:
+		return [], False
+	chac = not bang.nghi and not bang.theo_vai[LA] and so == list(range(1, len(so) + 1))
 	neo = [y for y, _n in bang.stt]
 	da_chia = _chia_cac_cot(neo, {vai: _gop_dong(bang.theo_vai[vai]) for vai in COT_GIU})
 	o_theo_vai = {vai: o for vai, (o, _ro) in da_chia.items()}
@@ -288,10 +352,14 @@ def _doc_dong(bang: _Bang) -> tuple[list[DongBang], bool]:
 		# cột chỉ có chữ ở một số dòng: ô bỏ trống hay chữ đã xếp nhầm sang dòng khác
 		co = [bool(o) for o in o_theo_vai[vai]]
 		chac = chac and (all(co) or not any(co))
+	co_so_gop = len(neo) > 1 and all(o and o == o_theo_vai[CO_SO][0] for o in o_theo_vai[CO_SO])
+	bang_co_co_so = bool(bang.theo_vai[CO_SO] or bang.theo_vai[LA])
 
 	dong = []
 	for i in range(len(neo)):
-		moi, ro = _doc_mot_dong({vai: o_theo_vai[vai][i] for vai in COT_GIU})
+		moi, ro = _doc_mot_dong({vai: o_theo_vai[vai][i] for vai in COT_GIU}, co_so_gop)
+		for d in moi:
+			d.bang_co_co_so = bang_co_co_so
 		dong += moi
 		chac = chac and ro
 	return dong, chac
@@ -340,7 +408,9 @@ def _chia_o(
 		# cột này trái với khoảng dòng của các cột khác
 		return (_chia_o(neo, dong, {}, cho_gop)[0], False) if dai and dong else ([[] for _ in neo], not dong)
 	tot = cach[0][1]
-	return tot, all(gia - cach[0][0] >= 0.25 or o == tot for gia, o in cach[1:])
+	ro = all(gia - cach[0][0] >= 0.25 or o == tot for gia, o in cach[1:])
+	# ô chạm mức tối đa là ô bị cắt vì mức đó, không phải vì hết ô
+	return tot, ro and all(len(o) < SO_DONG_CHU_MOT_O for o in tot)
 
 
 def _cac_cach_chia(
@@ -374,7 +444,7 @@ def _cac_cach_chia(
 			tho = abs((y[k] + y[e]) / 2 - (neo[i] + neo[j]) / 2)
 			lech = max(0, tho - 0.5) + 0.1 * tho
 		cach_dong = y[e] - y[k] - (e - k)
-		rieng = 0 if tuple(chu[k : e + 1]) in lap else 1
+		rieng = 0 if e - k < 10 and tuple(chu[k : e + 1]) in lap else 1
 		return lech + cach_dong + rieng + 1.5 * (j - i)
 
 	# trang_thai[i][k]: hai cách tốt nhất để i dòng bảng đầu dùng hết k dòng chữ đầu
@@ -389,10 +459,10 @@ def _cac_cach_chia(
 
 	for i in range(n):
 		for k, cac_cach in trang_thai[i].items():
+			if k < so_dong and y[k] <= tren[i]:
+				continue  # dòng chữ này không còn dòng bảng nào nhận được
 			them(i + 1, k, cac_cach, 2, (k, k, i, i))
-			if k == so_dong or y[k] <= tren[i]:
-				continue
-			for e in range(k, so_dong):
+			for e in range(k, min(k + SO_DONG_CHU_MOT_O, so_dong)):
 				if y[e] >= duoi[i] or dai.get(y[e], i) != i:
 					break
 				them(i + 1, e + 1, cac_cach, gia(k, e, i, i), (k, e + 1, i, i))
@@ -410,8 +480,9 @@ def _cac_cach_chia(
 	return [(g, cac_o(truoc)) for g, truoc in trang_thai[n].get(so_dong, [])]
 
 
-def _doc_mot_dong(o: dict[str, list[list[_Chu]]]) -> tuple[list[DongBang], bool]:
-	"""Một dòng của bảng thành một hay nhiều dòng, mỗi mã một dòng."""
+def _doc_mot_dong(o: dict[str, list[list[_Chu]]], co_so_gop: bool) -> tuple[list[DongBang], bool]:
+	"""Một dòng của bảng thành một hay nhiều dòng, mỗi mã một dòng. `co_so_gop`: cả cột cơ sở là một ô
+	chung cho mọi dòng."""
 	chu = {vai: _noi([" ".join(c.chu for c in d) for d in o[vai]]) for vai in COT_GIU}
 	tham_chieu = {vai for vai in (CHUNG_LOAI, MA) if la_tham_chieu(chu[vai])}
 	if tham_chieu and all(vai in tham_chieu or not chu[vai] for vai in (CHUNG_LOAI, MA)):
@@ -423,6 +494,9 @@ def _doc_mot_dong(o: dict[str, list[list[_Chu]]]) -> tuple[list[DongBang], bool]
 	chac = chac and all(len(d) == 1 for vai in (CHUNG_LOAI, CO_SO) for d in o[vai])
 	cap, ro = _tach_san_pham(o[CHUNG_LOAI], o[MA], chu[CHUNG_LOAI])
 	chac = chac and ro
+	# mã xếp nhiều dòng không dấu cách, cơ sở cũng nhiều dòng: có thể là dòng bảng thiếu số thứ tự
+	if len(o[MA]) > 1 and not _co_dau_cach(o[MA]) and len(o[CO_SO]) > 1 and not co_so_gop:
+		chac = False
 	# chữ dạng mã đứng riêng ở cột khác: mã bị xếp nhầm cột
 	dang_ma = {_dang(m) for _c, m in cap if la_ma(m)}
 	chac = chac and not any(_dang(c.chu) in dang_ma for vai in (TEN, CO_SO) for d in o[vai] for c in d)
@@ -453,7 +527,15 @@ def _tach_san_pham(o_chung_loai, o_ma, chung_loai: str) -> tuple[list[tuple[str,
 			return cap, chac
 
 	cac_ma, chac = tach_ma(dong_ma)
-	return [(chung_loai, m) for m in cac_ma], chac
+	# nhiều chủng loại và nhiều mã không cùng hàng: không biết mã nào của chủng loại nào
+	nhieu_loai = len(_tach_chung_loai(dong_chung_loai)[0]) > 1 or (
+		len(dong_chung_loai) > 1 and len(dong_ma) > 1 and not _co_dau_cach(o_ma)
+	)
+	return [(chung_loai, m) for m in cac_ma], chac and not (len(cac_ma) > 1 and nhieu_loai)
+
+
+def _co_dau_cach(o: list[list[_Chu]]) -> bool:
+	return any(re.search(r"[;,]", c.chu) for d in o for c in d)
 
 
 def tach_ma(dong: list[list[str]]) -> tuple[list[str], bool]:

@@ -4,11 +4,14 @@
 
 import io
 import json
+import time
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 from frappe.tests.utils import FrappeTestCase
 from pypdf import PdfReader, PdfWriter
+from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt.tests.pdf_mau import minimal_pdf_bytes
 from miyano_erp.tbyt.vimda.doc_bang import doc_bang, tach_ma
@@ -47,6 +50,18 @@ def ho_so(ten):
 
 def _theo_url(chu, url):
 	return next((v for u, v in chu.items() if url.endswith(u)), None)
+
+
+COT = ["STT", "Tên thiết bị y tế", "Chủng loại", "Mã sản phẩm", "Hãng sản xuất"]
+HAI_DONG = [["1", "Bơm", "SP-1", "CT-0001", "Hãng A"], ["2", "Kim", "SP-2", "CT-0002", "Hãng B"]]
+
+
+def ve_bang(tieu_de, cac_dong):
+	"""Bảng dạng chữ giữ cột như pypdf trích."""
+	rong = [max(len(d[i]) for d in [tieu_de, *cac_dong]) + 3 for i in range(len(tieu_de))]
+	return "\n".join(
+		"".join(o.ljust(r) for o, r in zip(d, rong, strict=True)).rstrip() for d in [tieu_de, *cac_dong]
+	)
 
 
 def khac_nhau(cac_gia_tri):
@@ -239,9 +254,118 @@ class TestVimdaPhuLuc(FrappeTestCase):
 		self.assertEqual(phan_tich(chi_tiet, chu).han_tren_giay, date(2026, 8, 30))
 		cau = "Số lưu hành có hiệu lực từ ngày: 30/08/2021   đến ngày: 30/08/2026"
 		self.assertEqual(doc_han_tren_giay(cau), date(2026, 8, 30))
+		for tu, den in (
+			("30-08-2021", "30-08-2026"),
+			("ngày 30 tháng 8 năm 2021", "ngày 30 tháng 8 năm 2026"),
+		):
+			self.assertEqual(
+				doc_han_tren_giay(f"Số lưu hành có hiệu lực từ {tu} đến {den}"), date(2026, 8, 30), tu
+			)
+		uy_quyen = "Giấy ủy quyền có hiệu lực từ 01/01/2020 đến 01/01/2023."
+		self.assertEqual(doc_han_tren_giay(f"{uy_quyen} {cau}"), date(2026, 8, 30))
+		for khong_phai in (
+			uy_quyen,
+			"ISO 13485 có hiệu lực từ ngày 01/01/2020 đến ngày 01/01/2023",
+			"Số lưu hành có hiệu lực từ ngày ký đến khi thu hồi. 01/02/1980 03/04/2015",
+			f"{cau}. Số lưu hành có hiệu lực từ ngày 30/08/2021 đến ngày 30/08/2025",
+		):
+			self.assertIsNone(doc_han_tren_giay(khong_phai), khong_phai)
 		self.assertIsNone(doc_han_tren_giay("Có hiệu lực từ ngày 30/08/2021"))
 		self.assertIsNone(doc_han_tren_giay("hiệu lực từ ngày 30/08/2021 đến ngày 31/02/2026"))
 		for ten in CO_MONG_DOI:
 			if ten != "d_chi_phau_thuat":
 				chi_tiet, chu, _mong_doi = ho_so(ten)
 				self.assertIsNone(phan_tich(chi_tiet, chu).han_tren_giay, ten)
+
+	def test_ten_goi_khac_cua_cot(self):
+		cac_ma = "Mã sản phẩm|Mã hiệu|Mã số|Mã|Code|Part number|Mã hàng hóa|Item No.|Cat. No."
+		cac_co_so = (
+			"Tên, địa chỉ cơ sở sản xuất|Nhà máy sản xuất|Cơ sở sản xuất/Chủ sở hữu|Nơi sản xuất|Nhà sản xuất"
+		)
+		for i, cac_ten in ((3, cac_ma), (4, cac_co_so)):
+			for ten in cac_ten.split("|"):
+				with self.subTest(ten):
+					bang = doc_bang([ve_bang([*COT[:i], ten, *COT[i + 1 :]], HAI_DONG)])
+					self.assertEqual(
+						[(d.ma, d.co_so_san_xuat) for d in bang.dong],
+						[("CT-0001", "Hãng A"), ("CT-0002", "Hãng B")],
+					)
+					self.assertTrue(bang.chac)
+
+	def test_cot_la_co_chu(self):
+		"""Cột không hiểu tiêu đề: không bỏ im lặng, không lấy cơ sở trên trang chi tiết thay vào."""
+		bang = ve_bang([*COT[:4], "Đầu mối ABC"], HAI_DONG)
+		self.assertFalse(doc_bang([bang]).chac)
+		phu_luc = phan_tich(chi_tiet_gia([THEO_PHU_LUC], tep=[(THEO_PHU_LUC, "r")]), {"r": [bang]})
+		self.assertTrue(phu_luc.can_doc_file_goc)
+		self.assertEqual([d.co_so_san_xuat for d in phu_luc.dong], ["", ""])
+		# cột cố ý bỏ thì không phải cột lạ; bảng không có cột cơ sở thì cơ sở theo trang chi tiết
+		bang = ve_bang([*COT[:4], "Xuất xứ"], HAI_DONG)
+		phu_luc = phan_tich(chi_tiet_gia([THEO_PHU_LUC], tep=[(THEO_PHU_LUC, "r")]), {"r": [bang]})
+		self.assertFalse(phu_luc.can_doc_file_goc)
+		self.assertEqual([d.co_so_san_xuat for d in phu_luc.dong], ["Hãng A", "Hãng A"])
+
+	def test_cot_gop_chung_loai_ma(self):
+		bang = ve_bang([*COT[:2], "Chủng loại/Mã sản phẩm", *COT[4:]], [[*d[:2], *d[3:]] for d in HAI_DONG])
+		self.assertFalse(doc_bang([bang]).chac)
+
+	def test_het_bang(self):
+		them = [["3", "Husky tennis", "SP-3", "CT-0003", "Hãng C"], ["4", "Kim", "SP-4", "CT-0004", "Hãng C"]]
+		for ten in ("Husky tennis", "Kim dùng 30 ngày/1 tháng", "Ký tên điện tử"):
+			with self.subTest(ten):
+				them[0][1] = ten
+				bang = doc_bang([ve_bang(COT, [*HAI_DONG, *them])])
+				self.assertEqual([d.ma for d in bang.dong], ["CT-0001", "CT-0002", "CT-0003", "CT-0004"])
+				self.assertTrue(bang.chac)
+
+		het = ve_bang(COT, HAI_DONG)
+		for chu_ky in ("GIÁM ĐỐC", "(Ký tên, đóng dấu)", "Hà Nội, ngày 5 tháng 3 năm 2024", "Nơi nhận: Lưu"):
+			with self.subTest(chu_ky):
+				bang = doc_bang([f"{het}\n        {chu_ky}\n        NGUYỄN VĂN A", "Trang 2/2"])
+				self.assertEqual(len(bang.dong), 2)
+				self.assertTrue(bang.chac)
+				# còn dòng của bảng sau chữ ký, cùng trang hay trang sau
+				self.assertFalse(doc_bang([f"{het}\n{chu_ky}\n 3   Kim   SP 3"]).chac)
+				self.assertFalse(doc_bang([f"{het}\n{chu_ky}", " 3   Kim   SP 3"]).chac)
+				self.assertFalse(doc_bang([f"{het}\n{chu_ky}", "      Kim   CT-0003"]).chac)
+
+	def test_so_thu_tu_phu(self):
+		for so in ("1.1", "II", "a)"):
+			with self.subTest(so):
+				bang = doc_bang([ve_bang(COT, [HAI_DONG[0], [so, "Kim", "SP-2", "CT-0002", "Hãng A"]])])
+				self.assertFalse(bang.chac)
+
+	def test_dong_thieu_so_thu_tu(self):
+		thieu = ["", "Kim", "SP-3", "CT-0003", "Hãng B"]
+		self.assertFalse(doc_bang([ve_bang(COT, [*HAI_DONG, thieu])]).chac)
+		self.assertFalse(doc_bang([ve_bang(COT, [*HAI_DONG, [""] * 5, thieu])]).chac)
+
+	def test_nhieu_loai_nhieu_ma_lech_hang(self):
+		for dong in (
+			[["1", "Máy", "Loại nhỏ", "CT-0001", "Hãng A"], ["", "", "Loại lớn", "CT-0002", ""]],
+			[
+				["", "", "Loại nhỏ", "", ""],
+				["1", "Máy", "", "CT-0001", "Hãng A"],
+				["", "", "Loại lớn", "CT-0002", ""],
+			],
+			[["1", "Máy", "ML-0505, CT-1000", "CT-0001, CT-0002", "Hãng A"]],
+		):
+			with self.subTest(dong):
+				self.assertFalse(doc_bang([ve_bang(COT, dong)]).chac)
+
+	def test_het_gio_cua_job_khong_bi_nuot(self):
+		with patch("miyano_erp.tbyt.vimda.phu_luc.PdfReader", side_effect=JobTimeoutException("hết giờ")):
+			self.assertRaises(JobTimeoutException, trich_chu, b"")
+
+	def test_bang_qua_lon(self):
+		dong = [[str(i), "Bơm", "SP-1", f"CT-{i:04d}", "Hãng A"] for i in range(1, 1001)]
+		bat_dau = time.monotonic()
+		bang = doc_bang([ve_bang(COT, dong)])
+		self.assertEqual((len(bang.dong), bang.chac), (1000, True))
+		for d in dong[1:]:
+			d[0] = ""
+		self.assertFalse(doc_bang([ve_bang(COT, dong)]).chac)
+		self.assertFalse(doc_bang([ve_bang(COT, HAI_DONG * 5000)]).chac)
+		mot_o = [["1", *HAI_DONG[0][1:]], *(["", "", "SP-1", d[3], "Hãng A"] for d in dong[:398])]
+		self.assertFalse(doc_bang([ve_bang(COT, [*mot_o, HAI_DONG[1]])]).chac)
+		self.assertLess(time.monotonic() - bat_dau, 30)
