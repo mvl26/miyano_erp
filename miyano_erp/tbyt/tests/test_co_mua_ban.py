@@ -6,7 +6,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, add_months, getdate, today
 
-from miyano_erp.tbyt import constants
+from miyano_erp.tbyt import co_mua_ban, constants
 from miyano_erp.tbyt.co_mua_ban import co_tay_hien_hanh, dat_co_tay, duoc_phep, ghi_co, tinh_co
 from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
 	make_authorization,
@@ -19,9 +19,11 @@ from miyano_erp.tbyt.tests.tien_ich import (
 	dat_trang_thai,
 	tao_nguoi,
 	tat_kiem_soat,
+	thu_tu_khoa,
 	tra_cai_dat,
 )
 
+SO = "TBYT Marketing Authorization"
 TRUONG_HOP_THUONG = constants.CAC_TRUONG_HOP_CO_TAY[0]
 
 
@@ -273,3 +275,56 @@ class TestCoMuaBan(FrappeTestCase):
 		self._dat(tbyt_trang_thai=None, so_luu_hanh=None, is_purchase_item=1, is_sales_item=1)
 		ghi_co(self.item)
 		self.assertEqual(self._co_tren_item(), (0, 0))
+
+	# --- Thứ tự khoá ---
+
+	def test_khoa_so_truoc_mat_hang(self):
+		"""Cùng thứ tự với `tam_ngung_theo_so` (lưu số rồi mới tới mặt hàng), nếu không là deadlock."""
+		self._dat(so_luu_hanh=self.so)
+		for ten, ham in {
+			"đặt cờ tay": self._co_tay,
+			"tính hàng loạt": lambda: list(co_mua_ban._tinh_nhieu([self.item])),
+			"kích hoạt": co_mua_ban.chep_co_vao_da_khai,
+		}.items():
+			with self.subTest(ten):
+				self.assertEqual(thu_tu_khoa(ham, SO, "Item"), [SO, "Item"])
+
+
+class TestThuHoiOPhienKhac(FrappeTestCase):
+	"""Hai phiên thật: số bị thu hồi sau khi phiên này đã đọc, dòng Item không đổi."""
+
+	def setUp(self):
+		chup = chup_cai_dat()
+		self.so = make_authorization(
+			so_luu_hanh=f"_TEST-CO-KHOA-{frappe.generate_hash(length=6)}", phan_loai="C"
+		).name
+		self.item = make_item(f"_TEST-TBYT-CO-KHOA-{frappe.generate_hash(length=6)}").name
+		frappe.db.set_value("Item", self.item, "so_luu_hanh", self.so)
+		dat_nguoi_duyet("Administrator")
+		chinh = frappe.local.db
+		self.addCleanup(self._don, chup)
+		self.addCleanup(setattr, frappe.local, "db", chinh)
+		frappe.db.commit()  # phiên kia phải thấy
+
+		frappe.db.get_value(SO, self.so, "trang_thai")  # phiên này đã đọc
+		with self.secondary_connection():
+			frappe.db.set_value(SO, self.so, "trang_thai", constants.AUTH_STATUS_REVOKED)
+			frappe.db.commit()
+		frappe.local.db = chinh  # `secondary_connection` lần đầu dùng không trả lại kết nối chính
+
+	def _don(self, chup):
+		frappe.db.rollback()
+		frappe.db.delete("TBYT Manual Flag", {"mat_hang": self.item})
+		frappe.delete_doc("Item", self.item, force=True)
+		frappe.delete_doc(SO, self.so, force=True)
+		tra_cai_dat(chup)
+		frappe.db.commit()
+
+	def test_dat_co_tay(self):
+		from miyano_erp.tbyt.trang_thai import PhienKhacVuaDoi
+
+		self.assertRaises(PhienKhacVuaDoi, dat_co_tay, self.item, "ban", "Bỏ", "Thử")
+
+	def test_tinh_hang_loat(self):
+		with self.assertRaises(frappe.QueryDeadlockError):
+			list(co_mua_ban._tinh_nhieu([self.item]))

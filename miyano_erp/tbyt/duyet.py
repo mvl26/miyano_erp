@@ -15,6 +15,7 @@ from frappe.model.document import Document
 from frappe.utils import cint, cstr, escape_html, formatdate, getdate, now_datetime
 
 from miyano_erp.tbyt.cai_dat import kiem_nguoi_duyet
+from miyano_erp.tbyt.co_mua_ban import khoa_so_cua
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_VALID,
 	CAC_KET_LUAN_PHAN_LOAI,
@@ -304,8 +305,10 @@ def yeu_cau_tra_lai(item_code: str, ly_do: str) -> None:
 
 
 def _khoa_ket_qua_dang_cho(ket_qua: str) -> dict:
-	"""Khoá mặt hàng rồi kết quả tra (cùng thứ tự với lúc lưu mặt hàng), kiểm còn duyệt được không."""
+	"""Khoá số, mặt hàng rồi kết quả tra (cùng thứ tự với lúc lưu số, lưu mặt hàng), kiểm còn duyệt được không."""
 	item_code = frappe.db.get_value(KET_QUA_TRA, ket_qua, "mat_hang")
+	if item_code:
+		khoa_so_cua([item_code])  # Đồng ý sẽ lưu số: khoá sau Item là deadlock với phiên đang thu hồi số
 	item = item_code and frappe.db.get_value(
 		"Item",
 		item_code,

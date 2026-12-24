@@ -84,3 +84,21 @@ def _dat(**gia_tri):
 	for truong, gia_tri_moi in {"name": CAI_DAT, **gia_tri}.items():
 		frappe.db.set_single_value(CAI_DAT, truong, gia_tri_moi)
 	frappe.clear_document_cache(CAI_DAT, CAI_DAT)
+
+
+def thu_tu_khoa(ham, *doctype) -> list[str]:
+	"""Chạy `ham`, trả các `doctype` có dòng bị khoá hoặc sửa, theo thứ tự lần đầu."""
+	thu_tu = []
+	goc = frappe.db.sql
+
+	def ghi_lai(query, *args, **kwargs):
+		cau = str(query).strip().lower()
+		if cau.startswith("update") or "for update" in cau:
+			for ten in doctype:
+				if f"`tab{ten}`".lower() in cau and ten not in thu_tu:
+					thu_tu.append(ten)
+		return goc(query, *args, **kwargs)
+
+	with patch.object(frappe.db, "sql", ghi_lai):
+		ham()
+	return thu_tu

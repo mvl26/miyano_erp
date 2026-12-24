@@ -46,6 +46,7 @@ from miyano_erp.tbyt.tests.tien_ich import (
 	chup_cai_dat,
 	dat_nguoi_duyet,
 	tao_nguoi,
+	thu_tu_khoa,
 	tra_cai_dat,
 	vao_ngay,
 )
@@ -629,6 +630,11 @@ class TestSoLuuHanhDoi(NenDoiChieu):
 		so.so_luu_hanh = f"_TEST-DC-{self.suffix}-7"
 		so.save()
 		self.assertEqual((item(ma), cac_ma(ma)), (TT_CHO_TRA, ["T04", "T08"]))
+
+	def test_dong_y_khoa_so_truoc_mat_hang(self):
+		"""Cùng thứ tự với lúc lưu số, nếu không thì duyệt và thu hồi cùng lúc là deadlock."""
+		ket_qua = ket_qua_dat(tao_mat_hang(self.so))
+		self.assertEqual(thu_tu_khoa(lambda: self._duyet(ket_qua), SO, "Item"), [SO, "Item"])
 
 
 class TestHaiNguoiDuyet(FrappeTestCase):

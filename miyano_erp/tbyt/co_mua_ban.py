@@ -127,6 +127,7 @@ def ghi_co_moi_mat_hang() -> None:
 
 def chep_co_vao_da_khai() -> None:
 	"""Lúc kích hoạt: cờ hiện có là giá trị người dùng đã khai; ô lựa chọn trống là "Chưa rõ"."""
+	khoa_so_cua()  # `ghi_co_moi_mat_hang` ngay sau đó cần, mà ở đây đã bắt đầu khoá Item
 	_chep_cot({co.da_khai: co.truong for co in CAC_CO.values()})
 	item = frappe.qb.DocType("Item")
 	_cap_nhat_item(
@@ -154,14 +155,44 @@ def mat_hang_bi_tat() -> dict[str, list[str]]:
 	return bi_tat
 
 
+def khoa_so_cua(mat_hang: list[str] | None = None) -> dict[str, str]:
+	"""Khoá các bản ghi số lưu hành của `mat_hang` (trống: mọi mặt hàng), trả {bản ghi số: trạng thái}.
+
+	Phải gọi TRƯỚC khi khoá Item: lưu bản ghi số khoá số rồi mới tới các mặt hàng dùng nó
+	(`trang_thai.tam_ngung_theo_so`), khoá ngược lại là deadlock. Số vừa bị phiên khác đổi sau khi
+	phiên này đọc thì MariaDB báo `QueryDeadlockError`.
+	"""
+	loc = {"so_luu_hanh": ["is", "set"]}
+	if mat_hang is not None:
+		loc["name"] = ["in", mat_hang]
+	so = frappe.get_all("Item", loc, pluck="so_luu_hanh", distinct=True, order_by=None)
+	if not so:
+		return {}
+	return dict(
+		frappe.db.get_values(
+			"TBYT Marketing Authorization",
+			{"name": ["in", so]},
+			["name", "trang_thai"],
+			order_by="name",
+			for_update=True,
+		)
+	)
+
+
 def _tinh_nhieu(
 	ten: list[str] | None = None, *, da_khai_theo_co: bool = False
 ) -> Iterator[tuple[frappe._dict, dict]]:
-	"""(mặt hàng, cờ phải có hôm nay) của mọi mặt hàng, hoặc của `ten` và khoá các dòng đó.
+	"""(mặt hàng, cờ phải có hôm nay) của mọi mặt hàng, hoặc của `ten` và khoá mọi dòng đã đọc.
 
 	Cùng luật `_xet` với `duoc_phep`, chỉ khác là đọc dữ liệu một lần cho cả loạt.
 	"""
 	khoa = ten is not None
+	if khoa:
+		thu_hoi = {so for so, trang_thai in khoa_so_cua(ten).items() if trang_thai == AUTH_STATUS_REVOKED}
+	else:
+		thu_hoi = set(
+			frappe.get_all("TBYT Marketing Authorization", {"trang_thai": AUTH_STATUS_REVOKED}, pluck="name")
+		)
 	co_tay = {}
 	mat_hang = frappe.db.get_values(
 		"Item",
@@ -179,9 +210,6 @@ def _tinh_nhieu(
 		for_update=khoa,
 	):
 		co_tay[dong.mat_hang, dong.co] = dong  # dòng mới nhất thắng
-	thu_hoi = set(
-		frappe.get_all("TBYT Marketing Authorization", {"trang_thai": AUTH_STATUS_REVOKED}, pluck="name")
-	)
 
 	for item in mat_hang:
 		moi = {}
@@ -250,8 +278,21 @@ def dat_co_tay(
 		_kiem_ngay_het_han(ngay_het_han, truong_hop)
 		chi_tiet = {"truong_hop": truong_hop, "chung_tu": chung_tu, "ngay_het_han": ngay_het_han}
 
+	# Khoá số: số vừa bị thu hồi ở phiên khác thì cờ Bật không được tính theo trạng thái cũ.
 	# Khoá dòng Item: hai người cùng đặt cờ một mặt hàng thì lần lượt, dòng sau là dòng hiện hành.
-	if not frappe.db.get_value("Item", item_code, "name", for_update=True):
+	try:
+		khoa_so_cua([item_code])
+		co_item = frappe.db.get_value("Item", item_code, "name", for_update=True)
+	except frappe.QueryDeadlockError:
+		from miyano_erp.tbyt.trang_thai import PhienKhacVuaDoi
+
+		frappe.throw(
+			_(
+				"The data has just been changed by someone else. Nothing was saved. Please reload and try again."
+			),
+			PhienKhacVuaDoi,
+		)
+	if not co_item:
 		frappe.throw(
 			_("Item {0} not found").format(frappe.utils.escape_html(item_code)), frappe.DoesNotExistError
 		)
