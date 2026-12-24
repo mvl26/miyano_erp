@@ -665,13 +665,19 @@ doc_events = {
 			"miyano_erp.miyano_material_code.events.item_on_update",
 		],
 		# Sinh mã vật tư: chặn đổi tên / gộp mã thuộc quy tắc với người không có quyền.
-		"before_rename": "miyano_erp.miyano_material_code.events.item_before_rename",
+		"before_rename": [
+			"miyano_erp.miyano_material_code.events.item_before_rename",
+			# TBYT: gộp mã không được mang cờ tay, kết luận đang chờ sang mã đích.
+			"miyano_erp.tbyt.trang_thai.truoc_khi_gop",
+		],
 		"after_rename": [
 			# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
 			# trí (autoname field:vat_tu).
 			"miyano_erp.warehouse_operations.vitri.gan.doi_ten_theo_mat_hang",
 			# Sinh mã vật tư: mã đổi tay thì thôi không chạy theo thông tin nữa.
 			"miyano_erp.miyano_material_code.events.item_after_rename",
+			# TBYT: gộp xong, cờ mua bán theo trạng thái của mã đích.
+			"miyano_erp.tbyt.trang_thai.sau_khi_gop",
 		],
 	},
 	# Sinh mã vật tư: Mã nhóm / Mã thương hiệu — kiểm, khóa, và đổi mã vật tư theo khi sửa
@@ -698,7 +704,12 @@ doc_events = {
 	},
 	# Sinh mã vật tư: cảnh báo trùng mã hàng của nhà sản xuất.
 	"Item Manufacturer": {
+		# TBYT: ERPNext ghi mã hãng mặc định thẳng lên Item ngay trong `validate`, `on_trash`; nhớ mã
+		# cũ trước đó để xét chuyển trạng thái kiểm soát.
+		"before_validate": "miyano_erp.tbyt.trang_thai.nho_ma_hang",
 		"validate": "miyano_erp.miyano_material_code.events.item_manufacturer_validate",
+		"on_update": "miyano_erp.tbyt.trang_thai.xet_ma_hang",
+		"on_trash": "miyano_erp.tbyt.trang_thai.xet_ma_hang_khi_xoa",
 	},
 	# Sinh mã vật tư: ở chế độ quy tắc, `Item.item_code` không bắt nhập.
 	"Stock Settings": {

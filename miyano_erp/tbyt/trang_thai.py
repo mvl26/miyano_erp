@@ -16,7 +16,7 @@ from frappe import _
 from frappe.utils import cint, cstr, escape_html, getdate, now_datetime
 
 from miyano_erp.tbyt.cai_dat import dang_kiem_soat, la_nguoi_duyet
-from miyano_erp.tbyt.co_mua_ban import CAC_CO, ghi_co
+from miyano_erp.tbyt.co_mua_ban import CAC_CO, co_tay_hien_hanh, ghi_co
 from miyano_erp.tbyt.constants import (
 	CHON_CHUA_RO,
 	CHON_CO,
@@ -122,6 +122,8 @@ def _truong_theo_trang_thai(den: str) -> dict:
 		truong["tbyt_can_duyet_lai"] = 0
 	if den != TT_CHUA_PHAN_LOAI:  # chưa phân loại thì giữ giá trị cũ
 		truong["la_thiet_bi_y_te"] = cint(den != TT_KHONG_PHAI)
+	if den == TT_KHONG_PHAI:
+		truong["tinh_trang_ho_so"] = None
 	# Hai cờ này là của một kết luận phân loại; kết luận đó không còn thì cờ cũng thôi.
 	if den != TT_KHONG_PHAI:
 		truong["tbyt_ruo"] = 0
@@ -183,12 +185,14 @@ def lua_chon(item: dict) -> str:
 	return item.get("tbyt_lua_chon") or CHON_CHUA_RO
 
 
-def la_hang_tbyt(item: dict) -> bool:
+def la_hang_tbyt(doc) -> bool:
 	"""Mặt hàng đang lưu có được theo dõi như TBYT không, tính cả lần chuyển sắp làm sau khi lưu."""
-	if cint(item.get("la_thiet_bi_y_te")):
+	if doc.is_new() and doc.get("tbyt_lua_chon"):
+		return lua_chon(doc) == CHON_CO  # `la_thiet_bi_y_te` gửi vào sẽ bị `khi_luu` bỏ
+	if cint(doc.get("la_thiet_bi_y_te")):
 		return True
-	chua_phan_loai = item.get("tbyt_trang_thai") in (None, MOI, TT_CHUA_PHAN_LOAI)
-	return chua_phan_loai and lua_chon(item) == CHON_CO
+	chua_phan_loai = doc.get("tbyt_trang_thai") in (None, MOI, TT_CHUA_PHAN_LOAI)
+	return chua_phan_loai and lua_chon(doc) == CHON_CO
 
 
 def _ncc_mac_dinh(item: dict) -> str | None:
@@ -394,3 +398,85 @@ def _nap_lai(doc) -> None:
 			"Item", doc.name, [*TRUONG_HE_THONG, *TRUONG_CO, "modified", "modified_by"], as_dict=True
 		)
 	)
+
+
+# --- Mã hãng mặc định: ERPNext ghi thẳng lên Item từ Item Manufacturer, không qua `khi_luu` ---
+
+
+def nho_ma_hang(doc, method=None) -> None:
+	"""`before_validate` của Item Manufacturer: nhớ mã hãng đang có trên Item.
+
+	Phải sớm như vậy vì `validate` của ERPNext đã ghi mã mới. Dòng có thể vừa chuyển sang mặt hàng
+	khác nên nhớ cả mặt hàng cũ.
+	"""
+	truoc = doc.get_doc_before_save()
+	mat_hang = {doc.item_code, truoc.item_code if truoc else None} - {None, ""}
+	doc.flags.tbyt_ma_hang_cu = {
+		ten: frappe.db.get_value("Item", ten, "default_manufacturer_part_no") for ten in sorted(mat_hang)
+	}
+
+
+def xet_ma_hang(doc, method=None) -> None:
+	"""`on_update` của Item Manufacturer."""
+	for ten, ma_cu in (doc.flags.pop("tbyt_ma_hang_cu", None) or {}).items():
+		_xet_sau_khi_ghi_thang(ten, default_manufacturer_part_no=ma_cu)
+
+
+def xet_ma_hang_khi_xoa(doc, method=None) -> None:
+	"""`on_trash` của Item Manufacturer: ERPNext vừa xoá trắng mã trên Item nếu đây là dòng mặc định.
+
+	Không có móc nào chạy trước lúc xoá trắng nên mã cũ lấy từ chính dòng này. Dữ liệu lệch từ trước
+	(dòng mặc định mà Item vốn trống mã) vì thế cũng bị coi là vừa đổi: thà tra lại còn hơn bỏ sót.
+	"""
+	if not cint(doc.is_default):
+		return
+	if frappe.db.get_value("Item", doc.item_code, "default_manufacturer_part_no"):
+		return
+	_xet_sau_khi_ghi_thang(doc.item_code, default_manufacturer_part_no=doc.manufacturer_part_no)
+
+
+def _xet_sau_khi_ghi_thang(item_code: str, **gia_tri_cu) -> None:
+	"""Áp bảng luật của `khi_luu` cho mặt hàng có trường then chốt vừa bị ghi thẳng DB."""
+	if not frappe.db.exists("Item", item_code):
+		return
+	item = frappe.get_doc("Item", item_code)
+	if not _da_co_truong(item):
+		return
+	truoc = {**item.as_dict(), **gia_tri_cu}
+	doi = {truong for truong in gia_tri_cu if _khac(truoc, item, truong)}
+	if not doi:
+		return
+	huy_ket_luan_dang_cho(item_code)
+	buoc = _buoc_khi_sua(truoc, item, doi)
+	if buoc:
+		chuyen(item_code, **buoc._asdict())
+
+
+# --- Gộp mã: Frappe kéo cờ tay, kết luận đối chiếu của mã cũ sang mã đích ---
+
+
+def truoc_khi_gop(doc, method=None, old=None, new=None, merge=False) -> None:
+	"""`before_rename` của Item: không để cờ tay, kết luận của mã cũ có tác dụng trên mã đích.
+
+	Cờ tay hiện hành là dòng mới nhất, nên dòng Bật hoặc Bỏ của mã này sẽ mở mua bán cho mã kia mà
+	không ai duyệt. Hai mã đều không còn cờ hiệu lực thì gộp xong dòng mới nhất cũng vô hiệu.
+	"""
+	if not merge or not _da_co_truong(doc):
+		return
+	for ten in sorted({old, new}):
+		_khoa_va_doc_trang_thai(ten)  # đặt cờ tay cũng khoá Item: không ai chen vào giữa được
+	con_co_tay = [ten for ten in (old, new) if any(co_tay_hien_hanh(ten, co) for co in CAC_CO)]
+	if con_co_tay:
+		frappe.throw(
+			_(
+				"Cannot merge: {0} still has a manual buying or selling flag in effect. A medical device approver must remove it first."
+			).format(", ".join(escape_html(ten) for ten in con_co_tay)),
+			title=_("Cannot Merge"),
+		)
+	huy_ket_luan_dang_cho(old)
+
+
+def sau_khi_gop(doc, method=None, old=None, new=None, merge=False) -> None:
+	"""`after_rename` của Item: cờ mua bán của mã đích theo trạng thái của chính nó."""
+	if merge and _da_co_truong(doc):
+		ghi_co(new)

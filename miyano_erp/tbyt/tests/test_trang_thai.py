@@ -5,7 +5,7 @@
 import frappe
 from frappe.model.rename_doc import rename_doc
 from frappe.tests.utils import FrappeTestCase
-from frappe.utils import getdate, today
+from frappe.utils import add_days, getdate, today
 
 from miyano_erp.miyano_material_code.tests.test_item_code_rule import (
 	RULE,
@@ -16,6 +16,7 @@ from miyano_erp.miyano_material_code.tests.test_item_code_rule import (
 	next_group_code,
 	use_naming_mode,
 )
+from miyano_erp.tbyt.cai_dat import tat
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_PENDING,
 	KL_KHOP,
@@ -47,7 +48,9 @@ NHOM = "_Test Nhom Thuong"
 NHOM_KHAC = "_Test Nhom Thuong 2"
 
 
-class TestTrangThai(FrappeTestCase):
+class KhungTrangThai(FrappeTestCase):
+	"""Đang kiểm soát, chưa có người duyệt; các hàm dựng mặt hàng ở từng trạng thái."""
+
 	def setUp(self):
 		self.addCleanup(tra_cai_dat, chup_cai_dat())
 		self.suffix = frappe.generate_hash(length=6)
@@ -116,6 +119,8 @@ class TestTrangThai(FrappeTestCase):
 	def _quyet_dinh(self, ket_qua):
 		return frappe.db.get_value("TBYT VIMDA Check", ket_qua, "quyet_dinh")
 
+
+class TestTrangThai(KhungTrangThai):
 	# --- Tạo mới ---
 
 	def test_tao_moi(self):
@@ -199,6 +204,24 @@ class TestTrangThai(FrappeTestCase):
 	def test_gia_tri_da_khai_theo_co_gui_vao(self):
 		item = self._tao(tbyt_lua_chon="Không", is_sales_item=0)
 		self.assertEqual(self._db(item, ["tbyt_dung_de_mua", "tbyt_dung_de_ban"]), (1, 0))
+
+	def test_tao_luc_dang_kiem_soat_roi_tat(self):
+		item = self._tao(tbyt_lua_chon="Không", is_purchase_item=1, is_sales_item=0)
+		self.assertEqual(self._co(item), (0, 0))
+		tat()
+		self.assertEqual(self._co(item), (1, 0))
+
+	def test_chon_khong_thi_khong_canh_bao_thieu_chung_tu(self):
+		frappe.clear_messages()
+		item = self._tao(tbyt_lua_chon="Không", la_thiet_bi_y_te=1, so_luu_hanh=self.so)
+		self.assertFalse(item.tinh_trang_ho_so)
+		self.assertNotIn("Incomplete Medical Device", str(frappe.get_message_log()))
+
+	def test_thanh_khong_phai_tbyt_thi_xoa_tinh_trang_ho_so(self):
+		item = self._tao(tbyt_lua_chon="Có", so_luu_hanh=self.so)
+		self.assertTrue(self._db(item, "tinh_trang_ho_so"))
+		chuyen(item.name, "T02", TT_KHONG_PHAI, tu=(TT_CHO_TRA,))
+		self.assertFalse(self._db(item, "tinh_trang_ho_so"))
 
 	def test_chua_kich_hoat_giu_co(self):
 		tat_kiem_soat()
@@ -534,6 +557,154 @@ class TestTrangThai(FrappeTestCase):
 		self.assertEqual((self._db(item), self._co(item)), (TT_CHO_TRA, (0, 0)))
 		item.description = "Mô tả mới"
 		item.save()
+
+
+class TestMaHang(KhungTrangThai):
+	"""Mã hãng mặc định sửa ở Item Manufacturer: ERPNext ghi thẳng DB, không lưu Item."""
+
+	def setUp(self):
+		super().setUp()
+		self.hang = make_manufacturer(f"_Test Hang {self.suffix}")
+
+	def _ma_hang(self, item, ma="PN-1", is_default=1):
+		return frappe.get_doc(
+			{
+				"doctype": "Item Manufacturer",
+				"item_code": item.name,
+				"manufacturer": self.hang,
+				"manufacturer_part_no": ma,
+				"is_default": is_default,
+			}
+		).insert()
+
+	def _co_ma_hang(self, trang_thai=TT_DU_DIEU_KIEN, **truong):
+		"""(mặt hàng ở `trang_thai` đã có mã hãng mặc định PN-1, dòng Item Manufacturer của nó)"""
+		item = self._tao(**{"tbyt_lua_chon": "Có", "so_luu_hanh": self.so, **truong})
+		dong = self._ma_hang(item)
+		chuyen(item.name, "T00", trang_thai, tu=(self._db(item),))
+		return item, dong
+
+	def _kiem_t10(self, item):
+		self.assertEqual((self._db(item), self._co(item)), (TT_CHO_TRA, (0, 0)))
+		self.assertEqual(self._ma(item)[-1], "T10")
+		self.assertEqual(self._ma(item).count("T10"), 1)
+
+	def test_sua_ma(self):
+		item, dong = self._co_ma_hang()
+		ket_qua = self._ket_qua_cho(item)
+		dong.manufacturer_part_no = "PN-2"
+		dong.save()
+		self.assertEqual(self._db(item, "default_manufacturer_part_no"), "PN-2")
+		self._kiem_t10(item)
+		self.assertEqual(self._quyet_dinh(ket_qua), QD_DA_HUY)
+
+	def test_them_dong_mac_dinh_moi(self):
+		item, _dong = self._co_ma_hang()
+		self._ma_hang(item, "PN-2")
+		self._kiem_t10(item)
+
+	def test_bo_mac_dinh(self):
+		item, dong = self._co_ma_hang()
+		dong.is_default = 0
+		dong.save()
+		self.assertFalse(self._db(item, "default_manufacturer_part_no"))
+		self._kiem_t10(item)
+
+	def test_chuyen_dong_sang_mat_hang_khac(self):
+		item, dong = self._co_ma_hang()
+		khac = self._du_dieu_kien()
+		dong.item_code = khac.name
+		dong.save()
+		self._kiem_t10(item)
+		self._kiem_t10(khac)
+
+	def test_xoa(self):
+		item, dong = self._co_ma_hang()
+		dong.delete()
+		self._kiem_t10(item)
+
+	def test_khong_phai_tbyt(self):
+		item, dong = self._co_ma_hang(TT_KHONG_PHAI, tbyt_lua_chon="Không", so_luu_hanh=None)
+		dong.manufacturer_part_no = "PN-2"
+		dong.save()
+		self.assertEqual((self._db(item), self._ma(item)[-1]), (TT_CHUA_PHAN_LOAI, "T14"))
+
+	def test_ma_khong_doi_thi_khong_chuyen(self):
+		item, dong = self._co_ma_hang()
+		dong.save()
+		dong.manufacturer = make_manufacturer(f"_Test Hang 2 {self.suffix}")
+		dong.save()
+		phu = self._ma_hang(item, "PN-PHU", is_default=0)
+		phu.manufacturer_part_no = "PN-PHU-2"
+		phu.save()
+		phu.delete()
+		self.assertEqual((self._db(item), self._co(item)), (TT_DU_DIEU_KIEN, (1, 1)))
+
+
+class TestGopMa(KhungTrangThai):
+	def setUp(self):
+		super().setUp()
+		self.cu = self._o(TT_CHUA_PHAN_LOAI, tbyt_lua_chon="Có", so_luu_hanh=self.so)
+		self.dich = self._o(TT_CHUA_PHAN_LOAI, tbyt_lua_chon="Có", so_luu_hanh=self.so)
+
+	def _co_tay(self, item, hanh_dong, co="bán", han=None):
+		frappe.get_doc(
+			{
+				"doctype": "TBYT Manual Flag",
+				"mat_hang": item.name,
+				"co": co,
+				"hanh_dong": hanh_dong,
+				"ly_do": "Thử",
+				"ngay_het_han": han or add_days(today(), 30),
+			}
+		).insert(ignore_permissions=True)
+
+	def _gop(self):
+		rename_doc("Item", self.cu.name, self.dich.name, merge=True, force=True, show_alert=False)
+
+	def test_con_co_tay_thi_khong_gop(self):
+		dat_nguoi_duyet("Administrator")  # người duyệt cũng phải bỏ cờ trước
+		for ben in ("cu", "dich"):
+			for hanh_dong, co in (("Bật", "bán"), ("Tắt", "mua")):
+				with self.subTest(ben=ben, hanh_dong=hanh_dong):
+					item = getattr(self, ben)
+					self._co_tay(item, hanh_dong, co)
+					with self.assertRaisesRegex(frappe.ValidationError, item.name):
+						self._gop()
+					self._co_tay(item, "Bỏ", co)
+		self.assertTrue(frappe.db.exists("Item", self.cu.name))
+
+	def test_bo_o_ma_cu_khong_go_duoc_tat_o_ma_dich(self):
+		self._co_tay(self.dich, "Tắt")
+		self._co_tay(self.cu, "Bỏ")
+		self.assertRaises(frappe.ValidationError, self._gop)
+
+	def test_co_tay_het_hieu_luc_thi_gop_duoc(self):
+		self._co_tay(self.dich, "Tắt", han=add_days(today(), -1))
+		self._co_tay(self.cu, "Bật")
+		self._co_tay(self.cu, "Bỏ")
+		self._gop()
+		self.assertFalse(frappe.db.exists("Item", self.cu.name))
+		self.assertEqual(self._co(self.dich), (0, 0))
+
+	def test_gop_theo_trang_thai_cua_ma_dich(self):
+		chuyen(self.cu.name, "T00", TT_DU_DIEU_KIEN, tu=(TT_CHUA_PHAN_LOAI,))
+		# Cờ của mã đích đang lệch với trạng thái: gộp xong phải đúng.
+		frappe.db.set_value("Item", self.dich.name, "is_sales_item", 1)
+		self._gop()
+		self.assertEqual((self._db(self.dich), self._co(self.dich)), (TT_CHUA_PHAN_LOAI, (0, 0)))
+
+	def test_gop_huy_ket_luan_cho_cua_ma_cu(self):
+		cua_cu, cua_dich = self._ket_qua_cho(self.cu), self._ket_qua_cho(self.dich)
+		self._gop()
+		self.assertEqual(self._quyet_dinh(cua_cu), QD_DA_HUY)
+		self.assertFalse(self._quyet_dinh(cua_dich))
+
+	def test_doi_ma_khong_gop_thi_co_tay_di_theo(self):
+		self._co_tay(self.cu, "Bật")
+		moi = f"{self.cu.name}-MOI"
+		rename_doc("Item", self.cu.name, moi, force=True, show_alert=False)
+		self.assertTrue(frappe.db.exists("TBYT Manual Flag", {"mat_hang": moi}))
 
 
 class TestBienThe(FrappeTestCase):
