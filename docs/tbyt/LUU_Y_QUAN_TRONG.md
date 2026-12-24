@@ -91,6 +91,8 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
 - Tạm ngưng (T09) và về chờ NCC do tra lại (T12): gửi ngay, mỗi mặt hàng một thư, không có ngưỡng dừng. Cổng đổi cách ghi
   trạng thái thì mỗi mặt hàng bị tạm ngưng là một thư, có thể rất nhiều trong một đêm. Lỗi thư, kể cả chờ khoá quá giờ, thì
   mất thư (có Error Log) mà mặt hàng vẫn chuyển trạng thái.
+- Thư T09, T12 được soạn trong lúc đang giữ khoá bản ghi số và mặt hàng, khoảng 0,1 giây một thư. Số dùng chung cho vài
+  trăm mặt hàng mà bị tạm ngưng thì người đang lưu đúng số hoặc mặt hàng đó có thể phải chờ hàng chục giây.
 - **Số sắp hết hạn** (còn từ 1 tới 30 ngày): tác vụ hằng ngày `update_document_status` báo, mỗi nhóm hàng một thư, chỉ cần
   `bat_email`, không cần `bat_tra_vimda`. Mỗi (số, ngày hết hạn) báo một lần, dấu là trường ẩn `da_bao_het_han` trên bản ghi
   số; sửa ngày hết hạn thì báo lại. Hôm trước không chạy thì hôm sau báo bù. Lần đầu bật `bat_email` là báo mọi số đang còn
