@@ -1072,7 +1072,7 @@
 		"TBYT Item Group Owner": {
 			"state": "matrix",
 			"perms": {
-				"IM": "CRWD"
+				"IM": "CRWDB"
 			}
 		},
 		"TBYT Classification": {

@@ -6,6 +6,7 @@ from unittest.mock import patch
 
 import frappe
 from frappe.email.doctype.email_account.email_account import EmailAccount
+from frappe.model.rename_doc import rename_doc
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.tbyt import thu
@@ -178,6 +179,60 @@ class TestNguoiPhuTrach(FrappeTestCase):
 		frappe.set_user(DUYET)
 		frappe.delete_doc(CHU, CON)
 		self.assertFalse(frappe.db.exists(CHU, CON))
+
+	def _nhom(self, *duoi):
+		ten = [f"_Test TBYT {d}" for d in duoi]
+		for t in ten:
+			_tao_nhom(t, "All Item Groups", 0)
+		return ten
+
+	def _ban_ghi(self):
+		return {d.item_group: (d.name, d.nguoi_chinh) for d in frappe.get_all(CHU, fields="*")}
+
+	def test_doi_ten_nhom(self):
+		(cu,) = self._nhom("Doi Cu")
+		moi = "_Test TBYT Doi Moi"
+		self._giao(cu)
+		# Người quản lý danh mục không cần là người duyệt.
+		frappe.set_user(KHONG_DUYET)
+		rename_doc("Item Group", cu, moi, ignore_permissions=True, rebuild_search=False)
+		frappe.set_user("Administrator")
+		self.assertEqual(self._ban_ghi(), {moi: (moi, CHINH)})
+		# Lập lại nhóm mang tên cũ vẫn giao người được.
+		self._nhom("Doi Cu")
+		self.assertEqual(self._giao(cu, chinh=DU_PHONG).name, cu)
+
+	def _gop(self, nguon, dich):
+		frappe.set_user(KHONG_DUYET)
+		rename_doc("Item Group", nguon, dich, merge=True, ignore_permissions=True, rebuild_search=False)
+		frappe.set_user("Administrator")
+
+	def test_gop_chi_nguon_co_nguoi(self):
+		nguon, dich = self._nhom("Gop1 Nguon", "Gop1 Dich")
+		self._giao(nguon)
+		self._gop(nguon, dich)
+		self.assertEqual(self._ban_ghi(), {dich: (dich, CHINH)})
+
+	def test_gop_chi_dich_co_nguoi(self):
+		nguon, dich = self._nhom("Gop2 Nguon", "Gop2 Dich")
+		self._giao(dich, chinh=DU_PHONG)
+		self._gop(nguon, dich)
+		self.assertEqual(self._ban_ghi(), {dich: (dich, DU_PHONG)})
+
+	def test_gop_ca_hai_co_nguoi(self):
+		nguon, dich = self._nhom("Gop3 Nguon", "Gop3 Dich")
+		self._giao(nguon)
+		self._giao(dich, chinh=DU_PHONG)
+		self._gop(nguon, dich)
+		self.assertEqual(self._ban_ghi(), {dich: (dich, DU_PHONG)})
+
+	def test_xoa_nhom(self):
+		(nhom,) = self._nhom("Xoa")
+		self._giao(nhom)
+		frappe.set_user(KHONG_DUYET)
+		frappe.delete_doc("Item Group", nhom, ignore_permissions=True)
+		self.assertFalse(frappe.db.exists("Item Group", nhom))
+		self.assertEqual(self._ban_ghi(), {})
 
 	def test_email_nguoi_duyet(self):
 		# Có tên trong danh sách nhưng thiếu vai trò Item Manager thì không phải người duyệt.

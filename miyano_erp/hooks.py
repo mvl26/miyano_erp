@@ -674,8 +674,16 @@ doc_events = {
 	"Item Group": {
 		"validate": "miyano_erp.miyano_material_code.events.item_group_validate",
 		"on_update": "miyano_erp.miyano_material_code.events.master_on_update",
-		"before_rename": "miyano_erp.miyano_material_code.events.item_group_before_rename",
-		"after_rename": "miyano_erp.miyano_material_code.events.master_after_rename",
+		# Người phụ trách TBYT đặt tên theo nhóm hàng: đi theo nhóm khi gộp, đổi tên, xoá.
+		"before_rename": [
+			"miyano_erp.miyano_material_code.events.item_group_before_rename",
+			"miyano_erp.tbyt.doctype.tbyt_item_group_owner.tbyt_item_group_owner.truoc_khi_doi_ten_nhom",
+		],
+		"after_rename": [
+			"miyano_erp.miyano_material_code.events.master_after_rename",
+			"miyano_erp.tbyt.doctype.tbyt_item_group_owner.tbyt_item_group_owner.sau_khi_doi_ten_nhom",
+		],
+		"on_trash": "miyano_erp.tbyt.doctype.tbyt_item_group_owner.tbyt_item_group_owner.khi_xoa_nhom",
 	},
 	"Brand": {
 		"validate": "miyano_erp.miyano_material_code.events.brand_validate",
