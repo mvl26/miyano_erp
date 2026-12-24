@@ -15,10 +15,12 @@ from frappe.utils import cint, getdate
 
 from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, LOAI_HINH_BY_CLASS
 from miyano_erp.tbyt.refresh import refresh_for_authorization
+from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, kiem_dinh_dang, loai_theo_so
 
 
 class TBYTMarketingAuthorization(Document):
 	def validate(self):
+		self._kiem_tra_so()
 		self._derive_loai_hinh()
 		self._validate_dates_required_unless_pending()
 		self._validate_expiry_is_unambiguous()
@@ -26,6 +28,27 @@ class TBYTMarketingAuthorization(Document):
 
 	def on_update(self):
 		refresh_for_authorization(self)
+
+	def _kiem_tra_so(self):
+		"""Chuẩn hoá số, chặn số sai dạng và giữ phân loại khớp với hậu tố của số (FR-04).
+
+		Số loại A, B tự quyết định phân loại. Số ĐKLH có thể là C hoặc D nên người nhập phải chọn đúng.
+		Số không nhận ra thì giữ phân loại đã khai.
+		"""
+		if not self.so_luu_hanh:
+			return
+		self.so_luu_hanh = chuan_hoa_so(self.so_luu_hanh) or None
+		kiem_dinh_dang(self.so_luu_hanh)
+
+		loai = loai_theo_so(self.so_luu_hanh)
+		if len(loai) == 1:
+			self.phan_loai = loai[0]
+		elif loai and self.phan_loai not in loai:
+			frappe.throw(
+				_("Classification of Marketing Authorization Number {0} must be {1}.").format(
+					self.so_luu_hanh, " / ".join(loai)
+				)
+			)
 
 	def _derive_loai_hinh(self):
 		"""`loai_hinh` không phải lựa chọn độc lập — nó suy trực tiếp từ `phan_loai`

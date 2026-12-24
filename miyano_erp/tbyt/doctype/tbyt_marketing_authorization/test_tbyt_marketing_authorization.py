@@ -16,7 +16,7 @@ DOCTYPE = "TBYT Marketing Authorization"
 
 # Frappe tự dựng dữ liệu mẫu chuẩn của ERPNext cho mọi DocType liên kết (Company, Item, User…),
 # kéo theo cả chuỗi "_Test … - _TC" vốn vỡ trên site chỉ cài app này. Bài tự dựng dữ liệu riêng.
-test_ignore = ["Manufacturer"]
+test_ignore = ["Manufacturer", "Supplier"]
 
 
 def make_manufacturer(name="_Test TBYT Hang"):

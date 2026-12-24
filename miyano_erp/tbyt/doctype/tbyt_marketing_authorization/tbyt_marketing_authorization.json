@@ -12,6 +12,8 @@
   "phan_loai",
   "column_break_ma_1",
   "chu_so_huu",
+  "chu_so_huu_so",
+  "ncc_cung_cap",
   "miyano_la_chu_so_huu",
   "hang_nhap_khau",
   "section_break_ma_1",
@@ -69,6 +71,17 @@
    "label": "Owner",
    "options": "Manufacturer",
    "reqd": 1
+  },
+  {
+   "fieldname": "chu_so_huu_so",
+   "fieldtype": "Data",
+   "label": "Authorization Holder"
+  },
+  {
+   "fieldname": "ncc_cung_cap",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier"
   },
   {
    "default": "0",
@@ -133,7 +146,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-21 09:00:00.000000",
+ "modified": "2026-12-24 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Marketing Authorization",
