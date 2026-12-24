@@ -18,7 +18,7 @@ CONG_THU_HOI = "vanbanthuhoi_WAR_trangthietbiyteportlet"
 MOI_TRANG = 200
 TOI_DA_TRANG = 10
 # Số dạng mới, đủ chữ số và hậu tố. Ô tìm khớp một phần chuỗi và trang Thu hồi không có cột số,
-# nên chỉ số dạng này mới đủ riêng để kết luận thu hồi từ việc tra bằng số.
+# nên chỉ số dạng này mới đủ riêng để kết luận thu hồi từ việc tra bằng số; số khác chỉ để nghi.
 SO_DANG_MOI = re.compile(r"^(\d{9}/PCB[AB]|\d{7}ĐKLH/)\S+")
 
 
@@ -60,15 +60,15 @@ def tra(phien, so: str, *, ten: str | None = None, doanh_nghiep: str | None = No
 def _khong_co_trong_ket_qua(phien, so, ten, doanh_nghiep) -> HoSo:
 	# Hồ sơ bị thu hồi biến mất khỏi trang Kết quả
 	can_tim = chuan_hoa_so(so)
-	if SO_DANG_MOI.match(can_tim.upper()):
-		thu_hoi = _tra_thu_hoi(phien, can_tim)
-		if thu_hoi:
-			return HoSo(so=so, tim_thay=True, bi_thu_hoi=True, ma_ho_so=min(thu_hoi))
+	thu_hoi = _tra_thu_hoi(phien, can_tim)
+	du_rieng = bool(SO_DANG_MOI.match(can_tim.upper()))
+	if thu_hoi and du_rieng:
+		return HoSo(so=so, tim_thay=True, bi_thu_hoi=True, ma_ho_so=min(thu_hoi))
 	goi_y = []
 	if ten or doanh_nghiep:
 		html = _trang_ket_qua(phien, ten=ten, doanh_nghiep=doanh_nghiep)
 		goi_y = doc_trang.doc_danh_sach(html)
-	return HoSo(so=so, tim_thay=False, goi_y=goi_y)
+	return HoSo(so=so, tim_thay=False, goi_y=goi_y, nghi_thu_hoi=bool(thu_hoi))
 
 
 def _tim_dong(phien, tu_khoa: str, can_tim: str) -> list[DongHoSo]:

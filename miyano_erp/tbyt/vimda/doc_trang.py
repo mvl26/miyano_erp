@@ -59,6 +59,8 @@ class HoSo:
 	ban_truoc: list[DongHoSo] = field(default_factory=list)
 	goi_y: list[DongHoSo] = field(default_factory=list)
 	html_chi_tiet: str = ""
+	# Số không đủ dạng mới mà trang Thu hồi có dòng khớp một phần: để người xem, không kết luận
+	nghi_thu_hoi: bool = False
 
 
 def doc_danh_sach(html: str) -> list[DongHoSo]:

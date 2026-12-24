@@ -166,10 +166,30 @@ class TestTraSo(FrappeTestCase):
 		self.assertEqual((ho_so.ma_ho_so, ho_so.trang_thai, ho_so.url), ("", "", ""))
 
 	def test_so_dang_cu_khong_ket_luan_thu_hoi(self):
-		"""Ô keyword khớp một phần: số cũ trả dòng thu hồi của số khác cũng không được tin."""
+		"""Ô keyword khớp một phần: dòng thu hồi của số cũ chỉ đủ để nghi, không để kết luận."""
 		for so in ("12345NK/BYT-TB-CT", "PCBB-HN", "0002566/PCBB-HN", "260002566"):
-			ho_so = tra_so.tra(PhienGia(thu_hoi="thu_hoi.html"), so)
-			self.assertEqual((ho_so.tim_thay, ho_so.bi_thu_hoi), (False, False), so)
+			phien = PhienGia(thu_hoi="thu_hoi.html", goi_y="c_bom_tiem_dien/danh_sach.html")
+			ho_so = tra_so.tra(phien, f" {so} ", ten="Bơm tiêm điện")
+			self.assertIn(("thu_hoi", so), phien.goi, so)
+			self.assertEqual(
+				(ho_so.tim_thay, ho_so.bi_thu_hoi, ho_so.nghi_thu_hoi, ho_so.ma_ho_so),
+				(False, False, True, ""),
+				so,
+			)
+			self.assertEqual(len(ho_so.goi_y), 1, so)
+
+	def test_so_dang_cu_khong_co_o_trang_thu_hoi(self):
+		phien = PhienGia()
+		self.assertFalse(tra_so.tra(phien, "12345NK/BYT-TB-CT").nghi_thu_hoi)
+		self.assertIn("thu_hoi", phien.loai_da_goi())
+
+	def test_so_dang_cu_thay_o_trang_ket_qua_tra_bang_ma_ho_so(self):
+		so = "12345NK/BYT-TB-CT"
+		danh_sach = doc_mau("a_oy_osr/danh_sach.html").replace("240001800/PCBA-HN", so)
+		phien = PhienGia("a_oy_osr", danh_sach=danh_sach, thu_hoi="thu_hoi_khong_co.html")
+		ho_so = tra_so.tra(phien, so)
+		self.assertIn(("thu_hoi", "000.00.19.H26-240819-0025"), phien.goi)
+		self.assertEqual((ho_so.tim_thay, ho_so.nghi_thu_hoi), (True, False))
 
 	def test_chi_co_o_trang_thu_hoi(self):
 		for so in ("2401234ĐKLH/BYT-HTTB", "240009999/PCBA-HN"):
