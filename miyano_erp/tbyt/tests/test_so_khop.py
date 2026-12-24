@@ -225,7 +225,12 @@ class TestSoKhopLuat(FrappeTestCase):
 		hs, pl = ho_so(ten="GIẤY ĐIỆN TIM"), phu_luc(dong(chung_loai="Giấy 3 cần 60mm"))
 		kq = self.la(KL_MOT_PHAN, hang(ten="Giấy điện tim khổ 3 cần"), hs, pl)
 		self.assertIsNone(kq.dong)
-		self.assertIn("ten", theo_truong(kq))
+		self.assertEqual(theo_truong(kq)["ten"]["vimda"], "GIẤY ĐIỆN TIM")
+		# dòng lệch nêu tên đã trùng, không phải tên hồ sơ
+		for ten in ("Kim chọc dò", "Kim chọc dò tuỷ"):
+			cac_dong = phu_luc(dong(chung_loai="X", ten="Ống nối"), dong(chung_loai="Y", ten="Kim chọc dò"))
+			kq = self.la(KL_MOT_PHAN, hang(ten=ten), ho_so(ten="Bộ dụng cụ"), cac_dong)
+			self.assertEqual(theo_truong(kq)["ten"]["vimda"], "Kim chọc dò")
 		self.la(KL_KHONG_KHOP, hang(ten="Giấy in nhiệt khổ lớn"), hs, pl)
 		self.la(KL_KHONG_KHOP, hang(ten=""), hs, pl)
 		for ten in ("Giấy", "Giấy 3", "Giấy cho 60mm"):  # chỉ một từ có nghĩa
@@ -305,7 +310,9 @@ class TestSoKhopLuat(FrappeTestCase):
 	def test_ten_chi_khac_tu_chung(self):
 		mat_hang = hang(ma="A-1", chu_so_huu="Samsung Medison Korea", co_so_san_xuat=CHU)
 		kq = self.la(KL_MOT_PHAN, mat_hang, ho_so(chu="Samsung Medison Seoul"), phu_luc(dong("A-1")))
-		self.assertIn("chủ sở hữu", theo_truong(kq)["Ghi chú"]["ghi_chu"])
+		self.assertEqual(
+			theo_truong(kq)["Ghi chú"]["ghi_chu"], "chủ sở hữu cùng tên riêng, khác phần còn lại"
+		)
 		# cơ sở sản xuất ở hai thành phố là lệch thật
 		mat_hang = hang(ma="A-1", co_so_san_xuat="Nipro Shanghai")
 		kq = self.la(KL_MOT_PHAN, mat_hang, ho_so(), phu_luc(dong("A-1", co_so="Nipro Beijing")))

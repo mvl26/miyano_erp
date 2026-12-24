@@ -513,7 +513,7 @@ async function tbyt_ve_kiem_soat(frm) {
 	]);
 	if (luot !== frm.tbyt_luot) return;
 	const bi_thu_hoi = chi_tiet.so.trang_thai === TBYT_BI_THU_HOI;
-	if (dang_bat) tbyt_ve_lich_su(frm, chi_tiet.lich_su, co_tay.filter(Boolean), bi_thu_hoi);
+	if (dang_bat) tbyt_ve_lich_su(frm, chi_tiet, co_tay.filter(Boolean), bi_thu_hoi);
 	if (chi_tiet.co_the_duyet) tbyt_them_nut(frm, dang_bat, bi_thu_hoi);
 }
 
@@ -550,7 +550,79 @@ async function tbyt_co_tay_hien_hanh(item_code, co) {
 	return con_han && ["Bật", "Tắt"].includes(dong.hanh_dong) ? dong : null;
 }
 
-function tbyt_ve_lich_su(frm, lich_su, co_tay, bi_thu_hoi) {
+// URL đến từ cổng VIMDA hoặc từ tệp: chỉ nhận http, https.
+function tbyt_link(url, nhan) {
+	let dich;
+	try {
+		dich = url && new URL(url, window.location.origin);
+	} catch (e) {
+		return "";
+	}
+	return dich && ["http:", "https:"].includes(dich.protocol)
+		? `<a target="_blank" rel="noopener noreferrer" href="${frappe.utils.escape_html(
+				dich.href
+		  )}">${frappe.utils.escape_html(nhan)}</a>`
+		: "";
+}
+
+// Các lần tra VIMDA, và các số gần giống khi lần gần nhất không tìm thấy số.
+function tbyt_html_lich_su_tra({ lich_su_tra, ket_qua }) {
+	if (!lich_su_tra.length) return "";
+	const chu = (gia_tri) => frappe.utils.escape_html(cstr(gia_tri));
+	const dich = (gia_tri) => (gia_tri ? chu(__(gia_tri)) : "—");
+	const bang = (cot, cac_dong) => `<div style="overflow: auto; max-height: 420px">
+		<table class="table table-bordered small">
+			<thead><tr>${cot.map((nhan) => `<th>${chu(nhan)}</th>`).join("")}</tr></thead>
+			<tbody>${cac_dong
+				.map((o) => `<tr>${o.map((html) => `<td>${html}</td>`).join("")}</tr>`)
+				.join("")}</tbody>
+		</table></div>`;
+	const nhan_canh_bao = {
+		"Hạn trên giấy": __("Expiry date on the document has passed"),
+		"Nghi thu hồi": __("Possibly revoked"),
+	};
+	const cac_lan = lich_su_tra.map((d) => {
+		const canh_bao = d.canh_bao.map((cb) => nhan_canh_bao[cb] || cb);
+		if (cint(d.can_doc_file_goc)) canh_bao.push(__("The original file must be read."));
+		return [
+			chu(frappe.datetime.str_to_user(d.thoi_diem)),
+			`${dich(d.ket_luan)}${canh_bao
+				.map((cb) => `<div class="text-danger">${chu(cb)}</div>`)
+				.join("")}`,
+			dich(d.trang_thai_vimda),
+			`${dich(d.quyet_dinh)}${d.nguoi_duyet ? `<div>${chu(d.nguoi_duyet)}</div>` : ""}`,
+			`${tbyt_link(d.url, __("Open VIMDA"))} ${tbyt_link(d.tep, __("Saved VIMDA Page"))}`,
+		];
+	});
+	const goi_y = ((ket_qua && ket_qua.goi_y) || []).map((d) => [
+		chu(d.so),
+		chu(d.ten),
+		chu(d.doanh_nghiep),
+		dich(d.trang_thai),
+		tbyt_link(d.url, __("Open VIMDA")),
+	]);
+	return `<h5>${chu(__("VIMDA Check History"))}</h5>
+		${bang(
+			[__("Time"), __("Conclusion"), __("Status on VIMDA"), __("Approval Decision"), ""],
+			cac_lan
+		)}
+		${
+			goi_y.length
+				? `<h5>${chu(__("Similar Numbers on VIMDA"))}</h5>${bang(
+						[
+							__("Marketing Authorization Number"),
+							__("Item Name"),
+							__("Marketing Authorization Holder"),
+							__("Status"),
+							"",
+						],
+						goi_y
+				  )}`
+				: ""
+		}`;
+}
+
+function tbyt_ve_lich_su(frm, chi_tiet, co_tay, bi_thu_hoi) {
 	const tab = (frm.layout.tabs || []).find((t) => t.df.fieldname === "tbyt_tab");
 	if (!tab) return;
 	const chu = (gia_tri) => frappe.utils.escape_html(cstr(gia_tri));
@@ -563,7 +635,7 @@ function tbyt_ve_lich_su(frm, lich_su, co_tay, bi_thu_hoi) {
 			(${chu(__("Expiry Date"))}: ${chu(frappe.datetime.str_to_user(d.ngay_het_han))}) ${chu(d.ly_do)}
 			${vo_hieu ? `<div class="text-danger">${chu(tbyt_cau_vo_hieu())}</div>` : ""}</li>`;
 	});
-	const dong_lich_su = lich_su.map(
+	const dong_lich_su = chi_tiet.lich_su.map(
 		(d) => `<tr>
 			<td>${chu(frappe.datetime.str_to_user(d.thoi_diem))}</td>
 			<td>${dich(d.tu)} → ${dich(d.den)}</td>
@@ -592,6 +664,7 @@ function tbyt_ve_lich_su(frm, lich_su, co_tay, bi_thu_hoi) {
 			<thead><tr>${cot.map((nhan) => `<th>${chu(nhan)}</th>`).join("")}</tr></thead>
 			<tbody>${dong_lich_su.join("")}</tbody>
 		</table></div>
+		${tbyt_html_lich_su_tra(chi_tiet)}
 		${Object.entries(danh_sach)
 			.map(
 				([doctype, nhan]) =>

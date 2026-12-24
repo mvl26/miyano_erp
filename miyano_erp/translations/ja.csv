@@ -29493,7 +29493,6 @@ Revoked on VIMDA,VIMDAで取消済み
 Not revoked,取消なし
 The original file must be read.,原本ファイルの確認が必要です。
 Open VIMDA,VIMDAを開く
-Appendix File,付録ファイル
 Host Device,本体機器
 Last Classification,直近の分類
 History,履歴
@@ -29866,3 +29865,36 @@ Not Found on VIMDA Since,VIMDAで未検出となった日時,TBYT Marketing Auth
 A number of type {0} has an expiry date. Uncheck No Expiry or clear the type.,種類が{0}の番号には有効期限があります。「無期限」のチェックを外すか、種類を消去してください。
 Type of Number with Expiry is required when No Expiry is not checked.,「無期限」にチェックしない場合、「有効期限付き番号の種類」は必須です。
 File is no longer on VIMDA: {0},ファイルはVIMDAに存在しなくなりました: {0}
+Appendix,付録
+Approval Decision,承認の決定
+Changed Information,変更された情報
+Dossier Code,申請書類番号
+Earlier Versions of the Dossier,申請書類の過去の版
+Expiry date on the document has passed,書類上の有効期限切れ
+First issue,新規発行
+Marketing Authorization Holder,流通登録番号の所有者
+Matching Appendix Row,一致した付録の行
+No appendix row was identified for this item.,この品目に該当する付録の行は特定できませんでした。
+Not found on VIMDA,VIMDAに該当なし
+Only in the Latest Check,最新の照会のみ
+Only in the Earlier Check,以前の照会のみ
+Open Saved File,保存済みファイルを開く
+Original Text,原文
+Possibly revoked,取消しの疑い
+Read from,読み取り元
+Compared with the check on {0},{0}の照会との比較
+Saved VIMDA Page,保存済みVIMDAページ
+Similar Numbers on VIMDA,VIMDA上の類似番号
+Status on VIMDA,VIMDA上の状態
+The VIMDA page could not be saved as evidence. Open it on VIMDA and keep a copy yourself.,VIMDAのページを証拠として保存できませんでした。VIMDAで開き、ご自身で控えを保存してください。
+The expiry date printed on the document has passed: {0},書類に記載された有効期限が過ぎています: {0}
+This number may have been revoked. Check the revoked documents page on VIMDA.,取消しの疑い: この番号は取り消された可能性があります。VIMDAの取消文書ページを確認してください。
+Update No.,更新回
+Why Re-review Is Needed,再確認が必要な理由
+contains the appendix,付録を含む
+Văn bản đề nghị,申請書
+File kết quả,結果ファイル
+File riêng,別ファイル
+Ảnh scan,スキャン画像
+Không tải được,ダウンロードできませんでした
+Không lưu được,保存できませんでした

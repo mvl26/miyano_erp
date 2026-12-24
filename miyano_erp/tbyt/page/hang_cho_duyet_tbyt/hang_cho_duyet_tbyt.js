@@ -23,7 +23,19 @@ const HCD_TRUONG = {
 	loai: __("Classification"),
 };
 
-// Giá trị lưu trong DB, khớp `tbyt/constants.py`.
+// Tên các mục ở `doi_chieu.noi_khac_lan_truoc`.
+const HCD_MUC_KHAC = {
+	"chủ sở hữu số": __("Marketing Authorization Holder"),
+	"chủ sở hữu thiết bị": __("Product Owner"),
+	"cơ sở sản xuất": __("Manufacturing Site"),
+	"tên thiết bị": __("Item Name"),
+	"phụ lục": __("Appendix"),
+};
+
+// Giá trị lưu trong DB, khớp `tbyt/constants.py`, `tbyt/so_khop.py`.
+const HCD_KHONG_THAY = "Không tìm thấy";
+const HCD_HAN_TREN_GIAY = "Hạn trên giấy";
+const HCD_NGHI_THU_HOI = "Nghi thu hồi";
 const HCD_KHONG_PHAI = "Không phải TBYT";
 const HCD_TBYT = "TBYT";
 const HCD_CAN_THEM = "Cần thêm thông tin";
@@ -122,6 +134,16 @@ function hcd_link(url, nhan) {
 				dich
 		  )}">${hcd_chu(nhan)}</a>`
 		: "";
+}
+
+// `cac_dong`: mỗi dòng là mảng các ô đã là HTML an toàn.
+function hcd_bang(tieu_de, cac_dong) {
+	return `<div class="hcd-cuon hcd-cao"><table class="table table-bordered small">
+		<thead><tr>${tieu_de.map((t) => `<th>${hcd_chu(t)}</th>`).join("")}</tr></thead>
+		<tbody>${cac_dong
+			.map((o) => `<tr>${o.map((html) => `<td>${html}</td>`).join("")}</tr>`)
+			.join("")}</tbody>
+	</table></div>`;
 }
 
 // --- Danh sách ---
@@ -338,7 +360,7 @@ function hcd_chi_tiet(ct) {
 	return `<div class="hcd-the">
 		<h4>${hcd_link_item(item.item_code)} ${hcd_chu(item.item_name)}</h4>
 		<div class="hcd-nut">${hcd_cac_nut(ct)}</div>
-		${ket_qua ? hcd_bang_so_sanh(ct) : ""}
+		${ket_qua ? hcd_ket_qua(ct) : ""}
 		${hcd_thong_tin(ct)}
 		${hcd_lich_su(ct.lich_su)}
 	</div>`;
@@ -369,6 +391,125 @@ function hcd_cac_nut(ct) {
 	} <button class="btn btn-danger btn-sm hcd-khong-dong-y">${__("Disagree")}</button>`;
 }
 
+function hcd_ket_qua(ct) {
+	const kq = ct.ket_qua;
+	return `<p><b>${hcd_dich(kq.ket_luan)}</b>
+			<span class="text-muted">${hcd_chu(frappe.datetime.str_to_user(kq.thoi_diem))}</span>
+			${
+				cint(kq.can_doc_file_goc)
+					? `<span class="indicator-pill orange">${__(
+							"The original file must be read."
+					  )}</span>`
+					: ""
+			}</p>
+		${hcd_canh_bao(kq)}
+		${hcd_can_duyet_lai(kq)}
+		${hcd_bang_so_sanh(ct)}
+		${hcd_dong_phu_luc(kq)}
+		${hcd_bang_chung(kq)}
+		${hcd_goi_y(kq.goi_y)}
+		${hcd_ban_truoc(kq.ban_truoc)}`;
+}
+
+function hcd_canh_bao(kq) {
+	const noi_bat = [];
+	const ghi_chu = [];
+	for (const d of kq.canh_bao) {
+		if (d.truong === HCD_HAN_TREN_GIAY) {
+			noi_bat.push(
+				`<b>${__("The expiry date printed on the document has passed: {0}", [
+					hcd_chu(d.vimda),
+				])}</b>`
+			);
+		} else if (d.truong === HCD_NGHI_THU_HOI) {
+			noi_bat.push(
+				`<b>${__(
+					"This number may have been revoked. Check the revoked documents page on VIMDA."
+				)}</b> ${hcd_chu(d.ghi_chu)}`
+			);
+		} else {
+			const gia_tri = [
+				d.erp && `ERP: ${hcd_chu(d.erp)}`,
+				d.vimda && `VIMDA: ${hcd_chu(d.vimda)}`,
+			].filter(Boolean);
+			ghi_chu.push(
+				`${hcd_chu(d.ghi_chu)}${gia_tri.length ? ` (${gia_tri.join("; ")})` : ""}`
+			);
+		}
+	}
+	if (kq.khong_luu_duoc_trang) {
+		noi_bat.push(
+			__(
+				"The VIMDA page could not be saved as evidence. Open it on VIMDA and keep a copy yourself."
+			)
+		);
+	}
+	return `${noi_bat
+		.map((html) => `<div class="alert alert-danger" role="alert">${html}</div>`)
+		.join("")}
+		${ghi_chu.length ? `<ul>${ghi_chu.map((html) => `<li>${html}</li>`).join("")}</ul>` : ""}`;
+}
+
+// Mặt hàng có cờ cần duyệt lại: vì sao, và khác gì so với lần người duyệt đã xem.
+function hcd_can_duyet_lai(kq) {
+	const ly_do = kq.ly_do_duyet_lai.map(
+		(d) => `<li>${hcd_chu(frappe.datetime.str_to_user(d.thoi_diem))}: ${hcd_chu(d.ly_do)}</li>`
+	);
+	const truoc = kq.lan_truoc;
+	if (!ly_do.length && !truoc) return "";
+	const cot = (cac_gia_tri, tong) =>
+		`${cac_gia_tri.map((chu) => `<div>${hcd_chu(chu)}</div>`).join("") || "—"}${
+			tong > cac_gia_tri.length
+				? `<div class="text-muted">${__("and {0} more", [
+						cint(tong - cac_gia_tri.length),
+				  ])}</div>`
+				: ""
+		}`;
+	const khac = truoc
+		? truoc.khac.map((d) => [
+				hcd_chu(HCD_MUC_KHAC[d.muc] || d.muc),
+				cot(d.cu, d.so_cu),
+				cot(d.moi, d.so_moi),
+		  ])
+		: [];
+	return `<h5>${__("Why Re-review Is Needed")}</h5>
+		${ly_do.length ? `<ul>${ly_do.join("")}</ul>` : ""}
+		${
+			khac.length
+				? hcd_bang(
+						[
+							__("Changed Information"),
+							__("Only in the Earlier Check"),
+							__("Only in the Latest Check"),
+						],
+						khac
+				  )
+				: ""
+		}
+		${
+			truoc
+				? `<p>${__("Compared with the check on {0}", [
+						hcd_chu(frappe.datetime.str_to_user(truoc.thoi_diem)),
+				  ])} ${hcd_link(truoc.url, __("Open VIMDA"))}
+				${hcd_link(truoc.tep, __("Saved VIMDA Page"))}</p>`
+				: ""
+		}`;
+}
+
+function hcd_tinh_trang_vimda(kq) {
+	const nghi = kq.canh_bao.some((d) => d.truong === HCD_NGHI_THU_HOI);
+	if (kq.ket_luan === HCD_KHONG_THAY)
+		return [__("Not found on VIMDA"), nghi && __("Possibly revoked")]
+			.filter(Boolean)
+			.join(", ");
+	const thu_hoi = cint(kq.bi_thu_hoi)
+		? __("Revoked on VIMDA")
+		: nghi
+		? __("Possibly revoked")
+		: __("Not revoked");
+	return [kq.trang_thai_vimda && __(kq.trang_thai_vimda), thu_hoi].filter(Boolean).join(", ");
+}
+
 function hcd_bang_so_sanh(ct) {
 	const kq = ct.ket_qua;
 	const phu = (chu) => (chu ? `<div class="small text-muted">${hcd_chu(chu)}</div>` : "");
@@ -379,13 +520,6 @@ function hcd_bang_so_sanh(ct) {
 		<td>${hcd_chu(vimda)}${phu(ghi_chu)}</td>
 		<td>${lech ? __("MISMATCH") : ""}</td></tr>`;
 
-	const thu_hoi = cint(kq.bi_thu_hoi);
-	const tinh_trang = [
-		kq.trang_thai_vimda && __(kq.trang_thai_vimda),
-		thu_hoi ? __("Revoked on VIMDA") : __("Not revoked"),
-	]
-		.filter(Boolean)
-		.join(", ");
 	const cac_hang = ct.so_sanh.map((d) =>
 		hang(
 			HCD_TRUONG[d.truong] || d.truong,
@@ -400,21 +534,100 @@ function hcd_bang_so_sanh(ct) {
 		hang(
 			__("Marketing Authorization Number"),
 			ct.so.so_luu_hanh,
-			tinh_trang,
+			hcd_tinh_trang_vimda(kq),
 			!kq.con_dung_duoc
 		)
 	);
-	const canh_bao = cint(kq.can_doc_file_goc)
-		? `<p class="hcd-canh-bao">${__("The original file must be read.")}</p>`
-		: "";
-	return `<p><b>${hcd_dich(kq.ket_luan)}</b>
-			<span class="text-muted">${hcd_chu(frappe.datetime.str_to_user(kq.thoi_diem))}</span></p>
-		${canh_bao}
-		<div class="hcd-cuon"><table class="table table-bordered hcd-so-sanh">
+	return `<div class="hcd-cuon"><table class="table table-bordered hcd-so-sanh">
 			<thead><tr><th></th><th>ERP</th><th>VIMDA</th><th></th></tr></thead>
 			<tbody>${cac_hang.join("")}</tbody>
-		</table></div>
-		<p>${hcd_link(kq.url, __("Open VIMDA"))} ${hcd_link(kq.tep, __("Appendix File"))}</p>`;
+		</table></div>`;
+}
+
+function hcd_dong_phu_luc(kq) {
+	if (kq.ket_luan === HCD_KHONG_THAY) return "";
+	const d = kq.dong_phu_luc;
+	const chu = (gia_tri) => hcd_chu(Array.isArray(gia_tri) ? gia_tri.join(", ") : gia_tri);
+	return `<h5>${__("Matching Appendix Row")}</h5>
+		${kq.vi_tri_phu_luc ? `<p>${__("Read from")}: ${hcd_dich(kq.vi_tri_phu_luc)}</p>` : ""}
+		${
+			kq.co_dong
+				? hcd_bang(
+						[
+							HCD_TRUONG.ma,
+							HCD_TRUONG.model,
+							HCD_TRUONG.ten,
+							__("Specification"),
+							HCD_TRUONG.co_so_san_xuat,
+							__("Original Text"),
+						],
+						[
+							[
+								chu(d.ma),
+								chu(d.chung_loai),
+								chu(d.ten),
+								chu(d.quy_cach),
+								chu(d.co_so_san_xuat),
+								chu(d.nguyen_van),
+							],
+						]
+				  )
+				: `<p class="text-muted">${__(
+						"No appendix row was identified for this item."
+				  )}</p>`
+		}`;
+}
+
+function hcd_bang_chung(kq) {
+	const tep = kq.cac_tep.map((t) => {
+		// Nhãn tệp là chữ trên cổng.
+		const nhan = `${hcd_chu(t.nhan)}${
+			t.la_phu_luc ? ` <b>(${__("contains the appendix")})</b>` : ""
+		}`;
+		return `<li>${nhan} ${hcd_link(t.ban_luu, __("Open Saved File"))} ${hcd_link(
+			t.url,
+			__("Open VIMDA")
+		)}</li>`;
+	});
+	return `<p>${hcd_link(kq.url, __("Open VIMDA"))} ${hcd_link(
+		kq.tep,
+		__("Saved VIMDA Page")
+	)}</p>
+		${tep.length ? `<ul class="hcd-tep">${tep.join("")}</ul>` : ""}`;
+}
+
+function hcd_goi_y(goi_y) {
+	if (!goi_y.length) return "";
+	return `<h5>${__("Similar Numbers on VIMDA")}</h5>${hcd_bang(
+		[
+			__("Marketing Authorization Number"),
+			__("Item Name"),
+			__("Marketing Authorization Holder"),
+			__("Status"),
+			"",
+		],
+		goi_y.map((d) => [
+			hcd_chu(d.so),
+			hcd_chu(d.ten),
+			hcd_chu(d.doanh_nghiep),
+			hcd_dich(d.trang_thai),
+			hcd_link(d.url, __("Open VIMDA")),
+		])
+	)}`;
+}
+
+function hcd_ban_truoc(ban_truoc) {
+	if (!ban_truoc.length) return "";
+	return `<h5>${__("Earlier Versions of the Dossier")}</h5>${hcd_bang(
+		[__("Update No."), __("Dossier Code"), __("Status"), ""],
+		ban_truoc.map((b) => [
+			cint(b.lan) ? String(cint(b.lan)) : __("First issue"),
+			hcd_chu(b.ma_ho_so),
+			hcd_dich(b.trang_thai),
+			`${hcd_link(b.url, __("Open VIMDA"))} ${hcd_link(b.tep, __("Saved VIMDA Page"))}
+				${b.loi ? `<span class="text-danger">${hcd_dich(b.loi)}</span>` : ""}`,
+		])
+	)}`;
 }
 
 function hcd_thong_tin(ct) {
@@ -678,7 +891,9 @@ const HCD_CSS = `<style>
 	.hcd-the { border-top: 2px solid var(--border-color); margin-top: 16px; padding-top: 12px; }
 	.hcd-nut { margin: 8px 0 12px; }
 	.hcd-so-sanh tr.hcd-lech td, .hcd-so-sanh tr.hcd-lech th { background: var(--red-100); color: var(--red-800); }
-	.hcd-canh-bao { color: var(--orange-600); font-weight: 700; }
+	.hcd-cao { max-height: 420px; overflow-y: auto; margin-bottom: 12px; }
+	.hcd-cao td { min-width: 90px; overflow-wrap: anywhere; }
+	.hcd-tep li { margin-bottom: 4px; }
 	.hcd-thong-tin { display: flex; gap: 16px; align-items: flex-start; }
 	.hcd-thong-tin img { max-width: 220px; max-height: 220px; object-fit: contain; }
 	.hcd-thong-tin dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0 0 12px; }

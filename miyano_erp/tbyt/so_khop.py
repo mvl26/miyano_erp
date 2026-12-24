@@ -137,8 +137,9 @@ def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> KetLuan:
 		return KetLuan(KL_KHOP if dat else KL_MOT_PHAN, lech + canh_bao, dong)
 
 	lech = _lech_ma(mat_hang, phu_luc.dong)
-	if not _co_ma(phu_luc.dong) and _trung_ten(mat_hang, ho_so, phu_luc):
-		ten = _lech("ten", mat_hang.get("ten"), chi_tiet.ten, "hồ sơ không ghi mã, chỉ trùng theo tên")
+	ten_trung = None if _co_ma(phu_luc.dong) else _ten_trung(mat_hang, ho_so, phu_luc)
+	if ten_trung is not None:
+		ten = _lech("ten", mat_hang.get("ten"), ten_trung, "hồ sơ không ghi mã, chỉ trùng theo tên")
 		# hồ sơ không có cột mã thì chỉ model mới có gì để so
 		return KetLuan(KL_MOT_PHAN, [ten, *(d for d in lech if d["truong"] == "model"), *canh_bao])
 	if mat_hang.get("nhom") == NHOM_PHU_KIEN:
@@ -226,7 +227,13 @@ def _so_chu_so_huu(mat_hang: dict, vimda: str) -> tuple[list[dict], bool | None]
 		return [_lech(CB_GHI_CHU, erp, vimda, f"{noi} chưa ghi chủ sở hữu")], False
 	ket_qua = so_ten_cong_ty(erp, vimda)
 	if ket_qua == KHONG_RO:
-		return [_lech(CB_GHI_CHU, erp, vimda, "tên chủ sở hữu quá chung, chưa so được")], False
+		cung_ten_rieng = _tach_ten(erp).rieng and _tach_ten(vimda).rieng
+		ly_do = (
+			"chủ sở hữu cùng tên riêng, khác phần còn lại"
+			if cung_ten_rieng
+			else "tên chủ sở hữu quá chung, chưa so được"
+		)
+		return [_lech(CB_GHI_CHU, erp, vimda, ly_do)], False
 	if ket_qua == KHAC:
 		la_hang = bool(mat_hang.get("chu_so_huu_la_hang"))
 		return [{**_lech("chu_so_huu", erp, vimda), "erp_la_hang": la_hang}], False if la_hang else None
@@ -336,15 +343,19 @@ def _lech_ma(mat_hang: dict, cac_dong: list[DongPhuLuc]) -> list[dict]:
 	return lech
 
 
-def _trung_ten(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> bool:
+def _ten_trung(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> str | None:
+	"""Tên của hồ sơ hoặc của dòng phụ lục trùng với tên mặt hàng, None khi không tên nào trùng."""
 	tu = set(_tu(_gia_tri(mat_hang.get("ten"))))
 	cac_ten = [ho_so.chi_tiet.ten, *(d.ten for d in phu_luc.dong)]
-	if tu and any(tu == set(_tu(ten)) for ten in cac_ten):
-		return True
+	trung_han = next((ten for ten in cac_ten if tu and tu == set(_tu(ten))), None)
+	if trung_han is not None:
+		return trung_han
 	chu = [*cac_ten, *(d.chung_loai for d in phu_luc.dong)]
 	chung = tu & {t for c in chu for t in _tu(c)}
 	co_nghia = [t for t in chung if len(t) > 1 and not t[0].isdigit() and t not in TU_DEM]
-	return len(co_nghia) >= 2 and len(chung) >= TI_LE_TU * len(tu)
+	if len(co_nghia) < 2 or len(chung) < TI_LE_TU * len(tu):
+		return None
+	return max(cac_ten, key=lambda ten: len(tu & set(_tu(ten))))  # bằng nhau thì lấy tên hồ sơ
 
 
 # --- Chuẩn hoá chữ ---

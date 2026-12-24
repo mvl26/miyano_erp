@@ -22590,7 +22590,6 @@ Revoked on VIMDA,Đã bị thu hồi trên VIMDA
 Not revoked,Không bị thu hồi
 The original file must be read.,Cần đọc file gốc.
 Open VIMDA,Mở VIMDA
-Appendix File,Tệp phụ lục
 Manufacturer,Nhà sản xuất
 Host Device,Máy chủ
 Last Classification,Lần phân loại gần nhất
@@ -22914,3 +22913,30 @@ Not Found on VIMDA Since,Không thấy trên VIMDA từ,TBYT Marketing Authoriza
 A number of type {0} has an expiry date. Uncheck No Expiry or clear the type.,Số loại {0} có thời hạn. Bỏ tích Vô thời hạn hoặc xoá loại.
 Type of Number with Expiry is required when No Expiry is not checked.,Chưa tích Vô thời hạn thì bắt buộc phải chọn Loại số có thời hạn.
 File is no longer on VIMDA: {0},Tệp không còn trên VIMDA: {0}
+Appendix,Phụ lục
+Approval Decision,Quyết định duyệt
+Changed Information,Thông tin thay đổi
+Dossier Code,Mã hồ sơ
+Earlier Versions of the Dossier,Các bản trước của hồ sơ
+Expiry date on the document has passed,Hạn trên giấy đã qua
+First issue,Cấp mới
+Marketing Authorization Holder,Chủ sở hữu số lưu hành
+Matching Appendix Row,Dòng phụ lục khớp
+No appendix row was identified for this item.,Không xác định được dòng phụ lục nào của mặt hàng này.
+Not found on VIMDA,Không tìm thấy trên VIMDA
+Only in the Latest Check,Chỉ có ở lần tra gần nhất
+Only in the Earlier Check,Chỉ có ở lần tra trước
+Open Saved File,Mở tệp đã lưu
+Original Text,Nguyên văn
+Possibly revoked,Nghi bị thu hồi
+Read from,Đọc từ
+Compared with the check on {0},So với lần tra ngày {0}
+Saved VIMDA Page,Trang VIMDA đã lưu
+Similar Numbers on VIMDA,Số gần giống trên VIMDA
+Status on VIMDA,Trạng thái trên VIMDA
+The VIMDA page could not be saved as evidence. Open it on VIMDA and keep a copy yourself.,Không lưu được trang VIMDA làm bằng chứng. Hãy mở trên VIMDA và tự lưu một bản.
+The expiry date printed on the document has passed: {0},Hạn trên giấy đã qua: {0}
+This number may have been revoked. Check the revoked documents page on VIMDA.,Nghi thu hồi: số này có thể đã bị thu hồi. Hãy kiểm tra trang Văn bản thu hồi trên VIMDA.
+Update No.,Lần cập nhật
+Why Re-review Is Needed,Lý do cần duyệt lại
+contains the appendix,có phụ lục

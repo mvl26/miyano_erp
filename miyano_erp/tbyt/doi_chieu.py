@@ -76,7 +76,12 @@ def ghi_ket_qua_tra(item_code: str, ket_luan: str, *, so_luu_hanh: str, **truong
 
 
 def khac_lan_truoc(cu: dict, moi: dict) -> list[str]:
-	"""Các mục khác nhau giữa hai lần tra (FR-11 điểm 2.3), theo tên người đọc hiểu; rỗng là như cũ.
+	"""Các mục khác nhau giữa hai lần tra (FR-11 điểm 2.3), theo tên người đọc hiểu; rỗng là như cũ."""
+	return list(noi_khac_lan_truoc(cu, moi))
+
+
+def noi_khac_lan_truoc(cu: dict, moi: dict) -> dict[str, tuple[list[str], list[str]]]:
+	"""{mục khác nhau: (chỉ lần trước có, chỉ lần này có)}, chữ nguyên văn trên VIMDA.
 
 	`cu`, `moi` là `TBYT VIMDA Check.du_lieu` của hai lần tra thấy hồ sơ. Không kể hoa thường, dấu câu,
 	khoảng trắng, thứ tự các dòng phụ lục.
@@ -86,22 +91,37 @@ def khac_lan_truoc(cu: dict, moi: dict) -> list[str]:
 	def chu(gia_tri) -> str:
 		return "".join(c for c in _gon(gia_tri) if c.isalnum())
 
-	def co_so(ho_so: dict) -> set[str]:
+	def mot_o(truong: str):
+		return lambda ho_so: [(chu(ho_so.get(truong)), ho_so.get(truong))]
+
+	def co_so(ho_so: dict) -> list[tuple[str, str]]:
 		# trang chi tiết có khi chỉ ghi "Theo phụ lục", tên nằm ở từng dòng
 		cac_o = [ho_so, *(ho_so.get("phu_luc") or [])]
-		return {chu(ten) for o in cac_o for ten in cstr(o.get("co_so_san_xuat")).split(";")} - {""}
+		return [(chu(ten), ten) for o in cac_o for ten in cstr(o.get("co_so_san_xuat")).split(";")]
 
-	def phu_luc(ho_so: dict) -> set[str]:
-		return {khoa_dong(d) for d in ho_so.get("phu_luc") or []} - {""}
+	def phu_luc(ho_so: dict) -> list[tuple[str, str]]:
+		return [
+			(khoa_dong(d), " | ".join(filter(None, (d.get("ma"), d.get("chung_loai"), d.get("ten")))))
+			for d in ho_so.get("phu_luc") or []
+		]
 
 	cac_muc = (
-		("chủ sở hữu số", lambda ho_so: chu(ho_so.get("chu_so_huu_so"))),
-		("chủ sở hữu thiết bị", lambda ho_so: chu(ho_so.get("chu_so_huu"))),
+		("chủ sở hữu số", mot_o("chu_so_huu_so")),
+		("chủ sở hữu thiết bị", mot_o("chu_so_huu")),
 		("cơ sở sản xuất", co_so),
-		("tên thiết bị", lambda ho_so: chu(ho_so.get("ten"))),
+		("tên thiết bị", mot_o("ten")),
 		("phụ lục", phu_luc),
 	)
-	return [ten for ten, lay in cac_muc if lay(cu) != lay(moi)]
+	khac = {}
+	for ten, lay in cac_muc:
+		# khoá rỗng là ô trống; hai cách viết cùng khoá thì giữ cách viết đầu
+		truoc, nay = ({k: cstr(v).strip() for k, v in reversed(lay(o)) if k} for o in (cu, moi))
+		if truoc.keys() != nay.keys():
+			khac[ten] = (
+				[v for k, v in reversed(truoc.items()) if k not in nay],
+				[v for k, v in reversed(nay.items()) if k not in truoc],
+			)
+	return khac
 
 
 def xu_ly_tra_lai(
