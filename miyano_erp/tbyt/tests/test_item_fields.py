@@ -6,9 +6,12 @@ Thiếu số lưu hành hay chứng từ đều không chặn lưu: chưa có s�
 thái "TBYT, chờ NCC bổ sung" và không mua bán được (xem `test_trang_thai`).
 """
 
+import re
+
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
+from miyano_erp.tbyt import trang_thai
 from miyano_erp.tbyt.constants import ITEM_STATUS_AUTH_PENDING, TT_CHO_NCC
 from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
 	make_authorization,
@@ -102,6 +105,26 @@ class TestItemTBYTFields(FrappeTestCase):
 	def test_device_class_field_is_read_only(self):
 		meta = frappe.get_meta("Item")
 		self.assertEqual(meta.get_field("phan_loai_tbyt").read_only, 1)
+
+	def test_lua_chon_chi_doc_sau_khi_da_phan_loai(self):
+		"""FR-01 điểm 3: cùng điều kiện với `trang_thai._giu_truong_he_thong`, mặt hàng mới thì chọn được."""
+		self.assertEqual(
+			frappe.get_meta("Item").get_field("tbyt_lua_chon").read_only_depends_on,
+			'eval:!doc.__islocal && doc.tbyt_trang_thai && doc.tbyt_trang_thai!="Chưa phân loại"',
+		)
+
+	def test_form_hoi_dung_cac_truong_then_chot(self):
+		"""item.js chép danh sách trường then chốt để hỏi trước khi lưu."""
+		with open(
+			frappe.get_app_path("miyano_erp", "public", "js", "tbyt", "item.js"), encoding="utf-8"
+		) as f:
+			khoi = re.search(r"const TBYT_THEN_CHOT_PHAN_LOAI = \[(.*?)\];", f.read(), re.S)[1]
+		self.assertEqual(tuple(re.findall(r'"(\w+)"', khoi)), trang_thai.THEN_CHOT_PHAN_LOAI)
+		self.assertEqual(
+			trang_thai.THEN_CHOT,
+			(*trang_thai.THEN_CHOT_PHAN_LOAI, "so_luu_hanh", trang_thai.NCC_MAC_DINH),
+			"tbyt_sap_tat_mua_ban trong item.js xét riêng số lưu hành và NCC mặc định",
+		)
 
 	def test_authorization_is_only_mandatory_for_medical_items(self):
 		group = make_item_group("_Test Nhom Thuong", la_tbyt=0)

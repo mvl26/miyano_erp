@@ -29360,8 +29360,8 @@ Packaging,包装仕様,TBYT Supplier Catalogue Item
 Device Owner,医療機器の所有者,TBYT Supplier Catalogue Item
 Manufacturing Site and Country,製造所・製造国,TBYT Supplier Catalogue Item
 "Class (A, B, C, D)",クラス（A・B・C・D）,TBYT Supplier Catalogue Item
-Marketing Authorization Number,流通番号,TBYT Supplier Catalogue Item
-Authorization Holder,流通番号の所有者,TBYT Supplier Catalogue Item
+Marketing Authorization Number,流通登録番号,TBYT Supplier Catalogue Item
+Authorization Holder,流通登録番号の所有者,TBYT Supplier Catalogue Item
 Item,品目,TBYT Supplier Catalogue Item
 Result,結果,TBYT Supplier Catalogue Item
 Note,備考,TBYT Supplier Catalogue Item
@@ -29381,13 +29381,13 @@ The row has no product code.,行に製品コードがありません。
 No item has product code {0}.,製品コード{0}の品目がありません。
 Several items have product code {0}: {1},製品コード{0}の品目が複数あります：{1}
 Item {0} is not classified as a medical device (control status: {1}).,品目{0}は医療機器に分類されていません（管理状態：{1}）。
-The row has no marketing authorization number.,行に流通番号がありません。
-Item {0} already has another marketing authorization number: {1},品目{0}には別の流通番号が設定されています：{1}
+The row has no marketing authorization number.,行に流通登録番号がありません。
+Item {0} already has another marketing authorization number: {1},品目{0}には別の流通登録番号が設定されています：{1}
 "The row has no classification A, B, C or D.",行にクラスA・B・C・Dの記載がありません。
 No manufacturer is named {0}.,{0}という名称の製造業者がありません。
-You do not have permission to change the item or the marketing authorization number of this row.,この行の品目または流通番号を変更する権限がありません。
-The cell holds several marketing authorization numbers. Keep one number per row.,セルに複数の流通番号があります。1行につき1つの番号にしてください。
-Marketing Authorization Number {0} has status: {1}.,流通番号{0}の状態：{1}。
+You do not have permission to change the item or the marketing authorization number of this row.,この行の品目または流通登録番号を変更する権限がありません。
+The cell holds several marketing authorization numbers. Keep one number per row.,セルに複数の流通登録番号があります。1行につき1つの番号にしてください。
+Marketing Authorization Number {0} has status: {1}.,流通登録番号{0}の状態：{1}。
 Rows are read from the file and cannot be added by hand.,明細はファイルから読み込むため、手動では追加できません。
 Reason is required.,理由は必須です。
 Expiry Date cannot be in the past.,有効期限に過去の日付は指定できません。
@@ -29501,7 +29501,7 @@ Traded as Ordinary Goods,通常商品として売買
 Research Use Only (RUO),研究用（RUO）
 Expected Classification,想定クラス
 Question for Supplier,仕入先への質問
-Saved,保存しました
+Saved,保存しました,miyano_erp
 Changing this field stops buying and selling of the item until it is approved again. Continue?,この項目を変更すると、再承認されるまで品目の売買が停止されます。続行しますか？
 All Status Changes,すべての状態変更
 Classification History,分類履歴

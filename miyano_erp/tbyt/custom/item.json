@@ -26,7 +26,8 @@
    "module": "TBYT",
    "name": "Item-tbyt_lua_chon",
    "no_copy": 1,
-   "options": "\nCó\nKhông\nChưa rõ"
+   "options": "\nCó\nKhông\nChưa rõ",
+   "read_only_depends_on": "eval:!doc.__islocal && doc.tbyt_trang_thai && doc.tbyt_trang_thai!=\"Chưa phân loại\""
   },
   {
    "depends_on": "eval:[\"Không\", \"Chưa rõ\"].includes(doc.tbyt_lua_chon)",

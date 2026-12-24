@@ -24,6 +24,23 @@ CHUOI_JS = r'"(?:[^"\\\n]|\\.)*"'
 GOI_JS = re.compile(rf"\b__\(\s*({CHUOI_JS})(?:\s*,\s*null\s*,\s*({CHUOI_JS}))?")
 GOI_JS_CO_CHUOI = re.compile(r"\b__\(\s*[\"'`]")
 
+# `_()` nhận biến chỉ khi biến mang giá trị đã được quét ở chỗ khác: giá trị Select, tên DocType, nhãn
+# trường, tên vai trò. Câu thông báo phải viết thẳng trong `_()`, không thì không ai biết nó chưa dịch.
+BIEN_DUOC_PHEP = {
+	"PL_KHONG_PHAI",
+	"VAI_TRO_DUYET",
+	"den",
+	"doc.meta.get_label(truong)",
+	"dong.quyet_dinh",
+	"hien_tai",
+	"item.get('tbyt_trang_thai') or 'Chưa phân loại'",
+	"item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI",
+	"nhom",
+	"self.doctype",
+	"self.trang_thai",
+	"trang_thai",
+}
+
 # (chuỗi, ngữ cảnh hoặc "", nơi dùng)
 Chuoi = tuple[str, str, str]
 
@@ -43,11 +60,19 @@ def _ban_dich(ngon_ngu: str) -> dict[tuple[str, str], str]:
 	return da_dich
 
 
-def _chuoi_python(tep: Path) -> Iterator[Chuoi]:
+def _tep_python() -> list[Path]:
+	return [p for p in TBYT.rglob("*.py") if "tests" not in p.parts and not p.name.startswith("test_")]
+
+
+def _loi_goi_python(tep: Path) -> Iterator[ast.Call]:
 	for nut in ast.walk(ast.parse(tep.read_text(encoding="utf-8"))):
-		if not (isinstance(nut, ast.Call) and isinstance(nut.func, ast.Name) and nut.func.id == "_"):
-			continue
-		if nut.args and isinstance(nut.args[0], ast.Constant):
+		if isinstance(nut, ast.Call) and isinstance(nut.func, ast.Name) and nut.func.id == "_" and nut.args:
+			yield nut
+
+
+def _chuoi_python(tep: Path) -> Iterator[Chuoi]:
+	for nut in _loi_goi_python(tep):
+		if isinstance(nut.args[0], ast.Constant):
 			ngu_canh = [k.value.value for k in nut.keywords if k.arg == "context"]
 			yield nut.args[0].value, ngu_canh[0] if ngu_canh else "", tep.name
 
@@ -72,13 +97,13 @@ def _tep_js() -> list[Path]:
 		*(APP / "public" / "js" / "tbyt").glob("*.js"),
 		*TBYT.glob("doctype/*/*.js"),
 		*TBYT.glob("page/*/*.js"),
+		*TBYT.glob("report/*/*.js"),
 	]
 
 
 def _moi_chuoi() -> Iterator[Chuoi]:
-	for tep in TBYT.rglob("*.py"):
-		if "tests" not in tep.parts and not tep.name.startswith("test_"):
-			yield from _chuoi_python(tep)
+	for tep in _tep_python():
+		yield from _chuoi_python(tep)
 	for tep in _tep_js():
 		yield from _chuoi_js(tep)
 	for tep in TBYT.glob("doctype/*/*.json"):
@@ -120,6 +145,15 @@ class TestBanDichKiemSoat(unittest.TestCase):
 		for tep in _tep_js():
 			ma = tep.read_text(encoding="utf-8")
 			self.assertEqual(len(GOI_JS.findall(ma)), len(GOI_JS_CO_CHUOI.findall(ma)), tep.name)
+
+	def test_khong_dua_bien_vao_ham_dich(self):
+		la = [
+			f"{tep.name}:{nut.lineno}: {ast.unparse(nut.args[0])}"
+			for tep in _tep_python()
+			for nut in _loi_goi_python(tep)
+			if not isinstance(nut.args[0], ast.Constant) and ast.unparse(nut.args[0]) not in BIEN_DUOC_PHEP
+		]
+		self.assertEqual(la, [])
 
 	def test_cau_hoi_khi_sua_truong_then_chot(self):
 		self.assertIn(CAU_HOI_KHI_SUA, {chuoi for chuoi, _nc, _noi in _moi_chuoi()})

@@ -17,7 +17,7 @@ const HCD_LOAI_PHAN_LOAI = ["xac_nhan", "phan_loai"];
 const HCD_TRUONG = {
 	ma: __("Product Code"),
 	ten: __("Item Name"),
-	model: __("Model"),
+	model: __("Model", null, "Item"),
 	chu_so_huu: __("Product Owner"),
 	co_so_san_xuat: __("Manufacturing Site"),
 	loai: __("Classification"),
@@ -427,7 +427,7 @@ function hcd_thong_tin(ct) {
 		[__("Brand"), hcd_chu(item.brand)],
 		[__("Manufacturer"), hcd_chu(item.default_item_manufacturer)],
 		[__("Product Code"), hcd_chu(item.default_manufacturer_part_no)],
-		[__("Model"), hcd_chu(item.tbyt_model)],
+		[__("Model", null, "Item"), hcd_chu(item.tbyt_model)],
 		[__("Marketing Authorization Number"), hcd_chu(so.so_luu_hanh)],
 		[__("Device Group"), hcd_dich(item.tbyt_nhom)],
 		[__("Host Device"), hcd_link_item(item.tbyt_may_chu)],
@@ -635,7 +635,9 @@ function hcd_hop_ly_do(page, nhan, ham, args) {
 
 function hcd_ghi_mot(page, ham, args, hop) {
 	hcd_goi(page, ham, args, hop)
-		.then(() => frappe.show_alert({ message: __("Saved"), indicator: "green" }))
+		.then(() =>
+			frappe.show_alert({ message: __("Saved", null, "miyano_erp"), indicator: "green" })
+		)
 		.catch(hcd_bo_qua_loi);
 }
 

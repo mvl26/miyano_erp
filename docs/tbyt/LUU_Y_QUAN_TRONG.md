@@ -38,8 +38,8 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
 ## Hành vi cố ý
 
 - **Cờ tay Bật không có tác dụng khi số lưu hành đã bị thu hồi.** Máy chủ vẫn ghi dòng cờ; form báo rõ khi đặt.
-- Form mặt hàng chỉ hiện nhãn trạng thái, lịch sử và nút của người duyệt khi đang kiểm soát. Trước Ngày
-  chạy, người duyệt phân loại ở Hàng chờ duyệt TBYT; chưa có nút Mở lại phân loại trên màn hình nào.
+- Form mặt hàng chỉ hiện nhãn trạng thái, lịch sử và nút Đặt cờ tay khi đang kiểm soát. Nút Mở lại phân
+  loại, Tra lại số cũ hiện cho người duyệt cả trước Ngày chạy, vì hàng cũ được phân loại trong giai đoạn đó.
 - Đổi mã mặt hàng có tên trùng mã thì ERPNext đổi luôn tên. Việc này **không** đưa mặt hàng về chờ tra lại.
 - Gộp mã bị chặn khi một trong hai mã còn cờ tay hiệu lực; người duyệt phải bỏ cờ trước.
 - Biến thể:

@@ -10,17 +10,19 @@ frappe.ui.form.on("Item", {
 		tbyt_ve_kiem_soat(frm);
 	},
 	async before_save(frm) {
-		if (!frappe.validated || !(await tbyt_sap_tat_mua_ban(frm))) return;
-		const dong_y = await new Promise((resolve) => {
-			frappe.confirm(
-				__(
-					"Changing this field stops buying and selling of the item until it is approved again. Continue?"
-				),
-				() => resolve(true),
-				() => resolve(false)
-			);
-		});
-		if (!dong_y) frappe.validated = false;
+		if (!frappe.validated) return;
+		if (frm.tbyt_dang_hoi) {
+			// Ctrl+S lần nữa khi hộp hỏi còn mở: bỏ lần lưu sau, lần đầu vẫn chờ trả lời.
+			frappe.validated = false;
+			return;
+		}
+		frm.tbyt_dang_hoi = true;
+		try {
+			// Gán cả khi đồng ý: `frappe.validated` dùng chung, lần lưu bị bỏ ở trên đã đặt nó về false.
+			frappe.validated = !(await tbyt_sap_tat_mua_ban(frm)) || (await tbyt_hoi_luu());
+		} finally {
+			frm.tbyt_dang_hoi = false;
+		}
 	},
 	la_thiet_bi_y_te(frm) {
 		erpnext_render_tbyt_dossier(frm);
@@ -395,8 +397,9 @@ function erpnext_tbyt_lookup_html(results) {
 }
 
 // --- Kiểm soát số lưu hành (FR-01, FR-10, FR-13; SRS 6.2) ---
-// Chưa kích hoạt kiểm soát thì phần này không hiện gì. Quyền và điều kiện do máy chủ kiểm
-// (`tbyt/duyet.py`, `tbyt/co_mua_ban.py`); ở đây chỉ quyết định hiện nút nào.
+// Chưa kích hoạt kiểm soát thì chỉ có nút Mở lại phân loại, Tra lại số cũ: hàng cũ được phân loại
+// trước Ngày chạy. Quyền và điều kiện do máy chủ kiểm (`tbyt/duyet.py`, `tbyt/co_mua_ban.py`);
+// ở đây chỉ quyết định hiện nút nào.
 
 // Giá trị lưu trong DB, khớp `tbyt/constants.py`.
 const TBYT_CHUA_PHAN_LOAI = "Chưa phân loại";
@@ -429,6 +432,18 @@ function tbyt_dang_kiem_soat() {
 
 // --- Hỏi trước khi lưu ---
 
+function tbyt_hoi_luu() {
+	return new Promise((resolve) => {
+		frappe.confirm(
+			__(
+				"Changing this field stops buying and selling of the item until it is approved again. Continue?"
+			),
+			() => resolve(true),
+			() => resolve(false)
+		);
+	});
+}
+
 // Lần lưu này có đưa mặt hàng đang được mua bán về trạng thái phải duyệt lại không.
 async function tbyt_sap_tat_mua_ban(frm) {
 	if (
@@ -444,13 +459,18 @@ async function tbyt_sap_tat_mua_ban(frm) {
 	if (frm.doc.tbyt_trang_thai === TBYT_KHONG_PHAI) return false;
 	return (
 		da_doi("so_luu_hanh") ||
-		(await tbyt_ncc_mac_dinh(goc)) !== (await tbyt_ncc_mac_dinh(frm.doc))
+		(await tbyt_ncc_mac_dinh(goc)) !== (await tbyt_ncc_mac_dinh(frm.doc, true))
 	);
 }
 
-// Cùng thứ tự ưu tiên với `trang_thai._ncc_mac_dinh`.
-async function tbyt_ncc_mac_dinh(item) {
-	const dong_ncc = (item.supplier_items || []).find((dong) => cint(dong.is_default));
+// Cùng thứ tự ưu tiên với `trang_thai._ncc_mac_dinh`. `sap_luu`: quy tắc mã vật tư sẽ tích dòng NCC
+// duy nhất trong lúc lưu (`item_code_rule.validate_supplier_rows`), trước khi máy chủ so.
+async function tbyt_ncc_mac_dinh(item, sap_luu = false) {
+	const cac_ncc = item.supplier_items || [];
+	const quy_tac = window.miyano_erp && miyano_erp.material_code;
+	const tu_tich =
+		sap_luu && cac_ncc.length === 1 && quy_tac && quy_tac.active() && quy_tac.in_scope(item);
+	const dong_ncc = cac_ncc.find((dong) => tu_tich || cint(dong.is_default));
 	if (dong_ncc) return cstr(dong_ncc.supplier);
 	let mac_dinh = item.item_defaults || [];
 	if (!mac_dinh.length && item.item_group) {
@@ -470,22 +490,24 @@ async function tbyt_ve_kiem_soat(frm) {
 	const dang_bat = await tbyt_dang_kiem_soat();
 	if (luot !== frm.tbyt_luot) return;
 	tbyt_khoa_co_mua_ban(frm, dang_bat);
-	if (!dang_bat || frm.is_new()) return;
-	tbyt_ve_nhan(frm);
+	if (frm.is_new()) return;
+	if (dang_bat) tbyt_ve_nhan(frm);
 
-	// Lịch sử chỉ người có vai trò này đọc được, như Hàng chờ duyệt TBYT.
+	// Lịch sử chỉ người có vai trò này đọc được, như Hàng chờ duyệt TBYT; người duyệt cũng phải có nó.
 	if (!frappe.user_roles.includes("Item Manager")) return;
 	const item_code = frm.doc.name;
 	const [chi_tiet, ...co_tay] = await Promise.all([
 		frappe.xcall("miyano_erp.tbyt.page.hang_cho_duyet_tbyt.hang_cho_duyet_tbyt.lay_chi_tiet", {
 			item_code,
 		}),
-		...Object.keys(TBYT_CO).map((co) => tbyt_co_tay_hien_hanh(item_code, co)),
+		...(dang_bat ? Object.keys(TBYT_CO) : []).map((co) =>
+			tbyt_co_tay_hien_hanh(item_code, co)
+		),
 	]);
 	if (luot !== frm.tbyt_luot) return;
 	const bi_thu_hoi = chi_tiet.so.trang_thai === TBYT_BI_THU_HOI;
-	tbyt_ve_lich_su(frm, chi_tiet.lich_su, co_tay.filter(Boolean), bi_thu_hoi);
-	if (chi_tiet.co_the_duyet) tbyt_them_nut(frm, bi_thu_hoi);
+	if (dang_bat) tbyt_ve_lich_su(frm, chi_tiet.lich_su, co_tay.filter(Boolean), bi_thu_hoi);
+	if (chi_tiet.co_the_duyet) tbyt_them_nut(frm, dang_bat, bi_thu_hoi);
 }
 
 // Cờ mua bán do hệ thống tính; người dùng khai ở "Dùng để mua", "Dùng để bán".
@@ -581,7 +603,7 @@ function tbyt_ve_lich_su(frm, lich_su, co_tay, bi_thu_hoi) {
 
 // --- Việc của người duyệt ---
 
-function tbyt_them_nut(frm, bi_thu_hoi) {
+function tbyt_them_nut(frm, dang_bat, bi_thu_hoi) {
 	const nhom = __("Medical Device Approval");
 	const trang_thai = frm.doc.tbyt_trang_thai || TBYT_CHUA_PHAN_LOAI;
 	const them = (nhan, lam) =>
@@ -605,7 +627,9 @@ function tbyt_them_nut(frm, bi_thu_hoi) {
 			tbyt_hop_ly_do(frm, nhan, "miyano_erp.tbyt.duyet.yeu_cau_tra_lai")
 		);
 	}
-	them(__("Set Manual Flag"), (nhan) => tbyt_hop_co_tay(frm, nhan, bi_thu_hoi));
+	if (dang_bat) {
+		them(__("Set Manual Flag"), (nhan) => tbyt_hop_co_tay(frm, nhan, bi_thu_hoi));
+	}
 }
 
 function tbyt_hop_ly_do(frm, nhan, method) {
@@ -614,7 +638,13 @@ function tbyt_hop_ly_do(frm, nhan, method) {
 		fields: [{ fieldname: "ly_do", label: __("Reason"), fieldtype: "Small Text", reqd: 1 }],
 		primary_action_label: nhan,
 		primary_action: ({ ly_do }) =>
-			tbyt_goi(frm, hop, method, { ly_do }, { message: __("Saved"), indicator: "green" }),
+			tbyt_goi(
+				frm,
+				hop,
+				method,
+				{ ly_do },
+				{ message: __("Saved", null, "miyano_erp"), indicator: "green" }
+			),
 	});
 	hop.show();
 }
@@ -673,7 +703,7 @@ async function tbyt_hop_co_tay(frm, nhan, bi_thu_hoi) {
 				{ co: TBYT_CO[co], hanh_dong, truong_hop, chung_tu, ngay_het_han, ly_do },
 				vo_hieu
 					? { message: tbyt_cau_vo_hieu(), indicator: "red" }
-					: { message: __("Saved"), indicator: "green" }
+					: { message: __("Saved", null, "miyano_erp"), indicator: "green" }
 			);
 		},
 	});

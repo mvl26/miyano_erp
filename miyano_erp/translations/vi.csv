@@ -22537,7 +22537,7 @@ the supplier to provide the marketing authorization number,NCC cung cấp số l
 a new marketing authorization number,số lưu hành mới
 the approver to turn purchasing back on,người duyệt bật lại cờ mua
 the approver to turn selling back on,người duyệt bật lại cờ bán
-The order can be saved as a draft but cannot be submitted yet.,Đơn lưu nháp được nhưng chưa duyệt được.
+The order can be saved as a draft but cannot be submitted yet.,Đơn lưu nháp được nhưng chưa nộp được.
 The information on VIMDA has changed; the item is waiting for re-approval.,Thông tin trên VIMDA đã thay đổi; mặt hàng đang chờ duyệt lại.
 "For research use only (RUO), not to be sold for diagnostic purposes.","Chỉ dùng cho nghiên cứu (RUO), không bán cho mục đích chẩn đoán."
 The marketing authorization has not been checked on VIMDA yet.,Số lưu hành chưa được tra trên VIMDA.
@@ -22599,7 +22599,7 @@ Traded as Ordinary Goods,Mua bán như hàng hóa thông thường
 Research Use Only (RUO),Chỉ dùng cho nghiên cứu (RUO)
 Expected Classification,Loại dự kiến
 Question for Supplier,Câu hỏi cho NCC
-Saved,Đã lưu
+Saved,Đã lưu,miyano_erp
 Changing this field stops buying and selling of the item until it is approved again. Continue?,Sửa trường này sẽ tắt mua bán mặt hàng đến khi duyệt lại. Tiếp tục?
 All Status Changes,Mọi lần đổi trạng thái
 Classification History,Lịch sử phân loại
@@ -22625,7 +22625,7 @@ Document,Chứng từ,TBYT Alert Log
 Row,Dòng,TBYT Alert Log
 Alert Type,Loại cảnh báo,TBYT Alert Log
 Event,Sự kiện,TBYT Alert Log
-submit,duyệt,TBYT Alert Log
+submit,nộp,TBYT Alert Log
 Marketing Authorization,Số lưu hành,TBYT VIMDA Check
 Original File Must Be Read,Cần đọc file gốc,TBYT VIMDA Check
 URL,URL,TBYT VIMDA Check
