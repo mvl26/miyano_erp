@@ -105,7 +105,17 @@ Ngày làm việc: thứ Hai đến thứ Sáu, trừ Holiday List mặc định
   `frappe.cache.delete_keys("tbyt_vimda_loi")` rồi chờ lượt kế.
 - Cổng đổi cách ghi trạng thái có thể làm nhiều số cùng thành mất hiệu lực trong một đêm. Hiện chưa có ngưỡng tự dừng: thấy
   hàng loạt mặt hàng bị tạm ngưng sau một đêm thì tắt công tắc và kiểm vài số trên cổng trước.
-- Hồ sơ mẫu dùng cho test là bản lưu từ cổng thật. Cổng đổi giao diện thì lưu lại mẫu rồi mới sửa code đọc.
+- Hồ sơ mẫu dùng cho test là bản lưu từ cổng thật. Cổng đổi giao diện thì lưu lại mẫu rồi mới sửa code đọc: tải lại trang chi tiết và
+  các tệp của số đó vào `tbyt/tests/vimda_mau/<tên>/`, sửa `mong_doi.json` theo hồ sơ mới, chạy `test_vimda_tra_so`, `test_vimda_phu_luc`.
+- Đo ngày 25/12/2026 trên cổng thật: 12 số hết 646 giây (221 yêu cầu), trung bình 54 giây một số; số nhiều tệp nhất (59 tệp) hết 152 giây.
+  Cửa sổ đêm 8 giờ đủ cho khoảng 530 số. Quá thì lượt dừng lúc 06:00, phần còn lại tra đêm sau.
+- **Dung lượng:** lần tra đầu lưu mọi tệp của hồ sơ, 12 số hết 245 MB (khoảng 20 MB một số). 150 số cần chừng 3 GB, 450 số chừng 9 GB, và
+  bản sao lưu kèm tệp tăng theo. Kiểm chỗ trống trên máy chủ trước khi bật.
+- Tệp PDF có nội dung chạy được (JavaScript) bị Frappe từ chối lưu. Kết quả tra vẫn ghi, tệp đó không có trên ERP (`da_luu` sai trong `du_lieu`)
+  và có một Error Log "không lưu được tệp VIMDA". Lần đo trên có 2 tệp hướng dẫn sử dụng như vậy.
+- File kết quả đóng dấu số bằng lớp chữ riêng có thể bị coi là ảnh scan dù thật ra có chữ (gặp ở 2602598ĐKLH/HTTB-ĐKKD: cách đọc giữ cột
+  của pypdf chỉ thấy số và ngày). Khi đó kết luận tối đa là "Khớp một phần" và người duyệt phải mở file gốc. Giữ vậy vì lệch về phía an toàn
+  và đúng TC-14. Mẫu `c_bom_tiem_dien/ket_qua.txt` lưu chữ của cách đọc thường, nên bài test không thấy điều này.
 
 ## Email cảnh báo
 
@@ -143,5 +153,5 @@ Ngày làm việc: thứ Hai đến thứ Sáu, trừ Holiday List mặc định
 - **Tra số tồn (`chay_tra_so_ton`, Task 36b) chưa có trong code**, chờ người dùng đồng ý. Bản ghi số "Đang đăng ký" mà không còn mặt hàng nào chờ
   tra thì không tác vụ nào tra: trạng thái, loại, ngày cấp khai sai vẫn nằm đó, phải sửa tay. Số có mặt hàng chờ tra thì đi đường duyệt bình thường.
 - Chưa có ngưỡng tự dừng khi cổng VIMDA đổi cách ghi trạng thái (xem mục Tra VIMDA và Email cảnh báo).
-- Chưa thử trên cổng VIMDA thật, trên trình duyệt và trên v15; chưa đo thời gian lượt tra đêm và thời gian hiện chỉ báo trên đơn 50 dòng.
+- Chưa thử trên trình duyệt và trên v15; chưa chạy lượt tra lại ban đêm trên cổng thật; chưa đo thời gian hiện chỉ báo trên đơn 50 dòng.
   Danh sách ở [bảng nghiệm thu](nghiem-thu-kiem-soat-so-luu-hanh.md).

@@ -6,7 +6,9 @@ Bảng này ghi kết quả của 65 ca kiểm thử còn hiệu lực trong SRS
 
 - **59 ca** có bài test tự động phủ trọn và đều đạt. Ba ca trong số này (TC-16, 35, 53) chạy đúng theo code nhưng khác chữ của SRS,
   xem mục "Khác SRS".
-- **6 ca** (TC-01, 11, 28, 44, 61, 63) chỉ phủ một phần. Phần còn lại cần trình duyệt hoặc cổng VIMDA thật, **chưa thử**.
+- **5 ca** (TC-01, 11, 28, 44, 63) chỉ phủ một phần. Phần còn lại cần trình duyệt, **chưa thử**.
+- **1 ca** (TC-61) đã tra thêm trên cổng VIMDA thật ngày 25/12/2026: hiệu lực, thu hồi và loại đúng cả 12 số; vị trí phụ lục khác
+  tài liệu 04 ở 3 số, xem mục "Khác SRS".
 - Không ca nào hoàn toàn không có bài test.
 - Cả bộ test của app chạy trên máy dev v16 ở commit `9e1de55`, ngày 25/12/2026: 3.847 bài, 36 failures, 174 errors, 106 skipped.
   Các bài hỏng đều có từ trước tính năng này, thuộc module khác. Không bài nào của module TBYT hỏng.
@@ -77,7 +79,7 @@ Các file test nằm ở `miyano_erp/tbyt/tests/`.
 | TC-57 | Xuất hồ sơ truy vết theo mặt hàng và theo đơn bán | `test_xuat_ho_so.py::test_theo_mat_hang`<br>`test_xuat_ho_so.py::test_theo_don_ban` | Đạt (test tự động, v16, 25/12/2026) |
 | TC-58 | Báo cáo lọc quá 30 ngày chỉ có mặt hàng 31 ngày | `test_bao_cao_kiem_soat.py::test_qua_30_ngay` | Đạt (test tự động, v16, 25/12/2026) |
 | TC-59 | Nhật ký chỉ thêm, kể cả Administrator không sửa, không xóa; đổi trạng thái có dòng lịch sử | `test_du_lieu_nen.py::test_ban_ghi_chi_them_khong_sua_khong_xoa_ke_ca_administrator`<br>`test_du_lieu_nen.py::test_cac_doctype_chi_them_dung_lop_goc_va_khong_ai_co_quyen_ghi`<br>`test_trang_thai.py::test_lich_su` | Đạt (test tự động, v16, 25/12/2026) |
-| TC-61 | 12 hồ sơ mẫu: đúng hiệu lực, vị trí phụ lục, loại | `test_vimda_tra_so.py::test_muoi_hai_ho_so`<br>`test_vimda_phu_luc.py::test_vi_tri_muoi_hai_mau`<br>`test_vimda_phu_luc.py::test_chung_loai_va_ma` | Đạt (test tự động, v16, 25/12/2026) trên trang đã lưu sẵn; tra trên cổng thật: **Chưa thử** (T5) |
+| TC-61 | 12 hồ sơ mẫu: đúng hiệu lực, vị trí phụ lục, loại | `test_vimda_tra_so.py::test_muoi_hai_ho_so`<br>`test_vimda_phu_luc.py::test_vi_tri_muoi_hai_mau`<br>`test_vimda_phu_luc.py::test_chung_loai_va_ma` | Đạt (test tự động, v16, 25/12/2026) trên trang đã lưu sẵn; đã tra trên cổng thật, vị trí phụ lục 3 số khác tài liệu 04 (T5) |
 | TC-62 | Người tạo chọn "Không": chờ xác nhận; Item Manager không có tên trong cài đặt không xác nhận được | `test_trang_thai.py::test_tao_moi`<br>`test_trang_thai.py::test_nguoi_duyet_tu_tao_chon_khong`<br>`test_duyet_phan_loai.py::test_item_manager_khong_co_ten`<br>`test_duyet_phan_loai.py::test_khong_phai_tbyt`<br>`test_hang_cho.py::test_bon_loai_viec_moi_mat_hang_mot_lan` | Đạt (test tự động, v16, 25/12/2026) |
 | TC-63 | Nhập mặt hàng thiếu ô "Là thiết bị y tế?": thành Chưa rõ; đổi sang "Có" thì chờ tra | `test_trang_thai.py::test_tao_moi`<br>`test_trang_thai.py::test_thieu_lua_chon_la_chua_ro`<br>`test_trang_thai.py::test_lich_su_khi_nhap_du_lieu`<br>`test_trang_thai.py::test_doi_lua_chon_khi_chua_phan_loai` | Đạt (test tự động, v16, 25/12/2026) cho phần máy chủ; nhập tệp bằng công cụ Data Import (T6): **Chưa thử** |
 | TC-64 | Mở lại phân loại phải có lý do, rồi kết luận lại được | `test_duyet_phan_loai.py::test_mo_lai` | Đạt (test tự động, v16, 25/12/2026) |
@@ -95,7 +97,6 @@ Các file test nằm ở `miyano_erp/tbyt/tests/`.
 | TC-11 | Nhập phụ lục không thay số đang gắn | Bài test riêng cho "gắn thêm số thứ hai". Form chỉ có một ô liên kết nên không có chỗ gắn số thứ hai |
 | TC-28 | Mọi trường then chốt, danh sách trường mà form hỏi, bản dịch câu hỏi | Hộp hỏi thật sự hiện trên form; sửa giá (bài test dùng sửa mô tả) |
 | TC-44 | Máy chủ chặn dòng mới, câu thông báo, danh sách mặt hàng tìm được | Gõ mã trên dòng đơn mua thấy thông báo |
-| TC-61 | Đọc đúng các trang đã lưu của 12 hồ sơ | Tra 12 số trên cổng thật |
 | TC-63 | Các đường lưu mà nhập dữ liệu đi qua | Nhập một tệp bằng Data Import |
 
 ## Còn phải thử tay
@@ -109,11 +110,11 @@ cần làm trên cả v16 lẫn v15 nếu production còn chạy v15. Xong bư�
 | T2 | TC-11 | Mở tab Hồ sơ TBYT của một mặt hàng đã có số | Chỉ có một ô "Số lưu hành" | Chưa thử |
 | T3 | TC-28 | Khi kiểm soát đang bật, mở mặt hàng Đủ điều kiện. Sửa mã hãng rồi Lưu, chọn Không; Lưu lại, chọn Có. Ở mặt hàng khác chỉ sửa giá | Có hộp hỏi. Chọn Không thì không lưu. Chọn Có thì mặt hàng về "TBYT, chờ tra VIMDA", cờ mua bán tắt. Sửa giá thì không hỏi, trạng thái giữ nguyên | Chưa thử |
 | T4 | TC-44 | Khi kiểm soát đang bật, mở đơn mua mới, gõ mã một mặt hàng "TBYT, chờ NCC bổ sung" có yêu cầu đã gửi | Không có gợi ý. Thông báo nêu trạng thái, NCC, số yêu cầu và hạn | Chưa thử |
-| T5 | TC-61 | Tra 12 số lưu hành mẫu trên cổng VIMDA thật | Cả 12 số còn hiệu lực, không bị thu hồi; vị trí phụ lục và loại đúng như bảng mẫu | Chưa thử |
+| T5 | TC-61 | Tra 12 số lưu hành mẫu trên cổng VIMDA thật | Cả 12 số còn hiệu lực, không bị thu hồi; vị trí phụ lục và loại đúng như bảng mẫu | 25/12/2026, site thử v16: 12 số tra xong, không số nào lỗi. Hiệu lực, thu hồi, loại đúng cả 12. Vị trí phụ lục đúng 9, khác tài liệu 04 ở 3 số (mục "Khác SRS") |
 | T6 | TC-63 | Dùng Data Import nhập một mặt hàng, tệp không có cột "Là thiết bị y tế?" | Nhập được. Ô này là "Chưa rõ", trạng thái "Chưa phân loại" | Chưa thử |
 | T7 | Vòng đời trọn | Đặt Ngày chạy là hôm nay. Với một thiết bị và một vật tư, đi từ tạo mặt hàng, phân loại, tra, duyệt, tới đơn mua, phiếu nhập, đơn bán, xuất hồ sơ truy vết. Giả lập số bị thu hồi. Sau cùng xóa trống Ngày chạy | Mỗi bước đúng như bảng 65 ca. Xóa Ngày chạy xong, cờ mua bán về như trước khi thử | Chưa thử |
 | T8 | NFR-05 | Mở một đơn mua 50 dòng, đo từ lúc đơn hiện tới lúc các chấm trạng thái hiện | Dưới 1 giây | Chưa đo. Mới có bài test là số truy vấn không tăng theo số dòng |
-| T9 | NFR-03 | Sau lượt tra đêm đầu tiên có nhiều số, xem giờ xong | Xong trước 06:00 | Chưa đo. Mới có bài test là lượt tự dừng lúc 06:00 |
+| T9 | NFR-03 | Sau lượt tra đêm đầu tiên có nhiều số, xem giờ xong | Xong trước 06:00 | Chưa có lượt đêm thật. Ước từ 12 số ngày 25/12/2026 (54 giây một số): 150 số khoảng 2 giờ 15 phút, 450 số khoảng 6 giờ 45 phút, đều xong trước 06:00 |
 
 ## Khác SRS
 
@@ -124,4 +125,5 @@ Các chỗ này code làm khác chữ trong SRS. Cần người phụ trách ngh
 | TC-01 | Chưa chọn "Là thiết bị y tế?" thì không lưu được | Chỉ form chặn. API và nhập tệp vẫn lưu, coi là "Chưa rõ" (đúng với TC-63) |
 | TC-16 | Số bị lỗi vào lượt đêm sau | Số của mặt hàng mới được tra lại ngày làm việc sau, trong khung 08:00–17:30. Số đang tra lại định kỳ thì đêm sau |
 | TC-35 | Lượt tra đêm báo số còn 30 ngày | Tác vụ hằng ngày báo, nên tắt tra VIMDA thì vẫn báo |
+| TC-61 | 260002566/PCBB-HCM và 220002904/PCBB-HCM: phụ lục trong file kết quả. 2300926ĐKLH/BYT-HTTB: file kết quả là ảnh scan (theo bảng của tài liệu 04) | Hai số đầu có tệp riêng nhãn "Theo phụ lục" trên cổng, nên ghi "File riêng". Số thứ ba file kết quả có chữ đọc được, nên ghi "Văn bản đề nghị" và không bật "Cần đọc file gốc" |
 | TC-53 | Người dự phòng nhận bản sao | Đúng khi hai người có cùng quyền đọc NCC, khách hàng. Khác quyền thì người dự phòng nhận thư riêng, ẩn tên đối tác mình không được đọc |
