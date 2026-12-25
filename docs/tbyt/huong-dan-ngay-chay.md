@@ -76,6 +76,9 @@ Phải là tài khoản đang bật.
 
 **Lịch nghỉ:** kiểm công ty mặc định đã có Holiday List của năm. Hệ thống dựa vào đó để tính ngày làm việc và hạn phản hồi của NCC.
 
+**Múi giờ:** kiểm System Settings, ô "Time Zone" là `Asia/Ho_Chi_Minh`. Khung giờ tra VIMDA, giờ gửi thư và Ngày chạy đều tính theo ô này.
+Để `Asia/Kolkata` thì mọi lượt chạy chậm 1 giờ 30 phút so với giờ Việt Nam, và hệ thống không báo lỗi.
+
 ## 4. Hồ sơ NCC và số lưu hành
 
 - Trên từng **Nhà cung cấp**, tab Hồ sơ TBYT: "Bản cam kết đã ký", "Số CBMB", người liên hệ và email. Thiếu cam kết thì từ Ngày chạy mọi dòng TBYT
