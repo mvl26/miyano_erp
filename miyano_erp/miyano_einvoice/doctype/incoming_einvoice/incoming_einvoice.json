@@ -1,0 +1,353 @@
+{
+ "actions": [],
+ "autoname": "HDDV-.YYYY.-.#####",
+ "creation": "2026-12-28 16:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "status",
+  "processed",
+  "column_break_status",
+  "processed_by",
+  "processed_on",
+  "findings_section",
+  "findings",
+  "note",
+  "invoice_section",
+  "invoice_no",
+  "invoice_form",
+  "invoice_serial",
+  "invoice_date",
+  "invoice_type",
+  "column_break_invoice",
+  "tax_authority_code",
+  "has_seller_signature",
+  "relation_type",
+  "related_invoice",
+  "parties_section",
+  "seller_name",
+  "seller_tax_id",
+  "supplier",
+  "column_break_parties",
+  "buyer_name",
+  "buyer_tax_id",
+  "company",
+  "amounts_section",
+  "net_total",
+  "tax_total",
+  "grand_total",
+  "column_break_amounts",
+  "currency",
+  "purchase_invoice",
+  "source_section",
+  "communication",
+  "column_break_source",
+  "alerted",
+  "content_key"
+ ],
+ "fields": [
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Status",
+   "options": "Hợp lệ\nCần xem\nSai",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "default": "0",
+   "description": "Tick when done. The system then stops checking this invoice again every morning.",
+   "fieldname": "processed",
+   "fieldtype": "Check",
+   "in_standard_filter": 1,
+   "label": "Processed"
+  },
+  {
+   "fieldname": "column_break_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "depends_on": "processed",
+   "fieldname": "processed_by",
+   "fieldtype": "Link",
+   "label": "Processed By",
+   "options": "User",
+   "read_only": 1
+  },
+  {
+   "depends_on": "processed",
+   "fieldname": "processed_on",
+   "fieldtype": "Datetime",
+   "label": "Processed On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "findings_section",
+   "fieldtype": "Section Break",
+   "label": "Check Results"
+  },
+  {
+   "fieldname": "findings",
+   "fieldtype": "Table",
+   "label": "Check Results",
+   "options": "Incoming EInvoice Finding",
+   "read_only": 1
+  },
+  {
+   "fieldname": "note",
+   "fieldtype": "Small Text",
+   "label": "Handling Note"
+  },
+  {
+   "fieldname": "invoice_section",
+   "fieldtype": "Section Break",
+   "label": "Invoice"
+  },
+  {
+   "fieldname": "invoice_no",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Invoice Number",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "invoice_form",
+   "fieldtype": "Data",
+   "label": "Invoice Form",
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice_serial",
+   "fieldtype": "Data",
+   "label": "Invoice Serial",
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice_date",
+   "fieldtype": "Date",
+   "in_list_view": 1,
+   "label": "Invoice Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice_type",
+   "fieldtype": "Data",
+   "label": "Invoice Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_invoice",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "tax_authority_code",
+   "fieldtype": "Data",
+   "label": "Tax Authority Code",
+   "read_only": 1
+  },
+  {
+   "default": "0",
+   "description": "Only shows whether a signature is present. The certificate is not verified.",
+   "fieldname": "has_seller_signature",
+   "fieldtype": "Check",
+   "label": "Seller Digital Signature",
+   "read_only": 1
+  },
+  {
+   "fieldname": "relation_type",
+   "fieldtype": "Data",
+   "label": "Replacement / Adjustment",
+   "read_only": 1
+  },
+  {
+   "fieldname": "related_invoice",
+   "fieldtype": "Data",
+   "label": "Original Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "parties_section",
+   "fieldtype": "Section Break",
+   "label": "Seller and Buyer"
+  },
+  {
+   "fieldname": "seller_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Seller",
+   "length": 400,
+   "read_only": 1
+  },
+  {
+   "fieldname": "seller_tax_id",
+   "fieldtype": "Data",
+   "in_standard_filter": 1,
+   "label": "Seller Tax ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "in_standard_filter": 1,
+   "label": "Supplier",
+   "options": "Supplier",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_parties",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "buyer_name",
+   "fieldtype": "Data",
+   "label": "Buyer",
+   "length": 400,
+   "read_only": 1
+  },
+  {
+   "fieldname": "buyer_tax_id",
+   "fieldtype": "Data",
+   "label": "Buyer Tax ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amounts_section",
+   "fieldtype": "Section Break",
+   "label": "Amounts"
+  },
+  {
+   "fieldname": "net_total",
+   "fieldtype": "Currency",
+   "label": "Net Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tax_total",
+   "fieldtype": "Currency",
+   "label": "Tax Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "in_list_view": 1,
+   "label": "Total Amount",
+   "options": "currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_amounts",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "read_only": 1
+  },
+  {
+   "fieldname": "purchase_invoice",
+   "fieldtype": "Link",
+   "label": "Purchase Invoice",
+   "options": "Purchase Invoice",
+   "read_only": 1
+  },
+  {
+   "collapsible": 1,
+   "fieldname": "source_section",
+   "fieldtype": "Section Break",
+   "label": "Source"
+  },
+  {
+   "fieldname": "communication",
+   "fieldtype": "Link",
+   "label": "Email",
+   "options": "Communication",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_source",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "alerted",
+   "fieldtype": "Check",
+   "label": "Alert Email Sent",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "content_key",
+   "fieldtype": "Data",
+   "hidden": 1,
+   "label": "Content Key",
+   "length": 64,
+   "no_copy": 1,
+   "read_only": 1,
+   "unique": 1
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-28 16:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Miyano Einvoice",
+ "name": "Incoming EInvoice",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts User",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "search_fields": "invoice_no,invoice_serial,seller_name,seller_tax_id",
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "seller_name",
+ "track_changes": 1
+}

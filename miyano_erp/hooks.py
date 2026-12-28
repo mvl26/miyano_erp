@@ -821,6 +821,11 @@ doc_events = {
 	"Communication": {
 		"before_insert": "miyano_erp.miyano_core.email_guard.handle_bounce",
 	},
+	# HĐĐT đầu vào: file XML đính kèm thư của hộp hóa đơn → xếp việc nền đọc và kiểm tra. Chạy với mọi
+	# file của hệ thống nên hàm thoát ngay khi không phải XML của một thư; tắt trong Cài đặt thì không làm gì.
+	"File": {
+		"after_insert": "miyano_erp.miyano_einvoice.dau_vao.nhan.khi_them_tep",
+	},
 }
 
 # Scheduled Tasks
@@ -863,6 +868,8 @@ scheduler_events = {
 		"0 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_het_han"],
 		"10 7 * * *": ["miyano_erp.contract_management.nhac_viec.canh_bao_khung"],
 		"15 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_ky_thanh_toan"],
+		# HĐĐT đầu vào: kiểm tra lại hóa đơn chưa xử lý, báo thư hôm qua không có XML đọc được.
+		"30 7 * * *": ["miyano_erp.miyano_einvoice.dau_vao.nhan.viec_buoi_sang"],
 		# Mua bán: báo cáo đầu ngày các hóa đơn mua đến hạn, từ thứ Hai đến thứ Bảy.
 		"0 7 * * 1-6": ["miyano_erp.miyano_buying_selling.hoa_don_mua_den_han.bao_cao_dau_ngay"],
 		# Cảnh báo hạn dùng: email + chuông về lô sắp hết hạn, 7h00 thứ Hai và thứ Năm.

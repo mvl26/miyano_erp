@@ -22432,3 +22432,74 @@ Print barcode,In mã vạch
 Purchase Auditing Voucher VAT,Phiếu kiểm toán mua hàng VAT
 Sales Invoice VAT,Hóa đơn bán hàng VAT
 Sales Invoice Print,Mẫu in hóa đơn bán hàng
+"No company in ERP has a tax ID, so the buyer tax ID was not checked.",Chưa công ty nào trên ERP khai mã số thuế nên không kiểm tra được mã số thuế người mua.
+The invoice has no buyer tax ID.,Hóa đơn không ghi mã số thuế người mua.
+Buyer tax ID {0} is wrong. The company tax ID in ERP is {1}.,Mã số thuế người mua {0} không đúng. Mã số thuế công ty trên ERP là {1}.
+"Buyer name on the invoice is “{0}”, different from the legal name in Settings.","Tên người mua trên hóa đơn là “{0}”, khác tên pháp lý khai trong Cài đặt."
+The invoice has no seller tax ID.,Hóa đơn không ghi mã số thuế người bán.
+Seller tax ID {0} has {1} digits.,"Mã số thuế người bán {0} có {1} chữ số, sai độ dài."
+Seller tax ID {0} has an invalid check digit.,Mã số thuế người bán {0} sai số kiểm tra.
+Seller tax ID {0} differs from tax ID {1} of supplier {2} in ERP.,Mã số thuế người bán {0} khác mã {1} của nhà cung cấp {2} trên ERP.
+Supplier {0} has no tax ID in ERP.,Nhà cung cấp {0} chưa có mã số thuế trên ERP.
+Seller {0} is not a supplier in ERP yet.,Người bán {0} chưa có trong danh mục nhà cung cấp trên ERP.
+seller tax ID {0},mã số thuế người bán {0}
+buyer tax ID {0},mã số thuế người mua {0}
+total {0},tổng tiền {0}
+Invoice number already received in {0} with different data: {1}.,"Trùng số với hóa đơn đã nhận {0} nhưng khác nội dung, bản trước ghi: {1}."
+The invoice has no total amount.,Hóa đơn không ghi tổng tiền thanh toán.
+Total {0} does not equal net amount {1} plus tax {2}.,Tổng thanh toán {0} không bằng tiền hàng {1} cộng tiền thuế {2}.
+Sum of lines {0} does not equal net amount {1}.,"Cộng các dòng được {0}, không bằng tiền hàng {1}."
+Tax amount {0} does not match the tax rates on the invoice.,Tiền thuế {0} không khớp với thuế suất trên hóa đơn.
+The invoice has no tax authority code.,Hóa đơn không có mã của cơ quan thuế.
+The invoice has no seller digital signature.,Hóa đơn không có chữ ký số của người bán.
+{0} invoice for invoice {1}.,Hóa đơn {0} cho hóa đơn {1}.
+"Purchase Invoice {0} has the same invoice number but total {1}, not {2}.","Hóa đơn mua {0} có cùng số hóa đơn nhưng tổng tiền là {1}, không phải {2}."
+Purchase Invoice {0} has the same supplier and total but no supplier invoice number.,Hóa đơn mua {0} cùng nhà cung cấp và số tiền nhưng chưa điền số hóa đơn của nhà cung cấp.
+"The XML file of {0} is no longer attached, so it cannot be checked again.",File XML của {0} không còn đính kèm nên không kiểm tra lại được.
+Emails that look like invoices — download and check by hand:,Thư có vẻ là hóa đơn — cần tải về và kiểm tra tay:
+Other emails:,Thư khác:
+[Incoming invoices] {0} emails without a readable XML invoice on {1},"[Hóa đơn đầu vào] {0} thư không có hóa đơn XML đọc được, ngày {1}"
+Choose the invoice mailbox first.,Hãy chọn hộp thư hóa đơn trước.
+The number of days must be between 1 and 730.,Số ngày phải từ 1 đến 730.
+[Incoming invoices] Invoice {0} from {1} is wrong,[Hóa đơn đầu vào] Hóa đơn {0} của {1} bị sai
+[Incoming invoices] {0} wrong invoices,[Hóa đơn đầu vào] {0} hóa đơn bị sai
+Add at least one person to “Error Alert Recipients” before reading incoming invoices.,Hãy thêm ít nhất một người vào “Người nhận cảnh báo lỗi” trước khi bật đọc hóa đơn đầu vào.
+Check Again,Kiểm tra lại
+Processed,Đã xử lý
+Save the settings first.,Hãy lưu cài đặt trước.
+Number of Days,Số ngày
+Only reads emails that are already in ERP.,Chỉ đọc các thư đã có trên ERP.
+Reading in the background. Open the Incoming EInvoice list to see results.,Đang đọc ở chế độ nền. Mở danh sách Hóa đơn điện tử đầu vào để xem kết quả.
+Read Invoices from Old Emails,Đọc hóa đơn từ thư cũ
+Incoming EInvoice,Hóa đơn điện tử đầu vào
+Tick when done. The system then stops checking this invoice again every morning.,Tick khi đã xử lý xong. Hệ thống sẽ thôi kiểm tra lại hóa đơn này mỗi sáng.
+Processed By,Người xử lý,Incoming EInvoice
+Processed On,Thời điểm xử lý,Incoming EInvoice
+Check Results,Kết quả kiểm tra
+Handling Note,Ghi chú xử lý
+Invoice,Hóa đơn,Incoming EInvoice
+Invoice Number,Số hóa đơn,Incoming EInvoice
+Invoice Form,Mẫu số
+Seller Digital Signature,Có chữ ký số người bán
+Only shows whether a signature is present. The certificate is not verified.,Chỉ cho biết có chữ ký hay không. Không xác thực chứng thư số.
+Replacement / Adjustment,Thay thế / Điều chỉnh
+Seller and Buyer,Người bán và người mua
+Seller,Người bán,Incoming EInvoice
+Seller Tax ID,Mã số thuế người bán,Incoming EInvoice
+Buyer Tax ID,Mã số thuế người mua
+Amounts,Số tiền,Incoming EInvoice
+Net Amount,Tiền hàng,Incoming EInvoice
+Tax Amount,Tiền thuế,Incoming EInvoice
+Total Amount,Tổng thanh toán,Incoming EInvoice
+Alert Email Sent,Đã gửi email cảnh báo
+Content Key,Khóa nội dung
+Incoming EInvoice Finding,Kết quả kiểm tra hóa đơn đầu vào
+Message,Nội dung,Incoming EInvoice Finding
+"Receive notifications when issuing fails, the tax authority rejects the invoice, or an incoming invoice is wrong.","Nhận thông báo khi phát hành lỗi, Cơ quan Thuế từ chối, hoặc hóa đơn đầu vào bị sai."
+Incoming Invoices,Hóa đơn đầu vào
+Read Invoices from Received Emails,Đọc hóa đơn từ email nhận được
+Reads the XML files in the mailbox below and checks tax IDs and amounts. Does not create or change Purchase Invoices.,"Đọc file XML trong hộp thư bên cạnh, kiểm tra mã số thuế và số tiền. Không tạo hay sửa hóa đơn mua."
+Invoice Mailbox,Hộp thư hóa đơn
+"If Gmail moves supplier emails to labels, this mailbox must read the All Mail folder, not only INBOX.","Nếu Gmail tự chuyển thư nhà cung cấp vào nhãn, hộp thư phải đọc thư mục Tất cả thư, không chỉ INBOX."
+Company Legal Name,Tên pháp lý của công ty
+One name per line. Leave empty to skip checking the buyer name.,Mỗi dòng một tên. Để trống thì không kiểm tra tên người mua.
