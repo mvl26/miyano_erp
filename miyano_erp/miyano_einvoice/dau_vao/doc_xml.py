@@ -78,7 +78,8 @@ def _doc_hoa_don(the):
 	lien_quan = _tim(chung, "TTHDLQuan")
 	if lien_quan is not None and (tinh_chat := _chu(lien_quan, "TCHDon")):
 		hd.quan_he = _QUAN_HE.get(tinh_chat, tinh_chat)
-		hd.hoa_don_goc = " ".join(filter(None, (_chu(lien_quan, "KHHDCLQuan"), _chu(lien_quan, "SHDCLQuan"))))
+		goc = (_chu(lien_quan, "KHHDCLQuan"), _chu(lien_quan, "SHDCLQuan"))
+		hd.hoa_don_goc = " ".join(chu for chu in goc if chu)
 
 	hd.dong = [
 		frappe._dict(tinh_chat=_chu(d, "TChat"), thanh_tien=_so(d, "ThTien"))

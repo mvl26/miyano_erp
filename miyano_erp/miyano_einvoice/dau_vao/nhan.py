@@ -206,7 +206,7 @@ def _hoa_don_da_luu(doc):
 				return hd
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def kiem_tra_lai(name: str):
 	"""Nút "Kiểm tra lại" trên form."""
 	frappe.has_permission(DOCTYPE, "write", doc=name, throw=True)
@@ -305,21 +305,24 @@ def _giong_hoa_don(thu):
 
 
 def _bang_thu(cac_thu):
-	dong = "".join(
-		"<tr>"
-		f"<td>{frappe.utils.format_datetime(t.communication_date, 'dd/MM HH:mm')}</td>"
-		f"<td>{escape_html(t.sender or '')}</td>"
-		f'<td><a href="{get_url_to_form("Communication", t.name)}">{escape_html(t.subject or t.name)}</a></td>'
-		"</tr>"
-		for t in cac_thu
-	)
+	dong = "".join(_dong_thu(t) for t in cac_thu)
 	return f'<table border="1" cellpadding="4" style="border-collapse:collapse">{dong}</table>'
+
+
+def _dong_thu(thu):
+	luc = frappe.utils.format_datetime(thu.communication_date, "dd/MM HH:mm")
+	lien_ket = get_url_to_form("Communication", thu.name)
+	chu_de = escape_html(thu.subject or thu.name)
+	return (
+		f"<tr><td>{luc}</td><td>{escape_html(thu.sender or '')}</td>"
+		f'<td><a href="{lien_ket}">{chu_de}</a></td></tr>'
+	)
 
 
 # --- Đọc thư cũ ----------------------------------------------------------------------------------
 
 
-@frappe.whitelist()
+@frappe.whitelist(methods=["POST"])
 def doc_thu_cu(so_ngay: int | str = 90):
 	"""Nút "Đọc hóa đơn từ thư cũ": đọc các thư ĐÃ có trên ERP, nhận trong `so_ngay` ngày gần đây."""
 	frappe.has_permission(SETTINGS_DOCTYPE, "write", throw=True)
@@ -453,6 +456,7 @@ def _noi_dung(tep):
 	duong_dan = tep.get_full_path()
 	if not os.path.isfile(duong_dan):
 		return b""
+	# nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal -- đường dẫn lấy từ bản ghi File qua `get_full_path`, không nhận từ người dùng
 	with open(duong_dan, "rb") as f:
 		return f.read()
 
