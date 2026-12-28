@@ -25,6 +25,8 @@ from miyano_erp.tbyt.constants import (
 	KL_KHONG_KHOP,
 	KL_KHONG_THAY,
 	KL_KHOP,
+	NHOM_THUONG,
+	QD_DONG_Y,
 	QD_TU_DONG,
 	TT_CHO_NCC,
 	TT_CHO_TRA,
@@ -44,14 +46,20 @@ from miyano_erp.tbyt.tests.test_doi_chieu import (
 	NenDoiChieu,
 	bat_co_tay,
 	cac_ma,
+	co,
 	co_tay,
 	item,
 	tao_mat_hang,
 )
 from miyano_erp.tbyt.tests.test_vimda_ket_noi import phan_hoi
-from miyano_erp.tbyt.tests.test_vimda_tra_so import MAU, PhienGia
-from miyano_erp.tbyt.tests.tien_ich import CAI_DAT, thu_tu_khoa, vao_ngay
-from miyano_erp.tbyt.vimda import ket_noi, phu_luc
+from miyano_erp.tbyt.tests.test_vimda_tra_so import MAU, PhienGia, PhienHaiHoSo, bang_thu_hoi, doc_mau
+from miyano_erp.tbyt.tests.tien_ich import (
+	CAI_DAT,
+	doc_tep_mau,
+	thu_tu_khoa,
+	vao_ngay,
+)
+from miyano_erp.tbyt.vimda import doc_chu, doc_trang, ket_noi, phu_luc
 from miyano_erp.tbyt.vimda.ket_noi import LoiVimda, TuChoiVimda
 from miyano_erp.tbyt.vimda.loc_trang import DA_BO
 
@@ -98,7 +106,14 @@ class PhienNhieuSo:
 		if loi:
 			raise loi
 		self.tep_da_tai.append(url)
-		return self.bai.noi_dung_tep(self.hien_tai.thu_muc, url)
+		thu_muc = self.hien_tai.thu_muc
+		if isinstance(self.hien_tai, PhienHaiHoSo):
+			thu_muc = next(
+				tm
+				for tm in self.hien_tai.cac_dong.values()
+				if any(t.url == url for t in doc_trang.doc_chi_tiet(doc_mau(f"{tm}/chi_tiet.html")).tep)
+			)
+		return self.bai.noi_dung_tep(thu_muc, url)
 
 
 class TestTraHangMoi(NenDoiChieu):
@@ -111,6 +126,7 @@ class TestTraHangMoi(NenDoiChieu):
 		self.chu = {}
 		trich_that = phu_luc.trich_chu
 		self._va(phu_luc, "trich_chu", lambda nd, giu_cot=True: self.chu.get(nd) or trich_that(nd, giu_cot))
+		self._va(doc_chu, "doc_tep", doc_tep_mau(self.chu))
 		self._gia_giao_dich()
 		self._quen_loi()
 		self.addCleanup(self._quen_loi)
@@ -176,9 +192,11 @@ class TestTraHangMoi(NenDoiChieu):
 		self.assertEqual(self._chay(phien), XONG_BOM)
 		(kq,) = self._ket_qua(ma)
 		self.assertEqual(
-			(kq.ket_luan, kq.quyet_dinh or "", kq.trang_thai_vimda), (KL_KHOP, "", "Còn hiệu lực")
+			(kq.ket_luan, kq.quyet_dinh, kq.nguoi_duyet, kq.trang_thai_vimda),
+			(KL_KHOP, QD_DONG_Y, None, "Còn hiệu lực"),
 		)
-		self.assertEqual((item(ma), item(ma, "tbyt_ngay_tra")), (TT_CHO_TRA, getdate(self.ngay)))
+		self.assertEqual((item(ma), item(ma, "tbyt_ngay_tra")), (TT_DU_DIEU_KIEN, getdate(self.ngay)))
+		self.assertEqual((cac_ma(ma), co(ma)), (["T03", "T06"], (1, 1)))
 		self.assertEqual(json.loads(kq.dong_phu_luc)["chu_so_huu"], "AMPALL Co., Ltd.")
 		self.assertTrue(kq.tep.startswith("/private/files/"))
 		# mọi tệp trên trang đều được tải và có mã băm
@@ -188,7 +206,7 @@ class TestTraHangMoi(NenDoiChieu):
 		self.assertTrue(
 			frappe.db.exists("File", {"attached_to_doctype": SO, "attached_to_name": kq.so_luu_hanh})
 		)
-		# đã có kết quả chờ duyệt: lượt sau không hỏi lại
+		# đã quyết xong: lượt sau không hỏi lại
 		self.assertEqual(self._chay(phien)["da_tra"], [])
 		self.assertEqual((phien.so_lan_mo, len(self._ket_qua(ma))), (1, 1))
 
@@ -205,6 +223,51 @@ class TestTraHangMoi(NenDoiChieu):
 		self.assertEqual(
 			[[k.ket_luan for k in self._ket_qua(ma)] for ma in (dung, sai)], [[KL_KHOP], [KL_KHONG_KHOP]]
 		)
+		self.assertEqual((item(sai), cac_ma(sai)[-1], co(sai)), (TT_CHO_NCC, "T07", (0, 0)))
+
+	def _hai_ho_so(self):
+		"""Số CHI có hồ sơ của USM (chỉ) và của AMPALL (bơm); mỗi công ty một mặt hàng."""
+		so = self._so_that(CHI, USM, "D")
+		chi = tao_mat_hang(so, tbyt_model="ARES")
+		frappe.db.set_value("Item", chi, "default_manufacturer_part_no", "KAA")
+		return so, chi, tao_mat_hang(so, tbyt_model="SP-8800", item_name="Bơm tiêm điện")
+
+	def test_mot_so_hai_ho_so(self):
+		"""Mỗi mặt hàng so với hồ sơ của mình; người duyệt được báo là số còn hồ sơ khác."""
+		so, chi, bom = self._hai_ho_so()
+		frappe.db.set_value(SO, so, "chu_so_huu", None)
+		for ma, hang in ((chi, USM), (bom, "AMPALL")):
+			frappe.db.set_value("Item", ma, "default_item_manufacturer", make_manufacturer(hang))
+		self.assertEqual(self._chay(PhienNhieuSo(self, **{CHI: PhienHaiHoSo(CHI)}))["mat_hang_loi"], [])
+		((kq_chi,), (kq_bom,)) = self._ket_qua(chi), self._ket_qua(bom)
+		self.assertEqual((kq_chi.phan_loai_vimda, kq_bom.phan_loai_vimda), ("D", "C"))
+		for kq, khac in ((kq_chi, kq_bom), (kq_bom, kq_chi)):
+			self.assertIn(kq.ket_luan, KET_LUAN_DUYET_DUOC, kq.truong_lech)
+			self.assertIn("2 hồ sơ trên VIMDA", kq.truong_lech)
+			self.assertIn(khac.ma_ho_so, kq.truong_lech)
+			self.assertEqual(json.loads(kq.du_lieu)["ban_truoc"], [])
+
+	def test_mot_so_hai_ho_so_khong_luu_chung_tu_cong_ty_khac(self):
+		so, chi, bom = self._hai_ho_so()
+		frappe.db.set_value("Item", bom, "disabled", 1)
+		self._chay(PhienNhieuSo(self, **{CHI: PhienHaiHoSo(CHI)}))
+		(kq,) = self._ket_qua(chi)
+		trang = frappe.get_all(
+			"File",
+			{"attached_to_doctype": SO, "attached_to_name": so, "file_name": ["like", "%.html"]},
+			pluck="file_url",
+		)
+		self.assertEqual(trang, [kq.tep])
+
+	def test_mot_so_hai_ho_so_mot_bi_thu_hoi(self):
+		"""Mặt hàng của hồ sơ bị thu hồi không được chuyển sang hồ sơ còn lại; số vẫn dùng được."""
+		so, chi, bom = self._hai_ho_so()
+		(dong,) = doc_trang.doc_danh_sach(doc_mau("d_chi_phau_thuat/danh_sach.html"))
+		phien = PhienHaiHoSo(CHI, thu_hoi=bang_thu_hoi(dong.ma_ho_so))
+		self._chay(PhienNhieuSo(self, **{CHI: phien}))
+		(kq,) = self._ket_qua(chi)
+		self.assertEqual((kq.ket_luan, kq.bi_thu_hoi, kq.ma_ho_so), (KL_HET_HIEU_LUC, 1, dong.ma_ho_so))
+		self.assertNotEqual(frappe.db.get_value(SO, so, "trang_thai"), AUTH_STATUS_REVOKED)
 
 	def test_khong_thay_ve_cho_ncc(self):  # TC-15, TC-36
 		so = self._so_that(SO_CU, "Hãng thử")
@@ -481,9 +544,10 @@ class TestTraHangMoi(NenDoiChieu):
 				that, con_lai = tac_vu_vimda.ghi_ket_qua_tra, [loi, loi]
 
 				def ghi(*args, _that=that, _con_lai=con_lai, **kwargs):
-					_that(*args, **kwargs)
+					ket_qua = _that(*args, **kwargs)
 					if _con_lai:
 						raise _con_lai.pop()
+					return ket_qua
 
 				with patch.object(tac_vu_vimda, "ghi_ket_qua_tra", ghi):
 					self.assertEqual(self._chay(phien), XONG_BOM)
@@ -528,9 +592,10 @@ class TestTraHangMoi(NenDoiChieu):
 		that = tac_vu_vimda.ghi_ket_qua_tra
 
 		def ghi(ma, *args, **kwargs):
-			that(ma, *args, **kwargs)
+			ket_qua = that(ma, *args, **kwargs)
 			if ma == hong:
 				raise ValueError("hỏng")
+			return ket_qua
 
 		with patch.object(tac_vu_vimda, "ghi_ket_qua_tra", ghi):
 			self.assertEqual(self._chay(self._phien_bom()), {**XONG_BOM, "mat_hang_loi": [hong]})
@@ -554,7 +619,9 @@ class TestTraHangMoi(NenDoiChieu):
 		(kq,) = self._ket_qua(dang_ban)
 		self.assertEqual((kq.ket_luan, kq.quyet_dinh, kq.bi_thu_hoi), (KL_HET_HIEU_LUC, QD_TU_DONG, 1))
 		(kq,) = self._ket_qua(moi)
-		self.assertEqual((kq.ket_luan, kq.quyet_dinh or "", item(moi)), (KL_HET_HIEU_LUC, "", TT_CHO_TRA))
+		self.assertEqual(
+			(kq.ket_luan, kq.quyet_dinh or "", item(moi)), (KL_HET_HIEU_LUC, QD_TU_DONG, TT_CHO_NCC)
+		)
 
 	def test_luu_ban_truoc_hong_van_tam_ngung(self):
 		moi, dang_ban = self._bom(), self._bom()
@@ -595,6 +662,106 @@ class TestTraHangMoi(NenDoiChieu):
 		frappe.db.set_value("Item", dang_ban, "tbyt_trang_thai", TT_DU_DIEU_KIEN)
 		self._chay(self._phien_bom())
 		self.assertEqual((item(dang_ban), self._ket_qua(dang_ban)), (TT_DU_DIEU_KIEN, []))
+
+	# --- Tra ngay khi lưu, tự quyết ---
+
+	def _tra_ngay(self, so, phien, gio="23:00:00"):
+		self._va(tac_vu_vimda, "PhienVimda", lambda: phien)
+		self.addCleanup(tac_vu_vimda._quen_loi, BOM, tac_vu_vimda.KHOA_LOI_NGAY)
+		with vao_ngay("2026-12-27", gio), patch.object(frappe, "publish_realtime") as bao:
+			return tac_vu_vimda.tra_ngay(so), bao
+
+	def test_luu_la_tat_va_xep_tra(self):
+		with patch.object(frappe, "enqueue") as enqueue:
+			ma = self._bom()
+		(goi,) = [g for g in enqueue.call_args_list if g.args[0].endswith("tra_ngay")]
+		self.assertIs(frappe.get_attr(goi.args[0]), tac_vu_vimda.tra_ngay)
+		self.assertEqual(goi.kwargs["ban_ghi_so"], item(ma, "so_luu_hanh"))
+		self.assertTrue(goi.kwargs["enqueue_after_commit"])
+		self.assertEqual((item(ma), co(ma)), (TT_CHO_TRA, (0, 0)))
+
+	def test_sua_truong_then_chot_thi_xep_tra_lai(self):
+		doc = frappe.get_doc("Item", self._bom())
+		for truong, gia_tri, so_lan in (("description", "x", 0), ("tbyt_model", "SP-9", 1)):
+			with self.subTest(truong), patch.object(tac_vu_vimda, "xep_tra_ngay") as xep:
+				doc.set(truong, gia_tri)
+				doc.save()
+				self.assertEqual(xep.call_count, so_lan)
+
+	def test_tat_cong_tac_thi_khong_xep_tra_ngay(self):
+		frappe.db.set_single_value(CAI_DAT, "bat_tra_vimda", 0)
+		with patch.object(frappe, "enqueue") as enqueue:
+			ma = self._bom()
+		self.assertFalse([g for g in enqueue.call_args_list if g.args[0].endswith("tra_ngay")])
+		self.assertEqual(tac_vu_vimda.tinh_trang_tra(ma)["buoc"], "tat")
+
+	def test_tra_ngay_khong_xet_gio(self):
+		ma = self._bom()
+		ket_qua, bao = self._tra_ngay(item(ma, "so_luu_hanh"), self._phien_bom())
+		self.assertEqual((ket_qua, item(ma), co(ma)), (XONG_BOM, TT_DU_DIEU_KIEN, (1, 1)))
+		self.assertIn(ma, [g.kwargs.get("docname") for g in bao.call_args_list])
+
+	def test_tra_ngay_loi_thi_luot_gio_van_tra(self):
+		ma = self._bom()
+		phien = self._phien_bom(**{BOM: LoiVimda("hỏng")})
+		self.assertEqual(self._tra_ngay(item(ma, "so_luu_hanh"), phien)[0]["so_loi"], [BOM])
+		self.assertEqual((item(ma), co(ma)), (TT_CHO_TRA, (0, 0)))
+		with vao_ngay("2026-12-27", "23:30:00"):
+			self.assertEqual(tac_vu_vimda.tinh_trang_tra(ma)["buoc"], "loi")
+		self.assertEqual(self._chay(self._phien_bom()), XONG_BOM)
+
+	def test_thieu_nhom_thi_cho_nguoi_duyet_dien_xong_thi_tu_duyet(self):
+		ma = self._bom(tbyt_nhom=None)
+		phien = self._phien_bom()
+		self._tra_ngay(item(ma, "so_luu_hanh"), phien)
+		self.assertEqual((item(ma), co(ma)), (TT_CHO_TRA, (0, 0)))
+		tinh_trang = tac_vu_vimda.tinh_trang_tra(ma)
+		self.assertEqual((tinh_trang["buoc"], bool(tinh_trang["ly_do"])), ("cho_duyet", True))
+		doc = frappe.get_doc("Item", ma)
+		doc.tbyt_nhom = NHOM_THUONG
+		with patch.object(tac_vu_vimda, "xep_tra_ngay") as xep:
+			doc.save()
+		xep.assert_called_once()
+		self._tra_ngay(item(ma, "so_luu_hanh"), phien)
+		self.assertEqual((item(ma), phien.da_hoi), (TT_DU_DIEU_KIEN, [BOM]))  # không hỏi cổng lần nữa
+
+	def test_gan_sai_so_thi_bao_ro_va_tat(self):
+		ma = self._bom(tbyt_model="KHONG-CO-99", item_name="Máy siêu âm")
+		self._tra_ngay(item(ma, "so_luu_hanh"), self._phien_bom())
+		self.assertEqual((item(ma), co(ma)), (TT_CHO_NCC, (0, 0)))
+		bao = tac_vu_vimda.tinh_trang_tra(ma)
+		self.assertEqual((bao["buoc"], bao["ket_luan"]), ("sai_so", KL_KHONG_KHOP))
+		self.assertIn(("model", "KHONG-CO-99"), [(d["truong"], d["erp"]) for d in bao["lech"]])
+		frappe.db.set_value("Item", ma, "so_luu_hanh", None)
+		self.assertIsNone(tac_vu_vimda.tinh_trang_tra(ma))
+
+	def test_hang_khac_thi_cho_duyet_sua_hang_thi_tra_lai(self):
+		ma = self._bom()
+		frappe.db.set_value("Item", ma, "default_item_manufacturer", make_manufacturer("Mindray"))
+		self._tra_ngay(item(ma, "so_luu_hanh"), self._phien_bom())
+		self.assertEqual((item(ma), co(ma)), (TT_CHO_TRA, (0, 0)))
+		bao = tac_vu_vimda.tinh_trang_tra(ma)
+		self.assertEqual((bao["buoc"], [d["truong"] for d in bao["lech"]]), ("cho_duyet", ["chu_so_huu"]))
+		doc = frappe.get_doc("Item", ma)
+		doc.default_item_manufacturer = make_manufacturer("AMPALL")
+		doc.save()
+		self._tra_ngay(item(ma, "so_luu_hanh"), self._phien_bom())
+		self.assertEqual((item(ma), co(ma)), (TT_DU_DIEU_KIEN, (1, 1)))
+
+	def test_sai_chu_so_huu_sua_xong_thi_tra_lai(self):
+		ma = self._bom()
+		so = frappe.get_doc(SO, item(ma, "so_luu_hanh"))
+		so.chu_so_huu = make_manufacturer("Hãng Sai Tên")
+		so.save()
+		self._tra_ngay(so.name, self._phien_bom())
+		self.assertEqual(item(ma), TT_CHO_NCC)
+		self.assertIn("T07", cac_ma(ma))  # `_tra_ngay` chạy ở ngày cố định, không so thứ tự với T03
+		so.reload()
+		so.chu_so_huu = make_manufacturer("AMPALL")
+		so.save()
+		self.assertEqual((item(ma), cac_ma(ma)[-1]), (TT_CHO_TRA, "T08"))
+		self._tra_ngay(so.name, self._phien_bom())
+		self.assertEqual(item(ma), TT_DU_DIEU_KIEN)
 
 	# --- Khi nào chạy ---
 

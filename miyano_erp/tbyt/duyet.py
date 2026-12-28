@@ -12,6 +12,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, cstr, escape_html, formatdate, getdate, now_datetime
 
+from miyano_erp.tbyt import cau_ly_do
 from miyano_erp.tbyt.cai_dat import kiem_nguoi_duyet
 from miyano_erp.tbyt.co_mua_ban import khoa_so_cua
 from miyano_erp.tbyt.constants import (
@@ -22,6 +23,9 @@ from miyano_erp.tbyt.constants import (
 	CAC_TRANG_THAI,
 	DEVICE_CLASSES,
 	KET_LUAN_DUYET_DUOC,
+	KL_HET_HIEU_LUC,
+	KL_KHONG_KHOP,
+	KL_KHOP,
 	NHOM_PHU_KIEN,
 	NHOM_RUO,
 	PL_CAN_THEM,
@@ -29,6 +33,7 @@ from miyano_erp.tbyt.constants import (
 	PL_TBYT,
 	QD_DONG_Y,
 	QD_KHONG_DONG_Y,
+	QD_TU_DONG,
 	TT_CHO_NCC,
 	TT_CHO_TRA,
 	TT_CHUA_PHAN_LOAI,
@@ -36,7 +41,7 @@ from miyano_erp.tbyt.constants import (
 	TT_KHONG_PHAI,
 	TT_TAM_NGUNG,
 )
-from miyano_erp.tbyt.doi_chieu import con_hieu_luc_tren_vimda
+from miyano_erp.tbyt.doi_chieu import TAC_VU_TRA, con_hieu_luc_tren_vimda
 from miyano_erp.tbyt.phien import PhienKhacVuaDoi
 from miyano_erp.tbyt.phien import bao_phien_khac_vua_doi as _bao_phien_khac_vua_doi
 from miyano_erp.tbyt.so_luu_hanh import loai_theo_so
@@ -45,6 +50,7 @@ from miyano_erp.tbyt.trang_thai import (
 	chuyen,
 	ghi_phan_loai,
 	huy_ket_luan_dang_cho,
+	lam_rieng,
 	trang_thai_tbyt,
 )
 
@@ -273,8 +279,51 @@ def duyet_doi_chieu(
 			_dong_y(dong, cstr(ly_do).strip() or None, nhom, may_chu, hang_hoa_thong_thuong, nhom_nhap_hang)
 		else:
 			ly_do = _can_ly_do(ly_do)
-			_ghi_quyet_dinh(dong.name, QD_KHONG_DONG_Y, ly_do)
+			_ghi_quyet_dinh(dong.name, QD_KHONG_DONG_Y, ly_do, frappe.session.user)
 			chuyen(dong.mat_hang, "T07", TT_CHO_NCC, tu=(TT_CHO_TRA,), ly_do=ly_do)
+
+
+def quyet_tu_dong(ket_qua: str) -> None:
+	"""Quyết định thay người duyệt khi kết quả tra đã rõ; còn điểm chưa chắc thì để người duyệt.
+
+	Chỉ gọi từ tác vụ tra, không kiểm quyền. Không khớp, hết hiệu lực: về Chờ NCC (T07), vì người duyệt
+	cũng không đồng ý được. Khớp mà `vi_sao_chua_tu_duyet` không nêu gì: Đủ điều kiện (T06).
+	"""
+	if frappe.db.get_value(KET_QUA_TRA, ket_qua, "quyet_dinh"):
+		return
+	dong = _khoa_ket_qua_dang_cho(ket_qua)
+	if dong.ket_luan in (KL_KHONG_KHOP, KL_HET_HIEU_LUC):
+		frappe.get_doc(KET_QUA_TRA, dong.name).ghi_quyet_dinh(
+			quyet_dinh=QD_TU_DONG, thoi_diem_duyet=now_datetime()
+		)
+		chuyen(dong.mat_hang, "T07", TT_CHO_NCC, tu=(TT_CHO_TRA,), ly_do=dong.ket_luan, tac_vu=TAC_VU_TRA)
+	elif not vi_sao_chua_tu_duyet(dong.name):
+		# Bước kiểm cuối của bản ghi số từ chối thì có Error Log, kết luận vẫn chờ người duyệt.
+		lam_rieng(f"TBYT: không tự duyệt được {dong.mat_hang}"[:140], _dong_y_tu_dong, dong)
+
+
+def vi_sao_chua_tu_duyet(ket_qua: str) -> str | None:
+	"""Vì sao một kết luận đang chờ phải có người duyệt; None là đủ và đúng, tự duyệt được."""
+	kq = frappe.db.get_value(
+		KET_QUA_TRA, ket_qua, ["mat_hang", "ket_luan", "truong_lech", "can_doc_file_goc", "tep"], as_dict=True
+	)
+	if kq.ket_luan != KL_KHOP:
+		return _("the item matches the VIMDA dossier only partly")
+	con_lech = [
+		d for d in json.loads(kq.truong_lech or "[]") if d.get("ghi_chu") != cau_ly_do.ERP_THIEU_CO_SO
+	]
+	if cint(kq.can_doc_file_goc) or con_lech:
+		return _("some VIMDA details still need to be checked")
+	if not kq.tep:
+		return _("the VIMDA page could not be saved as evidence")
+	nhom, may_chu = frappe.db.get_value("Item", kq.mat_hang, ["tbyt_nhom", "tbyt_may_chu"])
+	if nhom in (None, "", NHOM_RUO) or (nhom == NHOM_PHU_KIEN and not may_chu):
+		return _("Device Group (and the host device of an accessory) is not filled in on the item")
+	return None
+
+
+def _dong_y_tu_dong(dong: dict) -> None:
+	_dong_y(dong, cau_ly_do.TU_DUYET, None, None, None, None, tac_vu=TAC_VU_TRA)
 
 
 @frappe.whitelist(methods=["POST"])
@@ -293,7 +342,8 @@ def xem_lai(item_code: str, van_dat: int, ly_do: str) -> None:
 		tu = (TT_DU_DIEU_KIEN,)
 		if cint(van_dat):
 			# Trạng thái không đổi nên không có mã chuyển; dòng lịch sử ghi ai đã xem, lúc nào.
-			chuyen(item_code, "", TT_DU_DIEU_KIEN, tu=tu, ly_do=f"Vẫn đạt: {ly_do}", tbyt_can_duyet_lai=0)
+			ly_do = cau_ly_do.VAN_DAT.format(ly_do)
+			chuyen(item_code, "", TT_DU_DIEU_KIEN, tu=tu, ly_do=ly_do, tbyt_can_duyet_lai=0)
 		else:
 			chuyen(item_code, "T15", TT_CHO_NCC, tu=tu, ly_do=ly_do)
 
@@ -358,7 +408,16 @@ def _khoa_ket_qua_dang_cho(ket_qua: str) -> dict:
 	return dong
 
 
-def _dong_y(dong: dict, ly_do: str | None, nhom, may_chu, hang_hoa_thong_thuong, nhom_nhap_hang) -> None:
+def _dong_y(
+	dong: dict,
+	ly_do: str | None,
+	nhom,
+	may_chu,
+	hang_hoa_thong_thuong,
+	nhom_nhap_hang,
+	tac_vu: str | None = None,
+) -> None:
+	"""`tac_vu` có giá trị là hệ thống tự duyệt: kết quả không ghi tên người duyệt."""
 	if (
 		dong.ket_luan not in KET_LUAN_DUYET_DUOC
 		or cint(dong.bi_thu_hoi)
@@ -380,8 +439,8 @@ def _dong_y(dong: dict, ly_do: str | None, nhom, may_chu, hang_hoa_thong_thuong,
 	)
 	# Lưu số trước: `validate` của nó là bước kiểm cuối cùng còn có thể từ chối.
 	so.save(ignore_permissions=True)
-	_ghi_quyet_dinh(dong.name, QD_DONG_Y, ly_do)
-	chuyen(dong.mat_hang, "T06", TT_DU_DIEU_KIEN, tu=(TT_CHO_TRA,), ly_do=ly_do, **truong)
+	_ghi_quyet_dinh(dong.name, QD_DONG_Y, ly_do, None if tac_vu else frappe.session.user)
+	chuyen(dong.mat_hang, "T06", TT_DU_DIEU_KIEN, tu=(TT_CHO_TRA,), ly_do=ly_do, tac_vu=tac_vu, **truong)
 
 
 def _nhom_khi_dong_y(dong: dict, nhom: str | None, may_chu: str | None) -> dict:
@@ -435,10 +494,10 @@ def _so_theo_vimda(dong: dict) -> Document:
 	return so
 
 
-def _ghi_quyet_dinh(ket_qua: str, quyet_dinh: str, ly_do: str | None) -> None:
+def _ghi_quyet_dinh(ket_qua: str, quyet_dinh: str, ly_do: str | None, nguoi: str | None) -> None:
 	frappe.get_doc(KET_QUA_TRA, ket_qua).ghi_quyet_dinh(
 		quyet_dinh=quyet_dinh,
-		nguoi_duyet=frappe.session.user,
+		nguoi_duyet=nguoi,
 		thoi_diem_duyet=now_datetime(),
 		ly_do_duyet=ly_do,
 	)

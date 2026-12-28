@@ -22978,3 +22978,84 @@ The marketing authorization numbers of these items expire within {0} days:,Số 
 You cannot view suppliers: ask someone who can open the Supplier Dossier report which supplier this is.,"Bạn không có quyền xem NCC: để biết là NCC nào, nhờ người có quyền xem báo cáo Hồ sơ NCC."
 Expiry Date Already Announced,Ngày hết hạn đã báo
 Set by the system: the expiry date that was already announced by email.,Hệ thống tự ghi: ngày hết hạn đã báo qua email.
+"Looks up a medical device on the VIMDA portal as soon as it is saved. Failed lookups are tried again every hour, from 08:00 to 17:30 on working days.","Tra mặt hàng TBYT trên cổng VIMDA ngay khi lưu. Lần tra lỗi được tra lại mỗi giờ, từ 08:00 đến 17:30 ngày làm việc."
+VIMDA lookup finished. Reload the form to see the result.,Đã tra VIMDA xong. Tải lại form để xem kết quả.
+VIMDA lookup is done. An approver must decide because {0}.,Đã tra VIMDA xong. Cần người duyệt quyết định vì {0}.
+VIMDA lookup is done and is waiting for a decision.,"Đã tra VIMDA xong, đang chờ quyết định."
+"VIMDA lookup is turned off in TBYT Settings, so this item is not checked.",Tra VIMDA đang tắt trong Cài đặt TBYT nên mặt hàng này chưa được tra.
+The last VIMDA lookup failed. The system will try again.,Lần tra VIMDA gần nhất bị lỗi. Hệ thống sẽ tra lại.
+Waiting for the VIMDA lookup. This page updates when it is done.,Đang chờ tra VIMDA. Trang tự cập nhật khi tra xong.
+The Go-live Date is not set: this item can still be bought and sold although it is not cleared.,Chưa đặt Ngày chạy: mặt hàng này chưa đủ điều kiện nhưng vẫn mua bán được.
+the item matches the VIMDA dossier only partly,mặt hàng chỉ khớp một phần với hồ sơ VIMDA
+some VIMDA details still need to be checked,còn thông tin trên VIMDA cần kiểm tra
+the VIMDA page could not be saved as evidence,không lưu được trang VIMDA làm bằng chứng
+Device Group (and the host device of an accessory) is not filled in on the item,mặt hàng chưa điền Nhóm thiết bị (phụ kiện thì cần cả máy chủ)
+The VIMDA details are no longer available. Press Look Up on VIMDA again.,Thông tin tra từ VIMDA không còn. Bấm Tra VIMDA lại.
+Look Up on VIMDA,Tra VIMDA
+"Still looking up this number on VIMDA. Please wait a moment, then save.",Đang tra số này trên VIMDA. Chờ một chút rồi lưu.
+Enter the Marketing Authorization Number first.,Nhập Số lưu hành trước.
+"{0} (from VIMDA, created when you save)","{0} (lấy từ VIMDA, tự tạo khi lưu)"
+Looking up this number on VIMDA. The other details will be filled in.,Đang tra số này trên VIMDA. Các thông tin khác sẽ được tự điền.
+This number has more than one dossier on VIMDA. Press Look Up on VIMDA to choose.,Số này có nhiều hồ sơ trên VIMDA. Bấm Tra VIMDA để chọn.
+This number already exists: {0}. Use that record.,Số này đã có: {0}. Dùng bản ghi đó.
+"VIMDA does not have this number. Check it again, including the suffix.","VIMDA không có số này. Kiểm tra lại số, kể cả phần đuôi."
+VIMDA lookup is turned off in TBYT Settings. Enter the details by hand.,Tra VIMDA đang tắt trong Cài đặt TBYT. Nhập tay các thông tin.
+VIMDA cannot be reached now. Try again later or enter the details by hand.,Hiện không tra được VIMDA. Thử lại sau hoặc nhập tay.
+Filled in from VIMDA: {0}. Check that this is the right product before saving.,Đã điền từ VIMDA: {0}. Kiểm tra đúng sản phẩm rồi hãy lưu.
+Status on VIMDA: {0}.,Trạng thái trên VIMDA: {0}.
+This number may be on the revoked list. Check on VIMDA.,Số này có thể nằm trong danh sách thu hồi. Kiểm tra trên VIMDA.
+Open on VIMDA,Mở trên VIMDA
+This number has more than one dossier,Số này có nhiều hồ sơ
+Choose,Chọn
+Not permitted,Không có quyền
+VIMDA does not have the marketing authorization number of this item. Check the number again.,VIMDA không có số lưu hành đang gắn cho mặt hàng này. Kiểm tra lại số.
+The marketing authorization number does not belong to this item. Assign the right number or correct the item.,Số lưu hành đang gắn không phải của mặt hàng này. Gắn đúng số hoặc sửa thông tin mặt hàng.
+The marketing authorization number of this item is no longer valid on VIMDA.,Số lưu hành của mặt hàng này không còn hiệu lực trên VIMDA.
+"{0}: ERP has {1}, VIMDA has {2}.","{0}: ERP ghi {1}, VIMDA ghi {2}."
+nothing,trống
+This is the manufacturer recorded on the item.,Đây là hãng sản xuất khai trên mặt hàng.
+{0} VIMDA files need your check. The type and the dates below were read by the machine and are not recorded until you confirm them.,"Có {0} tệp VIMDA cần bạn kiểm tra. Loại giấy và ngày dưới đây do máy đọc, chưa được ghi nhận cho tới khi bạn xác nhận."
+Other VIMDA files ({0}),Các tệp VIMDA khác ({0})
+The content looks different from the group chosen on VIMDA.,Nội dung có vẻ khác với nhóm giấy tờ đã chọn trên VIMDA.
+Not downloaded yet; the next lookup will try again.,"Chưa tải được, lần tra sau sẽ tải lại."
+The machine could not read the whole file.,Máy chưa đọc được hết tệp này.
+The document is recorded without this expiry date.,Chứng từ đã lưu nhưng chưa ghi ngày hết hạn này.
+Check and Record,Kiểm tra và ghi nhận
+Not Needed,Không cần lưu
+Original,Bản gốc,TBYT VIMDA File
+Open the file,Mở tệp
+Compare the type and the dates with the paper before recording.,So loại giấy và các ngày với tờ giấy rồi mới ghi nhận.
+Record,Ghi nhận,TBYT VIMDA File
+Document recorded.,Đã ghi nhận chứng từ.
+Mark {0} as not needed? It stays in the list of other files.,Đánh dấu {0} là không cần lưu? Tệp vẫn nằm trong danh sách các tệp khác.
+{0} files on VIMDA are waiting for someone to confirm what they are. Open the marketing authorization number to check them.,Có {0} tệp trên VIMDA đang chờ người xác nhận là giấy gì. Mở số lưu hành để kiểm tra.
+Scanned VIMDA files cannot be read because the server is missing: {0}. Run the update script of miyano_erp on the server.,Chưa đọc được tệp scan trên VIMDA vì máy chủ thiếu: {0}. Hãy chạy lệnh cập nhật của miyano_erp trên máy chủ.
+This file has not been downloaded from VIMDA yet.,Chưa tải được tệp này từ VIMDA.
+Document type {0} cannot be recorded from a marketing authorization number.,Loại chứng từ {0} không ghi nhận được từ số lưu hành.
+Only files waiting for confirmation can be skipped.,Chỉ bỏ qua được tệp đang chờ xác nhận.
+TBYT VIMDA File,Tệp hồ sơ VIMDA
+Expired,Đã hết hạn
+File,Tệp
+Not found,Không tìm thấy
+Marketing Authorization,Số lưu hành,TBYT VIMDA File
+Handling Status,Trạng thái xử lý,TBYT VIMDA File
+Suggested Document Type,Loại giấy gợi ý,TBYT VIMDA File
+Suggestion Based On,Căn cứ gợi ý,TBYT VIMDA File
+Content Differs from Portal Group,Nội dung khác nhóm trên cổng,TBYT VIMDA File
+Issue Date Read,Ngày cấp đọc được,TBYT VIMDA File
+Expiry Date Read,Ngày hết hạn đọc được,TBYT VIMDA File
+Group on VIMDA,Nhóm trên VIMDA,TBYT VIMDA File
+Original File Name,Tên tệp gốc,TBYT VIMDA File
+Saved File,Tệp đã lưu,TBYT VIMDA File
+File Address on VIMDA,Địa chỉ tệp trên VIMDA,TBYT VIMDA File
+Dossier Code,Mã hồ sơ,TBYT VIMDA File
+Dossier Version,Lần cập nhật hồ sơ,TBYT VIMDA File
+SHA-256,SHA-256,TBYT VIMDA File
+Handling,Xử lý,TBYT VIMDA File
+Regulatory Document,Chứng từ pháp lý,TBYT VIMDA File
+Handled By,Người xử lý,TBYT VIMDA File
+Handled On,Thời điểm xử lý,TBYT VIMDA File
+File Content,Nội dung tệp,TBYT VIMDA File
+Fully Read,Đã đọc hết,TBYT VIMDA File
+To Be Read Again,Cần đọc lại,TBYT VIMDA File
+Text Read from the File,Chữ đọc được từ tệp,TBYT VIMDA File

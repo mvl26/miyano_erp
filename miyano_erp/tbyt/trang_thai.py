@@ -18,7 +18,7 @@ from frappe import _
 from frappe.utils import cint, cstr, escape_html, formatdate, getdate, now_datetime
 from rq.timeouts import JobTimeoutException
 
-from miyano_erp.tbyt import refresh
+from miyano_erp.tbyt import cau_ly_do, refresh
 from miyano_erp.tbyt.cai_dat import dang_kiem_soat, la_nguoi_duyet
 from miyano_erp.tbyt.co_mua_ban import BAT, BO, CAC_CO, co_tay_hien_hanh, ghi_co
 from miyano_erp.tbyt.constants import (
@@ -109,6 +109,15 @@ def chuyen(
 	refresh.xep_lam_moi([item_code])
 	_cap_nhat_yeu_cau_ncc(item_code, ma, den, ly_do)
 	_bao_email(item_code, ma, hien_tai, den, ly_do)
+	if den == TT_CHO_TRA:
+		_xep_tra(item_code)
+
+
+def _xep_tra(item_code: str) -> None:
+	"""Tra VIMDA ngay sau khi giao dịch này commit, không chờ lượt mỗi giờ."""
+	from miyano_erp.tbyt.tac_vu_vimda import xep_tra_ngay
+
+	xep_tra_ngay(frappe.db.get_value("Item", item_code, "so_luu_hanh"))
 
 
 def _cap_nhat_yeu_cau_ncc(item_code: str, ma: str, den: str, ly_do: str | None) -> None:
@@ -336,7 +345,9 @@ def khi_luu(doc, method=None) -> None:
 		return
 	_giu_truong_he_thong(truoc, doc)
 	doi = _then_chot_da_doi(truoc, doc)
-	doc.flags.tbyt_huy_ket_luan = bool(doi)
+	# Hãng không phải trường then chốt: mặt hàng đã duyệt giữ nguyên, chỉ mặt hàng đang chờ mới so lại.
+	doi_hang = doc.get("tbyt_trang_thai") == TT_CHO_TRA and _khac(truoc, doc, "default_item_manufacturer")
+	doc.flags.tbyt_huy_ket_luan = bool(doi) or doi_hang
 	doc.flags.tbyt_vua_chon = _khac(truoc, doc, "tbyt_lua_chon")
 	buoc = _buoc_khi_sua(truoc, doc, doi)
 	if buoc:
@@ -348,7 +359,8 @@ def sau_khi_luu(doc, method=None) -> None:
 	if not _da_co_truong(doc):
 		return
 	cac_buoc = doc.flags.pop("tbyt_cac_buoc", None) or []
-	if doc.flags.pop("tbyt_huy_ket_luan", False):
+	tra_lai = doc.flags.pop("tbyt_huy_ket_luan", False)
+	if tra_lai:
 		huy_ket_luan_dang_cho(doc.name)
 	if doc.flags.pop("tbyt_vua_chon", False):
 		_ghi_lua_chon(doc, cac_buoc)
@@ -356,7 +368,15 @@ def sau_khi_luu(doc, method=None) -> None:
 		chuyen(doc.name, **buoc._asdict())
 	if not cac_buoc:
 		ghi_co(doc.name)  # giá trị đã khai có thể vừa đổi
+		# Đang chờ tra mà sửa trường then chốt thì tra lại; vừa điền nhóm thì kết luận đang chờ có thể đủ.
+		if doc.get("tbyt_trang_thai") == TT_CHO_TRA and (tra_lai or _vua_dien_nhom(doc)):
+			_xep_tra(doc.name)
 	_nap_lai(doc)
+
+
+def _vua_dien_nhom(doc) -> bool:
+	truoc = doc.get_doc_before_save()
+	return bool(truoc) and any(_khac(truoc, doc, truong) for truong in ("tbyt_nhom", "tbyt_may_chu"))
 
 
 def _ghi_lua_chon(doc, cac_buoc: list[Buoc]) -> None:
@@ -509,6 +529,8 @@ def _xet_sau_khi_ghi_thang(item_code: str, **gia_tri_cu) -> None:
 	buoc = _buoc_khi_sua(truoc, item, doi)
 	if buoc:
 		chuyen(item_code, **buoc._asdict())
+	elif item.tbyt_trang_thai == TT_CHO_TRA:
+		_xep_tra(item_code)
 
 
 # --- Gộp mã: Frappe kéo cờ tay, kết luận đối chiếu của mã cũ sang mã đích ---
@@ -552,6 +574,7 @@ def khi_so_luu_hanh_doi(doc, method=None) -> None:
 
 	- Số mất hiệu lực, bị thu hồi: T09 cho mọi mặt hàng Đủ điều kiện dùng số này.
 	- Đổi chính số lưu hành: như khi mặt hàng đổi số (T08, T10, T13), huỷ kết luận đang chờ.
+	- Đổi chủ sở hữu: chủ sai làm kết luận thành Không khớp, nên mặt hàng Chờ tra, Chờ NCC được tra lại.
 
 	Duyệt đối chiếu ghi "Còn hiệu lực", phân loại, ngày cấp nên không rơi vào trường hợp nào.
 	"""
@@ -562,13 +585,18 @@ def khi_so_luu_hanh_doi(doc, method=None) -> None:
 		tam_ngung_theo_so(doc.name, doc.trang_thai, doc.flags.tbyt_tac_vu)
 	if so_de_so_sanh(truoc.so_luu_hanh) != so_de_so_sanh(doc.so_luu_hanh):
 		_doi_so_cua_mat_hang(doc.name, f"{truoc.so_luu_hanh or '-'} → {doc.so_luu_hanh or '-'}")
+	elif cstr(truoc.chu_so_huu) != cstr(doc.chu_so_huu):
+		ly_do = cau_ly_do.DOI_CHU.format(truoc.chu_so_huu or "-", doc.chu_so_huu or "-")
+		_doi_so_cua_mat_hang(doc.name, ly_do, chi_tu=(TT_CHO_TRA, TT_CHO_NCC))
 
 
-def tam_ngung_theo_so(so: str, trang_thai_so: str, tac_vu: str | None = None) -> None:
+def tam_ngung_theo_so(
+	so: str, trang_thai_so: str, tac_vu: str | None = None, chi_mat_hang: list[str] | None = None
+) -> None:
 	"""T09 cho mọi mặt hàng Đủ điều kiện dùng bản ghi số `so`; bị thu hồi thì bỏ cả cờ tay đang Bật.
 
 	Mặt hàng nào không chuyển được theo đường thường vẫn bị chặn mua bán, có Error Log và thông báo;
-	các mặt hàng khác không bị ảnh hưởng. Chạy lại không sao.
+	các mặt hàng khác không bị ảnh hưởng. Chạy lại không sao. `chi_mat_hang` giới hạn các mặt hàng.
 	"""
 	from miyano_erp.tbyt.doi_chieu import TAC_VU_HET_HAN
 
@@ -576,11 +604,14 @@ def tam_ngung_theo_so(so: str, trang_thai_so: str, tac_vu: str | None = None) ->
 	so_hien_thi, het_han = frappe.db.get_value(
 		"TBYT Marketing Authorization", so, ["so_luu_hanh", "ngay_het_han"]
 	) or (None, None)
-	ly_do = f"{so_hien_thi or so}: {trang_thai_so}"
+	ly_do = cau_ly_do.SO_MAT_HIEU_LUC.format(so_hien_thi or so, trang_thai_so)
 	if tac_vu == TAC_VU_HET_HAN and het_han:
-		ly_do += f" (ngày hết hạn {formatdate(het_han, 'dd/MM/yyyy')})"
+		han = formatdate(het_han, "dd/MM/yyyy")
+		ly_do = cau_ly_do.SO_HET_HAN.format(so_hien_thi or so, trang_thai_so, han)
 	thu_hoi = trang_thai_so == AUTH_STATUS_REVOKED
 	for item in _khoa_mat_hang_cung_so(so):
+		if chi_mat_hang is not None and item.name not in chi_mat_hang:
+			continue
 		if not lam_rieng(
 			f"TBYT: tạm ngưng {item.name} không theo đường thường",
 			_mat_hieu_luc,
@@ -698,14 +729,21 @@ def _chan_mua_ban(item: dict) -> None:
 		frappe.db.set_value("Item", item.name, gia_tri)
 
 
-def _doi_so_cua_mat_hang(so: str, ly_do: str) -> None:
-	"""Một mặt hàng lỗi thì cả lần sửa số bị từ chối: người sửa thấy lỗi, không mặt hàng nào đổi dở."""
+def _doi_so_cua_mat_hang(so: str, ly_do: str, chi_tu: tuple[str, ...] | None = None) -> None:
+	"""Một mặt hàng lỗi thì cả lần sửa số bị từ chối: người sửa thấy lỗi, không mặt hàng nào đổi dở.
+
+	`chi_tu`: chỉ các mặt hàng đang ở những trạng thái này.
+	"""
 	den = trang_thai_tbyt({"so_luu_hanh": so})
 	for item in _khoa_mat_hang_cung_so(so):
-		huy_ket_luan_dang_cho(item.name)
 		tu = item.tbyt_trang_thai or TT_CHUA_PHAN_LOAI
+		if chi_tu and tu not in chi_tu:
+			continue
+		huy_ket_luan_dang_cho(item.name)
 		if tu not in (TT_CHUA_PHAN_LOAI, TT_KHONG_PHAI, den):
 			chuyen(item.name, MA_KHI_DOI_SO.get(tu, "T10"), den, tu=(tu,), ly_do=ly_do)
+		elif tu == TT_CHO_TRA == den:
+			_xep_tra(item.name)
 
 
 def _khoa_mat_hang_cung_so(so: str) -> list[frappe._dict]:

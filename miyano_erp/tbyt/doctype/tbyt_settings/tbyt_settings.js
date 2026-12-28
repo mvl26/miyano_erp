@@ -53,8 +53,23 @@ async function kich_hoat_ngay(frm) {
 	);
 }
 
+// Máy chủ thiếu thư viện thì tệp scan không đọc được chữ: nói rõ thiếu gì, mọi việc khác vẫn chạy.
+async function bao_thieu_ocr(frm) {
+	const thieu = await frappe.xcall("miyano_erp.tbyt.cai_dat.thieu_doc_scan");
+	if (!thieu.length) return;
+	frm.dashboard.add_comment(
+		__(
+			"Scanned VIMDA files cannot be read because the server is missing: {0}. Run the update script of miyano_erp on the server.",
+			[thieu.join(", ")]
+		),
+		"orange",
+		true
+	);
+}
+
 frappe.ui.form.on("TBYT Settings", {
 	refresh(frm) {
+		bao_thieu_ocr(frm);
 		const { ngay_chay, da_kich_hoat } = frm.doc;
 		const tre = ngay_chay && !da_kich_hoat && ngay_chay <= frappe.datetime.get_today();
 		frm.set_intro(

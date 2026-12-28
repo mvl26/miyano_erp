@@ -18,6 +18,7 @@ from frappe.model.document import Document
 from frappe.utils import cint, cstr, escape_html, formatdate, split_emails, today, validate_email_address
 
 from miyano_erp.miyano_material_code.default_supplier import get_default_supplier
+from miyano_erp.tbyt import cau_ly_do
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_EXPIRED,
 	AUTH_STATUS_REVOKED,
@@ -79,7 +80,7 @@ def khi_chuyen(item_code: str, ma: str, den: str, ly_do: str | None = None) -> N
 	if ma in MA_HUY_NHAP:
 		for nhap in _khoa_cac_nhap(item_code):
 			nhap.chuyen(YC_HUY)
-			_ghi_chu(nhap, f"Tự hủy ({ma}): mặt hàng chuyển sang {den}")
+			_ghi_chu(nhap, cau_ly_do.TU_HUY.format(ma, den))
 		return
 	tao_nhap(
 		item_code,
@@ -160,7 +161,7 @@ def _gop_vao(giu: Document, thua: Document) -> None:
 		_noi_them(giu, "viec_can_lam", goi_y)
 	_noi_them(giu, "cau_hoi", thua.cau_hoi)
 	thua.chuyen(YC_HUY)
-	_ghi_chu(thua, f"Nội dung đã chuyển sang {giu.name}")
+	_ghi_chu(thua, cau_ly_do.DA_CHUYEN_SANG.format(giu.name))
 
 
 def dang_mo(item_code: str) -> dict | None:

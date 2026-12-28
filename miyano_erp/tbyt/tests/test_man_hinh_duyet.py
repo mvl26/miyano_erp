@@ -17,8 +17,14 @@ from miyano_erp.tbyt.tests import test_tra_lai as t21
 from miyano_erp.tbyt.tests.test_doi_chieu import KET_QUA, NGUOI_DUYET, SO, NenDoiChieu, item, tao_mat_hang
 from miyano_erp.tbyt.tests.test_item_fields import make_item_group
 from miyano_erp.tbyt.tests.test_vimda_tra_so import PhienGia, bang_thu_hoi, doc_mau
-from miyano_erp.tbyt.tests.tien_ich import CAI_DAT, gia_giao_dich, tao_nguoi, vao_ngay
-from miyano_erp.tbyt.vimda import phu_luc
+from miyano_erp.tbyt.tests.tien_ich import (
+	CAI_DAT,
+	doc_tep_mau,
+	gia_giao_dich,
+	tao_nguoi,
+	vao_ngay,
+)
+from miyano_erp.tbyt.vimda import doc_chu, phu_luc
 
 BOM, BUNG, CHI = t20.BOM, t20.BUNG, t20.CHI
 CONG = "https://vimda.moh.gov.vn/"
@@ -42,12 +48,14 @@ class TestManHinhDuyet(NenDoiChieu):
 		super().setUp()
 		self.addCleanup(frappe.db.rollback)
 		gia_giao_dich(self)
+		self._va(frappe.local, "lang", "vi")  # câu lý do hiện theo ngôn ngữ người xem
 		frappe.db.sql("update `tabItem` set disabled = 1 where ifnull(tbyt_trang_thai, '') != ''")
 		frappe.db.set_single_value(CAI_DAT, "bat_tra_vimda", 1)
 		self.addCleanup(frappe.cache.delete_keys, tac_vu_vimda.KHOA_LOI)
 		self.chu = {}
 		trich_that = phu_luc.trich_chu
 		self._va(phu_luc, "trich_chu", lambda nd, giu_cot=True: self.chu.get(nd) or trich_that(nd, giu_cot))
+		self._va(doc_chu, "doc_tep", doc_tep_mau(self.chu))
 
 	def _tra_moi(self, so, gia, *, chu, loai="C", ma=None, **truong):
 		"""Mặt hàng mới gắn số `so`, đã tra trên hồ sơ mẫu, chưa ai duyệt."""
@@ -79,7 +87,8 @@ class TestManHinhDuyet(NenDoiChieu):
 	def test_dong_khop_va_bang_chung(self):
 		ct = self._chi_tiet(self._bom_moi())
 		kq = ct["ket_qua"]
-		self.assertEqual((ct["loai_viec"], kq["ket_luan"], kq["dong_y_duoc"]), ("doi_chieu", KL_KHOP, True))
+		# khớp rõ thì hệ thống tự duyệt, không còn việc cho người duyệt
+		self.assertEqual((ct["loai_viec"], kq["ket_luan"], kq["dong_y_duoc"]), (None, KL_KHOP, True))
 		self.assertEqual((kq["co_dong"], kq["dong_phu_luc"]["chung_loai"]), (True, "SP-8800"))
 		self.assertEqual((kq["vi_tri_phu_luc"], kq["can_doc_file_goc"]), ("Văn bản đề nghị", 0))
 		self.assertTrue(kq["url"].startswith(CONG))
@@ -203,6 +212,16 @@ class TestManHinhDuyet(NenDoiChieu):
 			self._dem_bom("2026-12-31", gia=gia)
 		self.assertEqual(len(self._ket_qua(ma)), 3)
 
+	def test_ly_do_theo_ngon_ngu_nguoi_xem(self):
+		ma = self._bom()
+		self._dem_bom(gia=self._trang("c_bom_tiem_dien", "Y TẾ AN SINH", "Y TẾ BÌNH AN"))
+		with patch.object(frappe.local, "lang", "en"):
+			ct = self._chi_tiet(ma)
+		cau = "changed since the previous check: marketing authorization holder"
+		self.assertIn(cau, ct["ket_qua"]["ly_do_duyet_lai"][0]["ly_do"])
+		self.assertIn(cau, ct["lich_su"][0]["ly_do"])
+		self.assertFalse([d for d in ct["ket_qua"]["canh_bao"] if "previous check" in d["ghi_chu"]])
+
 	def test_khac_phu_luc(self):
 		ma = self._bung()
 		gia = self._trang("d_bung_du", "9-ITV05F180/60; ", "9-ITV05F180/60; 9-ITV05F180/90; ")
@@ -246,7 +265,7 @@ class TestManHinhDuyet(NenDoiChieu):
 		self._dem_bom(gia=PhienGia(thu_hoi=bang_thu_hoi("X-1", "X-2"), so_thu_hoi=BOM))
 		moi, cu = self._chi_tiet(ma)["lich_su_tra"]
 		self.assertEqual((moi["ket_luan"], moi["canh_bao"]), (KL_KHONG_THAY, ["Nghi thu hồi"]))
-		self.assertEqual((cu["ket_luan"], cu["nguoi_duyet"], cu["canh_bao"]), (KL_KHOP, NGUOI_DUYET, []))
+		self.assertEqual((cu["ket_luan"], cu["nguoi_duyet"], cu["canh_bao"]), (KL_KHOP, None, []))
 		self.assertTrue(cu["url"].startswith(CONG) and cu["tep"])
 
 	def test_quyen(self):

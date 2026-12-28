@@ -5,6 +5,19 @@
 // kiểm soát, lịch sử, việc của người duyệt ở cuối file. Nạp qua doctype_js.
 
 frappe.ui.form.on("Item", {
+	setup(frm) {
+		// Tác vụ nền tra xong (`tac_vu_vimda.tra_ngay`): nạp lại, trừ khi người dùng đang sửa dở.
+		frappe.realtime.off("tbyt_da_tra");
+		frappe.realtime.on("tbyt_da_tra", ({ mat_hang }) => {
+			const mo = window.cur_frm;
+			if (!mo || mo.doctype !== "Item" || mo.doc.name !== mat_hang) return;
+			if (mo.is_dirty()) {
+				frappe.show_alert(__("VIMDA lookup finished. Reload the form to see the result."));
+			} else {
+				mo.reload_doc();
+			}
+		});
+	},
 	refresh(frm) {
 		erpnext_render_tbyt_dossier(frm);
 		tbyt_ve_kiem_soat(frm);
@@ -119,6 +132,14 @@ function erpnext_tbyt_dossier_html(data) {
 					  }</span>`
 					: ""
 			}</div>
+		${
+			data.tep_cho
+				? `<div class="mb-2 text-warning">${__(
+						"{0} files on VIMDA are waiting for someone to confirm what they are. Open the marketing authorization number to check them.",
+						[data.tep_cho]
+				  )}</div>`
+				: ""
+		}
 		<table class="table table-bordered table-sm">
 			<thead><tr>
 				<th>${__("Document", null, "miyano_erp")}</th><th>${__("Level", null, "miyano_erp")}</th><th>${__(
@@ -499,6 +520,7 @@ async function tbyt_ve_kiem_soat(frm) {
 	tbyt_khoa_co_mua_ban(frm, dang_bat);
 	if (frm.is_new()) return;
 	if (dang_bat) tbyt_ve_nhan(frm);
+	tbyt_ve_tinh_trang_tra(frm, dang_bat, luot);
 
 	// Lịch sử chỉ người có vai trò này đọc được, như Hàng chờ duyệt TBYT; người duyệt cũng phải có nó.
 	if (!frappe.user_roles.includes("Item Manager")) return;
@@ -524,6 +546,84 @@ function tbyt_khoa_co_mua_ban(frm, dang_bat) {
 	frm.tbyt_da_khoa_co = dang_bat;
 	["is_purchase_item", "is_sales_item"].forEach((truong) =>
 		frm.set_df_property(truong, "read_only", dang_bat ? 1 : 0)
+	);
+}
+
+// Dòng báo ở đầu form: mặt hàng Chờ tra đang ở bước nào, và kiểm soát mua bán có đang tắt không.
+async function tbyt_ve_tinh_trang_tra(frm, dang_bat, luot) {
+	const cau = [];
+	let mau = "blue";
+	const tra = await frappe.xcall("miyano_erp.tbyt.tac_vu_vimda.tinh_trang_tra", {
+		item_code: frm.doc.name,
+	});
+	if (luot !== frm.tbyt_luot) return;
+	if (tra) {
+		if (tra.buoc === "sai_so") {
+			cau.push(tbyt_cau_sai_so(tra.ket_luan), ...tbyt_cau_lech(tra.lech));
+			mau = "red";
+		} else if (tra.buoc === "cho_duyet") {
+			cau.push(
+				tra.ly_do
+					? __("VIMDA lookup is done. An approver must decide because {0}.", [tra.ly_do])
+					: __("VIMDA lookup is done and is waiting for a decision."),
+				...tbyt_cau_lech(tra.lech)
+			);
+			mau = "orange";
+		} else if (tra.buoc === "tat") {
+			cau.push(
+				__("VIMDA lookup is turned off in TBYT Settings, so this item is not checked.")
+			);
+			mau = "orange";
+		} else if (tra.buoc === "loi") {
+			cau.push(__("The last VIMDA lookup failed. The system will try again."));
+			mau = "orange";
+		} else {
+			cau.push(__("Waiting for the VIMDA lookup. This page updates when it is done."));
+		}
+	}
+	const duoc_phep = [TBYT_KHONG_PHAI, TBYT_DU_DIEU_KIEN].includes(frm.doc.tbyt_trang_thai);
+	if (!dang_bat && cint(frm.doc.la_thiet_bi_y_te) && !duoc_phep) {
+		cau.push(
+			__(
+				"The Go-live Date is not set: this item can still be bought and sold although it is not cleared."
+			)
+		);
+		if (mau !== "red") mau = "orange";
+	}
+	if (cau.length) {
+		frm.set_intro(cau.map((c) => frappe.utils.escape_html(c)).join("<br>"), mau);
+	}
+}
+
+function tbyt_cau_sai_so(ket_luan) {
+	if (ket_luan === "Không tìm thấy") {
+		return __(
+			"VIMDA does not have the marketing authorization number of this item. Check the number again."
+		);
+	}
+	if (ket_luan === "Không khớp") {
+		return __(
+			"The marketing authorization number does not belong to this item. Assign the right number or correct the item."
+		);
+	}
+	return __("The marketing authorization number of this item is no longer valid on VIMDA.");
+}
+
+function tbyt_cau_lech(lech) {
+	const nhan = {
+		ma: __("Product Code"),
+		ten: __("Item Name"),
+		model: __("Model", null, "Item"),
+		chu_so_huu: __("Product Owner"),
+		co_so_san_xuat: __("Manufacturing Site"),
+		loai: __("Classification"),
+	};
+	return (lech || []).map((d) =>
+		__("{0}: ERP has {1}, VIMDA has {2}.", [
+			d.erp_la_hang ? __("Manufacturer") : nhan[d.truong] || d.truong,
+			d.erp || __("nothing"),
+			d.vimda || __("nothing"),
+		])
 	);
 }
 
@@ -570,7 +670,7 @@ function tbyt_html_lich_su_tra({ lich_su_tra, ket_qua }) {
 	// Máy chủ chưa trả phần này khi web chưa khởi động lại sau lúc cập nhật app.
 	if (!(lich_su_tra || []).length) return "";
 	const chu = (gia_tri) => frappe.utils.escape_html(cstr(gia_tri));
-	const dich = (gia_tri) => (gia_tri ? chu(__(gia_tri)) : "—");
+	const dich = (gia_tri, ngu_canh) => (gia_tri ? chu(__(gia_tri, null, ngu_canh)) : "—");
 	const bang = (cot, cac_dong) => `<div style="overflow: auto; max-height: 420px">
 		<table class="table table-bordered small">
 			<thead><tr>${cot.map((nhan) => `<th>${chu(nhan)}</th>`).join("")}</tr></thead>
@@ -591,7 +691,9 @@ function tbyt_html_lich_su_tra({ lich_su_tra, ket_qua }) {
 				.map((cb) => `<div class="text-danger">${chu(cb)}</div>`)
 				.join("")}`,
 			dich(d.trang_thai_vimda),
-			`${dich(d.quyet_dinh)}${d.nguoi_duyet ? `<div>${chu(d.nguoi_duyet)}</div>` : ""}`,
+			`${dich(d.quyet_dinh, "TBYT VIMDA Check")}${
+				d.nguoi_duyet ? `<div>${chu(d.nguoi_duyet)}</div>` : ""
+			}`,
 			`${tbyt_link(d.url, __("Open VIMDA"))} ${tbyt_link(d.tep, __("Saved VIMDA Page"))}`,
 		];
 	});

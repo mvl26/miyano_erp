@@ -46,12 +46,13 @@ from miyano_erp.tbyt.tests.test_vimda_tra_so import PhienGia, bang_thu_hoi, doc_
 from miyano_erp.tbyt.tests.tien_ich import (
 	CAI_DAT,
 	chi_so_cua_bai,
+	doc_tep_mau,
 	gia_giao_dich,
 	tat_kiem_soat,
 	thu_tu_khoa,
 	vao_ngay,
 )
-from miyano_erp.tbyt.vimda import phu_luc
+from miyano_erp.tbyt.vimda import doc_chu, phu_luc
 from miyano_erp.tbyt.vimda.doc_trang import ChiTiet, HoSo
 from miyano_erp.tbyt.vimda.ket_noi import DangTraVimda, LoiVimda
 from miyano_erp.tbyt.vimda.phu_luc import DongPhuLuc, PhuLuc
@@ -267,6 +268,7 @@ class TestTraLai(NenDoiChieu):
 		self.chu = {}
 		trich_that = phu_luc.trich_chu
 		self._va(phu_luc, "trich_chu", lambda nd, giu_cot=True: self.chu.get(nd) or trich_that(nd, giu_cot))
+		self._va(doc_chu, "doc_tep", doc_tep_mau(self.chu))
 
 	def _va(self, doi_tuong, ten, gia):
 		va = patch.object(doi_tuong, ten, gia)
@@ -284,7 +286,9 @@ class TestTraLai(NenDoiChieu):
 		with vao_ngay(ngay, "09:00:00"), patch.object(tac_vu_vimda, "PhienVimda", lambda: phien):
 			kq = tac_vu_vimda.tra_lan_luot({so: ban_ghi}, tac_vu_vimda._tra_so_moi, con_chay=lambda: True)
 			self.assertEqual(kq["da_tra"], [so])
-			self._duyet(self._ket_qua(ten)[-1].name)
+			kq = self._ket_qua(ten)[-1]
+			if not kq.quyet_dinh:  # khớp đủ thì tác vụ tra đã tự duyệt
+				self._duyet(kq.name)
 		self.assertEqual(item(ten, ["tbyt_trang_thai", "tbyt_ngay_tra"]), (TT_DU_DIEU_KIEN, getdate(ngay)))
 		return ten
 
@@ -334,6 +338,22 @@ class TestTraLai(NenDoiChieu):
 		ma = self._du_dieu_kien(so, tbyt_model="SP-8800", item_name="Bơm tiêm điện")
 		self.assertEqual(self._dem_bom()["chuyen"], [])
 		self.assertEqual(item(ma, "tbyt_ngay_tra"), getdate("2026-12-01"))
+
+	def test_so_hai_ho_so_chi_tam_ngung_hang_cua_ho_so_bi_thu_hoi(self):
+		"""Hồ sơ đã duyệt bị thu hồi, hồ sơ cùng số của công ty khác còn: chỉ mặt hàng của hồ sơ đó dừng."""
+		ma = self._bom()
+		con = self._du_dieu_kien(item(ma, "so_luu_hanh"))
+		cu = self._ket_qua(ma)[-1]
+		frappe.get_doc({**cu, "doctype": KET_QUA, "name": None, "mat_hang": con, "ma_ho_so": "khac"}).insert(
+			ignore_permissions=True
+		)
+		html = doc_mau("c_bom_tiem_dien/danh_sach.html").replace(cu.ma_ho_so, "khac")
+		gia = PhienGia("c_bom_tiem_dien", danh_sach=html.lstrip(), thu_hoi=bang_thu_hoi(cu.ma_ho_so))
+		self.assertIn((ma, "T09"), self._dem_bom(gia=gia)["chuyen"])
+		self.assertEqual((item(ma), item(con)), (TT_TAM_NGUNG, TT_DU_DIEU_KIEN))
+		self.assertNotEqual(
+			frappe.db.get_value(SO, item(ma, "so_luu_hanh"), "trang_thai"), AUTH_STATUS_REVOKED
+		)
 
 	def test_thu_hoi(self):  # TC-31
 		ma = self._bom()

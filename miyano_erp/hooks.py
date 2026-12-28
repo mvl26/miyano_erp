@@ -1104,6 +1104,7 @@ ignore_links_on_delete = [
 	"Fast EInvoice Log",
 	"TBYT Classification",
 	"TBYT VIMDA Check",
+	"TBYT VIMDA File",
 	"TBYT Manual Flag",
 	"TBYT Status Log",
 	"TBYT Alert Log",

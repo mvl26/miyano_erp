@@ -7,6 +7,7 @@ const TBYT_YC_DA_PHAN_HOI = "Đã phản hồi";
 
 frappe.ui.form.on("TBYT Supplier Request", {
 	refresh(frm) {
+		tbyt_yc_dich_dong_thoi_gian(frm);
 		if (frm.is_new() || !frm.perm[0]?.write) return;
 		const trang_thai = frm.doc.trang_thai;
 		if (trang_thai === TBYT_YC_NHAP) {
@@ -26,6 +27,15 @@ frappe.ui.form.on("TBYT Supplier Request", {
 		}
 	},
 });
+
+// Dòng hệ thống ghi lưu bằng tiếng Việt; máy chủ gửi kèm bản dịch theo ngôn ngữ người xem.
+function tbyt_yc_dich_dong_thoi_gian(frm) {
+	const ban_dich = frm.doc.__onload?.ghi_chu_dich || {};
+	const cac_dong = (frm.get_docinfo()?.info_logs || []).filter((d) => ban_dich[d.name]);
+	if (!cac_dong.length) return;
+	cac_dong.forEach((d) => (d.content = ban_dich[d.name]));
+	frm.timeline?.refresh();
+}
 
 function tbyt_yc_gui(frm) {
 	// Máy chủ gửi nội dung đã lưu, không phải nội dung đang sửa dở trên form.

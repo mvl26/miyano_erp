@@ -546,7 +546,10 @@ function hcd_bang_so_sanh(ct) {
 			d.vimda,
 			d.lech,
 			d.ghi_chu,
-			d.erp_la_hang && __("This is the manufacturer; no product owner is recorded.")
+			d.erp_la_hang &&
+				(ct.so.chu_so_huu
+					? __("This is the manufacturer recorded on the item.")
+					: __("This is the manufacturer; no product owner is recorded."))
 		)
 	);
 	cac_hang.push(

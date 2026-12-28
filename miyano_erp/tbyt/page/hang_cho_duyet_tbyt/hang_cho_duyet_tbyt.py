@@ -13,6 +13,7 @@ from frappe.query_builder import Order
 from frappe.query_builder.functions import Coalesce, NullIf
 from frappe.utils import cint, cstr, escape_html, getdate, today
 
+from miyano_erp.tbyt import cau_ly_do
 from miyano_erp.tbyt.cai_dat import VAI_TRO_DUYET, la_nguoi_duyet
 from miyano_erp.tbyt.constants import (
 	CHON_KHONG,
@@ -177,12 +178,14 @@ def lay_chi_tiet(item_code: str) -> dict:
 			order_by="creation desc",
 			limit=SO_TEP,
 		),
-		"lich_su": frappe.get_all(
-			LICH_SU,
-			{"mat_hang": item_code},
-			["thoi_diem", "tu", "den", "ma_chuyen", "ly_do", "nguoi", "tac_vu"],
-			order_by="creation desc",
-			limit=SO_DONG_LICH_SU,
+		"lich_su": _dich_ly_do(
+			frappe.get_all(
+				LICH_SU,
+				{"mat_hang": item_code},
+				["thoi_diem", "tu", "den", "ma_chuyen", "ly_do", "nguoi", "tac_vu"],
+				order_by="creation desc",
+				limit=SO_DONG_LICH_SU,
+			)
 		),
 		"lich_su_tra": _lich_su_tra(item_code),
 	}
@@ -449,6 +452,17 @@ def _them_bang_chung(item: dict, kq: dict, *, can_xem_lai: bool) -> None:
 			for d in kq.canh_bao
 			if d["truong"] != CB_GHI_CHU or not d["ghi_chu"] or d["ghi_chu"] not in da_hien
 		]
+		_dich_ly_do(kq.ly_do_duyet_lai)
+	# Dịch sau cùng: bước bỏ trùng ở trên so bằng câu gốc
+	for d in kq.canh_bao:
+		d["ghi_chu"] = cau_ly_do.dich(d["ghi_chu"])
+
+
+def _dich_ly_do(dong: list[dict]) -> list[dict]:
+	"""Lý do hệ thống viết hiện theo ngôn ngữ người xem; lý do người dùng gõ giữ nguyên."""
+	for d in dong:
+		d.ly_do = cau_ly_do.dich(d.ly_do)
+	return dong
 
 
 def _doc_duoc_so(so: str | None) -> bool:
@@ -651,7 +665,7 @@ def _dong_lech(truong: str, d: dict) -> dict:
 		"erp": _chu(d.get("erp")),
 		"erp_la_hang": bool(d.get("erp_la_hang")),
 		"vimda": _chu(d.get("vimda")),
-		"ghi_chu": _chu(d.get("ghi_chu")),
+		"ghi_chu": cau_ly_do.dich(_chu(d.get("ghi_chu"))),
 		"lech": True,
 	}
 

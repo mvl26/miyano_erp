@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Mọi chữ người dùng đọc trong module TBYT có bản dịch vi và ja. Chỉ đọc tệp, không đụng DB."""
+"""Mọi chữ người dùng đọc trong module TBYT có bản dịch vi, ja và en. Chỉ đọc tệp, không đụng DB."""
 
 import ast
 import csv
@@ -12,11 +12,21 @@ from pathlib import Path
 
 from babel.messages.pofile import read_po
 
+from miyano_erp.tbyt import cau_ly_do, constants
+from miyano_erp.tbyt.vimda import doc_trang, phu_luc
+
 APP = Path(__file__).resolve().parents[2]
 TBYT = APP / "tbyt"
 
 # Loại A, B, C, D và ký hiệu viết giống nhau ở mọi ngôn ngữ.
 KHONG_DICH = {"A", "B", "C", "D", "BB", "BB*", "NC", "TH", "KHONG_AP_DUNG", "IVD", "RUO", "VIMDA"}
+# Chuỗi gốc tiếng Việt mà không có dấu.
+GOC_VIET_KHONG_DAU = {"mua"}
+# Câu gốc đã là tiếng Anh, chỉ trích chữ tiếng Việt: tên cột của tệp mẫu, chữ Đ trong số lưu hành.
+GOC_ANH_CO_DAU = ("Excel file (.xlsx)", "Marketing Authorization Number {0}", "The number provided")
+# Lỗi tải tệp, lưu tệp mà `luu_ho_so` và trang duyệt ghi.
+LOI_TEP = ("Không lưu được", "Không tải được")
+CHO_TRONG = re.compile(r"\{\d*\}")
 CO_DAU = re.compile(r"[à-ỹđÀ-ỸĐ]")
 
 # `__("chuỗi")`, `__("chuỗi", …, "ngữ cảnh")`; chuỗi có thể xuống dòng ngay sau dấu ngoặc.
@@ -31,6 +41,11 @@ BIEN_DUOC_PHEP = {
 	"PL_KHONG_PHAI",
 	"VAI_TRO_DUYET",
 	"chi_bao",
+	"chu",
+	"gia_tri",
+	"khop[1]",
+	"mau",
+	"p",
 	"den",
 	"doc.meta.get_label(truong)",
 	"dong.quyet_dinh",
@@ -105,6 +120,20 @@ def _tep_js() -> list[Path]:
 
 
 def _moi_chuoi() -> Iterator[Chuoi]:
+	for chuoi in (*cau_ly_do.MAU_CAU, *cau_ly_do.TU_TRONG_CAU):
+		if chuoi not in cau_ly_do.MAU_KHONG_CHU:
+			yield chuoi, "", "cau_ly_do.py"
+	for chuoi in (
+		*LOI_TEP,
+		doc_trang.DA_THU_HOI,
+		phu_luc.VAN_BAN_DE_NGHI,
+		phu_luc.FILE_KET_QUA,
+		phu_luc.FILE_RIENG,
+		phu_luc.ANH_SCAN,
+	):
+		yield chuoi, "", "hang_cho_duyet_tbyt.js"
+	for chuoi in constants.CAC_QUYET_DINH:
+		yield chuoi, "TBYT VIMDA Check", "item.js"
 	for tep in _tep_python():
 		yield from _chuoi_python(tep)
 	for tep in _tep_js():
@@ -142,6 +171,27 @@ class TestBanDichKiemSoat(unittest.TestCase):
 
 	def test_du_tieng_nhat(self):
 		self.assertEqual(self._thieu("ja", lambda chuoi: False), {})
+
+	def test_du_tieng_anh(self):
+		"""Chuỗi gốc tiếng Việt (giá trị Select, tên trang, câu lý do) phải có bản tiếng Anh."""
+
+		def goc_tieng_anh(chuoi):
+			if chuoi.startswith(GOC_ANH_CO_DAU):
+				return True
+			return chuoi not in GOC_VIET_KHONG_DAU and not CO_DAU.search(chuoi)
+
+		self.assertEqual(self._thieu("en", goc_tieng_anh), {})
+
+	def test_giu_du_cho_trong(self):
+		"""Bản dịch thiếu `{0}` là mất dữ liệu; `{}` thay cho một `{0}` duy nhất thì được."""
+		for ngon_ngu in ("vi", "ja", "en"):
+			da_dich = _ban_dich(ngon_ngu)
+			for chuoi, ngu_canh, noi in _moi_chuoi():
+				ban = da_dich.get((chuoi, ngu_canh)) or da_dich.get((chuoi, "")) or chuoi
+				goc = CHO_TRONG.findall(chuoi)
+				if goc == ["{0}"]:
+					ban = ban.replace("{}", "{0}")
+				self.assertEqual(sorted(CHO_TRONG.findall(ban)), sorted(goc), (ngon_ngu, noi, chuoi))
 
 	def test_quet_duoc_moi_loi_goi_js(self):
 		"""Chuỗi nháy đơn hay template thì biểu thức quét bỏ sót: phải thấy ngay, không im lặng."""

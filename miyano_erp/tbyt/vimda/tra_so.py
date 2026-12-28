@@ -29,10 +29,13 @@ def phan_so(so: str) -> str:
 	return re.match(r"\d*", chuan_hoa_so(so)).group()
 
 
-def tra(phien, so: str, *, ten: str | None = None, doanh_nghiep: str | None = None) -> HoSo:
+def tra(phien, so: str, *, ten: str | None = None, doanh_nghiep: str | None = None, ma_da_duyet=()) -> HoSo:
 	"""Tra một số. Cổng lỗi hoặc trang hỏng thì ném LoiVimda, không bao giờ trả "không thấy".
 
 	`ten`, `doanh_nghiep` chỉ để tìm gợi ý khi không thấy số; gợi ý không phải kết quả.
+	Một số có thể có nhiều hồ sơ của các công ty khác nhau: các hồ sơ sau nằm ở `ho_so_khac`, người gọi
+	chọn hồ sơ của từng mặt hàng. `ma_da_duyet` là mã các hồ sơ đã duyệt cho số này: mã nào không còn ở
+	trang Kết quả thì tra thêm ở trang Thu hồi, vì hồ sơ cùng số còn lại che mất việc nó bị thu hồi.
 	"""
 	can_tim = so_de_so_sanh(so)  # cổng ghi số viết hoa
 	if not can_tim:
@@ -41,13 +44,24 @@ def tra(phien, so: str, *, ten: str | None = None, doanh_nghiep: str | None = No
 	if not dung_so:
 		return _khong_co_trong_ket_qua(phien, so, can_tim, ten, doanh_nghiep)
 
-	dong = max(dung_so, key=lambda d: d.lan_cap_nhat)
+	cac_ho_so = []
+	for dong in sorted(dung_so, key=lambda d: d.lan_cap_nhat, reverse=True):
+		if not any(dong.ma_ho_so in ho_so.cac_ma for ho_so in cac_ho_so):
+			cac_ho_so.append(_doc_ho_so(phien, dong))
+	da_thay = {ma for ho_so in cac_ho_so for ma in ho_so.cac_ma}
+	for ma in sorted(set(ma_da_duyet) - da_thay - {None, ""}):
+		if _thu_hoi_theo_ma(phien, ma):
+			cac_ho_so.append(HoSo(so=so, tim_thay=True, bi_thu_hoi=True, ma_ho_so=ma))
+	cac_ho_so[0].ho_so_khac = cac_ho_so[1:]
+	return cac_ho_so[0]
+
+
+def _doc_ho_so(phien, dong: DongHoSo) -> HoSo:
+	"""Một hồ sơ từ dòng của bản mới nhất."""
 	html = phien.lay_trang(dong.url_chi_tiet, kiem=doc_trang.doc_chi_tiet)
 	chi_tiet = doc_trang.doc_chi_tiet(html)
 	da_thu_hoi = _thu_hoi_theo_ma(phien, dong.ma_ho_so)
-	ban_truoc = [d for d in dung_so if d is not dong]
-	if dong.lan_cap_nhat:
-		ban_truoc = _lich_su(phien, dong) or ban_truoc
+	ban_truoc = _lich_su(phien, dong) if dong.lan_cap_nhat else []
 	return HoSo(
 		so=dong.so,
 		tim_thay=True,

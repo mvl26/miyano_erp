@@ -281,7 +281,7 @@ class TestNhapHang(FrappeTestCase):
 			(may, {"serial_no": self._serial(), "tbyt_model": "HS-600"}), chung_tu=[(CO, None)]
 		)
 		phieu.update({"tbyt_ket_qua_kiem": KQ_THIEU, "tbyt_ly_do_kiem": "NCC gửi sau"}).save()
-		self._khong_duyet(phieu, KQ_LECH, "HS-600")
+		self._khong_duyet(phieu, frappe._(KQ_LECH, context="Purchase Receipt"), "HS-600")
 		phieu.tbyt_ket_qua_kiem = KQ_LECH
 		phieu.save()
 		phieu.submit()

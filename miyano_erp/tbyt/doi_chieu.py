@@ -169,12 +169,19 @@ def xu_ly_tra_lai(
 	return None
 
 
-def ghi_so_mat_hieu_luc(so: str, *, bi_thu_hoi: bool, tac_vu: str) -> None:
+def ghi_so_mat_hieu_luc(
+	so: str, *, bi_thu_hoi: bool, tac_vu: str, chi_mat_hang: list[str] | None = None
+) -> None:
 	"""Cổng cho thấy bản ghi số `so` không còn dùng được: ghi vào bản ghi, tạm ngưng mọi mặt hàng dùng nó.
 
+	`chi_mat_hang`: số còn hồ sơ khác đang hiệu lực, nên giữ bản ghi số, chỉ tạm ngưng các mặt hàng này.
 	Phải khoá số (`khoa_so_cua`) trước khi gọi.
 	"""
-	_ghi_so_mat_hieu_luc(so, AUTH_STATUS_REVOKED if bi_thu_hoi else AUTH_STATUS_EXPIRED, tac_vu)
+	trang_thai = AUTH_STATUS_REVOKED if bi_thu_hoi else AUTH_STATUS_EXPIRED
+	if chi_mat_hang is None:
+		_ghi_so_mat_hieu_luc(so, trang_thai, tac_vu)
+	else:
+		tam_ngung_theo_so(so, trang_thai, tac_vu, chi_mat_hang)
 
 
 def con_hieu_luc_tren_vimda(trang_thai: str | None) -> bool:

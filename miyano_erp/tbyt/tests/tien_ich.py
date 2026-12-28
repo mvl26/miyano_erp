@@ -16,6 +16,8 @@ from unittest.mock import patch
 import frappe
 from frappe.utils import get_datetime, today
 
+from miyano_erp.tbyt.vimda.doc_chu import ChuTep
+
 CAI_DAT = "TBYT Settings"
 TRUONG_DON = ("ngay_chay", "da_kich_hoat", "nguoi_nhan_mac_dinh", "bat_email", "bat_tra_vimda")
 
@@ -25,6 +27,11 @@ def vao_ngay(ngay, gio="00:05:00"):
 	"""Đặt "bây giờ" của Frappe (`today`, `now`, `getdate()`) vào `ngay`. Bench dev không có freezegun."""
 	with patch("frappe.utils.data.now_datetime", return_value=get_datetime(f"{ngay} {gio}")):
 		yield
+
+
+def doc_tep_mau(chu: dict[bytes, list[str]]):
+	"""Thay `doc_chu.doc_tep`: chữ của tệp mẫu (khoá là nội dung tệp), tệp khác coi như đã đọc mà không có gì."""
+	return lambda noi_dung, so_giay=0: ChuTep("\f".join(chu.get(noi_dung) or ["tep mau"]), True)
 
 
 def tao_nguoi(email, *roles) -> str:

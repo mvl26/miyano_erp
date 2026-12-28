@@ -37,12 +37,13 @@ from miyano_erp.tbyt.tests.tien_ich import (
 	CAI_DAT,
 	chi_so_cua_bai,
 	dat_nguoi_duyet,
+	doc_tep_mau,
 	gia_giao_dich,
 	tao_nguoi,
 	tat_kiem_soat,
 	vao_ngay,
 )
-from miyano_erp.tbyt.vimda import phu_luc
+from miyano_erp.tbyt.vimda import doc_chu, phu_luc
 from miyano_erp.tbyt.vimda.ket_noi import DangTraVimda, LoiVimda
 
 CHINH = "tbyt-tsk-chinh@example.com"
@@ -421,6 +422,7 @@ class TestThuGop(NenThuSuKien):
 		self.chu = {}  # `noi_dung_tep` ghi chữ của từng tệp mẫu vào đây
 		trich_that = phu_luc.trich_chu
 		self._va(phu_luc, "trich_chu", lambda nd, giu_cot=True: self.chu.get(nd) or trich_that(nd, giu_cot))
+		self._va(doc_chu, "doc_tep", doc_tep_mau(self.chu))
 
 	def _dem(self, ngay="2026-12-01", gio="22:00:00", **theo_so):
 		return t21.TestTraLai._dem(self, ngay, gio, PhienLoi(self, **theo_so))

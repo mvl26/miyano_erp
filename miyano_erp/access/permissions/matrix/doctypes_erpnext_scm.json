@@ -1116,6 +1116,13 @@
 				"SM": "R"
 			}
 		},
+		"TBYT VIMDA File": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R"
+			}
+		},
 		"TBYT Manual Flag": {
 			"state": "matrix",
 			"perms": {

@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Tác vụ nền tra VIMDA: mặt hàng mới mỗi giờ (FR-05 đến FR-07), tra lại mỗi đêm (FR-11).
+"""Tác vụ nền tra VIMDA: mặt hàng mới ngay khi lưu và mỗi giờ (FR-05 đến FR-07), tra lại mỗi đêm (FR-11).
 
 Mỗi số tra một lần, rồi ghi kết quả riêng cho từng mặt hàng dùng số đó. Mạng xong mới mở giao dịch
 ghi, mỗi số một giao dịch: số nào lỗi thì mất phần của số đó. Gặp xung đột với phiên khác thì chỉ làm
@@ -20,23 +20,40 @@ import redis
 from frappe.utils import add_days, add_to_date, cint, get_datetime, getdate, now, today
 from rq.timeouts import JobTimeoutException
 
-from miyano_erp.tbyt import ho_so_ncc, thu_su_kien
+from miyano_erp.tbyt import cau_ly_do, ho_so_ncc, tep_ho_so, thu_su_kien
 from miyano_erp.tbyt.cai_dat import CAI_DAT
-from miyano_erp.tbyt.constants import KL_HET_HIEU_LUC, KL_KHONG_THAY, QD_DONG_Y, TT_CHO_TRA, TT_DU_DIEU_KIEN
+from miyano_erp.tbyt.constants import (
+	KL_HET_HIEU_LUC,
+	KL_KHONG_KHOP,
+	KL_KHONG_THAY,
+	QD_DONG_Y,
+	TT_CHO_NCC,
+	TT_CHO_TRA,
+	TT_DU_DIEU_KIEN,
+)
 from miyano_erp.tbyt.doi_chieu import (
 	SO_LUU_HANH,
 	TAC_VU_TRA,
 	TAC_VU_TRA_LAI,
-	con_hieu_luc_tren_vimda,
 	ghi_ket_qua_tra,
 	ghi_so_mat_hieu_luc,
 	khac_lan_truoc,
 	xu_ly_tra_lai,
 )
+from miyano_erp.tbyt.duyet import quyet_tu_dong, vi_sao_chua_tu_duyet
 from miyano_erp.tbyt.luu_ho_so import ban_truoc_da_luu, luu_ban_truoc, luu_tep, luu_trang, truong_ket_qua
 from miyano_erp.tbyt.ngay_lam_viec import la_ngay_lam_viec
 from miyano_erp.tbyt.phien import PhienKhacVuaDoi
-from miyano_erp.tbyt.so_khop import CB_GHI_CHU, con_dong_da_duyet, so_khop
+from miyano_erp.tbyt.so_khop import (
+	CB_GHI_CHU,
+	CB_HAN_TREN_GIAY,
+	CB_NGHI_THU_HOI,
+	chon_ho_so,
+	con_dong_da_duyet,
+	ghi_nhieu_ho_so,
+	mat_hieu_luc,
+	so_khop,
+)
 from miyano_erp.tbyt.so_luu_hanh import la_giay_phep_cu, so_de_so_sanh
 from miyano_erp.tbyt.trang_thai import lam_rieng
 from miyano_erp.tbyt.vimda import doc_trang, tra_so
@@ -58,7 +75,9 @@ SO_LAN_GHI = 3
 SO_LOI_LIEN_TIEP = 3
 # Khoá redis ghi ngày gần nhất một số bị lỗi. Mất cache chỉ là hỏi cổng thêm một lần.
 KHOA_LOI = "tbyt_vimda_loi"
+KHOA_LOI_NGAY = f"{KHOA_LOI}_ngay"  # lỗi của lần tra ngay khi lưu: chỉ để báo trên form, lượt giờ vẫn tra
 KHOA_LOI_DEM = f"{KHOA_LOI}_dem"  # riêng: lỗi ban đêm không làm lượt hàng giờ bỏ số đó, và ngược lại
+THOI_GIAN_TRA_NGAY = 30 * 60  # giây, cho một số
 NHO_LOI = 36 * 60 * 60  # giây: quá hết ngày
 # Tệp có thể chứa phụ lục: thiếu thì chưa kết luận được. Các tệp khác chỉ là hồ sơ kèm theo.
 NHAN_SO_KHOP = (THEO_PHU_LUC, NHAN_KET_QUA)
@@ -70,6 +89,14 @@ class KetQuaSo(NamedTuple):
 	ho_so: HoSo
 	phu_luc: PhuLuc
 	tep: dict[str, bytes]
+	khac: tuple["KetQuaSo", ...] = ()  # các hồ sơ khác mang cùng số
+	da_doc: tuple[tep_ho_so.TepDaDoc, ...] = ()  # mọi tệp, kể cả của các bản trước, kèm chữ đọc được
+
+
+class HoSoCuaMatHang(NamedTuple):
+	kq: KetQuaSo
+	chac: bool
+	khac: list[HoSo]
 
 
 # --- Mặt hàng mới ---
@@ -94,6 +121,116 @@ def chay_hang_moi() -> dict:
 	"""
 	cac_so = _cac_so_cho_tra() if _duoc_chay() else {}
 	return tra_lan_luot(cac_so, _tra_so_moi_nho_loi, con_chay=_duoc_chay)
+
+
+def xep_tra_ngay(ban_ghi_so: str | None) -> None:
+	"""Xếp việc tra một bản ghi số, chạy sau khi giao dịch hiện tại commit. Không xét khung giờ."""
+	if not ban_ghi_so or frappe.flags.in_install or frappe.flags.in_migrate or not bat_tra_vimda():
+		return
+	# Không `deduplicate`: việc đang chạy đã đọc dữ liệu trước lần lưu này nên phải có việc nữa. Việc thừa
+	# thấy không còn mặt hàng nào chờ thì thôi, không hỏi cổng.
+	frappe.enqueue(
+		"miyano_erp.tbyt.tac_vu_vimda.tra_ngay",
+		queue="long",
+		timeout=THOI_GIAN_TRA_NGAY,
+		enqueue_after_commit=True,
+		ban_ghi_so=ban_ghi_so,
+	)
+
+
+def tra_ngay(ban_ghi_so: str) -> dict:
+	"""Tra số của mặt hàng vừa lưu rồi quyết trạng thái. Trả như `tra_lan_luot`.
+
+	Có commit: chỉ gọi từ tác vụ nền hoặc console. Lỗi thì lượt mỗi giờ tra lại.
+	"""
+	frappe.set_user("Administrator")  # như tác vụ định kỳ: người lưu mặt hàng có thể không có quyền trên số
+	so = frappe.db.get_value(SO_LUU_HANH, ban_ghi_so, "so_luu_hanh")
+	if not so_de_so_sanh(so):
+		return _ket_qua_trong()
+	cac_ma = _mat_hang_cho_quyet(ban_ghi_so)
+	_quyet_ket_luan_dang_cho(ban_ghi_so)
+	_quen_loi(so, KHOA_LOI_NGAY)
+	cac_so = {so: ban_ghi_so} if _mat_hang_cho_tra(ban_ghi_so) else {}
+	ket_qua = tra_lan_luot(cac_so, _tra_so_moi, con_chay=bat_tra_vimda)
+	if ket_qua["so_loi"] or ket_qua["mat_hang_loi"]:
+		_nho_loi(so, KHOA_LOI_NGAY)
+	for ma in cac_ma:
+		frappe.publish_realtime("tbyt_da_tra", {"mat_hang": ma}, doctype="Item", docname=ma)
+	return ket_qua
+
+
+def _mat_hang_cho_quyet(ban_ghi_so: str) -> list[str]:
+	return frappe.get_all(
+		"Item", {"so_luu_hanh": ban_ghi_so, "tbyt_trang_thai": TT_CHO_TRA, "disabled": 0}, pluck="name"
+	)
+
+
+def _quyet_ket_luan_dang_cho(ban_ghi_so: str) -> None:
+	"""Kết luận đang chờ có thể vừa đủ điều kiện tự duyệt, ví dụ người dùng vừa điền nhóm thiết bị."""
+	for ket_qua in frappe.get_all(
+		"TBYT VIMDA Check",
+		{
+			"so_luu_hanh": ban_ghi_so,
+			"mat_hang": ["in", _mat_hang_cho_quyet(ban_ghi_so)],
+			"quyet_dinh": ["is", "not set"],
+		},
+		pluck="name",
+	):
+		ghi_co_lam_lai(lam_rieng, f"TBYT: không quyết được kết luận {ket_qua}", quyet_tu_dong, ket_qua)
+
+
+@frappe.whitelist()
+def tinh_trang_tra(item_code: str) -> dict | None:
+	"""Mặt hàng Chờ tra đang ở bước nào, hoặc số đang gắn sai ở đâu, để form hiện.
+
+	Trả `{"buoc", "ly_do", "lech"}`; `buoc` là `sai_so` khi mặt hàng Chờ NCC vì VIMDA không nhận số đang
+	gắn, lúc đó có thêm `ket_luan`. Không có gì để báo thì None.
+	"""
+	frappe.has_permission("Item", "read", item_code, throw=True)
+	item = frappe.db.get_value("Item", item_code, ["tbyt_trang_thai", "so_luu_hanh"], as_dict=True)
+	if item and item.tbyt_trang_thai == TT_CHO_NCC:
+		return _so_gan_sai(item_code, item.so_luu_hanh)
+	if not item or item.tbyt_trang_thai != TT_CHO_TRA:
+		return None
+	dang_cho = frappe.db.get_value(
+		"TBYT VIMDA Check",
+		{"mat_hang": item_code, "so_luu_hanh": item.so_luu_hanh, "quyet_dinh": ["is", "not set"]},
+	)
+	if dang_cho:
+		lech = frappe.db.get_value("TBYT VIMDA Check", dang_cho, "truong_lech")
+		return {"buoc": "cho_duyet", "ly_do": vi_sao_chua_tu_duyet(dang_cho), "lech": _cac_truong_lech(lech)}
+	if not bat_tra_vimda():
+		return {"buoc": "tat", "ly_do": None}
+	so = frappe.db.get_value(SO_LUU_HANH, item.so_luu_hanh, "so_luu_hanh")
+	loi = _da_loi_hom_nay(so) or _da_loi_hom_nay(so, KHOA_LOI_NGAY)
+	return {"buoc": "loi" if loi else "dang_tra", "ly_do": None}
+
+
+def _so_gan_sai(item_code: str, ban_ghi_so: str | None) -> dict | None:
+	"""Lần tra gần nhất của đúng số đang gắn cho thấy số không dùng được cho mặt hàng này."""
+	if not ban_ghi_so:
+		return None
+	kq = frappe.db.get_value(
+		"TBYT VIMDA Check",
+		{"mat_hang": item_code, "so_luu_hanh": ban_ghi_so},
+		["ket_luan", "truong_lech"],
+		order_by="creation desc",
+		as_dict=True,
+	)
+	if not kq or kq.ket_luan not in (KL_KHONG_KHOP, KL_KHONG_THAY, KL_HET_HIEU_LUC):
+		return None
+	return {
+		"buoc": "sai_so",
+		"ly_do": None,
+		"ket_luan": kq.ket_luan,
+		"lech": _cac_truong_lech(kq.truong_lech),
+	}
+
+
+def _cac_truong_lech(truong_lech: str | None) -> list[dict]:
+	"""Các trường lệch thật, bỏ các dòng ghi chú chỉ dành cho người duyệt."""
+	bo = (CB_GHI_CHU, CB_HAN_TREN_GIAY, CB_NGHI_THU_HOI)
+	return [d for d in json.loads(truong_lech or "[]") if d.get("truong") not in bo]
 
 
 def bat_tra_vimda() -> bool:
@@ -165,9 +302,14 @@ def _nho_loi(so: str, khoa: str = KHOA_LOI) -> None:
 		frappe.cache.set(_khoa_loi(so, khoa), today(), ex=NHO_LOI)
 
 
-def _da_loi_hom_nay(so: str) -> bool:
+def _quen_loi(so: str, khoa: str) -> None:
 	with suppress(redis.exceptions.RedisError):
-		return (frappe.cache.get(_khoa_loi(so)) or b"").decode() == today()
+		frappe.cache.delete(_khoa_loi(so, khoa))
+
+
+def _da_loi_hom_nay(so: str, khoa: str = KHOA_LOI) -> bool:
+	with suppress(redis.exceptions.RedisError):
+		return (frappe.cache.get(_khoa_loi(so, khoa)) or b"").decode() == today()
 	return False
 
 
@@ -205,7 +347,8 @@ def _ghi_so_moi(so: str, ban_ghi_so: str, kq: KetQuaSo, truoc: dict[str, dict]) 
 	cung_so = frappe.get_all("Item", {"so_luu_hanh": ban_ghi_so}, pluck="name", order_by="name")
 	if not cung_so:
 		return []
-	mat_hieu_luc = _mat_hieu_luc(kq.ho_so)
+	so_het = _moi_ho_so_het(kq)
+	cua = _ho_so_cua_mat_hang(ban_ghi_so, cung_so, kq)
 
 	def can_ghi() -> list[str]:
 		return [
@@ -218,35 +361,37 @@ def _ghi_so_moi(so: str, ban_ghi_so: str, kq: KetQuaSo, truoc: dict[str, dict]) 
 				as_list=True,
 			)
 			if (ma in truoc and _anh_chup(ma) == truoc[ma])
-			or (mat_hieu_luc and trang_thai == TT_DU_DIEU_KIEN)
+			or (trang_thai == TT_DU_DIEU_KIEN and mat_hieu_luc(cua[ma].kq.ho_so))
 		]
 
-	if not can_ghi() and not mat_hieu_luc:
+	if not can_ghi() and not so_het:
 		return []
-	tep_trang = _luu_bang_chung(ban_ghi_so, kq)
+	tep_trang = _luu_bang_chung_cua(ban_ghi_so, [cua[ma].kq for ma in can_ghi()] or [kq])
 	# Phiên khác đổi mặt hàng sau lần đọc trên thì MariaDB báo xung đột ở đây, và phần ghi làm lại.
 	frappe.db.get_values("Item", {"name": ["in", cung_so]}, "name", order_by="name", for_update=True)
+	ghi = can_ghi()
 	hong = [
 		ma
-		for ma in can_ghi()
+		for ma in ghi
 		if not lam_rieng(
 			f"TBYT: không ghi được kết quả tra VIMDA của {ma}"[:140],
 			_cho_khoa_qua_gio_thi_lam_lai,
 			_ghi_mot_mat_hang,
 			ma,
 			ban_ghi_so,
-			kq,
-			tep_trang,
+			cua[ma],
+			tep_trang.get(cua[ma].kq.ho_so.ma_ho_so),
 		)
 	]
-	if mat_hieu_luc:
-		ghi_so_mat_hieu_luc(ban_ghi_so, bi_thu_hoi=kq.ho_so.bi_thu_hoi, tac_vu=TAC_VU_TRA)
+	_ghi_mat_hieu_luc(ban_ghi_so, kq, {ma: cua[ma] for ma in ghi if ma not in truoc}, TAC_VU_TRA)
 	return hong
 
 
-def _ghi_mot_mat_hang(item_code: str, ban_ghi_so: str, kq: KetQuaSo, tep_trang: str | None) -> None:
-	ket_luan = so_khop(mat_hang_so_khop(item_code), kq.ho_so, kq.phu_luc)
-	ghi_ket_qua_tra(
+def _ghi_mot_mat_hang(item_code: str, ban_ghi_so: str, cua: HoSoCuaMatHang, tep_trang: str | None) -> None:
+	kq = cua.kq
+	ket_luan = so_khop(mat_hang_so_khop(item_code), kq.ho_so, kq.phu_luc, kq.da_doc)
+	ket_luan = ghi_nhieu_ho_so(ket_luan, kq.ho_so, cua.khac, cua.chac)
+	ket_qua = ghi_ket_qua_tra(
 		item_code,
 		ket_luan.ket_luan,
 		so_luu_hanh=ban_ghi_so,
@@ -254,6 +399,7 @@ def _ghi_mot_mat_hang(item_code: str, ban_ghi_so: str, kq: KetQuaSo, tep_trang: 
 		truong_lech=json.dumps(ket_luan.truong_lech, ensure_ascii=False, indent=1),
 		tep=tep_trang,
 	)
+	quyet_tu_dong(ket_qua)
 
 
 def _anh_chup(item_code: str) -> dict:
@@ -265,8 +411,65 @@ def _anh_chup(item_code: str) -> dict:
 	return {**item, "so": so_de_so_sanh(so), **mat_hang_so_khop(item_code)}
 
 
-def _mat_hieu_luc(ho_so: HoSo) -> bool:
-	return ho_so.tim_thay and (ho_so.bi_thu_hoi or not con_hieu_luc_tren_vimda(ho_so.trang_thai))
+# --- Một số có nhiều hồ sơ ---
+
+
+def _ho_so_cua_mat_hang(ban_ghi_so: str, cac_ma: list[str], kq: KetQuaSo) -> dict[str, HoSoCuaMatHang]:
+	"""Hồ sơ của từng mặt hàng. Mặt hàng Đủ điều kiện giữ hồ sơ đã duyệt; còn lại lấy hồ sơ khớp nhất."""
+	cac_kq = [kq, *kq.khac]
+	if not kq.khac:
+		return dict.fromkeys(cac_ma, HoSoCuaMatHang(kq, True, []))
+	da_duyet = _ma_ho_so_da_duyet(ban_ghi_so)
+	cua = {}
+	for ma in cac_ma:
+		vi_tri, chac = chon_ho_so(
+			mat_hang_so_khop(ma), [(k.ho_so, k.phu_luc) for k in cac_kq], da_duyet.get(ma)
+		)
+		khac = [k.ho_so for i, k in enumerate(cac_kq) if i != vi_tri]
+		cua[ma] = HoSoCuaMatHang(cac_kq[vi_tri], chac, khac)
+	return cua
+
+
+def _ma_ho_so_da_duyet(ban_ghi_so: str) -> dict[str, str]:
+	"""{mặt hàng Đủ điều kiện: mã hồ sơ của lần duyệt gần nhất với số này}."""
+	dang_ban = _mat_hang_dang_ban(ban_ghi_so)
+	return dict(
+		frappe.get_all(
+			"TBYT VIMDA Check",
+			{"so_luu_hanh": ban_ghi_so, "mat_hang": ["in", dang_ban], "quyet_dinh": QD_DONG_Y},
+			["mat_hang", "ma_ho_so"],
+			order_by="creation",
+			as_list=True,
+		)
+	)
+
+
+def _moi_ho_so_het(kq: KetQuaSo) -> bool:
+	return all(mat_hieu_luc(k.ho_so) for k in (kq, *kq.khac))
+
+
+def _ghi_mat_hieu_luc(
+	ban_ghi_so: str, kq: KetQuaSo, dang_ban: dict[str, HoSoCuaMatHang], tac_vu: str
+) -> None:
+	"""Mọi hồ sơ đều hết thì số hết; còn hồ sơ hiệu lực thì chỉ tạm ngưng mặt hàng của hồ sơ đã hết."""
+	if _moi_ho_so_het(kq):
+		bi_thu_hoi = any(k.ho_so.bi_thu_hoi for k in (kq, *kq.khac))
+		ghi_so_mat_hieu_luc(ban_ghi_so, bi_thu_hoi=bi_thu_hoi, tac_vu=tac_vu)
+		return
+	for bi_thu_hoi in (True, False):
+		cac_ma = [
+			ma
+			for ma, cua in dang_ban.items()
+			if mat_hieu_luc(cua.kq.ho_so) and cua.kq.ho_so.bi_thu_hoi == bi_thu_hoi
+		]
+		if cac_ma:
+			ghi_so_mat_hieu_luc(ban_ghi_so, bi_thu_hoi=bi_thu_hoi, tac_vu=tac_vu, chi_mat_hang=cac_ma)
+
+
+def _luu_bang_chung_cua(ban_ghi_so: str, cac_kq: list[KetQuaSo]) -> dict[str, str | None]:
+	"""Chỉ lưu các hồ sơ có mặt hàng dùng: chứng từ của công ty khác không được gắn vào số."""
+	theo_ma = {k.ho_so.ma_ho_so: k for k in cac_kq}
+	return {ma: _luu_bang_chung(ban_ghi_so, k) for ma, k in theo_ma.items()}
 
 
 # --- Tra lại 30 ngày một lần ---
@@ -423,9 +626,10 @@ def _tra_lai_so(phien: PhienVimda, so: str, ban_ghi_so: str) -> tuple[list[tuple
 		return [], []
 	ten = frappe.db.get_value("Item", dang_ban[0], "item_name")
 	doanh_nghiep = frappe.db.get_value(SO_LUU_HANH, ban_ghi_so, "chu_so_huu_so")
+	ma_da_duyet = set(_ma_ho_so_da_duyet(ban_ghi_so).values())
 	frappe.db.commit()  # không giữ giao dịch đọc trong lúc chờ mạng
 
-	kq = tra_mot_so(phien, so, ten=ten, doanh_nghiep=doanh_nghiep)
+	kq = tra_mot_so(phien, so, ten=ten, doanh_nghiep=doanh_nghiep, ma_da_duyet=ma_da_duyet)
 	return ghi_co_lam_lai(_ghi_tra_lai, so, ban_ghi_so, kq)
 
 
@@ -457,12 +661,15 @@ def _ghi_tra_lai(so: str, ban_ghi_so: str, kq: KetQuaSo) -> tuple[list[tuple[str
 
 	ho_so = kq.ho_so
 	# FR-12 điểm 4: giấy phép nhập khẩu cũ mà VIMDA không có thì không còn dùng được
-	mat_hieu_luc = _mat_hieu_luc(ho_so) or (not ho_so.tim_thay and la_giay_phep_cu(so))
+	giay_phep_het = not ho_so.tim_thay and la_giay_phep_cu(so)
+	so_het = giay_phep_het or _moi_ho_so_het(kq)
 	lan_dau_khong_thay = _dem_khong_thay(ban_ghi_so, ho_so.tim_thay, hien_tai.vimda_khong_thay_tu)
-	if lan_dau_khong_thay and not mat_hieu_luc and not ho_so.nghi_thu_hoi:
+	if lan_dau_khong_thay and not so_het and not ho_so.nghi_thu_hoi:
 		return [], []  # chưa ghi ngày tra: đêm sau hỏi lại
 
-	tep_trang = _luu_bang_chung(ban_ghi_so, kq)
+	cua = _ho_so_cua_mat_hang(ban_ghi_so, dang_ban, kq)
+	tep_trang = _luu_bang_chung_cua(ban_ghi_so, [cua[ma].kq for ma in dang_ban])
+	da_het = [ma for ma in dang_ban if so_het or mat_hieu_luc(cua[ma].kq.ho_so)]
 	frappe.db.get_values("Item", {"name": ["in", dang_ban]}, "name", order_by="name", for_update=True)
 	chuyen, hong = [], []
 	for ma in dang_ban:
@@ -471,16 +678,19 @@ def _ghi_tra_lai(so: str, ban_ghi_so: str, kq: KetQuaSo) -> tuple[list[tuple[str
 			f"TBYT: không ghi được kết quả tra lại VIMDA của {ma}"[:140],
 			_cho_khoa_qua_gio_thi_lam_lai,
 			lambda ma=ma, ra=ma_chuyen: ra.append(
-				_tra_lai_mot_mat_hang(ma, ban_ghi_so, kq, tep_trang, mat_hieu_luc)
+				_tra_lai_mot_mat_hang(
+					ma, ban_ghi_so, cua[ma], tep_trang.get(cua[ma].kq.ho_so.ma_ho_so), ma in da_het
+				)
 			),
 		):
 			hong.append(ma)
 		elif ma_chuyen[0]:
 			chuyen.append((ma, ma_chuyen[0]))
-	if mat_hieu_luc:
-		ghi_so_mat_hieu_luc(ban_ghi_so, bi_thu_hoi=ho_so.bi_thu_hoi, tac_vu=TAC_VU_TRA_LAI)
-		chuyen = [(ma, "T09") for ma in dang_ban]
-	return chuyen, hong
+	if giay_phep_het:
+		ghi_so_mat_hieu_luc(ban_ghi_so, bi_thu_hoi=False, tac_vu=TAC_VU_TRA_LAI)
+	else:
+		_ghi_mat_hieu_luc(ban_ghi_so, kq, cua, TAC_VU_TRA_LAI)
+	return chuyen + [(ma, "T09") for ma in da_het], hong
 
 
 def _dem_khong_thay(ban_ghi_so: str, tim_thay: bool, tu) -> bool:
@@ -502,30 +712,29 @@ def _dem_khong_thay(ban_ghi_so: str, tim_thay: bool, tu) -> bool:
 
 
 def _tra_lai_mot_mat_hang(
-	item_code: str, ban_ghi_so: str, kq: KetQuaSo, tep_trang: str | None, mat_hieu_luc: bool
+	item_code: str, ban_ghi_so: str, cua: HoSoCuaMatHang, tep_trang: str | None, da_het: bool
 ) -> str | None:
 	"""Ghi kết quả rồi chuyển mặt hàng nếu cần, trả mã chuyển. Số mất hiệu lực thì người gọi lo T09."""
+	kq = cua.kq
 	ho_so = kq.ho_so
 	mat_hang = mat_hang_so_khop(item_code)
-	ket_luan = so_khop(mat_hang, ho_so, kq.phu_luc)
+	ket_luan = ghi_nhieu_ho_so(so_khop(mat_hang, ho_so, kq.phu_luc, kq.da_doc), ho_so, cua.khac, cua.chac)
 	truong = truong_ket_qua(ho_so, kq.phu_luc if ho_so.chi_tiet else None, ket_luan.dong, kq.tep)
 	con_dong, ly_do = True, []
 	if not ho_so.tim_thay:
-		ly_do.append(
-			"không tìm thấy trên VIMDA"
-			if ho_so.nghi_thu_hoi
-			else "không tìm thấy trên VIMDA hai lần liên tiếp"
-		)
-	elif not mat_hieu_luc:
+		ly_do.append(cau_ly_do.KHONG_THAY if ho_so.nghi_thu_hoi else cau_ly_do.KHONG_THAY_HAI_LAN)
+	elif not da_het:
 		con_dong = con_dong_da_duyet(_dong_da_duyet(item_code, ban_ghi_so), mat_hang, ho_so, kq.phu_luc)
 		if not con_dong:
-			ly_do.append("dòng phụ lục đã duyệt không còn trên VIMDA")
+			ly_do.append(cau_ly_do.MAT_DONG)
 		cu = _lan_thay_truoc(item_code, ban_ghi_so)
 		khac = khac_lan_truoc(cu, json.loads(truong["du_lieu"])) if cu else []
 		if khac:
-			ly_do.append(f"khác lần tra trước: {', '.join(khac)}")
+			ly_do.append(cau_ly_do.KHAC_LAN_TRUOC.format(", ".join(khac)))
+	if not cua.chac:
+		ly_do.append(cau_ly_do.CHUA_RO_HO_SO)
 	if ho_so.nghi_thu_hoi:
-		ly_do.append("trang Thu hồi có dòng khớp một phần với số này")
+		ly_do.append(cau_ly_do.DONG_THU_HOI)
 	# Người duyệt đọc lý do ngay trong bảng đối chiếu
 	ghi_chu = [{"truong": CB_GHI_CHU, "erp": "", "vimda": "", "ghi_chu": ld} for ld in ly_do]
 	ket_qua = ghi_ket_qua_tra(
@@ -536,7 +745,7 @@ def _tra_lai_mot_mat_hang(
 		truong_lech=json.dumps(ghi_chu + ket_luan.truong_lech, ensure_ascii=False, indent=1),
 		tep=tep_trang,
 	)
-	if mat_hieu_luc:
+	if da_het:
 		return None
 	return xu_ly_tra_lai(
 		item_code,
@@ -620,14 +829,25 @@ def _ghi_loi(tieu_de: str) -> None:
 
 
 def tra_mot_so(
-	phien: PhienVimda, so: str, *, ten: str | None = None, doanh_nghiep: str | None = None
+	phien: PhienVimda,
+	so: str,
+	*,
+	ten: str | None = None,
+	doanh_nghiep: str | None = None,
+	ma_da_duyet=(),
 ) -> KetQuaSo:
-	"""Tra một số, tải mọi tệp của hồ sơ và trang của các bản trước chưa lưu. Không ghi mặt hàng hay hồ sơ.
+	"""Tra một số, tải và đọc mọi tệp của hồ sơ, kể cả tệp và trang của các bản trước chưa lưu. Không ghi mặt hàng hay hồ sơ.
 
-	`ten`, `doanh_nghiep` chỉ để tìm gợi ý khi không thấy số. Không lấy được tệp để so khớp thì ném
-	LoiVimda như mọi lỗi của cổng; tệp kèm theo lỗi thì có Error Log và thiếu trong `tep`.
+	`ten`, `doanh_nghiep`, `ma_da_duyet`: xem `tra_so.tra`. Số có nhiều hồ sơ thì tải đủ từng hồ sơ.
+	Không lấy được tệp để so khớp thì ném LoiVimda như mọi lỗi của cổng; tệp kèm theo lỗi thì có Error Log
+	và thiếu trong `tep`.
 	"""
-	ho_so = tra_so.tra(phien, so, ten=ten, doanh_nghiep=doanh_nghiep)
+	ho_so = tra_so.tra(phien, so, ten=ten, doanh_nghiep=doanh_nghiep, ma_da_duyet=ma_da_duyet)
+	khac = tuple(_tai_ho_so(phien, so, h) for h in ho_so.ho_so_khac)
+	return _tai_ho_so(phien, so, ho_so)._replace(khac=khac)
+
+
+def _tai_ho_so(phien: PhienVimda, so: str, ho_so: HoSo) -> KetQuaSo:
 	if not ho_so.chi_tiet:
 		return KetQuaSo(ho_so, PhuLuc(), {})
 	tep = {}
@@ -640,7 +860,8 @@ def tra_mot_so(
 				raise
 			_ghi_loi(f"TBYT: không tải được tệp VIMDA của {so}: {t.nhan}")
 	_tai_ban_truoc(phien, so, ho_so)
-	return KetQuaSo(ho_so, doc_phu_luc(ho_so.chi_tiet, tep), tep)
+	da_doc = tuple(tep_ho_so.doc_moi_tep(phien, so, ho_so, tep))
+	return KetQuaSo(ho_so, doc_phu_luc(ho_so.chi_tiet, tep), tep, da_doc=da_doc)
 
 
 def _tai_ban_truoc(phien: PhienVimda, so: str, ho_so: HoSo) -> None:
@@ -699,13 +920,19 @@ def mat_hang_so_khop(item_code: str) -> dict:
 		as_dict=True,
 	)
 	so = frappe.db.get_value(SO_LUU_HANH, item.so_luu_hanh, ["chu_so_huu", "phan_loai"], as_dict=True) or {}
-	hang = so.get("chu_so_huu") or item.default_item_manufacturer
+	chu = so.get("chu_so_huu")
+	hang = item.default_item_manufacturer
+
+	def ten(ma: str | None) -> str | None:
+		return (ma and frappe.db.get_value("Manufacturer", ma, "full_name")) or ma
+
 	return {
 		"ma": item.default_manufacturer_part_no,
 		"model": item.tbyt_model,
 		"ten": item.item_name,
-		"chu_so_huu": (hang and frappe.db.get_value("Manufacturer", hang, "full_name")) or hang,
-		"chu_so_huu_la_hang": bool(hang and not so.get("chu_so_huu")),
+		"chu_so_huu": ten(chu or hang),
+		"chu_so_huu_la_hang": bool(hang and not chu),
+		"hang": ten(hang) if chu else None,
 		"co_so_san_xuat": item.tbyt_co_so_san_xuat,
 		"loai": so.get("phan_loai"),
 		"nhom": item.tbyt_nhom,
@@ -743,4 +970,13 @@ def _luu_bang_chung(ban_ghi_so: str, kq: KetQuaSo) -> str | None:
 		kq.ho_so,
 	):
 		kq.ho_so.ban_truoc_da_luu = {}
+	if kq.da_doc:
+		lam_rieng(
+			f"TBYT: không ghi được danh sách tệp VIMDA của {ban_ghi_so}",
+			_cho_khoa_qua_gio_thi_lam_lai,
+			tep_ho_so.ghi,
+			ban_ghi_so,
+			kq.ho_so,
+			kq.da_doc,
+		)
 	return url_trang or None

@@ -9,6 +9,11 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     # "frappe~=15.0.0" # Installed and managed by bench.
+    # Đọc chữ của tệp scan tải từ VIMDA (`tbyt/vimda/doc_chu.py`). Cả hai có bản dựng sẵn cho Python 3.12
+    # và 3.14, không cần gói apt; dữ liệu ngôn ngữ đi kèm app. `git pull` không cài gói mới: cập nhật máy
+    # chủ bằng `scripts/cap_nhat.sh`.
+    "pypdfium2>=5,<6",
+    "tesserocr>=2.9,<3",
 ]
 
 # Chạy được cả v15 (production tới khi nâng) lẫn v16 (máy dev). Bản thấp nhất là bộ production và CI

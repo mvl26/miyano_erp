@@ -29936,3 +29936,131 @@ The marketing authorization numbers of these items expire within {0} days:,次�
 You cannot view suppliers: ask someone who can open the Supplier Dossier report which supplier this is.,仕入先を閲覧する権限がありません。どの仕入先かは、レポート「仕入先の書類」を閲覧できる人に確認してください。
 Expiry Date Already Announced,通知済みの有効期限
 Set by the system: the expiry date that was already announced by email.,システムが自動で記録：メールで通知済みの有効期限。
+"Looks up a medical device on the VIMDA portal as soon as it is saved. Failed lookups are tried again every hour, from 08:00 to 17:30 on working days.",医療機器の品目を保存するとすぐに VIMDA ポータルで照会します。失敗した照会は営業日の 08:00～17:30 に毎時再試行します。
+VIMDA lookup finished. Reload the form to see the result.,VIMDA の照会が完了しました。結果を見るにはフォームを再読み込みしてください。
+VIMDA lookup is done. An approver must decide because {0}.,VIMDA の照会は完了しました。承認者の判断が必要です。理由：{0}。
+VIMDA lookup is done and is waiting for a decision.,VIMDA の照会は完了し、判断待ちです。
+"VIMDA lookup is turned off in TBYT Settings, so this item is not checked.",医療機器設定で VIMDA 照会がオフのため、この品目は照会されません。
+The last VIMDA lookup failed. The system will try again.,直近の VIMDA 照会は失敗しました。システムが再試行します。
+Waiting for the VIMDA lookup. This page updates when it is done.,VIMDA の照会待ちです。完了するとこのページが更新されます。
+The Go-live Date is not set: this item can still be bought and sold although it is not cleared.,稼働日が未設定です。この品目は条件を満たしていませんが、まだ購買・販売できます。
+the item matches the VIMDA dossier only partly,品目が VIMDA の申請書類と部分的にしか一致しない
+some VIMDA details still need to be checked,確認が必要な VIMDA の情報が残っている
+the VIMDA page could not be saved as evidence,VIMDA のページを証拠として保存できなかった
+Device Group (and the host device of an accessory) is not filled in on the item,品目に機器グループ（付属品の場合はホスト機器も）が入力されていない
+The VIMDA details are no longer available. Press Look Up on VIMDA again.,VIMDA の照会結果は保持されていません。もう一度「VIMDA で照会」を押してください。
+Look Up on VIMDA,VIMDA で照会
+"Still looking up this number on VIMDA. Please wait a moment, then save.",この番号を VIMDA で照会中です。少し待ってから保存してください。
+Enter the Marketing Authorization Number first.,先に流通登録番号を入力してください。
+"{0} (from VIMDA, created when you save)",{0}（VIMDA から取得、保存時に作成）
+Looking up this number on VIMDA. The other details will be filled in.,この番号を VIMDA で照会中です。ほかの項目は自動入力されます。
+This number has more than one dossier on VIMDA. Press Look Up on VIMDA to choose.,この番号には VIMDA に複数の申請書類があります。「VIMDA で照会」を押して選択してください。
+This number already exists: {0}. Use that record.,この番号は既に登録されています：{0}。そのレコードを使用してください。
+"VIMDA does not have this number. Check it again, including the suffix.",VIMDA にこの番号はありません。末尾の記号も含めて確認してください。
+VIMDA lookup is turned off in TBYT Settings. Enter the details by hand.,医療機器設定で VIMDA 照会がオフです。項目を手入力してください。
+VIMDA cannot be reached now. Try again later or enter the details by hand.,現在 VIMDA で照会できません。後で再試行するか、手入力してください。
+Filled in from VIMDA: {0}. Check that this is the right product before saving.,VIMDA から入力しました：{0}。正しい製品か確認してから保存してください。
+Status on VIMDA: {0}.,VIMDA での状態：{0}。
+This number may be on the revoked list. Check on VIMDA.,この番号は取消文書一覧に載っている可能性があります。VIMDA で確認してください。
+Open on VIMDA,VIMDA で開く
+This number has more than one dossier,この番号には複数の申請書類があります
+Choose,選択
+VIMDA does not have the marketing authorization number of this item. Check the number again.,この品目の流通登録番号は VIMDA にありません。番号を確認してください。
+The marketing authorization number does not belong to this item. Assign the right number or correct the item.,この流通登録番号は本品目のものではありません。正しい番号を設定するか、品目の情報を修正してください。
+The marketing authorization number of this item is no longer valid on VIMDA.,この品目の流通登録番号は VIMDA 上で無効になっています。
+"{0}: ERP has {1}, VIMDA has {2}.",{0}：ERP は {1}、VIMDA は {2}。
+nothing,なし
+This is the manufacturer recorded on the item.,これは品目に登録された製造元です。
+chưa đọc được phụ lục,付録を読み取れませんでした
+ERP chưa ghi cơ sở sản xuất,ERP に製造所が登録されていません
+trang Thu hồi có dòng khớp một phần với số này,取消文書ページに、この番号と部分的に一致する行があります
+ngày hết hạn in trên giấy đã qua,書類に印字された有効期限が過ぎています
+"phụ lục đọc chưa chắc đủ, cần xem file gốc",付録を完全に読み取れていない可能性があります。原本ファイルを確認してください
+"hồ sơ không ghi mã, chỉ trùng theo tên",申請書類に製品コードの記載がなく、名称のみ一致しています
+phụ kiện không có trong phụ lục,付属品が付録にありません
+{0} chưa ghi chủ sở hữu,{0} に製品所有者が登録されていません
+"chủ sở hữu cùng tên riêng, khác phần còn lại",製品所有者の固有名は同じですが、残りの部分が異なります
+"tên chủ sở hữu quá chung, chưa so được",製品所有者の名称が一般的すぎるため比較できません
+tên chủ sở hữu chỉ trùng một phần,製品所有者の名称が一部のみ一致しています
+ERP chưa ghi mã sản phẩm,ERP に製品コードが登録されていません
+dòng phụ lục trùng chủng loại không ghi mã,型式が一致する付録の行に製品コードの記載がありません
+cách viết khác nhau,表記が異なります
+trùng với {0} dòng phụ lục,付録の {0} 行と一致しています
+hồ sơ không ghi cơ sở sản xuất của dòng này,申請書類にこの行の製造所の記載がありません
+chưa đủ để so cơ sở sản xuất,製造所を比較するための情報が足りません
+tên cơ sở sản xuất chỉ trùng một phần,製造所の名称が一部のみ一致しています
+"số này có {0} hồ sơ trên VIMDA; đang so với {1}, hồ sơ khác: {2}",この番号には VIMDA に {0} 件の申請書類があります。比較対象：{1}、その他の申請書類：{2}
+"số này có {0} hồ sơ trên VIMDA; đang so với {1}, hồ sơ khác: {2}. Chưa rõ hồ sơ nào của mặt hàng này",この番号には VIMDA に {0} 件の申請書類があります。比較対象：{1}、その他の申請書類：{2}。どの申請書類がこの品目のものか不明です
+không tìm thấy trên VIMDA,VIMDA で見つかりませんでした
+không tìm thấy trên VIMDA hai lần liên tiếp,VIMDA で 2 回連続して見つかりませんでした
+dòng phụ lục đã duyệt không còn trên VIMDA,承認済みの付録の行が VIMDA にありません
+khác lần tra trước: {0},前回の照会からの変更：{0}
+"số có nhiều hồ sơ trên VIMDA, chưa rõ hồ sơ nào của mặt hàng",この番号には VIMDA に複数の申請書類があり、どれがこの品目のものか不明です
+Tự động: khớp đủ với VIMDA,自動：VIMDA と完全に一致
+Vẫn đạt: {0},引き続き適合：{0}
+Chủ sở hữu: {0} → {1},製品所有者：{0} → {1}
+{0}: {1} (ngày hết hạn {2}),{0}：{1}（有効期限 {2}）
+Tự hủy ({0}): mặt hàng chuyển sang {1},自動取消（{0}）：品目のステータスが「{1}」に変わりました
+Nội dung đã chuyển sang {0},内容は {0} に移動しました
+chủ sở hữu số,流通登録番号の所有者
+chủ sở hữu thiết bị,製品所有者
+cơ sở sản xuất,製造所
+tên thiết bị,機器名
+phụ lục,付録
+đã thu hồi,取消済み
+Đã thu hồi,取消済み
+{0} VIMDA files need your check. The type and the dates below were read by the machine and are not recorded until you confirm them.,確認が必要なVIMDAファイルが{0}件あります。以下の種類と日付は機械が読み取ったもので、確認するまで記録されません。
+Other VIMDA files ({0}),その他のVIMDAファイル（{0}件）
+The content looks different from the group chosen on VIMDA.,内容がVIMDAで選択された書類区分と異なるようです。
+Not downloaded yet; the next lookup will try again.,まだダウンロードできていません。次回の照会で再試行します。
+The machine could not read the whole file.,機械でファイル全体を読み取れませんでした。
+The document is recorded without this expiry date.,書類は記録済みですが、この有効期限は記録されていません。
+Check and Record,確認して記録
+Not Needed,保存不要
+Open the file,ファイルを開く
+Compare the type and the dates with the paper before recording.,記録する前に、種類と日付を書類と照合してください。
+Document recorded.,書類を記録しました。
+Mark {0} as not needed? It stays in the list of other files.,{0}を保存不要にしますか？ファイルは「その他」の一覧に残ります。
+{0} files on VIMDA are waiting for someone to confirm what they are. Open the marketing authorization number to check them.,VIMDA上の{0}件のファイルが種類の確認待ちです。流通登録番号を開いて確認してください。
+Scanned VIMDA files cannot be read because the server is missing: {0}. Run the update script of miyano_erp on the server.,サーバーに{0}がないため、VIMDAのスキャンファイルを読み取れません。サーバーでmiyano_erpの更新スクリプトを実行してください。
+This file has not been downloaded from VIMDA yet.,このファイルはVIMDAからまだダウンロードされていません。
+Document type {0} cannot be recorded from a marketing authorization number.,書類種類{0}は流通登録番号からは記録できません。
+Only files waiting for confirmation can be skipped.,確認待ちのファイルのみスキップできます。
+TBYT VIMDA File,VIMDA申請書類ファイル
+File,ファイル
+Status,ステータス
+Marketing Authorization,流通登録番号,TBYT VIMDA File
+Handling Status,処理状況,TBYT VIMDA File
+Suggested Document Type,推定書類種類,TBYT VIMDA File
+Suggestion Based On,推定の根拠,TBYT VIMDA File
+Content Differs from Portal Group,内容がVIMDAの区分と相違,TBYT VIMDA File
+Issue Date Read,読み取った発行日,TBYT VIMDA File
+Expiry Date Read,読み取った有効期限,TBYT VIMDA File
+Group on VIMDA,VIMDA上の区分,TBYT VIMDA File
+Original File Name,元のファイル名,TBYT VIMDA File
+Saved File,保存済みファイル,TBYT VIMDA File
+File Address on VIMDA,VIMDA上のファイルアドレス,TBYT VIMDA File
+Dossier Code,申請書類番号,TBYT VIMDA File
+Dossier Version,申請書類の版,TBYT VIMDA File
+SHA-256,SHA-256,TBYT VIMDA File
+Handling,処理,TBYT VIMDA File
+Regulatory Document,法規書類,TBYT VIMDA File
+Handled By,処理者,TBYT VIMDA File
+Handled On,処理日時,TBYT VIMDA File
+File Content,ファイル内容,TBYT VIMDA File
+Fully Read,全文読取済み,TBYT VIMDA File
+To Be Read Again,再読取が必要,TBYT VIMDA File
+Text Read from the File,ファイルから読み取った文字,TBYT VIMDA File
+Chờ xác nhận,確認待ち,TBYT VIMDA File
+Đã nhận,記録済み,TBYT VIMDA File
+Bỏ qua,スキップ,TBYT VIMDA File
+Bản cũ,旧版,TBYT VIMDA File
+Không cần,不要,TBYT VIMDA File
+Nhóm trên cổng,VIMDA上の区分,TBYT VIMDA File
+Tên tệp,ファイル名,TBYT VIMDA File
+Nội dung,内容,TBYT VIMDA File
+mặt hàng chưa có mã sản phẩm và model để so,品目に照合できる製品コードと型式がない
+phụ lục không có nhưng thấy {0} trong tệp: {1},付録にはないが、{0}が次のファイルにある: {1}
+"không thấy trong phụ lục, còn tệp máy chưa đọc được: {0}",付録にない。機械で読み取れないファイル: {0}
+Original,初回版,TBYT VIMDA File
+Record,記録,TBYT VIMDA File

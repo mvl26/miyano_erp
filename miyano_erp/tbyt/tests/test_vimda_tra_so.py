@@ -113,6 +113,32 @@ def bang_thu_hoi(*ma_ho_so, chu="Đã thu hồi", thanh=""):
 	)
 
 
+class PhienHaiHoSo(PhienGia):
+	"""Một số có hai hồ sơ của hai công ty, như số 2100031ĐKLH/BYT-TB-CT trên cổng thật."""
+
+	def __init__(self, so, thu_muc=("d_chi_phau_thuat", "c_bom_tiem_dien"), **them):
+		cac_dong = {}
+		cac_trang = []
+		for tm in thu_muc:
+			(dong,) = doc_trang.doc_danh_sach(doc_mau(f"{tm}/danh_sach.html"))
+			cac_dong[dong.url_chi_tiet] = tm
+			html = doc_mau(f"{tm}/danh_sach.html").replace(dong.so, so)
+			cac_trang.append(BeautifulSoup(html, "html.parser"))
+		cac_tr = [
+			next(tr for tr in trang.select("table.oep-table tr") if tr.find("td", recursive=False))
+			for trang in cac_trang
+		]
+		for tr in reversed(cac_tr[1:]):
+			cac_tr[0].insert_after(tr.extract())
+		super().__init__(danh_sach=str(cac_trang[0]), **them)
+		self.cac_dong = cac_dong
+
+	def lay_trang(self, url, tham_so=None, *, kiem=None):
+		if url in self.cac_dong:
+			self.chi_tiet = f"{self.cac_dong[url]}/chi_tiet.html"
+		return super().lay_trang(url, tham_so, kiem=kiem)
+
+
 def doi_cot(html, i, j):
 	"""Đổi chỗ hai cột của bảng, cả tiêu đề lẫn dữ liệu."""
 	trang = BeautifulSoup(html, "html.parser")
@@ -245,6 +271,28 @@ class TestTraSo(FrappeTestCase):
 		cu = dong.replace("Đã cập nhật lần 2", "Đã cập nhật lần 1").replace("19010559/", "cu/")
 		phien = PhienGia("d_bung_du", danh_sach=goc.replace(dong, cu + dong))
 		self.assertEqual(tra_so.tra(phien, "2402699ĐKLH/BYT-HTTB").ma_ho_so, "19010559/ĐKLH-BYT-TB-CT")
+
+	def test_mot_so_hai_ho_so(self):
+		"""Hai công ty cùng số: hai hồ sơ riêng, hồ sơ này không phải bản trước của hồ sơ kia."""
+		phien = PhienHaiHoSo("2100031ĐKLH/BYT-TB-CT")
+		ho_so = tra_so.tra(phien, "2100031ĐKLH/BYT-TB-CT")
+		(khac,) = ho_so.ho_so_khac
+		self.assertNotEqual(ho_so.ma_ho_so, khac.ma_ho_so)
+		self.assertEqual((ho_so.chi_tiet.loai, khac.chi_tiet.loai), ("D", "C"))
+		self.assertEqual((ho_so.ban_truoc, khac.ban_truoc), ([], []))
+
+		phien = PhienHaiHoSo("2100031ĐKLH/BYT-TB-CT", thu_hoi=bang_thu_hoi(khac.ma_ho_so))
+		ho_so = tra_so.tra(phien, "2100031ĐKLH/BYT-TB-CT")
+		self.assertEqual((ho_so.bi_thu_hoi, ho_so.ho_so_khac[0].bi_thu_hoi), (False, True))
+
+	def test_ho_so_da_duyet_bi_thu_hoi_khong_bi_che(self):
+		"""Hồ sơ bị thu hồi mất khỏi trang Kết quả, hồ sơ cùng số của công ty khác vẫn còn."""
+		so = "240001800/PCBA-HN"
+		phien = PhienGia("a_oy_osr", thu_hoi=bang_thu_hoi("ho-so-da-duyet"))
+		ho_so = tra_so.tra(phien, so, ma_da_duyet={"ho-so-da-duyet", "000.00.19.H26-240819-0025"})
+		(khac,) = ho_so.ho_so_khac
+		self.assertEqual((ho_so.bi_thu_hoi, khac.bi_thu_hoi, khac.ma_ho_so), (False, True, "ho-so-da-duyet"))
+		self.assertEqual(tra_so.tra(PhienGia("a_oy_osr"), so, ma_da_duyet={"ma-cu"}).ho_so_khac, [])
 
 	def test_so_yeu_cau_toi_thieu(self):
 		phien = PhienGia("a_oy_osr")

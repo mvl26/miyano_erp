@@ -152,6 +152,14 @@ jobs:
         env:
           CI: 'Yes'
 
+      - name: Đọc tệp scan
+        if: matrix.kiem == 'cai-dat'
+        working-directory: /home/runner/frappe-bench
+        # Gói khai trong pyproject.toml phải tự cài được, không cần apt; rồi đọc thử một tệp scan.
+        run: |
+          bench --site cloud_sim set-config allow_tests true
+          bench --site cloud_sim run-tests --module miyano_erp.tbyt.tests.test_doc_tep
+
       - name: Test Module Def
         if: matrix.kiem == 'cai-dat'
         working-directory: /home/runner/frappe-bench

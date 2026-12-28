@@ -403,3 +403,12 @@ def _mat_hang_co_giao_dich_kho(tu_ngay=None, mat_hang: list[str] | None = None) 
 	if mat_hang is not None:
 		truy_van = truy_van.where(so_kho.item_code.isin(mat_hang))
 	return {ma for (ma,) in truy_van.run()}
+
+
+@frappe.whitelist()
+def thieu_doc_scan() -> list[str]:
+	"""Thư viện, dữ liệu máy chủ còn thiếu để đọc tệp scan; rỗng là đủ."""
+	from miyano_erp.tbyt.vimda.doc_chu import thieu_thu_vien
+
+	frappe.has_permission(CAI_DAT, "read", throw=True)
+	return thieu_thu_vien()

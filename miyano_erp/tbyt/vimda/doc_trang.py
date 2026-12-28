@@ -13,6 +13,7 @@ from miyano_erp.tbyt.vimda.ket_noi import LoiVimda
 
 KHONG_CO_DU_LIEU = "Không có dữ liệu"
 THEO_PHU_LUC = "Theo phụ lục"
+CHU_LINK_CHUNG = "File đã tải lên"  # cổng hiện chữ này thay cho tên tệp
 DA_THU_HOI = "Đã thu hồi"
 # Tiêu đề cột đúng như trên cổng. Ô được đọc theo vị trí nên lệch một chữ, một chỗ là dừng.
 COT_KET_QUA = (
@@ -53,6 +54,8 @@ class DongHoSo:
 class TepVimda:
 	nhan: str
 	url: str
+	# Tên tệp người nộp đặt ("FSC.pdf"), chỉ có ở tệp đính kèm và khi cổng hiện nó
+	ten: str = ""
 
 
 @dataclass
@@ -89,8 +92,15 @@ class HoSo:
 	# do `luu_ho_so.luu_ban_truoc` ghi
 	html_ban_truoc: dict[str, str] = field(default_factory=dict)
 	ban_truoc_da_luu: dict[str, dict] = field(default_factory=dict)
+	# Các hồ sơ khác mang cùng số này: cổng có khi cấp một số cho hai công ty
+	ho_so_khac: list[HoSo] = field(default_factory=list)
 	# Trang chi tiết không lưu được làm bằng chứng
 	khong_luu_duoc_trang: bool = False
+
+	@property
+	def cac_ma(self) -> set[str]:
+		"""Mã của hồ sơ này qua mọi lần cập nhật: cổng có khi cấp mã mới cho bản cập nhật."""
+		return {self.ma_ho_so, *(ban.ma_ho_so for ban in self.ban_truoc)}
 
 	def __repr__(self) -> str:
 		"""Không có trang thô: Error Log ghi cả biến cục bộ, mà trang có dữ liệu cá nhân.
@@ -235,24 +245,53 @@ def _cac_o(noi_dung) -> dict[str, str]:
 	return o
 
 
+def doc_tep_ban_luu(html: str) -> list[TepVimda]:
+	"""Các tệp trong bản lưu của trang chi tiết (`loc_trang` đã bỏ mọi class, id), như `doc_chi_tiet` đọc."""
+	trang = _sup(html)
+	danh_sach = trang.find("ul")  # `loc_trang` luôn để các kết quả dịch vụ công ở danh sách đầu tiên
+	theo_url = {}
+	for a in trang.select('a[href*="/documents/"]'):
+		muc = a.find_parents("li")
+		o = a.find_parent("p")
+		if danh_sach in a.parents:
+			tep = TepVimda(_chu(a), a["href"])
+		elif o and _chu(o).startswith("- "):
+			tep = TepVimda(THEO_PHU_LUC, a["href"])
+		elif muc:
+			tep = TepVimda(_gon(next(muc[-1].stripped_strings, "")), a["href"], _ten_tep(a))
+		else:
+			tep = TepVimda(_chu(a), a["href"])
+		theo_url.setdefault(tep.url, tep)
+	return list(theo_url.values())
+
+
 def _cac_tep(trang, noi_dung) -> list[TepVimda]:
 	"""Mỗi địa chỉ một lần. Link nằm trong ô thông tin là phụ lục, dù chữ trên link là gì;
-	file đính kèm mang tên nhóm giấy tờ thay vì tên file."""
-	nhan_theo_url = {}
+	file đính kèm mang tên nhóm giấy tờ, tên file để riêng ở `ten`."""
+	theo_url = {}
+
+	def them(a, nhan: str, ten: str = "") -> None:
+		theo_url.setdefault(a["href"], TepVimda(nhan, a["href"], ten))
+
 	for a in trang.select("li.services__item a[href]"):
-		nhan_theo_url.setdefault(a["href"], _chu(a))
+		them(a, _chu(a))
 	for a in noi_dung.select('a[href*="/documents/"]'):
 		o = a.find_parent("p")
 		# ô thông tin mở đầu bằng "- "; link hướng dẫn sử dụng, nhãn cũng bọc text_value nhưng không
 		if o and _chu(o).startswith("- "):
-			nhan_theo_url.setdefault(a["href"], THEO_PHU_LUC)
+			them(a, THEO_PHU_LUC)
 	for nhom in noi_dung.select("ul#oep-hoso-tailieudinhkem > li"):
 		ten_nhom = _gon(next(nhom.stripped_strings, ""))
 		for a in nhom.select('a[href*="/documents/"]'):
-			nhan_theo_url.setdefault(a["href"], ten_nhom)
+			them(a, ten_nhom, _ten_tep(a))
 	for a in noi_dung.select('a[href*="/documents/"]'):
-		nhan_theo_url.setdefault(a["href"], _chu(a))
-	return [TepVimda(nhan, url) for url, nhan in nhan_theo_url.items()]
+		them(a, _chu(a))
+	return list(theo_url.values())
+
+
+def _ten_tep(a) -> str:
+	ten = _chu(a)
+	return "" if ten == CHU_LINK_CHUNG else ten
 
 
 def _dong_bang(html: str, cot: tuple[str, ...]) -> list:

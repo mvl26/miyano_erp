@@ -7,6 +7,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cstr, escape_html
 
+from miyano_erp.tbyt import cau_ly_do
 from miyano_erp.tbyt.constants import YC_DA_GUI, YC_DA_PHAN_HOI, YC_DONG, YC_HUY, YC_NHAP
 from miyano_erp.tbyt.ho_so_ncc import email_lien_he
 from miyano_erp.tbyt.trang_thai import khoa_va_doc_trang_thai
@@ -43,6 +44,18 @@ class TBYTSupplierRequest(Document):
 			if not frappe.db.exists(self.doctype, ten):
 				self.name = ten
 				return
+
+	def onload(self):
+		"""Bản dịch các dòng hệ thống ghi vào dòng thời gian; form thay chữ lúc hiện, DB giữ câu gốc."""
+		loc = {"reference_doctype": self.doctype, "reference_name": self.name, "comment_type": "Info"}
+		self.set_onload(
+			"ghi_chu_dich",
+			{
+				ten: ban_dich
+				for ten, chu in frappe.get_all("Comment", loc, ["name", "content"], as_list=True)
+				if (ban_dich := cau_ly_do.dich_dong_thoi_gian(chu)) != cstr(chu)
+			},
+		)
 
 	def validate(self):
 		if self.is_new():

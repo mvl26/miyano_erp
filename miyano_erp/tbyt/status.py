@@ -63,6 +63,8 @@ def get_item_dashboard(item_code: str) -> dict:
 	vẫn chỉ đếm những gì THỰC SỰ thiếu — lọc theo `is_required`, không đổi theo
 	thay đổi này.
 	"""
+	from miyano_erp.tbyt import tep_ho_so  # `trang_thai` nạp `refresh`, `refresh` nạp tệp này
+
 	frappe.has_permission("Item", doc=item_code, throw=True)
 	rows = get_item_documents(item_code)
 	for row in rows:
@@ -70,6 +72,7 @@ def get_item_dashboard(item_code: str) -> dict:
 	return {
 		"status": chi_bao_chung_tu(item_code, documents=rows),
 		"rows": rows,
+		"tep_cho": tep_ho_so.so_tep_cho(frappe.db.get_value("Item", item_code, "so_luu_hanh")),
 		"missing": sum(1 for r in rows if r["is_required"] and not r["document"]),
 		"expired": sum(1 for r in rows if r["is_required"] and r["trang_thai"] == DOC_STATUS_EXPIRED),
 	}

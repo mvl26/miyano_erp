@@ -9,12 +9,15 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from dataclasses import asdict, dataclass, field
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass, field, replace
 from typing import TYPE_CHECKING
 
 from frappe.utils import cstr, getdate
 
+from miyano_erp.tbyt import cau_ly_do
 from miyano_erp.tbyt.constants import (
+	AUTH_STATUS_VALID,
 	KL_HET_HIEU_LUC,
 	KL_KHONG_KHOP,
 	KL_KHONG_THAY,
@@ -28,7 +31,8 @@ from miyano_erp.tbyt.doi_chieu import con_hieu_luc_tren_vimda
 from miyano_erp.tbyt.so_luu_hanh import CHU_D_GIONG, KHOANG_TRANG
 
 if TYPE_CHECKING:
-	from miyano_erp.tbyt.vimda.doc_trang import HoSo
+	from miyano_erp.tbyt.tep_ho_so import TepDaDoc
+	from miyano_erp.tbyt.vimda.doc_trang import ChiTiet, HoSo
 	from miyano_erp.tbyt.vimda.phu_luc import DongPhuLuc, PhuLuc
 
 # Các dòng cảnh báo trong `truong_lech`: không phải trường lệch, không đổi kết luận. Tách khỏi khoá
@@ -37,9 +41,11 @@ CB_HAN_TREN_GIAY = "Hạn trên giấy"
 CB_NGHI_THU_HOI = "Nghi thu hồi"
 CB_GHI_CHU = "Ghi chú"
 
-CHUA_DOC_DUOC = "chưa đọc được phụ lục"
 TOI_THIEU_KY_TU_CHUNG = 5  # phần ngắn hơn mức này nằm trong mã khác thì không nói lên gì
 TI_LE_TU = 0.6
+TOI_DA_TEP = 3  # số tệp nêu tên trong một ghi chú
+# Chữ máy hay đọc lẫn nhau trên bản scan
+DOC_LAN = str.maketrans("OIL", "011")
 TOI_DA_GIA_TRI = 10
 
 # ô chỉ ghi những chữ này là ô trống
@@ -93,26 +99,25 @@ class KetLuan:
 	dong: DongPhuLuc | None = None
 
 
-def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> KetLuan:
+def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc, tep: Sequence[TepDaDoc] = ()) -> KetLuan:
 	"""Kết luận theo luật đầu tiên đúng. `mat_hang`: `ma`, `model`, `ten`, `chu_so_huu`,
 	`co_so_san_xuat`, `loai`, `nhom`; thêm `chu_so_huu_la_hang` khi số chưa ghi chủ sở hữu và
-	`chu_so_huu` là hãng sản xuất lấy thay.
+	`chu_so_huu` là hãng sản xuất lấy thay. `hang` là hãng khai trên mặt hàng khi số đã ghi chủ sở hữu.
 
 	Trùng mã mà phụ lục cần đọc file gốc thì vẫn chỉ Khớp một phần: dòng đọc được có thể ghép sai cột.
+	`tep` là các tệp của hồ sơ đã đọc chữ. Trước khi ra Không khớp thì tìm mã, model trong đó: thấy, hoặc
+	còn tệp chưa đọc được, thì để người duyệt xem.
 	`dong` để None khi không chỉ ra được dòng phụ lục nào của mặt hàng.
 	"""
 	canh_bao = []
 	if ho_so.nghi_thu_hoi:
-		ly_do = "trang Thu hồi có dòng khớp một phần với số này"
-		canh_bao.append(_lech(CB_NGHI_THU_HOI, "", "", ly_do))
+		canh_bao.append(_lech(CB_NGHI_THU_HOI, "", "", cau_ly_do.DONG_THU_HOI))
 	if not ho_so.tim_thay:
 		return KetLuan(KL_KHONG_THAY, canh_bao)
 
 	han = phu_luc.han_tren_giay
 	if han and han < getdate():
-		canh_bao.append(
-			_lech(CB_HAN_TREN_GIAY, "", han.strftime("%d/%m/%Y"), "ngày hết hạn in trên giấy đã qua")
-		)
+		canh_bao.append(_lech(CB_HAN_TREN_GIAY, "", han.strftime("%d/%m/%Y"), cau_ly_do.HAN_DA_QUA))
 	if ho_so.bi_thu_hoi or not con_hieu_luc_tren_vimda(ho_so.trang_thai):
 		return KetLuan(KL_HET_HIEU_LUC, canh_bao)
 
@@ -127,26 +132,84 @@ def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc) -> KetLuan:
 		return KetLuan(KL_KHONG_KHOP, canh_bao)
 
 	tim = _tim_dong(mat_hang, phu_luc.dong)
+	lech_hang = _so_hang(mat_hang, chi_tiet, tim[0] if tim else None)
+	canh_bao = lech_hang + canh_bao
 	if tim:
 		dong, lech, chac = tim
 		lech_co_so, dung_co_so = _so_co_so(mat_hang, dong)
 		lech += lech_co_so
 		if phu_luc.can_doc_file_goc:
-			lech.append(_lech(CB_GHI_CHU, "", "", "phụ lục đọc chưa chắc đủ, cần xem file gốc"))
-		dat = chac and dung_co_so and dung_chu and not phu_luc.can_doc_file_goc
+			lech.append(_lech(CB_GHI_CHU, "", "", cau_ly_do.CAN_XEM_GOC))
+		dat = chac and dung_co_so and dung_chu and not lech_hang and not phu_luc.can_doc_file_goc
 		return KetLuan(KL_KHOP if dat else KL_MOT_PHAN, lech + canh_bao, dong)
 
 	lech = _lech_ma(mat_hang, phu_luc.dong)
 	ten_trung = None if _co_ma(phu_luc.dong) else _ten_trung(mat_hang, ho_so, phu_luc)
 	if ten_trung is not None:
-		ten = _lech("ten", mat_hang.get("ten"), ten_trung, "hồ sơ không ghi mã, chỉ trùng theo tên")
+		ten = _lech("ten", mat_hang.get("ten"), ten_trung, cau_ly_do.CHI_TRUNG_TEN)
 		# hồ sơ không có cột mã thì chỉ model mới có gì để so
 		return KetLuan(KL_MOT_PHAN, [ten, *(d for d in lech if d["truong"] == "model"), *canh_bao])
 	if mat_hang.get("nhom") == NHOM_PHU_KIEN:
-		return KetLuan(KL_MOT_PHAN, _ghi_chu(lech, "phụ kiện không có trong phụ lục") + canh_bao)
+		return KetLuan(KL_MOT_PHAN, _ghi_chu(lech, cau_ly_do.PHU_KIEN_KHONG_CO) + canh_bao)
 	if phu_luc.can_doc_file_goc:
-		return KetLuan(KL_MOT_PHAN, _ghi_chu(lech, CHUA_DOC_DUOC) + canh_bao)
+		return KetLuan(KL_MOT_PHAN, _ghi_chu(lech, cau_ly_do.CHUA_DOC_DUOC) + canh_bao)
+	if not any(_ma_model(mat_hang)):
+		return KetLuan(KL_MOT_PHAN, _ghi_chu(lech, cau_ly_do.THIEU_MA_MODEL) + canh_bao)
+	if trong_tep := _tim_trong_tep(mat_hang, tep):
+		return KetLuan(KL_MOT_PHAN, _ghi_chu(lech, trong_tep) + canh_bao)
 	return KetLuan(KL_KHONG_KHOP, lech + canh_bao)
+
+
+def chon_ho_so(
+	mat_hang: dict, cac_ho_so: list[tuple[HoSo, PhuLuc]], ma_da_duyet: str | None = None
+) -> tuple[int, bool]:
+	"""Hồ sơ của mặt hàng khi một số có nhiều hồ sơ: (vị trí, có chắc không).
+
+	Hồ sơ đã duyệt cho mặt hàng (`ma_da_duyet`) thì giữ. Không thì lấy hồ sơ khớp nhất, bằng nhau thì xét
+	chủ sở hữu. Việc hết hiệu lực không tính vào điểm: mặt hàng của hồ sơ bị thu hồi không được chuyển
+	sang hồ sơ của công ty khác. Vẫn bằng nhau thì không chắc, lấy hồ sơ còn hiệu lực đầu tiên.
+	"""
+	if len(cac_ho_so) == 1:
+		return 0, True
+	for i, (ho_so, _phu_luc) in enumerate(cac_ho_so):
+		if ma_da_duyet and ma_da_duyet in ho_so.cac_ma:
+			return i, True
+
+	def diem(ho_so: HoSo, phu_luc: PhuLuc) -> tuple[int, int]:
+		if not ho_so.chi_tiet:
+			return 0, 0
+		con_hieu_luc = replace(ho_so, bi_thu_hoi=False, trang_thai=AUTH_STATUS_VALID)
+		muc = (KL_KHONG_KHOP, KL_MOT_PHAN, KL_KHOP).index(so_khop(mat_hang, con_hieu_luc, phu_luc).ket_luan)
+		dung_chu = _so_chu_so_huu(mat_hang, ho_so.chi_tiet.chu_so_huu)[1]
+		return muc, (None, False, True).index(dung_chu)
+
+	cac_diem = [diem(*cap) for cap in cac_ho_so]
+	cao_nhat = [i for i, d in enumerate(cac_diem) if d == max(cac_diem)]
+	con = [i for i in cao_nhat if not mat_hieu_luc(cac_ho_so[i][0])]
+	return (con or cao_nhat)[0], len(cao_nhat) == 1
+
+
+def mat_hieu_luc(ho_so: HoSo) -> bool:
+	return ho_so.tim_thay and (ho_so.bi_thu_hoi or not con_hieu_luc_tren_vimda(ho_so.trang_thai))
+
+
+def ghi_nhieu_ho_so(ket_luan: KetLuan, ho_so: HoSo, khac: list[HoSo], chac: bool) -> KetLuan:
+	"""Cho người duyệt biết số này còn hồ sơ khác; chưa chắc hồ sơ nào thì không để kết luận Khớp."""
+	if not khac:
+		return ket_luan
+
+	def ten(h: HoSo) -> str:
+		trang_thai = cau_ly_do.DA_THU_HOI if h.bi_thu_hoi else h.trang_thai
+		cong_ty = h.chi_tiet and (h.chi_tiet.chu_so_huu_so or h.chi_tiet.chu_so_huu)
+		return f"{h.ma_ho_so} ({', '.join(filter(None, (cong_ty, trang_thai)))})"
+
+	mau = cau_ly_do.NHIEU_HO_SO if chac else cau_ly_do.NHIEU_HO_SO_CHUA_RO
+	ghi_chu = mau.format(len(khac) + 1, ten(ho_so), "; ".join(map(ten, khac)))
+	return KetLuan(
+		KL_MOT_PHAN if ket_luan.ket_luan == KL_KHOP and not chac else ket_luan.ket_luan,
+		[*ket_luan.truong_lech, _lech(CB_GHI_CHU, "", "", ghi_chu)],
+		ket_luan.dong,
+	)
 
 
 def khoa_dong(dong: dict) -> str:
@@ -224,22 +287,33 @@ def _so_chu_so_huu(mat_hang: dict, vimda: str) -> tuple[list[dict], bool | None]
 	erp, vimda = _gia_tri(mat_hang.get("chu_so_huu")), _gia_tri(vimda)
 	if not erp or not vimda:
 		noi = "VIMDA" if erp else "ERP"
-		return [_lech(CB_GHI_CHU, erp, vimda, f"{noi} chưa ghi chủ sở hữu")], False
+		return [_lech(CB_GHI_CHU, erp, vimda, cau_ly_do.THIEU_CHU.format(noi))], False
 	ket_qua = so_ten_cong_ty(erp, vimda)
 	if ket_qua == KHONG_RO:
 		cung_ten_rieng = _tach_ten(erp).rieng and _tach_ten(vimda).rieng
-		ly_do = (
-			"chủ sở hữu cùng tên riêng, khác phần còn lại"
-			if cung_ten_rieng
-			else "tên chủ sở hữu quá chung, chưa so được"
-		)
+		ly_do = cau_ly_do.CHU_CUNG_TEN_RIENG if cung_ten_rieng else cau_ly_do.CHU_QUA_CHUNG
 		return [_lech(CB_GHI_CHU, erp, vimda, ly_do)], False
 	if ket_qua == KHAC:
 		la_hang = bool(mat_hang.get("chu_so_huu_la_hang"))
 		return [{**_lech("chu_so_huu", erp, vimda), "erp_la_hang": la_hang}], False if la_hang else None
 	if ket_qua == GAN:
-		return [_lech(CB_GHI_CHU, erp, vimda, "tên chủ sở hữu chỉ trùng một phần")], True
+		return [_lech(CB_GHI_CHU, erp, vimda, cau_ly_do.CHU_TRUNG_MOT_PHAN)], True
 	return [], True
+
+
+def _so_hang(mat_hang: dict, chi_tiet: ChiTiet, dong: DongPhuLuc | None) -> list[dict]:
+	"""Hãng khai trên mặt hàng khác hẳn chủ sở hữu và mọi cơ sở sản xuất của hồ sơ thì là một trường lệch.
+
+	Chủ sở hữu trên bản ghi số được điền từ chính VIMDA nên luôn trùng, không cho biết số có gán nhầm
+	mặt hàng không. Hãng khác thì người duyệt quyết (28/12/2026), không ra Không khớp.
+	"""
+	hang, chu = _gia_tri(mat_hang.get("hang")), _gia_tri(chi_tiet.chu_so_huu)
+	if not hang or not chu or so_ten_cong_ty(hang, chu) != KHAC:
+		return []
+	cac_co_so = [chi_tiet.co_so_san_xuat, dong.co_so_san_xuat if dong else ""]
+	if any(so_ten_cong_ty(hang, co_so) in (TRUNG, GAN) for co_so in cac_co_so):
+		return []
+	return [{**_lech("chu_so_huu", hang, chu), "erp_la_hang": True}]
 
 
 # --- Tìm dòng phụ lục của mặt hàng ---
@@ -288,13 +362,13 @@ def _tim_dong(mat_hang: dict, cac_dong: list[DongPhuLuc]) -> tuple[DongPhuLuc, l
 	if not chac:
 		ly_do = []
 		if co_ma and not ma:
-			ly_do.append("ERP chưa ghi mã sản phẩm")
+			ly_do.append(cau_ly_do.THIEU_MA)
 		if khong_ma:
-			ly_do.append("dòng phụ lục trùng chủng loại không ghi mã")
+			ly_do.append(cau_ly_do.DONG_KHONG_MA)
 		if giong is _gan_trung:
-			ly_do.append("cách viết khác nhau")
+			ly_do.append(cau_ly_do.CACH_VIET_KHAC)
 		if len(thay) > 1:
-			ly_do.append(f"trùng với {len(thay)} dòng phụ lục")
+			ly_do.append(cau_ly_do.TRUNG_NHIEU_DONG.format(len(thay)))
 		if co_ma:
 			lech.append(_lech("ma", ma, _ma(dong), ", ".join(ly_do)))
 		else:
@@ -304,6 +378,30 @@ def _tim_dong(mat_hang: dict, cac_dong: list[DongPhuLuc]) -> tuple[DongPhuLuc, l
 	if model and _chung_loai(dong) and not any(_gan_trung(model, c) for c in co_trong_dong):
 		lech.append(_lech("model", model, dong.chung_loai))
 	return dong, lech, chac
+
+
+def _tim_trong_tep(mat_hang: dict, cac_tep: Sequence[TepDaDoc]) -> str | None:
+	"""Ghi chú khi mã hoặc model có trong một tệp, hay còn tệp chưa đọc được; None là chắc chắn không có."""
+
+	def liet_ke(tep) -> str:
+		ten = list(dict.fromkeys(t.ten_hien for t in tep))
+		return " | ".join(ten[:TOI_DA_TEP]) + (" | …" if len(ten) > TOI_DA_TEP else "")
+
+	for gia_tri in _ma_model(mat_hang):
+		thay = [t for t in cac_tep if _co_trong_chu(gia_tri, t.chu)]
+		if thay:
+			return cau_ly_do.CO_TRONG_TEP.format(gia_tri, liet_ke(thay))
+	chua_doc = [t for t in cac_tep if not t.du]
+	return cau_ly_do.TEP_CHUA_DOC.format(liet_ke(chua_doc)) if chua_doc else None
+
+
+def _co_trong_chu(gia_tri: str, chu: str) -> bool:
+	"""Mã đứng riêng trong chữ, không kể dấu ngăn bên trong mã và các chữ máy đọc lẫn."""
+	can = _chi_chu_so(gia_tri).translate(DOC_LAN)
+	if len(can) < 3 or not chu:
+		return False
+	mau = r"[\W_]*".join(map(re.escape, can))
+	return bool(re.search(rf"(?<![^\W_]){mau}(?![^\W_])", _bo_dau(chu).upper().translate(DOC_LAN)))
 
 
 def _loc_dong(cac_dong, gia_tri):
@@ -319,16 +417,16 @@ def _so_co_so(mat_hang: dict, dong: DongPhuLuc) -> tuple[list[dict], bool]:
 	"""So với cơ sở sản xuất của chính dòng đó, không phải của cả hồ sơ."""
 	erp, vimda = _gia_tri(mat_hang.get("co_so_san_xuat")), _gia_tri(dong.co_so_san_xuat)
 	if not erp:
-		return [_lech(CB_GHI_CHU, "", vimda, "ERP chưa ghi cơ sở sản xuất")], True
+		return [_lech(CB_GHI_CHU, "", vimda, cau_ly_do.ERP_THIEU_CO_SO)], True
 	if not vimda:
-		return [_lech(CB_GHI_CHU, erp, "", "hồ sơ không ghi cơ sở sản xuất của dòng này")], False
+		return [_lech(CB_GHI_CHU, erp, "", cau_ly_do.HO_SO_THIEU_CO_SO)], False
 	ket_qua = so_ten_cong_ty(erp, vimda, xet_nuoc=True)
 	if ket_qua == KHAC:
 		return [_lech("co_so_san_xuat", erp, vimda)], False
 	if ket_qua == KHONG_RO:
-		return [_lech(CB_GHI_CHU, erp, vimda, "chưa đủ để so cơ sở sản xuất")], False
+		return [_lech(CB_GHI_CHU, erp, vimda, cau_ly_do.CO_SO_CHUA_DU)], False
 	if ket_qua == GAN:
-		return [_lech(CB_GHI_CHU, erp, vimda, "tên cơ sở sản xuất chỉ trùng một phần")], True
+		return [_lech(CB_GHI_CHU, erp, vimda, cau_ly_do.CO_SO_TRUNG_MOT_PHAN)], True
 	return [], True
 
 

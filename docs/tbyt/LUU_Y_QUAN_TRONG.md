@@ -63,6 +63,9 @@ Bản vá `tbyt/core_patches.py` sửa hàm `validate_item_type` của ERPNext (
 - Số YC-NCC có thể nhảy cóc (ví dụ 00012 rồi 00014): lần tạo bị hủy giữa chừng vẫn dùng mất một số. Không phải mất dữ liệu.
 - Phần "việc cần làm" gợi ý sẵn trong Yêu cầu NCC lấy từ bản dịch (`translations/vi.csv`). Đổi câu ở đó thì các nháp đã có
   giữ câu cũ: hệ thống coi đó là chữ người dùng viết nên không thay, chỉ thêm câu mới bên dưới. Sửa tay câu cũ trong nháp.
+- Lý do, ghi chú hệ thống tự viết luôn **lưu bằng tiếng Việt**, chỉ dịch lúc hiện trên Hàng chờ duyệt, lịch sử ở form mặt hàng và
+  dòng thời gian của Yêu cầu NCC. Mẫu câu ở `tbyt/cau_ly_do.py`: thêm câu mới thì khai mẫu ở đó, thêm bản dịch vào `en.csv`, `ja.csv`.
+  Mở thẳng TBYT Status Log hoặc TBYT VIMDA Check thì vẫn thấy câu gốc. Đổi chữ của một mẫu thì câu đã lưu không còn được dịch.
 - Dòng "Chỉ dùng cho nghiên cứu (RUO)" in trên Phiếu giao hàng, Hóa đơn bán hàng **cả trước Ngày chạy**, hễ mặt hàng có cờ
   RUO. Mẫu Standard, các mẫu Tax Invoice và Sales Invoice Return không in tên hàng nên không có dòng này.
 - Đổi mã mặt hàng có tên trùng mã thì ERPNext đổi luôn tên. Việc này **không** đưa mặt hàng về chờ tra lại.
@@ -87,7 +90,7 @@ Giờ của máy chủ, khai trong `hooks.py`; đổi lịch phải `bench migra
 
 | Khi nào | Hàm (trong `miyano_erp.tbyt`) | Việc | Chỉ chạy khi |
 |---|---|---|---|
-| Mỗi giờ 08:00–17:00, thứ Hai đến thứ Sáu | `tac_vu_vimda.tra_hang_moi` | Tra số của mặt hàng chờ tra; lượt tự dừng lúc 17:30 | Bật `bat_tra_vimda`, là ngày làm việc |
+| Mỗi giờ 08:00–17:00, thứ Hai đến thứ Sáu | `tac_vu_vimda.tra_hang_moi` | Tra bù số của mặt hàng chờ tra; lượt tự dừng lúc 17:30 | Bật `bat_tra_vimda`, là ngày làm việc |
 | 22:00 mỗi đêm | `tac_vu_vimda.tra_lai_dinh_ky` | Tra lại số đã 30 ngày, số CBMB của NCC, gửi thư gộp; dừng lúc 06:00 | Bật `bat_tra_vimda` |
 | 08:00 mỗi ngày | `thu_hang_ngay.gui_hang_ngay` | Thư cho người duyệt, nhắc yêu cầu NCC quá hạn | Bật `bat_email`, là ngày làm việc |
 | Hằng ngày | `expiry.update_document_status` | Số, chứng từ hết hạn; báo số sắp hết hạn | Luôn chạy; thư cần `bat_email` |
@@ -98,7 +101,38 @@ Ngày làm việc: thứ Hai đến thứ Sáu, trừ Holiday List mặc định
 ## Tra VIMDA
 
 - Công tắc `bat_tra_vimda` trong TBYT Settings, mặc định tắt. Tắt thì không lượt nào gọi cổng.
-- Mặt hàng mới: mỗi giờ một lượt, 08:00–17:30 ngày làm việc. Tra lại số đã dùng (30 ngày một lần) và số CBMB của NCC: từ 22:00 tới 06:00.
+- Một số có thể có nhiều hồ sơ của các công ty khác nhau (thật: 2100031ĐKLH/BYT-TB-CT, của USM Healthcare và Cao Khả).
+  `so_khop.chon_ho_so` chọn hồ sơ cho từng mặt hàng: hồ sơ đã duyệt, rồi hồ sơ khớp nhất. Một hồ sơ bị thu hồi thì chỉ mặt
+  hàng của nó Tạm ngưng, bản ghi số giữ nguyên; mọi hồ sơ đều hết thì số mới hết. Không phân biệt được thì không ra Khớp.
+- Mặt hàng vào Chờ tra (lưu mới, đổi số, sửa trường then chốt) thì tra ngay ở nền, mọi giờ. Lượt mỗi giờ, 08:00–17:30 ngày làm việc,
+  chỉ tra bù số lỗi hoặc số chưa tới lượt. Hàng đợi `long` đang bận thì việc tra ngay phải chờ.
+- **Tự quyết sau khi tra** (`duyet.quyet_tu_dong`, quyết định 28/12/2026, thay việc mọi kết luận đều phải có người duyệt):
+  - Khớp, không trường nào lệch (ERP chưa ghi cơ sở sản xuất thì không tính là lệch), không cần đọc file gốc, có bằng chứng, đã điền nhóm thiết bị: Đủ điều kiện (T06), không ghi tên người duyệt.
+    Quy định "người nhập số không tự duyệt" vì vậy không áp dụng cho đường này.
+  - Không khớp, Không tìm thấy, Hết hiệu lực hoặc Đã thu hồi: Chờ NCC bổ sung (T07).
+  - Còn lại giữ Chờ tra, vào Hàng chờ duyệt.
+- **Nhập số thì tự điền** (`dien_so.py`, quyết định 28/12/2026): form bản ghi số tra danh sách, chi tiết, thu hồi (khoảng 8 giây, không tải tệp),
+  điền và khoá loại, chủ sở hữu, đơn vị đứng tên, ngày cấp, trạng thái. Chủ sở hữu chưa có trên ERP thì tạo Manufacturer lúc lưu, tên lấy từ
+  kết quả máy chủ đang nhớ. Công tắc tắt, cổng bận quá lâu hoặc lỗi thì nhập tay. Việc khoá ô chỉ ở trình duyệt.
+- **Số gán nhầm mặt hàng**: chủ sở hữu trên bản ghi số nay lấy từ VIMDA nên luôn trùng, không còn là dấu hiệu. `so_khop` so thêm hãng khai trên
+  mặt hàng (`default_item_manufacturer`): khác cả chủ sở hữu lẫn cơ sở sản xuất của hồ sơ thì tối đa Khớp một phần, người duyệt quyết, mặt hàng
+  vẫn tắt. Không khai hãng thì không có gì để so. Form Item báo đỏ khi số không khớp, không có, hoặc hết hiệu lực, kèm trường lệch.
+- **Không sót giấy tờ** (`tep_ho_so.py`, quyết định 28/12/2026): lần tra tải và đọc tệp của mọi bản cập nhật, không chỉ bản hiện hành,
+  ghi mỗi tệp một dòng vào TBYT VIMDA File. Tệp đã đọc thì lần sau không tải, không đọc lại (riêng tệp của bản hiện hành vẫn tải như trước).
+  - Nhóm trên cổng nói rõ loại: thành chứng từ. Bản hiện hành trước, thiếu loại nào thì lấy ở bản trước gần nhất; tệp cũ hơn là "Bản cũ".
+  - Nhóm chung ("Giấy tờ chứng minh sự thay đổi…", "Tài liệu khác"): máy đoán loại, hạn theo nội dung rồi tên tệp (`vimda/nhan_dang.py`).
+    Đó chỉ là gợi ý, nằm ở "Chờ xác nhận" trên form số lưu hành tới khi có người bấm Kiểm tra và ghi nhận.
+  - Nội dung trái với nhóm trên cổng: chỉ cảnh báo. Người dùng xác nhận loại khác thì chứng từ ghi theo nhóm cũ ngừng hiệu lực.
+  - Hạn của giấy kèm theo chỉ để tham khảo (QĐ-06): ghi hạn CFS đã qua không làm mặt hàng bị tắt.
+- **Đọc tệp scan** (`vimda/doc_chu.py`): chạy trên máy chủ, không gửi tệp đi đâu, không tốn token. Mỗi tệp một tiến trình riêng, một nhân CPU,
+  tối đa 40 trang scan và 150 giây; mỗi hồ sơ tối đa 8 phút, phần chưa kịp để lần tra sau. Chỉ có dữ liệu tiếng Anh và tiếng Việt: giấy chỉ có
+  chữ Trung Quốc thì thành "Chưa rõ". Chữ đọc từ bản scan có thể sai, nhất là mã và bảng. Máy chủ thiếu thư viện thì mọi việc khác vẫn chạy,
+  TBYT Settings báo thiếu gì; cài xong thì lần tra sau đọc lại.
+- **Trước khi ra Không khớp**: mặt hàng chưa có cả mã lẫn model, mã có trong một tệp bất kỳ của hồ sơ, hoặc còn tệp chưa đọc được, thì ra
+  Khớp một phần để người duyệt xem, ghi chú nêu tên tệp. Chủ sở hữu khác hẳn vẫn là Không khớp.
+- Các lần đo bên dưới có trước phần này: lần tra đầu của số có nhiều bản cập nhật nay lâu hơn và tốn chỗ hơn.
+- Sửa chủ sở hữu trên bản ghi số thì mặt hàng Chờ tra, Chờ NCC dùng số đó được tra lại.
+- Tra lại số đã dùng (30 ngày một lần) và số CBMB của NCC: từ 22:00 tới 06:00.
   Các giờ này nằm trong `hooks.py`, phải `bench migrate` mới có hiệu lực.
 - Mỗi yêu cầu cách nhau ít nhất 2 giây, mỗi lúc chỉ một lượt. Lượt khác còn giữ cổng đúng 22:00 thì đêm đó không tra lại.
 - 3 số liên tiếp lỗi thì dừng lượt. Số lỗi chờ ngày làm việc sau; muốn tra ngay thì chạy
