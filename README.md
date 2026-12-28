@@ -2,6 +2,14 @@
 
 Custom app tách riêng các tùy biến ERPNext của Miyano
 
+### Cập nhật máy chủ
+
+```bash
+cd ~/frappe-bench && bash apps/miyano_erp/scripts/cap_nhat.sh <site>
+```
+
+Lệnh này sao lưu DB, lấy code, cài thư viện Python app cần, migrate, build rồi khởi động lại; bước nào hỏng thì dừng ở bước đó. Riêng `git pull` rồi `bench migrate` **không** cài thư viện mới. Không dùng `bench update`.
+
 ### Các module
 
 #### TBYT (hồ sơ pháp lý thiết bị y tế)

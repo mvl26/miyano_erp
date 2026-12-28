@@ -835,4 +835,4 @@ Không dùng `bench uninstall-app`. Một app trong `required_apps` của app kh
   - khi đã lên v16: CI hai app thêm cấu hình v16, ghi bộ tag v16 vào bảng ở mục 10 tài liệu chuẩn bị.
 - **Dọn**, sau 2 tuần theo dõi, theo kiểu Phần C tài liệu local: `env-py312`, `~/nang_v16/app_chat_v15`, cache. Giữ `wkhtmltox` tới khi mọi mẫu in đã chuyển sang Chrome.
 - **Bảng dữ liệu của `chat`** vẫn còn trong DB. Muốn xoá hẳn thì làm thành một việc riêng, có backup.
-- Từ nay cập nhật bằng `git pull` hay `git checkout` tag rồi `bench migrate`, `bench build`, như README. Không chạy `bench update`.
+- Từ nay cập nhật `miyano_erp` bằng `bash apps/miyano_erp/scripts/cap_nhat.sh` (lấy code, cài thư viện Python còn thiếu, migrate, build, khởi động lại). App khác: `git pull` hay `git checkout` tag, `bench setup requirements --python <app>`, rồi `bench migrate`, `bench build`. Không chạy `bench update`.
