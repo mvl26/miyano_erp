@@ -447,6 +447,15 @@
 				"EIC": "R"
 			}
 		},
+		"Incoming EInvoice": {
+			"state": "matrix",
+			"perms": {
+				"AU": "RW",
+				"AM": "RW",
+				"EI": "RW",
+				"EIC": "RWD"
+			}
+		},
 		"Fast EInvoice Settings": {
 			"state": "matrix",
 			"perms": {

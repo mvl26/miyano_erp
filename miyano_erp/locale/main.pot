@@ -16770,3 +16770,306 @@ msgstr ""
 msgid "{0} days left"
 msgstr ""
 
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "No company in ERP has a tax ID, so the buyer tax ID was not checked."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no buyer tax ID."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Buyer tax ID {0} is wrong. The company tax ID in ERP is {1}."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Buyer name on the invoice is “{0}”, different from the legal name in Settings."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no seller tax ID."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller tax ID {0} has {1} digits."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller tax ID {0} has an invalid check digit."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller tax ID {0} differs from tax ID {1} of supplier {2} in ERP."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Supplier {0} has no tax ID in ERP."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller {0} is not a supplier in ERP yet."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "seller tax ID {0}"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "buyer tax ID {0}"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "total {0}"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Invoice number already received in {0} with different data: {1}."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no total amount."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Total {0} does not equal net amount {1} plus tax {2}."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Sum of lines {0} does not equal net amount {1}."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Tax amount {0} does not match the tax rates on the invoice."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no tax authority code."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no seller digital signature."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "{0} invoice for invoice {1}."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Purchase Invoice {0} has the same invoice number but total {1}, not {2}."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Purchase Invoice {0} has the same supplier and total but no supplier invoice number."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "The XML file of {0} is no longer attached, so it cannot be checked again."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "Emails that look like invoices — download and check by hand:"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "Other emails:"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "[Incoming invoices] {0} emails without a readable XML invoice on {1}"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "Choose the invoice mailbox first."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "The number of days must be between 1 and 730."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "[Incoming invoices] Invoice {0} from {1} is wrong"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "[Incoming invoices] {0} wrong invoices"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.py
+msgid "Add at least one person to “Error Alert Recipients” before reading incoming invoices."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.js
+msgid "Check Again"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice_list.js
+msgid "Processed"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Save the settings first."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Number of Days"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Only reads emails that are already in ERP."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Reading in the background. Open the Incoming EInvoice list to see results."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Read Invoices from Old Emails"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Incoming EInvoice"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Hợp lệ"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Cần xem"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Sai"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/doc_xml.py
+msgid "Thay thế"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/doc_xml.py
+msgid "Điều chỉnh"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Tick when done. The system then stops checking this invoice again every morning."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Processed By"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Processed On"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Check Results"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Handling Note"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Invoice"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Invoice Number"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Invoice Form"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller Digital Signature"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Only shows whether a signature is present. The certificate is not verified."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Replacement / Adjustment"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller and Buyer"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller Tax ID"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Buyer Tax ID"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Amounts"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Net Amount"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Tax Amount"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Total Amount"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Alert Email Sent"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Content Key"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice_finding/incoming_einvoice_finding.json
+msgid "Incoming EInvoice Finding"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice_finding/incoming_einvoice_finding.json
+msgid "Message"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Receive notifications when issuing fails, the tax authority rejects the invoice, or an incoming invoice is wrong."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Incoming Invoices"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Read Invoices from Received Emails"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Reads the XML files in the mailbox below and checks tax IDs and amounts. Does not create or change Purchase Invoices."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Invoice Mailbox"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "If Gmail moves supplier emails to labels, this mailbox must read the All Mail folder, not only INBOX."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Company Legal Name"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "One name per line. Leave empty to skip checking the buyer name."
+msgstr ""
