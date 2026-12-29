@@ -61,7 +61,7 @@ def ma_trong_thu(noi_dung):
 def tai_xml_con_thieu():
 	"""Việc nền mỗi 10 phút. Trả số thư đã đính được XML."""
 	cd = cai_dat()
-	if not cd.bat or not cd.tra_ma or frappe.cache.get_value(_KHOA_NGHI):
+	if not cd.bat or not cd.tra_ma or frappe.cache.get_value(_KHOA_NGHI, expires=True):
 		return 0
 
 	da_tra = da_dinh = 0

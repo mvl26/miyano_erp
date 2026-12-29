@@ -17,7 +17,9 @@ frappe.ui.form.on("Fast EInvoice Settings", {
 				label: __("Number of Days"),
 				default: 90,
 				reqd: 1,
-				description: __("Only reads emails that are already in ERP."),
+				description: __(
+					"Only reads emails that are already in ERP. Also checks unprocessed invoices again."
+				),
 			},
 			({ so_ngay }) =>
 				frappe
