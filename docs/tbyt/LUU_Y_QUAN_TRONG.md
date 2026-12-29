@@ -124,6 +124,15 @@ Ngày làm việc: thứ Hai đến thứ Sáu, trừ Holiday List mặc định
     Đó chỉ là gợi ý, nằm ở "Chờ xác nhận" trên form số lưu hành tới khi có người bấm Kiểm tra và ghi nhận.
   - Nội dung trái với nhóm trên cổng: chỉ cảnh báo. Người dùng xác nhận loại khác thì chứng từ ghi theo nhóm cũ ngừng hiệu lực.
   - Hạn của giấy kèm theo chỉ để tham khảo (QĐ-06): ghi hạn CFS đã qua không làm mặt hàng bị tắt.
+- **Đọc theo tầng** (quyết định 29/12/2026): mọi tệp đều tải và xem qua, nhưng chỉ OCR tới khi đủ. Bốn tầng, rẻ trước:
+  1. Trùng mã băm với tệp đã đọc (của số này hay số khác): dùng lại chữ. Cổng thay nội dung mà giữ địa chỉ thì đọc lại và hỏi lại người dùng.
+  2. Chữ có sẵn trong PDF: đã nhận ra loại giấy thì không OCR. Phụ lục, văn bản của chính hồ sơ chỉ lấy chữ có sẵn.
+  3. OCR từng trang, có cả loại và hạn thì dừng, tối đa trong 10 trang đầu.
+  4. `doc_them`: chỉ khi mặt hàng không có trong phụ lục, OCR tiếp 10 trang một lượt để tìm mã, thấy thì dừng; thêm tối đa 4 phút.
+  - Trang để lại nằm ở `trang_chua_doc`, form số ghi "Máy mới đọc x/y trang". Tệp scan gộp nhiều giấy: giấy nằm sau trang dừng chưa được
+    nhận ra, người xem phải để ý ghi chú này. Còn trang chưa đọc thì `so_khop` không ra Không khớp.
+  - Đo ở 210001706/PCBA-HN (34 tệp): OCR 65 trang còn 44, CPU 47 giây còn 35, loại và ngày của cả 34 tệp y như đọc hết. Phải tìm mã thì
+    thêm 10 trang, 6,5 giây. Chờ cổng 73 giây không đổi: thời gian tra chủ yếu do số tệp, không do OCR.
 - **Đọc tệp scan** (`vimda/doc_chu.py`): chạy trên máy chủ, không gửi tệp đi đâu, không tốn token. Mỗi tệp một tiến trình riêng, một nhân CPU,
   tối đa 40 trang scan và 150 giây; mỗi hồ sơ tối đa 8 phút, phần chưa kịp để lần tra sau. Chỉ có dữ liệu tiếng Anh và tiếng Việt: giấy chỉ có
   chữ Trung Quốc thì thành "Chưa rõ". Chữ đọc từ bản scan có thể sai, nhất là mã và bảng. Máy chủ thiếu thư viện thì mọi việc khác vẫn chạy,

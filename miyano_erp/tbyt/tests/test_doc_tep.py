@@ -17,6 +17,7 @@ from PIL import Image, ImageDraw, ImageFont
 from miyano_erp.tbyt.tests.pdf_mau import minimal_pdf_bytes
 from miyano_erp.tbyt.tests.test_vimda_tra_so import MAU
 from miyano_erp.tbyt.vimda import doc_chu, doc_trang, loc_trang, nhan_dang
+from miyano_erp.tbyt.vimda.doc_tep_rieng import CHI_CHU
 
 
 def pdf_scan(*cac_trang: str) -> bytes:
@@ -50,6 +51,24 @@ class TestDocChu(unittest.TestCase):
 		self.assertEqual(len(kq.chu.split("\f")), 2)
 		self.assertEqual(nhan_dang.theo_chu(kq.chu), nhan_dang.CFS)
 		self.assertEqual(nhan_dang.ngay_het_han(kq.chu), date(2026, 3, 27))
+
+	def test_dung_khi_da_biet_loai_va_han(self):
+		"""Trang sau trang có đủ loại và hạn thì để lại, đọc tiếp được đúng các trang đó."""
+		tep = pdf_scan(*CFS_SCAN, "ANNEX\nCat. No. RM301-02", "LAST PAGE")
+		kq = doc_chu.doc_tep(tep)
+		self.assertEqual((kq.du, kq.doc_lai, kq.so_trang, kq.chua_doc), (False, False, 4, (2, 3)))
+		self.assertEqual(nhan_dang.ngay_het_han(kq.chu), date(2026, 3, 27))
+		them = doc_chu.doc_trang_scan(tep, [2], 60)
+		self.assertEqual(list(them), [2])
+		self.assertIn("RM301-02", them[2])
+
+	def test_chua_ro_loai_thi_xem_toi_muoi_trang(self):
+		kq = doc_chu.doc_tep(pdf_scan(*(f"PAGE NUMBER {i}" for i in range(12))))
+		self.assertEqual((kq.so_trang, kq.chua_doc), (12, (10, 11)))
+
+	def test_chi_lay_chu_co_san(self):
+		kq = doc_chu.doc_tep(pdf_scan(*CFS_SCAN), che_do=CHI_CHU)
+		self.assertEqual((kq.ocr, kq.du, kq.chua_doc, kq.chu.strip()), (False, False, (0, 1), ""))
 
 	def test_doc_docx(self):
 		goi = io.BytesIO()

@@ -1,11 +1,12 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Đọc chữ của một tệp trong tiến trình riêng: `python doc_tep_rieng.py <số giây> < tệp > kết quả JSON`.
+"""Đọc chữ của một tệp trong tiến trình riêng: `python doc_tep_rieng.py <số giây> <chế độ> < tệp > JSON`.
 
-Chỉ `doc_chu.doc_tep` gọi. Chạy riêng vì PDFium và Tesseract là mã C: tệp hỏng làm sập thì chỉ mất lần
+Chỉ `doc_chu` gọi. Chạy riêng vì PDFium và Tesseract là mã C: tệp hỏng làm sập thì chỉ mất lần
 đọc đó, không mất tác vụ đang ghi. Không import frappe hay phần khác của app, để khởi động nhanh.
 
-Trang có lớp chữ thì lấy lớp chữ; trang ảnh thì nhận dạng chữ (OCR) nếu máy có thư viện.
+Trang có lớp chữ thì lấy lớp chữ, gần như không tốn gì. Trang ảnh phải nhận dạng chữ (OCR), tốn gần hết
+CPU của cả lần tra, nên chỉ OCR tới khi đủ cho việc đang cần: xem `doc`.
 """
 
 import io
@@ -14,8 +15,10 @@ import re
 import sys
 import time
 import zipfile
+from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 
+CHI_CHU, PHAN_LOAI = "chi_chu", "phan_loai"
 TESSDATA = Path(__file__).parent / "tessdata"
 NGON_NGU = "eng+vie"
 KY_TU_TOI_THIEU = 20  # như `phu_luc.KY_TU_TOI_THIEU`: trang ít chữ hơn là trang ảnh
@@ -50,39 +53,46 @@ class BoOcr:
 		self.so_trang += 1
 		self.api.SetImage(tao_anh())
 		self.api.SetSourceResolution(DPI)
-		return self.api.GetUTF8Text()
+		return self.api.GetUTF8Text().replace("\f", "\n")
 
 
-def doc_pdf(noi_dung: bytes, ocr: BoOcr) -> list[str | None]:
-	import pypdfium2
+class TepPdf:
+	def __init__(self, noi_dung: bytes):
+		import pypdfium2
 
-	trang = []
-	with pypdfium2.PdfDocument(noi_dung) as pdf:
-		for i in range(len(pdf)):
-			t = pdf[i]
-			chu = t.get_textpage().get_text_bounded()
-			if len(re.sub(r"\s", "", chu)) < KY_TU_TOI_THIEU:
-				rong, cao = t.get_size()
-				ti_le = min(DPI / 72, (TOI_DA_DIEM_ANH / max(rong * cao, 1)) ** 0.5)
+		self.pdf = pypdfium2.PdfDocument(noi_dung)
 
-				def anh(t=t, ti_le=ti_le):
-					return t.render(scale=ti_le, grayscale=True).to_pil()
+	def lop_chu(self) -> list[str | None]:
+		"""Chữ có sẵn của từng trang; None là trang ảnh."""
+		cac_trang = []
+		for i in range(len(self.pdf)):
+			chu = self.pdf[i].get_textpage().get_text_bounded().replace("\f", "\n")
+			cac_trang.append(chu if len(re.sub(r"\s", "", chu)) >= KY_TU_TOI_THIEU else None)
+		return cac_trang
 
-				chu = ocr.doc(anh)
-			trang.append(chu)
-	return trang
+	def anh(self, i: int):
+		trang = self.pdf[i]
+		rong, cao = trang.get_size()
+		ti_le = min(DPI / 72, (TOI_DA_DIEM_ANH / max(rong * cao, 1)) ** 0.5)
+		return trang.render(scale=ti_le, grayscale=True).to_pil()
 
 
-def doc_anh(noi_dung: bytes, ocr: BoOcr) -> list[str | None]:
-	from PIL import Image
+class TepAnh:
+	def __init__(self, noi_dung: bytes):
+		from PIL import Image
 
-	anh = Image.open(io.BytesIO(noi_dung))
-	if anh.width * anh.height > TOI_DA_DIEM_ANH:
+		self.goc = Image.open(io.BytesIO(noi_dung))
+		if self.goc.width * self.goc.height > TOI_DA_DIEM_ANH:
+			raise ValueError("ảnh quá lớn")
+
+	def lop_chu(self) -> list[str | None]:
 		return [None]
-	return [ocr.doc(lambda: anh.convert("L"))]
+
+	def anh(self, i: int):
+		return self.goc.convert("L")
 
 
-def doc_office(noi_dung: bytes) -> list[str | None]:
+def doc_office(noi_dung: bytes) -> str:
 	"""Chữ của .docx, .xlsx: nối các đoạn chữ, không giữ bảng."""
 	chu = []
 	with zipfile.ZipFile(io.BytesIO(noi_dung)) as goi:
@@ -90,34 +100,59 @@ def doc_office(noi_dung: bytes) -> list[str | None]:
 			if not re.fullmatch(r"word/[^/]+\.xml|xl/(sharedStrings|worksheets/[^/]+)\.xml", muc.filename):
 				continue
 			if muc.file_size > TOI_DA_XML:
-				return [None]
+				raise ValueError("tệp quá lớn")
 			with goi.open(muc) as f:
 				xml = f.read(TOI_DA_XML).decode("utf-8", "replace")
 			xml = re.sub(r"</(w:p|si|row)>", "\n", xml)
 			chu.append(re.sub(r"<[^>]*>", "", xml))
-	return ["\n".join(chu)] if chu else [None]
+	return "\n".join(chu)
 
 
-def doc(noi_dung: bytes, so_giay: float) -> dict:
+def _nhan_dang():
+	"""`nhan_dang.py` bên cạnh: tiến trình này không có đường dẫn của app để import."""
+	mo_ta = spec_from_file_location("nhan_dang", Path(__file__).with_name("nhan_dang.py"))
+	mo_dun = module_from_spec(mo_ta)
+	mo_ta.loader.exec_module(mo_dun)
+	return mo_dun
+
+
+def _doc_de_phan_loai(tep, trang: list[str | None], ocr: BoOcr) -> None:
+	"""OCR từ trang đầu tới khi biết loại giấy và hạn. Chữ có sẵn đã nói loại thì không OCR."""
+	nd = _nhan_dang()
+
+	def chu() -> str:
+		return "\f".join(t or "" for t in trang)
+
+	if nd.theo_chu(chu()):
+		return
+	for i in [i for i, t in enumerate(trang[: nd.SO_TRANG_XEM]) if t is None]:
+		trang[i] = ocr.doc(lambda i=i: tep.anh(i))
+		if trang[i] is None or (nd.theo_chu(chu()) and nd.ngay_het_han(chu())):
+			return
+
+
+def doc(noi_dung: bytes, so_giay: float, che_do: str) -> dict:
+	"""`che_do`: CHI_CHU, PHAN_LOAI, hoặc danh sách trang cần OCR "3,4,5" (đếm từ 0).
+
+	Trả `trang`: chữ từng trang, None là chưa đọc; với danh sách trang thì chỉ gồm các trang đó, đúng thứ tự.
+	"""
 	ocr = BoOcr(time.monotonic() + so_giay)
-	if noi_dung[:1024].find(b"%PDF") >= 0:
-		trang = doc_pdf(noi_dung, ocr)
-	elif noi_dung.startswith((b"\xff\xd8\xff", b"\x89PNG")):
-		trang = doc_anh(noi_dung, ocr)
-	elif noi_dung.startswith(b"PK"):
-		trang = doc_office(noi_dung)
+	if noi_dung.startswith(b"PK"):
+		trang = [doc_office(noi_dung).replace("\f", "\n")]
 	else:
-		trang = [None]
-	chu = "\f".join(t or "" for t in trang)
-	return {
-		"chu": chu[:TOI_DA_CHU],
-		"du": None not in trang and len(chu) <= TOI_DA_CHU,
-		"so_trang": len(trang),
-		"ocr": ocr.so_trang > 0,
-		"thieu_ocr": ocr.thieu,
-	}
+		la_pdf = noi_dung[:1024].find(b"%PDF") >= 0
+		if not la_pdf and not noi_dung.startswith((b"\xff\xd8\xff", b"\x89PNG")):
+			raise ValueError("không biết đọc loại tệp này")
+		tep = TepPdf(noi_dung) if la_pdf else TepAnh(noi_dung)
+		if che_do in (CHI_CHU, PHAN_LOAI):
+			trang = tep.lop_chu()
+			if che_do == PHAN_LOAI:
+				_doc_de_phan_loai(tep, trang, ocr)
+		else:
+			trang = [ocr.doc(lambda i=i: tep.anh(i)) for i in map(int, che_do.split(","))]
+	return {"trang": trang, "so_ocr": ocr.so_trang, "thieu_ocr": ocr.thieu}
 
 
 if __name__ == "__main__":
-	ket_qua = doc(sys.stdin.buffer.read(), float(sys.argv[1]))
+	ket_qua = doc(sys.stdin.buffer.read(), float(sys.argv[1]), sys.argv[2])
 	sys.stdout.write(json.dumps(ket_qua))

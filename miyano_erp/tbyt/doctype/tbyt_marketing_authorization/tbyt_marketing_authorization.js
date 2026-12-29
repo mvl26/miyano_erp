@@ -220,6 +220,13 @@ function tbyt_bang_tep(cac_tep, duoc_ghi) {
 		if (t.trai_nhom)
 			ghi_chu.push(__("The content looks different from the group chosen on VIMDA."));
 		if (!t.tep) ghi_chu.push(__("Not downloaded yet; the next lookup will try again."));
+		else if (t.so_trang_chua_doc)
+			ghi_chu.push(
+				__("The machine has read only {0} of {1} pages.", [
+					t.so_trang - t.so_trang_chua_doc,
+					t.so_trang,
+				])
+			);
 		else if (!t.da_doc) ghi_chu.push(__("The machine could not read the whole file."));
 		if (t.ghi_han) ghi_chu.push(__("The document is recorded without this expiry date."));
 		const het = t.ngay_het_han_doan && t.ngay_het_han_doan < hom_nay;

@@ -240,6 +240,10 @@ class TestSoKhopLuat(FrappeTestCase):
 			ghi_chu(hang(ma="B-900"), khac, tep("nhan.zip", "", du=False)),
 			(KL_MOT_PHAN, cau_ly_do.TEP_CHUA_DOC.format("nhan.zip")),
 		)
+		# chỉ ca này mới phải đọc thêm trang scan để tìm mã
+		self.assertTrue(so_khop(hang(ma="B-900"), ho_so(), pl).thieu_dong)
+		self.assertFalse(so_khop(hang(ma="A-1"), ho_so(), pl).thieu_dong)
+		self.assertFalse(so_khop(hang(ma="B-900", chu_so_huu="Mindray"), ho_so(), pl).thieu_dong)
 		# chủ sở hữu khác hẳn thì tệp không cứu được
 		self.assertEqual(
 			so_khop(hang(ma="B-900", chu_so_huu="Mindray"), ho_so(), pl, [tep("a", "B-900")]).ket_luan,

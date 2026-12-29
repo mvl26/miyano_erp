@@ -97,6 +97,7 @@ class KetLuan:
 	ket_luan: str
 	truong_lech: list[dict] = field(default_factory=list)
 	dong: DongPhuLuc | None = None
+	thieu_dong: bool = False  # Không khớp chỉ vì không thấy mã, model ở đâu cả
 
 
 def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc, tep: Sequence[TepDaDoc] = ()) -> KetLuan:
@@ -157,7 +158,7 @@ def so_khop(mat_hang: dict, ho_so: HoSo, phu_luc: PhuLuc, tep: Sequence[TepDaDoc
 		return KetLuan(KL_MOT_PHAN, _ghi_chu(lech, cau_ly_do.THIEU_MA_MODEL) + canh_bao)
 	if trong_tep := _tim_trong_tep(mat_hang, tep):
 		return KetLuan(KL_MOT_PHAN, _ghi_chu(lech, trong_tep) + canh_bao)
-	return KetLuan(KL_KHONG_KHOP, lech + canh_bao)
+	return KetLuan(KL_KHONG_KHOP, lech + canh_bao, thieu_dong=True)
 
 
 def chon_ho_so(
@@ -393,6 +394,11 @@ def _tim_trong_tep(mat_hang: dict, cac_tep: Sequence[TepDaDoc]) -> str | None:
 			return cau_ly_do.CO_TRONG_TEP.format(gia_tri, liet_ke(thay))
 	chua_doc = [t for t in cac_tep if not t.du]
 	return cau_ly_do.TEP_CHUA_DOC.format(liet_ke(chua_doc)) if chua_doc else None
+
+
+def co_ma_model(mat_hang: dict, chu: str) -> bool:
+	"""Mã hoặc model của mặt hàng có trong chữ của một tệp."""
+	return any(_co_trong_chu(gia_tri, chu) for gia_tri in _ma_model(mat_hang))
 
 
 def _co_trong_chu(gia_tri: str, chu: str) -> bool:

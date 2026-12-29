@@ -7,7 +7,9 @@ cổng nói rõ là giấy gì thì thành chứng từ như `luu_ho_so`. Tệp 
 nhận" trên form số lưu hành tới khi người dùng xác nhận loại và hạn, hoặc bỏ qua (quyết định 28/12/2026).
 """
 
+import hashlib
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urljoin
@@ -30,7 +32,9 @@ from miyano_erp.tbyt.luu_ho_so import (
 	ban_truoc_da_luu,
 	ma_chung_tu,
 )
+from miyano_erp.tbyt.so_khop import co_ma_model
 from miyano_erp.tbyt.vimda import doc_chu, doc_trang, nhan_dang
+from miyano_erp.tbyt.vimda.doc_tep_rieng import CHI_CHU, PHAN_LOAI, TOI_DA_TRANG_OCR
 from miyano_erp.tbyt.vimda.doc_trang import THEO_PHU_LUC, HoSo, TepVimda
 from miyano_erp.tbyt.vimda.ket_noi import CONG, LoiVimda, PhienVimda, TuChoiVimda
 from miyano_erp.tbyt.vimda.phu_luc import NHAN_CAP_NHAT, NHAN_KET_QUA
@@ -45,6 +49,9 @@ NHAN_KHONG_CAN = (THEO_PHU_LUC, NHAN_KET_QUA, NHAN_CAP_NHAT)
 DAU_NHAN_KHONG_CAN = ("văn bản đề nghị", "văn bản công bố")
 # Tổng cho một lần tra một hồ sơ. Phần chưa kịp thì lần tra sau làm tiếp.
 GIAY_DOC = 8 * 60
+GIAY_TIM_MA = 4 * 60  # thêm chừng này khi phải tìm mã trong các trang scan còn lại
+TRANG_MOT_LUOT = 10  # tìm mã: OCR chừng này trang rồi xem đã thấy chưa
+TRUONG_CHU = ("chu", "da_doc", "doc_lai", "so_trang", "trang_chua_doc")
 TOI_DA_TAI = 200 * 1024 * 1024
 
 
@@ -60,11 +67,30 @@ class TepDaDoc:
 	chu: str = field(default="", repr=False)
 	du: bool = False
 	doc_lai: bool = False
+	so_trang: int = 0
+	chua_doc: tuple[int, ...] = ()  # trang scan để lại vì chưa cần, đếm từ 0
+	sha256: str | None = None
 	co_san: str | None = None  # bản ghi TBYT VIMDA File đã có; `noi_dung` trống là không có gì mới
+	tep_luu: str | None = None  # tệp của bản ghi đó
+	thay_moi: bool = False  # cùng địa chỉ với bản ghi đó mà nội dung khác
+	doc_them: bool = False  # tệp cũ vừa được đọc thêm trang
 
 	@property
 	def ten_hien(self) -> str:
 		return self.ten or self.nhan
+
+	def truong_chu(self) -> dict:
+		"""Phần chữ, theo tên trường của TBYT VIMDA File."""
+		return {
+			"chu": self.chu,
+			"da_doc": cint(self.du),
+			"doc_lai": cint(self.doc_lai),
+			"so_trang": self.so_trang,
+			"trang_chua_doc": ",".join(map(str, self.chua_doc)),
+		}
+
+	def nhu_da_luu(self) -> dict:
+		return frappe._dict(self.truong_chu(), nhom=self.nhan)
 
 
 def la_khong_can(nhan: str) -> bool:
@@ -75,10 +101,11 @@ def la_khong_can(nhan: str) -> bool:
 
 
 def doc_moi_tep(phien: PhienVimda, so: str, ho_so: HoSo, tep: dict[str, bytes]) -> list[TepDaDoc]:
-	"""Mọi tệp của hồ sơ, bản mới nhất trước, kèm chữ đọc được.
+	"""Mọi tệp của hồ sơ, bản mới nhất trước, kèm chữ đọc được, đủ để biết từng tệp là giấy gì.
 
-	`tep` là các tệp của bản hiện hành vừa tải. Tệp đã đọc ở lần tra trước thì lấy lại chữ đã lưu. Tệp của
-	bản trước không tải được thì có Error Log và nằm trong danh sách với `doc_lai`, lần tra sau tải lại.
+	`tep` là các tệp của bản hiện hành vừa tải. Tệp đã đọc ở lần tra trước, hoặc trùng nội dung với một tệp
+	đã đọc, thì lấy lại chữ đó. Trang scan chưa cần đọc thì để lại: `doc_them` đọc tiếp khi phải tìm mã. Tệp
+	của bản trước không tải được thì có Error Log và nằm trong danh sách với `doc_lai`, lần tra sau tải lại.
 	Tự commit để không giữ giao dịch đọc trong lúc chờ mạng.
 	"""
 	ban_ghi_so = frappe.db.get_value(SO_LUU_HANH, {"so_luu_hanh": so})
@@ -88,14 +115,20 @@ def doc_moi_tep(phien: PhienVimda, so: str, ho_so: HoSo, tep: dict[str, bytes]) 
 
 	het_gio = time.monotonic() + GIAY_DOC
 	con_tai = TOI_DA_TAI
+	da_doc = {}  # {mã băm: tệp đã đọc trong lần này}
 	for t in cac_tep:
 		cu = da_co.get(t.url)
+		vua_tai = tep.get(t.url) if t.hien_hanh else None
 		if cu:
-			t.co_san, t.chu, t.du, t.doc_lai = cu.name, cu.chu or "", bool(cu.da_doc), bool(cu.doc_lai)
-			if not t.doc_lai:
-				continue
+			t.co_san, t.tep_luu, t.sha256 = cu.name, cu.tep, cu.sha256
+			# Cổng thay nội dung mà giữ địa chỉ: coi như tệp mới
+			t.thay_moi = bool(vua_tai is not None and cu.sha256 and _bam(vua_tai) != cu.sha256)
+			if not t.thay_moi:
+				_lay_chu(t, cu)
+				if not t.doc_lai:
+					continue
 		if t.hien_hanh:
-			t.noi_dung = tep.get(t.url)
+			t.noi_dung = vua_tai
 		else:
 			t.noi_dung = cu and _tren_dia(cu.tep)
 			if t.noi_dung is None and con_tai > 0:
@@ -112,9 +145,106 @@ def doc_moi_tep(phien: PhienVimda, so: str, ho_so: HoSo, tep: dict[str, bytes]) 
 		if t.noi_dung is None:
 			t.doc_lai = True
 			continue
-		kq = doc_chu.doc_tep(t.noi_dung, min(doc_chu.THOI_GIAN_MOT_TEP, het_gio - time.monotonic()))
-		t.chu, t.du, t.doc_lai = kq.chu, kq.du, kq.doc_lai
+		t.sha256 = _bam(t.noi_dung)
+		if trung := _da_doc_cung_noi_dung(t, da_doc):
+			_lay_chu(t, trung)
+			continue
+		# Đã rõ là tệp gì thì chưa cần OCR; `phu_luc` tự đọc bảng kê
+		che_do = CHI_CHU if la_khong_can(t.nhan) else PHAN_LOAI
+		kq = doc_chu.doc_tep(t.noi_dung, min(doc_chu.THOI_GIAN_MOT_TEP, het_gio - time.monotonic()), che_do)
+		t.chu, t.du, t.doc_lai, t.so_trang, t.chua_doc = kq.chu, kq.du, kq.doc_lai, kq.so_trang, kq.chua_doc
+		if not t.doc_lai and (t.sha256 not in da_doc or not la_khong_can(t.nhan)):
+			da_doc[t.sha256] = t.nhu_da_luu()
 	return cac_tep
+
+
+def _bam(noi_dung: bytes) -> str:
+	return hashlib.sha256(noi_dung).hexdigest()
+
+
+def _lay_chu(t: TepDaDoc, nguon: dict) -> None:
+	t.chu, t.du, t.doc_lai = nguon.chu or "", bool(nguon.da_doc), bool(nguon.doc_lai)
+	t.so_trang = cint(nguon.so_trang)
+	t.chua_doc = tuple(map(int, filter(None, cstr(nguon.trang_chua_doc).split(","))))
+
+
+def _da_doc_cung_noi_dung(t: TepDaDoc, da_doc: dict[str, dict]) -> dict | None:
+	"""Lần đọc trước của đúng nội dung này: tệp khác của hồ sơ, hoặc hồ sơ của số khác (cùng hãng, cùng ISO)."""
+
+	def dung_duoc(d) -> bool:
+		# Nguồn chưa OCR để phân loại thì chỉ dùng được cho tệp cũng không cần phân loại
+		return la_khong_can(t.nhan) or not d.trang_chua_doc or not la_khong_can(d.nhom)
+
+	trong_lan_nay = da_doc.get(t.sha256)
+	if trong_lan_nay and dung_duoc(trong_lan_nay):
+		return trong_lan_nay
+	da_luu = frappe.get_all(
+		TEP_HO_SO,
+		{"sha256": t.sha256, "doc_lai": 0},
+		["nhom", *TRUONG_CHU],
+		order_by="da_doc desc, creation desc",
+		limit=10,
+	)
+	frappe.db.commit()
+	return next(filter(dung_duoc, da_luu), None)
+
+
+def doc_them(cac_mat_hang: list[dict], cac_tep: Sequence[TepDaDoc], tep: dict[str, bytes]) -> None:
+	"""OCR tiếp các trang còn để lại, tới khi thấy mã hoặc model của từng mặt hàng trong `cac_mat_hang`.
+
+	Chỉ gọi cho mặt hàng mà phụ lục không có. Tệp dễ có mã nhất đọc trước. Hết giờ hoặc quá số trang thì tệp
+	còn dở vẫn mang `du` sai, nên `so_khop` không ra Không khớp. Không đọc ghi DB trừ đường dẫn tệp đã lưu.
+	"""
+	het_gio = time.monotonic() + GIAY_TIM_MA
+	da_ocr, bo = {}, set()
+	thu_tu = sorted((t for t in cac_tep if t.chua_doc), key=lambda t: (_kha_nang_co_ma(t), -t.lan))
+	for mat_hang in cac_mat_hang:
+		if any(co_ma_model(mat_hang, t.chu) for t in cac_tep):
+			continue
+		for t in thu_tu:
+			thay = False
+			while t.chua_doc and t.sha256 not in bo and not thay:
+				con = min(TRANG_MOT_LUOT, TOI_DA_TRANG_OCR - da_ocr.get(t.sha256, 0))
+				so_giay = min(doc_chu.THOI_GIAN_MOT_TEP, het_gio - time.monotonic())
+				noi_dung = t.noi_dung or tep.get(t.url) or _tren_dia(t.tep_luu)
+				if con <= 0 or so_giay <= 0 or not noi_dung or _bam(noi_dung) != t.sha256:
+					bo.add(t.sha256)
+					break
+				them = doc_chu.doc_trang_scan(noi_dung, list(t.chua_doc[:con]), so_giay)
+				if not them:
+					bo.add(t.sha256)
+					break
+				da_ocr[t.sha256] = da_ocr.get(t.sha256, 0) + len(them)
+				_them_trang(t, them, cac_tep)
+				thay = co_ma_model(mat_hang, t.chu)
+			if thay:
+				break
+
+
+def _them_trang(t: TepDaDoc, them: dict[int, str], cac_tep: Sequence[TepDaDoc]) -> None:
+	"""Ghép các trang vừa đọc vào chữ của `t` và của mọi tệp cùng nội dung."""
+	cu = t.chu.split("\f")
+	cac_trang = [
+		them.get(i) if i in t.chua_doc else (cu[i] if i < len(cu) else "") for i in range(t.so_trang)
+	]
+	chu, du, chua_doc = doc_chu.ghep(cac_trang)
+	du = du and len(cu) == t.so_trang  # chữ lưu trước đó bị cắt vì quá dài thì vẫn là chưa đủ
+	for k in cac_tep:
+		if k.sha256 == t.sha256:
+			k.chu, k.du, k.chua_doc = chu, du, chua_doc
+			k.doc_them = k.doc_them or bool(k.co_san and k.noi_dung is None)
+
+
+def _kha_nang_co_ma(t: TepDaDoc) -> int:
+	"""0 là dễ có mã sản phẩm nhất: phụ lục và văn bản của hồ sơ, rồi CFS, tài liệu kỹ thuật, tệp chưa rõ."""
+	if la_khong_can(t.nhan):
+		return 0
+	loai = _doan(t)[0]
+	if loai == nhan_dang.CFS:
+		return 1
+	if loai in (nhan_dang.KY_THUAT, nhan_dang.HDSD, nhan_dang.NHAN):
+		return 2
+	return 4 if loai else 3
 
 
 def _liet_ke(ban_ghi_so: str | None, ho_so: HoSo) -> list[TepDaDoc]:
@@ -144,7 +274,7 @@ def _tep_cua_ban_truoc(ban_ghi_so: str | None, ho_so: HoSo, ban) -> list[TepVimd
 def _tep_da_co(ban_ghi_so: str | None) -> dict[str, dict]:
 	if not ban_ghi_so:
 		return {}
-	truong = ["name", "url", "tep", "chu", "da_doc", "doc_lai"]
+	truong = ["name", "url", "tep", "sha256", *TRUONG_CHU]
 	theo_url = {d.url: d for d in frappe.get_all(TEP_HO_SO, {"so_luu_hanh": ban_ghi_so}, truong)}
 	return theo_url | {d.url.removeprefix(CONG): d for d in theo_url.values()}
 
@@ -186,7 +316,11 @@ def ghi(ban_ghi_so: str, ho_so: HoSo, cac_tep: list[TepDaDoc]) -> None:
 
 	for t in cac_tep:
 		dong = cu.get(t.co_san)
-		if (t.co_san and (not dong or dong.nguoi_xu_ly or t.noi_dung is None)) or (
+		if dong and t.doc_them:
+			_ghi_chu_moi(t, dong)
+			continue
+		da_xu_ly = dong and dong.nguoi_xu_ly and not t.thay_moi
+		if (t.co_san and (not dong or da_xu_ly or t.noi_dung is None)) or (
 			not t.co_san and urljoin(CONG, t.url) in da_co_url
 		):
 			continue
@@ -201,6 +335,17 @@ def ghi(ban_ghi_so: str, ho_so: HoSo, cac_tep: list[TepDaDoc]) -> None:
 			co_loai,
 			da_thay,
 		)
+
+
+def _ghi_chu_moi(t: TepDaDoc, dong) -> None:
+	"""Tệp cũ vừa đọc thêm trang: chỉ cập nhật chữ, và ngày gợi ý khi chưa ai xử lý."""
+	truong = t.truong_chu()
+	if not dong.nguoi_xu_ly:
+		truong |= {
+			"ngay_cap_doan": nhan_dang.ngay_cap(t.chu),
+			"ngay_het_han_doan": nhan_dang.ngay_het_han(t.chu),
+		}
+	frappe.db.set_value(TEP_HO_SO, dong.name, truong)
 
 
 def _ghi_mot_tep(so, ho_so: HoSo, t: TepDaDoc, dong, cac_tep, co_loai: dict, da_thay: set) -> None:
@@ -243,11 +388,11 @@ def _ghi_mot_tep(so, ho_so: HoSo, t: TepDaDoc, dong, cac_tep, co_loai: dict, da_
 			"lan_cap_nhat": t.lan,
 			"sha256": tep and tep.sha256,
 			"chung_tu": chung_tu,
-			"da_doc": cint(t.du),
-			"doc_lai": cint(t.doc_lai),
-			"chu": t.chu,
+			**t.truong_chu(),
 		}
 	)
+	if t.thay_moi:
+		doc.update({"nguoi_xu_ly": None, "thoi_diem_xu_ly": None})  # người dùng đã xem nội dung cũ
 	doc.save(ignore_permissions=True)
 
 
@@ -339,6 +484,8 @@ def danh_sach(authorization: str) -> list[dict]:
 			"chung_tu",
 			"nguoi_xu_ly",
 			"da_doc",
+			"so_trang",
+			"trang_chua_doc",
 		],
 		order_by="lan_cap_nhat desc, creation",
 	)
@@ -356,6 +503,7 @@ def danh_sach(authorization: str) -> list[dict]:
 	ten_loai = dict(frappe.get_all("TBYT Document Type", fields=["name", "document_name"], as_list=True))
 	for d in cac_dong:
 		d.ten_loai = ten_loai.get(d.loai_doan)
+		d.so_trang_chua_doc = len(d.trang_chua_doc.split(",")) if d.trang_chua_doc else 0
 		d.ghi_han = bool(d.ngay_het_han_doan and d.chung_tu in vo_han and not d.nguoi_xu_ly)
 		d.can_xem = d.trang_thai == CHO_XAC_NHAN or d.ghi_han
 	return cac_dong

@@ -30014,6 +30014,10 @@ Other VIMDA files ({0}),その他のVIMDAファイル（{0}件）
 The content looks different from the group chosen on VIMDA.,内容がVIMDAで選択された書類区分と異なるようです。
 Not downloaded yet; the next lookup will try again.,まだダウンロードできていません。次回の照会で再試行します。
 The machine could not read the whole file.,機械でファイル全体を読み取れませんでした。
+The machine has read only {0} of {1} pages.,機械が読み取ったのは {1} ページ中 {0} ページのみです。
+Page Count,ページ数,TBYT VIMDA File
+Scanned Pages Not Read Yet,未読のスキャンページ
+Page numbers counted from 0. They are read when an item code has to be searched for.,ページ番号は 0 から数えます。品目コードを検索する必要があるときに読み取ります。
 The document is recorded without this expiry date.,書類は記録済みですが、この有効期限は記録されていません。
 Check and Record,確認して記録
 Not Needed,保存不要
