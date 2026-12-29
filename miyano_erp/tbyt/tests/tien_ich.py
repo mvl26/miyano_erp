@@ -31,7 +31,7 @@ def vao_ngay(ngay, gio="00:05:00"):
 
 def doc_tep_mau(chu: dict[bytes, list[str]]):
 	"""Thay `doc_chu.doc_tep`: chữ của tệp mẫu (khoá là nội dung tệp), tệp khác coi như đã đọc mà không có gì."""
-	return lambda noi_dung, so_giay=0: ChuTep("\f".join(chu.get(noi_dung) or ["tep mau"]), True)
+	return lambda noi_dung, so_giay=0, che_do=None: ChuTep("\f".join(chu.get(noi_dung) or ["tep mau"]), True)
 
 
 def tao_nguoi(email, *roles) -> str:

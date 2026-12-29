@@ -18,6 +18,7 @@ from miyano_erp.tbyt.tests.pdf_mau import minimal_pdf_bytes
 from miyano_erp.tbyt.tests.tien_ich import tao_nguoi
 from miyano_erp.tbyt.vimda import doc_chu
 from miyano_erp.tbyt.vimda.doc_chu import ChuTep
+from miyano_erp.tbyt.vimda.doc_tep_rieng import CHI_CHU, PHAN_LOAI
 from miyano_erp.tbyt.vimda.doc_trang import THEO_PHU_LUC, ChiTiet, DongHoSo, HoSo, TepVimda
 from miyano_erp.tbyt.vimda.ket_noi import CONG, LoiVimda
 
@@ -47,10 +48,13 @@ class TestTepHoSo(FrappeTestCase):
 		self.addCleanup(frappe.db.rollback)
 		self.chu = {}
 		self.da_doc = []
+		self.che_do = {}
+		self.noi_dung = {}  # {địa chỉ: nội dung khác với mặc định}
 
-		def doc_tep(nd, so_giay=0):
+		def doc_tep(nd, so_giay=0, che_do=None):
 			url = nd.decode("latin1").rsplit("% ", 1)[1].strip()
 			self.da_doc.append(url)
+			self.che_do[url] = che_do
 			return self.chu.get(url) or ChuTep("không có gì", True)
 
 		for doi_tuong, ten, gia in (
@@ -83,7 +87,7 @@ class TestTepHoSo(FrappeTestCase):
 
 	def _tra(self, ho_so, phien=None):
 		phien = phien or PhienTep()
-		tep = {t.url: noi_dung(t.url) for t in ho_so.chi_tiet.tep}
+		tep = {t.url: self.noi_dung.get(t.url) or noi_dung(t.url) for t in ho_so.chi_tiet.tep}
 		with patch.object(tep_ho_so.doc_trang, "doc_chi_tiet", self.trang.get):
 			cac_tep = tep_ho_so.doc_moi_tep(phien, self.so_that, ho_so, tep)
 		luu_tep(self.so, ho_so, tep)
@@ -197,6 +201,88 @@ class TestTepHoSo(FrappeTestCase):
 		dong = self._dong()
 		self.assertTrue(dong["loi"].tep)
 		self.assertEqual((dong["scan"].da_doc, dong["scan"].loai_doan, len(dong)), (1, CFS, 2))
+
+	def test_trung_noi_dung_thi_doc_mot_lan(self):
+		"""Cùng nội dung ở địa chỉ khác, của số này hay số khác: dùng lại chữ đã đọc."""
+		self.chu["/documents/a"] = ChuTep("CERTIFICATE OF FREE SALE", True, True)
+		self.noi_dung["/documents/b"] = noi_dung("/documents/a")
+		self._tra(self._ho_so([(NHOM_DOI, "a", ""), (NHOM_DOI, "b", "")]))
+		self.assertEqual(self.da_doc, ["/documents/a"])
+		dong = self._dong()
+		self.assertEqual((dong["b"].da_doc, dong["b"].trang_thai), (1, BAN_CU))
+
+		self.so_that = f"_TEST-TEP-{frappe.generate_hash(length=6)}"
+		self.so = make_authorization(
+			so_luu_hanh=self.so_that, phan_loai="B", chu_so_huu=make_manufacturer("_Test Hang Tep")
+		).name
+		self._tra(self._ho_so([(NHOM_DOI, "b", "")]))
+		self.assertEqual(self.da_doc, ["/documents/a"])
+		self.assertEqual(self._dong()["b"].loai_doan, CFS)
+
+	def test_ban_chua_ocr_khong_thay_duoc_ban_can_phan_loai(self):
+		"""Phụ lục chỉ lấy chữ có sẵn; cùng tệp đó nộp ở nhóm chung thì vẫn phải đọc để biết là gì."""
+		self.chu["/documents/a"] = ChuTep("\f", so_trang=2, chua_doc=(0, 1))
+		self.noi_dung["/documents/b"] = noi_dung("/documents/a")
+		self._tra(self._ho_so([(THEO_PHU_LUC, "a", ""), (NHOM_DOI, "b", "")]))
+		self.assertEqual(self.da_doc, ["/documents/a"] * 2)
+		self.assertEqual(self.che_do, {"/documents/a": PHAN_LOAI})
+		self.da_doc.clear()
+		self._tra(self._ho_so([(THEO_PHU_LUC, "c", "")]))
+		self.assertEqual(self.che_do["/documents/c"], CHI_CHU)
+
+	def test_cong_thay_noi_dung_giu_dia_chi(self):
+		self._tra(self._ho_so([(NHOM_DOI, "x", "FSC.pdf")]))
+		tep_ho_so.bo_qua(self._dong()["x"].name)
+		self.noi_dung["/documents/x"] = noi_dung("/documents/x2")
+		self.chu["/documents/x2"] = ChuTep("LETTER OF AUTHORIZATION", True)
+		self._tra(self._ho_so([(NHOM_DOI, "x", "FSC.pdf")]))
+		dong = self._dong()["x"]
+		self.assertEqual((dong.trang_thai, dong.loai_doan, dong.nguoi_xu_ly), (CHO_XAC_NHAN, LOA, None))
+
+	def test_doc_them_de_tim_ma(self):
+		"""Chỉ OCR phần còn lại khi phải tìm mã, thấy thì dừng; chữ đọc thêm được lưu cho lần sau."""
+		self.chu["/documents/cfs"] = ChuTep(
+			"CERTIFICATE OF FREE SALE" + "\f" * 24, so_trang=25, chua_doc=tuple(range(1, 25))
+		)
+		self.chu["/documents/khac"] = ChuTep("x\f", so_trang=2, chua_doc=(1,))
+		ho_so = self._ho_so([(NHOM_DOI, "khac", ""), (NHOM_DOI, "cfs", "")])
+		self._tra(ho_so)
+		dong = self._dong()["cfs"]
+		self.assertEqual((dong.da_doc, dong.so_trang, dong.so_trang_chua_doc), (0, 25, 24))
+
+		luot = []
+
+		def doc_trang_scan(nd, cac_trang, so_giay):
+			luot.append((nd.decode("latin1").rsplit("/", 1)[1].strip(), cac_trang[0], len(cac_trang)))
+			return {i: "Cat. No. RM301-02" if i == 15 else f"trang {i}" for i in cac_trang}
+
+		tep = {t.url: noi_dung(t.url) for t in ho_so.chi_tiet.tep}
+		with patch.object(doc_chu, "doc_trang_scan", doc_trang_scan):
+			cac_tep = tep_ho_so.doc_moi_tep(PhienTep(), self.so_that, ho_so, tep)
+			tep_ho_so.doc_them([{"ma": "RM301-02"}], cac_tep, tep)
+			self.assertEqual(luot, [("cfs", 1, 10), ("cfs", 11, 10)])  # CFS trước, thấy ở trang 15 thì dừng
+			tep_ho_so.ghi(self.so, ho_so, cac_tep)
+			dong = self._dong()["cfs"]
+			self.assertEqual(
+				(dong.so_trang_chua_doc, dong.trang_thai, dong.loai_doan), (4, CHO_XAC_NHAN, CFS)
+			)
+
+			# mã khác: đọc nốt mọi tệp rồi mới coi là không có
+			luot.clear()
+			cac_tep = tep_ho_so.doc_moi_tep(PhienTep(), self.so_that, ho_so, tep)
+			tep_ho_so.doc_them([{"ma": "RM301-02"}, {"ma": "B-900"}], cac_tep, tep)
+			self.assertEqual(luot, [("cfs", 21, 4), ("khac", 1, 1)])
+			self.assertTrue(all(t.du for t in cac_tep))
+
+	def test_doc_them_khong_duoc_thi_van_la_chua_doc(self):
+		self.chu["/documents/scan"] = ChuTep("\f", so_trang=2, chua_doc=(0, 1))
+		ho_so = self._ho_so([(NHOM_DOI, "scan", "")])
+		tep = {t.url: noi_dung(t.url) for t in ho_so.chi_tiet.tep}
+		cac_tep = tep_ho_so.doc_moi_tep(PhienTep(), self.so_that, ho_so, tep)
+		with patch.object(doc_chu, "doc_trang_scan", return_value={}) as doc:
+			tep_ho_so.doc_them([{"ma": "A-1"}, {"ma": "B-1"}], cac_tep, tep)
+		doc.assert_called_once()
+		self.assertFalse(cac_tep[0].du)
 
 	def test_quyen(self):
 		self._tra(self._ho_so([(NHOM_DOI, "x", "")]))

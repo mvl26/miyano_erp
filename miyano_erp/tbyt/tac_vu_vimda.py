@@ -326,6 +326,7 @@ def _tra_so_moi(phien: PhienVimda, so: str, ban_ghi_so: str) -> list[str]:
 	frappe.db.commit()  # không giữ giao dịch đọc trong lúc chờ mạng
 
 	kq = tra_mot_so(phien, so, ten=ten, doanh_nghiep=doanh_nghiep)
+	_doc_them_de_tim_ma(ban_ghi_so, list(truoc), kq)
 	return ghi_co_lam_lai(_ghi_so_moi, so, ban_ghi_so, kq, truoc)
 
 
@@ -630,6 +631,7 @@ def _tra_lai_so(phien: PhienVimda, so: str, ban_ghi_so: str) -> tuple[list[tuple
 	frappe.db.commit()  # không giữ giao dịch đọc trong lúc chờ mạng
 
 	kq = tra_mot_so(phien, so, ten=ten, doanh_nghiep=doanh_nghiep, ma_da_duyet=ma_da_duyet)
+	_doc_them_de_tim_ma(ban_ghi_so, dang_ban, kq)
 	return ghi_co_lam_lai(_ghi_tra_lai, so, ban_ghi_so, kq)
 
 
@@ -862,6 +864,28 @@ def _tai_ho_so(phien: PhienVimda, so: str, ho_so: HoSo) -> KetQuaSo:
 	_tai_ban_truoc(phien, so, ho_so)
 	da_doc = tuple(tep_ho_so.doc_moi_tep(phien, so, ho_so, tep))
 	return KetQuaSo(ho_so, doc_phu_luc(ho_so.chi_tiet, tep), tep, da_doc=da_doc)
+
+
+def _doc_them_de_tim_ma(ban_ghi_so: str, cac_ma: list[str], kq: KetQuaSo) -> None:
+	"""Mặt hàng không có trong phụ lục: đọc tiếp các trang scan còn lại để tìm mã trước khi ra Không khớp.
+
+	Làm trước khi khoá số để ghi. Hỏng thì có Error Log; tệp còn dở nên kết luận để người duyệt xem.
+	"""
+	try:
+		cac_ma = frappe.get_all("Item", {"name": ["in", cac_ma], "so_luu_hanh": ban_ghi_so}, pluck="name")
+		viec = []
+		for ma, cua in _ho_so_cua_mat_hang(ban_ghi_so, cac_ma, kq).items():
+			mat_hang = mat_hang_so_khop(ma)
+			if so_khop(mat_hang, cua.kq.ho_so, cua.kq.phu_luc).thieu_dong:
+				viec.append((mat_hang, cua.kq))
+		frappe.db.commit()  # không giữ giao dịch đọc trong lúc OCR
+		for k in (kq, *kq.khac):
+			if can_tim := [mat_hang for mat_hang, cua_no in viec if cua_no is k]:
+				tep_ho_so.doc_them(can_tim, k.da_doc, k.tep)
+	except JobTimeoutException:
+		raise
+	except Exception:
+		_ghi_loi(f"TBYT: không đọc thêm được tệp VIMDA của {ban_ghi_so}")
 
 
 def _tai_ban_truoc(phien: PhienVimda, so: str, ho_so: HoSo) -> None:

@@ -28,6 +28,8 @@
   "section_break_2",
   "da_doc",
   "doc_lai",
+  "so_trang",
+  "trang_chua_doc",
   "chu"
  ],
  "fields": [
@@ -133,7 +135,8 @@
    "fieldtype": "Data",
    "label": "SHA-256",
    "length": 64,
-   "read_only": 1
+   "read_only": 1,
+   "search_index": 1
   },
   {
    "fieldname": "section_break_1",
@@ -181,6 +184,19 @@
    "read_only": 1
   },
   {
+   "fieldname": "so_trang",
+   "fieldtype": "Int",
+   "label": "Page Count",
+   "read_only": 1
+  },
+  {
+   "fieldname": "trang_chua_doc",
+   "fieldtype": "Small Text",
+   "label": "Scanned Pages Not Read Yet",
+   "description": "Page numbers counted from 0. They are read when an item code has to be searched for.",
+   "read_only": 1
+  },
+  {
    "fieldname": "chu",
    "fieldtype": "Long Text",
    "label": "Text Read from the File",
@@ -190,7 +206,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-28 09:00:00.000000",
+ "modified": "2026-12-29 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT VIMDA File",
