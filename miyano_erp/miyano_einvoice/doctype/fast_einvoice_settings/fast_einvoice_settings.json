@@ -38,7 +38,13 @@
   "column_break_invoice_delivery",
   "invoice_sender_name",
   "invoice_sender_phone",
-  "invoice_sender_email"
+  "invoice_sender_email",
+  "incoming_section",
+  "read_incoming_invoices",
+  "incoming_email_account",
+  "column_break_incoming",
+  "buyer_legal_names",
+  "read_old_emails"
  ],
  "fields": [
   {
@@ -198,7 +204,7 @@
    "options": "Email Template"
   },
   {
-   "description": "Receive notifications when issuing fails or the tax authority rejects the invoice.",
+   "description": "Receive notifications when issuing fails, the tax authority rejects the invoice, or an incoming invoice is wrong.",
    "fieldname": "notify_on_error",
    "fieldtype": "Table MultiSelect",
    "label": "Error Alert Recipients",
@@ -249,12 +255,48 @@
    "fieldtype": "Data",
    "label": "Contact Email (Receives Replies)",
    "options": "Email"
+  },
+  {
+   "fieldname": "incoming_section",
+   "fieldtype": "Section Break",
+   "label": "Incoming Invoices"
+  },
+  {
+   "default": "0",
+   "description": "Reads the XML files in the mailbox below and checks tax IDs and amounts. Does not create or change Purchase Invoices.",
+   "fieldname": "read_incoming_invoices",
+   "fieldtype": "Check",
+   "label": "Read Invoices from Received Emails"
+  },
+  {
+   "description": "If Gmail moves supplier emails to labels, this mailbox must read the All Mail folder, not only INBOX.",
+   "fieldname": "incoming_email_account",
+   "fieldtype": "Link",
+   "label": "Invoice Mailbox",
+   "mandatory_depends_on": "eval:doc.read_incoming_invoices",
+   "options": "Email Account"
+  },
+  {
+   "fieldname": "column_break_incoming",
+   "fieldtype": "Column Break"
+  },
+  {
+   "description": "One name per line. Leave empty to skip checking the buyer name.",
+   "fieldname": "buyer_legal_names",
+   "fieldtype": "Small Text",
+   "label": "Company Legal Name"
+  },
+  {
+   "depends_on": "incoming_email_account",
+   "fieldname": "read_old_emails",
+   "fieldtype": "Button",
+   "label": "Read Invoices from Old Emails"
   }
  ],
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-21 15:00:00.000000",
+ "modified": "2026-12-28 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Miyano Einvoice",
  "name": "Fast EInvoice Settings",

@@ -1432,3 +1432,8 @@ Nội dung,Content,TBYT VIMDA File
 mặt hàng chưa có mã sản phẩm và model để so,the item has no product code and no model to compare
 phụ lục không có nhưng thấy {0} trong tệp: {1},"not in the appendix, but {0} is found in: {1}"
 "không thấy trong phụ lục, còn tệp máy chưa đọc được: {0}",not in the appendix; files the machine could not read: {0}
+Hợp lệ,Valid
+Cần xem,Needs Review
+Sai,Wrong
+Thay thế,Replacement
+Điều chỉnh,Adjustment

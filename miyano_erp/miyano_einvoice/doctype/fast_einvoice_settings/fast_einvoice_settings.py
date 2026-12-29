@@ -27,6 +27,7 @@ class FastEInvoiceSettings(Document):
 
 		self._validate_credentials_before_enabling()
 		self._validate_invoice_delivery()
+		self._validate_incoming_invoices()
 
 	def _validate_credentials_before_enabling(self):
 		"""Chặn ở server, không chỉ ở giao diện.
@@ -61,3 +62,15 @@ class FastEInvoiceSettings(Document):
 		for fieldname in ("invoice_email_cc", "invoice_sender_email"):
 			for email in split_emails(self.get(fieldname)):
 				validate_email_address(email, throw=True)
+
+	def _validate_incoming_invoices(self):
+		"""Bật mà chưa chọn hộp thư thì không có gì chạy; chưa có người nhận thì hóa đơn sai không ai biết."""
+		if not self.get("read_incoming_invoices"):
+			return
+		if not self.get("incoming_email_account"):
+			frappe.throw(_("Choose the invoice mailbox first."), frappe.MandatoryError)
+		if not self.get("notify_on_error"):
+			frappe.throw(
+				_("Add at least one person to “Error Alert Recipients” before reading incoming invoices."),
+				frappe.MandatoryError,
+			)

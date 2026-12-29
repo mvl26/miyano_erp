@@ -25422,3 +25422,382 @@ msgctxt "Payment Entry"
 msgid "Đã thanh toán"
 msgstr "支払済み"
 
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "No company in ERP has a tax ID, so the buyer tax ID was not checked."
+msgstr "ERPに税番号が登録された会社がないため、買い手の税番号を確認できませんでした。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no buyer tax ID."
+msgstr "請求書に買い手の税番号がありません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Buyer tax ID {0} is wrong. The company tax ID in ERP is {1}."
+msgstr "買い手の税番号{0}が正しくありません。ERPの会社税番号は{1}です。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Buyer name on the invoice is “{0}”, different from the legal name in Settings."
+msgstr "請求書の買い手名「{0}」は設定の正式名称と異なります。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no seller tax ID."
+msgstr "請求書に売り手の税番号がありません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller tax ID {0} has {1} digits."
+msgstr "売り手の税番号{0}は{1}桁で、桁数が正しくありません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller tax ID {0} has an invalid check digit."
+msgstr "売り手の税番号{0}のチェックディジットが正しくありません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller tax ID {0} differs from tax ID {1} of supplier {2} in ERP."
+msgstr "売り手の税番号{0}は、ERPの仕入先{2}の税番号{1}と異なります。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Supplier {0} has no tax ID in ERP."
+msgstr "仕入先{0}の税番号がERPに登録されていません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller {0} is not a supplier in ERP yet."
+msgstr "売り手{0}はまだERPの仕入先に登録されていません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "seller tax ID {0}"
+msgstr "売り手の税番号{0}"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "buyer tax ID {0}"
+msgstr "買い手の税番号{0}"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "total {0}"
+msgstr "合計{0}"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Invoice number already received in {0} with different data: {1}."
+msgstr "同じ請求書番号が{0}で受領済みですが内容が異なります。前回の内容: {1}。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no total amount."
+msgstr "請求書に合計金額がありません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Total {0} does not equal net amount {1} plus tax {2}."
+msgstr "合計{0}が税抜金額{1}と税額{2}の合計と一致しません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Sum of lines {0} does not equal net amount {1}."
+msgstr "明細の合計{0}が税抜金額{1}と一致しません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Tax amount {0} does not match the tax rates on the invoice."
+msgstr "税額{0}が請求書の税率と一致しません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no tax authority code."
+msgstr "請求書に税務当局のコードがありません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no seller digital signature."
+msgstr "請求書に売り手の電子署名がありません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "{0} invoice for invoice {1}."
+msgstr "請求書{1}に対する{0}請求書です。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Purchase Invoice {0} has the same invoice number but total {1}, not {2}."
+msgstr "仕入請求書{0}は同じ請求書番号ですが、合計は{2}ではなく{1}です。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Purchase Invoice {0} has the same supplier and total but no supplier invoice number."
+msgstr "仕入請求書{0}は仕入先と合計が同じですが、仕入先の請求書番号が未入力です。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "The XML file of {0} is no longer attached, so it cannot be checked again."
+msgstr "{0}のXMLファイルが添付されていないため、再確認できません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "Emails that look like invoices — download and check by hand:"
+msgstr "請求書と思われるメール — ダウンロードして手動で確認してください:"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "Other emails:"
+msgstr "その他のメール:"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "[Incoming invoices] {0} emails without a readable XML invoice on {1}"
+msgstr "[受領請求書] {1}に読み取り可能なXML請求書のないメールが{0}件"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "Choose the invoice mailbox first."
+msgstr "先に請求書用メールボックスを選択してください。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "The number of days must be between 1 and 730."
+msgstr "日数は1から730の間で指定してください。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "[Incoming invoices] Invoice {0} from {1} is wrong"
+msgstr "[受領請求書] {1}の請求書{0}に誤りがあります"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/nhan.py
+msgid "[Incoming invoices] {0} wrong invoices"
+msgstr "[受領請求書] 誤りのある請求書が{0}件"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.py
+msgid "Add at least one person to “Error Alert Recipients” before reading incoming invoices."
+msgstr "受領請求書の読み取りを有効にする前に「エラーアラートの受信者」に1人以上追加してください。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.js
+msgid "Check Again"
+msgstr "再確認"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice_list.js
+msgid "Processed"
+msgstr "処理済み"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Save the settings first."
+msgstr "先に設定を保存してください。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Number of Days"
+msgstr "日数"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Only reads emails that are already in ERP."
+msgstr "ERPに取り込み済みのメールのみ読み取ります。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Reading in the background. Open the Incoming EInvoice list to see results."
+msgstr "バックグラウンドで読み取り中です。結果は受領電子請求書の一覧で確認してください。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
+msgid "Read Invoices from Old Emails"
+msgstr "過去のメールから請求書を読み取る"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Incoming EInvoice"
+msgstr "受領電子請求書"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Hợp lệ"
+msgstr "有効"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Cần xem"
+msgstr "要確認"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Sai"
+msgstr "誤り"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/doc_xml.py
+msgid "Thay thế"
+msgstr "差替"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/doc_xml.py
+msgid "Điều chỉnh"
+msgstr "修正"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Tick when done. The system then stops checking this invoice again every morning."
+msgstr "処理が完了したらチェックしてください。以後、毎朝の再確認の対象外になります。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Processed By"
+msgstr "処理者"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Processed On"
+msgstr "処理日時"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Check Results"
+msgstr "確認結果"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Handling Note"
+msgstr "処理メモ"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Invoice"
+msgstr "請求書"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Invoice Number"
+msgstr "請求書番号"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Invoice Form"
+msgstr "請求書様式"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller Digital Signature"
+msgstr "売り手の電子署名"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Only shows whether a signature is present. The certificate is not verified."
+msgstr "署名の有無のみを示します。証明書の検証は行いません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Replacement / Adjustment"
+msgstr "差替・修正"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller and Buyer"
+msgstr "売り手と買い手"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller"
+msgstr "売り手"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller Tax ID"
+msgstr "売り手の税番号"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Buyer Tax ID"
+msgstr "買い手の税番号"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Amounts"
+msgstr "金額"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Net Amount"
+msgstr "税抜金額"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Tax Amount"
+msgstr "税額"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Total Amount"
+msgstr "合計金額"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Alert Email Sent"
+msgstr "アラートメール送信済み"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Content Key"
+msgstr "内容キー"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice_finding/incoming_einvoice_finding.json
+msgid "Incoming EInvoice Finding"
+msgstr "受領電子請求書の確認結果"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice_finding/incoming_einvoice_finding.json
+msgid "Message"
+msgstr "内容"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Receive notifications when issuing fails, the tax authority rejects the invoice, or an incoming invoice is wrong."
+msgstr "発行の失敗、税務当局による却下、または受領請求書の誤りがあったときに通知を受け取ります。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Incoming Invoices"
+msgstr "受領請求書"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Read Invoices from Received Emails"
+msgstr "受信メールから請求書を読み取る"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Reads the XML files in the mailbox below and checks tax IDs and amounts. Does not create or change Purchase Invoices."
+msgstr "指定したメールボックスのXMLファイルを読み取り、税番号と金額を確認します。仕入請求書の作成や変更は行いません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Invoice Mailbox"
+msgstr "請求書用メールボックス"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "If Gmail moves supplier emails to labels, this mailbox must read the All Mail folder, not only INBOX."
+msgstr "Gmailが仕入先のメールをラベルに振り分ける場合、INBOXだけでなく「すべてのメール」フォルダを読み取る必要があります。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Company Legal Name"
+msgstr "会社の正式名称"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "One name per line. Leave empty to skip checking the buyer name."
+msgstr "1行に1つの名称を入力します。空欄の場合、買い手名は確認しません。"
