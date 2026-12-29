@@ -1,0 +1,121 @@
+{
+ "actions": [],
+ "creation": "2026-12-24 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "stt",
+  "ten",
+  "model",
+  "ma_san_pham",
+  "quy_cach",
+  "chu_so_huu",
+  "co_so_san_xuat",
+  "loai",
+  "so_luu_hanh",
+  "chu_so_huu_so",
+  "column_break_ket_qua",
+  "mat_hang",
+  "ket_qua",
+  "ghi_chu"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "fieldname": "stt",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "No."
+  },
+  {
+   "fieldname": "ten",
+   "fieldtype": "Small Text",
+   "label": "Device Name"
+  },
+  {
+   "fieldname": "model",
+   "fieldtype": "Small Text",
+   "label": "Model"
+  },
+  {
+   "columns": 2,
+   "fieldname": "ma_san_pham",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Product Code (REF)"
+  },
+  {
+   "fieldname": "quy_cach",
+   "fieldtype": "Small Text",
+   "label": "Packaging"
+  },
+  {
+   "fieldname": "chu_so_huu",
+   "fieldtype": "Small Text",
+   "label": "Device Owner"
+  },
+  {
+   "fieldname": "co_so_san_xuat",
+   "fieldtype": "Small Text",
+   "label": "Manufacturing Site and Country"
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Small Text",
+   "label": "Class (A, B, C, D)"
+  },
+  {
+   "columns": 2,
+   "fieldname": "so_luu_hanh",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Marketing Authorization Number"
+  },
+  {
+   "fieldname": "chu_so_huu_so",
+   "fieldtype": "Small Text",
+   "label": "Authorization Holder"
+  },
+  {
+   "fieldname": "column_break_ket_qua",
+   "fieldtype": "Column Break"
+  },
+  {
+   "columns": 2,
+   "fieldname": "mat_hang",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "Item",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "ket_qua",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Result",
+   "options": "\nĐã ghép\nCần xử lý\nĐã xử lý"
+  },
+  {
+   "columns": 2,
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Note"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-24 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT Supplier Catalogue Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

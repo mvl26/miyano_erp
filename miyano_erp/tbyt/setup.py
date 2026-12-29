@@ -6,10 +6,17 @@ Bảng dưới đây chép từ ma trận Thông tư trong
 `docs/ma-tran-chung-tu-tbyt-theo-phan-loai.md`. Sửa thông tư thì sửa bảng này
 rồi chạy lại patch — không phải sửa code xử lý.
 
+Bảng này lệch tài liệu đó ở hai chỗ (SRS QĐ-05, FR-07 điểm 2): CO, CQ là TH (xét ở Phiếu nhập
+hàng); GPNK, UQNK, IVD chỉ hiện khi đúng điều kiện.
+
 Chạy được nhiều lần: gọi lại không nhân đôi loại chứng từ hay dòng quy tắc.
 """
 
+import json
+import os
+
 import frappe
+from frappe.utils import cstr
 
 from miyano_erp.tbyt.constants import (
 	DEVICE_CLASSES,
@@ -28,8 +35,8 @@ from miyano_erp.tbyt.constants import (
 
 DOCTYPE = "TBYT Document Type"
 
-# Điều kiện của nhóm BB*. Biểu thức đánh giá trên bối cảnh số lưu hành:
-# {"miyano_la_chu_so_huu": 0|1, "hang_nhap_khau": 0|1}.
+# Điều kiện của nhóm BB* (bắt buộc khi đúng) và TH (chỉ hiện khi đúng). Biểu thức đánh giá trên bối cảnh
+# của số lưu hành và mặt hàng: {"miyano_la_chu_so_huu": 0|1, "hang_nhap_khau": 0|1, "la_ivd": 0|1}.
 #
 # Ba tờ giấy này sinh ra chính vì Miyano đứng tên hộ người khác — nên điều kiện
 # là "không phải chủ sở hữu", không phải "hàng nhập khẩu". Riêng CFS thì phải
@@ -38,6 +45,9 @@ CONDITIONS = {
 	"giay_uy_quyen_csh": "not miyano_la_chu_so_huu",
 	"giay_xac_nhan_bao_hanh": "not miyano_la_chu_so_huu",
 	"cfs_giay_luu_hanh": "not miyano_la_chu_so_huu and hang_nhap_khau",
+	"giay_phep_nhap_khau": "hang_nhap_khau",
+	"uy_quyen_nhap_khau": "hang_nhap_khau",
+	"danh_gia_chat_luong_ivd": "la_ivd",
 }
 
 
@@ -111,14 +121,14 @@ DOCUMENT_TYPES = (
 		"CO",
 		"Giấy chứng nhận xuất xứ (CO)",
 		SCOPE_BATCH,
-		(LEVEL_BB, LEVEL_BB, LEVEL_BB, LEVEL_BB),
+		(LEVEL_TH, LEVEL_TH, LEVEL_TH, LEVEL_TH),
 	),
 	_spec(
 		"cq_chung_nhan_chat_luong",
 		"CQ",
 		"Giấy chứng nhận chất lượng (CQ) của từng lô",
 		SCOPE_BATCH,
-		(LEVEL_BB, LEVEL_BB, LEVEL_BB, LEVEL_BB),
+		(LEVEL_TH, LEVEL_TH, LEVEL_TH, LEVEL_TH),
 	),
 	_spec(
 		"ket_qua_kiem_dinh",
@@ -277,7 +287,7 @@ def _upsert_document_type(spec):
 			{
 				"device_class": device_class,
 				"level": level,
-				"condition": CONDITIONS.get(key) if level == LEVEL_BB_STAR else None,
+				"condition": CONDITIONS.get(key) if level in (LEVEL_BB_STAR, LEVEL_TH) else None,
 			},
 		)
 
@@ -286,3 +296,73 @@ def _upsert_document_type(spec):
 		doc.insert(ignore_permissions=True)
 	else:
 		doc.save()
+
+
+def after_migrate():
+	tao_day_so_yeu_cau()
+	for doctype in (
+		"Item",
+		"Item Group",
+		"Supplier",
+		"Company",
+		"Purchase Order",
+		"Purchase Receipt",
+		"Purchase Receipt Item",
+	):
+		dong_bo_truong(doctype)
+
+
+def dong_bo_truong(doctype: str) -> list[str]:
+	"""Đưa trường TBYT đã có trên `doctype` về đúng file trong `custom/`. Trả về các trường đã sửa.
+
+	Frappe v15 tự làm việc này khi migrate; v16 bỏ qua Custom Field `is_system_generated` đã có
+	trên site, nên sửa file JSON không tới được site cũ. Trường còn thiếu thì Frappe đã thêm trước
+	khi hook này chạy. Muốn xoá giá trị cũ của một thuộc tính thì ghi chuỗi rỗng trong JSON:
+	thuộc tính vắng mặt được giữ nguyên. Hàm chỉ sửa định nghĩa, không đổi cột trong DB: đổi
+	`fieldtype`, `default`, `length` của trường đã có thì phải kèm patch.
+	"""
+	duong_dan = os.path.join(frappe.get_module_path("TBYT"), "custom", f"{frappe.scrub(doctype)}.json")
+	with open(duong_dan, encoding="utf-8") as f:
+		cac_truong = json.load(f)["custom_fields"]
+
+	da_sua = []
+	for truong in cac_truong:
+		ten = frappe.db.get_value("Custom Field", {"dt": doctype, "fieldname": truong["fieldname"]})
+		if not ten:
+			continue
+		mong_muon = {k: v for k, v in truong.items() if k not in ("doctype", "name", "modified")}
+		hien_co = frappe.db.get_value("Custom Field", ten, list(mong_muon), as_dict=True)
+		khac = {k: v for k, v in mong_muon.items() if cstr(hien_co[k]) != cstr(v)}
+		if khac:
+			frappe.db.set_value("Custom Field", ten, khac)
+			da_sua.append(truong["fieldname"])
+
+	if da_sua:
+		frappe.clear_cache(doctype=doctype)
+	return da_sua
+
+
+def tao_day_so_yeu_cau() -> None:
+	"""Tạo SEQUENCE đánh số TBYT Supplier Request, bắt đầu sau số lớn nhất đang có.
+
+	Tạo là DDL nên tự commit: chỉ gọi lúc cài và lúc migrate. Đã có thì không làm gì.
+	"""
+	from miyano_erp.tbyt.doctype.tbyt_supplier_request.tbyt_supplier_request import TIEN_TO
+	from miyano_erp.tbyt.yeu_cau_ncc import YEU_CAU
+
+	if _co_day_so(YEU_CAU):
+		return
+	duoi = (ten.removeprefix(TIEN_TO) for ten in frappe.get_all(YEU_CAU, pluck="name"))
+	lon_nhat = max((int(so) for so in duoi if so.isdigit()), default=0)
+	frappe.db.create_sequence(YEU_CAU, check_not_exists=True, start_value=lon_nhat + 1)
+
+
+def _co_day_so(doctype: str) -> bool:
+	# Tên mà `frappe.db.create_sequence` đặt.
+	return bool(
+		frappe.db.sql(
+			"""select 1 from information_schema.tables
+			where table_schema = database() and table_type = 'SEQUENCE' and table_name = %s""",
+			frappe.scrub(f"{doctype}_id_seq"),
+		)
+	)

@@ -1,0 +1,36 @@
+{
+ "so": "240001800/PCBA-HN",
+ "ma_ho_so": "000.00.19.H26-240819-0025",
+ "loai": "A",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "26/08/2024",
+ "lan_cap_nhat": 0,
+ "ten": "Dung dịch rửa dùng cho máy phân tích sinh hóa",
+ "chung_loai": [
+  "WASH SOLUTION 2L",
+  "WASH SOLUTION 5L"
+ ],
+ "ma": [
+  "OY-OSR0001D",
+  "OY-ODR2000D"
+ ],
+ "chu_so_huu": "DIAMOND DIAGNOSTICS INC.",
+ "co_so_san_xuat": [
+  "DIAMOND DIAGNOSTICS INC."
+ ],
+ "vi_tri_phu_luc": "File riêng",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/57599934/PTN_HOSO_418433_1724640568128.pdf?version=1.0&fileId=57613901",
+   "file": "ket_qua.txt"
+  },
+  {
+   "nhan": "Theo phụ lục",
+   "url": "/documents/10182/57309154/upload_00027710_1724058912336.pdf?version=1.0&fileId=57344854",
+   "file": "phu_luc.pdf"
+  }
+ ]
+}

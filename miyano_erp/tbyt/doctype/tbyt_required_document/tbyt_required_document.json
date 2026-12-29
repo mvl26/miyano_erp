@@ -1,0 +1,63 @@
+{
+ "actions": [],
+ "creation": "2026-12-24 12:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "loai_chung_tu",
+  "mat_hang",
+  "so_lo_serial",
+  "tep"
+ ],
+ "fields": [
+  {
+   "columns": 3,
+   "fieldname": "loai_chung_tu",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "in_list_view": 1,
+   "label": "Document Type",
+   "options": "TBYT Document Type",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "description": "Leave blank if the document is needed for every medical device on this form.",
+   "fieldname": "mat_hang",
+   "fieldtype": "Link",
+   "ignore_user_permissions": 1,
+   "in_list_view": 1,
+   "label": "Item",
+   "options": "Item"
+  },
+  {
+   "columns": 2,
+   "fieldname": "so_lo_serial",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Batch / Serial No",
+   "no_copy": 1
+  },
+  {
+   "columns": 3,
+   "fieldname": "tep",
+   "fieldtype": "Attach",
+   "in_list_view": 1,
+   "label": "File",
+   "no_copy": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-24 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT Required Document",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

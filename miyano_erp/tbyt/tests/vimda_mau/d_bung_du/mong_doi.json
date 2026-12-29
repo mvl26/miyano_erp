@@ -1,0 +1,44 @@
+{
+ "so": "2402699ĐKLH/BYT-HTTB",
+ "ma_ho_so": "19010559/ĐKLH-BYT-TB-CT",
+ "loai": "D",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "02/10/2024",
+ "lan_cap_nhat": 2,
+ "ten": "Dụng cụ bung dù đóng ống động mạch và đóng vách ngăn liên thất",
+ "chung_loai": [
+  "Amplatzer TorqVue Delivery System"
+ ],
+ "ma": [
+  "9-ITV05F180/60",
+  "9-ITV06F180/60",
+  "9-ITV06F180/80",
+  "9-ITV07F180/80",
+  "9-ITV08F180/80",
+  "9-ITV09F180/80"
+ ],
+ "chu_so_huu": "Abbott Medical",
+ "co_so_san_xuat": [
+  "Abbott Medical"
+ ],
+ "vi_tri_phu_luc": "Văn bản đề nghị",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/59037895/BIENBAN_CAPSO_DKLH_113747_1727865482234.pdf?version=1.0&fileId=59086303",
+   "file": "ket_qua.txt"
+  },
+  {
+   "nhan": "Thông tin công bố cập nhật",
+   "url": "/documents/10182/69853213/PTN_HOSO_113747_1750938926522.pdf?version=1.0&fileId=69903886",
+   "file": "ket_qua_cap_nhat_1.txt"
+  },
+  {
+   "nhan": "Thông tin công bố cập nhật",
+   "url": "/documents/10182/80086103/PTN_HOSO_113747_1771985523645.pdf?version=1.0&fileId=80087342",
+   "file": "ket_qua_cap_nhat_2.txt"
+  }
+ ]
+}

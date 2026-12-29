@@ -1,0 +1,24 @@
+{
+ "custom_fields": [
+  {
+   "description": "Medical device: the model printed on the received goods.",
+   "doctype": "Custom Field",
+   "dt": "Purchase Receipt Item",
+   "fieldname": "tbyt_model",
+   "fieldtype": "Data",
+   "insert_after": "manufacturer_part_no",
+   "is_system_generated": 1,
+   "label": "Model",
+   "modified": "2026-12-24 15:00:00.000000",
+   "module": "TBYT",
+   "name": "Purchase Receipt Item-tbyt_model",
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "custom_perms": [],
+ "doctype": "Purchase Receipt Item",
+ "links": [],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

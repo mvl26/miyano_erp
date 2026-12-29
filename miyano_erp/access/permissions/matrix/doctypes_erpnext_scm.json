@@ -1037,6 +1037,29 @@
 				"IM": "CRW"
 			}
 		},
+		"TBYT Supplier Catalogue": {
+			"state": "matrix",
+			"perms": {
+				"IC": "CRW",
+				"IM": "CRW"
+			}
+		},
+		"TBYT Decision Import": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "CRW"
+			}
+		},
+		"TBYT Supplier Request": {
+			"state": "matrix",
+			"perms": {
+				"IC": "CRW",
+				"IM": "CRW",
+				"PU": "R",
+				"PM": "R"
+			}
+		},
 		"TBYT Marketing Authorization": {
 			"state": "matrix",
 			"perms": {
@@ -1061,6 +1084,79 @@
 				"SM": "R",
 				"STM": "R",
 				"QM": "R"
+			}
+		},
+		"TBYT Settings": {
+			"state": "ref_master",
+			"perms": {
+				"SYS": "RW"
+			}
+		},
+		"TBYT Item Group Owner": {
+			"state": "matrix",
+			"perms": {
+				"IM": "CRWDB"
+			}
+		},
+		"TBYT Classification": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R"
+			}
+		},
+		"TBYT VIMDA Check": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R",
+				"PU": "R",
+				"PM": "R",
+				"SU": "R",
+				"SM": "R"
+			}
+		},
+		"TBYT VIMDA File": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R"
+			}
+		},
+		"TBYT Manual Flag": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R"
+			}
+		},
+		"TBYT Status Log": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R",
+				"PU": "R",
+				"PM": "R",
+				"SU": "R",
+				"SM": "R"
+			}
+		},
+		"TBYT Alert Log": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R"
+			}
+		},
+		"TBYT Receipt Check": {
+			"state": "matrix",
+			"perms": {
+				"IC": "R",
+				"IM": "R",
+				"PU": "R",
+				"PM": "R",
+				"STU": "R",
+				"STM": "R"
 			}
 		},
 		"Stock Settings": {

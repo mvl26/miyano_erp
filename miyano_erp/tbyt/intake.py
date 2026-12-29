@@ -28,7 +28,7 @@ from miyano_erp.tbyt.constants import (
 	SCOPE_OWNER,
 )
 from miyano_erp.tbyt.resolver import ITEM_SCOPES, get_item_documents
-from miyano_erp.tbyt.status import update_item_status
+from miyano_erp.tbyt.status import cap_nhat_chi_bao
 
 AUTH_DOCTYPE = "TBYT Marketing Authorization"
 
@@ -123,7 +123,7 @@ def _get_doc_type(document_key: str) -> dict | None:
 	)
 
 
-def _escape_like(value: str) -> str:
+def escape_like(value: str) -> str:
 	"""Thoát `%`, `_` và dấu gạch chéo ngược trước khi nhúng vào một mẫu LIKE.
 
 	Không thoát thì một số hiệu có gạch dưới thật (rất phổ biến, ví dụ
@@ -185,7 +185,7 @@ def find_documents_by_so_hieu(
 		order by rd.modified desc
 		limit 10
 		""",
-		{"pattern": f"%{_escape_like(so_hieu)}%"},
+		{"pattern": f"%{escape_like(so_hieu)}%"},
 		as_dict=True,
 	)
 	if not rows:
@@ -256,7 +256,7 @@ def attach_existing_to_item(item_code: str, document_name: str) -> dict:
 		for row in doc.pham_vi
 	)
 	if already_covered:
-		return {"document": doc.name, "tinh_trang_ho_so": update_item_status(item_code)}
+		return {"document": doc.name, "tbyt_chi_bao_chung_tu": cap_nhat_chi_bao(item_code)}
 
 	if not target["allows_multi"]:
 		frappe.throw(
@@ -311,7 +311,7 @@ def attach_existing_to_item(item_code: str, document_name: str) -> dict:
 	doc.append("pham_vi", {"scope_doctype": target["scope_doctype"], "scope_name": target["scope_name"]})
 	doc.save()
 
-	return {"document": doc.name, "tinh_trang_ho_so": update_item_status(item_code)}
+	return {"document": doc.name, "tbyt_chi_bao_chung_tu": cap_nhat_chi_bao(item_code)}
 
 
 @frappe.whitelist()
@@ -357,4 +357,4 @@ def create_document_for_item(
 	new_doc.file = file_url
 	new_doc.insert()
 
-	return {"document": new_doc.name, "tinh_trang_ho_so": update_item_status(item_code)}
+	return {"document": new_doc.name, "tbyt_chi_bao_chung_tu": cap_nhat_chi_bao(item_code)}

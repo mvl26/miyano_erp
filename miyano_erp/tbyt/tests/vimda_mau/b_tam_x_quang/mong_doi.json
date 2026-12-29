@@ -1,0 +1,38 @@
+{
+ "so": "220002904/PCBB-HCM",
+ "ma_ho_so": "000.00.19.H29-220907-0011",
+ "loai": "B",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "12/09/2022",
+ "lan_cap_nhat": 0,
+ "ten": "Tấm nhận ảnh X-quang kỹ thuật số",
+ "chung_loai": [
+  "DRA-1417SG",
+  "DRA-1417SC",
+  "RFA-1717DIG",
+  "RFA-1717DIC"
+ ],
+ "ma": [],
+ "chu_so_huu": "Astel., Inc",
+ "co_so_san_xuat": [
+  "Astel., Inc"
+ ],
+ "vi_tri_phu_luc": "File riêng",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/34560564/PTN_HOSO_268539_1662947429346.pdf?version=1.0&fileId=34562964",
+   "file": "ket_qua.txt"
+  },
+  {
+   "nhan": "Theo phụ lục",
+   "url": "/documents/10182/34422802/PHU_LUC_1555626_1662566488459.pdf?version=1.0&fileId=34466861",
+   "file": "phu_luc.pdf"
+  }
+ ],
+ "khac_tai_lieu_04": {
+  "vi_tri_phu_luc": "File kết quả"
+ }
+}

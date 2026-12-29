@@ -1,16 +1,18 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Số lưu hành là ràng buộc CỨNG duy nhất của cả tính năng.
+"""Các trường TBYT trên mặt hàng.
 
-Chứng từ thì thiếu tạm thời được — chúng phụ thuộc nhà cung cấp gửi. Nhưng số
-lưu hành là điều kiện pháp lý để hàng được phép lưu thông: không có nó thì mã
-hàng không có cơ sở tồn tại. Trường hợp chưa được Cục cấp số thì vẫn khai được
-qua bản ghi trạng thái "Đang đăng ký".
+Thiếu số lưu hành hay chứng từ đều không chặn lưu: chưa có số thì mặt hàng ở trạng
+thái "TBYT, chờ NCC bổ sung" và không mua bán được (xem `test_trang_thai`).
 """
+
+import re
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
+from miyano_erp.tbyt import trang_thai
+from miyano_erp.tbyt.constants import CHUNG_TU_THIEU, TT_CHO_NCC
 from miyano_erp.tbyt.doctype.tbyt_marketing_authorization.test_tbyt_marketing_authorization import (
 	make_authorization,
 )
@@ -89,16 +91,11 @@ class TestItemTBYTFields(FrappeTestCase):
 		item = make_item(f"_TEST-TBYT-PLAIN-{self.suffix}", item_group=group)
 		self.assertEqual(item.la_thiet_bi_y_te, 0)
 
-	def test_medical_item_without_authorization_cannot_be_saved(self):
-		doc = frappe.new_doc("Item")
-		doc.item_code = f"_TEST-TBYT-NOAUTH-{self.suffix}"
-		doc.item_name = doc.item_code
-		doc.item_group = make_item_group()
-		doc.stock_uom = "Nos"
-		doc.is_stock_item = 0
-		doc.la_thiet_bi_y_te = 1
-		with self.assertRaises(frappe.MandatoryError):
-			doc.insert(ignore_permissions=True)
+	def test_medical_item_without_authorization_waits_for_the_supplier(self):
+		"""SRS mục 3.1: chưa có số vẫn lưu được, nhưng chờ NCC bổ sung và chưa mua bán."""
+		item = make_item(f"_TEST-TBYT-NOAUTH-{self.suffix}", la_thiet_bi_y_te=1)
+		self.assertEqual(frappe.db.get_value("Item", item.name, "tbyt_trang_thai"), TT_CHO_NCC)
+		self.assertEqual(item.tbyt_chi_bao_chung_tu, CHUNG_TU_THIEU)
 
 	def test_device_class_is_fetched_from_the_authorization(self):
 		"""Suy ra, không nhập tay — hai item cùng số lưu hành không thể khai lệch loại."""
@@ -108,6 +105,26 @@ class TestItemTBYTFields(FrappeTestCase):
 	def test_device_class_field_is_read_only(self):
 		meta = frappe.get_meta("Item")
 		self.assertEqual(meta.get_field("phan_loai_tbyt").read_only, 1)
+
+	def test_lua_chon_chi_doc_sau_khi_da_phan_loai(self):
+		"""FR-01 điểm 3: cùng điều kiện với `trang_thai._giu_truong_he_thong`, mặt hàng mới thì chọn được."""
+		self.assertEqual(
+			frappe.get_meta("Item").get_field("tbyt_lua_chon").read_only_depends_on,
+			'eval:!doc.__islocal && doc.tbyt_trang_thai && doc.tbyt_trang_thai!="Chưa phân loại"',
+		)
+
+	def test_form_hoi_dung_cac_truong_then_chot(self):
+		"""item.js chép danh sách trường then chốt để hỏi trước khi lưu."""
+		with open(
+			frappe.get_app_path("miyano_erp", "public", "js", "tbyt", "item.js"), encoding="utf-8"
+		) as f:
+			khoi = re.search(r"const TBYT_THEN_CHOT_PHAN_LOAI = \[(.*?)\];", f.read(), re.S)[1]
+		self.assertEqual(tuple(re.findall(r'"(\w+)"', khoi)), trang_thai.THEN_CHOT_PHAN_LOAI)
+		self.assertEqual(
+			trang_thai.THEN_CHOT,
+			(*trang_thai.THEN_CHOT_PHAN_LOAI, "so_luu_hanh", trang_thai.NCC_MAC_DINH),
+			"tbyt_sap_tat_mua_ban trong item.js xét riêng số lưu hành và NCC mặc định",
+		)
 
 	def test_authorization_is_only_mandatory_for_medical_items(self):
 		group = make_item_group("_Test Nhom Thuong", la_tbyt=0)

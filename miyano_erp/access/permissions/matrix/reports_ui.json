@@ -993,6 +993,32 @@
 			"STM",
 			"VW"
 		],
+		"Mat Hang Theo Trang Thai TBYT": [
+			"IM",
+			"IC",
+			"PM",
+			"SM"
+		],
+		"San Sang Ngay Chay TBYT": [
+			"IM",
+			"IC",
+			"PM",
+			"SM"
+		],
+		"Yeu Cau NCC Bo Sung": [
+			"IM",
+			"IC",
+			"PM",
+			"SM",
+			"PU"
+		],
+		"Ho So NCC TBYT": [
+			"IM",
+			"IC",
+			"PM",
+			"SM",
+			"PU"
+		],
 		"Fixed Asset Register": [
 			"AU",
 			"AM",
@@ -1236,6 +1262,9 @@
 		],
 		"thong_bao_cua_toi": [
 			"EMP"
+		],
+		"hang-cho-duyet-tbyt": [
+			"IM"
 		]
 	},
 	"workspaces": {

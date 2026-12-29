@@ -1325,6 +1325,113 @@ HD - Ticket mới theo tháng,HD - New Tickets by Month
 HD - Ticket theo loại,HD - Tickets by Type
 HD - Ticket theo trạng thái,HD - Tickets by Status
 HD - Ticket theo đội,HD - Tickets by Team
+Mat Hang Theo Trang Thai TBYT,Items by Control Status
+Yeu Cau NCC Bo Sung,Supplier Requests
+Ho So NCC TBYT,Supplier Medical Device Records
+San Sang Ngay Chay TBYT,Go-live Readiness
+Chưa phân loại,Not Classified
+Không phải TBYT,Not a Medical Device
+"TBYT, chờ tra VIMDA","Medical Device, Awaiting VIMDA Lookup"
+"TBYT, chờ NCC bổ sung","Medical Device, Awaiting Supplier"
+Đủ điều kiện,Cleared
+Tạm ngưng,Suspended
+Có,Yes
+Không,No
+Chưa rõ,Not Sure
+Cần thêm thông tin,More Information Needed
+TBYT thường,Standard Medical Device
+Phụ kiện theo máy chủ,Accessory of a Host Device
+Khớp một phần,Partial Match
+Không khớp,Not Matched
+Không tìm thấy,Not Found
+Hết hiệu lực hoặc Đã thu hồi,Expired or Revoked
+Đồng ý,Agree,TBYT VIMDA Check
+Không đồng ý,Disagree
+Không còn hiệu lực,No Longer Valid
+Đủ,Complete
+Thiếu,Incomplete
+Thiếu – chấp nhận,Incomplete – Accepted,Purchase Receipt
+Thiếu – chấp nhận,Incomplete – Accepted,TBYT Receipt Check
+Lệch – chấp nhận,Mismatch – Accepted,Purchase Receipt
+Lệch – chấp nhận,Mismatch – Accepted,TBYT Receipt Check
+Required when the result is not Đủ.,Required when the result is not Complete.,Purchase Receipt
+Thiết bị,Equipment,Item
+Thiết bị,Equipment,Item Group
+Vật tư tiêu hao,Consumables,Item
+Vật tư tiêu hao,Consumables,Item Group
+Bật,On,TBYT Manual Flag
+Tắt,Off,TBYT Manual Flag
+Bỏ,Clear,TBYT Manual Flag
+mua,buying,TBYT Manual Flag
+bán,selling,TBYT Manual Flag
+"Hàng nhập, sản xuất trước 01/01/2022",Imported or manufactured before 01/01/2022,TBYT Manual Flag
+"Nghiên cứu, thử nghiệm, đào tạo, sửa chữa","Research, testing, training, repair",TBYT Manual Flag
+"Viện trợ, nhân đạo, hội chợ, triển lãm, quà tặng","Aid, humanitarian, trade fair, exhibition, gift",TBYT Manual Flag
+"Cấp bách phòng chống dịch, thiên tai",Urgent epidemic or natural disaster response,TBYT Manual Flag
+"Sản xuất để xuất khẩu, triển lãm ở nước ngoài",Manufactured for export or exhibition abroad,TBYT Manual Flag
+Giấy chứng nhận sản xuất trong nước (cũ),Domestic Manufacturing Certificate (Old)
+Số IVD cấp từ 2020,IVD Number Issued from 2020
+Số cấp khẩn cấp,Emergency-issued Number
+Đã nhập,Imported,TBYT Decision Import Item
+Bỏ qua,Skipped,TBYT Decision Import Item
+Đã ghép,Matched
+lưu,save,TBYT Alert Log
+Hàng chờ duyệt TBYT,Medical Device Approval Queue
+chưa đọc được phụ lục,the appendix could not be read
+ERP chưa ghi cơ sở sản xuất,ERP has no manufacturing site recorded
+trang Thu hồi có dòng khớp một phần với số này,the revocation page has a row that partly matches this number
+ngày hết hạn in trên giấy đã qua,the expiry date printed on the document has passed
+"phụ lục đọc chưa chắc đủ, cần xem file gốc",the appendix may not have been read completely; check the original file
+"hồ sơ không ghi mã, chỉ trùng theo tên",the dossier has no product code; only the name matches
+phụ kiện không có trong phụ lục,the accessory is not in the appendix
+{0} chưa ghi chủ sở hữu,{0} has no product owner recorded
+"chủ sở hữu cùng tên riêng, khác phần còn lại",the product owners share the same distinctive name but the rest differs
+"tên chủ sở hữu quá chung, chưa so được",the product owner name is too generic to compare
+tên chủ sở hữu chỉ trùng một phần,the product owner name matches only partly
+ERP chưa ghi mã sản phẩm,ERP has no product code recorded
+dòng phụ lục trùng chủng loại không ghi mã,the appendix row with the same model has no product code
+cách viết khác nhau,written differently
+trùng với {0} dòng phụ lục,matches {0} appendix rows
+hồ sơ không ghi cơ sở sản xuất của dòng này,the dossier has no manufacturing site for this row
+chưa đủ để so cơ sở sản xuất,not enough information to compare the manufacturing site
+tên cơ sở sản xuất chỉ trùng một phần,the manufacturing site name matches only partly
+"số này có {0} hồ sơ trên VIMDA; đang so với {1}, hồ sơ khác: {2}","this number has {0} dossiers on VIMDA; compared with {1}, other dossiers: {2}"
+"số này có {0} hồ sơ trên VIMDA; đang so với {1}, hồ sơ khác: {2}. Chưa rõ hồ sơ nào của mặt hàng này","this number has {0} dossiers on VIMDA; compared with {1}, other dossiers: {2}. It is not clear which dossier belongs to this item"
+không tìm thấy trên VIMDA,not found on VIMDA
+không tìm thấy trên VIMDA hai lần liên tiếp,not found on VIMDA twice in a row
+dòng phụ lục đã duyệt không còn trên VIMDA,the approved appendix row is no longer on VIMDA
+khác lần tra trước: {0},changed since the previous check: {0}
+"số có nhiều hồ sơ trên VIMDA, chưa rõ hồ sơ nào của mặt hàng",the number has more than one dossier on VIMDA; it is not clear which one belongs to the item
+Tự động: khớp đủ với VIMDA,Automatic: fully matches VIMDA
+Vẫn đạt: {0},Still compliant: {0}
+Chủ sở hữu: {0} → {1},Product owner: {0} → {1}
+{0}: {1} (ngày hết hạn {2}),{0}: {1} (expiry date {2})
+Tự hủy ({0}): mặt hàng chuyển sang {1},Cancelled automatically ({0}): the item changed to {1}
+Nội dung đã chuyển sang {0},The content was moved to {0}
+chủ sở hữu số,marketing authorization holder
+chủ sở hữu thiết bị,product owner
+cơ sở sản xuất,manufacturing site
+tên thiết bị,device name
+phụ lục,appendix
+đã thu hồi,revoked
+Văn bản đề nghị,Application Document
+File kết quả,Result File
+File riêng,Separate File
+Ảnh scan,Scanned Image
+Không lưu được,Could not be saved
+Không tải được,Could not be downloaded
+Đã thu hồi,Revoked
+Chờ xác nhận,Waiting for Confirmation,TBYT VIMDA File
+Đã nhận,Recorded,TBYT VIMDA File
+Bỏ qua,Skipped,TBYT VIMDA File
+Bản cũ,Older Version,TBYT VIMDA File
+Không cần,Not Needed,TBYT VIMDA File
+Nhóm trên cổng,Group on VIMDA,TBYT VIMDA File
+Tên tệp,File Name,TBYT VIMDA File
+Nội dung,Content,TBYT VIMDA File
+mặt hàng chưa có mã sản phẩm và model để so,the item has no product code and no model to compare
+phụ lục không có nhưng thấy {0} trong tệp: {1},"not in the appendix, but {0} is found in: {1}"
+"không thấy trong phụ lục, còn tệp máy chưa đọc được: {0}",not in the appendix; files the machine could not read: {0}
 Hợp lệ,Valid
 Cần xem,Needs Review
 Sai,Wrong

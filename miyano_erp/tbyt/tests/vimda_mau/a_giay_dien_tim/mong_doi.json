@@ -1,0 +1,51 @@
+{
+ "so": "220000596/PCBA-HCM",
+ "ma_ho_so": "000.00.19.H29-220321-0005",
+ "loai": "A",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "24/03/2022",
+ "lan_cap_nhat": 3,
+ "ten": "GIẤY ĐIỆN TIM VÀ GIẤY MONITOR SẢN KHOA",
+ "chung_loai": [
+  "Giấy điện tim 1 cần 50mm x 30m",
+  "giấy điện tim 3 cần 60mm x 30m",
+  "giấy điện tim 3 cần 63mm x 30m",
+  "giấy điện tim 3 cần 80mm x 20m",
+  "giấy điện tim 6 cần 110mm x 140mm-200 tờ",
+  "giấy điện tim 6 cần 110mm x 140mm -143 tờ",
+  "Giấy monitor sản khoa 152mm x 90mm-150 tờ"
+ ],
+ "ma": [],
+ "chu_so_huu": "TIANJIN GRAND PAPER INDUSTRY CO., LTD",
+ "co_so_san_xuat": [
+  "TIANJIN GRAND PAPER INDUSTRY CO., LTD"
+ ],
+ "vi_tri_phu_luc": "Văn bản đề nghị",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/28287585/PTN_HOSO_224029_1648082994884.pdf?version=1.0&fileId=28287780",
+   "file": "ket_qua.txt"
+  },
+  {
+   "nhan": "Thông tin công bố cập nhật",
+   "url": "/documents/10182/29408449/PTN_HOSO_224029_1650098583745.pdf?version=1.0&fileId=29421023",
+   "file": "ket_qua_cap_nhat_1.txt"
+  },
+  {
+   "nhan": "Thông tin công bố cập nhật",
+   "url": "/documents/10182/53278420/PTN_HOSO_224029_1712849901444.pdf?version=1.0&fileId=53317499",
+   "file": "ket_qua_cap_nhat_2.txt"
+  },
+  {
+   "nhan": "Thông tin công bố cập nhật",
+   "url": "/documents/10182/58611688/PTN_HOSO_224029_1726817737976.pdf?version=1.0&fileId=58628540",
+   "file": "ket_qua_cap_nhat_3.txt"
+  }
+ ],
+ "khac_tai_lieu_04": {
+  "chung_loai": "Tài liệu 04 ghi monitor 152mm x 90m (bản gốc); trang chi tiết hiện 152mm x 90mm sau cập nhật lần 1"
+ }
+}

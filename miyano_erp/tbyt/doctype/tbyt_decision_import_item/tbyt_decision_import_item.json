@@ -1,0 +1,127 @@
+{
+ "actions": [],
+ "creation": "2026-12-24 14:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "so_dong",
+  "ma_hang",
+  "ket_luan",
+  "nhom",
+  "loai",
+  "may_chu",
+  "nhom_nhap_hang",
+  "column_break_1",
+  "ly_do",
+  "nguoi_duyet",
+  "ngay_duyet",
+  "ket_qua",
+  "ghi_chu"
+ ],
+ "fields": [
+  {
+   "columns": 1,
+   "fieldname": "so_dong",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Row",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "ma_hang",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Item Code",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "ket_luan",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Conclusion",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhom",
+   "fieldtype": "Small Text",
+   "label": "Device Group",
+   "read_only": 1
+  },
+  {
+   "fieldname": "loai",
+   "fieldtype": "Small Text",
+   "label": "Classification",
+   "read_only": 1
+  },
+  {
+   "fieldname": "may_chu",
+   "fieldtype": "Small Text",
+   "label": "Host Device",
+   "read_only": 1
+  },
+  {
+   "fieldname": "nhom_nhap_hang",
+   "fieldtype": "Small Text",
+   "label": "Receipt Check Group",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ly_do",
+   "fieldtype": "Small Text",
+   "label": "Reason",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "nguoi_duyet",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Approver",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "ngay_duyet",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Approval Date",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fieldname": "ket_qua",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Result",
+   "options": "\nĐã nhập\nBỏ qua\nLỗi",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fieldname": "ghi_chu",
+   "fieldtype": "Small Text",
+   "in_list_view": 1,
+   "label": "Note",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-24 14:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT Decision Import Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": []
+}

@@ -21269,7 +21269,7 @@ There are no recipients — the notification will not reach anyone.,Chưa có ng
 Material Code,Mã vật tư
 Open Stock Report,Mở báo cáo tồn kho
 Condition,Điều kiện,TBYT Document Rule
-"Only for level BB*. A Python expression evaluated in the marketing authorization context, for example: not miyano_la_chu_so_huu and hang_nhap_khau","Chỉ dùng cho mức BB*. Biểu thức Python đánh giá trên bối cảnh số lưu hành, ví dụ: not miyano_la_chu_so_huu and hang_nhap_khau"
+"Only for levels BB* and TH. A Python expression evaluated for the marketing authorization and the item, for example: not miyano_la_chu_so_huu and hang_nhap_khau","Chỉ dùng cho mức BB* và TH. Biểu thức Python đánh giá trên số lưu hành và mặt hàng, ví dụ: not miyano_la_chu_so_huu and hang_nhap_khau"
 Classification,Phân loại
 Level,Mức,TBYT Document Rule
 BB = mandatory · BB* = conditionally mandatory · NC = recommended · TH = case by case · KHONG_AP_DUNG = not applicable.,BB = bắt buộc · BB* = bắt buộc có điều kiện · NC = nên có · TH = theo trường hợp · KHONG_AP_DUNG = không áp dụng.
@@ -22432,6 +22432,633 @@ Print barcode,In mã vạch
 Purchase Auditing Voucher VAT,Phiếu kiểm toán mua hàng VAT
 Sales Invoice VAT,Hóa đơn bán hàng VAT
 Sales Invoice Print,Mẫu in hóa đơn bán hàng
+TBYT Item Group Owner,Người phụ trách nhóm hàng TBYT
+Primary Owner,Người phụ trách chính,TBYT Item Group Owner
+Backup Owner,Người dự phòng,TBYT Item Group Owner
+Send Email Notifications,Gửi email thông báo,TBYT Settings
+Default Recipient,Người nhận mặc định,TBYT Settings
+Receives the notices for item groups that have no active owner.,Nhận thông báo của các nhóm hàng không còn người phụ trách đang làm việc.,TBYT Settings
+TBYT Supplier Catalogue,Phụ lục danh mục TBYT của NCC
+TBYT Supplier Catalogue Item,Dòng phụ lục danh mục TBYT
+Supplier,Nhà cung cấp,TBYT Supplier Catalogue
+Date,Ngày,TBYT Supplier Catalogue
+File,Tệp,TBYT Supplier Catalogue
+Rows,Các dòng,TBYT Supplier Catalogue
+Excel file (.xlsx) with the 10 columns of the appendix to the supplier commitment.,Tệp Excel (.xlsx) đủ 10 cột của Phụ lục kèm Bản cam kết cung cấp.,TBYT Supplier Catalogue
+No.,STT,TBYT Supplier Catalogue Item
+Device Name,Tên thiết bị y tế,TBYT Supplier Catalogue Item
+Model,Chủng loại / model,TBYT Supplier Catalogue Item
+Product Code (REF),Mã sản phẩm (REF),TBYT Supplier Catalogue Item
+Packaging,Quy cách đóng gói,TBYT Supplier Catalogue Item
+Device Owner,Chủ sở hữu thiết bị y tế,TBYT Supplier Catalogue Item
+Manufacturing Site and Country,"Cơ sở sản xuất, nước sản xuất",TBYT Supplier Catalogue Item
+"Class (A, B, C, D)","Loại (A, B, C, D)",TBYT Supplier Catalogue Item
+Marketing Authorization Number,Số lưu hành,TBYT Supplier Catalogue Item
+Authorization Holder,Chủ sở hữu số lưu hành,TBYT Supplier Catalogue Item
+Item,Mặt hàng,TBYT Supplier Catalogue Item
+Result,Kết quả,TBYT Supplier Catalogue Item
+Note,Ghi chú,TBYT Supplier Catalogue Item
+Đã ghép,Đã ghép
+Cần xử lý,Cần xử lý
+Đã xử lý,Đã xử lý
+Match Items,Ghép mặt hàng
+Please save the document first.,Hãy lưu chứng từ trước.
+Matched: {0}. Needs attention: {1}.,Đã ghép: {0}. Cần xử lý: {1}.
+The file is missing these columns: {0},Tệp thiếu các cột: {0}
+Cannot read the file. Please upload an Excel file (.xlsx).,Không đọc được tệp. Hãy tải lên tệp Excel (.xlsx).
+The file is too large.,Tệp quá lớn.
+The file has more than {0} rows. Please split it.,Tệp có hơn {0} dòng. Hãy tách tệp.
+File {0} not found.,Không tìm thấy tệp {0}.
+You do not have permission to read this file.,Bạn không có quyền đọc tệp này.
+The row has no product code.,Dòng không ghi mã sản phẩm.
+No item has product code {0}.,Không có mặt hàng nào mang mã sản phẩm {0}.
+Several items have product code {0}: {1},Nhiều mặt hàng cùng mã sản phẩm {0}: {1}
+Item {0} is not classified as a medical device (control status: {1}).,Mặt hàng {0} không được phân loại là thiết bị y tế (trạng thái kiểm soát: {1}).
+The row has no marketing authorization number.,Dòng không ghi số lưu hành.
+Item {0} already has another marketing authorization number: {1},Mặt hàng {0} đang gắn số lưu hành khác: {1}
+"The row has no classification A, B, C or D.","Dòng không ghi loại A, B, C hoặc D."
+No manufacturer is named {0}.,Chưa có nhà sản xuất tên {0}.
+You do not have permission to change the item or the marketing authorization number of this row.,Bạn không có quyền sửa mặt hàng hoặc số lưu hành của dòng này.
+The cell holds several marketing authorization numbers. Keep one number per row.,Ô ghi nhiều số lưu hành. Mỗi dòng chỉ để một số.
+Marketing Authorization Number {0} has status: {1}.,Số lưu hành {0} đang ở trạng thái: {1}.
+Rows are read from the file and cannot be added by hand.,"Các dòng được đọc từ tệp, không thêm tay được."
+Reason is required.,Phải nhập lý do.
+Expiry Date cannot be in the past.,Ngày hết hạn không được ở quá khứ.
+"Case, supporting document and expiry date are required to set a manual flag.","Phải nhập trường hợp, chứng từ và ngày hết hạn khi đặt cờ tay."
+Invalid manual flag action: {0},Thao tác cờ tay không hợp lệ: {0}
+Invalid flag: {0},Cờ không hợp lệ: {0}
+Expiry Date cannot be more than {0} months from today for this case.,"Với trường hợp này, ngày hết hạn không được quá {0} tháng kể từ hôm nay."
+Supporting document {0} is not a file on this site.,Chứng từ {0} không phải là tệp trên hệ thống.
+Cannot Merge,Không thể Hợp nhất
+An item using this marketing authorization has just been changed by someone else. Nothing was saved. Please reload and try again.,Một mặt hàng dùng số lưu hành này vừa được người khác sửa. Chưa lưu gì. Hãy tải lại và thử lại.
+The control status of item {0} is now {1}. Please reload and try again.,Trạng thái kiểm soát của mặt hàng {0} hiện là {1}. Hãy tải lại và thử lại.
+These fields are set by the system and cannot be edited directly: {0},"Các trường này do hệ thống đặt, không sửa trực tiếp được: {0}"
+Cannot merge: {0} still has a manual buying or selling flag in effect. A medical device approver must remove it first.,Không gộp được: {0} còn cờ tay mua hoặc bán đang hiệu lực. Người duyệt TBYT phải bỏ cờ trước.
+"Buying and selling were blocked for these items, but with errors: {0}. See Error Log.",Đã chặn mua bán các mặt hàng này nhưng có lỗi: {0}. Xem Error Log.
+Item {0} has just been changed by someone else. Please reload and try again.,Mặt hàng {0} vừa được người khác sửa. Hãy tải lại và thử lại.
+A decision has already been recorded.,Đã có quyết định trước đó.
+A valid decision is required.,Phải có quyết định hợp lệ.
+{0} records cannot be changed once created.,Bản ghi {0} đã tạo thì không sửa được.
+{0} records cannot be deleted.,Không xoá được bản ghi {0}.
+Not part of the approval section: {0},Không thuộc phần phê duyệt: {0}
+"{0} is an import licence number, not a marketing authorization number.","{0} là số giấy phép nhập khẩu, không phải số lưu hành."
+"Marketing Authorization Number {0} must be written with ""ĐKLH"" (Đ with a stroke), not ""DKLH"".","Số lưu hành {0} phải viết ""ĐKLH"" (chữ Đ có gạch), không viết ""DKLH""."
+Classification of Marketing Authorization Number {0} must be {1}.,Phân loại của số lưu hành {0} phải là {1}.
+Conclusion,Kết luận
+Device Group,Nhóm thiết bị
+"Only class B, C or D medical devices can be traded as ordinary goods.","Chỉ TBYT loại B, C, D mới được mua bán như hàng hóa thông thường."
+Device Group is required for a medical device.,TBYT phải có nhóm thiết bị.
+Host Device is required for an accessory.,Phụ kiện phải có máy chủ.
+"Item {0} is classified as not a medical device, so it cannot be a host device.",Mặt hàng {0} đã được phân loại Không phải TBYT nên không làm máy chủ được.
+This is the manufacturer; no product owner is recorded.,Đây là hãng sản xuất; chưa ghi chủ sở hữu.
+Please select at least one item.,Hãy chọn ít nhất một mặt hàng.
+Only a full or partial match with a number that is valid and not revoked on VIMDA can be approved.,"Chỉ đồng ý được khi kết luận là Khớp hoặc Khớp một phần, số còn hiệu lực và không bị thu hồi trên VIMDA."
+A question for the supplier is required.,Phải nhập câu hỏi cho NCC.
+You cannot decide on a marketing authorization number that you entered yourself.,Bạn không được tự duyệt số lưu hành do chính mình nhập.
+The data has just been changed by someone else. Nothing was saved. Please reload and try again.,Dữ liệu vừa được người khác sửa. Chưa lưu gì. Hãy tải lại và thử lại.
+Item {0} cannot be its own host device.,Mặt hàng {0} không thể là máy chủ của chính nó.
+Research use only (RUO) goes only with the conclusion {0}.,Chỉ dùng cho nghiên cứu (RUO) chỉ đi với kết luận {0}.
+Device group {0} goes only with a medical device.,Nhóm thiết bị {0} chỉ dùng cho TBYT.
+Check result {0} not found,Không tìm thấy kết quả tra {0}
+This result has already been decided: {0}. Please reload.,Kết quả này đã có quyết định: {0}. Hãy tải lại.
+Item {0} now has a different marketing authorization number. It must be checked again.,Mặt hàng {0} hiện gắn số lưu hành khác. Phải tra lại.
+"VIMDA shows class {0}, but marketing authorization number {1} can only be {2}.","VIMDA ghi loại {0}, nhưng số lưu hành {1} chỉ có thể là loại {2}."
+Item {0} is no longer waiting for a re-review. Please reload.,Mặt hàng {0} không còn chờ xem lại. Hãy tải lại.
+The Expiry Date of marketing authorization number {0} ({1}) has been reached. Correct the date on that record before approving.,Số lưu hành {0} đã đến Ngày hết hạn ({1}). Hãy sửa ngày trên bản ghi đó trước khi duyệt.
+Only a medical device approver listed in TBYT Settings can do this.,Chỉ người duyệt TBYT có tên trong Cài đặt TBYT mới làm được việc này.
+The Go-live Date needs at least one approver who is enabled and has the {0} role.,Muốn đặt Ngày chạy phải có ít nhất một người duyệt đang hoạt động và có vai trò {0}.
+The core patch for the medical device control does not match ERPNext {0}. The Go-live Date cannot be used until the app is updated.,Bản vá lõi của kiểm soát TBYT không khớp ERPNext {0}. Chưa dùng được Ngày chạy cho tới khi cập nhật app.
+Item {0} is in control status {1}; waiting for {2}.,Mặt hàng {0} đang ở trạng thái {1}; đang chờ {2}.
+the approver to classify it,người duyệt phân loại
+the system to look it up on VIMDA,hệ thống tra VIMDA
+the approver to review the comparison result,người duyệt xem kết luận đối chiếu
+supplier {0} to provide the marketing authorization number,NCC {0} cung cấp số lưu hành
+the supplier to provide the marketing authorization number,NCC cung cấp số lưu hành
+a new marketing authorization number,số lưu hành mới
+the approver to turn purchasing back on,người duyệt bật lại cờ mua
+the approver to turn selling back on,người duyệt bật lại cờ bán
+The order can be saved as a draft but cannot be submitted yet.,Đơn lưu nháp được nhưng chưa nộp được.
+The information on VIMDA has changed; the item is waiting for re-approval.,Thông tin trên VIMDA đã thay đổi; mặt hàng đang chờ duyệt lại.
+"For research use only (RUO), not to be sold for diagnostic purposes.","Chỉ dùng cho nghiên cứu (RUO), không bán cho mục đích chẩn đoán."
+The marketing authorization has not been checked on VIMDA yet.,Số lưu hành chưa được tra trên VIMDA.
+The marketing authorization was last checked more than {0} days ago.,Lần tra số lưu hành gần nhất đã quá {0} ngày.
+The supplier does not have a signed commitment yet.,NCC chưa có bản cam kết đã ký.
+"The supplier's trading eligibility declaration (CBMB) is missing, not in the right format, or no longer valid.","NCC chưa có số công bố đủ điều kiện mua bán (CBMB), số sai dạng hoặc không còn hiệu lực."
+Not available for {0}.,Không dùng được cho {0}.
+Only users with the {0} role can view this queue.,Chỉ người có vai trò {0} xem được hàng chờ này.
+Activated is set by the system from the Go-live Date and cannot be edited. Reload the form and try again.,"Ô Đã kích hoạt do hệ thống đặt theo Ngày chạy, không sửa được. Hãy tải lại biểu mẫu và thử lại."
+The control is active. Clear the Go-live Date before deleting these settings.,Kiểm soát đang bật. Hãy xóa trống Ngày chạy trước khi xoá cài đặt này.
+"The control is already active. The Go-live Date can only be cleared, not changed.","Kiểm soát đã bật. Ngày chạy chỉ xóa trống được, không đổi được."
+The Go-live Date cannot be in the past.,Ngày chạy không được ở quá khứ.
+"From {0}, {1} items can no longer be bought or sold until they are cleared. Open orders with these items: {2} purchase orders, {3} sales orders. Save this Go-live Date?","Từ {0}, {1} mặt hàng không mua bán được cho tới khi đủ điều kiện. Đơn đang mở có các mặt hàng này: {2} đơn mua, {3} đơn bán. Lưu Ngày chạy này?"
+View on VIMDA,Xem trên VIMDA
+Check Result,Kết quả tra
+Not checked yet,Chưa tra
+Control Status,Trạng thái kiểm soát
+Last Check Date,Ngày tra gần nhất
+Re-review,Xem lại
+Confirm Not a Medical Device,Xác nhận không phải TBYT
+Classify,Phân loại
+Product Code,Mã sản phẩm
+Product Owner,Chủ sở hữu
+Manufacturing Site,Cơ sở sản xuất
+Medical Device Approval Queue,Hàng chờ duyệt TBYT
+All Task Types,Mọi loại việc
+Overdue (more than 2 working days),Quá hạn (hơn 2 ngày làm việc)
+View only: you are not on the approver list in TBYT Settings.,Chỉ xem: bạn không có tên trong danh sách người duyệt ở Cài đặt TBYT.
+Creator's Choice,Người tạo chọn
+Creator's Reason,Lý do của người tạo
+In Queue Since,Ngày vào hàng chờ
+Working Days Waiting,Số ngày làm việc đã chờ
+Select all on this page,Chọn cả trang này
+{0}–{1} of {2},{0}–{1} trên {2}
+Previous,Trước
+Next,Tiếp theo
+Nothing is waiting for approval.,Không có việc nào chờ duyệt.
+{0} selected,Đã chọn {0}
+{0} items,{0} mặt hàng
+{0} items classified.,Đã phân loại {0} mặt hàng.
+Some items could not be classified,Một số mặt hàng chưa phân loại được
+Agree,Đồng ý
+Disagree,Không đồng ý
+Still Compliant,Vẫn đạt
+Not Compliant,Không đạt
+This item is no longer waiting for approval.,Mặt hàng này không còn chờ duyệt.
+"You entered this marketing authorization number, so another approver must decide.",Bạn là người nhập số lưu hành này nên người duyệt khác phải quyết định.
+MISMATCH,LỆCH
+Revoked on VIMDA,Đã bị thu hồi trên VIMDA
+Not revoked,Không bị thu hồi
+The original file must be read.,Cần đọc file gốc.
+Open VIMDA,Mở VIMDA
+Manufacturer,Nhà sản xuất
+Host Device,Máy chủ
+Last Classification,Lần phân loại gần nhất
+History,Lịch sử
+Traded as Ordinary Goods,Mua bán như hàng hóa thông thường
+Research Use Only (RUO),Chỉ dùng cho nghiên cứu (RUO)
+Expected Classification,Loại dự kiến
+Question for Supplier,Câu hỏi cho NCC
+Saved,Đã lưu,miyano_erp
+Changing this field stops buying and selling of the item until it is approved again. Continue?,Sửa trường này sẽ tắt mua bán mặt hàng đến khi duyệt lại. Tiếp tục?
+All Status Changes,Mọi lần đổi trạng thái
+Classification History,Lịch sử phân loại
+VIMDA Check History,Lịch sử tra VIMDA
+Manual Flag History,Lịch sử cờ tay
+Manual Flags in Effect,Cờ tay đang hiệu lực
+Medical Device Approval,Duyệt TBYT
+Reopen Classification,Mở lại phân loại
+Check Old Number Again,Tra lại số cũ
+Set Manual Flag,Đặt cờ tay
+The marketing authorization number of this item has been revoked: a manual flag that is turned on has no effect.,Số lưu hành của mặt hàng này đã bị thu hồi: cờ tay Bật không có tác dụng.
+TBYT Approver,Người duyệt TBYT
+TBYT Alert Log,Nhật ký cảnh báo TBYT
+TBYT Classification,Phân loại TBYT
+TBYT VIMDA Check,Kết quả tra VIMDA
+TBYT Manual Flag,Cờ tay TBYT
+TBYT Status Log,Lịch sử trạng thái TBYT
+TBYT Settings,Cài đặt TBYT
+TBYT,TBYT
+Authorization,Số lưu hành,TBYT Document Type
+Authorization,Số lưu hành,TBYT Regulatory Document
+From VIMDA,Lấy từ VIMDA,TBYT Regulatory Document
+Source URL,Địa chỉ nguồn,TBYT Regulatory Document
+SHA-256,SHA-256,TBYT Regulatory Document
+Document,Chứng từ,TBYT Alert Log
+Row,Dòng,TBYT Alert Log
+Alert Type,Loại cảnh báo,TBYT Alert Log
+Event,Sự kiện,TBYT Alert Log
+submit,nộp,TBYT Alert Log
+Marketing Authorization,Số lưu hành,TBYT VIMDA Check
+Original File Must Be Read,Cần đọc file gốc,TBYT VIMDA Check
+URL,URL,TBYT VIMDA Check
+VIMDA Status,Trạng thái trên VIMDA,TBYT VIMDA Check
+Revoked,Đã bị thu hồi,TBYT VIMDA Check
+Dossier Code,Mã hồ sơ,TBYT VIMDA Check
+Classification on VIMDA,Phân loại trên VIMDA,TBYT VIMDA Check
+Comparison,Đối chiếu,TBYT VIMDA Check
+Appendix Row,Dòng phụ lục,TBYT VIMDA Check
+Mismatched Fields,Các trường lệch,TBYT VIMDA Check
+File,Tệp,TBYT VIMDA Check
+Approval,Phê duyệt,TBYT VIMDA Check
+Decision,Quyết định,TBYT VIMDA Check
+Approver,Người duyệt,TBYT VIMDA Check
+Decision Time,Thời điểm duyệt,TBYT VIMDA Check
+Decision Reason,Lý do duyệt,TBYT VIMDA Check
+Appendix Location,Vị trí phụ lục,TBYT VIMDA Check
+Similar Numbers on VIMDA,Số gần giống trên VIMDA,TBYT VIMDA Check
+Data Read from VIMDA,Dữ liệu đọc từ VIMDA,TBYT VIMDA Check
+Flag,Cờ,TBYT Manual Flag
+Case,Trường hợp,TBYT Manual Flag
+Supporting Document,Chứng từ đính kèm,TBYT Manual Flag
+From,Từ,TBYT Status Log
+To,Đến,TBYT Status Log
+Transition Code,Mã chuyển,TBYT Status Log
+Job,Tác vụ,TBYT Status Log
+Go-live Date,Ngày chạy,TBYT Settings
+"From this date, medical devices that are not cleared can no longer be bought or sold. Clear it to turn the control off.","Từ ngày này, TBYT chưa đủ điều kiện không mua bán được. Xóa trống để tắt kiểm soát.",TBYT Settings
+Activated,Đã kích hoạt,TBYT Settings
+Approvers,Người duyệt,TBYT Settings
+An approver must be listed here and also have the Item Manager role.,Người duyệt phải có tên ở đây và có vai trò Quản lý mặt hàng.,TBYT Settings
+Number Entered By,Người nhập số,TBYT Marketing Authorization
+Set by the system when the number is entered or changed. This person cannot approve check results of this number.,Hệ thống tự ghi khi nhập hoặc đổi số. Người này không duyệt được kết quả tra của số này.,TBYT Marketing Authorization
+Authorization Holder,Chủ sở hữu số lưu hành,TBYT Marketing Authorization
+Supplier Commitment,Bản cam kết của NCC,Supplier
+Signed Commitment,Bản cam kết đã ký,Supplier
+Signing Date,Ngày ký,Supplier
+Signed By,Người ký,Supplier
+Template Version,Phiên bản mẫu,Supplier
+Medical Device Contact,Người liên hệ về TBYT,Supplier
+Contact Phone,Điện thoại liên hệ,Supplier
+Distribution Chain,Chuỗi phân phối,Supplier
+Distribution Chain Documents,Tài liệu chứng minh chuỗi phân phối,Supplier
+Trading Eligibility Declaration (CBMB),Công bố đủ điều kiện mua bán (CBMB)
+CBMB Number,Số CBMB
+CBMB Date,Ngày công bố CBMB
+CBMB Status,Trạng thái CBMB
+CBMB File,Tệp CBMB
+Is Medical Device?,Là thiết bị y tế?,Item
+Needs Re-approval,Cần duyệt lại,Item
+Used for Purchase,Dùng để mua,Item
+Used for Sale,Dùng để bán,Item
+Model,Chủng loại / model,Item
+mua,mua,TBYT Manual Flag
+TBYT Supplier Request,Yêu cầu NCC bổ sung
+Supplier Requests,Yêu cầu NCC bổ sung
+Item,Mặt hàng,TBYT Supplier Request
+Supplier,Nhà cung cấp,TBYT Supplier Request
+Status,Trạng thái,TBYT Supplier Request
+Recipient Email,Email nhận,TBYT Supplier Request
+Taken from the medical device contact of the supplier. Separate several addresses with commas.,Lấy từ người liên hệ về TBYT của NCC. Nhiều địa chỉ thì cách nhau bằng dấu phẩy.,TBYT Supplier Request
+Person in Charge,Người phụ trách,TBYT Supplier Request
+Sent On,Ngày gửi,TBYT Supplier Request
+Reply Due Date,Hạn phản hồi,TBYT Supplier Request
+Request,Yêu cầu,TBYT Supplier Request
+What the Supplier Must Do,Việc NCC cần làm,TBYT Supplier Request
+Sent to the supplier.,Có trong thư gửi NCC.,TBYT Supplier Request
+Declared Marketing Authorization Number,Số lưu hành NCC khai
+Evidence Link,Link bằng chứng
+Mismatched Fields,Các trường không khớp,TBYT Supplier Request
+Send to Supplier,Gửi NCC
+Close Request,Đóng yêu cầu
+Cancel Request,Hủy yêu cầu
+Send this request to {0}?,Gửi yêu cầu này tới {0}?
+Request {0} is {1} and cannot be changed to {2}.,"Yêu cầu {0} đang ở trạng thái {1}, không chuyển được sang {2}."
+Item {0} already has a draft request: {1}. Please edit that one.,Mặt hàng {0} đã có yêu cầu nháp: {1}. Hãy sửa yêu cầu đó.
+"The status of a request changes only through its Send, Close and Cancel buttons.","Trạng thái yêu cầu chỉ đổi bằng nút Gửi, Đóng, Hủy."
+Request {0} has already been sent or closed.,Yêu cầu {0} đã được gửi hoặc đã đóng.
+Please select a supplier before sending.,Hãy chọn nhà cung cấp trước khi gửi.
+"Please write what the supplier must do, or a question, before sending.",Hãy ghi việc NCC cần làm hoặc câu hỏi trước khi gửi.
+Please enter the recipient email before sending.,Hãy nhập email nhận trước khi gửi.
+No email was sent: {0} has unsubscribed from emails.,Chưa gửi được thư: {0} đã hủy nhận email.
+"supplier {0} to provide a marketing authorization number whose appendix contains the product code (Request {1}, due {2})","NCC {0} cung cấp số lưu hành có phụ lục chứa mã sản phẩm (Yêu cầu {1}, hạn {2})"
+supplier {0} to provide a marketing authorization number whose appendix contains the product code (Request {1}),NCC {0} cung cấp số lưu hành có phụ lục chứa mã sản phẩm (Yêu cầu {1})
+the supplier to provide a marketing authorization number whose appendix contains the product code (Request {0}),NCC cung cấp số lưu hành có phụ lục chứa mã sản phẩm (Yêu cầu {0})
+"The number provided is an import licence or a trading eligibility declaration, not a marketing authorization number. Please provide the marketing authorization number or the applied standard declaration number.","Số đã cung cấp là số giấy phép nhập khẩu hoặc số công bố đủ điều kiện mua bán, không phải số lưu hành. Đề nghị cung cấp đúng số lưu hành hoặc số công bố tiêu chuẩn áp dụng."
+The number provided is in the old format used before 2022. Please provide the new marketing authorization number.,"Số đã cung cấp là số dạng cũ, cấp trước năm 2022. Đề nghị cung cấp số lưu hành mới."
+"VIMDA has the same number with a different suffix, which is a different dossier. Please provide the original declaration document so that the suffix can be confirmed.","Trên VIMDA có số cùng phần chữ số nhưng khác hậu tố, là một hồ sơ khác. Đề nghị cung cấp bản công bố gốc để xác nhận đúng hậu tố."
+"The number provided was not found on VIMDA. Please check its format, including the letter Đ and the suffix, and provide the correct number with the original document.","Không tìm thấy số đã cung cấp trên VIMDA. Đề nghị kiểm tra lại định dạng số, gồm chữ Đ và hậu tố, rồi cung cấp số đúng kèm bản gốc."
+The manufacturing site does not match the appendix. Please confirm the manufacturing site of this product according to its row in the appendix.,Cơ sở sản xuất không khớp với phụ lục. Đề nghị xác nhận cơ sở sản xuất của sản phẩm theo đúng dòng trong phụ lục.
+The product code or model is not in the appendix of the number provided. Please update the dossier or provide another marketing authorization number whose appendix contains this product code.,"Mã sản phẩm hoặc model không có trong phụ lục của số đã cung cấp. Đề nghị cập nhật hồ sơ, hoặc cung cấp số lưu hành khác có phụ lục chứa mã sản phẩm này."
+The number provided has expired or been revoked. Please provide a new marketing authorization number that is in effect.,Số đã cung cấp đã hết hiệu lực hoặc bị thu hồi. Đề nghị cung cấp số lưu hành mới còn hiệu lực.
+Please provide the marketing authorization number whose appendix contains the product code.,Đề nghị cung cấp số lưu hành có phụ lục chứa mã sản phẩm.
+Request {0}: marketing authorization of {1},Yêu cầu {0}: số lưu hành của {1}
+Device Model,"Chủng loại, model"
+We need more information about the medical device below.,Chúng tôi cần bổ sung thông tin về thiết bị y tế dưới đây.
+Information that does not match:,Thông tin không khớp:
+Our Records,Dữ liệu của chúng tôi
+What we need from you:,Đề nghị quý công ty:
+Question:,Câu hỏi:
+Please reply by {0}.,Vui lòng phản hồi trước hết ngày {0}.
+"[SLH-TBYT] Approval queue on {0}: {1} tasks, {2} overdue","[SLH-TBYT] Hàng chờ duyệt ngày {0}: {1} việc, {2} quá hạn"
+Medical device tasks waiting for approval:,Việc TBYT đang chờ duyệt:
+Tasks waiting more than {0} working days: {1}.,Việc chờ quá {0} ngày làm việc: {1}.
+"For tasks from before the Go-live Date, waiting days are counted from {0}.",Việc có từ trước Ngày chạy: số ngày chờ tính từ {0}.
+Open the approval queue,Mở Hàng chờ duyệt
+[SLH-TBYT] Supplier requests past the reply due date on {0}: {1},[SLH-TBYT] Yêu cầu NCC quá hạn phản hồi ngày {0}: {1} yêu cầu
+The suppliers have not replied to these requests by the due date.,NCC chưa phản hồi các yêu cầu dưới đây dù đã quá hạn.
+Open the supplier requests,Mở danh sách yêu cầu NCC
+{0} more rows are not listed here.,Còn {0} dòng nữa không liệt kê ở đây.
+TBYT Required Document,Chứng từ cần có TBYT
+Document Type,Loại chứng từ,TBYT Required Document
+Item,Mặt hàng,TBYT Required Document
+Leave blank if the document is needed for every medical device on this form.,Để trống nếu mọi mặt hàng TBYT trên phiếu đều cần chứng từ này.,TBYT Required Document
+Batch / Serial No,Số lô / serial,TBYT Required Document
+File,Tệp,TBYT Required Document
+Required Documents,Chứng từ cần có
+Medical Device Documents,Chứng từ TBYT
+Receipt Check Group,Nhóm kiểm tra nhập hàng
+Default for new items in this group.,Giá trị mặc định cho mặt hàng mới trong nhóm này.,Item Group
+"Taken from the item group if left blank. After that, only a medical device approver can change it.",Để trống thì lấy theo nhóm hàng. Sau đó chỉ người duyệt TBYT sửa được.,Item
+Leave blank to keep the current group of each item.,Để trống thì mỗi mặt hàng giữ nhóm đang có.
+Change Receipt Check Group,Đổi nhóm kiểm tra nhập hàng
+Row {0} of Required Documents: file {1} is public. Please attach it as a private file.,Dòng {0} của bảng Chứng từ cần có: tệp {1} đang công khai. Hãy đính lại dưới dạng tệp riêng tư.
+The product owner does not match the marketing authorization. Please confirm the owner of this product and provide the document that shows it.,Chủ sở hữu của sản phẩm không khớp với số lưu hành. Đề nghị xác nhận chủ sở hữu của sản phẩm này và cung cấp giấy tờ thể hiện.
+Item {0} is now {1}: nothing more is needed from the supplier.,Mặt hàng {0} hiện là {1}: không còn cần NCC bổ sung.
+"Request {0} is no longer a draft, so its content cannot be changed.",Yêu cầu {0} không còn là nháp nên không sửa được nội dung.
+Days Since Check,Số ngày từ lần tra
+Purchase on until {0},Mua: bật đến {0}
+Purchase off until {0},Mua: tắt đến {0}
+Sales on until {0},Bán: bật đến {0}
+Sales off until {0},Bán: tắt đến {0}
+Sent Date,Ngày gửi
+Response Due,Hạn phản hồi
+Days Overdue,Số ngày quá hạn
+Commitment Signed,Đã cam kết
+Signing Date,Ngày ký
+Needs Re-approval,Cần duyệt lại
+Not checked for over 30 days,Quá 30 ngày chưa tra
+Manual flag expiring within 30 days,Cờ tay hết hạn trong 30 ngày
+Overdue Only,Chỉ quá hạn
+No signed commitment,Chưa cam kết
+CBMB not met,CBMB không đạt
+"CBMB Number {0} does not look like 220001975/PCBMB-HN, so it will not be checked on VIMDA.","Số CBMB {0} không giống dạng 220001975/PCBMB-HN nên sẽ không được tra trên VIMDA."
+Mat Hang Theo Trang Thai TBYT,Mặt hàng theo trạng thái kiểm soát
+Yeu Cau NCC Bo Sung,Yêu cầu NCC bổ sung
+Ho So NCC TBYT,Hồ sơ NCC
+"On a new receipt, the list is filled from the purchase orders at the first save if this table is empty.","Phiếu mới: nếu bảng này trống, danh sách được điền từ các đơn mua hàng ở lần lưu đầu.",Purchase Receipt
+"The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device Approval.","Nhóm kiểm tra nhập hàng chỉ người duyệt TBYT đổi được, bằng nút Đổi nhóm kiểm tra nhập hàng trong mục Duyệt TBYT."
+Export Traceability Dossier,Xuất hồ sơ truy vết
+The traceability dossier is being prepared. You will get a notification with the download link.,"Đang chuẩn bị hồ sơ truy vết. Khi xong, bạn sẽ nhận được thông báo kèm đường dẫn tải về."
+Only medical device approvers and sales users can export the traceability dossier.,Chỉ người duyệt TBYT và người dùng bán hàng được xuất hồ sơ truy vết.
+{0} not found,Không tìm thấy {0}
+Sales Order {0} has no medical device items.,Đơn bán hàng {0} không có mặt hàng TBYT nào.
+An unexpected error occurred. Please contact the system administrator.,Có lỗi ngoài dự kiến. Hãy liên hệ quản trị hệ thống.
+Could not export the traceability dossier of {0}: {1},Không xuất được hồ sơ truy vết của {0}: {1}
+The traceability dossier of {0} is ready. Click to download. It is deleted after {1} days.,Hồ sơ truy vết của {0} đã sẵn sàng. Bấm để tải về. Tệp tự xóa sau {1} ngày.
+"The original files total {0} MB, over the limit of {1} MB. Please export item by item.","Tổng dung lượng tệp gốc là {0} MB, quá giới hạn {1} MB. Hãy xuất theo từng mặt hàng."
+Leave blank to keep the current group.,Để trống thì giữ nhóm đang có.
+TBYT Receipt Check,Kiểm tra chứng từ nhập hàng TBYT
+Document Check Result,Kết quả kiểm tra chứng từ
+Document Check Reason,Lý do kết quả kiểm tra
+Leave blank if nothing is missing: the system fills it in on submit.,Không thiếu gì thì để trống: hệ thống tự điền khi duyệt.,Purchase Receipt
+Required when the result is not Đủ.,Bắt buộc khi kết quả khác Đủ.,Purchase Receipt
+Model,Chủng loại / model,Purchase Receipt Item
+Medical device: the model printed on the received goods.,TBYT: model ghi trên hàng nhận được.,Purchase Receipt Item
+Purchase Receipt,Phiếu nhập hàng,TBYT Receipt Check
+Reason,Lý do,TBYT Receipt Check
+User,Người dùng,TBYT Receipt Check
+Time,Thời điểm,TBYT Receipt Check
+Details,Chi tiết,TBYT Receipt Check
+Row {0},Dòng {0},TBYT Receipt Check
+Row,Dòng,TBYT Receipt Check
+Document,Chứng từ,TBYT Receipt Check
+File,Tệp,TBYT Receipt Check
+Code,Mã,TBYT Receipt Check
+Check,Kiểm tra,TBYT Receipt Check
+Required,Bắt buộc,TBYT Receipt Check
+Missing,Thiếu,TBYT Receipt Check
+Mismatch,Lệch,TBYT Receipt Check
+Attached,Đã đính,TBYT Receipt Check
+Not Attached,Chưa đính,TBYT Receipt Check
+Nothing is missing or mismatched.,Không có mục thiếu hoặc lệch.
+Medical device document check,Kiểm tra chứng từ TBYT
+"The document check found missing items. Complete them, or choose an accepted result in Document Check Result and enter the reason.","Kiểm tra chứng từ thấy mục còn thiếu. Hãy bổ sung, hoặc chọn kết quả chấp nhận ở Kết quả kiểm tra chứng từ và ghi lý do."
+"The goods do not match the item. Correct the rows below, or choose {0} in Document Check Result and enter the reason.","Hàng nhận được lệch với mặt hàng. Hãy sửa các dòng dưới đây, hoặc chọn {0} ở Kết quả kiểm tra chứng từ và ghi lý do."
+Enter the Document Check Reason for the accepted result.,Hãy ghi Lý do kết quả kiểm tra cho kết quả chấp nhận.
+Document {0} has no file attached.,Chứng từ {0} chưa đính tệp.
+The item does not track serial numbers.,Mặt hàng chưa bật quản lý serial.
+Serial numbers are missing: {0} of {1} entered.,Thiếu số serial: đã nhập {0} trên {1}.
+The item does not track batch numbers.,Mặt hàng chưa bật quản lý lô.
+Batch {0} has no expiry date.,Lô {0} chưa có hạn dùng.
+The batch number is missing. Enter it with a Batch Entry.,Thiếu số lô. Hãy nhập bằng phiếu nhập lô.
+The batch number is missing.,Thiếu số lô.
+The batch created automatically would have no expiry date. Enter a batch that has an expiry date.,Lô tự sinh sẽ không có hạn dùng. Hãy nhập lô có hạn dùng.
+The model is not entered; the item has {0}.,Chưa nhập model; mặt hàng có {0}.
+The manufacturer part number is not entered; the item has {0}.,Chưa nhập mã nhà sản xuất; mặt hàng có {0}.
+Model {0} differs from the item's model {1}.,Model {0} khác model {1} của mặt hàng.
+Manufacturer part number {0} differs from the item's number {1}.,Mã nhà sản xuất {0} khác mã {1} của mặt hàng.
+San Sang Ngay Chay TBYT,Sẵn sàng cho Ngày chạy
+Readiness Group,Nhóm sẵn sàng
+(a) Open orders,(a) Có đơn đang mở
+(b) Transactions in the last 6 months,(b) Phát sinh trong 6 tháng gần nhất
+(c) Other items,(c) Mặt hàng còn lại
+Serial or batch not enabled,Chưa bật serial hoặc lô
+Items with open orders: {0}% done ({1} of {2}),Mặt hàng có đơn đang mở: xong {0}% ({1}/{2})
+Items with transactions in the last 6 months: {0}% done ({1} of {2}),Mặt hàng phát sinh trong 6 tháng gần nhất: xong {0}% ({1}/{2})
+These two groups should be 100% done before the Go-live Date. The go-live readiness report lists the items that are left.,Hai nhóm này cần xong 100% trước Ngày chạy. Báo cáo Sẵn sàng cho Ngày chạy liệt kê các mặt hàng còn lại.
+The readiness percentages could not be calculated.,Không tính được phần trăm sẵn sàng.
+Order Number,Số đơn
+Open the go-live readiness report,Mở báo cáo Sẵn sàng cho Ngày chạy
+[SLH-TBYT] The control could not be activated on {0},[SLH-TBYT] Không kích hoạt được kiểm soát ngày {0}
+The Go-live Date is {0} but the medical device control is still off. Items that are not cleared can still be bought and sold.,Ngày chạy là {0} nhưng kiểm soát số lưu hành vẫn đang tắt. Mặt hàng chưa duyệt vẫn mua bán được.
+Open TBYT Settings,Mở Cài đặt TBYT
+Group not selected,Chưa chọn nhóm
+Serial No or Batch No,Serial hoặc lô
+[SLH-TBYT] Go-live on {0}: {1} open orders with blocked items,[SLH-TBYT] Ngày chạy {0}: {1} đơn đang mở có mặt hàng bị chặn
+The medical device control is now active. The items in these open orders cannot be bought (purchase orders) or sold (sales orders) yet. The Control Status column shows why. Please handle them first.,Kiểm soát số lưu hành đã bật. Mặt hàng trong các đơn đang mở dưới đây chưa mua được (đơn mua) hoặc chưa bán được (đơn bán). Lý do ở cột Trạng thái kiểm soát. Hãy ưu tiên xử lý.
+"The system tries again every night. After fixing the cause, a System Manager can open TBYT Settings and press the Activate Now button.","Mỗi đêm hệ thống thử lại. Sau khi xử lý nguyên nhân, System Manager mở Cài đặt TBYT và bấm ""Kích hoạt ngay""."
+"The Go-live Date has come but the control is not active yet. The system tries every night. To activate it now, press the Activate Now button.","Đã tới Ngày chạy nhưng kiểm soát chưa kích hoạt. Mỗi đêm hệ thống thử lại. Muốn kích hoạt ngay, bấm ""Kích hoạt ngay""."
+Activate Now,Kích hoạt ngay
+Marketing authorization revoked,Số lưu hành bị thu hồi
+TBYT Decision Import,Nhập quyết định phân loại TBYT
+TBYT Decision Import Item,Dòng quyết định phân loại TBYT
+File,Tệp,TBYT Decision Import
+Rows,Các dòng,TBYT Decision Import
+"Excel file (.xlsx) with 9 columns: Mã hàng, Kết luận, Nhóm, Loại, Máy chủ, Nhóm kiểm tra nhập hàng, Lý do, Người duyệt (email), Ngày duyệt (dd/mm/yyyy).","Tệp Excel (.xlsx) có 9 cột: Mã hàng, Kết luận, Nhóm, Loại, Máy chủ, Nhóm kiểm tra nhập hàng, Lý do, Người duyệt (email), Ngày duyệt (dd/mm/yyyy).",TBYT Decision Import
+Row,Dòng,TBYT Decision Import Item
+Reason,Lý do,TBYT Decision Import Item
+Approver,Người duyệt,TBYT Decision Import Item
+Approval Date,Ngày duyệt,TBYT Decision Import Item
+Result,Kết quả,TBYT Decision Import Item
+Note,Ghi chú,TBYT Decision Import Item
+Imported By,Người nhập,TBYT Classification
+Source,Nguồn,TBYT Classification
+Who imported this decision from a file. Empty when it was recorded directly.,Người nhập quyết định này từ tệp. Để trống nếu ghi trực tiếp.,TBYT Classification
+This row has already been imported.,Dòng này đã nhập rồi.
+The row has no item code.,Dòng không ghi mã hàng.
+The item is already classified. Control status: {0}.,Mặt hàng đã được phân loại. Trạng thái kiểm soát: {0}.
+Item {0} is on more than one row of the file.,Mặt hàng {0} nằm ở nhiều dòng trong tệp.
+Host device {0} is concluded as not a medical device in the same file.,Máy chủ {0} được kết luận Không phải TBYT trong cùng tệp.
+This decision was already imported by {0}.,Quyết định này đã được nhập ở {0}.
+The approver in the file is not a medical device approver listed in TBYT Settings: {0},Người duyệt trong tệp không phải người duyệt TBYT trong Cài đặt TBYT: {0}
+The approval date {0} is in the future.,Ngày duyệt {0} ở tương lai.
+Invalid approval date: {0}. Use dd/mm/yyyy.,Ngày duyệt không hợp lệ: {0}. Hãy ghi dạng dd/mm/yyyy.
+Rows are read from the file and cannot be changed by hand.,"Các dòng được đọc từ tệp, không sửa tay được."
+The file has already been read. Create a new import for another file.,Tệp đã được đọc. Hãy tạo bản nhập mới cho tệp khác.
+Check File,Kiểm tra tệp
+Import Decisions,Nhập quyết định
+Check result. Nothing was imported.,Kết quả kiểm tra. Chưa nhập gì.
+Import finished.,Đã nhập xong.
+Valid: {0}. Skipped: {1}. Errors: {2}.,Hợp lệ: {0}. Bỏ qua: {1}. Lỗi: {2}.
+Skipped,Bỏ qua
+File Checksum,Mã băm của tệp,TBYT Decision Import
+SHA-256 of the file whose rows were read.,SHA-256 của tệp đã đọc các dòng.,TBYT Decision Import
+Several sheets have the decision columns: {0}. Keep only one.,Nhiều trang tính có đủ các cột quyết định: {0}. Chỉ giữ một trang.
+The file is not the one that was checked. Check the file again before importing.,Tệp không phải bản đã kiểm tra. Hãy kiểm tra lại tệp trước khi nhập.
+The file has changed since its rows were read. Create a new import for the new file.,Tệp đã thay đổi sau khi đọc các dòng. Hãy tạo bản nhập mới cho tệp mới.
+These cells do not apply to the conclusion and are not recorded: {0},Các ô này không hợp với kết luận nên không được ghi: {0}
+"The conclusion in the file contradicts the item. Control status: {0}. Nothing was changed; if the file is right, reopen the classification first.",Kết luận trong tệp trái với hiện trạng của mặt hàng. Trạng thái kiểm soát: {0}. Không đổi gì; nếu tệp đúng thì mở lại phân loại trước.
+The device group and class in the file were not recorded; add them when approving the VIMDA comparison.,"Nhóm, loại trong tệp không được ghi; hãy bổ sung khi duyệt đối chiếu VIMDA."
+The approval date {0} is before {1}.,Ngày duyệt {0} trước {1}.
+Imported: {0}. Skipped: {1}. Errors: {2}.,Đã nhập: {0}. Bỏ qua: {1}. Lỗi: {2}.
+Import not finished,Chưa nhập hết
+The import stopped before the last row. Check the file again to continue.,Việc nhập dừng trước dòng cuối. Hãy kiểm tra lại tệp để nhập tiếp.
+Address outside the VIMDA portal: {0},Địa chỉ nằm ngoài cổng VIMDA: {0}
+File from VIMDA is larger than {0} MB,Tệp từ VIMDA lớn hơn {0} MB
+VIMDA request failed after {0} attempts: {1},Gọi VIMDA thất bại sau {0} lần: {1}
+VIMDA returned status {0},VIMDA trả mã {0}
+VIMDA redirected too many times,VIMDA chuyển hướng quá nhiều lần
+"Only mandatory documents held at item level. Batch documents (CO, CQ) are checked on the Purchase Receipt.","Chỉ xét chứng từ bắt buộc cấp mặt hàng. Chứng từ theo lô (CO, CQ) kiểm ở Phiếu nhập hàng."
+VIMDA page is missing expected content,"Trang VIMDA thiếu nội dung cần đọc"
+VIMDA returned too many results for {0},VIMDA trả quá nhiều kết quả cho {0}
+Another VIMDA lookup is running. Try again later.,Đang có lượt tra VIMDA khác. Hãy thử lại sau.
+VIMDA download took longer than {0} seconds,Tải từ VIMDA quá {0} giây
+Expired mandatory documents,Chứng từ bắt buộc đã hết hạn
+VIMDA Lookup,Tra VIMDA,TBYT Settings
+Look Up VIMDA Automatically,Tự động tra VIMDA,TBYT Settings
+"Looks up new medical devices on the VIMDA portal every hour, from 08:00 to 17:30 on working days.","Mỗi giờ tra các thiết bị y tế mới trên cổng VIMDA, từ 08:00 đến 17:30 ngày làm việc.",TBYT Settings
+Type of Number with Expiry,Loại số có thời hạn,TBYT Marketing Authorization
+Only these kinds of numbers have an expiry date. On that date the items using the number are suspended.,"Chỉ các loại số này có ngày hết hạn. Đến ngày đó, mặt hàng dùng số bị tạm ngưng.",TBYT Marketing Authorization
+Not Found on VIMDA Since,Không thấy trên VIMDA từ,TBYT Marketing Authorization
+"Set by the system the first time a periodic check does not find this number on VIMDA, cleared when it is found again.","Hệ thống ghi khi lần đầu tra lại định kỳ không thấy số này trên VIMDA, xoá khi thấy lại.",TBYT Marketing Authorization
+A number of type {0} has an expiry date. Uncheck No Expiry or clear the type.,Số loại {0} có thời hạn. Bỏ tích Vô thời hạn hoặc xoá loại.
+Type of Number with Expiry is required when No Expiry is not checked.,Chưa tích Vô thời hạn thì bắt buộc phải chọn Loại số có thời hạn.
+File is no longer on VIMDA: {0},Tệp không còn trên VIMDA: {0}
+Appendix,Phụ lục
+Approval Decision,Quyết định duyệt
+Changed Information,Thông tin thay đổi
+Dossier Code,Mã hồ sơ
+Earlier Versions of the Dossier,Các bản trước của hồ sơ
+Expiry date on the document has passed,Hạn trên giấy đã qua
+First issue,Cấp mới
+Marketing Authorization Holder,Chủ sở hữu số lưu hành
+Matching Appendix Row,Dòng phụ lục khớp
+No appendix row was identified for this item.,Không xác định được dòng phụ lục nào của mặt hàng này.
+Not found on VIMDA,Không tìm thấy trên VIMDA
+Only in the Latest Check,Chỉ có ở lần tra gần nhất
+Only in the Earlier Check,Chỉ có ở lần tra trước
+Open Saved File,Mở tệp đã lưu
+Original Text,Nguyên văn
+Possibly revoked,Nghi bị thu hồi
+Read from,Đọc từ
+Compared with the check on {0},So với lần tra ngày {0}
+Saved VIMDA Page,Trang VIMDA đã lưu
+Similar Numbers on VIMDA,Số gần giống trên VIMDA
+Status on VIMDA,Trạng thái trên VIMDA
+The VIMDA page could not be saved as evidence. Open it on VIMDA and keep a copy yourself.,Không lưu được trang VIMDA làm bằng chứng. Hãy mở trên VIMDA và tự lưu một bản.
+The expiry date printed on the document has passed: {0},Hạn trên giấy đã qua: {0}
+This number may have been revoked. Check the revoked documents page on VIMDA.,Nghi thu hồi: số này có thể đã bị thu hồi. Hãy kiểm tra trang Văn bản thu hồi trên VIMDA.
+Update No.,Lần cập nhật
+Why Re-review Is Needed,Lý do cần duyệt lại
+contains the appendix,có phụ lục
+The dossier has not changed since this earlier check.,Hồ sơ không khác gì so với lần tra trước này.
+The two checks cannot be compared because one of them has incomplete data.,Không so được hai lần tra vì một trong hai lần thiếu dữ liệu.
+[SLH-TBYT] Summary of the check on {0} – {1},[SLH-TBYT] Tổng hợp lượt tra ngày {0} – {1}
+Dossier {0} is on the list of revoked documents on VIMDA.,Mã hồ sơ {0} có trong Văn bản thu hồi trên VIMDA.
+Occurred On,Thời điểm
+Draft or open orders with this item:,"PO, SO nháp hoặc đang mở có mặt hàng này:"
+No draft or open purchase or sales order has this item.,"Không có PO, SO nào nháp hoặc đang mở có mặt hàng này."
+"Handle the orders above: remove this item, or hold them until the item is approved again.","Xử lý các đơn trên: bỏ mặt hàng này khỏi đơn, hoặc tạm giữ đơn đến khi mặt hàng được duyệt lại."
+Handle the remaining stock according to the revocation decision.,Xử lý hàng tồn theo quyết định thu hồi.
+"The control is not active yet: the system still lets this item be bought and sold, so please stop it by hand.","Kiểm soát chưa kích hoạt: hệ thống vẫn cho mua, bán mặt hàng này, cần tự dừng mua bán."
+What to do:,Việc cần làm:
+What to Do,Việc cần làm
+Person responsible: {0},Người làm: {0}
+Open supplier request {0},Mở yêu cầu NCC {0}
+Send supplier request {0} to {1}.,Gửi Yêu cầu NCC bổ sung {0} cho NCC {1}.
+Send supplier request {0}.,Gửi Yêu cầu NCC bổ sung {0}.
+"Follow up on supplier request {0}, reply due by {1}.","Theo dõi phản hồi của Yêu cầu NCC bổ sung {0}, hạn {1}."
+Create a supplier request for this item.,Lập Yêu cầu NCC bổ sung cho mặt hàng này.
+Not in any item group,Chưa thuộc nhóm hàng nào
+Needs re-approval,Cần duyệt lại
+Number is about to expire,Số sắp hết hạn
+CBMB number of the supplier is not valid,Số CBMB của NCC không còn hiệu lực
+Not checked for more than {0} days,Quá {0} ngày chưa tra được
+Draft or Open Orders,"PO, SO nháp hoặc đang mở"
+These items need attention after the nightly VIMDA check:,Các mục cần xử lý sau lượt tra VIMDA ban đêm:
+"Approver: review the change, then choose Still Compliant or Not Compliant.",Người duyệt: xem thay đổi rồi chọn Vẫn đạt hoặc Không đạt.
+The number expires on {0}. The items using it are suspended on that date.,"Số hết hạn ngày {0}. Đến ngày đó, các mặt hàng dùng số này bị tạm ngưng."
+Person in charge: ask the supplier for a renewed or new number before {0}.,Người phụ trách: đề nghị NCC gia hạn hoặc cung cấp số mới trước ngày {0}.
+Last checked on VIMDA on {0}.,Lần tra được gần nhất trên VIMDA: {0}.
+"Person in charge: check the number on VIMDA by hand, and tell the system administrator if it keeps failing.","Người phụ trách: tự kiểm số trên VIMDA, báo quản trị hệ thống nếu nhiều đêm liền không tra được."
+CBMB number {0} of the supplier is no longer valid on VIMDA. Its items are not suspended.,Số CBMB {0} của NCC không còn hiệu lực trên VIMDA. Các mặt hàng của NCC không bị tạm ngưng.
+Person in charge: ask the supplier for a valid CBMB number.,Người phụ trách: đề nghị NCC cung cấp số CBMB còn hiệu lực.
+[SLH-TBYT] Marketing authorization number about to expire – {0},[SLH-TBYT] Số lưu hành sắp hết hạn – {0}
+The marketing authorization numbers of these items expire within {0} days:,Số lưu hành của các mặt hàng sau hết hạn trong vòng {0} ngày tới:
+You cannot view suppliers: ask someone who can open the Supplier Dossier report which supplier this is.,"Bạn không có quyền xem NCC: để biết là NCC nào, nhờ người có quyền xem báo cáo Hồ sơ NCC."
+Expiry Date Already Announced,Ngày hết hạn đã báo
+Set by the system: the expiry date that was already announced by email.,Hệ thống tự ghi: ngày hết hạn đã báo qua email.
+"Looks up a medical device on the VIMDA portal as soon as it is saved. Failed lookups are tried again every hour, from 08:00 to 17:30 on working days.","Tra mặt hàng TBYT trên cổng VIMDA ngay khi lưu. Lần tra lỗi được tra lại mỗi giờ, từ 08:00 đến 17:30 ngày làm việc."
+VIMDA lookup finished. Reload the form to see the result.,Đã tra VIMDA xong. Tải lại form để xem kết quả.
+VIMDA lookup is done. An approver must decide because {0}.,Đã tra VIMDA xong. Cần người duyệt quyết định vì {0}.
+VIMDA lookup is done and is waiting for a decision.,"Đã tra VIMDA xong, đang chờ quyết định."
+"VIMDA lookup is turned off in TBYT Settings, so this item is not checked.",Tra VIMDA đang tắt trong Cài đặt TBYT nên mặt hàng này chưa được tra.
+The last VIMDA lookup failed. The system will try again.,Lần tra VIMDA gần nhất bị lỗi. Hệ thống sẽ tra lại.
+Waiting for the VIMDA lookup. This page updates when it is done.,Đang chờ tra VIMDA. Trang tự cập nhật khi tra xong.
+The Go-live Date is not set: this item can still be bought and sold although it is not cleared.,Chưa đặt Ngày chạy: mặt hàng này chưa đủ điều kiện nhưng vẫn mua bán được.
+the item matches the VIMDA dossier only partly,mặt hàng chỉ khớp một phần với hồ sơ VIMDA
+some VIMDA details still need to be checked,còn thông tin trên VIMDA cần kiểm tra
+the VIMDA page could not be saved as evidence,không lưu được trang VIMDA làm bằng chứng
+Device Group (and the host device of an accessory) is not filled in on the item,mặt hàng chưa điền Nhóm thiết bị (phụ kiện thì cần cả máy chủ)
+The VIMDA details are no longer available. Press Look Up on VIMDA again.,Thông tin tra từ VIMDA không còn. Bấm Tra VIMDA lại.
+Look Up on VIMDA,Tra VIMDA
+"Still looking up this number on VIMDA. Please wait a moment, then save.",Đang tra số này trên VIMDA. Chờ một chút rồi lưu.
+Enter the Marketing Authorization Number first.,Nhập Số lưu hành trước.
+"{0} (from VIMDA, created when you save)","{0} (lấy từ VIMDA, tự tạo khi lưu)"
+Looking up this number on VIMDA. The other details will be filled in.,Đang tra số này trên VIMDA. Các thông tin khác sẽ được tự điền.
+This number has more than one dossier on VIMDA. Press Look Up on VIMDA to choose.,Số này có nhiều hồ sơ trên VIMDA. Bấm Tra VIMDA để chọn.
+This number already exists: {0}. Use that record.,Số này đã có: {0}. Dùng bản ghi đó.
+"VIMDA does not have this number. Check it again, including the suffix.","VIMDA không có số này. Kiểm tra lại số, kể cả phần đuôi."
+VIMDA lookup is turned off in TBYT Settings. Enter the details by hand.,Tra VIMDA đang tắt trong Cài đặt TBYT. Nhập tay các thông tin.
+VIMDA cannot be reached now. Try again later or enter the details by hand.,Hiện không tra được VIMDA. Thử lại sau hoặc nhập tay.
+Filled in from VIMDA: {0}. Check that this is the right product before saving.,Đã điền từ VIMDA: {0}. Kiểm tra đúng sản phẩm rồi hãy lưu.
+Status on VIMDA: {0}.,Trạng thái trên VIMDA: {0}.
+This number may be on the revoked list. Check on VIMDA.,Số này có thể nằm trong danh sách thu hồi. Kiểm tra trên VIMDA.
+Open on VIMDA,Mở trên VIMDA
+This number has more than one dossier,Số này có nhiều hồ sơ
+Choose,Chọn
+Not permitted,Không có quyền
+VIMDA does not have the marketing authorization number of this item. Check the number again.,VIMDA không có số lưu hành đang gắn cho mặt hàng này. Kiểm tra lại số.
+The marketing authorization number does not belong to this item. Assign the right number or correct the item.,Số lưu hành đang gắn không phải của mặt hàng này. Gắn đúng số hoặc sửa thông tin mặt hàng.
+The marketing authorization number of this item is no longer valid on VIMDA.,Số lưu hành của mặt hàng này không còn hiệu lực trên VIMDA.
+"{0}: ERP has {1}, VIMDA has {2}.","{0}: ERP ghi {1}, VIMDA ghi {2}."
+nothing,trống
+This is the manufacturer recorded on the item.,Đây là hãng sản xuất khai trên mặt hàng.
+{0} VIMDA files need your check. The type and the dates below were read by the machine and are not recorded until you confirm them.,"Có {0} tệp VIMDA cần bạn kiểm tra. Loại giấy và ngày dưới đây do máy đọc, chưa được ghi nhận cho tới khi bạn xác nhận."
+Other VIMDA files ({0}),Các tệp VIMDA khác ({0})
+The content looks different from the group chosen on VIMDA.,Nội dung có vẻ khác với nhóm giấy tờ đã chọn trên VIMDA.
+Not downloaded yet; the next lookup will try again.,"Chưa tải được, lần tra sau sẽ tải lại."
+The machine could not read the whole file.,Máy chưa đọc được hết tệp này.
+The document is recorded without this expiry date.,Chứng từ đã lưu nhưng chưa ghi ngày hết hạn này.
+Check and Record,Kiểm tra và ghi nhận
+Not Needed,Không cần lưu
+Original,Bản gốc,TBYT VIMDA File
+Open the file,Mở tệp
+Compare the type and the dates with the paper before recording.,So loại giấy và các ngày với tờ giấy rồi mới ghi nhận.
+Record,Ghi nhận,TBYT VIMDA File
+Document recorded.,Đã ghi nhận chứng từ.
+Mark {0} as not needed? It stays in the list of other files.,Đánh dấu {0} là không cần lưu? Tệp vẫn nằm trong danh sách các tệp khác.
+{0} files on VIMDA are waiting for someone to confirm what they are. Open the marketing authorization number to check them.,Có {0} tệp trên VIMDA đang chờ người xác nhận là giấy gì. Mở số lưu hành để kiểm tra.
+Scanned VIMDA files cannot be read because the server is missing: {0}. Run the update script of miyano_erp on the server.,Chưa đọc được tệp scan trên VIMDA vì máy chủ thiếu: {0}. Hãy chạy lệnh cập nhật của miyano_erp trên máy chủ.
+This file has not been downloaded from VIMDA yet.,Chưa tải được tệp này từ VIMDA.
+Document type {0} cannot be recorded from a marketing authorization number.,Loại chứng từ {0} không ghi nhận được từ số lưu hành.
+Only files waiting for confirmation can be skipped.,Chỉ bỏ qua được tệp đang chờ xác nhận.
+TBYT VIMDA File,Tệp hồ sơ VIMDA
+Expired,Đã hết hạn
+File,Tệp
+Not found,Không tìm thấy
+Marketing Authorization,Số lưu hành,TBYT VIMDA File
+Handling Status,Trạng thái xử lý,TBYT VIMDA File
+Suggested Document Type,Loại giấy gợi ý,TBYT VIMDA File
+Suggestion Based On,Căn cứ gợi ý,TBYT VIMDA File
+Content Differs from Portal Group,Nội dung khác nhóm trên cổng,TBYT VIMDA File
+Issue Date Read,Ngày cấp đọc được,TBYT VIMDA File
+Expiry Date Read,Ngày hết hạn đọc được,TBYT VIMDA File
+Group on VIMDA,Nhóm trên VIMDA,TBYT VIMDA File
+Original File Name,Tên tệp gốc,TBYT VIMDA File
+Saved File,Tệp đã lưu,TBYT VIMDA File
+File Address on VIMDA,Địa chỉ tệp trên VIMDA,TBYT VIMDA File
+Dossier Code,Mã hồ sơ,TBYT VIMDA File
+Dossier Version,Lần cập nhật hồ sơ,TBYT VIMDA File
+SHA-256,SHA-256,TBYT VIMDA File
+Handling,Xử lý,TBYT VIMDA File
+Regulatory Document,Chứng từ pháp lý,TBYT VIMDA File
+Handled By,Người xử lý,TBYT VIMDA File
+Handled On,Thời điểm xử lý,TBYT VIMDA File
+File Content,Nội dung tệp,TBYT VIMDA File
+Fully Read,Đã đọc hết,TBYT VIMDA File
+To Be Read Again,Cần đọc lại,TBYT VIMDA File
+Text Read from the File,Chữ đọc được từ tệp,TBYT VIMDA File
 "No company in ERP has a tax ID, so the buyer tax ID was not checked.",Chưa công ty nào trên ERP khai mã số thuế nên không kiểm tra được mã số thuế người mua.
 The invoice has no buyer tax ID.,Hóa đơn không ghi mã số thuế người mua.
 Buyer tax ID {0} is wrong. The company tax ID in ERP is {1}.,Mã số thuế người mua {0} không đúng. Mã số thuế công ty trên ERP là {1}.

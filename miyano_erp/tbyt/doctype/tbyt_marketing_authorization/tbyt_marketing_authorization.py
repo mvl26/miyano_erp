@@ -11,21 +11,62 @@ lần mà mọi Item dưới nó vẫn tra được.
 import frappe
 from frappe import _
 from frappe.model.document import Document
-from frappe.utils import cint, getdate
+from frappe.utils import cint, cstr, escape_html, getdate
 
-from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, LOAI_HINH_BY_CLASS
+from miyano_erp.tbyt.constants import AUTH_STATUS_PENDING, LOAI_HINH_BY_CLASS, NHOM_IVD
 from miyano_erp.tbyt.refresh import refresh_for_authorization
+from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_so, kiem_dinh_dang, loai_theo_so, so_de_so_sanh
+from miyano_erp.tbyt.trang_thai import khi_so_luu_hanh_doi
 
 
 class TBYTMarketingAuthorization(Document):
 	def validate(self):
+		self._kiem_tra_so()
+		self._ghi_nguoi_nhap_so()
 		self._derive_loai_hinh()
 		self._validate_dates_required_unless_pending()
 		self._validate_expiry_is_unambiguous()
+		self._kiem_loai_co_thoi_han()
 		self._validate_date_order()
 
 	def on_update(self):
+		khi_so_luu_hanh_doi(self)
 		refresh_for_authorization(self)
+
+	def _kiem_tra_so(self):
+		"""Chuẩn hoá số, chặn số sai dạng và giữ phân loại khớp với hậu tố của số (FR-04).
+
+		Số loại A, B tự quyết định phân loại. Số ĐKLH có thể là C hoặc D nên người nhập phải chọn đúng.
+		Số không nhận ra thì giữ phân loại đã khai.
+		"""
+		if not self.so_luu_hanh:
+			return
+		self.so_luu_hanh = chuan_hoa_so(self.so_luu_hanh) or None
+		kiem_dinh_dang(self.so_luu_hanh)
+
+		loai = loai_theo_so(self.so_luu_hanh)
+		if len(loai) == 1:
+			self.phan_loai = loai[0]
+		elif loai and self.phan_loai not in loai:
+			frappe.throw(
+				_("Classification of Marketing Authorization Number {0} must be {1}.").format(
+					escape_html(self.so_luu_hanh), " / ".join(loai)
+				)
+			)
+
+	def _ghi_nguoi_nhap_so(self):
+		"""Người nhập chữ số hiện tại, để không tự duyệt số mình nhập. Giá trị client gửi lên bị bỏ."""
+		truoc = self.get_doc_before_save()
+		if so_de_so_sanh(truoc.so_luu_hanh if truoc else None) == so_de_so_sanh(self.so_luu_hanh):
+			self.nguoi_nhap_so = truoc.get("nguoi_nhap_so") if truoc else None
+			# Tác vụ VIMDA ghi trường này mà không đổi `modified`: form mở từ trước không được đè giá trị cũ
+			self.vimda_khong_thay_tu = truoc.get("vimda_khong_thay_tu") if truoc else None
+			self.da_bao_het_han = (
+				truoc.get("da_bao_het_han") if truoc else None
+			)  # `thu_su_kien` ghi, như trên
+		else:
+			self.nguoi_nhap_so = frappe.session.user if self.so_luu_hanh else None
+			self.vimda_khong_thay_tu = self.da_bao_het_han = None  # của chữ số cũ
 
 	def _derive_loai_hinh(self):
 		"""`loai_hinh` không phải lựa chọn độc lập — nó suy trực tiếp từ `phan_loai`
@@ -63,6 +104,30 @@ class TBYTMarketingAuthorization(Document):
 				_("Expiry Date cannot be filled in when No Expiry is checked. Remove one of the two.")
 			)
 
+	def _kiem_loai_co_thoi_han(self):
+		"""Chỉ ba loại số có thời hạn (FR-12 điểm 1), và số có thời hạn phải ghi rõ ngày.
+
+		Bản ghi nhập trước khi có ô này chỉ bị kiểm khi phần thời hạn đổi, để vẫn sửa được chỗ khác.
+		"""
+		truoc = self.get_doc_before_save()
+		if truoc and _thoi_han(truoc) == _thoi_han(self):
+			return
+		if cint(self.khong_thoi_han):
+			if self.loai_co_thoi_han:
+				frappe.throw(
+					_("A number of type {0} has an expiry date. Uncheck No Expiry or clear the type.").format(
+						_(self.loai_co_thoi_han)
+					)
+				)
+			return
+		if not self.loai_co_thoi_han:
+			frappe.throw(
+				_("Type of Number with Expiry is required when No Expiry is not checked."),
+				frappe.MandatoryError,
+			)
+		if not self.ngay_het_han:
+			frappe.throw(_("Expiry Date is required when No Expiry is not checked."), frappe.MandatoryError)
+
 	def _validate_date_order(self):
 		if self.ngay_cap and self.ngay_het_han and getdate(self.ngay_het_han) < getdate(self.ngay_cap):
 			frappe.throw(_("Expiry Date cannot be before Issue Date."))
@@ -77,23 +142,31 @@ class TBYTMarketingAuthorization(Document):
 		return self.trang_thai in (AUTH_STATUS_EXPIRED, AUTH_STATUS_REVOKED)
 
 
-def get_condition_context(authorization: str) -> dict:
-	"""Bối cảnh để đánh giá điều kiện của nhóm BB*.
+def _thoi_han(doc) -> tuple:
+	ngay = doc.get("ngay_het_han")
+	return cint(doc.get("khong_thoi_han")), cstr(doc.get("loai_co_thoi_han")), ngay and getdate(ngay)
 
-	Trả về đúng hai công tắc mà `TBYT Document Rule.condition` được phép đọc —
-	giữ hẹp để biểu thức trong dữ liệu không với tới thứ gì khác.
+
+def get_condition_context(authorization: str, item: dict | None = None) -> dict:
+	"""Bối cảnh để đánh giá điều kiện của nhóm BB* và TH.
+
+	Trả về đúng ba công tắc mà `TBYT Document Rule.condition` được phép đọc —
+	giữ hẹp để biểu thức trong dữ liệu không với tới thứ gì khác. `la_ivd` là của
+	mặt hàng, không đưa `item` thì bằng 0.
 	"""
-	row = frappe.db.get_value(
-		"TBYT Marketing Authorization",
-		authorization,
-		["miyano_la_chu_so_huu", "hang_nhap_khau"],
-		as_dict=True,
+	row = (
+		frappe.db.get_value(
+			"TBYT Marketing Authorization",
+			authorization,
+			["miyano_la_chu_so_huu", "hang_nhap_khau"],
+			as_dict=True,
+		)
+		or {}
 	)
-	if not row:
-		return {"miyano_la_chu_so_huu": 0, "hang_nhap_khau": 0}
 	return {
-		"miyano_la_chu_so_huu": cint(row.miyano_la_chu_so_huu),
-		"hang_nhap_khau": cint(row.hang_nhap_khau),
+		"miyano_la_chu_so_huu": cint(row.get("miyano_la_chu_so_huu")),
+		"hang_nhap_khau": cint(row.get("hang_nhap_khau")),
+		"la_ivd": cint(bool(item) and item.get("tbyt_nhom") == NHOM_IVD),
 	}
 
 

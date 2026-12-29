@@ -8,18 +8,24 @@
  "field_order": [
   "naming_series",
   "so_luu_hanh",
+  "nguoi_nhap_so",
   "loai_hinh",
   "phan_loai",
   "column_break_ma_1",
   "chu_so_huu",
+  "chu_so_huu_so",
+  "ncc_cung_cap",
   "miyano_la_chu_so_huu",
   "hang_nhap_khau",
   "section_break_ma_1",
   "trang_thai",
   "khong_thoi_han",
+  "loai_co_thoi_han",
+  "vimda_khong_thay_tu",
   "column_break_ma_2",
   "ngay_cap",
   "ngay_het_han",
+  "da_bao_het_han",
   "section_break_ct",
   "chung_tu_html"
  ],
@@ -39,6 +45,15 @@
    "in_list_view": 1,
    "label": "Marketing Authorization Number",
    "unique": 1
+  },
+  {
+   "description": "Set by the system when the number is entered or changed. This person cannot approve check results of this number.",
+   "fieldname": "nguoi_nhap_so",
+   "fieldtype": "Link",
+   "label": "Number Entered By",
+   "no_copy": 1,
+   "options": "User",
+   "read_only": 1
   },
   {
    "description": "Derived from Classification: A/B is a Standards Declaration Number, C/D is a Registration Number. Do not edit manually.",
@@ -71,6 +86,17 @@
    "reqd": 1
   },
   {
+   "fieldname": "chu_so_huu_so",
+   "fieldtype": "Data",
+   "label": "Authorization Holder"
+  },
+  {
+   "fieldname": "ncc_cung_cap",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier"
+  },
+  {
    "default": "0",
    "description": "Uncheck when Miyano only holds the registration on behalf of another party. This is the switch for the BB* document group.",
    "fieldname": "miyano_la_chu_so_huu",
@@ -98,11 +124,29 @@
    "reqd": 1
   },
   {
-   "default": "0",
+   "default": "1",
    "description": "The marketing authorization number is issued with no expiry. When checked, no expiry warning is ever raised.",
    "fieldname": "khong_thoi_han",
    "fieldtype": "Check",
    "label": "No Expiry"
+  },
+  {
+   "depends_on": "eval:!doc.khong_thoi_han || doc.loai_co_thoi_han",
+   "description": "Only these kinds of numbers have an expiry date. On that date the items using the number are suspended.",
+   "fieldname": "loai_co_thoi_han",
+   "fieldtype": "Select",
+   "label": "Type of Number with Expiry",
+   "mandatory_depends_on": "eval:doc.__islocal && !doc.khong_thoi_han",
+   "options": "\nSố cấp khẩn cấp\nGiấy chứng nhận sản xuất trong nước (cũ)\nSố IVD cấp từ 2020"
+  },
+  {
+   "depends_on": "vimda_khong_thay_tu",
+   "description": "Set by the system the first time a periodic check does not find this number on VIMDA, cleared when it is found again.",
+   "fieldname": "vimda_khong_thay_tu",
+   "fieldtype": "Datetime",
+   "label": "Not Found on VIMDA Since",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "column_break_ma_2",
@@ -121,6 +165,16 @@
    "mandatory_depends_on": "eval:doc.trang_thai !== \"Đang đăng ký\" && !doc.khong_thoi_han"
   },
   {
+   "description": "Set by the system: the expiry date that was already announced by email.",
+   "fieldname": "da_bao_het_han",
+   "fieldtype": "Date",
+   "hidden": 1,
+   "label": "Expiry Date Already Announced",
+   "no_copy": 1,
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
    "fieldname": "section_break_ct",
    "fieldtype": "Section Break",
    "label": "Attached Documents"
@@ -133,7 +187,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-08-21 09:00:00.000000",
+ "modified": "2026-12-25 13:30:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Marketing Authorization",

@@ -1,0 +1,72 @@
+{
+ "custom_fields": [
+  {
+   "collapsible": 1,
+   "collapsible_depends_on": "eval:(doc.tbyt_chung_tu_can || []).length",
+   "doctype": "Custom Field",
+   "dt": "Purchase Receipt",
+   "fieldname": "tbyt_chung_tu_section",
+   "fieldtype": "Section Break",
+   "insert_after": "net_total",
+   "is_system_generated": 1,
+   "label": "Medical Device Documents",
+   "modified": "2026-12-24 12:00:00.000000",
+   "module": "TBYT",
+   "name": "Purchase Receipt-tbyt_chung_tu_section"
+  },
+  {
+   "description": "On a new receipt, the list is filled from the purchase orders at the first save if this table is empty.",
+   "doctype": "Custom Field",
+   "dt": "Purchase Receipt",
+   "fieldname": "tbyt_chung_tu_can",
+   "fieldtype": "Table",
+   "insert_after": "tbyt_chung_tu_section",
+   "is_system_generated": 1,
+   "label": "Required Documents",
+   "modified": "2026-12-24 12:00:00.000000",
+   "module": "TBYT",
+   "name": "Purchase Receipt-tbyt_chung_tu_can",
+   "no_copy": 1,
+   "options": "TBYT Required Document",
+   "print_hide": 1
+  },
+  {
+   "depends_on": "eval:!doc.is_return",
+   "description": "Leave blank if nothing is missing: the system fills it in on submit.",
+   "doctype": "Custom Field",
+   "dt": "Purchase Receipt",
+   "fieldname": "tbyt_ket_qua_kiem",
+   "fieldtype": "Select",
+   "insert_after": "tbyt_chung_tu_can",
+   "is_system_generated": 1,
+   "label": "Document Check Result",
+   "modified": "2026-12-24 15:00:00.000000",
+   "module": "TBYT",
+   "name": "Purchase Receipt-tbyt_ket_qua_kiem",
+   "no_copy": 1,
+   "options": "\nĐủ\nThiếu – chấp nhận\nLệch – chấp nhận",
+   "print_hide": 1
+  },
+  {
+   "depends_on": "eval:!doc.is_return",
+   "description": "Required when the result is not Đủ.",
+   "doctype": "Custom Field",
+   "dt": "Purchase Receipt",
+   "fieldname": "tbyt_ly_do_kiem",
+   "fieldtype": "Small Text",
+   "insert_after": "tbyt_ket_qua_kiem",
+   "is_system_generated": 1,
+   "label": "Document Check Reason",
+   "modified": "2026-12-24 15:00:00.000000",
+   "module": "TBYT",
+   "name": "Purchase Receipt-tbyt_ly_do_kiem",
+   "no_copy": 1,
+   "print_hide": 1
+  }
+ ],
+ "custom_perms": [],
+ "doctype": "Purchase Receipt",
+ "links": [],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

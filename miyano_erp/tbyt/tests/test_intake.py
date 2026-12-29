@@ -25,7 +25,7 @@ from miyano_erp.tbyt.intake import (
 	get_intake_context,
 )
 from miyano_erp.tbyt.resolver import get_item_documents
-from miyano_erp.tbyt.status import get_item_status
+from miyano_erp.tbyt.status import chi_bao_chung_tu
 from miyano_erp.tbyt.tests.test_expiry import make_regulatory_document
 from miyano_erp.tbyt.tests.test_item_fields import make_item, make_item_group
 
@@ -321,7 +321,7 @@ class TestIntake(FrappeTestCase):
 			file_url="/private/files/_test_tbyt.pdf",
 		)
 
-		self.assertEqual(result["tinh_trang_ho_so"], get_item_status(item.name))
+		self.assertEqual(result["tbyt_chi_bao_chung_tu"], chi_bao_chung_tu(item.name))
 
 	def test_create_inherits_to_sibling_item(self):
 		"""Ca quan trọng nhất: tiện lợi mới không đánh đổi bằng tính thừa hưởng."""

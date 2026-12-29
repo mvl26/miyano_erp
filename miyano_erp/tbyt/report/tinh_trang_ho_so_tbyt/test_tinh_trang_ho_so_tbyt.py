@@ -62,7 +62,7 @@ class TestTinhTrangHoSoTBYT(FrappeTestCase):
 		self.assertEqual(self._row(after_rows)["bb_thieu"], before - 1)
 
 	def test_report_reports_batch_level_coverage_separately(self):
-		"""CQ và CO là BB ở cả bốn phân loại nhưng không tính vào trạng thái Item."""
+		"""CQ và CO không tính vào chỉ báo của Item, chỉ thống kê theo lô."""
 		_columns, rows = execute({})
 		row = self._row(rows)
 		self.assertIn("ho_so_lo", row)
@@ -87,29 +87,18 @@ class TestTinhTrangHoSoTBYT(FrappeTestCase):
 
 	def test_filter_only_incomplete_hides_complete_items(self):
 		_columns, rows = execute({"chi_hien_thieu": 1})
-		self.assertTrue(all(r["tinh_trang_ho_so"] != constants.ITEM_STATUS_OK for r in rows))
+		self.assertTrue(all(r["chi_bao_chung_tu"] != constants.CHUNG_TU_DU for r in rows))
 
-	def test_incomplete_batch_paperwork_survives_the_default_filter(self):
-		"""Đủ hồ sơ mặt hàng nhưng lô thiếu CQ/CO thì vẫn phải hiện.
-
-		Trạng thái của Item cố ý bỏ qua chứng từ cấp lô, nên nếu bộ lọc "chỉ hiện
-		hồ sơ chưa đủ" chỉ nhìn trạng thái đó thì nó sẽ giấu đúng khoảng trống mà
-		cột Hồ sơ cấp lô sinh ra để phơi bày — và bộ lọc này bật sẵn.
-		"""
+	def test_batch_paperwork_does_not_keep_a_complete_item_in_the_filter(self):
+		"""QĐ-05: CQ, CO xét ở Phiếu nhập, lô thiếu không làm mặt hàng thành thiếu hồ sơ."""
 		upload_everything_required(self.item, self.auth)
 		frappe.db.set_value("Item", self.item.name, "has_batch_no", 1)
-		frappe.get_doc(
-			{
-				"doctype": "Batch",
-				"item": self.item.name,
-				"batch_id": f"_TEST-LO-GAP-{self.suffix}",
-			}
-		).insert(ignore_permissions=True)
+		_make_batch(self.item.name, f"_TEST-LO-GAP-{self.suffix}")
 
 		_columns, rows = execute({"chi_hien_thieu": 1})
-		row = self._row(rows)
-		self.assertIsNotNone(row, "Mặt hàng có lô thiếu CQ/CO bị bộ lọc mặc định giấu mất")
-		self.assertEqual(row["ho_so_lo"], "0/1 batches")
+		self.assertIsNone(self._row(rows))
+		_columns, rows = execute({})
+		self.assertEqual(self._row(rows)["ho_so_lo"], "0/1 batches")
 
 	def test_filter_by_device_class(self):
 		_columns, rows = execute({"phan_loai": "B"})
@@ -136,6 +125,12 @@ class TestTinhTrangHoSoTBYT(FrappeTestCase):
 		fieldnames = {c["fieldname"] for c in columns}
 		self.assertIn("ngay_het_han_gan_nhat", fieldnames)
 		self.assertIn("chung_tu_het_han", fieldnames)
+
+	def test_ngay_het_han_gan_nhat_bo_qua_loai_khong_tinh_han(self):
+		for loai, han in (("giay_uy_quyen_csh", "2027-01-01"), ("mau_nhan_hang_hoa", "2030-01-01")):
+			make_regulatory_document(loai, AUTH_DOCTYPE, self.auth.name, khong_thoi_han=0, ngay_het_han=han)
+		_columns, rows = execute({})
+		self.assertEqual(str(self._row(rows)["ngay_het_han_gan_nhat"]), "2030-01-01")
 
 	def test_bb_and_nc_missing_counts_are_unaffected_by_th_rows_appearing(self):
 		"""`_count_missing` không được đếm TH — dù resolver giờ luôn trả dòng đó.

@@ -1,6 +1,6 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Làm mới `tinh_trang_ho_so` của những Item bị một thay đổi chạm tới.
+"""Làm mới `tbyt_chi_bao_chung_tu` của những Item bị một thay đổi chạm tới.
 
 Chạy nền vì một chứng từ cấp chủ sở hữu có thể chạm hàng trăm mặt hàng — để
 đồng bộ thì người dùng ngồi chờ mỗi lần bấm Lưu.
@@ -17,10 +17,10 @@ import frappe
 
 
 def refresh_items(item_codes: list[str]) -> None:
-	from miyano_erp.tbyt.status import update_item_status
+	from miyano_erp.tbyt.status import cap_nhat_chi_bao
 
 	for item_code in item_codes:
-		update_item_status(item_code)
+		cap_nhat_chi_bao(item_code)
 
 
 def refresh_for_document(doc, method=None) -> None:
@@ -30,17 +30,17 @@ def refresh_for_document(doc, method=None) -> None:
 	affected = []
 	for row in doc.pham_vi:
 		affected.extend(find_items_for_scope(row.scope_doctype, row.scope_name))
-	_enqueue(sorted(set(affected)))
+	xep_lam_moi(sorted(set(affected)))
 
 
 def refresh_for_authorization(doc, method=None) -> None:
 	"""Số lưu hành đổi trạng thái → làm mới mọi Item trỏ tới nó."""
 	from miyano_erp.tbyt.resolver import find_items_for_scope
 
-	_enqueue(find_items_for_scope("TBYT Marketing Authorization", doc.name))
+	xep_lam_moi(find_items_for_scope("TBYT Marketing Authorization", doc.name))
 
 
-def _enqueue(item_codes: list[str]) -> None:
+def xep_lam_moi(item_codes: list[str]) -> None:
 	if not item_codes:
 		return
 	# `now=in_test` vì enqueue mặc định KHÔNG chạy inline trong test — nó đẩy vào

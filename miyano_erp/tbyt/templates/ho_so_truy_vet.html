@@ -1,0 +1,49 @@
+{# Mọi giá trị đi qua `| e`: Jinja của Frappe không tự escape. Không tham chiếu tài nguyên nào bên ngoài. #}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+	<meta charset="utf-8">
+	<style>
+		body { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 9pt; color: #000; }
+		h1 { font-size: 15pt; margin: 0 0 4px; }
+		h2 { font-size: 11pt; margin: 16px 0 4px; page-break-after: avoid; }
+		table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+		th, td { border: 1px solid #999; padding: 3px 5px; text-align: left; vertical-align: top; word-wrap: break-word; }
+		th { background: #eee; }
+		tr { page-break-inside: avoid; }
+		table.thong-tin th { width: 28%; }
+		.nho { color: #444; font-size: 8pt; margin: 0; }
+	</style>
+</head>
+<body>
+	<h1>Hồ sơ truy vết thiết bị y tế</h1>
+	<p class="nho">Mặt hàng {{ ma | e }}. Xuất lúc {{ luc_xuat | e }}, người xuất: {{ nguoi_xuat | e }}.</p>
+	{% for phan in thong_tin %}
+	<h2>{{ phan.tieu_de | e }}</h2>
+	{% if phan.dong %}
+	<table class="thong-tin">
+		{% for nhan, gia_tri in phan.dong %}
+		<tr><th>{{ nhan | e }}</th><td>{{ gia_tri | e }}</td></tr>
+		{% endfor %}
+	</table>
+	{% else %}
+	<p>Chưa có.</p>
+	{% endif %}
+	{% endfor %}
+	{% for phan in lich_su %}
+	<h2>{{ phan.tieu_de | e }}</h2>
+	{% if phan.dong %}
+	<table>
+		<thead><tr>{% for nhan in phan.cot %}<th>{{ nhan | e }}</th>{% endfor %}</tr></thead>
+		<tbody>
+			{% for dong in phan.dong %}
+			<tr>{% for gia_tri in dong %}<td>{{ gia_tri | e }}</td>{% endfor %}</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+	{% else %}
+	<p>Chưa có.</p>
+	{% endif %}
+	{% endfor %}
+</body>
+</html>

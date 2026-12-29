@@ -1,0 +1,121 @@
+{
+ "actions": [],
+ "autoname": "hash",
+ "creation": "2026-12-24 09:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "loai_chung_tu",
+  "so_chung_tu",
+  "dong",
+  "mat_hang",
+  "trang_thai",
+  "column_break_1",
+  "ngay_tra",
+  "loai_canh_bao",
+  "su_kien",
+  "nguoi",
+  "thoi_diem"
+ ],
+ "fields": [
+  {
+   "fieldname": "loai_chung_tu",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Document Type",
+   "options": "DocType"
+  },
+  {
+   "fieldname": "so_chung_tu",
+   "fieldtype": "Dynamic Link",
+   "in_list_view": 1,
+   "label": "Document",
+   "options": "loai_chung_tu",
+   "search_index": 1
+  },
+  {
+   "fieldname": "dong",
+   "fieldtype": "Int",
+   "label": "Row"
+  },
+  {
+   "fieldname": "mat_hang",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Item",
+   "options": "Item",
+   "reqd": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "trang_thai",
+   "fieldtype": "Select",
+   "label": "Control Status",
+   "options": "\nChưa phân loại\nKhông phải TBYT\nTBYT, chờ tra VIMDA\nTBYT, chờ NCC bổ sung\nĐủ điều kiện\nTạm ngưng"
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ngay_tra",
+   "fieldtype": "Date",
+   "label": "Last Check Date"
+  },
+  {
+   "fieldname": "loai_canh_bao",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Alert Type"
+  },
+  {
+   "fieldname": "su_kien",
+   "fieldtype": "Select",
+   "label": "Event",
+   "options": "\nlưu\nsubmit"
+  },
+  {
+   "default": "__user",
+   "fieldname": "nguoi",
+   "fieldtype": "Link",
+   "label": "User",
+   "options": "User"
+  },
+  {
+   "default": "Now",
+   "fieldname": "thoi_diem",
+   "fieldtype": "Datetime",
+   "in_list_view": 1,
+   "label": "Time"
+  }
+ ],
+ "in_create": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-24 09:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "TBYT",
+ "name": "TBYT Alert Log",
+ "naming_rule": "Random",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "read": 1,
+   "report": 1,
+   "role": "System Manager"
+  },
+  {
+   "read": 1,
+   "report": 1,
+   "role": "Item Manager"
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "title_field": "mat_hang"
+}

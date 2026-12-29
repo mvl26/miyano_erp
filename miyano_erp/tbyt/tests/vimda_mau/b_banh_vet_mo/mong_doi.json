@@ -1,0 +1,89 @@
+{
+ "so": "260002566/PCBB-HCM",
+ "ma_ho_so": "H29.19-260701-180058",
+ "loai": "B",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "07/08/2026",
+ "lan_cap_nhat": 0,
+ "ten": "Hệ thống banh vết mổ",
+ "chung_loai": [
+  "Pivoting Retractor, 150 Mm Rack - ML-0505 Or Ls-0451 Required",
+  "Streamline Blade, Lower Rib, 45 x 35 Mm, Green",
+  "Streamline Blade, Upper Rib, 45 x 35 Mm, Green",
+  "Streamline Blade, Lower Rib, 45 x 50 Mm, Red",
+  "Streamline Blade, Upper Rib, 45 x 50 Mm, Red",
+  "Streamline Blade, Lower Rib, 45 x 70 Mm, Blue",
+  "Streamline Blade, Upper Rib, 45 x 70 Mm, Blue",
+  "Streamline Blade, Sternal, 50 x 60 Mm, Orange",
+  "Streamline Blade, Sternal, 50 x 40 Mm, Teal",
+  "Streamline Port Blade, Lower Rib, 30 x 50 Mm, Gold",
+  "Streamline Port Blade, Upper Rib, 30 x 50 Mm, Gold",
+  "Streamline Port Blade, Lower Rib, 30 x 35 Mm, Purple",
+  "Streamline Port Blade, Upper Rib, 30 x 35 Mm, Purple",
+  "Instrument Tray, CT-1000",
+  "T-Handle Pivot Control",
+  "Secure Light Cable, Pronged Bushing, 10', Non-Sterile",
+  "Led Light Source"
+ ],
+ "ma": [
+  "CT-0100",
+  "CT-0414",
+  "CT-0415",
+  "CT-0424",
+  "CT-0425",
+  "CT-0434",
+  "CT-0435",
+  "CT-0444",
+  "CT-0445",
+  "CT-0460",
+  "CT-0461",
+  "CT-0462",
+  "CT-0463",
+  "CT-0702",
+  "LS-0451",
+  "ML-0058",
+  "ML-0051"
+ ],
+ "chu_so_huu": "TeDan Surgical Innovations, Inc.",
+ "co_so_san_xuat": [
+  "TeDan Surgical Innovations, Inc.",
+  "Sunoptic Technologies, LLC"
+ ],
+ "vi_tri_phu_luc": "File riêng",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/86875968/PTN_HOSO_740401_1786081039899.pdf?version=1.0&fileId=86890895",
+   "file": "ket_qua.txt"
+  },
+  {
+   "nhan": "Theo phụ lục",
+   "url": "/documents/10182/85271933/PHU_LUC_2003201_1782876486880.pdf?version=1.0&fileId=85280564",
+   "file": "phu_luc.pdf"
+  }
+ ],
+ "co_so_san_xuat_theo_ma": {
+  "CT-0100": "TeDan Surgical Innovations, Inc.",
+  "CT-0414": "TeDan Surgical Innovations, Inc.",
+  "CT-0415": "TeDan Surgical Innovations, Inc.",
+  "CT-0424": "TeDan Surgical Innovations, Inc.",
+  "CT-0425": "TeDan Surgical Innovations, Inc.",
+  "CT-0434": "TeDan Surgical Innovations, Inc.",
+  "CT-0435": "TeDan Surgical Innovations, Inc.",
+  "CT-0444": "TeDan Surgical Innovations, Inc.",
+  "CT-0445": "TeDan Surgical Innovations, Inc.",
+  "CT-0460": "TeDan Surgical Innovations, Inc.",
+  "CT-0461": "TeDan Surgical Innovations, Inc.",
+  "CT-0462": "TeDan Surgical Innovations, Inc.",
+  "CT-0463": "TeDan Surgical Innovations, Inc.",
+  "CT-0702": "TeDan Surgical Innovations, Inc.",
+  "LS-0451": "TeDan Surgical Innovations, Inc.",
+  "ML-0058": "TeDan Surgical Innovations, Inc.",
+  "ML-0051": "Sunoptic Technologies, LLC"
+ },
+ "khac_tai_lieu_04": {
+  "vi_tri_phu_luc": "File kết quả"
+ }
+}

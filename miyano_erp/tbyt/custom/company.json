@@ -1,0 +1,71 @@
+{
+ "custom_fields": [
+  {
+   "doctype": "Custom Field",
+   "dt": "Company",
+   "fieldname": "tbyt_section",
+   "fieldtype": "Section Break",
+   "insert_after": "registration_details",
+   "is_system_generated": 1,
+   "label": "Hồ sơ TBYT",
+   "modified": "2026-12-24 09:00:00.000000",
+   "module": "TBYT",
+   "name": "Company-tbyt_section"
+  },
+  {
+   "doctype": "Custom Field",
+   "dt": "Company",
+   "fieldname": "tbyt_so_cbmb",
+   "fieldtype": "Data",
+   "insert_after": "tbyt_section",
+   "is_system_generated": 1,
+   "label": "CBMB Number",
+   "modified": "2026-12-24 09:00:00.000000",
+   "module": "TBYT",
+   "name": "Company-tbyt_so_cbmb",
+   "no_copy": 1
+  },
+  {
+   "doctype": "Custom Field",
+   "dt": "Company",
+   "fieldname": "tbyt_ngay_cbmb",
+   "fieldtype": "Date",
+   "insert_after": "tbyt_so_cbmb",
+   "is_system_generated": 1,
+   "label": "CBMB Date",
+   "modified": "2026-12-24 09:00:00.000000",
+   "module": "TBYT",
+   "name": "Company-tbyt_ngay_cbmb",
+   "no_copy": 1
+  },
+  {
+   "doctype": "Custom Field",
+   "dt": "Company",
+   "fieldname": "tbyt_column",
+   "fieldtype": "Column Break",
+   "insert_after": "tbyt_ngay_cbmb",
+   "is_system_generated": 1,
+   "modified": "2026-12-24 09:00:00.000000",
+   "module": "TBYT",
+   "name": "Company-tbyt_column"
+  },
+  {
+   "doctype": "Custom Field",
+   "dt": "Company",
+   "fieldname": "tbyt_tep_cbmb",
+   "fieldtype": "Attach",
+   "insert_after": "tbyt_column",
+   "is_system_generated": 1,
+   "label": "CBMB File",
+   "modified": "2026-12-24 09:00:00.000000",
+   "module": "TBYT",
+   "name": "Company-tbyt_tep_cbmb",
+   "no_copy": 1
+  }
+ ],
+ "custom_perms": [],
+ "doctype": "Company",
+ "links": [],
+ "property_setters": [],
+ "sync_on_migrate": 1
+}

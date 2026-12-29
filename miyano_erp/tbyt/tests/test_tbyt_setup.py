@@ -89,11 +89,11 @@ class TestTBYTSetup(FrappeTestCase):
 			},
 		)
 
-	def test_conditions_are_attached_only_to_bb_star_rows(self):
+	def test_conditions_are_attached_only_to_bb_star_and_th_rows(self):
 		for key in CONDITIONS:
 			doc = frappe.get_doc(DOCTYPE, key)
 			for row in doc.rules:
-				if row.level == constants.LEVEL_BB_STAR:
+				if row.level in (constants.LEVEL_BB_STAR, constants.LEVEL_TH):
 					self.assertEqual(row.condition, CONDITIONS[key], key)
 				else:
 					self.assertFalse(row.condition, key)

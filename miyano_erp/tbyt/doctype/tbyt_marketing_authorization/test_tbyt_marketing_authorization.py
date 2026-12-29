@@ -16,7 +16,7 @@ DOCTYPE = "TBYT Marketing Authorization"
 
 # Frappe tự dựng dữ liệu mẫu chuẩn của ERPNext cho mọi DocType liên kết (Company, Item, User…),
 # kéo theo cả chuỗi "_Test … - _TC" vốn vỡ trên site chỉ cài app này. Bài tự dựng dữ liệu riêng.
-test_ignore = ["Manufacturer"]
+test_ignore = ["Manufacturer", "Supplier"]
 
 
 def make_manufacturer(name="_Test TBYT Hang"):
@@ -39,6 +39,8 @@ def make_authorization(**kwargs):
 	doc.hang_nhap_khau = kwargs.get("hang_nhap_khau", 1)
 	doc.trang_thai = kwargs.get("trang_thai", constants.AUTH_STATUS_VALID)
 	doc.khong_thoi_han = kwargs.get("khong_thoi_han", 1)
+	if not doc.khong_thoi_han:
+		doc.loai_co_thoi_han = kwargs.get("loai_co_thoi_han", "Số cấp khẩn cấp")
 	doc.ngay_cap = kwargs.get("ngay_cap", "2026-01-01")
 	doc.ngay_het_han = kwargs.get("ngay_het_han")
 	doc.insert(ignore_permissions=True)
@@ -124,7 +126,7 @@ class TestTBYTMarketingAuthorization(FrappeTestCase):
 		)
 		self.assertEqual(
 			get_condition_context(doc.name),
-			{"miyano_la_chu_so_huu": 0, "hang_nhap_khau": 1},
+			{"miyano_la_chu_so_huu": 0, "hang_nhap_khau": 1, "la_ivd": 0},
 		)
 
 	def test_loai_hinh_is_derived_from_the_class(self):

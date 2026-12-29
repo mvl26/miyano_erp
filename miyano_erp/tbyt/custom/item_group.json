@@ -13,6 +13,20 @@
    "modified": "2026-12-02 09:00:00.000000",
    "module": "TBYT",
    "name": "Item Group-la_tbyt"
+  },
+  {
+   "description": "Default for new items in this group.",
+   "doctype": "Custom Field",
+   "dt": "Item Group",
+   "fieldname": "tbyt_nhom_nhap_hang",
+   "fieldtype": "Select",
+   "insert_after": "la_tbyt",
+   "is_system_generated": 1,
+   "label": "Receipt Check Group",
+   "modified": "2026-12-24 12:00:00.000000",
+   "module": "TBYT",
+   "name": "Item Group-tbyt_nhom_nhap_hang",
+   "options": "\nThiết bị\nVật tư tiêu hao"
   }
  ],
  "custom_perms": [],

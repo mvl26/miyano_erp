@@ -9,6 +9,11 @@ readme = "README.md"
 dynamic = ["version"]
 dependencies = [
     # "frappe~=15.0.0" # Installed and managed by bench.
+    # Đọc chữ của tệp scan tải từ VIMDA (`tbyt/vimda/doc_chu.py`). Cả hai có bản dựng sẵn cho Python 3.12
+    # và 3.14, không cần gói apt; dữ liệu ngôn ngữ đi kèm app. `git pull` không cài gói mới: cập nhật máy
+    # chủ bằng `scripts/cap_nhat.sh`.
+    "pypdfium2>=5,<6",
+    "tesserocr>=2.9,<3",
 ]
 
 # Chạy được cả v15 (production tới khi nâng) lẫn v16 (máy dev). Bản thấp nhất là bộ production và CI
@@ -79,6 +84,11 @@ typing-modules = ["frappe.types.DF"]
 "miyano_erp/miyano_office/**" = ["RUF001", "RUF002", "RUF003"]
 "miyano_erp/miyano_reports/**" = ["RUF001", "RUF002", "RUF003"]
 "miyano_erp/miyano_workspace/**" = ["RUF001", "RUF002", "RUF003"]
+# Giá trị "Thiếu – chấp nhận", "Lệch – chấp nhận" của Phiếu nhập viết đúng theo SRS.
+"miyano_erp/tbyt/constants.py" = ["RUF001"]
+# Tiêu đề email "[SLH-TBYT] … – … – …" viết đúng mẫu ở SRS mục 7.
+"miyano_erp/tbyt/thu_su_kien.py" = ["RUF001"]
+"miyano_erp/tbyt/tests/test_thu_su_kien.py" = ["RUF001"]
 
 [tool.ruff.format]
 quote-style = "double"

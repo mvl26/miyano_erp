@@ -1,0 +1,37 @@
+{
+ "so": "230001133/PCBB-HN",
+ "ma_ho_so": "000.00.19.H26-230518-0026",
+ "loai": "B",
+ "trang_thai": "Còn hiệu lực",
+ "bi_thu_hoi": false,
+ "ngay_cap": "14/07/2023",
+ "lan_cap_nhat": 0,
+ "ten": "Máy thở không xâm nhập",
+ "chung_loai": [
+  "ST-30K",
+  "ST-30H",
+  "P1",
+  "T5",
+  "T3",
+  "T2",
+  "B5",
+  "B1",
+  "C5",
+  "C3",
+  "C2"
+ ],
+ "ma": [],
+ "chu_so_huu": "Micomme Medical Technology Development Co., Ltd",
+ "co_so_san_xuat": [
+  "Micomme Medical Technology Development Co., Ltd"
+ ],
+ "vi_tri_phu_luc": "Văn bản đề nghị",
+ "anh_scan": false,
+ "tep": [
+  {
+   "nhan": "Thông tin công bố",
+   "url": "/documents/10182/45137323/PTN_HOSO_321912_1689300180490.pdf?version=1.0&fileId=45138446",
+   "file": "ket_qua.txt"
+  }
+ ]
+}

@@ -65,6 +65,8 @@ doctype_js = {
 		"public/js/einvoice/sales_invoice.js",
 		# Hợp đồng: lọc ô Hợp đồng theo đối tác.
 		"public/js/contract_management/sales_invoice.js",
+		# TBYT: ô mã hàng tìm được cả hàng bị kiểm soát tắt cờ (FR-15 điểm 6).
+		"public/js/tbyt/loc_mat_hang.js",
 	],
 	# Hợp đồng: form Hợp đồng (MST, thời hạn, nút tạo nhanh, gia hạn, tiến độ khung, liên hệ
 	# đối tác) và ô Hợp đồng trên chứng từ mua/bán — trước đây là Client Script trong database.
@@ -74,15 +76,28 @@ doctype_js = {
 		# Mua bán: địa chỉ giao hàng Kho Himedic / Kho Long Biên; đồ dùng văn phòng nhập giá
 		# theo hóa đơn; điền đơn giá theo bảng giá mua; bảng tình trạng nhận hàng.
 		"public/js/miyano_buying_selling/purchase_order.js",
+		# TBYT: trạng thái, cảnh báo trên dòng; lý do không chọn được mặt hàng.
+		"public/js/tbyt/don_hang.js",
 	],
 	"Sales Order": [
 		"public/js/contract_management/sales_order.js",
 		# Mua bán: cột Item Tax Template trong bảng hàng chỉ hiện thuế suất.
 		"public/js/miyano_buying_selling/sales_order.js",
+		# TBYT: như trên Purchase Order.
+		"public/js/tbyt/don_hang.js",
+		# TBYT: nút Xuất hồ sơ truy vết (FR-21), chung với Item.
+		"public/js/tbyt/xuat_ho_so.js",
 	],
+	"Quotation": [
+		# TBYT: nhãn trạng thái trên dòng; chọn được mặt hàng chưa duyệt (FR-15 điểm 5).
+		"public/js/tbyt/don_hang.js",
+		"public/js/tbyt/loc_mat_hang.js",
+	],
+	"Supplier Quotation": ["public/js/tbyt/loc_mat_hang.js"],
 	"Purchase Invoice": [
 		"public/js/contract_management/purchase_invoice.js",
 		"public/js/miyano_buying_selling/purchase_invoice.js",
+		"public/js/tbyt/loc_mat_hang.js",
 	],
 	# Mua bán: chế độ đồ dùng văn phòng; trạng thái đơn mua theo NCC trên yêu cầu mua.
 	"Material Request": "public/js/miyano_buying_selling/material_request.js",
@@ -92,6 +107,7 @@ doctype_js = {
 		# Hóa đơn điện tử: phần xem HĐĐT trên phiếu giao.
 		"public/js/einvoice/delivery_note.js",
 		"public/js/contract_management/delivery_note.js",
+		"public/js/tbyt/loc_mat_hang.js",
 	],
 	# Warehouse Operations: nút và hộp thoại quản lý vị trí trên form của ERPNext —
 	# trước đây khai trong erpnext/hooks.py của bản erpnext đã sửa.
@@ -104,11 +120,15 @@ doctype_js = {
 		"public/js/warehouse_operations/purchase_receipt.js",
 		"public/js/contract_management/purchase_receipt.js",
 		"public/js/miyano_buying_selling/purchase_receipt.js",
+		"public/js/tbyt/loc_mat_hang.js",
+		# TBYT: chứng từ cần có, mục thiếu hoặc lệch theo từng dòng.
+		"public/js/tbyt/purchase_receipt.js",
 	],
 	"Item": [
-		# TBYT: tab Hồ sơ TBYT trên Item (gợi ý cờ y tế theo nhóm hàng, bảng chứng từ,
+		# TBYT: tab Hồ sơ TBYT trên Item (trạng thái, việc của người duyệt, bảng chứng từ,
 		# hộp thoại nộp chứng từ) — trước đây nằm trong erpnext/stock/doctype/item/item.js.
 		"public/js/tbyt/item.js",
+		"public/js/tbyt/xuat_ho_so.js",
 		# Warehouse Operations: gán vị trí cố định cho mặt hàng.
 		"public/js/warehouse_operations/item.js",
 		# Sinh mã vật tư: mã dự kiến, phần còn thiếu, vật tư cùng mã hàng NCC; NCC mặc định
@@ -285,6 +305,8 @@ after_install = [
 	# TBYT: danh mục 23 loại chứng từ và quy tắc theo phân loại (bản đã sửa nạp bằng patch); site
 	# đã có danh mục thì không đụng.
 	"miyano_erp.tbyt.setup.gieo_danh_muc_lan_dau",
+	# TBYT: dãy số của Yêu cầu NCC bổ sung; `after_migrate` tạo cho site đã cài từ trước.
+	"miyano_erp.tbyt.setup.tao_day_so_yeu_cau",
 	# Miyano Core: trường / Property Setter bản đã sửa ghi thẳng vào lõi, nhận diện Miyano ERP;
 	# tắt hai Server Script email cũ.
 	"miyano_erp.miyano_core.setup.after_install",
@@ -325,6 +347,8 @@ after_migrate = [
 	# còn thiếu), rồi dựng lại lft/rgt của Storage Location nếu còn thiếu toạ độ.
 	"miyano_erp.warehouse_operations.setup.after_migrate",
 	"miyano_erp.warehouse_operations.vitri.cay.dam_bao_cay_da_dung",
+	# TBYT: đưa trường đã có trên Item về đúng custom/item.json (Frappe v16 bỏ qua trường cũ).
+	"miyano_erp.tbyt.setup.after_migrate",
 	# HĐĐT: custom field và vai trò.
 	"miyano_erp.miyano_einvoice.setup.after_migrate",
 	# Sinh mã vật tư: custom field và property setter (bỏ qua nếu erpnext của fork đã có).
@@ -613,6 +637,8 @@ doc_events = {
 		"on_update": "miyano_erp.miyano_helpdesk.ticket.dong_bo_khach_hang",
 	},
 	"Supplier": {
+		# TBYT: đổi số CBMB thì bỏ kết quả tra VIMDA của số cũ
+		"validate": "miyano_erp.tbyt.ho_so_ncc.giu_ket_qua_cbmb",
 		"on_update": "miyano_erp.miyano_helpdesk.ticket.dong_bo_nha_cung_cap",
 	},
 	**{
@@ -649,22 +675,33 @@ doc_events = {
 		# Sinh mã vật tư: điền `item_code` theo quy tắc ngay trước `Item.autoname`.
 		"before_naming": "miyano_erp.miyano_material_code.events.item_before_naming",
 		"validate": [
-			# TBYT: hàng y tế bắt buộc có số lưu hành; cảnh báo thiếu chứng từ.
-			"miyano_erp.tbyt.item_hooks.require_authorization_for_medical_item",
+			# TBYT: cảnh báo thiếu chứng từ.
 			"miyano_erp.tbyt.item_hooks.warn_about_missing_documents",
 			# Sinh mã vật tư: NCC mặc định, khóa so khớp mã hàng NCC, tính mã mới.
 			"miyano_erp.miyano_material_code.events.item_validate",
+			# TBYT: xét chuyển trạng thái kiểm soát — để cuối, sau khi NCC mặc định đã về Supplier Items.
+			"miyano_erp.tbyt.trang_thai.khi_luu",
 		],
-		# Sinh mã vật tư: đổi mã theo thông tin mới — để sau cùng, từ đây bản ghi mang mã mới.
-		"on_update": "miyano_erp.miyano_material_code.events.item_on_update",
+		"on_update": [
+			# TBYT: ghi trạng thái, lịch sử, cờ mua bán — phải trước khi đổi mã.
+			"miyano_erp.tbyt.trang_thai.sau_khi_luu",
+			# Sinh mã vật tư: đổi mã theo thông tin mới — để sau cùng, từ đây bản ghi mang mã mới.
+			"miyano_erp.miyano_material_code.events.item_on_update",
+		],
 		# Sinh mã vật tư: chặn đổi tên / gộp mã thuộc quy tắc với người không có quyền.
-		"before_rename": "miyano_erp.miyano_material_code.events.item_before_rename",
+		"before_rename": [
+			"miyano_erp.miyano_material_code.events.item_before_rename",
+			# TBYT: gộp mã không được mang cờ tay, kết luận đang chờ sang mã đích.
+			"miyano_erp.tbyt.trang_thai.truoc_khi_gop",
+		],
 		"after_rename": [
 			# Warehouse Operations — đổi mã Item phải kéo theo `name` của bản ghi gán vị
 			# trí (autoname field:vat_tu).
 			"miyano_erp.warehouse_operations.vitri.gan.doi_ten_theo_mat_hang",
 			# Sinh mã vật tư: mã đổi tay thì thôi không chạy theo thông tin nữa.
 			"miyano_erp.miyano_material_code.events.item_after_rename",
+			# TBYT: gộp xong, cờ mua bán theo trạng thái của mã đích.
+			"miyano_erp.tbyt.trang_thai.sau_khi_gop",
 		],
 	},
 	# Sinh mã vật tư: Mã nhóm / Mã thương hiệu — kiểm, khóa, và đổi mã vật tư theo khi sửa
@@ -672,8 +709,16 @@ doc_events = {
 	"Item Group": {
 		"validate": "miyano_erp.miyano_material_code.events.item_group_validate",
 		"on_update": "miyano_erp.miyano_material_code.events.master_on_update",
-		"before_rename": "miyano_erp.miyano_material_code.events.item_group_before_rename",
-		"after_rename": "miyano_erp.miyano_material_code.events.master_after_rename",
+		# Người phụ trách TBYT đặt tên theo nhóm hàng: đi theo nhóm khi gộp, đổi tên, xoá.
+		"before_rename": [
+			"miyano_erp.miyano_material_code.events.item_group_before_rename",
+			"miyano_erp.tbyt.doctype.tbyt_item_group_owner.tbyt_item_group_owner.truoc_khi_doi_ten_nhom",
+		],
+		"after_rename": [
+			"miyano_erp.miyano_material_code.events.master_after_rename",
+			"miyano_erp.tbyt.doctype.tbyt_item_group_owner.tbyt_item_group_owner.sau_khi_doi_ten_nhom",
+		],
+		"on_trash": "miyano_erp.tbyt.doctype.tbyt_item_group_owner.tbyt_item_group_owner.khi_xoa_nhom",
 	},
 	"Brand": {
 		"validate": "miyano_erp.miyano_material_code.events.brand_validate",
@@ -683,7 +728,12 @@ doc_events = {
 	},
 	# Sinh mã vật tư: cảnh báo trùng mã hàng của nhà sản xuất.
 	"Item Manufacturer": {
+		# TBYT: ERPNext ghi mã hãng mặc định thẳng lên Item ngay trong `validate`, `on_trash`; nhớ mã
+		# cũ trước đó để xét chuyển trạng thái kiểm soát.
+		"before_validate": "miyano_erp.tbyt.trang_thai.nho_ma_hang",
 		"validate": "miyano_erp.miyano_material_code.events.item_manufacturer_validate",
+		"on_update": "miyano_erp.tbyt.trang_thai.xet_ma_hang",
+		"on_trash": "miyano_erp.tbyt.trang_thai.xet_ma_hang_khi_xoa",
 	},
 	# Sinh mã vật tư: ở chế độ quy tắc, `Item.item_code` không bắt nhập.
 	"Stock Settings": {
@@ -703,9 +753,26 @@ doc_events = {
 		],
 	},
 	"Purchase Receipt": {
-		# Hợp đồng: phiếu nhập lấy hợp đồng của đơn mua; nhập trực tiếp thì bắt buộc chọn.
-		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
-		"before_submit": "miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_lo_go_tay_khi_duyet",
+		"before_validate": [
+			# Hợp đồng: phiếu nhập lấy hợp đồng của đơn mua; nhập trực tiếp thì bắt buộc chọn.
+			"miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+			# TBYT: phiếu mới lấy danh sách chứng từ cần có của các đơn mua (FR-16).
+			"miyano_erp.tbyt.nhap_hang.dien_chung_tu_can",
+			# TBYT: bản sửa đổi phải kiểm lại, không mang kết quả của phiếu đã huỷ.
+			"miyano_erp.tbyt.nhap_hang.bo_ket_qua_phieu_cu",
+		],
+		"validate": [
+			# TBYT: tệp chứng từ phải riêng tư, không đính được tệp riêng của người khác.
+			"miyano_erp.tbyt.nhap_hang.kiem_tep_chung_tu",
+			# TBYT: báo serial, lô, mã, chứng từ còn thiếu hoặc lệch (FR-16).
+			"miyano_erp.tbyt.nhap_hang.canh_bao_phieu",
+		],
+		"before_submit": [
+			# TBYT: phải đứng đầu, thiếu serial, lô, hạn dùng thì không duyệt được.
+			"miyano_erp.tbyt.nhap_hang.chan_khi_duyet",
+			"miyano_erp.warehouse_operations.vitri.phieu_nhap.chan_lo_go_tay_khi_duyet",
+		],
+		"on_submit": "miyano_erp.tbyt.nhap_hang.ghi_ket_qua",
 		# Thay cho dòng "Batch Entry" từng chèn vào `ignore_linked_doctypes` trong
 		# `PurchaseReceipt.on_cancel` của bản erpnext đã sửa.
 		"on_cancel": "miyano_erp.warehouse_operations.overrides.purchase_receipt.bo_qua_batch_entry_khi_huy",
@@ -714,14 +781,23 @@ doc_events = {
 	# thể đã) tiêu số thật; bản nháp chưa phát hành thì không được khóa việc hủy.
 	"Sales Invoice": {
 		# Hợp đồng: kế thừa hợp đồng từ đơn bán, kiểm tra, cập nhật số liệu tài chính.
-		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+		"before_validate": [
+			"miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+			# TBYT: dòng RUO chỉ có trên bản in (FR-20), gỡ trước khi ghi.
+			"miyano_erp.tbyt.in_an.bo_dong_ruo",
+		],
+		"before_print": "miyano_erp.tbyt.in_an.them_dong_ruo",
 		"validate": [
 			# RBAC H2 (xem khối "Quotation" ở trên).
 			"miyano_erp.access.pricing_guard.validate",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_hoa_don",
 		],
 		"on_submit": "miyano_erp.contract_management.tai_chinh.tu_hoa_don",
-		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
+		"before_update_after_submit": "miyano_erp.tbyt.in_an.bo_dong_ruo",
+		"before_cancel": [
+			"miyano_erp.miyano_einvoice.builder.before_sales_invoice_cancel",
+			"miyano_erp.tbyt.in_an.bo_dong_ruo",
+		],
 		"on_cancel": [
 			"miyano_erp.miyano_einvoice.builder.on_sales_invoice_cancel",
 			"miyano_erp.contract_management.tai_chinh.tu_hoa_don",
@@ -766,6 +842,8 @@ doc_events = {
 		"before_update_after_submit": "miyano_erp.contract_management.thoa_thuan_khung.kiem_soat_dieu_chinh_sau_duyet",
 	},
 	"Purchase Order": {
+		# TBYT: chạy cả khi đơn được chèn với `ignore_validate` (tạo hàng loạt, Kế hoạch sản xuất).
+		"before_insert": "miyano_erp.tbyt.don_hang.kiem_don_moi",
 		# "Bắt buộc trên Purchase Order" đang TẮT trên site chính (từ 04/11/2026): đơn mua
 		# không bắt buộc hợp đồng, không tự áp giá khung. Đơn bán vẫn bật.
 		# Mua bán: dòng sinh từ Yêu cầu mua lấy đơn giá theo bảng giá mua.
@@ -779,37 +857,65 @@ doc_events = {
 			"miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
+			# TBYT: chặn mặt hàng chưa đủ điều kiện mua (FR-15) — sau các luật có sẵn.
+			"miyano_erp.tbyt.don_hang.kiem_tra_don",
+			# TBYT: tệp chứng từ cần có, như trên Purchase Receipt.
+			"miyano_erp.tbyt.nhap_hang.kiem_tep_chung_tu",
 		],
+		# TBYT: nhật ký cảnh báo khi lưu, khi duyệt (FR-14).
+		"on_update": "miyano_erp.tbyt.don_hang.ghi_nhat_ky",
 		"before_submit": "miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
 		"before_update_after_submit": [
 			"miyano_erp.miyano_buying_selling.don_mua.ghi_nhan_ncc_phan_hoi",
 			"miyano_erp.miyano_buying_selling.don_mua.tinh_gia_gom_vat",
 		],
 	},
+	# TBYT: "Update Items" trên PO, SO đã duyệt chèn thẳng dòng con, không qua `validate` của đơn.
+	"Purchase Order Item": {
+		"before_insert": "miyano_erp.tbyt.don_hang.kiem_dong_them_sau_duyet",
+	},
+	"Sales Order Item": {
+		"before_insert": "miyano_erp.tbyt.don_hang.kiem_dong_them_sau_duyet",
+	},
 	# Mua bán: yêu cầu mua sinh từ đơn bán không mang giá bán sang.
 	"Material Request": {
 		"before_validate": "miyano_erp.miyano_buying_selling.gia_mua.mr_bo_gia_ban_tu_don_ban",
 	},
 	"Sales Order": {
+		# TBYT: chạy cả khi đơn được chèn với `ignore_validate` (tạo hàng loạt từ báo giá).
+		"before_insert": "miyano_erp.tbyt.don_hang.kiem_don_moi",
 		"before_validate": "miyano_erp.contract_management.chung_tu.bat_buoc_tren_don",
 		"validate": [
 			# RBAC H2 (xem khối "Quotation" ở trên).
 			"miyano_erp.access.pricing_guard.validate",
 			"miyano_erp.contract_management.chung_tu.khoa_gia_khung_tren_don",
 			"miyano_erp.contract_management.chung_tu.kiem_tra_tren_don",
+			# TBYT: chặn mặt hàng chưa đủ điều kiện bán (FR-15) — sau các luật có sẵn.
+			"miyano_erp.tbyt.don_hang.kiem_tra_don",
 		],
+		# TBYT: nhật ký cảnh báo khi lưu, khi duyệt (FR-14).
+		"on_update": "miyano_erp.tbyt.don_hang.ghi_nhat_ky",
 		# Mua bán: hủy bằng nút Cancel chuẩn thì trạng thái workflow cũng về "Đã hủy".
 		"on_cancel": "miyano_erp.miyano_buying_selling.chung_tu.dong_bo_workflow_don_ban_khi_huy",
 	},
 	"Delivery Note": {
 		# Hợp đồng: phiếu xuất lấy hợp đồng của đơn bán; xuất trực tiếp thì bắt buộc chọn.
-		"before_validate": "miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+		"before_validate": [
+			"miyano_erp.contract_management.chung_tu.ke_thua_tu_don",
+			# TBYT: như trên Sales Invoice.
+			"miyano_erp.tbyt.in_an.bo_dong_ruo",
+		],
+		"before_print": "miyano_erp.tbyt.in_an.them_dong_ruo",
+		"before_update_after_submit": "miyano_erp.tbyt.in_an.bo_dong_ruo",
 		# Warehouse Operations: lấy hàng theo vị trí.
 		"validate": "miyano_erp.warehouse_operations.vitri.lay_hang.kiem_phan_bo_khi_luu",
 		"before_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.chan_duyet_chua_lay",
 		"on_submit": "miyano_erp.warehouse_operations.vitri.lay_hang.ghi_cot_vi_tri_khi_duyet",
 		# Hóa đơn điện tử: 3.0 chỉ còn bảo vệ phiếu giao của các hóa đơn lập theo bản 2.0.
-		"before_cancel": "miyano_erp.miyano_einvoice.builder.before_delivery_note_cancel",
+		"before_cancel": [
+			"miyano_erp.miyano_einvoice.builder.before_delivery_note_cancel",
+			"miyano_erp.tbyt.in_an.bo_dong_ruo",
+		],
 		"on_cancel": "miyano_erp.miyano_einvoice.builder.on_delivery_note_cancel",
 	},
 	# Miyano Core: không gửi thư tới địa chỉ đã ngừng nhận, và thư trả về (bounce) đánh dấu
@@ -851,6 +957,8 @@ scheduler_events = {
 		# Đối chiếu công nợ: nhắc hạn phản hồi lúc 08:00.
 		"0 8 * * *": [
 			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",
+			# TBYT: việc chờ người duyệt, yêu cầu NCC quá hạn phản hồi (chỉ ngày làm việc).
+			"miyano_erp.tbyt.thu_hang_ngay.gui_hang_ngay",
 		],
 		# Hành chính: `bao_cao_dinh_ky.nhac_bao_cao_dinh_ky` (nhắc nộp báo cáo định kỳ về lao động và
 		# ATVSLĐ, lịch gốc "0 8 * * 1-5") CHƯA được nối. Trên site chính Server Script này lỗi ngay
@@ -863,6 +971,10 @@ scheduler_events = {
 		"0 * * * *": [
 			"miyano_erp.supply_notification.reminders.run_hourly",
 		],
+		# TBYT: tra VIMDA cho mặt hàng mới, khi TBYT Settings bật; lượt tự dừng lúc 17:30.
+		"0 8-17 * * 1-5": ["miyano_erp.tbyt.tac_vu_vimda.tra_hang_moi"],
+		# TBYT: mỗi đêm tra lại các số đến hạn 30 ngày; lượt tự dừng lúc 06:00.
+		"0 22 * * *": ["miyano_erp.tbyt.tac_vu_vimda.tra_lai_dinh_ky"],
 		# Hợp đồng: đúng lịch của các Server Script gốc (giờ máy chủ).
 		"30 1 * * *": ["miyano_erp.contract_management.tai_chinh.tinh_lai_hang_dem"],
 		"0 7 * * *": ["miyano_erp.contract_management.nhac_viec.nhac_het_han"],
@@ -889,6 +1001,8 @@ scheduler_events = {
 	"daily": [
 		# TBYT: đồng bộ hiệu lực chứng từ hồ sơ pháp lý theo ngày hết hạn.
 		"miyano_erp.tbyt.expiry.update_document_status",
+		# TBYT: kích hoạt kiểm soát khi đến Ngày chạy, tính lại cờ mua bán (cờ tay hết hạn).
+		"miyano_erp.tbyt.co_mua_ban.tac_vu_hang_dem",
 		# HĐĐT: xoá nhật ký cũ.
 		"miyano_erp.miyano_einvoice.doctype.fast_einvoice_log.fast_einvoice_log.delete_old_logs",
 		# Thông báo chuỗi cung ứng: xoá nhật ký gửi quá hạn lưu.
@@ -938,6 +1052,8 @@ before_tests = [
 	"miyano_erp.miyano_core.core_patches.apply",
 	# Mã vật tư V1.7: luồng mua hàng lõi đọc NCC mặc định ở Supplier Items.
 	"miyano_erp.miyano_material_code.core_patches.apply",
+	# TBYT: báo giá, phiếu nhập, phiếu giao, hoá đơn không bị chặn vì cờ mua bán do kiểm soát tắt.
+	"miyano_erp.tbyt.core_patches.apply",
 ]
 
 # Overriding Methods
@@ -989,7 +1105,20 @@ auto_cancel_exempted_doctypes = ["Batch Entry"]
 
 # Nhật ký HĐĐT là vết kiểm toán, không phải quan hệ nghiệp vụ: nó không được
 # khóa việc xóa chính chứng từ mà nó ghi lại.
-ignore_links_on_delete = ["Fast EInvoice Log"]
+# Các bản ghi chỉ thêm của TBYT cũng vậy: không ai xoá được chúng, nên thiếu dòng này thì mặt
+# hàng, đơn hàng, người dùng từng có lịch sử sẽ không bao giờ xoá được.
+ignore_links_on_delete = [
+	"Fast EInvoice Log",
+	"TBYT Classification",
+	"TBYT VIMDA Check",
+	"TBYT VIMDA File",
+	"TBYT Manual Flag",
+	"TBYT Status Log",
+	"TBYT Alert Log",
+	"TBYT Receipt Check",
+	# Yêu cầu NCC bổ sung cũng là vết: hệ thống tự tạo khi mặt hàng thiếu số.
+	"TBYT Supplier Request",
+]
 
 # Request Events
 # ----------------
@@ -1005,6 +1134,8 @@ before_request = [
 	# Mã vật tư V1.7 (`miyano_erp/miyano_material_code/core_patches.py`): PO, Yêu cầu vật tư, Kế
 	# hoạch sản xuất, báo cáo so sánh báo giá đọc NCC mặc định ở dòng tích của Supplier Items.
 	"miyano_erp.miyano_material_code.core_patches.apply",
+	# TBYT: chỉ PO, SO bị chặn vì cờ mua bán do kiểm soát tắt (`miyano_erp/tbyt/core_patches.py`).
+	"miyano_erp.tbyt.core_patches.apply",
 ]
 # Miyano Core: chèn nút "Về ERP" vào trang Raven toàn trang (/raven/...). Trang Raven không
 # nạp JS của Desk; chèn ở đây thì không phải sửa / build lại app Raven.
@@ -1018,6 +1149,7 @@ before_job = [
 	"miyano_erp.access.core_patches.apply",
 	"miyano_erp.miyano_core.core_patches.apply",
 	"miyano_erp.miyano_material_code.core_patches.apply",
+	"miyano_erp.tbyt.core_patches.apply",
 ]
 
 # User Data Protection
