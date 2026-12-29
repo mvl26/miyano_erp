@@ -369,6 +369,16 @@ class TestNhan(CoSan):
 		self.assertIn("Hóa đơn đầu vào", self.sendmail.call_args.kwargs["subject"])
 		self.assertEqual(frappe.local.lang, "en")
 
+	def test_viec_nen_van_la_tieng_viet(self):
+		"""Frappe v16 đặt ngôn ngữ của việc nền ở lần dịch đầu tiên; v15 không có bước này."""
+		cu, viec = frappe.local.lang, getattr(frappe.local, "job", None)
+		self.addCleanup(setattr, frappe.local, "job", viec)
+		self.addCleanup(setattr, frappe.local, "lang", cu)
+		frappe.local.job = frappe._dict(user="Administrator", lang_resolved=False)
+		frappe.local.lang = "en"
+		doc = self._nhan(mst_mua=MST_TA_SAI)
+		self.assertIn("Mã số thuế người mua", doc.findings[0].message)
+
 	def test_canh_bao_mot_lan_va_bo_qua_ban_da_xu_ly(self):
 		doc = self._nhan(mst_mua=MST_TA_SAI)
 		nhan.kiem_tra_lai_chua_xu_ly()

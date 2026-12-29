@@ -42,6 +42,9 @@ def bang_tieng_viet(ham):
 
 	@wraps(ham)
 	def chay(*args, **kwargs):
+		# Trong việc nền, Frappe v16 đặt lại `local.lang` theo người chạy ở lần gọi `_()` ĐẦU TIÊN. Gọi
+		# trước một lần cho xong bước đó, nếu không nó đè mất "vi" đặt ngay dưới đây.
+		_("Invoice")
 		cu = frappe.local.lang
 		frappe.local.lang = "vi"
 		try:
