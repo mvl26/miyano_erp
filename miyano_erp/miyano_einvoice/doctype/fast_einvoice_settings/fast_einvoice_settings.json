@@ -42,6 +42,7 @@
   "incoming_section",
   "read_incoming_invoices",
   "incoming_email_account",
+  "lookup_xml_by_code",
   "column_break_incoming",
   "buyer_legal_names",
   "read_old_emails"
@@ -277,6 +278,14 @@
    "options": "Email Account"
   },
   {
+   "default": "0",
+   "depends_on": "read_incoming_invoices",
+   "description": "For MISA meInvoice emails that contain only a lookup code. ERP looks up a few codes every 10 minutes and attaches the XML to the email.",
+   "fieldname": "lookup_xml_by_code",
+   "fieldtype": "Check",
+   "label": "Download XML with the Lookup Code in the Email"
+  },
+  {
    "fieldname": "column_break_incoming",
    "fieldtype": "Column Break"
   },
@@ -296,7 +305,7 @@
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-28 16:00:00.000000",
+ "modified": "2026-12-29 14:00:00.000000",
  "modified_by": "Administrator",
  "module": "Miyano Einvoice",
  "name": "Fast EInvoice Settings",

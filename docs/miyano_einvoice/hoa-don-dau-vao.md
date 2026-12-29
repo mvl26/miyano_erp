@@ -8,6 +8,7 @@ Code: `miyano_erp/miyano_einvoice/dau_vao/`.
 |---|---|
 | `doc_xml.py` | Đọc XML (gốc `HDon` hoặc thông điệp `TDiep`). Không phân giải entity, từ chối DOCTYPE |
 | `kiem_tra.py` | Các kiểm tra, trả trạng thái Hợp lệ / Cần xem / Sai |
+| `tra_cuu.py` | Lấy XML bằng mã tra cứu MISA trong thư |
 | `nhan.py` | Hook `File.after_insert`, việc nền, việc 07:30, đọc thư cũ, cảnh báo |
 
 ## Bật chức năng
@@ -19,6 +20,16 @@ Code: `miyano_erp/miyano_einvoice/dau_vao/`.
 5. Bấm "Đọc hóa đơn từ thư cũ". Nút này chỉ đọc thư **đã có trên ERP**. Frappe lấy 100 thư mỗi lượt, nên đợi hộp thư lấy hết rồi mới bấm.
 
 Khi bật phải có ít nhất một người nhận cảnh báo, nếu không thì hóa đơn sai không ai biết.
+
+## Thư chỉ có mã tra cứu (MISA meInvoice)
+
+Bật "Tải XML bằng mã tra cứu trong email" trong Fast EInvoice Settings. Mỗi 10 phút ERP tìm thư trong 120 ngày gần đây có link `meinvoice.vn/tra-cuu` mà chưa có XML, tra tối đa 5 mã, đính XML vào thư; từ đó đi tiếp như thư có sẵn XML. Thư mới được tra trước.
+
+- Chỉ gửi mã tra cứu tới địa chỉ cố định của MISA, không mở link trong thư, không báo "đã xem" cho người bán.
+- MISA chặn khi tra dồn (đo ngày 29/12/2026: 45 lượt trong khoảng hai phút là HTTP 429): ERP nghỉ 1 giờ. MISA đòi captcha sau vài lần sai mã: ERP nghỉ 24 giờ trước khi tới mức đó, không vượt captcha.
+- Mã sai thì bỏ. Hóa đơn chưa tra được (ví dụ đang chờ cơ quan thuế cấp mã) được thử lại sau 1, 4, 12, 24, 48 giờ. Vẫn không được thì thư nằm trong email 07:30 để kế toán tải tay.
+- Đây là địa chỉ mà trang tra cứu của MISA dùng, không phải API có cam kết. MISA đổi trang thì phần này ngừng chạy, các phần khác không ảnh hưởng.
+- Một số người bán vẫn dùng XML dạng cũ (`inv:invoice`), không ghi mã cơ quan thuế: không báo thiếu mã.
 
 ## Quy tắc kiểm tra
 
@@ -58,7 +69,7 @@ Những chỗ cố ý chọn, vì kế hoạch không nói rõ:
 
 ## Chưa làm
 
-Tra trạng thái trên cổng thuế, xác thực chứng thư số, đọc XML trong file nén, tải hóa đơn từ link tra cứu.
+Tra trạng thái trên cổng thuế, xác thực chứng thư số, đọc XML trong file nén, tra cứu ngoài MISA (VNPT, Bkav, Viettel, EasyInvoice, Fast…).
 
 ## Phân quyền
 

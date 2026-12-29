@@ -17073,3 +17073,11 @@ msgstr ""
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
 msgid "One name per line. Leave empty to skip checking the buyer name."
 msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Download XML with the Lookup Code in the Email"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "For MISA meInvoice emails that contain only a lookup code. ERP looks up a few codes every 10 minutes and attaches the XML to the email."
+msgstr ""
