@@ -16887,11 +16887,11 @@ msgid "The number of days must be between 1 and 730."
 msgstr ""
 
 #: miyano_erp/miyano_einvoice/dau_vao/nhan.py
-msgid "[Incoming invoices] Invoice {0} from {1} is wrong"
+msgid "[Incoming invoices] Invoice {0} from {1} has errors"
 msgstr ""
 
 #: miyano_erp/miyano_einvoice/dau_vao/nhan.py
-msgid "[Incoming invoices] {0} wrong invoices"
+msgid "[Incoming invoices] {0} invoices with errors"
 msgstr ""
 
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.py
@@ -16915,7 +16915,7 @@ msgid "Number of Days"
 msgstr ""
 
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
-msgid "Only reads emails that are already in ERP."
+msgid "Only reads emails that are already in ERP. Also checks unprocessed invoices again."
 msgstr ""
 
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
@@ -17080,4 +17080,48 @@ msgstr ""
 
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
 msgid "For MISA meInvoice emails that contain only a lookup code. ERP looks up a few codes every 10 minutes and attaches the XML to the email."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no buyer address."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Buyer address on the invoice is “{0}”, different from the legal address in Settings."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller name on the invoice is “{0}”, but supplier {1} in ERP is “{2}”."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller address on the invoice is “{0}”, but supplier {1} in ERP is at “{2}”."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Replaced by invoice {0} ({1}). Do not record this invoice."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Adjusted by invoice {0} ({1})."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Purchase Invoice {0} is linked to this invoice."
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller Address"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Buyer Address"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Company Legal Address"
+msgstr ""
+
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "One address per line. Leave empty to skip checking the buyer address."
 msgstr ""

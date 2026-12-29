@@ -25569,13 +25569,13 @@ msgstr "日数は1から730の間で指定してください。"
 
 # trang-thai: may-dich
 #: miyano_erp/miyano_einvoice/dau_vao/nhan.py
-msgid "[Incoming invoices] Invoice {0} from {1} is wrong"
+msgid "[Incoming invoices] Invoice {0} from {1} has errors"
 msgstr "[受領請求書] {1}の請求書{0}に誤りがあります"
 
 # trang-thai: may-dich
 #: miyano_erp/miyano_einvoice/dau_vao/nhan.py
-msgid "[Incoming invoices] {0} wrong invoices"
-msgstr "[受領請求書] 誤りのある請求書が{0}件"
+msgid "[Incoming invoices] {0} invoices with errors"
+msgstr "[受領請求書] 誤りのある請求書が{0}件あります"
 
 # trang-thai: may-dich
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.py
@@ -25604,8 +25604,8 @@ msgstr "日数"
 
 # trang-thai: may-dich
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
-msgid "Only reads emails that are already in ERP."
-msgstr "ERPに取り込み済みのメールのみ読み取ります。"
+msgid "Only reads emails that are already in ERP. Also checks unprocessed invoices again."
+msgstr "ERPに取り込み済みのメールのみ読み取ります。未処理の請求書も再確認します。"
 
 # trang-thai: may-dich
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.js
@@ -25811,3 +25811,58 @@ msgstr "メール内の照会コードでXMLをダウンロードする"
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
 msgid "For MISA meInvoice emails that contain only a lookup code. ERP looks up a few codes every 10 minutes and attaches the XML to the email."
 msgstr "照会コードのみのMISA meInvoiceメール向けです。ERPは10分ごとに数件のコードを照会し、XMLをメールに添付します。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "The invoice has no buyer address."
+msgstr "請求書に買い手の住所がありません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Buyer address on the invoice is “{0}”, different from the legal address in Settings."
+msgstr "請求書の買い手住所「{0}」は設定の正式住所と異なります。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller name on the invoice is “{0}”, but supplier {1} in ERP is “{2}”."
+msgstr "請求書の売り手名は「{0}」ですが、ERPの仕入先{1}は「{2}」です。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Seller address on the invoice is “{0}”, but supplier {1} in ERP is at “{2}”."
+msgstr "請求書の売り手住所は「{0}」ですが、ERPの仕入先{1}の住所は「{2}」です。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Replaced by invoice {0} ({1}). Do not record this invoice."
+msgstr "請求書{0}({1})に差し替えられました。この請求書は計上しないでください。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Adjusted by invoice {0} ({1})."
+msgstr "請求書{0}({1})で修正されました。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/dau_vao/kiem_tra.py
+msgid "Purchase Invoice {0} is linked to this invoice."
+msgstr "仕入請求書{0}がこの請求書に紐付いています。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Seller Address"
+msgstr "売り手住所"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/incoming_einvoice/incoming_einvoice.json
+msgid "Buyer Address"
+msgstr "買い手住所"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Company Legal Address"
+msgstr "会社の正式住所"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "One address per line. Leave empty to skip checking the buyer address."
+msgstr "1行に1つの住所を入力します。空欄の場合、買い手住所は確認しません。"

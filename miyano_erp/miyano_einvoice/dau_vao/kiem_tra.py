@@ -3,7 +3,8 @@
 """Kiểm tra hóa đơn đầu vào: mã số thuế, trùng số, số tiền, đối chiếu nhà cung cấp và hóa đơn mua.
 
 Chỉ đọc dữ liệu ERP, không tạo hay sửa chứng từ nào. Nguyên tắc chọn mức: "Sai" gửi email cho kế toán
-nên chỉ dùng khi chắc chắn hóa đơn phải làm lại; còn nghi ngờ thì "Cần xem".
+nên chỉ dùng khi chắc chắn hóa đơn phải làm lại; còn nghi ngờ thì "Cần xem". Trong mức "Cần xem", các mã ở
+`MA_CAN_BAO` cũng gửi email: đó là lỗi trên chính hóa đơn, để lâu thì khó xin làm lại.
 """
 
 import re
@@ -15,7 +16,7 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, fmt_money
 
-from miyano_erp.miyano_einvoice.dau_vao.doc_xml import tu_may_tinh_tien
+from miyano_erp.miyano_einvoice.dau_vao.doc_xml import DIEU_CHINH, THAY_THE, tu_may_tinh_tien
 from miyano_erp.miyano_einvoice.fast_settings import SETTINGS_DOCTYPE
 from miyano_erp.miyano_einvoice.payload import mst_check_digit_ok
 
@@ -28,12 +29,28 @@ DOCTYPE = "Incoming EInvoice"
 # Hóa đơn mua làm tròn từng dòng nên tổng có thể lệch vài đồng với hóa đơn của nhà cung cấp.
 DUNG_SAI_HOA_DON_MUA = 10
 
+# Tiền thuế lệch tới mức này là do cách làm tròn của người bán (vé máy bay làm tròn thuế từng vé): vẫn ghi
+# "Cần xem" nhưng không gửi email.
+LECH_THUE_NHO = 1000
+
+MA_CAN_BAO = {"BUYER_NAME", "BUYER_ADDRESS", "TOTAL", "LINES", "TAX", "REPLACED"}
+
 _VIET_TAT = {
+	"ctcp": "cong ty cp",
 	"cong ty": "cty",
 	"trach nhiem huu han": "tnhh",
 	"co phan": "cp",
 	"mot thanh vien": "mtv",
+	"ct tnhh": "cty tnhh",
 }
+
+# Chữ chỉ loại đơn vị trong địa chỉ, mỗi nơi viết tắt một kiểu ("TP", "Thành phố"; "P.", "Phường").
+_CHU_DEM_DIA_CHI = re.compile(
+	r"\b(viet nam|vn|thanh pho|tp|tinh|phuong|p|quan|q|huyen|xa|duong|pho|so nha|so)\b"
+)
+
+# Dòng người bán ghi số dương nhưng là tiền được trừ (hãng taxi: "Thanh toán bằng điểm_Phí nền tảng").
+_DONG_TRU = re.compile(r"^(thanh toan bang|giam gia|chiet khau|khuyen ma[iy])\b")
 
 
 def bang_tieng_viet(ham):
@@ -73,6 +90,7 @@ def kiem_tra(hd, ban_ghi=None):
 	_so_tien(hd, them)
 	_hinh_thuc(hd, them)
 	_hoa_don_mua(hd, kq, them)
+	_bi_thay_the(hd, kq, ban_ghi, them)
 
 	cac_muc = {p.level for p in kq.phat_hien}
 	kq.trang_thai = SAI if SAI in cac_muc else CAN_XEM if CAN_XEM in cac_muc else HOP_LE
@@ -89,12 +107,22 @@ def chuan_ten(ten):
 
 	Bỏ dấu vì cùng một tên hay gõ khác vị trí dấu ("Hoà" và "Hòa").
 	"""
-	ten = unicodedata.normalize("NFD", (ten or "").lower().replace("đ", "d"))
-	ten = "".join(c for c in ten if not unicodedata.combining(c))
-	ten = " ".join(re.sub(r"[^0-9a-z]+", " ", ten).split())
+	ten = _bo_dau((ten or "").replace("&", " và "))
 	for day_du, viet_tat in _VIET_TAT.items():
 		ten = re.sub(rf"\b{day_du}\b", viet_tat, ten)
 	return ten
+
+
+def chuan_dia_chi(dia_chi):
+	"""Địa chỉ để so sánh: "Số 8, Khu K5, Phường Mẫu Đơn, TP Hà Nội, Việt Nam" → "8 khu k5 mau don ha noi"."""
+	return " ".join(_CHU_DEM_DIA_CHI.sub(" ", _bo_dau(dia_chi)).split())
+
+
+def _bo_dau(chu):
+	"""Chữ thường không dấu, chỉ còn chữ và số, cách nhau một dấu cách."""
+	chu = unicodedata.normalize("NFD", (chu or "").lower().replace("đ", "d"))
+	chu = "".join(c for c in chu if not unicodedata.combining(c))
+	return " ".join(re.sub(r"[^0-9a-z]+", " ", chu).split())
 
 
 def mst_cong_ty():
@@ -126,11 +154,7 @@ def _nguoi_mua(hd, kq, them):
 	else:
 		kq.cong_ty = cua_ta[mst]
 
-	ten_phap_ly = [
-		t.strip()
-		for t in (frappe.db.get_single_value(SETTINGS_DOCTYPE, "buyer_legal_names") or "").splitlines()
-		if t.strip()
-	]
+	ten_phap_ly = _cac_dong_cai_dat("buyer_legal_names")
 	if ten_phap_ly and chuan_ten(hd.ten_mua) not in {chuan_ten(t) for t in ten_phap_ly}:
 		them(
 			CAN_XEM,
@@ -139,6 +163,24 @@ def _nguoi_mua(hd, kq, them):
 				hd.ten_mua
 			),
 		)
+
+	cac_dia_chi = _cac_dong_cai_dat("buyer_legal_addresses")
+	if cac_dia_chi and not hd.dia_chi_mua:
+		them(CAN_XEM, "BUYER_ADDRESS", _("The invoice has no buyer address."))
+	elif cac_dia_chi and chuan_dia_chi(hd.dia_chi_mua) not in {chuan_dia_chi(d) for d in cac_dia_chi}:
+		them(
+			CAN_XEM,
+			"BUYER_ADDRESS",
+			_("Buyer address on the invoice is “{0}”, different from the legal address in Settings.").format(
+				hd.dia_chi_mua
+			),
+		)
+
+
+def _cac_dong_cai_dat(truong):
+	"""Các dòng có chữ của một ô nhiều dòng trong Cài đặt."""
+	chu = frappe.db.get_single_value(SETTINGS_DOCTYPE, truong) or ""
+	return [d.strip() for d in chu.splitlines() if d.strip()]
 
 
 def _nguoi_ban(hd, kq, them):
@@ -164,6 +206,9 @@ def _nguoi_ban(hd, kq, them):
 	)
 	if khop:
 		kq.nha_cung_cap = khop.name
+		# Chi nhánh có tên và địa chỉ riêng, không so với nhà cung cấp mẹ.
+		if khop.mst == mst:
+			_thong_tin_nguoi_ban(hd, khop, them)
 		return
 
 	ten = chuan_ten(hd.ten_ban)
@@ -182,6 +227,47 @@ def _nguoi_ban(hd, kq, them):
 		them(CAN_XEM, "SUPPLIER", _("Supplier {0} has no tax ID in ERP.").format(cung_ten[0].name))
 	else:
 		them(CAN_XEM, "SUPPLIER", _("Seller {0} is not a supplier in ERP yet.").format(hd.ten_ban))
+
+
+def _thong_tin_nguoi_ban(hd, ncc, them):
+	"""Mã số thuế đã khớp: so tên và địa chỉ với hồ sơ nhà cung cấp.
+
+	Khác nhau chưa chắc hóa đơn sai, có khi hồ sơ trên ERP đã cũ, nên không gửi email. Địa chỉ chỉ so các cụm
+	có chữ số (số nhà, lô, ngõ): tên phường, quận đã đổi sau sáp nhập 2025 và ERP còn ghi tên cũ.
+	"""
+	if hd.ten_ban and chuan_ten(ncc.supplier_name) != chuan_ten(hd.ten_ban):
+		them(
+			CAN_XEM,
+			"SELLER_NAME",
+			_("Seller name on the invoice is “{0}”, but supplier {1} in ERP is “{2}”.").format(
+				hd.ten_ban, ncc.name, ncc.supplier_name
+			),
+		)
+
+	so_nha = _cum_so(hd.dia_chi_ban)
+	cac_dia_chi = frappe.get_all(
+		"Address",
+		filters=[
+			["Dynamic Link", "link_doctype", "=", "Supplier"],
+			["Dynamic Link", "link_name", "=", ncc.name],
+			["disabled", "=", 0],
+		],
+		fields=["address_line1", "address_line2", "city", "county", "state"],
+	)
+	tren_erp = [", ".join(p for p in d.values() if p) for d in cac_dia_chi]
+	co_so = [d for d in tren_erp if _cum_so(d)]
+	if so_nha and co_so and not any(so_nha <= _cum_so(d) or _cum_so(d) <= so_nha for d in co_so):
+		them(
+			CAN_XEM,
+			"SELLER_ADDRESS",
+			_("Seller address on the invoice is “{0}”, but supplier {1} in ERP is at “{2}”.").format(
+				hd.dia_chi_ban, ncc.name, co_so[0]
+			),
+		)
+
+
+def _cum_so(dia_chi):
+	return {c for c in _bo_dau(dia_chi).split() if re.search(r"\d", c)}
 
 
 def _trung_so(hd, ban_ghi, them):
@@ -254,7 +340,15 @@ def _so_tien(hd, them):
 		# Tính chất dòng: 1 hàng hóa, 2 khuyến mại, 3 chiết khấu thương mại, 4 ghi chú, 5 hàng đặc trưng.
 		cong = sum((d.thanh_tien or 0 for d in hd.dong if d.tinh_chat not in ("2", "3", "4")), Decimal(0))
 		cong -= sum((abs(d.thanh_tien or 0) for d in hd.dong if d.tinh_chat == "3"), Decimal(0))
-		if hd.dong and all(lech(hang, t) for t in (cong, cong - hd.chiet_khau)):
+		tru = sum(
+			(
+				d.thanh_tien or 0
+				for d in hd.dong
+				if d.tinh_chat not in ("2", "3", "4") and _DONG_TRU.search(_bo_dau(d.ten))
+			),
+			Decimal(0),
+		)
+		if hd.dong and all(lech(hang, t) for t in (cong, cong - hd.chiet_khau, cong - 2 * tru)):
 			them(
 				CAN_XEM,
 				"LINES",
@@ -265,16 +359,18 @@ def _so_tien(hd, them):
 
 	if hd.nhom_thue:
 		cong_thue = sum((n.tien_thue or 0 for n in hd.nhom_thue), Decimal(0))
-		sai_nhom = any(
-			n.thue_suat is not None
-			and n.tien_hang is not None
-			and lech(n.tien_thue or Decimal(0), n.tien_hang * n.thue_suat / 100)
+		lech_nhom = [
+			(n.tien_thue or Decimal(0)) - n.tien_hang * n.thue_suat / 100
 			for n in hd.nhom_thue
-		)
-		if sai_nhom or lech(cong_thue, thue):
+			if n.thue_suat is not None and n.tien_hang is not None
+		]
+		# Xét cả từng nhóm lẫn tổng: hai nhóm sai ngược dấu thì tổng vẫn khớp.
+		cac_muc_lech = [abs(x) for x in lech_nhom] + [abs(cong_thue - thue)]
+		if max(cac_muc_lech) > dung_sai:
+			nho = hd.tien_te == "VND" and max(*cac_muc_lech, abs(sum(lech_nhom))) <= LECH_THUE_NHO
 			them(
 				CAN_XEM,
-				"TAX",
+				"TAX_ROUNDING" if nho else "TAX",
 				_("Tax amount {0} does not match the tax rates on the invoice.").format(
 					_tien(thue, hd.tien_te)
 				),
@@ -342,6 +438,47 @@ def _hoa_don_mua(hd, kq, them):
 				chua_ghi_so.name
 			),
 		)
+
+
+def _bi_thay_the(hd, kq, ban_ghi, them):
+	"""Hóa đơn này là bản gốc của một hóa đơn thay thế hoặc điều chỉnh đã nhận.
+
+	Bản gốc nhìn riêng thì vẫn đúng mọi thứ, nên phải tìm từ phía hóa đơn sau. Đúng cả khi bản gốc về sau.
+	"""
+	loc = {"relation_type": ["in", [THAY_THE, DIEU_CHINH]], "related_invoice": ["is", "set"]}
+	if ban_ghi:
+		loc["name"] = ["!=", ban_ghi]
+	cac_ban_sau = frappe.get_all(
+		DOCTYPE,
+		filters=loc,
+		fields=["name", "seller_tax_id", "invoice_no", "relation_type", "related_invoice"],
+		order_by="creation",
+	)
+	for sau in cac_ban_sau:
+		if chuan_mst(sau.seller_tax_id) != chuan_mst(hd.mst_ban) or not la_ban_goc(
+			sau.related_invoice, hd.ky_hieu, hd.so
+		):
+			continue
+		if sau.relation_type == THAY_THE:
+			ma, cau = "REPLACED", _("Replaced by invoice {0} ({1}). Do not record this invoice.")
+		else:
+			ma, cau = "ADJUSTED", _("Adjusted by invoice {0} ({1}).")
+		cau = cau.format(sau.invoice_no, sau.name)
+		if kq.hoa_don_mua:
+			cau += " " + _("Purchase Invoice {0} is linked to this invoice.").format(kq.hoa_don_mua)
+		them(CAN_XEM, ma, cau)
+
+
+def la_ban_goc(hoa_don_goc, ky_hieu, so):
+	"""Hóa đơn (ký hiệu, số) có phải là hóa đơn ghi ở ô "hóa đơn liên quan" không.
+
+	Ô này ghi "C26TAA 00000101", có khi thiếu số 0 đầu hoặc dính mẫu số ("1C26TAA 101").
+	"""
+	ky_hieu = (ky_hieu or "").upper()
+	cac_cum = re.findall(r"[0-9A-Z]+", (hoa_don_goc or "").upper())
+	return bool(ky_hieu and any(c.endswith(ky_hieu) for c in cac_cum)) and (
+		_so_hoa_don(hoa_don_goc) == _so_hoa_don(so)
+	)
 
 
 def _so_hoa_don(chu):

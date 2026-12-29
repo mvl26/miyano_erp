@@ -28,10 +28,12 @@
   "parties_section",
   "seller_name",
   "seller_tax_id",
+  "seller_address",
   "supplier",
   "column_break_parties",
   "buyer_name",
   "buyer_tax_id",
+  "buyer_address",
   "company",
   "amounts_section",
   "net_total",
@@ -191,6 +193,12 @@
    "read_only": 1
   },
   {
+   "fieldname": "seller_address",
+   "fieldtype": "Small Text",
+   "label": "Seller Address",
+   "read_only": 1
+  },
+  {
    "fieldname": "supplier",
    "fieldtype": "Link",
    "in_standard_filter": 1,
@@ -213,6 +221,12 @@
    "fieldname": "buyer_tax_id",
    "fieldtype": "Data",
    "label": "Buyer Tax ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "buyer_address",
+   "fieldtype": "Small Text",
+   "label": "Buyer Address",
    "read_only": 1
   },
   {
@@ -306,7 +320,7 @@
  "in_create": 1,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-28 16:00:00.000000",
+ "modified": "2026-12-29 16:00:00.000000",
  "modified_by": "Administrator",
  "module": "Miyano Einvoice",
  "name": "Incoming EInvoice",

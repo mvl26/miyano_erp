@@ -64,8 +64,10 @@ def _doc_hoa_don(the):
 		ma_cqt=_chu(the, "MCCQT"),
 		mst_ban=_chu(noi_dung, "NBan/MST"),
 		ten_ban=_chu(noi_dung, "NBan/Ten"),
+		dia_chi_ban=_chu(noi_dung, "NBan/DChi"),
 		mst_mua=_chu(noi_dung, "NMua/MST"),
 		ten_mua=_chu(noi_dung, "NMua/Ten"),
+		dia_chi_mua=_chu(noi_dung, "NMua/DChi"),
 		tien_hang=_so(noi_dung, "TToan/TgTCThue"),
 		tien_thue=_so(noi_dung, "TToan/TgTThue"),
 		tong_tien=_so(noi_dung, "TToan/TgTTTBSo"),
@@ -88,7 +90,7 @@ def _doc_hoa_don(the):
 		hd.hoa_don_goc = " ".join(chu for chu in goc if chu)
 
 	hd.dong = [
-		frappe._dict(tinh_chat=_chu(d, "TChat"), thanh_tien=_so(d, "ThTien"))
+		frappe._dict(tinh_chat=_chu(d, "TChat"), ten=_chu(d, "THHDVu"), thanh_tien=_so(d, "ThTien"))
 		for d in _tat_ca(noi_dung, "DSHHDVu/HHDVu")
 	]
 	hd.nhom_thue = [
@@ -124,8 +126,10 @@ def _doc_dang_cu(the, dl):
 		ma_cqt="",
 		mst_ban=_chu(dl, "sellerTaxCode"),
 		ten_ban=_chu(dl, "sellerLegalName"),
+		dia_chi_ban=_chu(dl, "sellerAddressLine"),
 		mst_mua=_chu(dl, "buyerTaxCode"),
 		ten_mua=_chu(dl, "buyerLegalName"),
+		dia_chi_mua=_chu(dl, "buyerAddressLine"),
 		tien_hang=_so(dl, "totalAmountWithoutVAT"),
 		tien_thue=_so(dl, "totalVATAmount"),
 		tong_tien=_so(dl, "totalAmountWithVAT"),
@@ -138,6 +142,7 @@ def _doc_dang_cu(the, dl):
 		dong=[
 			frappe._dict(
 				tinh_chat="2" if _chu(d, "promotion") == "1" else "1",
+				ten=_chu(d, "itemName"),
 				thanh_tien=_so(d, "itemTotalAmountWithoutVat"),
 			)
 			for d in cac_dong

@@ -23088,14 +23088,14 @@ Other emails:,Thư khác:
 [Incoming invoices] {0} emails without a readable XML invoice on {1},"[Hóa đơn đầu vào] {0} thư không có hóa đơn XML đọc được, ngày {1}"
 Choose the invoice mailbox first.,Hãy chọn hộp thư hóa đơn trước.
 The number of days must be between 1 and 730.,Số ngày phải từ 1 đến 730.
-[Incoming invoices] Invoice {0} from {1} is wrong,[Hóa đơn đầu vào] Hóa đơn {0} của {1} bị sai
-[Incoming invoices] {0} wrong invoices,[Hóa đơn đầu vào] {0} hóa đơn bị sai
+[Incoming invoices] Invoice {0} from {1} has errors,[Hóa đơn đầu vào] Hóa đơn {0} của {1} có lỗi
+[Incoming invoices] {0} invoices with errors,[Hóa đơn đầu vào] {0} hóa đơn có lỗi
 Add at least one person to “Error Alert Recipients” before reading incoming invoices.,Hãy thêm ít nhất một người vào “Người nhận cảnh báo lỗi” trước khi bật đọc hóa đơn đầu vào.
 Check Again,Kiểm tra lại
 Processed,Đã xử lý
 Save the settings first.,Hãy lưu cài đặt trước.
 Number of Days,Số ngày
-Only reads emails that are already in ERP.,Chỉ đọc các thư đã có trên ERP.
+Only reads emails that are already in ERP. Also checks unprocessed invoices again.,Chỉ đọc các thư đã có trên ERP. Kiểm tra lại luôn các hóa đơn chưa xử lý.
 Reading in the background. Open the Incoming EInvoice list to see results.,Đang đọc ở chế độ nền. Mở danh sách Hóa đơn điện tử đầu vào để xem kết quả.
 Read Invoices from Old Emails,Đọc hóa đơn từ thư cũ
 Incoming EInvoice,Hóa đơn điện tử đầu vào
@@ -23132,3 +23132,14 @@ Company Legal Name,Tên pháp lý của công ty
 One name per line. Leave empty to skip checking the buyer name.,Mỗi dòng một tên. Để trống thì không kiểm tra tên người mua.
 Download XML with the Lookup Code in the Email,Tải XML bằng mã tra cứu trong email
 For MISA meInvoice emails that contain only a lookup code. ERP looks up a few codes every 10 minutes and attaches the XML to the email.,Dùng cho thư MISA meInvoice chỉ có mã tra cứu. Cứ 10 phút ERP tra vài mã rồi đính file XML vào thư.
+The invoice has no buyer address.,Hóa đơn không ghi địa chỉ người mua.
+"Buyer address on the invoice is “{0}”, different from the legal address in Settings.","Địa chỉ người mua trên hóa đơn là “{0}”, khác địa chỉ khai trong Cài đặt."
+"Seller name on the invoice is “{0}”, but supplier {1} in ERP is “{2}”.","Tên người bán trên hóa đơn là “{0}”, còn nhà cung cấp {1} trên ERP là “{2}”."
+"Seller address on the invoice is “{0}”, but supplier {1} in ERP is at “{2}”.","Địa chỉ người bán trên hóa đơn là “{0}”, còn nhà cung cấp {1} trên ERP ở “{2}”."
+Replaced by invoice {0} ({1}). Do not record this invoice.,Đã bị hóa đơn {0} ({1}) thay thế. Không nhập hóa đơn này.
+Adjusted by invoice {0} ({1}).,Đã được hóa đơn {0} ({1}) điều chỉnh.
+Purchase Invoice {0} is linked to this invoice.,Hóa đơn mua {0} đang gắn với hóa đơn này.
+Seller Address,Địa chỉ người bán,Incoming EInvoice
+Buyer Address,Địa chỉ người mua
+Company Legal Address,Địa chỉ pháp lý của công ty
+One address per line. Leave empty to skip checking the buyer address.,Mỗi dòng một địa chỉ. Để trống thì không kiểm tra địa chỉ người mua.
