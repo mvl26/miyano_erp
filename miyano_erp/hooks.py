@@ -954,6 +954,10 @@ scheduler_events = {
 		"0/20 * * * *": [
 			"miyano_erp.miyano_einvoice.tax_status.poll_pending_tax_status",
 		],
+		# HĐĐT đầu vào: lấy XML bằng mã tra cứu MISA trong thư. Lệch 5 phút so với lượt kéo thư.
+		"5-59/10 * * * *": [
+			"miyano_erp.miyano_einvoice.dau_vao.tra_cuu.tai_xml_con_thieu",
+		],
 		# Đối chiếu công nợ: nhắc hạn phản hồi lúc 08:00.
 		"0 8 * * *": [
 			"miyano_erp.miyano_debt_reconciliation.tasks.send_due_reminders",

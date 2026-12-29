@@ -1,6 +1,7 @@
 # Copyright (c) 2026, Công ty TNHH Miyano Việt Nam
 
-"""Đọc file XML hóa đơn điện tử theo định dạng của Tổng cục Thuế (Quyết định 1450/QĐ-TCT).
+"""Đọc file XML hóa đơn điện tử theo định dạng của Tổng cục Thuế (Quyết định 1450/QĐ-TCT), và định dạng cũ
+`inv:invoice` mà MISA còn trả cho một số người bán khi tra cứu.
 
 Chỉ đọc, không chạm DB, không xác thực chữ ký số. File đến từ email của người ngoài nên bộ đọc không
 phân giải entity, không tải DTD, không ra mạng, và từ chối file có DOCTYPE.
@@ -17,6 +18,7 @@ CO_TOI_DA = 10 * 1024 * 1024
 THAY_THE = "Thay thế"
 DIEU_CHINH = "Điều chỉnh"
 _QUAN_HE = {"1": THAY_THE, "2": DIEU_CHINH}
+_QUAN_HE_CU = {"3": THAY_THE, "5": DIEU_CHINH}
 
 
 def doc(noi_dung):
@@ -37,6 +39,10 @@ def doc(noi_dung):
 		return []
 	if goc.getroottree().docinfo.doctype:
 		return []
+
+	if _ten(goc) == "invoice" and (du_lieu := _tim(goc, "invoiceData")) is not None:
+		hd = _doc_dang_cu(goc, du_lieu)
+		return [hd] if hd else []
 
 	cac_the = [goc] if _ten(goc) == "HDon" else [n for n in goc.iter() if _ten(n) == "HDon"]
 	return [hd for the in cac_the if (hd := _doc_hoa_don(the))]
@@ -92,6 +98,60 @@ def _doc_hoa_don(the):
 		for n in _tat_ca(noi_dung, "TToan/THTTLTSuat/LTSuat")
 	]
 	return hd
+
+
+def _doc_dang_cu(the, dl):
+	"""Định dạng `http://laphoadon.gdt.gov.vn/2014/09/invoicexml/v1`. Không có chỗ ghi mã cơ quan thuế."""
+	mau_so, ky_hieu = _chu(dl, "templateCode"), _chu(dl, "invoiceSeries")
+	# Dạng cũ ghi liền "1C26TYY"; định dạng hiện hành tách mẫu số "1" và ký hiệu "C26TYY". Đưa về một
+	# cách ghi để nhận ra cùng một hóa đơn.
+	if mau_so and len(ky_hieu) == 7 and ky_hieu.startswith(mau_so):
+		ky_hieu = ky_hieu[len(mau_so) :]
+	so = _chu(dl, "invoiceNumber")
+	if not so or not ky_hieu:
+		return None
+
+	cac_dong = _tat_ca(dl, "items/item")
+	quan_he = _chu(dl, "adjustmentType")
+	return frappe._dict(
+		dang_cu=True,
+		mau_so=mau_so,
+		ky_hieu=ky_hieu,
+		so=so,
+		ngay=_ngay(_chu(dl, "invoiceIssuedDate")),
+		loai=_chu(dl, "invoiceName"),
+		tien_te=_chu(dl, "currencyCode") or "VND",
+		ma_cqt="",
+		mst_ban=_chu(dl, "sellerTaxCode"),
+		ten_ban=_chu(dl, "sellerLegalName"),
+		mst_mua=_chu(dl, "buyerTaxCode"),
+		ten_mua=_chu(dl, "buyerLegalName"),
+		tien_hang=_so(dl, "totalAmountWithoutVAT"),
+		tien_thue=_so(dl, "totalVATAmount"),
+		tong_tien=_so(dl, "totalAmountWithVAT"),
+		chiet_khau=_so(dl, "discountAmount") or Decimal(0),
+		giam_tru=Decimal(0),
+		phi=Decimal(0),
+		ky_so_nguoi_ban=any(_ten(n) == "Signature" and n.get("Id") == "seller" for n in the.iter()),
+		quan_he="" if quan_he in ("", "1") else _QUAN_HE_CU.get(quan_he, quan_he),
+		hoa_don_goc=_chu(dl, "originalInvoiceId"),
+		dong=[
+			frappe._dict(
+				tinh_chat="2" if _chu(d, "promotion") == "1" else "1",
+				thanh_tien=_so(d, "itemTotalAmountWithoutVat"),
+			)
+			for d in cac_dong
+		],
+		# Bảng tổng hợp theo thuế suất của dạng này không ghi số tiền: lấy từ từng dòng.
+		nhom_thue=[
+			frappe._dict(
+				thue_suat=_thue_suat(_chu(d, "vatPercentage")),
+				tien_hang=_so(d, "itemTotalAmountWithoutVat"),
+				tien_thue=_so(d, "vatAmount"),
+			)
+			for d in cac_dong
+		],
+	)
 
 
 def tu_may_tinh_tien(ky_hieu):

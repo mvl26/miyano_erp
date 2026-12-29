@@ -53,6 +53,7 @@ def cai_dat():
 	return frappe._dict(
 		bat=bool(cint(doc.get("read_incoming_invoices")) and doc.get("incoming_email_account")),
 		hop_thu=doc.get("incoming_email_account"),
+		tra_ma=bool(cint(doc.get("lookup_xml_by_code"))),
 	)
 
 

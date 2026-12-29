@@ -9,7 +9,7 @@ import frappe
 from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, now_datetime, today
 
-from miyano_erp.miyano_einvoice.dau_vao import doc_xml, kiem_tra, nhan
+from miyano_erp.miyano_einvoice.dau_vao import doc_xml, kiem_tra, nhan, tra_cuu
 from miyano_erp.miyano_einvoice.fast_settings import SETTINGS_DOCTYPE
 from miyano_erp.miyano_einvoice.tests.test_fixtures import COMPANY
 
@@ -369,6 +369,16 @@ class TestNhan(CoSan):
 		self.assertIn("Hóa đơn đầu vào", self.sendmail.call_args.kwargs["subject"])
 		self.assertEqual(frappe.local.lang, "en")
 
+	def test_viec_nen_van_la_tieng_viet(self):
+		"""Frappe v16 đặt ngôn ngữ của việc nền ở lần dịch đầu tiên; v15 không có bước này."""
+		cu, viec = frappe.local.lang, getattr(frappe.local, "job", None)
+		self.addCleanup(setattr, frappe.local, "job", viec)
+		self.addCleanup(setattr, frappe.local, "lang", cu)
+		frappe.local.job = frappe._dict(user="Administrator", lang_resolved=False)
+		frappe.local.lang = "en"
+		doc = self._nhan(mst_mua=MST_TA_SAI)
+		self.assertIn("Mã số thuế người mua", doc.findings[0].message)
+
 	def test_canh_bao_mot_lan_va_bo_qua_ban_da_xu_ly(self):
 		doc = self._nhan(mst_mua=MST_TA_SAI)
 		nhan.kiem_tra_lai_chua_xu_ly()
@@ -416,3 +426,163 @@ class TestNhan(CoSan):
 		):
 			frappe.db.delete("File", t)
 		self.assertRaises(frappe.ValidationError, nhan.kiem_tra_lai_ban_ghi, doc.name)
+
+
+def xml_cu(**thay):
+	"""XML dạng cũ mà MISA còn trả cho một số người bán."""
+	d = frappe._dict(so="00000123", mst_ban=MST_NCC, ten_ban=NCC.upper(), tong="1050000", loai="1")
+	d.update(thay)
+	return f"""<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<inv:invoice xmlns:inv="http://laphoadon.gdt.gov.vn/2014/09/invoicexml/v1"><inv:invoiceData id="data">
+<inv:templateCode>1</inv:templateCode><inv:invoiceSeries>1C26TYY</inv:invoiceSeries>
+<inv:invoiceName>Hóa đơn giá trị gia tăng</inv:invoiceName>
+<inv:invoiceIssuedDate>2026-12-08T00:00:00</inv:invoiceIssuedDate><inv:currencyCode>VND</inv:currencyCode>
+<inv:adjustmentType>{d.loai}</inv:adjustmentType><inv:sellerLegalName>{d.ten_ban}</inv:sellerLegalName>
+<inv:sellerTaxCode>{d.mst_ban}</inv:sellerTaxCode>
+<inv:buyerLegalName>CÔNG TY TNHH MIYANO VIỆT NAM</inv:buyerLegalName><inv:buyerTaxCode>{MST_TA}</inv:buyerTaxCode>
+<inv:items><inv:item><inv:itemTotalAmountWithoutVat>1000000 </inv:itemTotalAmountWithoutVat>
+<inv:vatPercentage>5</inv:vatPercentage><inv:vatAmount>50000 </inv:vatAmount><inv:promotion>0</inv:promotion>
+</inv:item></inv:items><inv:totalAmountWithoutVAT>1000000 </inv:totalAmountWithoutVAT>
+<inv:totalVATAmount>50000 </inv:totalVATAmount><inv:totalAmountWithVAT>{d.tong} </inv:totalAmountWithVAT>
+<inv:discountAmount>0 </inv:discountAmount><inv:invoiceNumber>{d.so}</inv:invoiceNumber></inv:invoiceData>
+<Signature Id="seller" xmlns="http://www.w3.org/2000/09/xmldsig#"/></inv:invoice>"""
+
+
+class TraLoi:
+	def __init__(self, kq=None, status_code=200):
+		self.kq, self.status_code = kq, status_code
+
+	def json(self):
+		if self.kq is None:
+			raise ValueError
+		return self.kq
+
+
+class TestTraCuu(CoSan):
+	"""Lấy XML bằng mã tra cứu MISA. Không test nào ra mạng."""
+
+	def setUp(self):
+		super().setUp()
+		self.cai_dat.lookup_xml_by_code = 1
+		self.cai_dat.save(ignore_permissions=True)
+		self._xoa_nho()
+		self.addCleanup(self._xoa_nho)
+		for dich, gia in (("requests.post", None), ("time.sleep", None)):
+			p = patch.object(getattr(tra_cuu, dich.split(".")[0]), dich.split(".")[1], return_value=gia)
+			gia_lap = p.start()
+			self.addCleanup(p.stop)
+			if dich == "requests.post":
+				self.post = gia_lap
+
+	def _xoa_nho(self):
+		frappe.cache.delete_value(tra_cuu._KHOA_NGHI)
+		frappe.cache.delete_value(tra_cuu._KHOA_MA)
+
+	def _thu_misa(self, ma, noi_dung=None):
+		thu, _tep = self._thu()
+		link = f'<a href="https://www.meinvoice.vn/tra-cuu/?sc={ma}&amp;m=a@b.vn">Xem hoá đơn</a>'
+		thu.db_set("content", noi_dung or link)
+		return thu.name
+
+	def _xml_cua(self, thu):
+		return nhan._tep_cua_thu(thu, (".xml",))
+
+	def test_tim_ma(self):
+		self.assertEqual(
+			tra_cuu.ma_trong_thu(
+				'<a href="https://www.meinvoice.vn/tra-cuu/?m=a@b.vn&amp;sc=MAGIA0000002">x</a>'
+			),
+			"MAGIA0000002",
+		)
+		chu = (
+			"Mã cơ quan thuế: 00AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA<br>Hoặc tra cứu tại: "
+			"<a>https://www.meinvoice.vn/tra-cuu</a> với mã: <b>MAGIA0000001</b><br>Trân trọng"
+		)
+		self.assertEqual(tra_cuu.ma_trong_thu(chu), "MAGIA0000001")
+		self.assertEqual(
+			tra_cuu.ma_trong_thu("https://www.meinvoice.vn/tra-cuu và nhập mã số: MAGIA0000003"),
+			"MAGIA0000003",
+		)
+		for khong in ("", None, "https://gia-mao.vn/?sc=MAGIA0000002", "mã số: MAGIA0000003"):
+			self.assertIsNone(tra_cuu.ma_trong_thu(khong))
+
+	def test_tai_ve_thanh_hoa_don(self):
+		thu = self._thu_misa("MAGIA0000002")
+		self.post.return_value = TraLoi({"success": True, "data": xml().decode()})
+		self.assertEqual(tra_cuu.tai_xml_con_thieu(), 1)
+		# Chỉ gửi mã, tới địa chỉ cố định.
+		self.assertEqual(self.post.call_args.args, (tra_cuu.DIA_CHI,))
+		self.assertEqual(self.post.call_args.kwargs["data"], {"transactionID": "MAGIA0000002"})
+		(tep,) = self._xml_cua(thu)
+		(ten,) = nhan.nhan_tep(tep.name)
+		doc = frappe.get_doc(DT, ten)
+		self.assertEqual((doc.status, doc.communication), ("Hợp lệ", thu))
+		# Đã có XML thì không tra nữa.
+		self.assertEqual(tra_cuu.tai_xml_con_thieu(), 0)
+		self.post.assert_called_once()
+
+	def test_tat_thi_khong_ra_mang(self):
+		self._thu_misa("MAGIA0000002")
+		self.cai_dat.lookup_xml_by_code = 0
+		self.cai_dat.save(ignore_permissions=True)
+		self.assertEqual(tra_cuu.tai_xml_con_thieu(), 0)
+		self.post.assert_not_called()
+
+	def test_bi_chan_thi_nghi(self):
+		self._thu_misa("MAAAAAAAAAA1")
+		self._thu_misa("MAAAAAAAAAA2")
+		self.post.return_value = TraLoi(status_code=429)
+		tra_cuu.tai_xml_con_thieu()
+		tra_cuu.tai_xml_con_thieu()
+		self.post.assert_called_once()
+
+	def test_sai_ma_thi_bo_va_dung_truoc_captcha(self):
+		for i in range(4):
+			self._thu_misa(f"MSAIAAAAAAA{i}")
+		self.post.side_effect = [
+			TraLoi({"success": False, "errorCode": "InvalidTransactionID", "customData": n})
+			for n in (1, 2, 3)
+		]
+		tra_cuu.tai_xml_con_thieu()
+		self.assertEqual(self.post.call_count, 2)
+		self.assertTrue(frappe.cache.get_value(tra_cuu._KHOA_NGHI))
+		frappe.cache.delete_value(tra_cuu._KHOA_NGHI)
+		cac_ma_cu = [c.kwargs["data"]["transactionID"] for c in self.post.call_args_list]
+		tra_cuu.tai_xml_con_thieu()
+		self.assertNotIn(self.post.call_args.kwargs["data"]["transactionID"], cac_ma_cu)
+
+	def test_chua_co_thi_hen_lai(self):
+		self._thu_misa("MCHOAAAAAAA1")
+		self.post.return_value = TraLoi({"success": False, "errorCode": "NoneGrantCodeInvoice"})
+		tra_cuu.tai_xml_con_thieu()
+		tra_cuu.tai_xml_con_thieu()
+		self.post.assert_called_once()
+		with patch.object(
+			tra_cuu, "now_datetime", return_value=frappe.utils.add_to_date(now_datetime(), hours=2)
+		):
+			tra_cuu.tai_xml_con_thieu()
+		self.assertEqual(self.post.call_count, 2)
+
+	def test_mat_mang_khong_tinh_la_loi_cua_ma(self):
+		self._thu_misa("MMANGAAAAAA1")
+		self.post.side_effect = tra_cuu.requests.ConnectionError
+		tra_cuu.tai_xml_con_thieu()
+		tra_cuu.tai_xml_con_thieu()
+		self.assertEqual(self.post.call_count, 2)
+
+	def test_moi_luot_co_han(self):
+		for i in range(tra_cuu.MOI_LUOT + 2):
+			self._thu_misa(f"MNHIEUAAAAA{i}")
+		self.post.return_value = TraLoi({"success": True, "data": None})
+		tra_cuu.tai_xml_con_thieu()
+		self.assertEqual(self.post.call_count, tra_cuu.MOI_LUOT)
+
+	def test_xml_dang_cu(self):
+		(hd,) = doc_xml.doc(xml_cu())
+		self.assertEqual((hd.mau_so, hd.ky_hieu, hd.so, hd.tong_tien), ("1", "C26TYY", "00000123", 1050000))
+		self.assertTrue(hd.ky_so_nguoi_ban)
+		kq = kiem_tra.kiem_tra(hd)
+		self.assertEqual((kq.trang_thai, kq.phat_hien), ("Hợp lệ", []))
+		sai_tong = kiem_tra.kiem_tra(doc_xml.doc(xml_cu(tong="1060000"))[0])
+		self.assertEqual([p.code for p in sai_tong.phat_hien], ["TOTAL"])
+		self.assertEqual(doc_xml.doc(xml_cu(loai="3"))[0].quan_he, "Thay thế")

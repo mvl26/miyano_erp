@@ -23130,3 +23130,5 @@ Invoice Mailbox,Hộp thư hóa đơn
 "If Gmail moves supplier emails to labels, this mailbox must read the All Mail folder, not only INBOX.","Nếu Gmail tự chuyển thư nhà cung cấp vào nhãn, hộp thư phải đọc thư mục Tất cả thư, không chỉ INBOX."
 Company Legal Name,Tên pháp lý của công ty
 One name per line. Leave empty to skip checking the buyer name.,Mỗi dòng một tên. Để trống thì không kiểm tra tên người mua.
+Download XML with the Lookup Code in the Email,Tải XML bằng mã tra cứu trong email
+For MISA meInvoice emails that contain only a lookup code. ERP looks up a few codes every 10 minutes and attaches the XML to the email.,Dùng cho thư MISA meInvoice chỉ có mã tra cứu. Cứ 10 phút ERP tra vài mã rồi đính file XML vào thư.

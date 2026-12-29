@@ -42,6 +42,9 @@ def bang_tieng_viet(ham):
 
 	@wraps(ham)
 	def chay(*args, **kwargs):
+		# Trong việc nền, Frappe v16 đặt lại `local.lang` theo người chạy ở lần gọi `_()` ĐẦU TIÊN. Gọi
+		# trước một lần cho xong bước đó, nếu không nó đè mất "vi" đặt ngay dưới đây.
+		_("Invoice")
 		cu = frappe.local.lang
 		frappe.local.lang = "vi"
 		try:
@@ -280,7 +283,8 @@ def _so_tien(hd, them):
 
 def _hinh_thuc(hd, them):
 	# Ký hiệu bắt đầu bằng "K" là hóa đơn không có mã của cơ quan thuế: thiếu mã là đúng loại.
-	if not hd.ma_cqt and not hd.ky_hieu.upper().startswith("K"):
+	# XML dạng cũ không có chỗ ghi mã nên không kết luận được là thiếu.
+	if not hd.ma_cqt and not hd.dang_cu and not hd.ky_hieu.upper().startswith("K"):
 		them(CAN_XEM, "TAX_AUTHORITY_CODE", _("The invoice has no tax authority code."))
 	if not hd.ky_so_nguoi_ban and not tu_may_tinh_tien(hd.ky_hieu):
 		them(CAN_XEM, "SIGNATURE", _("The invoice has no seller digital signature."))

@@ -25801,3 +25801,13 @@ msgstr "会社の正式名称"
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
 msgid "One name per line. Leave empty to skip checking the buyer name."
 msgstr "1行に1つの名称を入力します。空欄の場合、買い手名は確認しません。"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "Download XML with the Lookup Code in the Email"
+msgstr "メール内の照会コードでXMLをダウンロードする"
+
+# trang-thai: may-dich
+#: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
+msgid "For MISA meInvoice emails that contain only a lookup code. ERP looks up a few codes every 10 minutes and attaches the XML to the email."
+msgstr "照会コードのみのMISA meInvoiceメール向けです。ERPは10分ごとに数件のコードを照会し、XMLをメールに添付します。"
