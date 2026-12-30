@@ -22,7 +22,7 @@ mà mã băm trong `core_patches` nhắm tới (CI ghim bản đó, xem `.github
 from contextlib import contextmanager
 
 import frappe
-from frappe.utils import now_datetime
+from frappe.utils import cint, now_datetime
 
 COMPANY = "Miyano"
 VN_CHART = "Vietnam - Chart of Accounts (Thông tư 99/2025/TT-BTC)"
@@ -134,6 +134,38 @@ def _dam_bao_cong_ty(ten, viet_tat):
 			}
 		).insert(ignore_permissions=True)
 	_wire_company_defaults(ten)
+	_dam_bao_tai_khoan_dau_ky(ten)
+
+
+def _dam_bao_tai_khoan_dau_ky(cong_ty):
+	"""Tài khoản loại Temporary, chỉ trên v16.
+
+	ERPNext v16 ghi tồn đầu kỳ của mặt hàng qua tài khoản loại này và dừng khi công ty không có; dữ liệu
+	mẫu của erpnext (`erpnext.tests.utils`) tạo mặt hàng có tồn đầu kỳ cho công ty mặc định. TT99 không có
+	tài khoản như vậy. v15 ghi bằng phiếu nhập kho, không cần: giữ nguyên hệ tài khoản như production.
+	"""
+	if cint(frappe.__version__.split(".")[0]) < 16 or frappe.db.exists(
+		"Account", {"company": cong_ty, "account_type": "Temporary", "is_group": 0}
+	):
+		return
+	frappe.get_doc(
+		{
+			"doctype": "Account",
+			"account_name": "Temporary Opening",
+			"account_type": "Temporary",
+			"company": cong_ty,
+			"parent_account": frappe.db.get_value(
+				"Account",
+				{
+					"company": cong_ty,
+					"root_type": "Asset",
+					"is_group": 1,
+					"parent_account": ["is", "not set"],
+				},
+				order_by="lft asc",
+			),
+		}
+	).insert(ignore_permissions=True)
 
 
 def _dam_bao_kho(cong_ty, viet_tat, ten_kho):
