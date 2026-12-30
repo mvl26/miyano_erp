@@ -152,7 +152,7 @@ def lay_chi_tiet(item_code: str) -> dict:
 			frappe.db.get_value(
 				"TBYT Marketing Authorization",
 				item.so_luu_hanh,
-				["name", "so_luu_hanh", "trang_thai", "phan_loai", "chu_so_huu", "owner", "nguoi_nhap_so"],
+				["name", "so_luu_hanh", "trang_thai", "phan_loai", "chu_so_huu"],
 				as_dict=True,
 			)
 			or {}
@@ -167,7 +167,6 @@ def lay_chi_tiet(item_code: str) -> dict:
 		"so": so,
 		"loai_viec": loai_viec,
 		"co_the_duyet": la_nguoi_duyet(),
-		"tu_nhap_so": bool(so) and frappe.session.user in (so.owner, so.nguoi_nhap_so),
 		"ket_qua": ket_qua,
 		"so_sanh": _so_sanh(item, so, ket_qua) if ket_qua else [],
 		"phan_loai": _ket_luan_phan_loai_gan_nhat(item_code),

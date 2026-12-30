@@ -307,7 +307,7 @@ def _ghi_chu_trang_thai_so(ban_ghi: str) -> str | None:
 
 
 def _tao_so(so: str, dong, supplier: str) -> str:
-	"""Bản ghi số mới ở "Đang đăng ký", chờ người khác với người chạy tra và duyệt."""
+	"""Bản ghi số mới ở "Đang đăng ký", chờ tra và duyệt."""
 	phan_loai = cstr(dong.loai).strip().upper()
 	theo_so = loai_theo_so(so)
 	if len(theo_so) == 1:

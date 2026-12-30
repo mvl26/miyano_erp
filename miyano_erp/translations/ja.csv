@@ -29420,7 +29420,6 @@ This is the manufacturer; no product owner is recorded.,これは製造元です
 Please select at least one item.,品目を1つ以上選択してください。
 Only a full or partial match with a number that is valid and not revoked on VIMDA can be approved.,承認できるのは、結論が一致または一部一致で、番号がVIMDA上で有効かつ取り消されていない場合のみです。
 A question for the supplier is required.,仕入先への質問は必須です。
-You cannot decide on a marketing authorization number that you entered yourself.,自分が入力した流通登録番号について決定することはできません。
 The data has just been changed by someone else. Nothing was saved. Please reload and try again.,データが他のユーザーによって変更されました。何も保存されていません。再読み込みしてからやり直してください。
 Item {0} cannot be its own host device.,品目{0}を自身の本体機器にすることはできません。
 Research use only (RUO) goes only with the conclusion {0}.,研究用（RUO）は結論が「{0}」の場合にのみ指定できます。
@@ -29487,7 +29486,6 @@ Disagree,不同意
 Still Compliant,引き続き適合
 Not Compliant,不適合
 This item is no longer waiting for approval.,この品目は承認待ちではなくなりました。
-"You entered this marketing authorization number, so another approver must decide.",この流通登録番号はあなたが入力したため、別の承認者が決定する必要があります。
 MISMATCH,不一致
 Revoked on VIMDA,VIMDAで取消済み
 Not revoked,取消なし
@@ -29589,7 +29587,7 @@ Go-live Date,運用開始日,TBYT Settings
 Activated,有効化済み,TBYT Settings
 An approver must be listed here and also have the Item Manager role.,承認者はここに登録され、かつ品目マネージャーロールを持つ必要があります。,TBYT Settings
 Number Entered By,番号入力者,TBYT Marketing Authorization
-Set by the system when the number is entered or changed. This person cannot approve check results of this number.,番号の入力時または変更時にシステムが設定します。この人はこの番号の照会結果を承認できません。,TBYT Marketing Authorization
+Set by the system when the number is entered or changed.,番号の入力時または変更時にシステムが設定します。,TBYT Marketing Authorization
 Authorization Holder,流通登録番号の所有者,TBYT Marketing Authorization
 Supplier Commitment,仕入先の誓約書,Supplier
 Signed Commitment,署名済み誓約書,Supplier

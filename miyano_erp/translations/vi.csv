@@ -22514,7 +22514,6 @@ This is the manufacturer; no product owner is recorded.,Đây là hãng sản xu
 Please select at least one item.,Hãy chọn ít nhất một mặt hàng.
 Only a full or partial match with a number that is valid and not revoked on VIMDA can be approved.,"Chỉ đồng ý được khi kết luận là Khớp hoặc Khớp một phần, số còn hiệu lực và không bị thu hồi trên VIMDA."
 A question for the supplier is required.,Phải nhập câu hỏi cho NCC.
-You cannot decide on a marketing authorization number that you entered yourself.,Bạn không được tự duyệt số lưu hành do chính mình nhập.
 The data has just been changed by someone else. Nothing was saved. Please reload and try again.,Dữ liệu vừa được người khác sửa. Chưa lưu gì. Hãy tải lại và thử lại.
 Item {0} cannot be its own host device.,Mặt hàng {0} không thể là máy chủ của chính nó.
 Research use only (RUO) goes only with the conclusion {0}.,Chỉ dùng cho nghiên cứu (RUO) chỉ đi với kết luận {0}.
@@ -22584,7 +22583,6 @@ Disagree,Không đồng ý
 Still Compliant,Vẫn đạt
 Not Compliant,Không đạt
 This item is no longer waiting for approval.,Mặt hàng này không còn chờ duyệt.
-"You entered this marketing authorization number, so another approver must decide.",Bạn là người nhập số lưu hành này nên người duyệt khác phải quyết định.
 MISMATCH,LỆCH
 Revoked on VIMDA,Đã bị thu hồi trên VIMDA
 Not revoked,Không bị thu hồi
@@ -22660,7 +22658,7 @@ Activated,Đã kích hoạt,TBYT Settings
 Approvers,Người duyệt,TBYT Settings
 An approver must be listed here and also have the Item Manager role.,Người duyệt phải có tên ở đây và có vai trò Quản lý mặt hàng.,TBYT Settings
 Number Entered By,Người nhập số,TBYT Marketing Authorization
-Set by the system when the number is entered or changed. This person cannot approve check results of this number.,Hệ thống tự ghi khi nhập hoặc đổi số. Người này không duyệt được kết quả tra của số này.,TBYT Marketing Authorization
+Set by the system when the number is entered or changed.,Hệ thống tự ghi khi nhập hoặc đổi số.,TBYT Marketing Authorization
 Authorization Holder,Chủ sở hữu số lưu hành,TBYT Marketing Authorization
 Supplier Commitment,Bản cam kết của NCC,Supplier
 Signed Commitment,Bản cam kết đã ký,Supplier
