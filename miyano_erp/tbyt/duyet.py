@@ -267,14 +267,6 @@ def duyet_doi_chieu(
 	kiem_nguoi_duyet()
 	with _bao_phien_khac_vua_doi():
 		dong = _khoa_ket_qua_dang_cho(ket_qua)
-		# Bản ghi có từ trước chưa biết ai nhập số: chỉ xét được người tạo.
-		if frappe.session.user in frappe.db.get_value(
-			SO_LUU_HANH, dong.so_luu_hanh, ["owner", "nguoi_nhap_so"]
-		):
-			frappe.throw(
-				_("You cannot decide on a marketing authorization number that you entered yourself."),
-				frappe.PermissionError,
-			)
 		if cint(dong_y):
 			_dong_y(dong, cstr(ly_do).strip() or None, nhom, may_chu, hang_hoa_thong_thuong, nhom_nhap_hang)
 		else:

@@ -294,19 +294,6 @@ class TestHangCho(FrappeTestCase):
 			with self.set_user(NGUOI_DUYET):
 				self.assertFalse(lay_chi_tiet(ma)["ket_qua"]["dong_y_duoc"])
 
-	def test_chi_tiet_so_do_minh_nhap(self):
-		ma, _ket_qua = self._cho_duyet()
-		with self.set_user(NGUOI_DUYET):
-			self.assertFalse(lay_chi_tiet(ma)["tu_nhap_so"])
-		for truong in ("owner", "nguoi_nhap_so"):
-			frappe.db.set_value(
-				"TBYT Marketing Authorization",
-				self.so,
-				{"owner": "Administrator", "nguoi_nhap_so": "Administrator", truong: NGUOI_DUYET},
-			)
-			with self.set_user(NGUOI_DUYET):
-				self.assertTrue(lay_chi_tiet(ma)["tu_nhap_so"], truong)
-
 	def test_chi_tiet_chu_trang_thai_viet_khac_hoa_thuong(self):
 		ma, _ket_qua = self._cho_duyet(trang_thai_vimda="CÒN  hiệu lực")
 		with self.set_user(NGUOI_DUYET):

@@ -47,7 +47,7 @@
    "unique": 1
   },
   {
-   "description": "Set by the system when the number is entered or changed. This person cannot approve check results of this number.",
+   "description": "Set by the system when the number is entered or changed.",
    "fieldname": "nguoi_nhap_so",
    "fieldtype": "Link",
    "label": "Number Entered By",
@@ -187,7 +187,7 @@
  ],
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-25 13:30:00.000000",
+ "modified": "2026-12-30 18:10:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Marketing Authorization",

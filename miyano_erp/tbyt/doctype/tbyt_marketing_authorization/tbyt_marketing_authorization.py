@@ -55,7 +55,7 @@ class TBYTMarketingAuthorization(Document):
 			)
 
 	def _ghi_nguoi_nhap_so(self):
-		"""Người nhập chữ số hiện tại, để không tự duyệt số mình nhập. Giá trị client gửi lên bị bỏ."""
+		"""Người nhập chữ số hiện tại, để truy vết. Giá trị client gửi lên bị bỏ."""
 		truoc = self.get_doc_before_save()
 		if so_de_so_sanh(truoc.so_luu_hanh if truoc else None) == so_de_so_sanh(self.so_luu_hanh):
 			self.nguoi_nhap_so = truoc.get("nguoi_nhap_so") if truoc else None

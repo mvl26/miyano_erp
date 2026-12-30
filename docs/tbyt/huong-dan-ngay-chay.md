@@ -60,7 +60,7 @@ Mở **Cài đặt TBYT**. Chỉ System Manager sửa được.
 **Người duyệt** (ô "Người duyệt"):
 
 - Mỗi người phải có tên ở ô này **và** có vai trò Item Manager. Thiếu một trong hai thì không duyệt được, kể cả Administrator.
-- **Cần ít nhất hai người.** Ai nhập số lưu hành thì không tự duyệt được kết quả tra của số đó.
+- Một người là đủ: người nhập số lưu hành cũng duyệt được kết quả tra của số đó. Nên có thêm một người để thay khi vắng.
 - Người duyệt không được có User Permission loại Supplier, Account, Price List hoặc Customer. Có thì họ thấy việc trong Hàng chờ duyệt mà
   không mở được chi tiết. Kiểm ở danh sách User Permission, lọc theo từng người.
 
@@ -168,7 +168,7 @@ Kiểm lại trước khi đặt:
 
 - [ ] Cả 4 đợt đã lên production; bảng nghiệm thu không còn việc "Chưa thử".
 - [ ] Đã diễn tập trên bản sao, `bao_cao` trước và sau không có mục mới.
-- [ ] Có ít nhất hai người duyệt, đang bật, đủ vai trò.
+- [ ] Có ít nhất một người duyệt, đang bật, đủ vai trò.
 - [ ] Có người nhận mặc định và người phụ trách nhóm hàng.
 - [ ] Hai công tắc "Tự động tra VIMDA", "Gửi email thông báo" đang bật.
 - [ ] Nhóm (a) và (b) đạt 100%.

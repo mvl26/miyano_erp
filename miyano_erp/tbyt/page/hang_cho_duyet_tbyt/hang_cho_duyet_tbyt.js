@@ -387,10 +387,6 @@ function hcd_cac_nut(ct) {
 			"Still Compliant"
 		)}</button>
 			<button class="btn btn-danger btn-sm hcd-khong-dat">${__("Not Compliant")}</button>`;
-	if (ct.tu_nhap_so)
-		return ghi_chu(
-			__("You entered this marketing authorization number, so another approver must decide.")
-		);
 	return `${
 		ct.ket_qua.dong_y_duoc
 			? `<button class="btn btn-primary btn-sm hcd-dong-y">${__("Agree")}</button>`

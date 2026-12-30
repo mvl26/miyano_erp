@@ -203,10 +203,9 @@ class TestDuyetDoiChieu(NenDoiChieu):
 						self._duyet(ket_qua)
 					self.assertEqual((item(ma), quyet_dinh(ket_qua) or ""), (TT_CHO_TRA, ""))
 
-	def test_nguoi_dien_so_khong_tu_duyet(self):
-		"""TC-26: A tạo bản ghi chưa có số, B điền số thì B cũng không được duyệt."""
+	def test_nguoi_dien_so_duyet_duoc(self):
+		"""TC-26: người điền số vào bản ghi của người khác vẫn duyệt được số đó."""
 		khac = tao_nguoi("tbyt-duyet-dc-2@example.com", "Item Manager")
-		dat_nguoi_duyet(NGUOI_DUYET, khac)
 		so = frappe.get_doc(
 			{
 				"doctype": SO,
@@ -225,10 +224,7 @@ class TestDuyetDoiChieu(NenDoiChieu):
 
 		ma = tao_mat_hang(so.name)
 		ket_qua = ket_qua_dat(ma, ngay_cap="2026-01-01")
-		self.assertRaises(frappe.PermissionError, self._duyet, ket_qua)
-		self.assertRaises(frappe.PermissionError, self._duyet, ket_qua, 0, ly_do="x")
-		with self.set_user(khac):
-			duyet_doi_chieu(ket_qua, 1)
+		self._duyet(ket_qua)
 		self.assertEqual(item(ma), TT_DU_DIEU_KIEN)
 		# Đồng ý lưu bản ghi số nhưng không đổi chữ số.
 		self.assertEqual(frappe.db.get_value(SO, so.name, "nguoi_nhap_so"), NGUOI_DUYET)
@@ -320,14 +316,18 @@ class TestDuyetDoiChieu(NenDoiChieu):
 		self.assertEqual((item(khong), cac_ma(khong)[-1], co(khong)), (TT_CHO_NCC, "T07", (0, 0)))
 		self.assertEqual(quyet_dinh(ket_qua), QD_KHONG_DONG_Y)
 
-	def test_khong_tu_duyet_so_minh_nhap(self):
-		"""TC-26 phần 1."""
-		frappe.db.set_value(SO, self.so, "owner", NGUOI_DUYET)
-		ma = tao_mat_hang(self.so)
-		ket_qua = ket_qua_dat(ma)
-		self.assertRaises(frappe.PermissionError, self._duyet, ket_qua)
-		self.assertRaises(frappe.PermissionError, self._duyet, ket_qua, 0, ly_do="x")
-		self.assertEqual((item(ma), quyet_dinh(ket_qua) or ""), (TT_CHO_TRA, ""))
+	def test_nguoi_tao_so_duyet_duoc(self):
+		"""TC-26 phần 1: từ 30/12/2026 người tạo, nhập số được quyết định số của mình."""
+		frappe.db.set_value(SO, self.so, {"owner": NGUOI_DUYET, "nguoi_nhap_so": NGUOI_DUYET})
+		for dong_y, quyet, trang_thai in (
+			(1, QD_DONG_Y, TT_DU_DIEU_KIEN),
+			(0, QD_KHONG_DONG_Y, TT_CHO_NCC),
+		):
+			with self.subTest(dong_y=dong_y):
+				ma = tao_mat_hang(self.so)
+				ket_qua = ket_qua_dat(ma)
+				self._duyet(ket_qua, dong_y, ly_do="x")
+				self.assertEqual((item(ma), quyet_dinh(ket_qua)), (trang_thai, quyet))
 
 	def test_chi_nguoi_duyet(self):
 		ma = tao_mat_hang(self.so)
@@ -662,7 +662,6 @@ class TestHaiNguoiDuyet(FrappeTestCase):
 		chup = chup_cai_dat()
 		dat_nguoi_duyet("Administrator")
 		so = make_authorization(so_luu_hanh=f"_TEST-DC-KHOA-{frappe.generate_hash(length=6)}", phan_loai="C")
-		frappe.db.set_value(SO, so.name, {"owner": "Guest", "nguoi_nhap_so": "Guest"})
 		ma = tao_mat_hang(so.name)
 		ket_qua = ket_qua_dat(ma)
 		chinh = frappe.local.db

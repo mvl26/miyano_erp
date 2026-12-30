@@ -37,13 +37,13 @@ Không phải TBYT, hoặc khi người duyệt đặt cờ tay. File này nói 
   cam kết đều hiện cảnh báo.
 - Người duyệt phải có tên trong TBYT Settings **và** có vai trò Item Manager, kể cả tài khoản Administrator.
 - Nút Đặt cờ tay chỉ hiện khi đang kiểm soát, nên trước Ngày chạy không đặt cờ tay được trên form, dù báo cáo sẵn sàng có tính cờ tay.
-- **Cần ít nhất hai người:** người nhập số lưu hành không tự duyệt được kết quả tra của số đó.
+- **Người nhập số lưu hành được duyệt kết quả tra của số đó** (quyết định 30/12/2026, bỏ quy định ở mục 2.2 và TC-26 của BRD).
+  Một người duyệt là đủ. Bản ghi số vẫn ghi "Người nhập số" (`nguoi_nhap_so`) để truy vết.
 - **Người duyệt không nên có User Permission loại Supplier, Account, Price List hoặc Customer.** Các loại này có ở bảng con của
   mặt hàng: Hàng chờ duyệt vẫn liệt kê mặt hàng nhưng mở chi tiết thì bị từ chối. Kiểm trên site chính trước Ngày chạy.
 - Nhà cung cấp có số CBMB sai dạng (đúng dạng là 9 chữ số + `/PCBMB-` + mã tỉnh) bị cảnh báo trên đơn mua loại B, C, D, không bị
   chặn. Lọc "CBMB không đạt" ở báo cáo Hồ sơ NCC để có danh sách cần sửa.
-- Bản ghi số có từ trước để trống "Người nhập số" (`nguoi_nhap_so`), nên với các bản ghi này hệ thống
-  chỉ chặn được người tạo bản ghi tự duyệt. Ai từng điền số vào bản ghi do người khác tạo thì không bị nhận ra.
+- Bản ghi số có từ trước để trống "Người nhập số".
 
 ## Nâng ERPNext
 
@@ -108,7 +108,6 @@ Ngày làm việc: thứ Hai đến thứ Sáu, trừ Holiday List mặc định
   chỉ tra bù số lỗi hoặc số chưa tới lượt. Hàng đợi `long` đang bận thì việc tra ngay phải chờ.
 - **Tự quyết sau khi tra** (`duyet.quyet_tu_dong`, quyết định 28/12/2026, thay việc mọi kết luận đều phải có người duyệt):
   - Khớp, không trường nào lệch (ERP chưa ghi cơ sở sản xuất thì không tính là lệch), không cần đọc file gốc, có bằng chứng, đã điền nhóm thiết bị: Đủ điều kiện (T06), không ghi tên người duyệt.
-    Quy định "người nhập số không tự duyệt" vì vậy không áp dụng cho đường này.
   - Không khớp, Không tìm thấy, Hết hiệu lực hoặc Đã thu hồi: Chờ NCC bổ sung (T07).
   - Còn lại giữ Chờ tra, vào Hàng chờ duyệt.
 - **Nhập số thì tự điền** (`dien_so.py`, quyết định 28/12/2026): form bản ghi số tra danh sách, chi tiết, thu hồi (khoảng 8 giây, không tải tệp),
