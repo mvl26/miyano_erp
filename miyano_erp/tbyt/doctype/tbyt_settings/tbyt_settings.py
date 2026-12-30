@@ -9,7 +9,12 @@ from miyano_erp.tbyt import cai_dat
 
 
 class TBYTSettings(Document):
+	def onload(self):
+		# Site có từ trước ô này: hiện đúng số ngày đang chạy, không để trống
+		self.so_ngay_tra_lai = cint(self.so_ngay_tra_lai) or cai_dat.SO_NGAY_TRA_LAI_MAC_DINH
+
 	def validate(self):
+		self._kiem_so_ngay_tra_lai()
 		ngay_cu, da_kich_hoat = cai_dat.doc_ngay_chay()
 		if bool(cint(self.da_kich_hoat)) != da_kich_hoat:
 			frappe.throw(
@@ -33,6 +38,16 @@ class TBYTSettings(Document):
 		cai_dat.kiem_co_nguoi_duyet([dong.user for dong in self.nguoi_duyet])
 		if not da_kich_hoat:
 			cai_dat.kiem_ban_va()
+
+	def _kiem_so_ngay_tra_lai(self):
+		if not cint(self.so_ngay_tra_lai):
+			self.so_ngay_tra_lai = cai_dat.SO_NGAY_TRA_LAI_MAC_DINH
+		elif cint(self.so_ngay_tra_lai) < cai_dat.SO_NGAY_TRA_LAI_TOI_THIEU:
+			frappe.throw(
+				_("Days Between VIMDA Lookups must be at least {0}.").format(
+					cai_dat.SO_NGAY_TRA_LAI_TOI_THIEU
+				)
+			)
 
 	def on_update(self):
 		if not self.ngay_chay:

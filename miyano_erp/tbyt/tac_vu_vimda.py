@@ -21,7 +21,7 @@ from frappe.utils import add_days, add_to_date, cint, get_datetime, getdate, now
 from rq.timeouts import JobTimeoutException
 
 from miyano_erp.tbyt import cau_ly_do, ho_so_ncc, tep_ho_so, thu_su_kien
-from miyano_erp.tbyt.cai_dat import CAI_DAT
+from miyano_erp.tbyt.cai_dat import CAI_DAT, so_ngay_tra_lai
 from miyano_erp.tbyt.constants import (
 	KL_HET_HIEU_LUC,
 	KL_KHONG_KHOP,
@@ -67,7 +67,6 @@ THOI_GIAN_TOI_DA = 10 * 60 * 60
 # Lượt đêm: 22:00 tới 06:00 hôm sau.
 GIO_DEM, GIO_SANG = time(22), time(6)
 THOI_GIAN_DEM = 8 * 60 * 60 + 30 * 60  # dư nửa giờ cho số đang tra lúc 06:00 và thư gộp sau đó
-SO_NGAY_TRA_LAI = 30
 # Hai lần không thấy cách nhau ít hơn mức này là trong cùng một đêm, chỉ tính một lần.
 GIO_GIUA_HAI_DEM = 12
 SO_LAN_GHI = 3
@@ -473,7 +472,7 @@ def _luu_bang_chung_cua(ban_ghi_so: str, cac_kq: list[KetQuaSo]) -> dict[str, st
 	return {ma: _luu_bang_chung(ban_ghi_so, k) for ma, k in theo_ma.items()}
 
 
-# --- Tra lại 30 ngày một lần ---
+# --- Tra lại định kỳ, số ngày theo TBYT Settings ---
 
 
 def tra_lai_dinh_ky() -> None:
@@ -605,7 +604,7 @@ def _cac_so_den_han(ngay: date) -> dict[str, str]:
 		""",
 		{
 			"du_dieu_kien": TT_DU_DIEU_KIEN,
-			"han": add_days(ngay, -SO_NGAY_TRA_LAI),
+			"han": add_days(ngay, -so_ngay_tra_lai()),
 			"dem_truoc": add_to_date(now(), hours=-GIO_GIUA_HAI_DEM),
 		},
 		as_dict=True,

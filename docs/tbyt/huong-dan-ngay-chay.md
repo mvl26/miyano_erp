@@ -124,7 +124,7 @@ Trong Cài đặt TBYT, tích **Tự động tra VIMDA**, Lưu. Từ lúc đó h
 
 - **08:00–17:30 ngày làm việc, mỗi giờ một lượt:** tra số của các mặt hàng "TBYT, chờ tra VIMDA". Tối đa 1 yêu cầu mỗi 2 giây, nên nhiều số thì
   mất nhiều giờ.
-- **22:00–06:00 mỗi đêm:** tra lại số của mặt hàng Đủ điều kiện đã 30 ngày chưa tra, và số CBMB của NCC. Đêm đầu tiên tra mọi NCC có số CBMB.
+- **22:00–06:00 mỗi đêm:** tra lại số của mặt hàng Đủ điều kiện đã đủ số ngày ở ô **Số ngày tra lại VIMDA** (mặc định 30, tối thiểu 7) chưa tra, và số CBMB của NCC. Đêm đầu tiên tra mọi NCC có số CBMB.
 - Số bị thu hồi hoặc mất hiệu lực thì mặt hàng đang Đủ điều kiện chuyển sang **Tạm ngưng**.
 
 Hệ thống không tự duyệt. Người duyệt mở trang **Hàng chờ duyệt TBYT** (`/app/hang-cho-duyet-tbyt`), xem đối chiếu, rồi bấm Đồng ý hoặc Không đồng ý.

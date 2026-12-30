@@ -66,6 +66,16 @@ class TestNgayChay(FrappeTestCase):
 		doc.update({"ngay_chay": ngay, **khac})
 		return doc.save()
 
+	def test_so_ngay_tra_lai(self):
+		"""Tối thiểu 7; để trống thì thành 30; site chưa có ô vẫn chạy theo 30."""
+		self.assertRaisesRegex(frappe.ValidationError, "7", self._luu, None, so_ngay_tra_lai=6)
+		self.assertEqual(self._luu(None, so_ngay_tra_lai=7).so_ngay_tra_lai, 7)
+		self.assertEqual(cai_dat.so_ngay_tra_lai(), 7)
+		self.assertEqual(self._luu(None, so_ngay_tra_lai=0).so_ngay_tra_lai, 30)
+		frappe.db.delete("Singles", {"doctype": cai_dat.CAI_DAT, "field": "so_ngay_tra_lai"})
+		frappe.clear_document_cache(cai_dat.CAI_DAT, cai_dat.CAI_DAT)
+		self.assertEqual(cai_dat.so_ngay_tra_lai(), 30)
+
 	def _da_kich_hoat(self):
 		return frappe.db.get_single_value(cai_dat.CAI_DAT, "da_kich_hoat", cache=False)
 

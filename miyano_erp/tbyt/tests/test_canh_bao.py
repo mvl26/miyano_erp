@@ -19,6 +19,7 @@ from miyano_erp.tbyt.tests.test_item_fields import make_item
 from miyano_erp.tbyt.tests.tien_ich import (
 	bat_kiem_soat,
 	chup_cai_dat,
+	dat_so_ngay_tra_lai,
 	dat_trang_thai,
 	tao_nguoi,
 	tat_kiem_soat,
@@ -123,6 +124,12 @@ class TestCanhBao(FrappeTestCase):
 			don.submit()
 			self.assertEqual(don.docstatus, 1)
 			self.assertEqual([dong.loai_canh_bao for dong in self._nhat_ky(don)], ["qua_30_ngay"] * 2)
+
+	def test_so_ngay_theo_cai_dat(self):
+		frappe.db.set_value("Item", self.hang, "tbyt_ngay_tra", "2026-11-01")
+		dat_so_ngay_tra_lai(10)
+		self.assertEqual(self._canh_bao(self.hang, PO, "2026-11-11"), [])
+		self.assertEqual(self._canh_bao(self.hang, PO, "2026-11-12"), ["qua_30_ngay"])
 
 	def test_chua_tra_lan_nao(self):
 		frappe.db.set_value("Item", self.hang, "tbyt_ngay_tra", None)

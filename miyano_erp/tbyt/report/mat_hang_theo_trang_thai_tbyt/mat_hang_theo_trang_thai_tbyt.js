@@ -24,7 +24,7 @@ frappe.query_reports["Mat Hang Theo Trang Thai TBYT"] = {
 		},
 		{
 			fieldname: "qua_30_ngay",
-			label: __("Not checked for over 30 days"),
+			label: __("Overdue for VIMDA lookup"),
 			fieldtype: "Check",
 		},
 		{

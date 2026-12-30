@@ -15,6 +15,10 @@ from miyano_erp.tbyt.constants import NHOM_NHAP_THIET_BI, TRANG_THAI_CHO_PHEP, T
 CAI_DAT = "TBYT Settings"
 VAI_TRO_DUYET = "Item Manager"
 
+# Chu kỳ tra lại VIMDA khi ô trong TBYT Settings để trống, và mức thấp nhất được đặt.
+SO_NGAY_TRA_LAI_MAC_DINH = 30
+SO_NGAY_TRA_LAI_TOI_THIEU = 7
+
 # Đơn đã duyệt ở các trạng thái này không còn chờ giao, nhận.
 DON_DA_XONG = ("Closed", "Completed", "Delivered", "Cancelled")
 
@@ -29,6 +33,15 @@ DON_THEO_CO = {"mua": "Purchase Order", "ban": "Sales Order"}
 def dang_kiem_soat() -> bool:
 	"""Kiểm soát đã kích hoạt chưa. Chưa thì không chặn, không cảnh báo, không đổi cờ mua bán."""
 	return bool(cint(frappe.get_cached_doc(CAI_DAT).da_kich_hoat))
+
+
+def so_ngay_tra_lai() -> int:
+	"""Số ngày giữa hai lần tra lại VIMDA; quá chừng này mà chưa tra được thì cảnh báo.
+
+	Ô trống, hoặc site chưa migrate nên chưa có ô, thì theo mặc định.
+	"""
+	so_ngay = cint(frappe.get_cached_doc(CAI_DAT).get("so_ngay_tra_lai"))
+	return max(so_ngay, SO_NGAY_TRA_LAI_TOI_THIEU) if so_ngay else SO_NGAY_TRA_LAI_MAC_DINH
 
 
 def la_nguoi_duyet(user: str | None = None) -> bool:

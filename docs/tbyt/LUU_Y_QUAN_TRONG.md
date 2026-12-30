@@ -91,7 +91,7 @@ Giờ của máy chủ, khai trong `hooks.py`; đổi lịch phải `bench migra
 | Khi nào | Hàm (trong `miyano_erp.tbyt`) | Việc | Chỉ chạy khi |
 |---|---|---|---|
 | Mỗi giờ 08:00–17:00, thứ Hai đến thứ Sáu | `tac_vu_vimda.tra_hang_moi` | Tra bù số của mặt hàng chờ tra; lượt tự dừng lúc 17:30 | Bật `bat_tra_vimda`, là ngày làm việc |
-| 22:00 mỗi đêm | `tac_vu_vimda.tra_lai_dinh_ky` | Tra lại số đã 30 ngày, số CBMB của NCC, gửi thư gộp; dừng lúc 06:00 | Bật `bat_tra_vimda` |
+| 22:00 mỗi đêm | `tac_vu_vimda.tra_lai_dinh_ky` | Tra lại số đến hạn (`so_ngay_tra_lai`, mặc định 30 ngày), số CBMB của NCC, gửi thư gộp; dừng lúc 06:00 | Bật `bat_tra_vimda` |
 | 08:00 mỗi ngày | `thu_hang_ngay.gui_hang_ngay` | Thư cho người duyệt, nhắc yêu cầu NCC quá hạn | Bật `bat_email`, là ngày làm việc |
 | Hằng ngày | `expiry.update_document_status` | Số, chứng từ hết hạn; báo số sắp hết hạn | Luôn chạy; thư cần `bat_email` |
 | Hằng ngày | `co_mua_ban.tac_vu_hang_dem` | Kích hoạt khi tới Ngày chạy, tính lại cờ (cờ tay hết hạn), xóa tệp ZIP hồ sơ truy vết cũ | Luôn chạy; tính cờ khi đang kiểm soát |
@@ -141,7 +141,9 @@ Ngày làm việc: thứ Hai đến thứ Sáu, trừ Holiday List mặc định
   Khớp một phần để người duyệt xem, ghi chú nêu tên tệp. Chủ sở hữu khác hẳn vẫn là Không khớp.
 - Các lần đo bên dưới có trước phần này: lần tra đầu của số có nhiều bản cập nhật nay lâu hơn và tốn chỗ hơn.
 - Sửa chủ sở hữu trên bản ghi số thì mặt hàng Chờ tra, Chờ NCC dùng số đó được tra lại.
-- Tra lại số đã dùng (30 ngày một lần) và số CBMB của NCC: từ 22:00 tới 06:00.
+- Tra lại số đã dùng và số CBMB của NCC: từ 22:00 tới 06:00, theo ô "Số ngày tra lại VIMDA" (`so_ngay_tra_lai`) trong TBYT Settings:
+  mặc định 30, tối thiểu 7. Cảnh báo quá hạn trên đơn, bộ lọc báo cáo và thư gộp đọc cùng ô này (`cai_dat.so_ngay_tra_lai`). Giảm số ngày
+  thì nhiều mặt hàng quá hạn cùng lúc: đơn có cảnh báo cho tới khi lượt đêm tra xong. Mã cảnh báo vẫn tên `qua_30_ngay` vì đã lưu trong nhật ký.
   Các giờ này nằm trong `hooks.py`, phải `bench migrate` mới có hiệu lực.
 - Mỗi yêu cầu cách nhau ít nhất 2 giây, mỗi lúc chỉ một lượt. Lượt khác còn giữ cổng đúng 22:00 thì đêm đó không tra lại.
 - 3 số liên tiếp lỗi thì dừng lượt. Số lỗi chờ ngày làm việc sau; muốn tra ngay thì chạy
@@ -178,7 +180,7 @@ Ngày làm việc: thứ Hai đến thứ Sáu, trừ Holiday List mặc định
   Thư chỉ liệt kê 200 dòng; số chưa liệt kê đủ mặt hàng thì hôm sau báo tiếp.
 - Thư gộp gửi cuối lượt tra đêm, mỗi nhóm hàng một thư; tắt `bat_tra_vimda` thì không có. Chạy lại trong đêm chỉ gửi dòng
   mới và bản thư chưa xếp được. Dấu của đêm quá dài (khoảng 4.000 dòng một nhóm) thì lần chạy lại không gửi thêm cho nhóm đó.
-- Mặt hàng quá 30 ngày chưa tra được: báo đêm đầu tiên, rồi mỗi thứ Hai. NCC có số CBMB hết hiệu lực: báo đêm phát hiện, rồi
+- Mặt hàng quá số ngày tra lại mà chưa tra được: báo đêm đầu tiên, rồi mỗi thứ Hai. NCC có số CBMB hết hiệu lực: báo đêm phát hiện, rồi
   mỗi thứ Hai mọi NCC đang dùng còn ở trạng thái đó, kể cả đêm không tra được.
 - Người nhận không có quyền đọc NCC hoặc khách hàng thì nhận bản không có tên đối tác. Dòng CBMB khi đó dặn nhờ người có
   quyền xem báo cáo Hồ sơ NCC. Chỉ xét quyền đọc DocType, **không xét User Permission**: người bị giới hạn theo từng NCC,

@@ -22766,7 +22766,7 @@ Days Overdue,Số ngày quá hạn
 Commitment Signed,Đã cam kết
 Signing Date,Ngày ký
 Needs Re-approval,Cần duyệt lại
-Not checked for over 30 days,Quá 30 ngày chưa tra
+Overdue for VIMDA lookup,Quá hạn tra lại VIMDA
 Manual flag expiring within 30 days,Cờ tay hết hạn trong 30 ngày
 Overdue Only,Chỉ quá hạn
 No signed commitment,Chưa cam kết
@@ -23147,3 +23147,6 @@ Seller Address,Địa chỉ người bán,Incoming EInvoice
 Buyer Address,Địa chỉ người mua
 Company Legal Address,Địa chỉ pháp lý của công ty
 One address per line. Leave empty to skip checking the buyer address.,Mỗi dòng một địa chỉ. Để trống thì không kiểm tra địa chỉ người mua.
+Days Between VIMDA Lookups,Số ngày tra lại VIMDA,TBYT Settings
+Days Between VIMDA Lookups must be at least {0}.,Số ngày tra lại VIMDA phải từ {0} trở lên.
+"Approved items and supplier CBMB numbers are looked up again after this many days, at night. Items past this limit get a warning on orders. At least 7 days; leave blank for 30.","Mặt hàng Đủ điều kiện và số CBMB của NCC được tra lại sau chừng này ngày, vào ban đêm. Mặt hàng quá hạn thì có cảnh báo trên đơn. Tối thiểu 7 ngày; để trống là 30."
