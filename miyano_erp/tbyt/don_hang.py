@@ -16,7 +16,7 @@ from frappe.model.document import Document
 from frappe.utils import cint, cstr, date_diff, escape_html, formatdate, getdate, now_datetime, today
 
 from miyano_erp.miyano_material_code.default_supplier import get_default_supplier
-from miyano_erp.tbyt.cai_dat import CAI_DAT, dang_kiem_soat
+from miyano_erp.tbyt.cai_dat import CAI_DAT, dang_kiem_soat, so_ngay_tra_lai
 from miyano_erp.tbyt.co_mua_ban import (
 	CAC_CO,
 	TRUONG_ITEM,
@@ -39,7 +39,6 @@ from miyano_erp.tbyt.yeu_cau_ncc import dang_mo_nhieu
 CO_THEO_DON = {"Purchase Order": "mua", "Sales Order": "ban"}
 CAC_DON = (*CO_THEO_DON, "Quotation")
 
-SO_NGAY_CANH_BAO = 30
 TRUONG_CANH_BAO = (
 	"name",
 	"tbyt_trang_thai",
@@ -240,6 +239,8 @@ def _dang_cho_ncc(item_code: str, yeu_cau: dict | None) -> str:
 def canh_bao(item: dict, loai_don: str, ngay=None, ncc: str | None = None) -> list[str]:
 	"""Mã các cảnh báo vàng của một mặt hàng trên PO, SO vào `ngay` (mặc định hôm nay).
 
+	`qua_30_ngay` là mã đã lưu trong nhật ký nên giữ tên; số ngày thật theo TBYT Settings.
+
 	`item` phải có các trường `TRUONG_CANH_BAO`. Báo giá không có cảnh báo, chỉ có nhãn trạng thái.
 	`ncc` là nhà cung cấp trên PO; chưa chọn thì chưa xét hồ sơ NCC.
 	"""
@@ -262,11 +263,11 @@ def canh_bao(item: dict, loai_don: str, ngay=None, ncc: str | None = None) -> li
 
 
 def qua_han_tra(item: dict, ngay=None) -> bool:
-	"""Mặt hàng TBYT chưa tra VIMDA lần nào, hoặc tra lần cuối đã quá `SO_NGAY_CANH_BAO` ngày."""
+	"""Mặt hàng TBYT chưa tra VIMDA lần nào, hoặc tra lần cuối đã quá `so_ngay_tra_lai` ngày."""
 	if not la_tbyt(item):
 		return False
 	ngay_tra = item.get("tbyt_ngay_tra")
-	return not ngay_tra or date_diff(ngay or today(), ngay_tra) > SO_NGAY_CANH_BAO
+	return not ngay_tra or date_diff(ngay or today(), ngay_tra) > so_ngay_tra_lai()
 
 
 def la_tbyt(item: dict) -> bool:
@@ -285,7 +286,7 @@ def _cau_canh_bao(ma: str, item: dict) -> str:
 		if not item["tbyt_ngay_tra"]:
 			return _("The marketing authorization has not been checked on VIMDA yet.")
 		return _("The marketing authorization was last checked more than {0} days ago.").format(
-			SO_NGAY_CANH_BAO
+			so_ngay_tra_lai()
 		)
 	if ma == "can_duyet_lai":
 		return _("The information on VIMDA has changed; the item is waiting for re-approval.")

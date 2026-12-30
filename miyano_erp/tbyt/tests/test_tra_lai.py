@@ -46,6 +46,7 @@ from miyano_erp.tbyt.tests.test_vimda_tra_so import PhienGia, bang_thu_hoi, doc_
 from miyano_erp.tbyt.tests.tien_ich import (
 	CAI_DAT,
 	chi_so_cua_bai,
+	dat_so_ngay_tra_lai,
 	doc_tep_mau,
 	gia_giao_dich,
 	tat_kiem_soat,
@@ -332,6 +333,12 @@ class TestTraLai(NenDoiChieu):
 		self.assertTrue(moi.tep)
 		self.assertEqual(cac_ma(ma)[-1], "T06")
 		self.assertEqual(self._dem_bom("2026-12-02"), KHONG_LAM)
+
+	def test_so_ngay_theo_cai_dat(self):
+		self._bom()  # tra ngày 2026-11-01
+		dat_so_ngay_tra_lai(10)
+		self.assertEqual(self._dem_bom("2026-11-10"), KHONG_LAM)
+		self.assertEqual(self._dem_bom("2026-11-11"), {**KHONG_LAM, "so_da_tra": [BOM]})
 
 	def test_chua_tra_lan_nao_cung_den_han(self):
 		so = self._so_that(BOM, "AMPALL")

@@ -29703,7 +29703,7 @@ Days Overdue,超過日数
 Commitment Signed,誓約書あり
 Signing Date,署名日
 Needs Re-approval,再承認が必要
-Not checked for over 30 days,30日超未照会
+Overdue for VIMDA lookup,VIMDA再照会の期限超過
 Manual flag expiring within 30 days,手動フラグが30日以内に期限切れ
 Overdue Only,期限超過のみ
 No signed commitment,誓約書なし
@@ -30068,3 +30068,6 @@ phụ lục không có nhưng thấy {0} trong tệp: {1},付録にはないが�
 "không thấy trong phụ lục, còn tệp máy chưa đọc được: {0}",付録にない。機械で読み取れないファイル: {0}
 Original,初回版,TBYT VIMDA File
 Record,記録,TBYT VIMDA File
+Days Between VIMDA Lookups,VIMDA再照会の間隔（日）,TBYT Settings
+Days Between VIMDA Lookups must be at least {0}.,VIMDA再照会の間隔は {0} 日以上にしてください。
+"Approved items and supplier CBMB numbers are looked up again after this many days, at night. Items past this limit get a warning on orders. At least 7 days; leave blank for 30.","承認済みの品目と仕入先のCBMB番号を、この日数が経過した後の夜間に再照会します。期限を過ぎた品目は注文書に警告が表示されます。7日以上。空欄の場合は30日です。"

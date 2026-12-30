@@ -32,7 +32,7 @@ from frappe.utils import (
 
 from miyano_erp.miyano_material_code.default_supplier import get_default_supplier
 from miyano_erp.tbyt import ho_so_ncc, thu
-from miyano_erp.tbyt.cai_dat import dang_kiem_soat, don_dang_mo
+from miyano_erp.tbyt.cai_dat import dang_kiem_soat, don_dang_mo, so_ngay_tra_lai
 from miyano_erp.tbyt.constants import (
 	AUTH_STATUS_REVOKED,
 	AUTH_STATUS_VALID,
@@ -41,7 +41,6 @@ from miyano_erp.tbyt.constants import (
 	YC_NHAP,
 )
 from miyano_erp.tbyt.doi_chieu import TAC_VU_TRA_LAI
-from miyano_erp.tbyt.don_hang import SO_NGAY_CANH_BAO
 from miyano_erp.tbyt.thu_hang_ngay import TRONG, _bang, _doan, _ghi_bo_qua, _link, _ngay, _so_luu_hanh
 from miyano_erp.tbyt.trang_thai import lam_rieng
 from miyano_erp.tbyt.yeu_cau_ncc import (
@@ -345,7 +344,7 @@ def _soan_tong_hop(
 		DUYET_LAI: _("Needs re-approval", lang=lang),
 		SAP_HET_HAN: _("Number is about to expire", lang=lang),
 		CBMB: _("CBMB number of the supplier is not valid", lang=lang),
-		QUA_HAN: _("Not checked for more than {0} days", lang=lang).format(SO_NGAY_CANH_BAO),
+		QUA_HAN: _("Not checked for more than {0} days", lang=lang).format(so_ngay_tra_lai()),
 	}
 	nho_nguoi_xem = _(
 		"You cannot view suppliers: ask someone who can open the Supplier Dossier report which supplier this is.",
@@ -547,12 +546,12 @@ def _dong_duyet_lai(ngay: date) -> list[dict]:
 
 
 def _dong_qua_han(ngay: date, thu_hai: bool) -> list[dict]:
-	"""Mặt hàng đang bán mà lần tra được gần nhất đã quá 30 ngày: đêm đầu tiên vượt hạn, rồi mỗi thứ Hai.
+	"""Mặt hàng đang bán mà lần tra được gần nhất đã quá `so_ngay_tra_lai` ngày: đêm đầu tiên vượt hạn, rồi mỗi thứ Hai.
 
 	Đọc sau khi lượt tra xong, nên mặt hàng vừa tra được không còn ở đây. Chưa tra lần nào thì không có đêm
 	đầu tiên, chỉ báo thứ Hai: `<=` của Frappe coi ngày trống là 0001-01-01 nên đã gồm các mặt hàng đó.
 	"""
-	dem_dau = add_days(ngay, -SO_NGAY_CANH_BAO - 1)
+	dem_dau = add_days(ngay, -so_ngay_tra_lai() - 1)
 	loc = {"tbyt_trang_thai": TT_DU_DIEU_KIEN, "tbyt_ngay_tra": ("<=" if thu_hai else "=", dem_dau)}
 	dong = _dong_mat_hang(QUA_HAN, ngay, loc)
 	lang = NGON_NGU_THU

@@ -13,7 +13,8 @@
   "bat_email",
   "nguoi_nhan_mac_dinh",
   "section_break_vimda",
-  "bat_tra_vimda"
+  "bat_tra_vimda",
+  "so_ngay_tra_lai"
  ],
  "fields": [
   {
@@ -70,12 +71,20 @@
    "fieldname": "bat_tra_vimda",
    "fieldtype": "Check",
    "label": "Look Up VIMDA Automatically"
+  },
+  {
+   "default": "30",
+   "description": "Approved items and supplier CBMB numbers are looked up again after this many days, at night. Items past this limit get a warning on orders. At least 7 days; leave blank for 30.",
+   "fieldname": "so_ngay_tra_lai",
+   "fieldtype": "Int",
+   "label": "Days Between VIMDA Lookups",
+   "non_negative": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "issingle": 1,
  "links": [],
- "modified": "2026-12-28 09:00:00.000000",
+ "modified": "2026-12-30 09:00:00.000000",
  "modified_by": "Administrator",
  "module": "TBYT",
  "name": "TBYT Settings",

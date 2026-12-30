@@ -19,7 +19,14 @@ from frappe.utils import get_datetime, today
 from miyano_erp.tbyt.vimda.doc_chu import ChuTep
 
 CAI_DAT = "TBYT Settings"
-TRUONG_DON = ("ngay_chay", "da_kich_hoat", "nguoi_nhan_mac_dinh", "bat_email", "bat_tra_vimda")
+TRUONG_DON = (
+	"ngay_chay",
+	"da_kich_hoat",
+	"nguoi_nhan_mac_dinh",
+	"bat_email",
+	"bat_tra_vimda",
+	"so_ngay_tra_lai",
+)
 
 
 @contextmanager
@@ -65,6 +72,10 @@ def bat_kiem_soat(ngay_chay=None):
 
 def tat_kiem_soat():
 	_dat(ngay_chay=None, da_kich_hoat=0)
+
+
+def dat_so_ngay_tra_lai(so_ngay):
+	_dat(so_ngay_tra_lai=so_ngay)
 
 
 def dat_trang_thai(item_code, trang_thai):

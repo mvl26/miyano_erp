@@ -11,12 +11,12 @@ from frappe import _
 from frappe.utils import add_days, cstr, escape_html, getdate
 
 from miyano_erp.miyano_material_code.default_supplier import get_items_with_default_supplier
+from miyano_erp.tbyt.cai_dat import so_ngay_tra_lai
 from miyano_erp.tbyt.so_luu_hanh import chuan_hoa_cbmb, la_so_cbmb
 
 CBMB_CON_HIEU_LUC = "Còn hiệu lực"
 CBMB_HET_HIEU_LUC = "Không còn hiệu lực"
 KET_QUA_CBMB = ("tbyt_cbmb_trang_thai", "tbyt_cbmb_ngay_tra")
-SO_NGAY_TRA_LAI = 30
 
 
 def co_cam_ket(supplier: str) -> bool:
@@ -75,10 +75,10 @@ def giu_ket_qua_cbmb(doc, method=None) -> None:
 def den_han(ngay) -> list[str]:
 	"""NCC đang dùng có số CBMB cần tra, lâu chưa tra nhất đi trước.
 
-	Là số chưa tra lần nào, đã tra từ 30 ngày trước, hoặc lần trước không còn hiệu lực: số này tra lại
+	Là số chưa tra lần nào, đã tra từ `so_ngay_tra_lai` ngày trước, hoặc lần trước không còn hiệu lực: số này tra lại
 	mỗi đêm, để một lần cổng trả nhầm trang trống không thành cảnh báo sai cả tháng.
 	"""
-	han = add_days(getdate(ngay), -SO_NGAY_TRA_LAI)
+	han = add_days(getdate(ngay), -so_ngay_tra_lai())
 	return [
 		ncc.name
 		for ncc in frappe.get_all(
