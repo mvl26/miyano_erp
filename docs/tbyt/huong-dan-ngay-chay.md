@@ -116,7 +116,7 @@ Các bước:
 3. Còn lỗi thì sửa tệp. Tệp đã nhập dở mà cần sửa thì tạo bản ghi nhập mới.
 4. Đúng rồi thì bấm **Nhập quyết định** trong hộp kết quả. Hệ thống nhập 100 dòng một mẻ. Đứt giữa chừng thì làm lại từ bước 2, dòng đã nhập được bỏ qua.
 
-Mặt hàng đã phân loại từ trước thì bị bỏ qua. Muốn đổi thì mở mặt hàng, chọn **Duyệt TBYT > Mở lại phân loại**, rồi phân loại lại.
+Mặt hàng đã phân loại từ trước thì bị bỏ qua. Muốn đổi thì mở mặt hàng, chọn **TBYT > Mở lại phân loại**, rồi phân loại lại.
 
 ## 6. Bật tra VIMDA và duyệt
 

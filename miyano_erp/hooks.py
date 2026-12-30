@@ -136,6 +136,8 @@ doctype_js = {
 		"public/js/material_code/item.js",
 		# Đồ dùng văn phòng: mã hàng nhóm KVP-01..04 tự điền NCC, kho và tài khoản chi phí.
 		"public/js/miyano_buying_selling/item.js",
+		# Bỏ nút Duplicate của ERPNext trên thanh đầu form, giữ mục trong nút 3 chấm.
+		"public/js/miyano_core/item.js",
 	],
 	# Đồ dùng văn phòng: phiếu kho và kiểm kê của Kho văn phòng chỉ thao tác với nhóm KVP-01..04.
 	"Stock Entry": "public/js/miyano_buying_selling/stock_entry.js",
