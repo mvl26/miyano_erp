@@ -432,7 +432,7 @@ def _giu_truong_he_thong(truoc, doc) -> None:
 	if _khac(truoc, doc, NHOM_NHAP_HANG):
 		frappe.throw(
 			_(
-				"The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device Approval."
+				"The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device."
 			)
 		)
 	giu = list(TRUONG_HE_THONG)

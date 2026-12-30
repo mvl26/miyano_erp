@@ -15,9 +15,16 @@ async function tbyt_nut_xuat_ho_so(frm) {
 	if (frm.is_new()) return;
 	const ten = frm.doc.name;
 	const duoc_xuat = await frappe.xcall("miyano_erp.tbyt.xuat_ho_so.duoc_xuat");
+	const tren_item = frm.doctype === "Item";
+	// Phần vẽ kia hỏng thì nút này vẫn phải có.
+	if (tren_item) await Promise.resolve(frm.tbyt_dang_ve).catch(() => {});
 	// Mọi chứng từ dùng chung một form: người dùng có thể đã sang chứng từ khác.
 	if (!duoc_xuat || frm.doc.name !== ten) return;
-	frm.add_custom_button(__("Export Traceability Dossier"), () => tbyt_xuat_ho_so(frm));
+	frm.add_custom_button(
+		__("Export Traceability Dossier"),
+		() => tbyt_xuat_ho_so(frm),
+		tren_item ? __("Medical Device", null, "Item") : null
+	);
 }
 
 function tbyt_xuat_ho_so(frm) {

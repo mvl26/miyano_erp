@@ -38,7 +38,7 @@ from miyano_erp.tbyt.tests.tien_ich import (
 
 NHOM_MAY = "_Test Nhom May"
 NHOM_KHAC = "_Test Nhom Thuong"
-CAU_DOI_NHOM = "The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device Approval."
+CAU_DOI_NHOM = "The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device."
 CO, CQ = "co_chung_nhan_xuat_xu", "cq_chung_nhan_chat_luong"
 
 

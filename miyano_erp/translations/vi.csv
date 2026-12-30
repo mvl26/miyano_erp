@@ -22605,7 +22605,7 @@ Classification History,Lịch sử phân loại
 VIMDA Check History,Lịch sử tra VIMDA
 Manual Flag History,Lịch sử cờ tay
 Manual Flags in Effect,Cờ tay đang hiệu lực
-Medical Device Approval,Duyệt TBYT
+Medical Device,TBYT,Item
 Reopen Classification,Mở lại phân loại
 Check Old Number Again,Tra lại số cũ
 Set Manual Flag,Đặt cờ tay
@@ -22776,7 +22776,7 @@ Mat Hang Theo Trang Thai TBYT,Mặt hàng theo trạng thái kiểm soát
 Yeu Cau NCC Bo Sung,Yêu cầu NCC bổ sung
 Ho So NCC TBYT,Hồ sơ NCC
 "On a new receipt, the list is filled from the purchase orders at the first save if this table is empty.","Phiếu mới: nếu bảng này trống, danh sách được điền từ các đơn mua hàng ở lần lưu đầu.",Purchase Receipt
-"The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device Approval.","Nhóm kiểm tra nhập hàng chỉ người duyệt TBYT đổi được, bằng nút Đổi nhóm kiểm tra nhập hàng trong mục Duyệt TBYT."
+"The Receipt Check Group can only be changed by a medical device approver, with the button Change Receipt Check Group under Medical Device.","Nhóm kiểm tra nhập hàng chỉ người duyệt TBYT đổi được, bằng nút Đổi nhóm kiểm tra nhập hàng trong menu TBYT."
 Export Traceability Dossier,Xuất hồ sơ truy vết
 The traceability dossier is being prepared. You will get a notification with the download link.,"Đang chuẩn bị hồ sơ truy vết. Khi xong, bạn sẽ nhận được thông báo kèm đường dẫn tải về."
 Only medical device approvers and sales users can export the traceability dossier.,Chỉ người duyệt TBYT và người dùng bán hàng được xuất hồ sơ truy vết.

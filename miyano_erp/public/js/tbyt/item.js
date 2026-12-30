@@ -20,7 +20,8 @@ frappe.ui.form.on("Item", {
 	},
 	refresh(frm) {
 		erpnext_render_tbyt_dossier(frm);
-		tbyt_ve_kiem_soat(frm);
+		// `xuat_ho_so.js` chờ việc này để nút của nó luôn ở cuối menu.
+		frm.tbyt_dang_ve = tbyt_ve_kiem_soat(frm);
 	},
 	async before_save(frm) {
 		if (!frappe.validated) return;
@@ -786,8 +787,13 @@ function tbyt_ve_lich_su(frm, chi_tiet, co_tay, bi_thu_hoi) {
 
 // --- Việc của người duyệt ---
 
+// Mọi nút TBYT trên Item nằm chung một menu, để không chiếm hết thanh đầu form.
+function tbyt_nhom_nut() {
+	return __("Medical Device", null, "Item");
+}
+
 function tbyt_them_nut(frm, dang_bat, bi_thu_hoi) {
-	const nhom = __("Medical Device Approval");
+	const nhom = tbyt_nhom_nut();
 	const trang_thai = frm.doc.tbyt_trang_thai || TBYT_CHUA_PHAN_LOAI;
 	const them = (nhan, lam) =>
 		frm.add_custom_button(
