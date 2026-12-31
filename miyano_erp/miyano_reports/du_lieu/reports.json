@@ -137,7 +137,6 @@
   "timeout": 0,
   "filters": [
    {
-    "default": "Miyano",
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "Công ty",
@@ -168,7 +167,8 @@
    "Accounts Manager",
    "Accounts User",
    "System Manager"
-  ]
+  ],
+  "javascript": "frappe.query_reports[\"Doanh thu & lợi nhuận gộp theo khách hàng\"] = frappe.query_reports[\"Doanh thu & lợi nhuận gộp theo khách hàng\"] || {};\n// Công ty mặc định của người dùng / site, không cố định trong bộ lọc\nfrappe.query_reports[\"Doanh thu & lợi nhuận gộp theo khách hàng\"].onload = function (report) {\n\tif (!report.get_filter_value(\"company\")) {\n\t\treturn report.set_filter_value(\"company\", frappe.defaults.get_user_default(\"Company\"));\n\t}\n};\n"
  },
  {
   "name": "Doanh thu & lợi nhuận gộp theo mặt hàng",
@@ -181,7 +181,6 @@
   "timeout": 0,
   "filters": [
    {
-    "default": "Miyano",
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "Công ty",
@@ -212,7 +211,8 @@
    "Accounts Manager",
    "Accounts User",
    "System Manager"
-  ]
+  ],
+  "javascript": "frappe.query_reports[\"Doanh thu & lợi nhuận gộp theo mặt hàng\"] = frappe.query_reports[\"Doanh thu & lợi nhuận gộp theo mặt hàng\"] || {};\n// Công ty mặc định của người dùng / site, không cố định trong bộ lọc\nfrappe.query_reports[\"Doanh thu & lợi nhuận gộp theo mặt hàng\"].onload = function (report) {\n\tif (!report.get_filter_value(\"company\")) {\n\t\treturn report.set_filter_value(\"company\", frappe.defaults.get_user_default(\"Company\"));\n\t}\n};\n"
  },
  {
   "name": "Kho - Nhập xuất tồn theo kỳ",
@@ -475,7 +475,6 @@
   "timeout": 0,
   "filters": [
    {
-    "default": "Miyano",
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "Công ty",
@@ -506,7 +505,8 @@
    "Accounts Manager",
    "Accounts User",
    "System Manager"
-  ]
+  ],
+  "javascript": "frappe.query_reports[\"Doanh thu & lợi nhuận gộp theo tháng\"] = frappe.query_reports[\"Doanh thu & lợi nhuận gộp theo tháng\"] || {};\n// Công ty mặc định của người dùng / site, không cố định trong bộ lọc\nfrappe.query_reports[\"Doanh thu & lợi nhuận gộp theo tháng\"].onload = function (report) {\n\tif (!report.get_filter_value(\"company\")) {\n\t\treturn report.set_filter_value(\"company\", frappe.defaults.get_user_default(\"Company\"));\n\t}\n};\n"
  },
  {
   "name": "Doanh thu & lợi nhuận gộp theo nhóm hàng",
@@ -519,7 +519,6 @@
   "timeout": 0,
   "filters": [
    {
-    "default": "Miyano",
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "Công ty",
@@ -550,7 +549,8 @@
    "Accounts Manager",
    "Accounts User",
    "System Manager"
-  ]
+  ],
+  "javascript": "frappe.query_reports[\"Doanh thu & lợi nhuận gộp theo nhóm hàng\"] = frappe.query_reports[\"Doanh thu & lợi nhuận gộp theo nhóm hàng\"] || {};\n// Công ty mặc định của người dùng / site, không cố định trong bộ lọc\nfrappe.query_reports[\"Doanh thu & lợi nhuận gộp theo nhóm hàng\"].onload = function (report) {\n\tif (!report.get_filter_value(\"company\")) {\n\t\treturn report.set_filter_value(\"company\", frappe.defaults.get_user_default(\"Company\"));\n\t}\n};\n"
  },
  {
   "name": "Hóa đơn quá hạn thanh toán",
@@ -563,7 +563,6 @@
   "timeout": 0,
   "filters": [
    {
-    "default": "Miyano",
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "Công ty",
@@ -578,7 +577,8 @@
    "Accounts Manager",
    "Accounts User",
    "System Manager"
-  ]
+  ],
+  "javascript": "frappe.query_reports[\"Hóa đơn quá hạn thanh toán\"] = frappe.query_reports[\"Hóa đơn quá hạn thanh toán\"] || {};\n// Công ty mặc định của người dùng / site, không cố định trong bộ lọc\nfrappe.query_reports[\"Hóa đơn quá hạn thanh toán\"].onload = function (report) {\n\tif (!report.get_filter_value(\"company\")) {\n\t\treturn report.set_filter_value(\"company\", frappe.defaults.get_user_default(\"Company\"));\n\t}\n};\n"
  },
  {
   "name": "Lead theo nguồn & trạng thái",
@@ -609,7 +609,6 @@
   "timeout": 0,
   "filters": [
    {
-    "default": "Miyano",
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "Công ty",
@@ -624,7 +623,8 @@
    "Accounts Manager",
    "Accounts User",
    "System Manager"
-  ]
+  ],
+  "javascript": "frappe.query_reports[\"Đơn hàng chưa giao / chưa xuất hóa đơn\"] = frappe.query_reports[\"Đơn hàng chưa giao / chưa xuất hóa đơn\"] || {};\n// Công ty mặc định của người dùng / site, không cố định trong bộ lọc\nfrappe.query_reports[\"Đơn hàng chưa giao / chưa xuất hóa đơn\"].onload = function (report) {\n\tif (!report.get_filter_value(\"company\")) {\n\t\treturn report.set_filter_value(\"company\", frappe.defaults.get_user_default(\"Company\"));\n\t}\n};\n"
  },
  {
   "name": "Kho - Lịch sử giao dịch vật tư",
@@ -826,7 +826,6 @@
   "timeout": 0,
   "filters": [
    {
-    "default": "Miyano",
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "Công ty",
@@ -857,7 +856,8 @@
    "Accounts Manager",
    "Accounts User",
    "System Manager"
-  ]
+  ],
+  "javascript": "frappe.query_reports[\"Giao hàng đúng hạn theo tháng\"] = frappe.query_reports[\"Giao hàng đúng hạn theo tháng\"] || {};\n// Công ty mặc định của người dùng / site, không cố định trong bộ lọc\nfrappe.query_reports[\"Giao hàng đúng hạn theo tháng\"].onload = function (report) {\n\tif (!report.get_filter_value(\"company\")) {\n\t\treturn report.set_filter_value(\"company\", frappe.defaults.get_user_default(\"Company\"));\n\t}\n};\n"
  },
  {
   "name": "Chi tiết hóa đơn bán hàng",
@@ -904,7 +904,6 @@
   "timeout": 0,
   "filters": [
    {
-    "default": "Miyano",
     "fieldname": "company",
     "fieldtype": "Link",
     "label": "Công ty",
@@ -936,7 +935,7 @@
    "Accounts User",
    "System Manager"
   ],
-  "javascript": "frappe.query_reports[\"Chu kỳ đơn hàng & giao hàng đúng hạn\"] = {};\n\n// Nhãn do câu SQL sinh ra hiện qua __() (bản dịch ở translations/en.csv của miyano_erp và ja.po)\n(function (cfg, nhan) {\n  const goc = cfg.formatter;\n  cfg.formatter = function (value, row, column, data, default_formatter) {\n    const dich = (v, ...r) => default_formatter(nhan.includes(v) ? __(v) : v, ...r);\n    return goc ? goc.call(this, value, row, column, data, dich) : dich(value, row, column, data);\n  };\n})(frappe.query_reports[\"Chu kỳ đơn hàng & giao hàng đúng hạn\"], [\"Đúng hạn\", \"Giao chậm\", \"Quá hạn chưa giao\", \"Đóng\", \"Đang xử lý\"]);\n"
+  "javascript": "frappe.query_reports[\"Chu kỳ đơn hàng & giao hàng đúng hạn\"] = {};\n\n// Nhãn do câu SQL sinh ra hiện qua __() (bản dịch ở translations/en.csv của miyano_erp và ja.po)\n(function (cfg, nhan) {\n  const goc = cfg.formatter;\n  cfg.formatter = function (value, row, column, data, default_formatter) {\n    const dich = (v, ...r) => default_formatter(nhan.includes(v) ? __(v) : v, ...r);\n    return goc ? goc.call(this, value, row, column, data, dich) : dich(value, row, column, data);\n  };\n})(frappe.query_reports[\"Chu kỳ đơn hàng & giao hàng đúng hạn\"], [\"Đúng hạn\", \"Giao chậm\", \"Quá hạn chưa giao\", \"Đóng\", \"Đang xử lý\"]);\n\nfrappe.query_reports[\"Chu kỳ đơn hàng & giao hàng đúng hạn\"] = frappe.query_reports[\"Chu kỳ đơn hàng & giao hàng đúng hạn\"] || {};\n// Công ty mặc định của người dùng / site, không cố định trong bộ lọc\nfrappe.query_reports[\"Chu kỳ đơn hàng & giao hàng đúng hạn\"].onload = function (report) {\n\tif (!report.get_filter_value(\"company\")) {\n\t\treturn report.set_filter_value(\"company\", frappe.defaults.get_user_default(\"Company\"));\n\t}\n};\n"
  },
  {
   "name": "Tồn kho & tốc độ bán hàng",

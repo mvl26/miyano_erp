@@ -8,7 +8,7 @@ không cài app helpdesk thì module chỉ tạo danh mục "Phan He ERP", khôn
 
 | Nội dung | Script trên site chính | Nay ở đâu |
 |---|---|---|
-| Phiếu mới không chọn khách hàng thì gán "Miyano" | Helpdesk - Mac dinh khach hang Miyano | `ticket.mac_dinh_khach_hang` |
+| Phiếu mới không chọn khách hàng thì gán công ty mặc định của site (site chính: "Miyano") | Helpdesk - Mac dinh khach hang Miyano | `ticket.mac_dinh_khach_hang` |
 | Đếm thời gian xử lý khi lưu phiếu | HD Ticket - Đếm thời gian xử lý (khi lưu) | `ticket.dem_thoi_gian_khi_luu` |
 | Đếm thời gian xử lý mỗi giờ | HD Ticket - Đếm thời gian xử lý (mỗi giờ) | `ticket.dem_thoi_gian_moi_gio` |
 | Giao phiếu: gửi email cho người được giao | HD Ticket - Email khi duoc giao viec | `giao_viec.email_khi_duoc_giao` |
@@ -27,9 +27,12 @@ không cài app helpdesk thì module chỉ tạo danh mục "Phan He ERP", khôn
    nhưng **chưa nối vào `on_update` của HD Ticket**. Nối vào là bật một việc mới: phiếu chuyển
    Resolved/Closed thì mọi Task gắn với phiếu được đánh dấu hoàn thành. Cần quyết định bật
    hay bỏ.
-2. **Giá trị viết cứng giữ nguyên như script gốc**: dự án nhận Task `PROJ-0094`, công ty
-   "Miyano", khách hàng helpdesk mặc định "Miyano". Site thiếu dự án `PROJ-0094` thì giao phiếu
-   báo lỗi liên kết — đúng như script gốc.
+2. **Công ty lấy theo site, dự án vẫn viết cứng.** Công ty của phiếu, công ty của Task và khách
+   hàng helpdesk mặc định lấy từ Global Defaults → Default Company (site chính: "Miyano", như
+   script gốc); site chưa có công ty thì để trống. Trường Công ty không đặt default, vì chữ cố
+   định làm hỏng việc cài helpdesk trên site không có công ty đó. Dự án nhận Task `PROJ-0094`
+   giữ nguyên như script gốc; site không có dự án đó thì Task được tạo không gắn dự án (script
+   gốc báo lỗi liên kết và chặn việc giao phiếu).
 3. **Bản helpdesk.** Site chính chạy Frappe 15.120.1; kiểm chứng ở đây dùng helpdesk 1.28.0
    trên Frappe 15.113.4 (bản helpdesk mới nhất đòi Frappe ≥ 15.123.1). Chưa biết chính xác bản
    helpdesk của site chính.

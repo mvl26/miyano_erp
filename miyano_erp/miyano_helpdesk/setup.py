@@ -40,11 +40,12 @@ def before_install():
 
 
 def after_install():
-	from miyano_erp.miyano_helpdesk.patches.v1_0 import tat_script_cu
+	from miyano_erp.miyano_helpdesk.patches.v1_0 import bo_cong_ty_co_dinh, tat_script_cu
 
 	dam_bao_cau_truc()
 	gieo_phan_he()
 	tat_script_cu.execute()
+	bo_cong_ty_co_dinh.execute()
 
 
 def after_migrate():

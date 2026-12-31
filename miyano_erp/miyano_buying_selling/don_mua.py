@@ -9,8 +9,8 @@
 - "Mua hàng - Nhắc NCC chưa phản hồi PO sau 2 giờ" (cron) → `nhac_ncc_chua_phan_hoi`
 - "Mua hàng - API trạng thái PO theo NCC của MR" (API `miyano_mr_po_status`)
 
-Logic chép nguyên từ script gốc, kể cả các giá trị viết cứng (công ty "Miyano", mốc triển khai
-09/11/2026, giờ làm việc 08:00–17:30).
+Logic chép nguyên từ script gốc, kể cả các giá trị viết cứng (mốc triển khai 09/11/2026, giờ làm
+việc 08:00–17:30); riêng công ty "Miyano" nay là công ty mặc định của site.
 """
 
 import json
@@ -19,12 +19,12 @@ import frappe
 from frappe import _
 from frappe.utils import add_days, flt, get_datetime, getdate, now_datetime, time_diff_in_seconds, today
 
+from miyano_erp.miyano_core.cong_ty import cong_ty_mac_dinh
+
 # Nhắc khi NCC chưa phản hồi sau bấy nhiêu phút LÀM VIỆC kể từ lúc gửi email PO.
 GIOI_HAN_PHUT = 120
 # Chỉ áp dụng cho PO gửi email từ ngày triển khai.
 AP_DUNG_TU = "2026-11-09 00:00:00"
-# Danh sách ngày nghỉ lấy theo công ty này (viết cứng trong script gốc).
-CONG_TY = "Miyano"
 
 
 def tinh_gia_gom_vat(doc, method=None):
@@ -124,11 +124,12 @@ def ghi_nhan_ncc_phan_hoi(doc, method=None):
 def nhac_ncc_chua_phan_hoi():
 	"""Nhắc người phụ trách khi NCC chưa phản hồi email PO sau 2 giờ làm việc.
 
-	Giờ làm việc: T2–T6, 08:00–17:30, trừ ngày nghỉ trong Holiday List của công ty Miyano.
+	Giờ làm việc: T2–T6, 08:00–17:30, trừ ngày nghỉ trong Holiday List của công ty mặc định.
 	Lịch chạy: 15 phút một lần, 8h–17h, T2–T6 (`hooks.py`).
 	"""
 	now = now_datetime()
-	hl = frappe.db.get_value("Company", CONG_TY, "default_holiday_list")
+	cong_ty = cong_ty_mac_dinh()
+	hl = frappe.db.get_value("Company", cong_ty, "default_holiday_list") if cong_ty else None
 	holidays = []
 	if hl:
 		holidays = [

@@ -145,7 +145,7 @@ class TestBaoGiaChuaChot(FrappeTestCase):
 		self.assertFalse(bc.query)
 		self.assertEqual(
 			[(f.fieldname, f.fieldtype, f.options, f.default, f.mandatory) for f in bc.filters],
-			[("company", "Link", "Company", "Miyano", 1)],
+			[("company", "Link", "Company", None, 1)],
 		)
 		self.assertEqual(
 			sorted(r.role for r in bc.roles),

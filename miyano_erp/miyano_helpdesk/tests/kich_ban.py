@@ -89,6 +89,8 @@ class KichBan:
 					"company": self.cong_ty,
 				}
 			).insert(set_name=DU_AN)
+		# Site chính có công ty mặc định "Miyano"; app lấy khách hàng, công ty mặc định từ đây.
+		frappe.db.set_single_value("Global Defaults", "default_company", self.cong_ty)
 		frappe.db.delete("HD Customer", {"name": ["in", ["Miyano", "[KH] HD Khách thử", "[NCC] HD NCC thử"]]})
 
 	def phieu(self, **gia_tri):

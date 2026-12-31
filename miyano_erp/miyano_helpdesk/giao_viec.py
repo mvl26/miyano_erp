@@ -6,14 +6,17 @@ Frappe chạy script sửa sau trước, nên thứ tự là: gửi email cho ng
 - "HD Ticket - Email khi duoc giao viec" → `email_khi_duoc_giao`
 - "HD Ticket - Tự tạo Task khi được giao" → `tao_task_khi_duoc_giao`
 
-Dự án nhận Task (`PROJ-0094`) và công ty mặc định ("Miyano") viết cứng như script gốc.
+Dự án nhận Task (`PROJ-0094`) viết cứng như script gốc; site không có dự án đó thì Task
+không gắn dự án. Phiếu không có công ty thì Task lấy công ty
+mặc định của site (script gốc viết cứng "Miyano").
 """
 
 import frappe
 from frappe.utils import formatdate, get_url, getdate, today
 
+from miyano_erp.miyano_core.cong_ty import cong_ty_mac_dinh
+
 PROJECT = "PROJ-0094"  # Helpdesk - Xử lý phiếu hỗ trợ (Các loại dự án khác)
-CONG_TY = "Miyano"
 
 
 def email_khi_duoc_giao(doc, method=None):
@@ -116,9 +119,9 @@ def tao_task_khi_duoc_giao(doc, method=None):
 		{
 			"doctype": "Task",
 			"subject": ("[#" + str(ticket.name) + "] " + (ticket.subject or ""))[:140],
-			"project": PROJECT,
+			"project": PROJECT if frappe.db.exists("Project", PROJECT) else None,
 			"custom_hd_ticket": ticket.name,
-			"company": ticket.get("custom_company") or CONG_TY,
+			"company": ticket.get("custom_company") or cong_ty_mac_dinh(),
 			"priority": priority,
 			"exp_start_date": start,
 			"exp_end_date": end,

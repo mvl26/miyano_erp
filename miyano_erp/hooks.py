@@ -613,13 +613,16 @@ doc_events = {
 		"on_update": "miyano_erp.access.audit_mail.on_change",
 	},
 	# Helpdesk (HD Ticket là DocType của app helpdesk; site không cài thì các móc này không chạy):
-	# khách hàng mặc định, đếm thời gian xử lý.
+	# khách hàng và công ty mặc định (theo công ty mặc định của site), đếm thời gian xử lý.
 	# `ticket.tu_hoan_thanh_task` (phiếu xử lý xong thì Task liên quan tự hoàn thành) CHƯA được
 	# nối vào `on_update`: trên site chính Server Script này lỗi ở `frappe.parse_json` nên Task
 	# chưa từng tự hoàn thành; nối vào là bật một việc mới. Chờ quyết định — xem
 	# docs/miyano_helpdesk/LUU_Y_QUAN_TRONG.md.
 	"HD Ticket": {
-		"before_insert": "miyano_erp.miyano_helpdesk.ticket.mac_dinh_khach_hang",
+		"before_insert": [
+			"miyano_erp.miyano_helpdesk.ticket.mac_dinh_khach_hang",
+			"miyano_erp.miyano_helpdesk.ticket.dien_cong_ty",
+		],
 		"validate": "miyano_erp.miyano_helpdesk.ticket.dem_thoi_gian_khi_luu",
 	},
 	# Nhân sự: người duyệt mặc định của Attendance Request, ba hàm hợp đồng lao động (cùng cron 07:05), API
@@ -1028,6 +1031,8 @@ extend_bootinfo = [
 	"miyano_erp.miyano_material_code.events.bootinfo",
 	# Miyano Core: logo navbar Desk. Phải ở đây: `boot_session` chạy trước chỗ Frappe gán logo.
 	"miyano_erp.miyano_core.branding.set_desk_logo",
+	# Tên, viết tắt công ty mặc định của site cho JS form Item (đồ dùng văn phòng).
+	"miyano_erp.miyano_core.cong_ty.bootinfo",
 ]
 
 # scheduler_events = {

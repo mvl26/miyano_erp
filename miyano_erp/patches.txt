@@ -57,6 +57,8 @@ miyano_erp.miyano_helpdesk.patches.v1_0.tat_script_cu
 miyano_erp.miyano_helpdesk.patches.v1_0.gieo_lan_dau
 # Helpdesk: nhãn Number Card tạo tay trên site sang chuỗi gốc tiếng Anh (bản Việt/Nhật ở translations/*.csv).
 miyano_erp.miyano_helpdesk.patches.v1_0.nhan_number_card_tieng_anh
+# Helpdesk: bỏ default "Miyano" cố định của trường Công ty trên HD Ticket (nay theo công ty mặc định của site).
+miyano_erp.miyano_helpdesk.patches.v1_0.bo_cong_ty_co_dinh
 # CRM: tắt script chấm điểm Lead cũ, trường marketing trên Lead / Campaign.
 miyano_erp.miyano_crm.patches.v1_0.tat_script_cu
 miyano_erp.miyano_crm.patches.v1_0.gieo_lan_dau
@@ -86,3 +88,5 @@ miyano_erp.contract_management.patches.v1_0.dich_cot_het_han
 miyano_erp.tbyt.patches.sua_ma_tran_chung_tu
 # Đối chiếu công nợ: ngày giờ mặc định của việc tự duyệt và gửi biên bản (tính năng vẫn tắt).
 miyano_erp.patches.v1_0.lich_tu_gui_doi_chieu_cong_no
+# Báo cáo gieo sẵn: bộ lọc Công ty theo công ty mặc định, không cố định "Miyano" (chỉ báo cáo còn đúng bản gieo).
+miyano_erp.miyano_reports.patches.v1_0.bo_cong_ty_co_dinh

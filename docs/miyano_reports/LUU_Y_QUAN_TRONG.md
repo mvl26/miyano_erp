@@ -36,6 +36,9 @@ cáo chuẩn — đó là việc khác.
 ## Điều cần biết
 
 - "Báo giá chưa chốt": xem mục riêng bên dưới.
+- Bộ lọc Công ty (8 báo cáo bán hàng gieo sẵn và "Báo giá chưa chốt") lấy công ty mặc định của người
+  dùng / site bằng JS `onload`; bản xuất gốc viết cứng "Miyano". Patch `bo_cong_ty_co_dinh` sửa báo cáo
+  đã có trên site khi chưa ai sửa JS của nó.
 - Các báo cáo "Kho - …" lọc kho văn phòng theo tên viết cứng "Kho văn phòng - M".
 - Một báo cáo Script Report đang bật, "Bảng theo dõi chứng từ Mua hàng - Bán hàng", không gieo
   theo cách này mà được chuyển thành báo cáo chuẩn có code trong module Miyano Buying Selling
