@@ -73,6 +73,8 @@ SETTINGS_DEFAULTS = {
 	"generation_day": 1,
 	"generation_hour": 10,
 	"response_deadline_day": 6,
+	"auto_submit_day": 3,
+	"auto_submit_hour": 10,
 	"payable_account_number": "331",
 	"receivable_account_number": "131",
 	"company_legal_name": "CÔNG TY TNHH MIYANO VIỆT NAM",

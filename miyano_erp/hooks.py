@@ -1001,6 +1001,8 @@ scheduler_events = {
 	# Đối chiếu công nợ: sinh biên bản đầu tháng, trong khung giờ Cài đặt chọn.
 	"hourly": [
 		"miyano_erp.miyano_debt_reconciliation.tasks.hourly",
+		# Đối chiếu công nợ: tự duyệt và gửi biên bản, khi Cài đặt bật (mặc định tắt).
+		"miyano_erp.miyano_debt_reconciliation.tasks.auto_submit",
 		# Helpdesk: cập nhật thời gian xử lý của các phiếu hỗ trợ đang mở.
 		"miyano_erp.miyano_helpdesk.ticket.dem_thoi_gian_moi_gio",
 	],

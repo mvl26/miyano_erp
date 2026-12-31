@@ -84,3 +84,5 @@ miyano_erp.miyano_reports.patches.v1_0.dich_nhan_bao_cao_gieo
 miyano_erp.contract_management.patches.v1_0.dich_cot_het_han
 # TBYT: ma trận chứng từ mới (CO, CQ xuống TH; điều kiện cho GPNK, UQNK, IVD), chỉ sửa dòng chưa chỉnh tay.
 miyano_erp.tbyt.patches.sua_ma_tran_chung_tu
+# Đối chiếu công nợ: ngày giờ mặc định của việc tự duyệt và gửi biên bản (tính năng vẫn tắt).
+miyano_erp.patches.v1_0.lich_tu_gui_doi_chieu_cong_no
