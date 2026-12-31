@@ -33,3 +33,25 @@ def send_due_reminders():
 	from miyano_erp.miyano_debt_reconciliation.reminders import send_due_reminders as _send
 
 	_send()
+
+
+def auto_submit():
+	"""Đến ngày giờ trong Cài đặt: duyệt và gửi biên bản Nháp của tháng trước, mỗi tháng một lần.
+
+	Khác ``hourly``: scheduler dừng đúng khung giờ gửi thì lượt chạy kế tiếp trong tháng gửi bù.
+	"""
+	settings = frappe.get_cached_doc(SETTINGS)
+	now = now_datetime()
+	if not cint(settings.auto_submit) or settings.auto_submit_last_month == now.strftime("%Y-%m"):
+		return
+	if (now.day, now.hour) < (cint(settings.auto_submit_day) or 1, cint(settings.auto_submit_hour)):
+		return
+	frappe.enqueue(
+		"miyano_erp.miyano_debt_reconciliation.auto_submit.run",
+		queue="long",
+		timeout=3000,
+		job_id="debt_reconciliation_auto_submit",
+		deduplicate=True,
+		enqueue_after_commit=True,
+		now=frappe.flags.in_test,
+	)

@@ -17125,3 +17125,78 @@ msgstr ""
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
 msgid "One address per line. Leave empty to skip checking the buyer address."
 msgstr ""
+
+msgid "Automatic Approval & Sending"
+msgstr ""
+
+msgid "Auto-Submit & Send Statements"
+msgstr ""
+
+msgid "Submits the previous month's draft statements and emails them to the parties at the time below"
+msgstr ""
+
+msgid "Submit & Send Day"
+msgstr ""
+
+msgid "1–28; must be after the generation time and no later than the response due day"
+msgstr ""
+
+msgid "Submit & Send Hour"
+msgstr ""
+
+msgid "Last Processed Month"
+msgstr ""
+
+msgid "Month in which the automatic run was completed or skipped"
+msgstr ""
+
+msgid "Hold Automatic Sending"
+msgstr ""
+
+msgid "Automatic sending skips this statement; it can still be submitted manually"
+msgstr ""
+
+msgid "The Submit & Send time must be after the statement generation time."
+msgstr ""
+
+msgid "Submit & Send Day cannot be later than the Response & Signed Copy Due Day."
+msgstr ""
+
+msgid "Enter Deadline Reminder & Summary Recipients: they are told which statements were not sent automatically."
+msgstr ""
+
+msgid "This month's Submit & Send time has already passed; automatic sending starts next month."
+msgstr ""
+
+#, python-brace-format
+msgid "Not sent automatically: {0}"
+msgstr ""
+
+#, python-brace-format
+msgid "Automatic statement submission failed: {0}"
+msgstr ""
+
+msgid "Automatic sending is on hold."
+msgstr ""
+
+msgid "Figures have not been fetched from the ledger."
+msgstr ""
+
+msgid "The ledger has changed since the figures were fetched."
+msgstr ""
+
+#, python-brace-format
+msgid "Automatic sending of debt reconciliation statements for {0} - {1}: {2} submitted, {3} on hold, {4} failed"
+msgstr ""
+
+msgid "Email Status"
+msgstr ""
+
+msgid "Waiting to Send"
+msgstr ""
+
+msgid "Partially Sent"
+msgstr ""
+
+msgid "Email Log Deleted"
+msgstr ""

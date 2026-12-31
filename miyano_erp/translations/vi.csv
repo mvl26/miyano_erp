@@ -23148,3 +23148,27 @@ One address per line. Leave empty to skip checking the buyer address.,Mỗi dòn
 Days Between VIMDA Lookups,Số ngày tra lại VIMDA,TBYT Settings
 Days Between VIMDA Lookups must be at least {0}.,Số ngày tra lại VIMDA phải từ {0} trở lên.
 "Approved items and supplier CBMB numbers are looked up again after this many days, at night. Items past this limit get a warning on orders. At least 7 days; leave blank for 30.","Mặt hàng Đủ điều kiện và số CBMB của NCC được tra lại sau chừng này ngày, vào ban đêm. Mặt hàng quá hạn thì có cảnh báo trên đơn. Tối thiểu 7 ngày; để trống là 30."
+Automatic Approval & Sending,Tự động duyệt và gửi
+Auto-Submit & Send Statements,Tự động duyệt (Submit) và gửi biên bản
+Submits the previous month's draft statements and emails them to the parties at the time below,"Đến ngày giờ bên dưới, hệ thống tự duyệt các biên bản Nháp của tháng trước rồi gửi email cho đối tác"
+Submit & Send Day,Ngày duyệt và gửi
+1–28; must be after the generation time and no later than the response due day,1–28; phải sau thời điểm sinh biên bản và không muộn hơn ngày hạn phản hồi
+Submit & Send Hour,Giờ duyệt và gửi
+Last Processed Month,Tháng đã xử lý gần nhất
+Month in which the automatic run was completed or skipped,Tháng mà đợt tự gửi đã chạy xong hoặc được bỏ qua
+Hold Automatic Sending,"Tạm giữ, không tự gửi"
+Automatic sending skips this statement; it can still be submitted manually,Đợt tự gửi bỏ qua biên bản này; vẫn duyệt tay được
+The Submit & Send time must be after the statement generation time.,Thời điểm duyệt và gửi phải sau thời điểm sinh biên bản.
+Submit & Send Day cannot be later than the Response & Signed Copy Due Day.,Ngày duyệt và gửi không được muộn hơn ngày hạn phản hồi và nhận bản ký.
+Enter Deadline Reminder & Summary Recipients: they are told which statements were not sent automatically.,Hãy nhập người nhận nhắc hạn và tổng kết: họ được báo những biên bản nào chưa tự gửi được.
+This month's Submit & Send time has already passed; automatic sending starts next month.,Đã qua thời điểm duyệt và gửi của tháng này; việc tự gửi bắt đầu từ tháng sau.
+Not sent automatically: {0},Không tự gửi: {0}
+Automatic statement submission failed: {0},Tự động duyệt biên bản lỗi: {0}
+Automatic sending is on hold.,"Biên bản đang tạm giữ, không tự gửi."
+Figures have not been fetched from the ledger.,Chưa lấy số liệu từ sổ.
+The ledger has changed since the figures were fetched.,Sổ cái đã thay đổi sau khi lấy số liệu.
+"Automatic sending of debt reconciliation statements for {0} - {1}: {2} submitted, {3} on hold, {4} failed","Tự động gửi biên bản đối chiếu công nợ kỳ {0} - {1}: đã duyệt {2}, giữ lại {3}, lỗi {4}"
+Email Status,Tình trạng email
+Waiting to Send,Chờ gửi
+Partially Sent,Đã gửi một phần
+Email Log Deleted,Đã xóa nhật ký email

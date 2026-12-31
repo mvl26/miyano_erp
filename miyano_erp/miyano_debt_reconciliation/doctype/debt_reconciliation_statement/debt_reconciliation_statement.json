@@ -20,6 +20,7 @@
   "status",
   "creation_source",
   "response_deadline",
+  "hold_auto_submit",
   "amended_from",
   "section_party",
   "party_tax_id",
@@ -168,6 +169,15 @@
    "fieldtype": "Date",
    "label": "Response & Signed Copy Deadline",
    "read_only": 1
+  },
+  {
+   "default": "0",
+   "depends_on": "eval:doc.docstatus === 0",
+   "description": "Automatic sending skips this statement; it can still be submitted manually",
+   "fieldname": "hold_auto_submit",
+   "fieldtype": "Check",
+   "label": "Hold Automatic Sending",
+   "no_copy": 1
   },
   {
    "fieldname": "amended_from",
@@ -496,7 +506,7 @@
  ],
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-08 10:00:00.000000",
+ "modified": "2026-12-31 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Miyano Debt Reconciliation",
  "name": "Debt Reconciliation Statement",

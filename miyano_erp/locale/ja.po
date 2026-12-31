@@ -25866,3 +25866,102 @@ msgstr "会社の正式住所"
 #: miyano_erp/miyano_einvoice/doctype/fast_einvoice_settings/fast_einvoice_settings.json
 msgid "One address per line. Leave empty to skip checking the buyer address."
 msgstr "1行に1つの住所を入力します。空欄の場合、買い手住所は確認しません。"
+
+# trang-thai: may-dich
+msgid "Automatic Approval & Sending"
+msgstr "自動承認・送信"
+
+# trang-thai: may-dich
+msgid "Auto-Submit & Send Statements"
+msgstr "残高確認書を自動提出・送信"
+
+# trang-thai: may-dich
+msgid "Submits the previous month's draft statements and emails them to the parties at the time below"
+msgstr "下記の日時に前月分の下書き残高確認書を提出し、取引先へメール送信します"
+
+# trang-thai: may-dich
+msgid "Submit & Send Day"
+msgstr "提出・送信日"
+
+# trang-thai: may-dich
+msgid "1–28; must be after the generation time and no later than the response due day"
+msgstr "1～28。生成日時より後、かつ回答期限日以前にしてください"
+
+# trang-thai: may-dich
+msgid "Submit & Send Hour"
+msgstr "提出・送信時刻"
+
+# trang-thai: may-dich
+msgid "Last Processed Month"
+msgstr "最終処理月"
+
+# trang-thai: may-dich
+msgid "Month in which the automatic run was completed or skipped"
+msgstr "自動処理が完了またはスキップされた月"
+
+# trang-thai: may-dich
+msgid "Hold Automatic Sending"
+msgstr "自動送信を保留"
+
+# trang-thai: may-dich
+msgid "Automatic sending skips this statement; it can still be submitted manually"
+msgstr "自動送信の対象外になります。手動での提出は可能です"
+
+# trang-thai: may-dich
+msgid "The Submit & Send time must be after the statement generation time."
+msgstr "提出・送信日時は残高確認書の生成日時より後にしてください。"
+
+# trang-thai: may-dich
+msgid "Submit & Send Day cannot be later than the Response & Signed Copy Due Day."
+msgstr "提出・送信日は回答・署名済み書類の期限日以前にしてください。"
+
+# trang-thai: may-dich
+msgid "Enter Deadline Reminder & Summary Recipients: they are told which statements were not sent automatically."
+msgstr "期限リマインダー・集計の受信者を入力してください。自動送信されなかった残高確認書が通知されます。"
+
+# trang-thai: may-dich
+msgid "This month's Submit & Send time has already passed; automatic sending starts next month."
+msgstr "今月の提出・送信日時は過ぎています。自動送信は来月から始まります。"
+
+# trang-thai: may-dich
+#, python-brace-format
+msgid "Not sent automatically: {0}"
+msgstr "自動送信されませんでした：{0}"
+
+# trang-thai: may-dich
+#, python-brace-format
+msgid "Automatic statement submission failed: {0}"
+msgstr "残高確認書の自動提出に失敗しました：{0}"
+
+# trang-thai: may-dich
+msgid "Automatic sending is on hold."
+msgstr "自動送信は保留中です。"
+
+# trang-thai: may-dich
+msgid "Figures have not been fetched from the ledger."
+msgstr "元帳から数値が取得されていません。"
+
+# trang-thai: may-dich
+msgid "The ledger has changed since the figures were fetched."
+msgstr "数値の取得後に元帳が変更されています。"
+
+# trang-thai: may-dich
+#, python-brace-format
+msgid "Automatic sending of debt reconciliation statements for {0} - {1}: {2} submitted, {3} on hold, {4} failed"
+msgstr "{0} - {1}の残高確認書の自動送信：提出{2}件、保留{3}件、失敗{4}件"
+
+# trang-thai: may-dich
+msgid "Email Status"
+msgstr "メール送信状況"
+
+# trang-thai: may-dich
+msgid "Waiting to Send"
+msgstr "送信待ち"
+
+# trang-thai: may-dich
+msgid "Partially Sent"
+msgstr "一部送信済み"
+
+# trang-thai: may-dich
+msgid "Email Log Deleted"
+msgstr "メールログ削除済み"

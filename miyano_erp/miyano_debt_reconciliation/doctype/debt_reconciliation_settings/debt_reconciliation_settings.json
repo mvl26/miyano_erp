@@ -12,6 +12,12 @@
   "response_deadline_day",
   "payable_account_number",
   "receivable_account_number",
+  "section_auto_submit",
+  "auto_submit",
+  "auto_submit_day",
+  "column_break_auto_submit",
+  "auto_submit_hour",
+  "auto_submit_last_month",
   "section_company",
   "company_legal_name",
   "company_address",
@@ -79,6 +85,46 @@
    "fieldname": "receivable_account_number",
    "fieldtype": "Data",
    "label": "Receivable Account Number"
+  },
+  {
+   "fieldname": "section_auto_submit",
+   "fieldtype": "Section Break",
+   "label": "Automatic Approval & Sending"
+  },
+  {
+   "default": "0",
+   "description": "Submits the previous month's draft statements and emails them to the parties at the time below",
+   "fieldname": "auto_submit",
+   "fieldtype": "Check",
+   "label": "Auto-Submit & Send Statements"
+  },
+  {
+   "default": "3",
+   "description": "1–28; must be after the generation time and no later than the response due day",
+   "fieldname": "auto_submit_day",
+   "fieldtype": "Int",
+   "label": "Submit & Send Day",
+   "mandatory_depends_on": "auto_submit"
+  },
+  {
+   "fieldname": "column_break_auto_submit",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "10",
+   "description": "0–23; the job runs within this hour",
+   "fieldname": "auto_submit_hour",
+   "fieldtype": "Int",
+   "label": "Submit & Send Hour"
+  },
+  {
+   "depends_on": "auto_submit",
+   "description": "Month in which the automatic run was completed or skipped",
+   "fieldname": "auto_submit_last_month",
+   "fieldtype": "Data",
+   "label": "Last Processed Month",
+   "no_copy": 1,
+   "read_only": 1
   },
   {
    "fieldname": "section_company",
@@ -184,7 +230,7 @@
  ],
  "issingle": 1,
  "links": [],
- "modified": "2026-09-21 10:00:00.000000",
+ "modified": "2026-12-31 13:00:00.000000",
  "modified_by": "Administrator",
  "module": "Miyano Debt Reconciliation",
  "name": "Debt Reconciliation Settings",
