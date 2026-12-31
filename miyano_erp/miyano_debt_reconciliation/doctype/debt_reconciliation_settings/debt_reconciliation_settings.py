@@ -17,7 +17,7 @@ class DebtReconciliationSettings(Document):
 			if not low <= value <= high:
 				frappe.throw(
 					_("{0} must be in the range {1} to {2}.").format(
-						self.meta.get_label(fieldname), low, high
+						_(self.meta.get_label(fieldname)), low, high
 					)
 				)
 
@@ -34,7 +34,7 @@ class DebtReconciliationSettings(Document):
 			if not low <= value <= high:
 				frappe.throw(
 					_("{0} must be in the range {1} to {2}.").format(
-						self.meta.get_label(fieldname), low, high
+						_(self.meta.get_label(fieldname)), low, high
 					)
 				)
 		if cint(self.auto_generate) and (day, hour) <= (
