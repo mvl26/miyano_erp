@@ -25949,3 +25949,19 @@ msgstr "数値の取得後に元帳が変更されています。"
 #, python-brace-format
 msgid "Automatic sending of debt reconciliation statements for {0} - {1}: {2} submitted, {3} on hold, {4} failed"
 msgstr "{0} - {1}の残高確認書の自動送信：提出{2}件、保留{3}件、失敗{4}件"
+
+# trang-thai: may-dich
+msgid "Email Status"
+msgstr "メール送信状況"
+
+# trang-thai: may-dich
+msgid "Waiting to Send"
+msgstr "送信待ち"
+
+# trang-thai: may-dich
+msgid "Partially Sent"
+msgstr "一部送信済み"
+
+# trang-thai: may-dich
+msgid "Email Log Deleted"
+msgstr "メールログ削除済み"

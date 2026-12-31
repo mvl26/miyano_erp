@@ -17188,3 +17188,15 @@ msgstr ""
 #, python-brace-format
 msgid "Automatic sending of debt reconciliation statements for {0} - {1}: {2} submitted, {3} on hold, {4} failed"
 msgstr ""
+
+msgid "Email Status"
+msgstr ""
+
+msgid "Waiting to Send"
+msgstr ""
+
+msgid "Partially Sent"
+msgstr ""
+
+msgid "Email Log Deleted"
+msgstr ""

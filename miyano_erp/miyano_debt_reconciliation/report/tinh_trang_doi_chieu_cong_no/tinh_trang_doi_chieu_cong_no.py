@@ -35,6 +35,8 @@ def get_columns():
 		},
 		{"label": _("Balance Side"), "fieldname": "balance_direction", "fieldtype": "Data", "width": 80},
 		{"label": _("Status"), "fieldname": "status", "fieldtype": "Data", "width": 130},
+		{"label": _("Email Status"), "fieldname": "email_status", "fieldtype": "Data", "width": 130},
+		{"label": _("Sent On"), "fieldname": "sent_on", "fieldtype": "Datetime", "width": 150},
 		{"label": _("Response"), "fieldname": "partner_response", "fieldtype": "Data", "width": 110},
 		{
 			"label": _("Response Deadline"),
@@ -83,11 +85,20 @@ def get_data(filters):
 			"dispute_amount",
 			"dispute_note",
 			"docstatus",
+			"sent_on",
+			"email_queue",
 		],
 		order_by="to_date desc, party_type, party_name",
 	)
+	queues = [r.email_queue for r in rows if r.email_queue]
+	queue_status = dict(
+		frappe.get_all(
+			"Email Queue", filters={"name": ["in", queues or [""]]}, fields=["name", "status"], as_list=True
+		)
+	)
 	today = getdate(nowdate())
 	for r in rows:
+		r.email_status = get_email_status(r, queue_status)
 		r.overdue = int(
 			r.docstatus == 1
 			and r.partner_response == C.RESPONSE_NONE
@@ -95,6 +106,23 @@ def get_data(filters):
 			and getdate(r.response_deadline) < today
 		)
 	return rows
+
+
+def get_email_status(row, queue_status):
+	"""Tình trạng thật của thư. Biên bản ghi "Đã gửi" ngay khi thư vào hàng đợi (D21)."""
+	if row.status == C.STATUS_SEND_FAILED:
+		return _("Error")
+	if not row.email_queue:
+		return None
+	return {
+		"Not Sent": _("Waiting to Send"),
+		"Sending": _("Sending"),
+		"Sent": _("Sent"),
+		"Partially Sent": _("Partially Sent"),
+		"Error": _("Error"),
+		# Frappe tự xoá Email Queue cũ (Log Settings)
+		None: _("Email Log Deleted"),
+	}.get(queue_status.get(row.email_queue), queue_status.get(row.email_queue))
 
 
 def get_summary(data):

@@ -23168,3 +23168,7 @@ Automatic sending is on hold.,"Biên bản đang tạm giữ, không tự gửi.
 Figures have not been fetched from the ledger.,Chưa lấy số liệu từ sổ.
 The ledger has changed since the figures were fetched.,Sổ cái đã thay đổi sau khi lấy số liệu.
 "Automatic sending of debt reconciliation statements for {0} - {1}: {2} submitted, {3} on hold, {4} failed","Tự động gửi biên bản đối chiếu công nợ kỳ {0} - {1}: đã duyệt {2}, giữ lại {3}, lỗi {4}"
+Email Status,Tình trạng email
+Waiting to Send,Chờ gửi
+Partially Sent,Đã gửi một phần
+Email Log Deleted,Đã xóa nhật ký email
