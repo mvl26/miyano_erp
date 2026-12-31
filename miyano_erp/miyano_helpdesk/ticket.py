@@ -9,13 +9,17 @@
 - "Helpdesk - Dong bo Customer / Supplier sang HD Customer" (After Save) → `dong_bo_khach_hang`,
   `dong_bo_nha_cung_cap`
 
-Logic chép nguyên từ script gốc. Site không cài app helpdesk thì không hàm nào làm gì.
+Logic chép nguyên từ script gốc, trừ tên "Miyano" viết cứng: nay là công ty mặc định của site
+(Global Defaults), trên site chính vẫn ra "Miyano". Site không cài app helpdesk thì không hàm nào
+làm gì.
 """
 
 import frappe
+from frappe.core.doctype.user_permission.user_permission import get_user_permissions
+from frappe.permissions import get_allowed_docs_for_doctype
 from frappe.utils import now_datetime, time_diff_in_seconds, today
 
-KHACH_HANG_MAC_DINH = "Miyano"
+from miyano_erp.miyano_core.cong_ty import cong_ty_mac_dinh
 
 
 def co_helpdesk() -> bool:
@@ -35,11 +39,31 @@ def fmt_vn(secs):
 
 def mac_dinh_khach_hang(doc, method=None):
 	if not doc.customer:
-		if not frappe.db.exists("HD Customer", KHACH_HANG_MAC_DINH):
-			frappe.get_doc({"doctype": "HD Customer", "customer_name": KHACH_HANG_MAC_DINH}).insert(
+		khach_hang = cong_ty_mac_dinh()
+		if not khach_hang:
+			return
+		if not frappe.db.exists("HD Customer", khach_hang):
+			frappe.get_doc({"doctype": "HD Customer", "customer_name": khach_hang}).insert(
 				ignore_permissions=True
 			)
-		doc.customer = KHACH_HANG_MAC_DINH
+		doc.customer = khach_hang
+
+
+def dien_cong_ty(doc, method=None):
+	"""Phiếu chưa chọn công ty thì lấy công ty mặc định của site.
+
+	Không đặt default trên Custom Field: default là chữ cố định, site không có công ty đó thì mọi
+	phiếu mới (kể cả phiếu chào mừng lúc cài helpdesk) lỗi "Could not find Company".
+	"""
+	if doc.get("custom_company") or not doc.meta.has_field("custom_company"):
+		return
+	cong_ty = cong_ty_mac_dinh()
+	if not cong_ty:
+		return
+	# Như default của Frappe: không điền công ty mà User Permission không cho người tạo dùng.
+	duoc_phep = get_allowed_docs_for_doctype(get_user_permissions().get("Company", []), doc.doctype)
+	if not duoc_phep or cong_ty in duoc_phep:
+		doc.custom_company = cong_ty
 
 
 def dem_thoi_gian_khi_luu(doc, method=None):

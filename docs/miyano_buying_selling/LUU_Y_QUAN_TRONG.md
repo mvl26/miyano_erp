@@ -138,7 +138,8 @@ phiếu nhập, hóa đơn mua đã chuyển ở đợt 1):
 
 Cả ba chỉ chạy trên trình duyệt và **dựa vào dữ liệu có sẵn của site chính, module không gieo**:
 kho "Kho văn phòng - M", bốn nhóm hàng KVP-01..04, NCC `SUP-2026-00001`, thương hiệu "Văn
-phòng phẩm (chung)", công ty "Miyano", hai tài khoản 6423 và 6427. Site thiếu các bản ghi này
+phòng phẩm (chung)", hai tài khoản 6423 và 6427. Riêng form Item lấy công ty mặc định của site và
+viết tắt của nó cho tên kho, tài khoản (`frappe.boot.miyano_cong_ty`); các form khác vẫn dùng "- M". Site thiếu các bản ghi này
 thì script không có tác dụng (kho, nhóm hàng) hoặc báo lỗi liên kết khi lưu mã hàng (NCC,
 thương hiệu, tài khoản).
 

@@ -10,6 +10,7 @@ from frappe.desk.query_report import run
 from frappe.tests.utils import FrappeTestCase
 
 from miyano_erp.miyano_reports import setup
+from miyano_erp.miyano_reports.patches.v1_0 import bo_cong_ty_co_dinh
 
 
 class TestBaoCao(FrappeTestCase):
@@ -76,6 +77,25 @@ class TestBaoCao(FrappeTestCase):
 		thieu = [x["name"] for x in setup.bao_cao() if not frappe.db.exists("DocType", x["ref_doctype"])]
 		for ten in thieu:
 			self.assertFalse(frappe.db.exists("Report", ten), ten)
+
+	def test_bo_loc_cong_ty_khong_co_dinh(self):
+		for r in setup.bao_cao():
+			for f in r.get("filters") or []:
+				if f.get("options") == "Company":
+					self.assertNotIn("default", f, r["name"])
+					self.assertIn('get_user_default("Company")', r["javascript"], r["name"])
+
+	def test_patch_bo_cong_ty_co_dinh(self):
+		"""Báo cáo còn đúng bản gieo cũ thì được sửa; JS đã có người sửa thì giữ nguyên."""
+		ten = "Hóa đơn quá hạn thanh toán"
+		moi = next(r["javascript"] for r in setup.bao_cao() if r["name"] == ten)
+		loc = frappe.db.get_value("Report Filter", {"parent": ten, "fieldname": "company"})
+		for js, js_sau, default_sau in (("", moi, None), ("// tự sửa", "// tự sửa", "Miyano")):
+			frappe.db.set_value("Report", ten, "javascript", js)
+			frappe.db.set_value("Report Filter", loc, "default", "Miyano")
+			bo_cong_ty_co_dinh.execute()
+			self.assertEqual(frappe.db.get_value("Report", ten, "javascript"), js_sau)
+			self.assertEqual(frappe.db.get_value("Report Filter", loc, "default"), default_sau)
 
 	def test_gieo_o_moi_lan_migrate(self):
 		self.assertIn("miyano_erp.miyano_reports.setup.after_migrate", frappe.get_hooks("after_migrate"))

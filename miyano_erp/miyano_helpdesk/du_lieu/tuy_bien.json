@@ -64,7 +64,6 @@
     "options": "Project"
    },
    {
-    "default": "Miyano",
     "fieldname": "custom_company",
     "fieldtype": "Link",
     "insert_after": "custom_project",

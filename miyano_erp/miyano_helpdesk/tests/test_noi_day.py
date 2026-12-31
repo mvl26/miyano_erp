@@ -4,12 +4,17 @@
 
 import json
 import os
+from unittest.mock import patch
 
 import frappe
 from frappe.tests.utils import FrappeTestCase
 
-from miyano_erp.miyano_helpdesk import setup, ticket
-from miyano_erp.miyano_helpdesk.patches.v1_0 import chuyen_doctype_tuy_bien, tat_script_cu
+from miyano_erp.miyano_helpdesk import giao_viec, setup, ticket
+from miyano_erp.miyano_helpdesk.patches.v1_0 import (
+	bo_cong_ty_co_dinh,
+	chuyen_doctype_tuy_bien,
+	tat_script_cu,
+)
 
 HD = "miyano_erp.miyano_helpdesk."
 GOC = os.path.join(os.path.dirname(__file__), "goc")
@@ -36,8 +41,6 @@ class TestNoiDay(FrappeTestCase):
 						)
 
 	def test_site_khong_co_helpdesk_thi_khong_tao_gi(self):
-		from unittest.mock import patch
-
 		truoc = frappe.db.count("Custom Field")
 		with patch.object(setup, "co_helpdesk", return_value=False):
 			setup.dam_bao_cau_truc()
@@ -52,6 +55,58 @@ class TestNoiDay(FrappeTestCase):
 		setup.gieo_phan_he()
 		self.assertEqual((frappe.db.count("Custom Field"), frappe.db.count("Phan He ERP")), truoc)
 
+	def _tao_phieu(self):
+		frappe.local.new_doc_templates.pop("HD Ticket", None)
+		phieu = frappe.new_doc("HD Ticket")
+		phieu.update({"subject": "Phiếu thử công ty mặc định", "description": "x"})
+		with patch("frappe.sendmail"):
+			return phieu.insert(ignore_permissions=True)
+
+	def test_phieu_moi_lay_cong_ty_mac_dinh_cua_site(self):
+		if not setup.co_helpdesk():
+			self.skipTest("Cần app helpdesk.")
+		cong_ty = frappe.db.get_value("Company", {"name": ["!=", "Miyano"]})
+		frappe.db.set_single_value("Global Defaults", "default_company", cong_ty)
+		phieu = self._tao_phieu()
+		self.assertEqual((phieu.custom_company, phieu.customer), (cong_ty, cong_ty))
+
+	def test_site_chua_co_cong_ty_van_tao_duoc_phieu(self):
+		"""Site trắng: helpdesk tạo phiếu chào mừng lúc cài, trước Setup Wizard."""
+		if not setup.co_helpdesk():
+			self.skipTest("Cần app helpdesk.")
+		frappe.db.set_single_value("Global Defaults", "default_company", None)
+		self.assertFalse(self._tao_phieu().custom_company)
+
+	def test_site_khong_co_du_an_van_giao_duoc_phieu(self):
+		if not setup.co_helpdesk():
+			self.skipTest("Cần app helpdesk.")
+		phieu = self._tao_phieu()
+		viec = frappe._dict(
+			reference_type="HD Ticket", reference_name=phieu.name, status="Open", allocated_to="Guest"
+		)
+		with patch.object(giao_viec, "PROJECT", "PROJ-KHONG-CO"):
+			giao_viec.tao_task_khi_duoc_giao(viec)
+		task = frappe.db.get_value(
+			"Task", {"custom_hd_ticket": phieu.name}, ["name", "project"], as_dict=True
+		)
+		self.assertTrue(task)
+		self.assertFalse(task.project)
+
+	def test_khong_viet_cung_cong_ty_trong_truong(self):
+		for doctype, fields in setup._du_lieu()["custom_fields"].items():
+			for f in fields:
+				if f.get("options") == "Company":
+					self.assertNotIn("default", f, f"{doctype}.{f['fieldname']}")
+
+	def test_patch_bo_cong_ty_co_dinh(self):
+		if not setup.co_helpdesk():
+			self.skipTest("Cần app helpdesk.")
+		ten = "HD Ticket-custom_company"
+		for cu, moi in (("Miyano", None), ("Công ty khác", "Công ty khác")):
+			frappe.db.set_value("Custom Field", ten, "default", cu)
+			bo_cong_ty_co_dinh.execute()
+			self.assertEqual(frappe.db.get_value("Custom Field", ten, "default"), moi)
+
 	def test_danh_muc_phan_he_erp(self):
 		self.assertEqual(
 			frappe.db.get_value("DocType", "Phan He ERP", ["custom", "module"]), (0, "Miyano Helpdesk")
@@ -62,7 +117,10 @@ class TestNoiDay(FrappeTestCase):
 
 	def test_su_kien_noi_dung_thu_tu_script_goc(self):
 		su_kien = frappe.get_hooks("doc_events")
-		self.assertEqual(su_kien["HD Ticket"]["before_insert"], [HD + "ticket.mac_dinh_khach_hang"])
+		self.assertEqual(
+			su_kien["HD Ticket"]["before_insert"],
+			[HD + "ticket.mac_dinh_khach_hang", HD + "ticket.dien_cong_ty"],
+		)
 		self.assertEqual(su_kien["HD Ticket"]["validate"], [HD + "ticket.dem_thoi_gian_khi_luu"])
 		# Script sửa sau chạy trước: email (16/11) rồi mới tạo Task (25/10).
 		cua_module = [h for h in su_kien["ToDo"]["after_insert"] if h.startswith(HD)]

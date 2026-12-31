@@ -86,6 +86,8 @@ class DotHai:
 	# ------------------------------------------------------------ dữ liệu nền
 
 	def nen_dot_2(self):
+		# Site chính có công ty mặc định "Miyano"; ngày nghỉ của job nhắc NCC lấy theo công ty này.
+		frappe.db.set_single_value("Global Defaults", "default_company", self.cong_ty)
 		nhom = frappe.db.get_value("Item Group", {"is_group": 0}, "name")
 		# Tài khoản thuế tuỳ hệ thống tài khoản của site ("VAT - M", "1331 - … - M"): tên tài
 		# khoản không nằm trong kết quả, chỉ thuế suất mới có.
